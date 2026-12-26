@@ -4,9 +4,10 @@ import {
   createAdapterFiltersFeatureOn,
   filterEngineForDeclared,
   type FilterOverlaySlotProps,
-  type FiltersFormSlotProps,
+  filtersFormOf,
   type FilterTypeSpec,
   type FilterWidget,
+  type RowTypedFactory,
 } from "@adapttable/react/adapter";
 export { filterTypes } from "@adapttable/react/features";
 
@@ -14,36 +15,8 @@ import { Chips } from "./components/ActiveFilterChips";
 import { FILTER_WIDGETS, FilterFields } from "./components/AutoFilterForm";
 import { FilterDrawer } from "./components/FilterDrawer";
 import { FilterPopover } from "./components/FilterPopover";
+import { FiltersControl } from "./components/FiltersControl";
 import { FilterTreeBuilder } from "./components/FilterTreeBuilder";
-
-/** The filters panel body, drawing its simple fields with `widgets`. */
-function filtersFormWith(widgets: readonly FilterWidget[]) {
-  return function FiltersForm(props: Readonly<FiltersFormSlotProps<unknown>>) {
-    return (
-      <div
-        data-adapttable-part="filters-form"
-        style={{ display: "flex", flexDirection: "column", gap: 16 }}
-      >
-        <FilterTreeBuilder
-          defs={props.defs}
-          source={props.source}
-          labels={props.labels}
-          registry={props.registry}
-          defaultExpanded={props.defaultExpanded}
-        />
-        {props.showSimpleFields ? (
-          <FilterFields
-            defs={props.defs}
-            source={props.source}
-            labels={props.labels}
-            registry={props.registry}
-            widgets={widgets}
-          />
-        ) : null}
-      </div>
-    );
-  };
-}
 
 function DrawerSlot(props: Readonly<FilterOverlaySlotProps>) {
   return (
@@ -86,9 +59,10 @@ function PopoverSlot(props: Readonly<FilterOverlaySlotProps>) {
  */
 export function filtersWith(
   widgets: readonly FilterWidget[]
-): AdapterFiltersFeature {
+): RowTypedFactory<AdapterFiltersFeature> {
   return createAdapterFiltersFeature({
-    FiltersForm: filtersFormWith(widgets),
+    FiltersForm: filtersFormOf(FilterTreeBuilder, FilterFields, widgets),
+    FiltersControl,
     ActiveFilterChips: Chips,
     FilterDrawer: DrawerSlot,
     FilterPopover: PopoverSlot,
@@ -111,10 +85,11 @@ export function filtersWith(
 export function filtersDeclared(
   widgets: readonly FilterWidget[],
   specs: readonly FilterTypeSpec[]
-): AdapterFiltersFeature {
+): RowTypedFactory<AdapterFiltersFeature> {
   return createAdapterFiltersFeatureOn(
     {
-      FiltersForm: filtersFormWith(widgets),
+      FiltersForm: filtersFormOf(FilterTreeBuilder, FilterFields, widgets),
+      FiltersControl,
       ActiveFilterChips: Chips,
       FilterDrawer: DrawerSlot,
       FilterPopover: PopoverSlot,

@@ -21,7 +21,6 @@ function Frame({
   pageOf,
   pages,
 }: Readonly<KitPagerFrameProps>) {
-  "use no memo";
   return (
     <>
       {rowsPerPage}
@@ -35,7 +34,6 @@ function Frame({
 }
 
 function Caption({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return <span>{children}</span>;
 }
 

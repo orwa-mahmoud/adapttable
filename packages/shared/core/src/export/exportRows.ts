@@ -17,8 +17,7 @@ import { type CellRange, cellRangeIndices } from "../focus/cellRange";
 import { parseGroupBy } from "../grouping/groupKeys";
 import { sourceCapabilities } from "../source/capabilities";
 import type { TableSource } from "../source/TableSource";
-import { buildTreeEntries, type TreeEntry } from "../tree/treeRows";
-import { treeExportExpandedIds } from "../tree/treeRuntime";
+import { everyTreeEntry, type TreeEntry } from "../tree/treeRows";
 import { devWarn } from "../utils/devWarn";
 import {
   exportViewFromChrome,
@@ -94,7 +93,7 @@ export function resolveExportCsv<TRow = unknown>(
 ): ExportCsvOptions<TRow> | null {
   if (value === false) return null;
   const writers = host?.writers;
-  const writer = writers?.[writers.length - 1];
+  const writer = writers?.at(-1);
   if (value === undefined) return writer ? { writer } : null;
   if (value === true) return writer ? { writer } : {};
   if (value.writer || !writer) return value;
@@ -248,19 +247,11 @@ function resolveExportTree<TRow>(
     (tree.getChildren || tree.getParentId) &&
     (scope !== "selected" || selectedIds)
   ) {
-    const shape = {
+    const entries = everyTreeEntry({
       rows: source.allFilteredRows ?? source.rows,
       getRowId,
       getChildren: tree.getChildren,
       getParentId: tree.getParentId,
-    };
-    const folded = buildTreeEntries({
-      ...shape,
-      expandedIds: new Set<string>(),
-    });
-    const entries = buildTreeEntries({
-      ...shape,
-      expandedIds: treeExportExpandedIds(folded),
     });
     return scope === "selected" && selectedIds
       ? entries.filter((entry) => selectedIds.has(entry.key))
@@ -312,7 +303,10 @@ export function resolveExport<TRow>(options: {
     // range decides here and `columns` is not consulted.
     columns:
       scope === "range" && range
-        ? columnsInRange(range, options.columns)
+        ? columnsInRange(
+            range,
+            options.context?.rangeColumns ?? options.columns
+          )
         : resolveExportColumns(
             options.columnScope ?? "visible",
             options.columns,
@@ -323,7 +317,7 @@ export function resolveExport<TRow>(options: {
 
 /**
  * The columns a rectangle covers, in table order. Column addresses index the
- * columns as rendered, which is the same list the export is given.
+ * columns as rendered.
  */
 function columnsInRange<TRow>(
   range: CellRange,
@@ -389,8 +383,6 @@ export function exportAllQueryOf<TRow>(
   );
   return {
     search: source.search,
-    sortBy: source.sortBy,
-    sortDir: source.sortDir,
     sortLevels: source.sortLevels,
     filters: source.extra,
     filterTree: settledFilterTree(source.filterTree),
@@ -417,8 +409,6 @@ export function exportQueryOf<TRow>(
     page: paged ? source.page : undefined,
     limit: paged ? source.limit : undefined,
     search: source.search,
-    sortBy: source.sortBy,
-    sortDir: source.sortDir,
     sortLevels: source.sortLevels,
     filters: source.extra,
     filterTree: settledFilterTree(source.filterTree),

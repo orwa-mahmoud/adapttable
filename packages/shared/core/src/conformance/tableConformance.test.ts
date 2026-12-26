@@ -72,7 +72,7 @@ const referenceDriver: ConformanceDriver = {
           limit: scenario.pageSize ?? scenario.rows.length,
           ...(sort === undefined
             ? {}
-            : { sortBy: "age", sortDir: sort === "asc" ? "asc" : "desc" }),
+            : { sortLevels: [{ key: "age", dir: sort }] }),
         },
         { signal: controller.signal }
       );
@@ -94,8 +94,7 @@ const referenceDriver: ConformanceDriver = {
           scenario.onViewChange?.({
             page: state.page + 1,
             limit: scenario.pageSize ?? scenario.rows.length,
-            sortBy: "age",
-            sortDir: sort === "asc" ? "asc" : "desc",
+            sortLevels: [{ key: "age", dir: sort }],
           });
           draw();
         });
@@ -129,14 +128,17 @@ const referenceDriver: ConformanceDriver = {
       for (const activate of container.querySelectorAll(
         '[data-adapttable-part="edit-cell-activate"]'
       )) {
-        activate.addEventListener("keydown", (event) => {
-          if ((event as KeyboardEvent).key !== "Enter") return;
+        const open = (): void => {
           state.editing = {
             rowId: activate.closest("tr")?.getAttribute("data-row-id") ?? "",
             key: activate.closest("td")?.getAttribute("data-column-key") ?? "",
           };
           draw();
+        };
+        activate.addEventListener("keydown", (event) => {
+          if ((event as KeyboardEvent).key === "Enter") open();
         });
+        activate.closest("td")?.addEventListener("dblclick", open);
       }
       container
         .querySelector('[data-adapttable-part="edit-cell-editor"]')
@@ -495,7 +497,7 @@ describe("the table conformance suite", () => {
   const failures: string[] = [];
 
   it("returns every assertion, in order", () => {
-    expect(tests.map((test) => test.name)).toHaveLength(30);
+    expect(tests.map((test) => test.name)).toHaveLength(31);
   });
 
   for (const test of tests) {

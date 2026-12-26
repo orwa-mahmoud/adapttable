@@ -1,4 +1,8 @@
-import { ACTIVE_FILTER_CHIPS, slotRender } from "@adapttable/core/binding";
+import {
+  ACTIVE_FILTER_CHIPS,
+  FILTER_HEADER,
+  slotRender,
+} from "@adapttable/core/binding";
 import { resolveLabels } from "@adapttable/core/locale";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -22,6 +26,7 @@ import {
   useEditableCellModel,
   useTableEditing,
 } from "../src/editing";
+import { cards } from "../src/features/cards";
 import { grouping } from "../src/features/grouping";
 import {
   pinnedSummaryRows,
@@ -39,7 +44,9 @@ import {
   filters,
   filterViewKey,
 } from "../src/filters";
+import { headerFilters } from "../src/header-filters";
 import {
+  type ResolvedTableOptions,
   useDataTableShell,
   type UseDataTableShellResult,
 } from "../src/useDataTableShell";
@@ -78,7 +85,6 @@ describe("integrated optional feature seams", () => {
           columns,
           rowKey: (value: Row) => value.id,
           features: declarations,
-          urlSync: false,
         })
       )
     );
@@ -126,7 +132,11 @@ describe("integrated optional feature seams", () => {
     scope.stop();
   });
   it("keeps only the opened AND/OR tree when the per-field form is off", () => {
-    const panel = (options: { fields?: boolean }) => {
+    const panel = (
+      options: { fields?: boolean },
+      extra: Partial<ResolvedTableOptions<Row>> = {},
+      beside: readonly ComposedFeature<Row>[] = []
+    ) => {
       const scope = effectScope();
       const shell = required(
         scope.run(() =>
@@ -134,7 +144,9 @@ describe("integrated optional feature seams", () => {
             data: [row],
             columns,
             rowKey: (value: Row) => value.id,
+            ...extra,
             features: [
+              ...beside,
               extendFeature(
                 filters<Row>([{ key: "name", type: "text" }], options),
                 [
@@ -143,7 +155,6 @@ describe("integrated optional feature seams", () => {
                 ]
               ),
             ],
-            urlSync: false,
           })
         )
       );
@@ -171,6 +182,17 @@ describe("integrated optional feature seams", () => {
     expect(treeOnly.tree).toHaveBeenCalledWith(
       expect.objectContaining({ defaultExpanded: true })
     );
+    // The headers draw the fields, so the panel holds the builder alone.
+    const inHeaders = [
+      extendFeature(headerFilters(), [slotRender(FILTER_HEADER, () => null)]),
+    ];
+    const withHeaders = panel({}, {}, inHeaders);
+    expect(withHeaders.field).not.toHaveBeenCalled();
+    expect(withHeaders.tree).toHaveBeenCalledOnce();
+    expect(panel({ fields: true }, {}, inHeaders).field).toHaveBeenCalledOnce();
+    // Phone cards have no header to filter from.
+    const onPhone = panel({}, { forceMobile: true }, [cards(), ...inHeaders]);
+    expect(onPhone.field).toHaveBeenCalledOnce();
   });
   it("shares grouped row editing, summary selection geometry and open details", async () => {
     const scope = effectScope();
@@ -197,7 +219,6 @@ describe("integrated optional feature seams", () => {
           columns,
           rowKey: (value: Row) => value.id,
           features,
-          urlSync: false,
         })
       )
     );
@@ -307,7 +328,6 @@ it("suspends combined editing, filters and view controls across KeepAlive and in
         columns,
         rowKey: (value: Row) => value.id,
         features: declarations,
-        urlSync: false,
       });
       return () => h("p", "table");
     },

@@ -1,12 +1,15 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
+  isDangerColor,
+  rowActionAttrs,
   rowActionContent,
+  rowActionMenuContent,
   type RowActionsLayout,
   withProps,
 } from "@adapttable/vue/adapter";
 import { MenuRoot, MenuTrigger } from "@ark-ui/vue";
 import { ark } from "@ark-ui/vue/factory";
-import { Fragment, h, mergeProps } from "vue";
+import { defineComponent, Fragment, h, shallowRef, type VNodeChild } from "vue";
 
 import { arkButton } from "./basic";
 import {
@@ -19,45 +22,26 @@ import { arkTarget } from "./target";
 
 interface ActionClassNames {
   readonly actionButton?: string;
+  readonly rowActionsList?: string;
   readonly rowActionsMenu?: string;
   readonly rowActionsTrigger?: string;
 }
 
-/** Binding guards own availability; Ark owns menu navigation and dismissal. */
-export const ArkRowActions = /* @__PURE__ */ withProps(
-  function ArkRowActions<TRow>(props: {
-    readonly controls: readonly RowActionControl<TRow>[];
-    readonly layout?: RowActionsLayout;
+/**
+ * A row's menu: Ark's root and trigger, and its list from the first sign
+ * that the menu is wanted (the pointer or focus reaching it, a press or a
+ * key). A row whose menu nobody went near holds no positioner, no list and
+ * no portal.
+ */
+const ArkRowMenu = /* @__PURE__ */ defineComponent(
+  (props: {
     readonly label: string;
     readonly classNames: ActionClassNames;
-  }) {
-    const actionAttrs = (action: RowActionControl<TRow>) =>
-      mergeProps(
-        {
-          key: action.key,
-          class: props.classNames.actionButton,
-          onClick: (event: MouseEvent) => event.stopPropagation(),
-        },
-        action.attrs
-      );
-    if (props.layout !== "menu" || props.controls.length === 0)
-      return h(
-        Fragment,
-        null,
-        props.controls.map((action) =>
-          arkButton(actionAttrs(action), rowActionContent(action))
-        )
-      );
-    const item = (action: RowActionControl<TRow>) => {
-      // A menu item is not a button: its state is Ark's, not a native attribute.
-      const attrs = { ...actionAttrs(action) };
-      const disabled = attrs.disabled === true;
-      delete attrs.disabled;
-      delete attrs.type;
-      return arkMenuItem(
-        { ...attrs, value: action.key, disabled },
-        () => action.label
-      );
+    readonly items: () => VNodeChild;
+  }) => {
+    const wanted = shallowRef(false);
+    const want = () => {
+      wanted.value = true;
     };
     const trigger = () =>
       h(
@@ -76,26 +60,82 @@ export const ArkRowActions = /* @__PURE__ */ withProps(
     const menu = () =>
       h(
         MenuRoot,
-        { ...MENU_PRESENCE, positioning: MENU_POSITIONING },
+        { ...MENU_PRESENCE, positioning: MENU_POSITIONING, onOpenChange: want },
         {
           default: () => [
             trigger(),
-            arkMenuContent({ "aria-label": props.label }, () =>
-              props.controls.map(item)
-            ),
+            wanted.value
+              ? arkMenuContent(
+                  {
+                    "aria-label": props.label,
+                    "data-adapttable-part": "row-actions-list",
+                    class: props.classNames.rowActionsList,
+                  },
+                  props.items
+                )
+              : null,
           ],
         }
       );
-    return arkTarget(
-      ark.div,
-      {
-        "data-adapttable-part": "row-actions-menu",
-        class: props.classNames.rowActionsMenu,
-        onPointerdown: (event: PointerEvent) => event.stopPropagation(),
-        onClick: (event: MouseEvent) => event.stopPropagation(),
-      },
-      { default: menu }
-    );
+    return () =>
+      arkTarget(
+        ark.div,
+        {
+          "data-adapttable-part": "row-actions-menu",
+          class: props.classNames.rowActionsMenu,
+          onPointerenter: want,
+          onFocusin: want,
+          onPointerdownCapture: want,
+          onClickCapture: want,
+          onKeydownCapture: want,
+          onPointerdown: (event: PointerEvent) => event.stopPropagation(),
+          onClick: (event: MouseEvent) => event.stopPropagation(),
+        },
+        { default: menu }
+      );
+  },
+  { name: "ArkRowMenu", props: ["label", "classNames", "items"] }
+);
+
+/** Binding guards own availability; Ark owns menu navigation and dismissal. */
+export const ArkRowActions = /* @__PURE__ */ withProps(
+  function ArkRowActions<TRow>(props: {
+    readonly controls: readonly RowActionControl<TRow>[];
+    readonly layout?: RowActionsLayout;
+    readonly label: string;
+    readonly classNames: ActionClassNames;
+  }) {
+    const actionAttrs = (action: RowActionControl<TRow>) =>
+      rowActionAttrs(action, props.classNames.actionButton);
+    if (props.layout !== "menu" || props.controls.length === 0)
+      return h(
+        Fragment,
+        null,
+        props.controls.map((action) =>
+          arkButton(actionAttrs(action), rowActionContent(action))
+        )
+      );
+    const item = (action: RowActionControl<TRow>) => {
+      // A menu item is not a button: its state is Ark's, not a native attribute.
+      const attrs = { ...actionAttrs(action) };
+      const disabled = attrs.disabled === true;
+      delete attrs.disabled;
+      delete attrs.type;
+      return arkMenuItem(
+        {
+          ...attrs,
+          value: action.key,
+          disabled,
+          "data-danger": isDangerColor(action.action.color) ? "" : undefined,
+        },
+        () => rowActionMenuContent(action, "adapttable-ark-ui-menu-item-label")
+      );
+    };
+    return h(ArkRowMenu, {
+      label: props.label,
+      classNames: props.classNames,
+      items: () => props.controls.map(item),
+    });
   },
   ["controls", "layout", "label", "classNames"]
 );

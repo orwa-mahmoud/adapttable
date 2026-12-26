@@ -11,7 +11,9 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { type ColumnInput, DataTable, type DataTableProps } from "../src";
-import { collapsibleColumnGroups } from "../src/column-groups";
+import { cards } from "../src/cards";
+import { collapsibleColumnGroups, columnGroups } from "../src/column-groups";
+import { columnLayout } from "../src/column-layout";
 
 interface Person {
   id: string;
@@ -36,9 +38,7 @@ function mount(
     data,
     columns,
     rowKey: (row) => row.id,
-    urlSync: false,
-    collapsibleColumnGroups: true,
-    features: [collapsibleColumnGroups()],
+    features: [cards(), collapsibleColumnGroups()],
     ...initial,
   });
   const root = document.createElement("div");
@@ -91,9 +91,10 @@ describe("native collapsible column groups", () => {
     );
     expect(toggle.title).toBe("Collapse column group: Person");
     expect(toggle.className).toBe("group-toggle");
-    expect(toggle.parentElement?.getAttribute("scope")).toBe("colgroup");
-    expect(toggle.parentElement?.getAttribute("role")).toBe("columnheader");
-    expect(toggle.parentElement?.className).toBe("group-heading");
+    const heading = toggle.closest("th");
+    expect(heading?.getAttribute("scope")).toBe("colgroup");
+    expect(heading?.getAttribute("role")).toBe("columnheader");
+    expect(heading?.className).toBe("group-heading");
     expect(view.root.querySelectorAll("tbody td")).toHaveLength(2);
     toggle.click();
     await nextTick();
@@ -110,6 +111,23 @@ describe("native collapsible column groups", () => {
     expect(
       view.update.mock.calls.map(([next]) => next.collapsedGroups)
     ).toEqual([["Person"], undefined]);
+  });
+
+  it("draws a toggle only with collapsibleColumnGroups()", async () => {
+    const view = mount({ features: [columnGroups(), columnLayout()] });
+    await nextTick();
+    expect(view.root.querySelector('th[scope="colgroup"]')).not.toBeNull();
+    expect(
+      view.root.querySelector('[data-adapttable-part="column-group-toggle"]')
+    ).toBeNull();
+    view.props.value = {
+      ...view.props.value,
+      features: [collapsibleColumnGroups()],
+    };
+    await nextTick();
+    button(view.root).click();
+    await nextTick();
+    expect(view.root.querySelectorAll("tbody td")).toHaveLength(1);
   });
 
   it("uses localized actions and leaves Enter/Space default activation to the native button in RTL", async () => {
@@ -185,7 +203,7 @@ describe("native collapsible column groups", () => {
     };
     await nextTick();
     expect(button(view.root).getAttribute("aria-expanded")).toBe("true");
-    view.props.value = { ...view.props.value, collapsibleColumnGroups: false };
+    view.props.value = { ...view.props.value, features: [columnGroups()] };
     await nextTick();
     expect(
       view.root.querySelector('[data-adapttable-part="column-group-toggle"]')
@@ -238,8 +256,6 @@ describe("column group host updates and hydration", () => {
           data,
           columns,
           rowKey: (row) => row.id,
-          urlSync: false,
-          collapsibleColumnGroups: true,
           features: [collapsibleColumnGroups()],
           defaultColumnLayout: { collapsedGroups: ["Person"] },
           "onUpdate:columnLayout": update,

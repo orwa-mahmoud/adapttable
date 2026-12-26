@@ -2,6 +2,7 @@
 import { agentApproval, TableAssistant } from "@adapttable/naive-ui/assistant";
 import { batchEditing } from "@adapttable/naive-ui/batch-editing";
 import { bulkActions } from "@adapttable/naive-ui/bulk-actions";
+import { cards } from "@adapttable/naive-ui/cards";
 import { cellNavigation } from "@adapttable/naive-ui/cell-navigation";
 import { cellSpan } from "@adapttable/naive-ui/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/naive-ui/column-groups";
@@ -33,10 +34,12 @@ import { rowAppearance } from "@adapttable/naive-ui/row-appearance";
 import { rowPinning } from "@adapttable/naive-ui/row-pinning";
 import { rowReorder } from "@adapttable/naive-ui/row-reorder";
 import { savedViews, SavedViewsPanel } from "@adapttable/naive-ui/saved-views";
+import { search } from "@adapttable/naive-ui/search";
 import { selection } from "@adapttable/naive-ui/selection";
 import { selectionStats } from "@adapttable/naive-ui/selection-stats";
 import { statusBar } from "@adapttable/naive-ui/status-bar";
 import { tree } from "@adapttable/naive-ui/tree";
+import { urlState } from "@adapttable/naive-ui/url-state";
 import { virtualize } from "@adapttable/naive-ui/virtualize";
 import {
   arDZ,
@@ -176,6 +179,9 @@ export const kit: ShowcaseKit = {
     ),
   select: (props) => h(Select, props),
   DataTable,
+  cards,
+  search,
+  urlState,
   PivotPanel,
   SavedViewsPanel,
   TableAssistant,

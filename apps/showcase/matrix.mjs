@@ -169,7 +169,8 @@ export const SHOWCASE_ADAPTERS = [
     accentDark: "oklch(0.7 0.15 264)",
     pkg: "@adapttable/mui",
     peer: "@mui/material",
-    install: "pnpm add @adapttable/mui @adapttable/core @mui/material",
+    install:
+      "pnpm add @adapttable/mui @adapttable/core @mui/material @emotion/react @emotion/styled",
     provider: "ThemeProvider",
     tagline: "A Material data table, drawn by MUI's own components.",
     surface:
@@ -287,8 +288,7 @@ export const SHOWCASE_ADAPTERS = [
     accentDark: "oklch(0.7 0.16 18)",
     pkg: "@adapttable/angular-unstyled",
     peer: "@angular/core",
-    install:
-      "pnpm add @adapttable/angular-unstyled @adapttable/angular @adapttable/core",
+    install: "pnpm add @adapttable/angular-unstyled @adapttable/angular",
     provider: "",
     tagline:
       "Native elements and no opinions — every style is yours, addressed by part name.",
@@ -339,7 +339,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/ng-zorro",
     peer: "@angular/core",
     install:
-      "pnpm add @adapttable/ng-zorro @adapttable/angular @adapttable/core ng-zorro-antd @angular/forms @angular/router",
+      "pnpm add @adapttable/ng-zorro @adapttable/angular ng-zorro-antd@^22.1.1 @angular/cdk@^22",
     provider: "",
     tagline:
       "Ant Design tables, forms and overlays, with the same optional features and host-owned data.",
@@ -390,7 +390,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/angular-material",
     peer: "@angular/material",
     install:
-      "# Follow the kit setup guide for compatible peers\npnpm add @adapttable/angular-material @adapttable/angular @angular/material@22.2.1 @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.0",
+      "pnpm add @adapttable/angular-material @adapttable/angular @angular/material@^22.2.1 @angular/cdk@^22.2.1",
     provider: "",
     tagline:
       "Angular Material controls and overlays with optional features and host-owned data.",
@@ -441,7 +441,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/ng-bootstrap",
     peer: "@ng-bootstrap/ng-bootstrap",
     install:
-      "# Follow the kit setup guide for compatible peers\npnpm add @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap@21.0.0 @popperjs/core@2.11.8 @angular/forms@^22 @angular/localize@^22 rxjs@^7.4.0",
+      "pnpm ng add @angular/localize\npnpm add @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap@^21.0.0 @popperjs/core@^2.11.8",
     provider: "",
     tagline:
       "ng-bootstrap controls and overlays with optional features and host-owned data.",
@@ -492,7 +492,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/angular-aria",
     peer: "@angular/aria",
     install:
-      "# Follow the kit setup guide for compatible peers\npnpm add @adapttable/angular-aria @adapttable/angular @angular/aria@22.2.1 @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.2",
+      "pnpm add @adapttable/angular-aria @adapttable/angular @angular/aria@^22.2.1 @angular/cdk@^22.2.1",
     provider: "",
     tagline:
       "Angular Aria controls and overlays with optional features and host-owned data.",
@@ -543,7 +543,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/ngx-bootstrap",
     peer: "ngx-bootstrap",
     install:
-      "# Follow the kit setup guide for compatible peers\npnpm add @adapttable/ngx-bootstrap @adapttable/angular ngx-bootstrap@22.0.0 @angular/forms@^22 rxjs@^7.4.0",
+      "pnpm add @adapttable/ngx-bootstrap @adapttable/angular ngx-bootstrap@^22.0.0",
     provider: "",
     tagline:
       "ngx-bootstrap controls and overlays with optional features and host-owned data.",
@@ -594,7 +594,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/angular-cdk",
     peer: "@angular/cdk",
     install:
-      "# Follow the kit setup guide for compatible peers\npnpm add @adapttable/angular-cdk @adapttable/angular @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.2",
+      "pnpm add @adapttable/angular-cdk @adapttable/angular @angular/cdk@^22.2.1",
     provider: "",
     tagline:
       "Angular CDK controls and overlays with optional features and host-owned data.",
@@ -645,7 +645,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/spartan",
     peer: "@spartan-ng/brain",
     install:
-      "# Follow the kit setup guide for compatible peers\npnpm add @adapttable/spartan @adapttable/angular @spartan-ng/brain@1.5.0 @angular/cdk@^22 @angular/forms@^22 rxjs@^7.8.0 tailwindcss@^4 clsx@^2.1.1 tw-animate-css@^1",
+      "pnpm add @adapttable/spartan @adapttable/angular @spartan-ng/brain@^1.5.0 @angular/cdk@^22",
     provider: "",
     tagline:
       "Spartan controls and overlays with optional features and host-owned data.",
@@ -696,7 +696,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/taiga-ui",
     peer: "@taiga-ui/core",
     install:
-      "# Follow the kit setup guide for compatible peers\npnpm add @adapttable/taiga-ui @adapttable/angular @taiga-ui/core@5.26.0 @taiga-ui/kit@5.26.0 @taiga-ui/cdk@5.26.0 @taiga-ui/i18n@5.26.0 @taiga-ui/styles@5.26.0 @taiga-ui/icons@5.26.0 @taiga-ui/event-plugins@^5 @taiga-ui/design-tokens@~0.320.0 @angular/cdk@^22 @angular/forms@^22 @angular/router@^22 rxjs@^7.8.2",
+      "pnpm add @adapttable/taiga-ui @adapttable/angular @taiga-ui/core@^5.26.0 @taiga-ui/kit@^5.26.0 @taiga-ui/cdk@^5.26.0 @taiga-ui/i18n@^5.26.0 @taiga-ui/styles@^5.26.0 @taiga-ui/icons@^5.26.0 @taiga-ui/event-plugins@^5 @angular/cdk@^22",
     provider: "AdaptTaigaRoot",
     tagline:
       "Taiga UI controls and overlays with optional features and host-owned data.",
@@ -776,7 +776,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/element-plus",
     peer: "element-plus",
     install:
-      "pnpm add @adapttable/element-plus @adapttable/vue @adapttable/core element-plus",
+      "pnpm add @adapttable/element-plus @adapttable/vue @adapttable/core element-plus@^2.14.7",
     provider: "",
     tagline: "An Element Plus data table, in Element Plus's own controls.",
     surface:
@@ -793,7 +793,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/ant-design-vue",
     peer: "ant-design-vue",
     install:
-      "pnpm add @adapttable/ant-design-vue @adapttable/vue @adapttable/core ant-design-vue",
+      "pnpm add @adapttable/ant-design-vue @adapttable/vue @adapttable/core ant-design-vue@^4.2.6 --allow-build='!core-js'",
     provider: "",
     tagline:
       "An Ant Design Vue data table, in Ant Design Vue's own components.",
@@ -811,7 +811,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/vuetify",
     peer: "vuetify",
     install:
-      "pnpm add @adapttable/vuetify @adapttable/vue @adapttable/core vuetify",
+      "pnpm add @adapttable/vuetify @adapttable/vue @adapttable/core vuetify@^4.2.4",
     provider: "VApp",
     tagline: "A Material Design data table, drawn by Vuetify's own components.",
     surface:
@@ -828,7 +828,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/naive-ui",
     peer: "naive-ui",
     install:
-      "pnpm add @adapttable/naive-ui @adapttable/vue @adapttable/core naive-ui",
+      "pnpm add @adapttable/naive-ui @adapttable/vue @adapttable/core naive-ui@^2.45.3",
     provider: "",
     tagline: "A Naive UI data table, drawn with Naive UI's own components.",
     surface:
@@ -845,7 +845,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/reka-ui",
     peer: "reka-ui",
     install:
-      "pnpm add @adapttable/reka-ui @adapttable/vue @adapttable/core reka-ui",
+      "pnpm add @adapttable/reka-ui @adapttable/vue @adapttable/core reka-ui@^2.11.0",
     provider: "",
     tagline:
       "A Reka UI data table — accessible primitives in a compact, neutral theme.",
@@ -863,7 +863,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/vue-headless-ui",
     peer: "@headlessui/vue",
     install:
-      "pnpm add @adapttable/vue-headless-ui @adapttable/vue @adapttable/core @headlessui/vue",
+      "pnpm add @adapttable/vue-headless-ui @adapttable/vue @adapttable/core @headlessui/vue@^1.7.23",
     provider: "",
     tagline:
       "A Headless UI data table — accessible Vue primitives in a compact, neutral theme.",
@@ -881,7 +881,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/shadcn-vue",
     peer: "reka-ui",
     install:
-      "pnpm add @adapttable/shadcn-vue @adapttable/vue @adapttable/core reka-ui",
+      "pnpm add @adapttable/shadcn-vue @adapttable/vue @adapttable/core reka-ui@^2.11.0",
     provider: "",
     tagline: "A shadcn-vue data table, styled by the tokens you already own.",
     surface:
@@ -898,7 +898,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/nuxt-ui",
     peer: "@nuxt/ui",
     install:
-      "pnpm add @adapttable/nuxt-ui @adapttable/vue @adapttable/core @nuxt/ui",
+      "pnpm add @adapttable/nuxt-ui @adapttable/vue @adapttable/core @nuxt/ui@^4.11.3 tailwindcss@^4 @iconify-json/lucide --allow-build=vue-demi",
     provider: "UApp",
     tagline: "A Nuxt UI data table, built from Nuxt UI components.",
     surface:
@@ -915,7 +915,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/quasar",
     peer: "quasar",
     install:
-      "pnpm add @adapttable/quasar @adapttable/vue @adapttable/core quasar@2.34.0",
+      "pnpm add @adapttable/quasar @adapttable/vue @adapttable/core quasar@^2.34.0\npnpm add -D @quasar/vite-plugin@^2.0.2",
     provider: "",
     tagline: "A Quasar data table, in Quasar's own components.",
     surface:
@@ -932,7 +932,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/vue-ark-ui",
     peer: "@ark-ui/vue",
     install:
-      "pnpm add @adapttable/vue-ark-ui @adapttable/vue @adapttable/core @ark-ui/vue",
+      "pnpm add @adapttable/vue-ark-ui @adapttable/vue @adapttable/core @ark-ui/vue@^5.40.3",
     provider: "",
     tagline:
       "An Ark UI data table — accessible Vue components in a compact, neutral theme.",
@@ -950,7 +950,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/bootstrap-vue-next",
     peer: "bootstrap-vue-next",
     install:
-      "pnpm add @adapttable/bootstrap-vue-next @adapttable/vue @adapttable/core bootstrap-vue-next bootstrap",
+      "pnpm add @adapttable/bootstrap-vue-next @adapttable/vue @adapttable/core bootstrap-vue-next@^1.5.0 bootstrap@^5.3.9",
     provider: "BApp",
     tagline:
       "A Bootstrap data table for Vue, in BootstrapVue Next's own components.",
@@ -968,7 +968,7 @@ export const SHOWCASE_ADAPTERS = [
     pkg: "@adapttable/vuestic-ui",
     peer: "vuestic-ui",
     install:
-      "pnpm add @adapttable/vuestic-ui @adapttable/vue @adapttable/core vuestic-ui",
+      "pnpm add @adapttable/vuestic-ui @adapttable/vue @adapttable/core vuestic-ui@^1.10.3 --allow-build=vue-demi",
     provider: "",
     tagline: "A Vuestic UI data table, in Vuestic UI's own components.",
     surface:
@@ -1075,6 +1075,7 @@ import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "{pkg}";
 import { filters } from "{pkg}/filters";
 import { savedViews } from "{pkg}/saved-views";
+import { urlState } from "{pkg}/url-state";
 
 const columns: ColumnDef<Person>[] = [
   { key: "name", sortable: true },
@@ -1090,7 +1091,6 @@ const columns: ColumnDef<Person>[] = [
       [data]="rows()"
       [columns]="columns"
       [rowKey]="rowKey"
-      urlKey="people"
       [features]="features"
     />
   \`,
@@ -1101,6 +1101,7 @@ export class People {
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
     filters([]),
+    urlState({ key: "people" }),
     savedViews({ storageKey: "people-views", urlKey: "people" }),
   ];
 }`,
@@ -1109,6 +1110,7 @@ import type { ColumnDef } from "{binding}";
 import { DataTable } from "{pkg}";
 import { filters } from "{pkg}/filters";
 import { savedViews } from "{pkg}/saved-views";
+import { urlState } from "{pkg}/url-state";
 
 defineProps<{ rows: readonly Person[] }>();
 
@@ -1120,6 +1122,7 @@ const columns: ColumnDef<Person>[] = [
 const rowKey = (row: Person) => row.id;
 const features = [
   filters<Person>([]),
+  urlState({ key: "people" }),
   savedViews({ storageKey: "people-views", urlKey: "people" }),
 ];
 </script>
@@ -1129,7 +1132,6 @@ const features = [
     :data="rows"
     :columns="columns"
     :row-key="rowKey"
-    url-key="people"
     :features="features"
   />
 </template>`,
@@ -1151,6 +1153,7 @@ const features = [
   useSavedViews,
 } from "{pkg}";
 import { savedViews } from "{pkg}/saved-views";
+import { urlState } from "{pkg}/url-state";
 
 export function People({ rows, columns }) {
   const views = useSavedViews({
@@ -1171,8 +1174,10 @@ export function People({ rows, columns }) {
         data={rows}
         columns={columns}
         rowKey={(row) => row.id}
-        urlKey="v"
-        features={[savedViews({ storageKey: "people-views" })]}
+        features={[
+          urlState({ key: "v" }),
+          savedViews({ storageKey: "people-views" }),
+        ]}
       />
     </>
   );
@@ -1185,7 +1190,7 @@ export function People({ rows, columns }) {
         "The panel is a bordered Box rather than a Card — Chakra's Card carries padding this list does not want — with a ghost Button per name, an xs Input for renaming, and Badges for the default and read-only markers.",
       antd: "The panel is a small Card using antd's own title slot, each name is a text Button, renaming happens in a small Input, and the default and read-only markers are Tags.",
       radix:
-        "The panel is a size-1 Card with a TextField for renaming and IconButtons that switch from ghost to soft when pressed; the menu is a real Popover, so Escape, outside click and focus return are Radix's.",
+        "The panel is a size-1 Card with a TextField for renaming and IconButtons that switch from ghost to soft when pressed; the menu is a real Popover, so a click outside it is Radix's to answer, and one Escape ends a rename before the next closes the menu.",
       "base-ui":
         "The controls are Base UI's Button and Input, and the panel re-declares the adapter's token class on itself — mounted beside the table it sits outside the table's scope, and every token in it would otherwise resolve to nothing.",
       shadcn:
@@ -1362,9 +1367,9 @@ export function Spend({ rows, fields }) {
       "base-ui":
         "The zones are real fieldsets carrying the adapter's card class, the pickers are Base UI Selects, and the panel re-declares the token class for the same reason the saved-views panel does.",
       shadcn:
-        "The pivot panel is the one surface the preset does not reach: it renders the unstyled adapter's fieldset, legend, selects and buttons with no classes at all, so this zone editor is browser-default until you style it.",
+        "Each zone is a fieldset on bg-card inside border-border with a muted legend, the moves are square icon buttons that highlight on bg-accent, and the pickers are native selects over border-input.",
       tailwind:
-        "The pivot panel takes no class map at all, so its fieldset, legend, selects and buttons are browser defaults — the table below is fully styled, and the zone editor is yours to dress.",
+        "Each zone is a fieldset carrying the map's gray border and rounded corners, the moves are square icon buttons with a gray hover, and the pickers are native selects dressed like the other fields in the map.",
     },
     docs: ["pivot"],
   },
@@ -1649,7 +1654,7 @@ export function People({ rows, onSave }) {
       shadcn:
         "Text, number and select editors all share one class key, so every editor in the table is the same h-8 field over border-input — and a rejected commit reads as a form error in text-destructive, the tone shadcn already uses for one.",
       tailwind:
-        "The editor is a native input or select carrying the map's field classes with an indigo focus ring; the validation and rollback parts carry no classes in this map, so a rejected commit reads as browser-default text.",
+        "The editor is a native input or select carrying the map's field classes with an indigo focus ring; a rejected commit reads as small red text under the field, with its rollback as an underlined button beside it.",
     },
     docs: ["cell-editing", "cell-navigation"],
   },
@@ -1705,6 +1710,7 @@ export class Org {
 import type { ColumnDef } from "{binding}";
 import { DataTable } from "{pkg}";
 import { tree } from "{pkg}/tree";
+import { urlState } from "{pkg}/url-state";
 
 interface Employee {
   id: string;
@@ -1719,6 +1725,7 @@ const columns: ColumnDef<Employee>[] = [{ key: "name" }, { key: "team" }];
 const rowKey = (row: Employee) => row.id;
 const features = [
   tree<Employee>({ getParentId: (row) => row.managerId, treeColumn: "name" }),
+  urlState({ key: "org" }),
 ];
 </script>
 
@@ -1757,6 +1764,7 @@ const features = [
     },
     snippet: `import { DataTable } from "{pkg}";
 import { tree } from "{pkg}/tree";
+import { urlState } from "{pkg}/url-state";
 
 export function Org({ people, columns }) {
   return (
@@ -1766,26 +1774,26 @@ export function Org({ people, columns }) {
       rowKey={(row) => row.id}
       features={[
         tree({ getParentId: (row) => row.managerId, treeColumn: "name" }),
+        urlState({ key: "org" }),
       ]}
-      urlKey="org"
     />
   );
 }`,
     notes: {
       mantine:
         "The branch toggle is a Mantine ActionIcon in the tree column, and the indent is drawn on the kit's own cell — so a nested row is still a Mantine table row.",
-      mui: "The branch toggle is a small IconButton whose caret rotates as it opens; the indent itself is a logical inline padding from the engine, so a nested row is still an ordinary TableRow.",
+      mui: "The branch toggle is a small IconButton whose chevron turns as it opens; the indent itself is a logical inline padding from the engine, so a nested row is still an ordinary TableRow.",
       chakra:
-        "The branch toggle is a ghost IconButton with a rotating caret, and the indent is the engine's logical padding — a nested row stays a Table.Row.",
-      antd: "The branch toggle is a text Button with a rotating caret rather than antd's built-in expand icon, which the adapter draws itself so the label follows the table's locale instead of the provider's.",
+        "The branch toggle is a ghost IconButton whose chevron turns as it opens, and the indent is the engine's logical padding — a nested row stays a Table.Row.",
+      antd: "The branch toggle is a text Button around the engine's chevron rather than antd's built-in expand icon, which the adapter draws itself so the label follows the table's locale instead of the provider's.",
       radix:
-        "The branch toggle is an IconButton around the engine's chevron, which points by writing direction rather than by rotation — so it turns the correct way in a right-to-left layout.",
+        "The branch toggle is an IconButton around the engine's chevron, which points the way the table reads, right-to-left too, and turns down as the branch opens.",
       "base-ui":
-        "The branch toggle is a Base UI Button holding a caret that rotates on open, and the indent is the engine's logical padding on the cell.",
+        "The branch toggle is a Base UI Button holding a chevron that turns as it opens, and the indent is the engine's logical padding on the cell.",
       shadcn:
         "The branch toggle carries exactly the class the group toggle carries — one table can hold both, and two disclosure controls that looked different would read as two mechanisms.",
       tailwind:
-        "The tree parts carry no classes in this map, so the branch toggle is a browser-default button; the engine's indent still lands, which is what keeps the hierarchy legible until you style it.",
+        "The branch toggle is a small rounded button with a gray hover from the map, and a spacer of the same size keeps leaf rows in line; the indent is the engine's.",
     },
     docs: ["tree-data"],
   },
@@ -1795,6 +1803,7 @@ export function Org({ people, columns }) {
       angular: `import { Component, input } from "@angular/core";
 import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "{pkg}";
+import { cards } from "{pkg}/cards";
 
 const columns: ColumnDef<Person>[] = [
   { key: "name", mobileLabel: "" },
@@ -1818,11 +1827,12 @@ export class People {
   readonly rows = input.required<readonly Person[]>();
   readonly columns = columns;
   readonly rowKey = (row: Person) => row.id;
-  readonly features = [];
+  readonly features = [cards()];
 }`,
       vue: `<script setup lang="ts">
 import type { ColumnDef } from "{binding}";
 import { DataTable } from "{pkg}";
+import { cards } from "{pkg}/cards";
 
 defineProps<{ rows: readonly Person[] }>();
 
@@ -1832,10 +1842,16 @@ const columns: ColumnDef<Person>[] = [
   { key: "email", hideOnMobile: true },
 ];
 const rowKey = (row: Person) => row.id;
+const features = [cards()];
 </script>
 
 <template>
-  <DataTable :data="rows" :columns="columns" :row-key="rowKey" />
+  <DataTable
+    :data="rows"
+    :columns="columns"
+    :row-key="rowKey"
+    :features="features"
+  />
 </template>`,
     },
     heads: {
@@ -1850,11 +1866,11 @@ const rowKey = (row: Person) => row.id;
     },
     intros: {
       angular: [
-        "Below the mobile breakpoint every row becomes a card — same columns, same row content, same query state. Use Automatic, Phone cards or Scrollable table to compare the same data without remounting.",
+        "Compose `cards()` and every row becomes a card below the mobile breakpoint — same columns, same row content, same query state. Use Automatic, Phone cards or Scrollable table to compare the same data without remounting.",
         "Per column, `mobileLabel` and `hideOnMobile` tune what a card shows, and on a phone the pager gives way to infinite scroll: the next rows load as the list reaches its end. There is no second layout to build.",
       ],
       "ng-zorro": [
-        "Below the mobile breakpoint every row becomes a card — same columns, same row content, same query state. Use Automatic, Phone cards or Scrollable table to compare the same data without remounting.",
+        "Compose `cards()` and every row becomes a card below the mobile breakpoint — same columns, same row content, same query state. Use Automatic, Phone cards or Scrollable table to compare the same data without remounting.",
         "Per column, `mobileLabel` and `hideOnMobile` tune what a card shows, and on a phone the pager gives way to infinite scroll: the next rows load as the list reaches its end. There is no second layout to build.",
       ],
     },
@@ -1864,12 +1880,13 @@ const rowKey = (row: Person) => row.id;
     description:
       "Responsive {kit} tables with automatic mobile cards or horizontal scrolling, native kit cells, readable field groups and shared selection and query state.",
     intro: [
-      "Below the mobile breakpoint every row becomes a {kit} card. Same columns, same row content, same query state — there is nothing to configure and no second layout to build.",
+      "Compose `cards()` and every row becomes a {kit} card below the mobile breakpoint. Same columns, same row content, same query state — there is no second layout to build.",
       '`paginationMode="auto"` resolves to infinite scroll on phones and a pager on desktop. Per column, `mobileLabel` and `hideOnMobile` tune what a card shows.',
-      "Unlabeled identity fields span the card; labeled details share the available width. Column renderers keep native avatars, badges and progress indicators. Set `forceMobile` to false to keep a horizontally scrolling table on phones.",
+      "Unlabeled identity fields span the card; labeled details share the available width. Column renderers keep native avatars, badges and progress indicators. Without `cards()` the table scrolls sideways on a phone.",
     ],
-    card: "Every row becomes a card on phones. Automatically, with the same state.",
+    card: "Every row becomes a card on phones, with the same state.",
     snippet: `import { DataTable } from "{pkg}";
+import { cards } from "{pkg}/cards";
 
 export function People({ rows, columns }) {
   return (
@@ -1877,6 +1894,7 @@ export function People({ rows, columns }) {
       data={rows}
       columns={columns}
       rowKey={(row) => row.id}
+      features={[cards()]}
       paginationMode="auto"
       mobileBreakpoint={768}
     />
@@ -1896,7 +1914,7 @@ export function People({ rows, columns }) {
       shadcn:
         "Each card is a list item over bg-card and border-border, and density is real: the preset carries compact variants keyed off the density attribute the table writes on its root.",
       tailwind:
-        "Each card is a list item carrying the map's rounded border and dark-mode variants; the map declares no density variants, so the density control changes the attribute without changing this look.",
+        "Each card is a list item carrying the map's rounded border and dark-mode variants; its card classes declare no density variants, so the density control changes the attribute without changing this look.",
     },
     docs: ["mobile"],
   },
@@ -1994,6 +2012,7 @@ const features = [virtualize({ maxHeight: 480 })];
     ],
     card: "100k rows, 40 columns, virtualized rows and columns, sticky chrome.",
     snippet: `import { DataTable } from "{pkg}";
+import { columnLayout } from "{pkg}/column-layout";
 import { virtualize } from "{pkg}/virtualize";
 
 export function Ledger({ rows, columns }) {
@@ -2002,7 +2021,7 @@ export function Ledger({ rows, columns }) {
       data={rows}
       columns={columns}
       rowKey={(row) => row.id}
-      features={[virtualize({ virtualizeColumns: true })]}
+      features={[columnLayout(), virtualize({ virtualizeColumns: true })]}
       maxHeight={600}
       defaultColumnLayout={{ pinned: { name: "start" } }}
     />
@@ -2111,18 +2130,18 @@ export function People({ rows, columns, layout, onLayout }) {
     notes: {
       mantine:
         "The column menu is a Mantine Popover — a Popover rather than a Menu, because the panel holds drag handles and arrow keys have to reorder rather than move a highlight — and every control in it is an ActionIcon.",
-      mui: "The menu is a Popover rather than a Menu, so the grip's arrow keys reorder columns instead of walking menu items; visibility is an eye IconButton reporting aria-pressed rather than a checkbox.",
+      mui: "The menu is a Popover rather than a Menu, so the grip's arrow keys reorder columns instead of walking menu items; visibility is an eye IconButton named for what a press does rather than a checkbox.",
       chakra:
-        "The menu is a Chakra Popover portalled out of the table, visibility is an eye IconButton with aria-pressed, and a pinned column's button turns solid — the sortable header itself is Chakra's styled button factory rather than a Button.",
-      antd: "The menu is a controlled antd Popover with its content padding stripped, flipped by writing direction, and closed by a keydown listener the adapter adds — antd's Popover has no Escape handling of its own.",
+        "The menu is a Chakra Popover portalled out of the table, visibility is an eye IconButton named for what a press does, and a pinned column's button turns solid — the sortable header itself is Chakra's styled button factory rather than a Button.",
+      antd: "The menu is a controlled antd Popover with its content padding stripped and flipped by writing direction. Escape closes one layer at a time: a select's open list or a rename first, then the menu.",
       radix:
-        "The menu is a Radix Popover, so Escape and outside click come free, and the drag grip is a real IconButton carrying the keyboard reorder keys rather than a decorative handle.",
+        "The menu is a Radix Popover, so a click outside it is Radix's to answer, and the drag grip is a real IconButton carrying the keyboard reorder keys rather than a decorative handle.",
       "base-ui":
         "The menu is a Base UI Popover mounted through its own portal and positioner, with an eye button per column and a grip that reorders from the keyboard as well as by drag.",
       shadcn:
         "The menu is a native disclosure — a positioned panel that closes on outside pointer-down and Escape — over bg-card, with hidden columns struck through in text-muted-foreground rather than merely dimmed.",
       tailwind:
-        "The button, panel, grip, pin and resize handle all carry the map's classes, with an indigo active state; the search box, bulk buttons and overflow submenu are not in the map, so those read as browser defaults.",
+        "The button, panel, grip, pin and resize handle all carry the map's classes, with an indigo active state; the search box takes the same focus ring as the filter fields, and the bulk buttons and the overflow submenu sit in the same gray scale.",
     },
     docs: ["column-management", "columns"],
   },
@@ -2134,6 +2153,7 @@ import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "{pkg}";
 import { filters } from "{pkg}/filters";
 import { headerFilters } from "{pkg}/header-filters";
+import { urlState } from "{pkg}/url-state";
 
 const columns: ColumnDef<Person>[] = [
   { key: "name", filter: "text" },
@@ -2150,8 +2170,6 @@ const columns: ColumnDef<Person>[] = [
       [data]="rows()"
       [columns]="columns"
       [rowKey]="rowKey"
-      urlKey="f"
-      filtersMode="popover"
       [features]="features"
     />
   \`,
@@ -2160,13 +2178,18 @@ export class People {
   readonly rows = input.required<readonly Person[]>();
   readonly columns = columns;
   readonly rowKey = (row: Person) => row.id;
-  readonly features = [filters([]), headerFilters()];
+  readonly features = [
+    filters([], { mode: "popover" }),
+    headerFilters(),
+    urlState({ key: "f" }),
+  ];
 }`,
       vue: `<script setup lang="ts">
 import type { ColumnDef } from "{binding}";
 import { DataTable } from "{pkg}";
 import { filters } from "{pkg}/filters";
 import { headerFilters } from "{pkg}/header-filters";
+import { urlState } from "{pkg}/url-state";
 
 defineProps<{ rows: readonly Person[] }>();
 
@@ -2177,7 +2200,11 @@ const columns: ColumnDef<Person>[] = [
   { key: "hiredAt", filter: "dateRange" },
 ];
 const rowKey = (row: Person) => row.id;
-const features = [filters<Person>([], { mode: "popover" }), headerFilters()];
+const features = [
+  filters<Person>([], { mode: "popover" }),
+  headerFilters(),
+  urlState({ key: "f" }),
+];
 </script>
 
 <template>
@@ -2185,7 +2212,6 @@ const features = [filters<Person>([], { mode: "popover" }), headerFilters()];
     :data="rows"
     :columns="columns"
     :row-key="rowKey"
-    url-key="f"
     :features="features"
   />
 </template>`,
@@ -2215,6 +2241,7 @@ const features = [filters<Person>([], { mode: "popover" }), headerFilters()];
     card: "Operators, an AND/OR tree, chips, and find in the same URL.",
     snippet: `import { DataTable, type ColumnDef } from "{pkg}";
 import { filters } from "{pkg}/filters";
+import { urlState } from "{pkg}/url-state";
 
 const columns: ColumnDef<Person>[] = [
   { key: "name", filter: "text" },
@@ -2232,9 +2259,7 @@ export function People({ rows }) {
       data={rows}
       columns={columns}
       rowKey={(row) => row.id}
-      features={[filters([])]}
-      filtersMode="popover"
-      urlKey="f"
+      features={[filters([], { mode: "popover" }), urlState({ key: "f" })]}
     />
   );
 }`,
@@ -2252,7 +2277,7 @@ export function People({ rows }) {
       shadcn:
         "Plain DOM has no collision detection, so the popover clamps itself to the viewport in script; the drawer is a real modal dialog with its own focus trap, and a checkbox option hides its native box and turns the whole label into the swatch.",
       tailwind:
-        "The backdrop, panel, popover and every filter input carry the map's classes with an indigo focus ring, and a checked option fills its label in indigo; the checklist and the AND/OR builder are not in the map, so they read as browser defaults.",
+        "The backdrop, panel, popover and every filter input carry the map's classes with an indigo focus ring, and a checked option fills its label in indigo; the checklist and the AND/OR builder are drawn from the same map.",
     },
     intros: {
       angular: [
@@ -2547,7 +2572,7 @@ export function People({ rows, columns, onArchive }) {
     notes: {
       mantine:
         "Every box is a Mantine Checkbox, indeterminate state included, and the bulk bar that appears above the table is built from Mantine Buttons.",
-      mui: "Every box is a MUI Checkbox in a checkbox-padded TableCell, indeterminate included, and the bulk bar is a Stack of contained Buttons with a Tooltip explaining any action it has to disable.",
+      mui: "Every box is an MUI Checkbox in a checkbox-padded TableCell, indeterminate included, and the bulk bar is a Stack of contained Buttons with a Tooltip explaining any action it has to disable.",
       chakra:
         "Every box is Chakra's Checkbox — v3 spells the mixed state as a checked value rather than a flag — and the bulk bar is an HStack of Buttons above the table.",
       antd: "The row boxes come from antd's own rowSelection API rather than a column the adapter draws, so the part name lands inside the cell here; the bulk bar is an antd Alert banner with its action slot, which is antd's own batch-operation pattern.",
@@ -2569,6 +2594,7 @@ export function People({ rows, columns, onArchive }) {
 import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "{pkg}";
 import { groupingPanel } from "{pkg}/grouping-panel";
+import { urlState } from "{pkg}/url-state";
 
 const columns: ColumnDef<Person>[] = [
   { key: "name" },
@@ -2585,7 +2611,6 @@ const columns: ColumnDef<Person>[] = [
       [data]="rows()"
       [columns]="columns"
       [rowKey]="rowKey"
-      urlKey="g"
       [features]="features"
     />
   \`,
@@ -2594,12 +2619,16 @@ export class People {
   readonly rows = input.required<readonly Person[]>();
   readonly columns = columns;
   readonly rowKey = (row: Person) => row.id;
-  readonly features = [groupingPanel(["team", "status"])];
+  readonly features = [
+    groupingPanel(["team", "status"]),
+    urlState({ key: "g" }),
+  ];
 }`,
       vue: `<script setup lang="ts">
 import type { ColumnDef } from "{binding}";
 import { DataTable } from "{pkg}";
 import { groupingPanel } from "{pkg}/grouping-panel";
+import { urlState } from "{pkg}/url-state";
 
 defineProps<{ rows: readonly Person[] }>();
 
@@ -2610,7 +2639,10 @@ const columns: ColumnDef<Person>[] = [
   { key: "budget", aggregatable: { operations: ["sum", "avg"] } },
 ];
 const rowKey = (row: Person) => row.id;
-const features = [groupingPanel(["team", "status"])];
+const features = [
+  groupingPanel(["team", "status"]),
+  urlState({ key: "g" }),
+];
 </script>
 
 <template>
@@ -2618,7 +2650,6 @@ const features = [groupingPanel(["team", "status"])];
     :data="rows"
     :columns="columns"
     :row-key="rowKey"
-    url-key="g"
     :features="features"
   />
 </template>`,
@@ -2659,6 +2690,7 @@ const features = [groupingPanel(["team", "status"])];
     card: "Drag, keyboard and mobile grouping controls with live aggregation overrides.",
     snippet: `import { DataTable } from "{pkg}";
 import { groupingPanel } from "{pkg}/grouping-panel";
+import { urlState } from "{pkg}/url-state";
 
 export function People({ rows, columns }) {
   return (
@@ -2670,6 +2702,7 @@ export function People({ rows, columns }) {
         groupingPanel(["team", "status"], {
           groupFooters: true,
         }),
+        urlState({ key: "g" }),
       ]}
     />
   );
@@ -2682,13 +2715,13 @@ export function People({ rows, columns }) {
         "A group header is a Table.Row with a spanning cell — IconButton chevron, Chakra Checkbox, Text label and count — and the footer is that same row with its controls removed.",
       antd: "Group headers and footers are records spliced into antd's own dataSource and spanned through its onCell hook, so grouping happens inside antd's Table rather than around it; the summary row is antd's Table.Summary.",
       radix:
-        "A group header is a real Table.Row with a spanning cell, and its toggle wraps the engine's chevron — which points by writing direction rather than rotating, so it reads correctly right-to-left.",
+        "A group header is a real Table.Row with a spanning cell, and its toggle wraps the engine's chevron, which points the way the table reads, right-to-left too, and turns down as the group opens.",
       "base-ui":
         "A group header is a table row with a spanning cell carrying the indent, a Base UI Checkbox for the tri-state group selection, and the engine's chevron inside a Base UI Button.",
       shadcn:
         "A group row sits on bg-muted, and the footer flips the rule rather than the colour — same surface, a top border instead of a bottom one — so a group reads as opening and closing on the same note.",
       tailwind:
-        "The group row, toggle, label, count and aggregate all carry the map's classes with a dark variant; group footers and the show-more row are not in the map, so those two read as browser defaults.",
+        "The group row, toggle, label, count and aggregate all carry the map's classes with a dark variant, and so do the group footers and the show-more row.",
     },
     docs: ["row-grouping", "pinned-summary-rows", "row-reordering"],
   },
@@ -2858,7 +2891,7 @@ export function People({ rows }) {
         "A group header is a centred Table.ColumnHeader spanning its children, with a Chakra IconButton chevron; a collapsed stub keeps the name on the control, not as a lonely caption.",
       antd: "Grouped columns are antd's own parent columns with children, so the spanning header is antd's — the chevron is antd's Button, and a collapsed stub hides the caption while the accessible name still says Delivery.",
       radix:
-        "A group header is a centred Radix ColumnHeaderCell spanning its children, with the kit Button around the chevron; a collapsed stub keeps the name on the accessible label.",
+        "A group header is a centred Radix ColumnHeaderCell spanning its children, with an IconButton around the chevron; a collapsed stub keeps the name on the accessible label.",
       "base-ui":
         "A group header is a centred Base UI ColumnHeaderCell spanning its children, with a Base UI Button chevron; a collapsed stub keeps the name on the control.",
       shadcn:
@@ -2902,7 +2935,6 @@ import { filters } from "{pkg}/filters";
     <adapt-data-table
       [data]="rows()" [columns]="columns()" [rowKey]="rowKey"
       [dir]="dir" [labels]="labels" [features]="features"
-      filtersMode="popover"
     />
   \`,
 })
@@ -2912,7 +2944,11 @@ export class ArabicPeople {
   readonly rowKey = (row: Person) => row.id;
   readonly dir = getDirection("ar");
   readonly labels = getLabels("ar");
-  readonly features = [filters([{ key: "name", type: "text", label: "الاسم" }])];
+  readonly features = [
+    filters([{ key: "name", type: "text", label: "الاسم" }], {
+      mode: "popover",
+    }),
+  ];
 }`,
       vue: `<script setup lang="ts">
 import { getDirection } from "@adapttable/i18n";
@@ -2955,6 +2991,7 @@ const features = [
     ],
     card: "Arabic strings, a flipped axis, and a popover that opens from the right edge.",
     snippet: `import { DataTable } from "{pkg}";
+import { filters } from "{pkg}/filters";
 
 export function People({ rows, columns }) {
   return (
@@ -2963,7 +3000,11 @@ export function People({ rows, columns }) {
       columns={columns}
       rowKey={(row) => row.id}
       locale="ar"
-      filtersMode="popover"
+      features={[
+        filters([{ key: "name", type: "text", label: "الاسم" }], {
+          mode: "popover",
+        }),
+      ]}
     />
   );
 }`,
@@ -2989,8 +3030,11 @@ export function People({ rows, columns }) {
     slug: "realtime",
     snippets: {
       angular: `import { Component, input, signal } from "@angular/core";
-import type { ColumnDef } from "@adapttable/angular";
-import { applyRowPatches, updateRow } from "@adapttable/core";
+import {
+  applyRowPatches,
+  type ColumnDef,
+  updateRow,
+} from "@adapttable/angular";
 import { AdaptDataTable } from "{pkg}";
 
 @Component({
@@ -3070,7 +3114,7 @@ export function People({ rows, columns, setRows }) {
     notes: {
       mantine:
         "The feed beside the table is the host's chrome; the rows themselves are Mantine table rows, and a patched budget is the same cell with a new value.",
-      mui: "The feed is the host's chrome; a patched budget is a MUI TableCell that re-renders with the new number, inside the same TableRow that was already there.",
+      mui: "The feed is the host's chrome; a patched budget is an MUI TableCell that re-renders with the new number, inside the same TableRow that was already there.",
       chakra:
         "The feed is the host's chrome; a patched budget is a Chakra Table.Cell that re-renders with the new number, inside the same Table.Row.",
       antd: "The feed is the host's chrome; a patched budget re-renders through antd's own Table cell, so the row stays an antd record rather than being swapped for a new one.",
@@ -3105,6 +3149,7 @@ import { AdaptDataTable } from "{pkg}";
 import { cellSpan } from "{pkg}/cell-span";
 import { rowActions } from "{pkg}/row-actions";
 import { rowPinning } from "{pkg}/row-pinning";
+import { urlState } from "{pkg}/url-state";
 
 const columns: ColumnDef<Person>[] = [{ key: "name" }, { key: "team" }];
 
@@ -3143,6 +3188,7 @@ export class People {
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
     rowPinning(),
+    urlState({ key: "people" }),
     cellSpan(spanTeam),
     rowActions<Person>([], { layout: "menu" }),
   ];
@@ -3153,6 +3199,7 @@ import { DataTable } from "{pkg}";
 import { cellSpan } from "{pkg}/cell-span";
 import { rowActions } from "{pkg}/row-actions";
 import { rowPinning } from "{pkg}/row-pinning";
+import { urlState } from "{pkg}/url-state";
 
 defineProps<{ rows: readonly Person[] }>();
 
@@ -3176,7 +3223,12 @@ function spanTeam({
   return rowSpan > 1 ? { rowSpan } : undefined;
 }
 
-const features = [rowPinning(), cellSpan(spanTeam), rowActions<Person>([])];
+const features = [
+  rowPinning(),
+  urlState({ key: "people" }),
+  cellSpan(spanTeam),
+  rowActions<Person>([]),
+];
 </script>
 
 <template>
@@ -3206,18 +3258,19 @@ const features = [rowPinning(), cellSpan(spanTeam), rowActions<Person>([])];
     intros: {
       angular: [
         "A row is more than a record. Pin it to the top or the bottom from its 3-dot menu, and merge a team that runs down consecutive rows so the name is written once.",
-        '`rowPinning()`, `cellSpan()` and a `"menu"` row-actions layout are what this page turns on. The table holds the pinned rows and keeps them in the URL, so a reload or a shared link keeps them where they were; pass `pinnedRowIds` to hold them yourself.',
+        '`rowPinning()`, `cellSpan()` and a `"menu"` row-actions layout are what this page turns on. The table holds the pinned rows and `urlState()` keeps them in the URL, so a reload or a shared link keeps them where they were; pass `pinnedRowIds` to hold them yourself.',
         "Grouping and trees refuse pinning: a nested list is not a flat pin stack. The pin keeps a team merge together — the person moves, the team stays one cell.",
       ],
       "ng-zorro": [
         "A row is more than a record. Pin it to the top or the bottom from its 3-dot menu, and merge a team that runs down consecutive rows so the name is written once.",
-        '`rowPinning()`, `cellSpan()` and a `"menu"` row-actions layout are what this page turns on. The table holds the pinned rows and keeps them in the URL, so a reload or a shared link keeps them where they were; pass `pinnedRowIds` to hold them yourself.',
+        '`rowPinning()`, `cellSpan()` and a `"menu"` row-actions layout are what this page turns on. The table holds the pinned rows and `urlState()` keeps them in the URL, so a reload or a shared link keeps them where they were; pass `pinnedRowIds` to hold them yourself.',
         "Grouping and trees refuse pinning: a nested list is not a flat pin stack. The pin keeps a team merge together — the person moves, the team stays one cell.",
       ],
     },
     snippet: `import { DataTable } from "{pkg}";
 import { cellSpan } from "{pkg}/cell-span";
 import { rowPinning } from "{pkg}/row-pinning";
+import { urlState } from "{pkg}/url-state";
 
 export function People({ rows, columns, setPinned, spanTeam }) {
   return (
@@ -3229,6 +3282,7 @@ export function People({ rows, columns, setPinned, spanTeam }) {
       features={[
         rowPinning({ onPinnedRowIdsChange: setPinned }),
         cellSpan(spanTeam),
+        urlState({ key: "people" }),
       ]}
     />
   );
@@ -3236,7 +3290,7 @@ export function People({ rows, columns, setPinned, spanTeam }) {
     notes: {
       mantine:
         "Pin and delete live in a Mantine Menu, and a Team merge is one Table.Td with rowspan — the same row chrome as the rest of a Mantine table. The drag grip lives on the row-reordering page.",
-      mui: "Pin and delete live in a MUI Menu, and a Team merge is one TableCell with rowSpan inside the same TableRow the unmerged cells sit on. The drag grip lives on the row-reordering page.",
+      mui: "Pin and delete live in an MUI Menu, and a Team merge is one TableCell with rowSpan inside the same TableRow the unmerged cells sit on. The drag grip lives on the row-reordering page.",
       chakra:
         "Pin and delete live in a Chakra Menu, and a Team merge is one Table.Cell with rowSpan. The drag grip lives on the row-reordering page.",
       antd: "Pin and delete live in an antd Dropdown, and a Team merge is rowspan through antd's onCell hook so the span happens inside antd's Table. The drag grip lives on the row-reordering page.",
@@ -3260,7 +3314,7 @@ export function People({ rows, columns, setPinned, spanTeam }) {
       "Expand a {kit} table row to a nested detail table. Each child has its own columns, row IDs and controls; explore the working {framework} example.",
     intro: [
       "Open a row and the panel holds another {kit} table — the same component, not a hand-built list. Each person has recent orders; the inner table has its own columns and row keys.",
-      "`nestedTable()` mounts the kit's DataTable with defaults that keep the two tables from fighting over the URL. Rows with no nested table can still use `rowDetail()`.",
+      "`nestedTable()` mounts the kit's DataTable with defaults that label it and match its density to the parent. Rows with no nested table can still use `rowDetail()`.",
       "The expand chevron and both tables are {kit}.",
     ],
     card: "A real table under a row — same engine, own columns, own keys.",
@@ -3289,7 +3343,6 @@ interface Customer {
       [data]="row().orders"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="defaults().urlSync"
       [searchable]="defaults().searchable"
       [tableLabel]="defaults().tableLabel"
     />
@@ -3509,8 +3562,7 @@ export function People({ rows, columns }) {
     slug: "row-reordering",
     snippets: {
       angular: `import { Component, input, signal } from "@angular/core";
-import { applyRowReorder } from "@adapttable/core";
-import type { ColumnDef } from "@adapttable/angular";
+import { applyRowReorder, type ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "{pkg}";
 import { rowReorder } from "{pkg}/row-reorder";
 
@@ -3629,7 +3681,7 @@ export function Tasks({ rows, setRows, columns }) {
     notes: {
       mantine:
         "The grip is a Mantine ActionIcon and the confirmation is a Mantine Menu — Space, arrows and Escape stay on the same control the rest of a Mantine table already uses.",
-      mui: "The grip is an IconButton and the confirmation is a MUI Menu of MenuItems, so a keyboard drop lands in the same overlay pattern as the row-action menu.",
+      mui: "The grip is an IconButton and the confirmation is an MUI Menu of MenuItems, so a keyboard drop lands in the same overlay pattern as the row-action menu.",
       chakra:
         "The grip is a Chakra IconButton and the confirmation is a Chakra Menu; pending host confirmation disables the handle rather than leaving a second drag live.",
       antd: "The grip is antd's own handle column and the confirmation is an antd Dropdown, so a drop that needs approval uses the same overlay antd already uses for row actions.",
@@ -3895,10 +3947,10 @@ const transport: AssistantTransport = {
     if (!text.toLowerCase().includes("sort")) {
       return { text: "Try: sort salaries highest first." };
     }
-    const key = "view.setSort";
+    const key = "view.setSortLevels";
     const result = await session.execute(
       key,
-      { key: "salary", dir: "desc" },
+      { levels: [{ key: "salary", dir: "desc" }] },
       session.manifest().viewRevision,
       crypto.randomUUID(),
       signal
@@ -3917,7 +3969,7 @@ const transport: AssistantTransport = {
   template: \`
     <adapt-data-table
       [data]="rows" [columns]="columns" [rowKey]="rowKey"
-      [features]="features" [urlSync]="false"
+      [features]="features"
     />
     <adapt-table-assistant [props]="props()" />
   \`,
@@ -3965,10 +4017,10 @@ const transport: AssistantTransport = {
     if (!text.toLowerCase().includes("sort")) {
       return { text: "Try: sort salaries highest first." };
     }
-    const key = "view.setSort";
+    const key = "view.setSortLevels";
     const result = await session.execute(
       key,
-      { key: "salary", dir: "desc" },
+      { levels: [{ key: "salary", dir: "desc" }] },
       session.manifest().viewRevision,
       crypto.randomUUID(),
       signal
@@ -4010,7 +4062,7 @@ const features = [tableAgent({
 <template>
   <DataTable
     :data="rows" :columns="columns" :row-key="rowKey"
-    :features="features" :url-sync="false"
+    :features="features"
   />
   <TableAssistant
     :assistant="assistant.view.value"
@@ -4149,6 +4201,9 @@ const otherKitsPhrase = (adapter) => {
   return `${word} other ${count === 1 ? "kit" : "kits"}`;
 };
 
+/** Kit names that open with a vowel sound: "an MUI table", "an NG-ZORRO grid". */
+const OPENS_WITH_VOWEL_SOUND = /^(?:[aeiou]|mui\b|ngx?\b)/iu;
+
 /**
  * Fill `{kit}`, `{pkg}` and `{peer}` from an adapter, `{featureCount}` with how
  * many feature pages it has and `{otherKits}` with how many other kits share its
@@ -4162,6 +4217,10 @@ const otherKitsPhrase = (adapter) => {
  */
 export const fillTemplate = (text, adapter, framework = frameworkOf(adapter)) =>
   text
+    .replaceAll(
+      /\b(a) (?=\{kit\})/giu,
+      OPENS_WITH_VOWEL_SOUND.test(adapter.label) ? "$1n " : "$1 "
+    )
     .replaceAll(
       "{kit} {framework}",
       adapter.label

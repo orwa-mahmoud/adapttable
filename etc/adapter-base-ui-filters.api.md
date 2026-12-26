@@ -8,6 +8,7 @@ import { AdapterFiltersFeature } from '@adapttable/react/adapter';
 import { filterTypes } from '@adapttable/react/features';
 import { FilterTypeSpec } from '@adapttable/react/adapter';
 import { FilterWidget } from '@adapttable/react/adapter';
+import { RowTypedFactory } from '@adapttable/react/adapter';
 
 // @public
 export const booleanFilterWidget: FilterWidget;
@@ -16,13 +17,13 @@ export const booleanFilterWidget: FilterWidget;
 export const checklistFilterWidget: FilterWidget;
 
 // @public
-export const filters: AdapterFiltersFeature;
+export const filters: RowTypedFactory<AdapterFiltersFeature>;
 
 // @public
-export function filtersDeclared(widgets: readonly FilterWidget[], specs: readonly FilterTypeSpec[]): AdapterFiltersFeature;
+export function filtersDeclared(widgets: readonly FilterWidget[], specs: readonly FilterTypeSpec[]): RowTypedFactory<AdapterFiltersFeature>;
 
 // @public
-export function filtersWith(widgets: readonly FilterWidget[]): AdapterFiltersFeature;
+export function filtersWith(widgets: readonly FilterWidget[]): RowTypedFactory<AdapterFiltersFeature>;
 
 export { filterTypes }
 

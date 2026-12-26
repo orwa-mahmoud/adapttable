@@ -13,6 +13,7 @@
  * "undo that paste" — and it is why the batch routes come through here rather
  * than each cell recording itself.
  */
+
 import { type EditHistoryState } from "@adapttable/core";
 import {
   createEditHistory,
@@ -27,6 +28,8 @@ export { type EditHistoryEntry, type EditHistoryState } from "@adapttable/core";
 export { asBatchGesture, asGesture } from "@adapttable/core/editing";
 
 import type { ColumnDef } from "../columnDef";
+import { useKept } from "../hooks/useKept";
+import { useRowRekeyMoves } from "../hooks/useRowRekeyMoves";
 import type { EditHistoryOptions } from "../props";
 import { TableStoreContext } from "../state/tableStoreContext";
 
@@ -57,6 +60,8 @@ export interface UseEditHistoryOptions<TRow> {
   columns: readonly ColumnDef<TRow>[];
   /** The host's commit channel — every replay goes back out through it. */
   onCellEdit?: (row: TRow, key: string, nextValue: unknown) => unknown;
+  /** Row identity, so an undo follows a row that was given another id. */
+  getRowId?: (row: TRow) => string;
 }
 
 /**
@@ -77,6 +82,7 @@ export function useEditHistory<TRow>(
     createEditHistory<TRow>(options, { store: table })
   );
   history.configure(options);
+  useRowRekeyMoves(history);
   const counts = useSyncExternalStore(
     history.subscribe,
     history.getSnapshot,
@@ -101,6 +107,8 @@ export interface TableEditHistoryProps<TRow> {
   columns: readonly ColumnDef<TRow>[];
   /** The host's commit channel. */
   onCellEdit?: (row: TRow, key: string, nextValue: unknown) => unknown;
+  /** Row identity, so an undo follows a row that was given another id. */
+  getRowId?: (row: TRow) => string;
 }
 
 /**
@@ -122,13 +130,19 @@ export function useTableEditHistory<TRow>(props: TableEditHistoryProps<TRow>): {
   onCellEdit:
     ((row: TRow, key: string, nextValue: unknown) => unknown) | undefined;
 } {
-  const { editHistory, columns, onCellEdit } = props;
+  const { editHistory, columns, onCellEdit, getRowId } = props;
   const { enabled, depth } = resolveEditHistory(editHistory);
-  const history = useEditHistory<TRow>({ enabled, depth, columns, onCellEdit });
+  const history = useEditHistory<TRow>({
+    enabled,
+    depth,
+    columns,
+    onCellEdit,
+    getRowId,
+  });
   const record = history.record;
   const recording = useMemo(
     () => recordingCellEdit(onCellEdit, record),
     [onCellEdit, record]
   );
-  return { history, onCellEdit: recording };
+  return useKept({ history, onCellEdit: recording });
 }

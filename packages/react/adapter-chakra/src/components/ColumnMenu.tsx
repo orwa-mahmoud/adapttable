@@ -38,36 +38,36 @@ const FILLED = "teal";
  * one outlined button, at the toolbar's size; the rest are compact and quiet
  * unless filled.
  */
-export const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function Button(
-    {
-      elementRef,
-      variant = "text",
-      tone: _tone,
-      fullWidth: _fullWidth,
-      justify: _justify,
-      busy: _busy,
-      ...rest
-    },
-    ref
-  ) {
-    "use no memo";
-    const trigger = variant === "outlined";
-    let look: "ghost" | "outline" | "solid" = "ghost";
-    if (trigger) look = "outline";
-    else if (variant === "filled") look = "solid";
-    return (
-      <ChakraButton
-        ref={mergeRefs(ref, elementRef)}
-        type="button"
-        size={trigger ? "sm" : "xs"}
-        variant={look}
-        colorPalette={variant === "filled" ? FILLED : undefined}
-        {...rest}
-      />
-    );
-  }
-);
+export const Button = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function Button(
+  {
+    elementRef,
+    variant = "text",
+    tone: _tone,
+    fullWidth: _fullWidth,
+    justify: _justify,
+    busy: _busy,
+    ...rest
+  },
+  ref
+) {
+  const trigger = variant === "outlined";
+  let look: "ghost" | "outline" | "solid" = "ghost";
+  if (trigger) look = "outline";
+  else if (variant === "filled") look = "solid";
+  return (
+    <ChakraButton
+      ref={mergeRefs(ref, elementRef)}
+      type="button"
+      size={trigger ? "sm" : "xs"}
+      variant={look}
+      colorPalette={variant === "filled" ? FILLED : undefined}
+      {...rest}
+    />
+  );
+});
 
 /** Quiet; a pinned column's pin is filled, an unpinned one grey. */
 function IconButton({
@@ -79,7 +79,6 @@ function IconButton({
   busy: _busy,
   ...rest
 }: Readonly<KitIconButtonProps>) {
-  "use no memo";
   const filled = variant === "filled";
   let color: string | undefined;
   if (filled) color = FILLED;
@@ -109,7 +108,6 @@ function Select({
   style,
   "aria-label": ariaLabel,
 }: Readonly<KitSelectProps>) {
-  "use no memo";
   return (
     <Field.Root disabled={disabled} className={className} style={style}>
       {label ? <Field.Label fontSize="xs">{label}</Field.Label> : null}
@@ -144,7 +142,6 @@ function RenameField({
   onBlur,
   onKeyDown,
 }: Readonly<KitRenameFieldProps>): ReactElement {
-  "use no memo";
   return (
     <Field.Root invalid={error !== undefined}>
       <Field.Label
@@ -197,7 +194,6 @@ export function Popover({
   dir,
   "aria-label": label,
 }: Readonly<KitPopoverProps>) {
-  "use no memo";
   return (
     <ChakraPopover.Root
       open={open}

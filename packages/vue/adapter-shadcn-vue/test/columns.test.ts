@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { columnMenu } from "../src/column-menu";
 import { filters } from "../src/filters";
 import {
@@ -85,7 +86,10 @@ describe("shadcn managed Columns", () => {
     expect(document.activeElement).toBe(trigger);
   });
   it("uses binding visibility/pinning and direct rename without owning column state", async () => {
-    const { root } = mountFeatures([columnMenu()], { columns });
+    const renamed = vi.fn();
+    const { root } = mountFeatures([columnMenu({ onRename: renamed })], {
+      columns,
+    });
     await open(root);
     const hide = find<HTMLButtonElement>(
       document.body,
@@ -113,6 +117,7 @@ describe("shadcn managed Columns", () => {
     await write(input, "Person");
     key(input, "Enter");
     await tick();
+    expect(renamed).toHaveBeenCalledExactlyOnceWith("name", "Person");
     expect(
       root.querySelector('th[data-column-key="name"]')?.textContent
     ).toContain("Person");
@@ -137,8 +142,9 @@ describe("shadcn managed Columns", () => {
     );
   });
   it("keeps portaled direction live and retires menus when features deactivate", async () => {
-    const { root, props } = mountFeatures([columnMenu()], {
+    const { root, props } = mountFeatures([cards(), columnMenu()], {
       columns,
+
       forceMobile: true,
     });
     await open(root);
@@ -203,7 +209,6 @@ describe("shadcn managed Columns", () => {
             columns,
             rowKey: (row) => row.id,
             searchable: false,
-            urlSync: false,
             features: [columnMenu()],
           }),
       })

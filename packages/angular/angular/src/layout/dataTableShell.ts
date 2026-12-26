@@ -1,43 +1,35 @@
 /** Shared Angular signals and lifecycle above injectDataTable; kits own all rendered controls. */
 import {
   AdaptCellTemplate,
+  ADAPTTABLE_URL_ADAPTER,
   ADAPTTABLE_VIEW_BODY,
   type AdaptTableFeature,
   type Attrs,
-  type BatchEditHandler,
-  type CellEditHandler,
+  type CardsImplementation,
   COLUMN_MENU_TOOLBAR_STATE,
   type ColumnDef,
   type ColumnInput,
+  type ColumnLayout,
   createFeatureResources,
-  type DataTable,
   type DataTableClassNames,
   DENSITY_TOOLBAR_STATE,
   type DensityToolbar,
   type EditConflictHandler,
   type EditConflictPolicy,
-  type EditHistoryImplementation,
-  type EditHistoryOptions,
   EXPORT_TOOLBAR_STATE,
   type ExportToolbar,
   FEATURE_IMPLEMENTATIONS,
   featureImplementation,
+  type FeatureNoticesImplementation,
   featureOptionsOf,
   type FeatureResources,
-  type FindInTableImplementation,
   flattenColumns,
   FULLSCREEN_TOOLBAR_STATE,
   type FullscreenToolbar,
-  type GridFocus,
-  injectDataTable,
-  injectDensity,
-  type injectEditHistory,
-  injectFullscreen,
+  injectDataTableLean,
   injectIsMobile,
   injectPrefersReducedMotion,
-  injectRowMutations,
-  injectSelection,
-  injectTableData,
+  injectTableDataLean,
   type LiveEditConflictInput,
   type MaybeSignalOptional,
   type MobileCardRenderer,
@@ -48,6 +40,9 @@ import {
   type RowActionsRenderer,
   type RowSelection,
   SAVED_VIEWS_TOOLBAR_STATE,
+  type SearchField,
+  type SearchImplementation,
+  type selectionModel,
   type SummaryRowFn,
   SURFACE_GRID,
   SURFACE_OCCUPIED,
@@ -56,8 +51,6 @@ import {
   tableFeaturesOf,
   type TableQueryHandler,
   UNDO_REDO_TOOLBAR_STATE,
-  type UndoRedoToolbar,
-  urlAdapterFor,
   type UrlStateAdapter,
   type ViewsAttachInput,
   type ViewsRuntime,
@@ -73,8 +66,8 @@ import {
   type ChipLabelResolver,
   type ColumnLayoutState,
   type ConfirmHandler,
+  createMemoryAdapter,
   type Direction,
-  type ExportCsvOptions,
   type ExtraFilters,
   type ExtraRow,
   type FilterDef,
@@ -94,7 +87,6 @@ import {
   type TableLabels,
   type TableQueryParams,
   type TableSource,
-  type TreeShape,
 } from "@adapttable/core";
 import {
   ACTIVE_FILTER_CHIPS,
@@ -105,7 +97,6 @@ import {
   BATCH_EDIT_BAR,
   BULK_BAR,
   type BulkBarSlotProps,
-  chromeFeatureNotices,
   COLUMN_MENU,
   type ColumnMenuSlotProps,
   COMMAND_PALETTE_LIVE,
@@ -113,34 +104,34 @@ import {
   createTableStore,
   defaultConfirm,
   type FeatureListEntry,
+  featureLocaleLabelsOf,
   FILTER_DRAWER,
   FILTER_ENGINE,
   FILTER_HEADER,
-  FILTER_POPOVER,
-  FILTERS_FORM,
-  FILTERS_ICON,
+  FILTERS_CONTROL,
   FIND_BAR,
   type FindBarProps,
-  type FindInTableState,
   flattenFeatures,
   GROUPING_PANEL,
   measuredToolbarHeight,
   MOUNT_STAGGER,
   type observeTablePrint,
   printToolbarProps,
-  projectedGroupingSource,
   renderedRowsOf,
+  REORDER_COLUMN_KEY,
   reportFailure,
   requestDensityChange,
   resolveDensity,
   resolveStickyToolbar,
   ROW_REORDER_ANNOUNCER,
   type RowMutationsState,
+  rowPositions,
   sameItems,
   SAVED_VIEWS,
   type SavedViewsSlotProps,
   scrollResetKeys,
-  SEARCH_ICON,
+  SEARCH_DEBOUNCE_MS,
+  type SelectionContribution,
   selectionResetKey,
   type SelectionState,
   showsCards,
@@ -152,13 +143,12 @@ import {
   TABLE_ASSISTANT,
   TOOLBAR_EXTRAS,
   type ToolbarEntrySlotProps,
-  toolbarSortOptions,
   TREE_CELL,
-  undoRedoToolbarProps,
   VIEWS_FEATURE,
-  withRowMutationActions,
+  warnUnappliedColumnLayout,
   withRowPinActions,
 } from "@adapttable/core/binding";
+import { DOCUMENT, type NgComponentOutlet } from "@angular/common";
 import {
   afterRenderEffect,
   ChangeDetectorRef,
@@ -168,7 +158,7 @@ import {
   DestroyRef,
   Directive,
   effect,
-  type ElementRef,
+  ElementRef,
   inject,
   Injector,
   input,
@@ -178,6 +168,7 @@ import {
   type Signal,
   signal,
   type TemplateRef,
+  type Type,
   untracked,
   viewChild,
 } from "@angular/core";
@@ -193,218 +184,76 @@ import {
   type TableContextMenuOptions,
 } from "../actions/tableContextMenu";
 import { type BatchEditBarProps } from "../editing/rowEditGate";
-import {
-  type FiltersMode,
-  type FiltersView,
+import type {
+  FiltersMode,
+  FiltersView,
   filtersViewFor,
 } from "../filters/tableFilters";
-import { selectionStatsOf } from "../focus/selectionStats";
 import { onBrowser } from "../hooks/platform";
 import { staggerMounted } from "../motion/mountStagger";
+import { boxLoadMore } from "./boxLoadMore";
+import {
+  createdInBrowser,
+  loadDefaultWindow,
+  observeAwaitedPrint,
+  wantsDefaultWindow,
+  type WindowFacts,
+} from "./defaultWindow";
 import type { KitEnvironment } from "./kitEnvironment";
+import { lastingOptions } from "./lastingOptions";
+import { warnMissingCode } from "./missingCode";
+import {
+  warnMissingCards,
+  warnMissingEditing,
+  warnMissingFilters,
+  warnMissingGrouping,
+  warnMissingRowActions,
+  warnMissingSearch,
+  warnMissingUrlState,
+  warnUnappliedColumnNames,
+} from "./missingFeatures";
 import { wireScrollReset } from "./scrollReset";
 import {
   bodyWindowFor,
   buildSurfaceBody,
+  columnWindowFor,
   type TableSurfaceView,
 } from "./tableSurfaceHost";
+import type { AwaitedWindow } from "./windowedBody";
 export type {
   BodyCellView,
   BodyRow,
   BodySlot,
   RowActionsCell,
 } from "./tableSurfaceHost";
-import { injectGroupingPanelState } from "../grouping/groupingPanelState";
-import { injectGrouping, type TableGrouping } from "../grouping/tableGrouping";
-import { injectRowReorder } from "../rows/rowReorder";
-import { injectTableRowPinning } from "../rows/tableRowPinning";
+import type { TableGrouping } from "../grouping/tableGrouping";
 import { frontendRowModelOf } from "../source/rowModel";
-import { injectRowDetail } from "../tree/tableRowDetail";
-import { injectTree } from "../tree/tableTree";
-import { injectColumnWindow } from "../virtual/columnWindow";
+import type { rowDetailOver } from "../tree/rowDetailModel";
+import type { TableTree } from "../tree/tableTree";
+import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
 import { tableRuntimeFor } from "./tableRuntime";
+
+/** What an `#error` template is handed. @public */
+export interface TableErrorContext {
+  /** The failure. */
+  readonly $implicit: Error;
+  /** Ask again, when the source can. */
+  readonly retry: (() => void) | undefined;
+  /** Whether a retry is on its way. */
+  readonly retrying: boolean;
+}
+
+/** What an `#empty` template is handed. @public */
+export interface TableEmptyContext {
+  /** Whether a search or a filter hides every row. */
+  readonly $implicit: boolean;
+  /** Clear the search and the filters. */
+  readonly clear: () => void;
+}
 
 /** A required kit-rendered surface exposes its native scroll element. @public */
 export interface DataTableSurface {
   readonly scrollElement: () => HTMLElement | null | undefined;
-}
-
-function historyFor<TRow>(
-  implementation: EditHistoryImplementation | undefined,
-  featureOptions: Readonly<Record<string, unknown>>,
-  columns: Signal<readonly ColumnDef<TRow>[]>,
-  injector: Injector
-): ReturnType<typeof injectEditHistory<TRow>> | undefined {
-  if (
-    implementation === undefined ||
-    featureOptions.editHistory === undefined ||
-    featureOptions.editHistory === false
-  )
-    return undefined;
-  return implementation.inject<TRow>(
-    computed(() => ({
-      editHistory: featureOptions.editHistory as boolean | EditHistoryOptions,
-      columns: columns(),
-      onCellEdit: featureOptions.onCellEdit as
-        CellEditHandler<TRow> | undefined,
-    })),
-    { injector: injector }
-  );
-}
-
-/** Record inline and batch writes as their respective core gestures. */
-function editingOptionsFor<TRow>(
-  featureOptions: Readonly<Record<string, unknown>>,
-  history: ReturnType<typeof injectEditHistory<TRow>> | undefined,
-  implementation: EditHistoryImplementation | undefined
-): Readonly<Record<string, unknown>> {
-  if (!history || !implementation) return featureOptions;
-  return {
-    ...featureOptions,
-    onCellEdit: history().onCellEdit,
-    onBatchEdit: implementation.batchGesture(
-      featureOptions.onBatchEdit as BatchEditHandler<TRow> | undefined,
-      history().history.record
-    ),
-  };
-}
-
-/** The live find state, when the feature is composed. */
-function findStateFor<TRow>(options: {
-  readonly implementation: FindInTableImplementation | undefined;
-  readonly enabled: boolean;
-  readonly table: DataTable<TRow>;
-  readonly urlAdapter: ReturnType<typeof urlAdapterFor>;
-  readonly urlSync: boolean;
-  readonly urlKey: string | undefined;
-  readonly injector: Injector;
-}): Signal<FindInTableState> | undefined {
-  const { implementation, table } = options;
-  if (!options.enabled || !implementation) return undefined;
-  return implementation.state<TRow>({
-    rows: computed(() => table.source().rows),
-    columns: table.columns,
-    firstRowIndex: computed(() => table.windowStart()),
-    urlAdapter: options.urlAdapter,
-    urlSync: options.urlSync,
-    urlKey: options.urlKey,
-    injector: options.injector,
-  });
-}
-
-/** Shortcut, scroll and grid focus for a composed find bar. */
-function wireFindChrome<TRow>(options: {
-  readonly implementation: FindInTableImplementation | undefined;
-  readonly find: Signal<FindInTableState> | undefined;
-  readonly grid: GridFocus<TRow> | undefined;
-  readonly root: () => HTMLElement | null;
-  readonly injector: Injector;
-}): void {
-  const { implementation, find, grid, injector } = options;
-  if (!find || !implementation) return;
-  const current = computed(() => find().current);
-  implementation.shortcut({
-    root: options.root,
-    openBar: computed(() => find().openBar),
-    injector,
-  });
-  implementation.scroll({
-    root: options.root,
-    current,
-    enabled: computed(() => grid === undefined),
-    injector,
-  });
-  if (!grid) return;
-  implementation.focus({
-    find,
-    focusCell: grid.focusCell,
-    selectRange: grid.selectRange,
-    enabled: grid.enabled,
-    injector,
-  });
-}
-
-/** Ask a flat virtual window to render the current match. */
-function scrollFindWindow<TRow>(options: {
-  readonly implementation: FindInTableImplementation | undefined;
-  readonly find: Signal<FindInTableState> | undefined;
-  readonly rows: Signal<readonly TRow[]>;
-  readonly firstRowIndex: Signal<number>;
-  readonly scrollToIndex: () => ((index: number) => void) | undefined;
-  readonly injector: Injector;
-}): void {
-  const { implementation, find } = options;
-  if (!find || !implementation) return;
-  implementation.windowScroll({
-    current: computed(() => find().current),
-    rows: options.rows,
-    firstRowIndex: options.firstRowIndex,
-    scrollToIndex: options.scrollToIndex,
-    injector: options.injector,
-  });
-}
-
-/**
- * Host-owned row mutations, while row actions wire an add, duplicate or
- * delete handler.
- */
-function rowMutationsFor<TRow>(
-  resources: FeatureResources,
-  options: Readonly<Record<string, unknown>>,
-  labels: Signal<Required<TableLabels>>
-): Signal<RowMutationsState<TRow>> | undefined {
-  const { onAddRow, onDuplicateRow, onDeleteRow, confirmDeleteRow } = options;
-  if (
-    onAddRow === undefined &&
-    onDuplicateRow === undefined &&
-    onDeleteRow === undefined
-  ) {
-    return undefined;
-  }
-  return resources.use(
-    "mutations",
-    [onAddRow, onDuplicateRow, onDeleteRow, confirmDeleteRow],
-    (injector) =>
-      injectRowMutations<TRow>(
-        computed(() => ({
-          onAddRow: onAddRow as (() => unknown) | undefined,
-          onDuplicateRow: onDuplicateRow as
-            ((row: TRow) => unknown) | undefined,
-          onDeleteRow: onDeleteRow as ((row: TRow) => unknown) | undefined,
-          confirmDeleteRow: confirmDeleteRow as boolean | undefined,
-          labels: labels(),
-        })),
-        { injector: injector }
-      )
-  );
-}
-
-/** The find bar's slot props, while find is composed. */
-function findBarFor(
-  find: Signal<FindInTableState> | undefined,
-  labels: Signal<TableLabels>
-): Signal<FindBarProps> | undefined {
-  if (!find) return undefined;
-  return computed(() => ({ find: find(), labels: labels() }));
-}
-
-/** Cell attributes, with find marks when the grid is not painting them. */
-function cellAttrsWithFind<TRow>(
-  table: DataTable<TRow>,
-  grid: GridFocus<TRow> | undefined,
-  find: Signal<FindInTableState> | undefined,
-  implementation: FindInTableImplementation | undefined
-): (column: ColumnDef<TRow>, index: number, col: number) => Attrs {
-  return (column, index, col) => {
-    if (grid) return grid.cellAttrs(column, index, col);
-    const base = table.cellAttrs(column);
-    const state = find?.();
-    if (!state?.open || !implementation) return base;
-    return implementation.markAttrs(base, state, {
-      row: table.windowStart() + index,
-      col,
-    });
-  };
 }
 
 /**
@@ -414,6 +263,13 @@ function cellAttrsWithFind<TRow>(
  * @public
  */
 export interface TableView<TRow> extends TableSurfaceView<TRow> {
+  /**
+   * The header stays over a table with no rows: the columns' filters are in
+   * it, and one of them, or the search, took the rows away. Under it stands
+   * what `bodyRegion` names: the empty view for `"empty"`, the loading view
+   * for `"skeleton"`, while the answer to the new filter is on its way.
+   */
+  readonly emptyUnderHeader?: Signal<boolean>;
   /** A host template or component replacing the resolved row actions. */
   readonly renderRowActions: Signal<RowActionsRenderer<TRow> | undefined>;
   /** The host's live changed-cell marks, shared by cells and card values. */
@@ -432,6 +288,10 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
         }
       >
     | undefined;
+  /** A row's place among the rows as drawn, given its window index. */
+  readonly drawnIndex: (index: number, rowId: string) => number;
+  /** The rows in the order they are drawn. */
+  readonly drawnRows: Signal<readonly TRow[]>;
   /**
    * A cell's attributes, with find's match marks when the grid is not
    * painting them itself.
@@ -450,8 +310,12 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
   readonly rowActions: Signal<RowAction<TRow>[] | undefined>;
   /** A strip of buttons, or a menu. */
   readonly rowActionsLayout: RowActionsLayout | undefined;
-  /** The toolbar sort select's options; empty while the select is hidden. */
-  readonly sortSelect: Signal<readonly SortByOption[]>;
+  /** The host's own sort choices, which show the choice at every width. */
+  readonly sortByOptions: Signal<readonly SortByOption[] | undefined>;
+  /** What draws the search box, while `search()` is composed. */
+  readonly search: SearchImplementation | undefined;
+  /** What draws the rows as cards, while `cards()` is composed. */
+  readonly cards: CardsImplementation | undefined;
   /**
    * The toolbar element's style and measuring ref: it parks at `stickyTop`
    * while it pins with a sticky header. Kits bind it with `[adaptAttrs]`.
@@ -475,6 +339,37 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
 /** The print listener the row window publishes beside its virtualizers. */
 interface WindowPrint {
   readonly observePrint?: typeof observeTablePrint;
+}
+
+/** What a feature's state amounts to for one reader, while the feature is on. */
+function derived<TState, TView>(
+  state: Signal<TState> | undefined,
+  view: (state: TState) => TView
+): Signal<TView> | undefined {
+  return state && computed(() => view(state()));
+}
+
+/** Whether a table's features declare filters, in the panel or in the header. */
+function declaresFilters(options: {
+  readonly filters?: unknown;
+  readonly headerFilters?: unknown;
+}): boolean {
+  return Array.isArray(options.filters) || options.headerFilters === true;
+}
+
+/** The selection the runtime publishes, with the id rows are selected by. */
+function publishedSelection<TRow>(
+  selection: SelectionContribution | undefined,
+  getId: ((row: TRow) => string) | undefined
+): SelectionContribution | undefined {
+  return selection && getId
+    ? { ...selection, getId: (row) => getId(row as TRow) }
+    : selection;
+}
+
+/** The bulk actions a table's features declare, when they declare a list. */
+function bulkActionsOf(declared: unknown): BulkAction[] | undefined {
+  return Array.isArray(declared) ? (declared as BulkAction[]) : undefined;
 }
 
 /**
@@ -517,7 +412,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    * library's direction. With neither, the table stays left to right.
    */
   readonly dir = input<Direction>();
-  /** Show the phone layout whatever the viewport. */
+  /** Show the phone layout of `cards()` whatever the viewport. */
   readonly forceMobile = input<boolean>();
   /** Keep the desktop header in view while the table or the page scrolls. */
   readonly stickyHeader = input(false);
@@ -539,7 +434,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    */
   readonly stickyToolbar = input<boolean>();
   /**
-   * Viewport width, in pixels, at or below which the table shows cards.
+   * Viewport width, in pixels, at or below which a table with `cards()` shows
+   * them.
    * Read when the table is created.
    */
   readonly mobileBreakpoint = input<number>();
@@ -547,7 +443,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   readonly classNames = input<DataTableClassNames>({});
   /** Replace a card's fields while preserving its interactive shell. */
   readonly renderCard = input<MobileCardRenderer<TRow>>();
-  /** Replace row actions on desktop and cards with a template or component. */
+  /**
+   * Replace the row actions of `rowActions()` and `rowPinning()`, on desktop
+   * and cards, with a template or component.
+   */
   readonly renderRowActions = input<RowActionsRenderer<TRow>>();
   /** Activate a row by clicking its body, Enter or Space. */
   readonly onRowClick = input<(row: TRow) => void>();
@@ -570,10 +469,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    * choices, search and sort all read that locale's field.
    */
   readonly locale = input<string>();
-  /** The search box's placeholder. Defaults to the `searchPlaceholder` label. */
+  /** The placeholder of the box `search()` brings. Defaults to the `searchPlaceholder` label. */
   readonly searchPlaceholder = input<string>();
   /**
-   * Draw the search box. On by default; a nested table turns it off, since a
+   * Draw the box `search()` brings. On by default; a nested table turns it off, since a
    * second search box inside a row reads as chrome rather than as a feature.
    */
   readonly searchable = input(true);
@@ -593,10 +492,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    * summary row is drawn.
    */
   readonly summaryRow = input<SummaryRowFn<TRow>>();
-  /** Choose URL state or this table's retained private state. */
-  readonly urlSync = input(true);
-  /** Namespace for this table's URL params. */
-  readonly urlKey = input<string>();
   /** View-state defaults while the selected backend is silent. */
   readonly defaults = input<
     Partial<TableQueryParams> & { extra?: ExtraFilters }
@@ -619,8 +514,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   /** Which edge a projected side panel sits on. */
   readonly sidePanelSide = input<SidePanelSide>("end");
   /**
-   * The sort select's options. Setting them shows the select on desktop too;
-   * without them, only the card layout shows it, with the columns' options.
+   * The options of the sort select `cards()` brings. Setting them shows it on
+   * desktop too; without them, only the card layout shows it, with the
+   * columns' options.
    */
   readonly sortByOptions = input<readonly SortByOption[]>();
   /**
@@ -668,7 +564,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    * @internal
    */
   protected readonly view = signal<TableView<TRow> | undefined>(undefined);
-  /** A host template rendered under the pager. */
+  /** A host template rendered between the rows and the pager. */
   readonly tableFooter = contentChild<TemplateRef<unknown>>("tableFooter");
   /**
    * A host template drawn in the middle of the toolbar: after search and the
@@ -679,6 +575,18 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   readonly toolbarStart = contentChild<TemplateRef<unknown>>("toolbarStart");
   /** A host template drawn at the end of the toolbar, after every control. */
   readonly toolbarEnd = contentChild<TemplateRef<unknown>>("toolbarEnd");
+  /** A host template drawn in place of the first-load skeleton. */
+  readonly loadingView = contentChild<TemplateRef<unknown>>("loading");
+  /**
+   * A host template drawn in place of the kit's failed load. It is handed the
+   * error, the retry the source can perform, and whether one is on its way.
+   */
+  readonly errorView = contentChild<TemplateRef<TableErrorContext>>("error");
+  /**
+   * A host template drawn when there are no rows. It is handed whether a
+   * search or a filter hid them, and what clears both.
+   */
+  readonly emptyView = contentChild<TemplateRef<TableEmptyContext>>("empty");
   /** A host template rendered beside the body. */
   readonly sidePanel = contentChild<TemplateRef<unknown>>("sidePanel");
   /** The feature panel, stamped only while it is open. */
@@ -698,9 +606,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   protected readonly statusBarSlot = STATUS_BAR;
   /** The feature's panel options, read live so a controlled `open` updates. */
   private readonly liveSidePanel = computed(
-    () =>
-      featureOptionsOf(tableFeaturesOf(this.injector, this.features()))
-        .sidePanel as SidePanelOptions | undefined
+    () => this.composedOptions().sidePanel as SidePanelOptions | undefined
+  );
+  /** Whether a feature brings a side panel, open or not. @internal */
+  protected readonly hasSidePanel = computed(
+    () => this.liveSidePanel() !== undefined
   );
   /** Which edge the docked panel sits on. */
   protected readonly dockedSide: Signal<SidePanelSide> = computed(
@@ -732,11 +642,27 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       labels: this.labels(),
     };
   });
+  /** The composed features that cannot run, each with what to tell the reader. */
+  private readonly featureNotices = computed(() => {
+    const table = this.view()?.table;
+    const features = this.hostFeatures();
+    return (
+      (table &&
+        featureImplementation(
+          features,
+          FEATURE_IMPLEMENTATIONS.featureNotices
+        )?.collect(table, featureOptionsOf(features))) ??
+      []
+    );
+  });
   /** Props for the status strip, while a feature fills it. */
   protected readonly statusBarProps = computed(() => {
     const view = this.view();
     if (!view?.table.hasSlot(STATUS_BAR)) return undefined;
-    return statusBarSlotProps(view, featureOptionsOf(this.features()));
+    return featureImplementation(
+      this.composedFeatures(),
+      FEATURE_IMPLEMENTATIONS.statusStrip
+    )?.(view, this.composedOptions(), this.featureNotices());
   });
   /**
    * Whether the empty table is empty because nothing matched.
@@ -746,13 +672,22 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   protected readonly noResults = computed(
     () => this.view()?.table.emptyVariant() === "noResults"
   );
+  /**
+   * Whether the empty or the loading view stands under a header that stays.
+   * The template draws the desktop table for both, so the header, its open
+   * filter and the focus in it stay the same elements.
+   *
+   * @internal
+   */
+  protected readonly emptyUnderHeader = computed(
+    () => this.view()?.emptyUnderHeader?.() ?? false
+  );
 
   /** The Columns menu's slot. @internal */
   protected readonly columnMenuSlot = COLUMN_MENU;
   /** The filter slots. @internal */
   protected readonly filterSlots = {
-    form: FILTERS_FORM,
-    popover: FILTER_POPOVER,
+    control: FILTERS_CONTROL,
     drawer: FILTER_DRAWER,
     chips: ACTIVE_FILTER_CHIPS,
     header: FILTER_HEADER,
@@ -780,10 +715,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   });
   /** The row-reorder announcer slot. @internal */
   protected readonly reorderAnnouncerSlot = ROW_REORDER_ANNOUNCER;
-  /** The Filters button's glyph. @internal */
-  protected readonly filtersIcon = FILTERS_ICON;
-  /** The search box's glyph. @internal */
-  protected readonly searchIcon = SEARCH_ICON;
   /**
    * The desktop body, when rendered — owns the scroll box virtualization
    * tracks.
@@ -792,17 +723,117 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    */
   protected readonly desktopTable =
     viewChild<DataTableSurface>("desktopSurface");
-  /** The phone card list, when rendered — the scroll box on phones. @internal */
-  protected readonly mobileCards = viewChild<DataTableSurface>("mobileSurface");
-  private readonly filtersForm = viewChild<TemplateRef<unknown>>("filtersForm");
-  private readonly filtersTrigger =
-    viewChild<TemplateRef<unknown>>("filtersTrigger");
+  /** The phone card list's outlet, when rendered. @internal */
+  protected readonly mobileCards =
+    viewChild<NgComponentOutlet<DataTableSurface>>("mobileSurface");
   private scrollToGridRow: ((rowIndex: number) => void) | undefined;
+  /** The box a host's own layout scrolls in, while one is drawn. */
+  private layoutScrollBox: () => HTMLElement | null = () => null;
   private readonly injector = inject(Injector);
+  private readonly hostDocument = inject(DOCUMENT);
   private readonly pendingTasks = inject(PendingTasks);
   private readonly reducedMotion = injectPrefersReducedMotion();
   private readonly root = viewChild<ElementRef<HTMLElement>>("root");
   private readonly nativePrinting = signal(false);
+  /**
+   * Angular created this table in the browser. `false` on the server, and
+   * for a table adopting the server's markup: its element already holds
+   * that markup when the table is constructed.
+   */
+  private readonly mountedInBrowser = createdInBrowser(
+    onBrowser(this.injector),
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+  );
+  /** The window feature, once its code has loaded. */
+  private readonly loadedWindow = signal<AdaptTableFeature | undefined>(
+    undefined
+  );
+  /**
+   * The loaded window feature while the table still windows by itself. An
+   * effect writes it, so the feature list the source is built from never
+   * reads the row count that decides it.
+   */
+  private readonly appliedWindow = signal<AdaptTableFeature | undefined>(
+    undefined
+  );
+  /** The window's code did not load, so the table draws every row. */
+  private readonly windowFailed = signal(false);
+  /** Reads the live source and models, once the table is assembled. */
+  private readonly windowFacts = signal<(() => WindowFacts) | undefined>(
+    undefined
+  );
+  /** The features the application provides, then the table's own. */
+  private readonly hostFeatures = computed(() =>
+    tableFeaturesOf(this.injector, this.features())
+  );
+  /**
+   * Whether this table windows without a composed `virtualize`. A provided
+   * or composed `virtualize` feature is the host's choice, either way.
+   */
+  private readonly needsDefaultWindow = computed(() => {
+    if (this.hostFeatures().some((feature) => feature.id === "virtualize"))
+      return false;
+    const facts = this.windowFacts()?.();
+    return facts !== undefined && wantsDefaultWindow(facts);
+  });
+  /**
+   * Those features, plus the window feature once it has loaded for a table
+   * that windows by itself.
+   */
+  private readonly composedFeatures = computed(() => {
+    const window = this.appliedWindow();
+    return window === undefined
+      ? this.hostFeatures()
+      : tableFeaturesOf(this.injector, [...this.features(), window]);
+  });
+  /** The options they set. */
+  private readonly composedOptions = computed(() =>
+    featureOptionsOf(this.composedFeatures())
+  );
+  /** What `urlState()` was given, while it is composed. */
+  private readonly urlOptions = computed(
+    () =>
+      (this.composedOptions().urlState ?? {}) as {
+        readonly key?: MaybeSignalOptional<string>;
+        readonly adapter?: MaybeSignalOptional<UrlStateAdapter>;
+      }
+  );
+  /** Namespace for this table's URL params. */
+  private readonly urlKey = computed(() => readMaybe(this.urlOptions().key));
+  /** Finds the address, while `urlState()` is composed. */
+  private readonly urlAdapterCode = computed(() =>
+    featureImplementation(
+      this.composedFeatures(),
+      FEATURE_IMPLEMENTATIONS.urlAdapter
+    )
+  );
+  private readonly providedUrl = computed(() =>
+    this.urlAdapterCode()?.({}, this.injector)
+  );
+  private readonly ownMemory = createMemoryAdapter();
+  /**
+   * The one adapter of the table, its density, find, views, row pins and saved
+   * views: the address while `urlState()` is composed, else memory.
+   */
+  private readonly urlAdapter = computed((): UrlStateAdapter =>
+    this.urlAdapterCode() === undefined
+      ? this.ownMemory
+      : (readMaybe(this.urlOptions().adapter) ??
+        this.providedUrl() ??
+        this.ownMemory)
+  );
+  /**
+   * What the body draws until the automatic window has a slice: the first
+   * screenful for a table mounted in the browser, every row for the server
+   * and for a table adopting the server's markup. `undefined` when the
+   * table does not window by itself, or the window's code did not load.
+   */
+  private readonly awaitedWindow = computed((): AwaitedWindow | undefined => {
+    if (!this.needsDefaultWindow() || this.windowFailed()) return undefined;
+    return this.mountedInBrowser ? "screenful" : "every";
+  });
+  /** A grid row asked for while the window that can scroll to it loads. */
+  private readonly awaitedGridRow = signal<number | undefined>(undefined);
   /** Skips a repeat entrance when the row count and layout have not changed. */
   private staggerGeneration = "";
   /** Labels for the kit library's locale, once loaded. */
@@ -813,16 +844,15 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
 
   /** Ctrl/Cmd+X and the menu's Cut, after the clipboard write succeeds. */
   private cutSelection(range: CellRange): void {
-    const cut = featureOptionsOf(
-      tableFeaturesOf(this.injector, this.features())
-    ).onCellCut as ((range: CellRange) => void) | undefined;
+    const cut = this.composedOptions().onCellCut as
+      ((range: CellRange) => void) | undefined;
     cut?.(range);
   }
 
   /**
    * The sticky toolbar: core's rule decides whether it pins, its measured
-   * height pushes a sticky header below it, and its ref keeps measuring
-   * while the toolbar resizes.
+   * height pushes a sticky header below it, and it is measured again when
+   * it resizes while pinned.
    */
   private stickyToolbarLayout(injector: Injector): {
     readonly attrs: Signal<Attrs>;
@@ -852,19 +882,23 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       observer?.disconnect();
       observer = undefined;
     };
-    const ref = (next: HTMLElement | null): void => {
+    // Only a pinned toolbar pushes the header down, so only one is watched.
+    const watch = (): void => {
       release();
-      element = next;
       measure();
-      if (browser && next && typeof ResizeObserver !== "undefined") {
-        observer = new ResizeObserver(measure);
-        observer.observe(next);
-      }
+      if (!browser || !element || !untracked(pinned)) return;
+      if (typeof ResizeObserver === "undefined") return;
+      observer = new ResizeObserver(measure);
+      observer.observe(element);
+    };
+    const ref = (next: HTMLElement | null): void => {
+      element = next;
+      watch();
     };
     effect(
       () => {
         pinned();
-        untracked(measure);
+        untracked(watch);
       },
       { injector }
     );
@@ -910,62 +944,85 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     this.contextMenuRegion()?.onPointerCancel();
   }
 
-  /** The phone sort select: a column, or none. */
-  protected sortBy(event: Event | string): void {
-    const table = this.view();
-    if (table === undefined) return;
-    const value =
-      typeof event === "string"
-        ? event
-        : (event.target as HTMLSelectElement).value;
-    table.table
-      .source()
-      .setSort(
-        value === "" ? undefined : value,
-        table.table.sortDir() ?? "asc"
-      );
-  }
-
-  /** Reverse the current phone sort while preserving its selected column. */
-  protected sortDirection(): void {
-    const table = this.view()?.table;
-    if (!table?.sortBy()) return;
-    table
-      .source()
-      .setSort(table.sortBy(), table.sortDir() === "desc" ? "asc" : "desc");
-  }
-
   constructor() {
-    mountForcedColorsStyles(() =>
-      tableFeaturesOf(this.injector, this.features())
-    );
+    mountForcedColorsStyles(this.composedFeatures);
+    const browser = onBrowser(this.injector);
+    // Requested as soon as the rows are counted, before they are drawn.
+    effect((onCleanup) => {
+      if (
+        !browser ||
+        !this.needsDefaultWindow() ||
+        this.loadedWindow() !== undefined ||
+        this.windowFailed()
+      )
+        return;
+      let live = true;
+      onCleanup(() => {
+        live = false;
+      });
+      void loadDefaultWindow().then((feature) => {
+        if (!live) return;
+        if (feature === undefined) {
+          this.awaitedGridRow.set(undefined);
+          this.windowFailed.set(true);
+        } else {
+          this.loadedWindow.set(feature);
+        }
+      });
+    });
+    effect(() => {
+      this.appliedWindow.set(
+        this.needsDefaultWindow() ? this.loadedWindow() : undefined
+      );
+    });
+    let barRequested = false;
+    afterRenderEffect(() => {
+      if (barRequested || !this.view()?.table.isRefreshing()) return;
+      barRequested = true;
+      this.loadRefreshBar()
+        ?.then((bar) => {
+          this.refreshBar.set(bar);
+        })
+        .catch((error: unknown) => {
+          reportFailure(
+            "the refresh bar did not load, so a plain line stands in for it",
+            error
+          );
+        });
+    });
     const printView = inject(ChangeDetectorRef);
     afterRenderEffect((cleanup) => {
-      const declarations = tableFeaturesOf(this.injector, this.features());
-      const observePrint = (
-        featureImplementation(
-          declarations,
-          FEATURE_IMPLEMENTATIONS.virtualize
-        ) as WindowPrint | undefined
-      )?.observePrint;
       const owner = this.root()?.nativeElement.ownerDocument.defaultView;
-      if (!owner || !observePrint) return;
-      const features = featureOptionsOf(declarations);
-      if (features.virtualize !== true && features.virtualizeColumns !== true)
+      if (!owner) return;
+      const setPrinting = (printing: boolean): void => {
+        this.nativePrinting.set(printing);
+        printView.detectChanges();
+      };
+      // A print that starts before the window's code arrives holds every row.
+      if (
+        this.awaitedWindow() === "screenful" &&
+        this.appliedWindow() === undefined
+      ) {
+        cleanup(observeAwaitedPrint(owner, setPrinting));
         return;
-      cleanup(
-        observePrint(
-          owner,
-          () =>
-            this.mobileCards()?.scrollElement() ??
-            this.desktopTable()?.scrollElement() ??
-            null,
-          (printing) => {
-            this.nativePrinting.set(printing);
-            printView.detectChanges();
-          }
-        )
+      }
+      const options = this.composedOptions();
+      if (options.virtualize !== true && options.virtualizeColumns !== true)
+        return;
+      const virtualizer = featureImplementation(
+        this.composedFeatures(),
+        FEATURE_IMPLEMENTATIONS.virtualize
+      ) as WindowPrint | undefined;
+      const stop = virtualizer?.observePrint?.(
+        owner,
+        () =>
+          this.layoutScrollBox() ??
+          this.cardsScrollBox() ??
+          this.desktopTable()?.scrollElement() ??
+          null,
+        setPrinting
       );
+      if (stop) cleanup(stop);
     });
     // Only the library locale's language is fetched, and only when neither
     // the kit nor the host supplies labels.
@@ -974,6 +1031,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       if (kit.labels !== undefined || this.labels() !== undefined) return;
       const locale = kit.locale;
       if (locale === undefined) return;
+      // The composed features that bring strings of their own, such as the
+      // assistant, load theirs in the same step as the table's.
+      const featureLabels = featureLocaleLabelsOf(this.composedFeatures());
       let current = true;
       onCleanup(() => {
         current = false;
@@ -985,13 +1045,25 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       this.pendingTasks.run(async () => {
         try {
           // The catalog loads with the first table that names a locale.
-          const { loadLabels } = await import("@adapttable/i18n");
-          const labels = await loadLabels(locale);
+          const { loadTableLabels } =
+            await import("@adapttable/i18n/table-labels");
+          const labels = await loadTableLabels(locale, featureLabels);
           if (current) this.libraryLabels.set({ locale, labels });
         } catch (error: unknown) {
           reportFailure(`labels for "${locale}" did not load`, error);
         }
       });
+    });
+    // The root names the features that cannot run, with or without a strip.
+    // What wrote the names stays at hand to remove them with their feature.
+    let notices: FeatureNoticesImplementation | undefined;
+    afterRenderEffect(() => {
+      notices =
+        featureImplementation(
+          this.hostFeatures(),
+          FEATURE_IMPLEMENTATIONS.featureNotices
+        ) ?? notices;
+      notices?.mark(this.root()?.nativeElement ?? null, this.featureNotices());
     });
     afterRenderEffect(() => {
       const current = this.view();
@@ -1024,17 +1096,14 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     // destroy runs when the table goes.
     this.injector.get(DestroyRef).onDestroy(() => tableInjector.destroy());
     const resources = createFeatureResources(tableInjector);
-    const features = computed(
-      () => tableFeaturesOf(this.injector, this.features()),
-      {
-        equal: sameItems,
-      }
-    );
+    const features = computed(() => this.composedFeatures(), {
+      equal: sameItems,
+    });
     const inScrollBox = computed(() => this.maxHeight() != null);
     const configuration = computed(() => ({
       features: features(),
       inScrollBox: inScrollBox(),
-      urlSync: this.urlSync(),
+      urlAdapter: this.urlAdapter(),
       urlKey: this.urlKey(),
     }));
     let previous = configuration();
@@ -1060,6 +1129,22 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   }
 
   /**
+   * The height the first screenful fills: a `maxHeight` box given in pixels,
+   * else the browser window. `undefined` leaves core's own height.
+   */
+  private firstScreenfulHeight(): number | undefined {
+    const box = this.maxHeight();
+    if (typeof box === "number") return box;
+    const height = this.hostDocument.defaultView?.innerHeight;
+    return height === undefined || height <= 0 ? undefined : height;
+  }
+
+  /** The scroll box of the phone card list, when rendered. */
+  private cardsScrollBox(): HTMLElement | null | undefined {
+    return this.mobileCards()?.componentInstance?.scrollElement();
+  }
+
+  /**
    * The kit's library settings. The binding calls this while resolving
    * direction, labels, locale and density, so overrides must read signals
    * here rather than inject.
@@ -1068,34 +1153,175 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     return {};
   }
 
+  /**
+   * The element the fullscreen button shows. A browser draws nothing outside
+   * it, so a kit whose menus open beside the table names the element that
+   * holds both.
+   */
+  protected fullscreenElement(root: HTMLElement): HTMLElement {
+    return root;
+  }
+
+  /**
+   * The library's bar for a background refresh, from a chunk of its own. Its
+   * input is `label`. A kit whose bar is the plain line has none to load.
+   */
+  protected loadRefreshBar(): Promise<Type<unknown>> | undefined {
+    return undefined;
+  }
+
+  /** That bar, once the first refresh has brought it. */
+  protected readonly refreshBar = signal<Type<unknown> | undefined>(undefined);
+
+  /**
+   * The rows' selection while the table is selectable. The code that makes it
+   * arrives with a selection feature. It is made once, reads the live options,
+   * and keeps its ids while selecting is turned off.
+   */
+  private rowSelection(
+    code: typeof selectionModel | undefined,
+    resources: FeatureResources,
+    options: Signal<ReturnType<typeof featureOptionsOf>>,
+    source: Signal<TableSource<TRow>>,
+    labels: Signal<TableLabels | undefined>
+  ): RowSelection | undefined {
+    const made = resources.use(
+      "selection-code",
+      [],
+      (): { code: typeof code } => ({ code: undefined })
+    );
+    made.code ??= code;
+    const model = made.code;
+    if (model === undefined) return undefined;
+    const selection = resources.use("selection", [], (injector) =>
+      model<TRow>({
+        options,
+        source,
+        rowKey: (row) => this.rowKey()(row),
+        labels,
+        injector,
+      })
+    );
+    return code && selection;
+  }
+
+  /** The source a grouped table reads, as the grouping features lay it out. */
+  private groupedSource(
+    source: TableSource<TRow>,
+    model: TableGrouping<TRow>
+  ): TableSource<TRow> {
+    const layout = featureImplementation(
+      this.composedFeatures(),
+      FEATURE_IMPLEMENTATIONS.groupedLayout
+    );
+    return layout?.source(source, { model }) ?? source;
+  }
+
+  /** Say in development that a source asks for groups and nothing draws them. */
+  private noticeMissingGrouping(
+    resources: FeatureResources,
+    source: Signal<TableSource<TRow>>
+  ): void {
+    if (!ngDevMode) return;
+    resources.use("missing-grouping", [], (injector) =>
+      effect(
+        () => {
+          const model = featureImplementation(
+            this.composedFeatures(),
+            FEATURE_IMPLEMENTATIONS.groupingModel
+          );
+          if (!model) warnMissingGrouping(source());
+        },
+        { injector }
+      )
+    );
+  }
+
+  /** Say in development that the application's adapter is not read. */
+  private noticeUnreadAddress(resources: FeatureResources): void {
+    if (!ngDevMode) return;
+    resources.use("unread-address-notice", [], (injector) => {
+      warnMissingUrlState(
+        this.urlAdapterCode() === undefined &&
+          injector.get(ADAPTTABLE_URL_ADAPTER, null) !== null
+      );
+    });
+  }
+
+  /** Say in development that a column layout was passed and nothing applies it. */
+  private noticeUnappliedLayout(
+    resources: FeatureResources,
+    applied: () => boolean
+  ): void {
+    if (!ngDevMode) return;
+    resources.use("unapplied-layout-notice", [], (injector) =>
+      effect(
+        () => {
+          const passed = this.columnLayout() ?? this.defaultColumnLayout();
+          if (applied()) return;
+          warnUnappliedColumnLayout(passed);
+          warnUnappliedColumnNames(passed?.names);
+        },
+        { injector }
+      )
+    );
+  }
+
+  /** Say in development that a column asks for a feature nothing brings. */
+  private noticeUnreadColumns(
+    resources: FeatureResources,
+    features: Signal<readonly AdaptTableFeature[]>
+  ): void {
+    if (!ngDevMode) return;
+    resources.use("unread-columns", [], (injector) =>
+      effect(
+        () => {
+          const composed = features();
+          const { editing, filtersView } = FEATURE_IMPLEMENTATIONS;
+          const columns = flattenColumns(this.columns()).leaves;
+          if (!featureImplementation(composed, editing))
+            warnMissingEditing(columns);
+          if (!featureImplementation(composed, filtersView))
+            warnMissingFilters(columns);
+        },
+        { injector }
+      )
+    );
+  }
+
+  /** The host's labels over the kit library's, with the search box's hint. */
+  private ownLabels(): TableLabels | undefined {
+    const placeholder = this.searchPlaceholder();
+    const environment = this.kitEnvironment();
+    const loaded = this.libraryLabels();
+    const kit =
+      environment.labels ??
+      (loaded !== undefined && loaded.locale === environment.locale
+        ? loaded.labels
+        : undefined);
+    const own = this.labels();
+    const merged =
+      own === undefined && kit === undefined ? undefined : { ...kit, ...own };
+    return placeholder === undefined
+      ? merged
+      : { ...merged, searchPlaceholder: placeholder };
+  }
+
   /** Compose current chrome while retaining each unchanged controller scope. */
   private assembleTable(
     features: readonly AdaptTableFeature[],
     resources: FeatureResources
   ): void {
-    const labels = computed((): TableLabels | undefined => {
-      const placeholder = this.searchPlaceholder();
-      const environment = this.kitEnvironment();
-      const loaded = this.libraryLabels();
-      const kit =
-        environment.labels ??
-        (loaded !== undefined && loaded.locale === environment.locale
-          ? loaded.labels
-          : undefined);
-      const own = this.labels();
-      const merged =
-        own === undefined && kit === undefined ? undefined : { ...kit, ...own };
-      return placeholder === undefined
-        ? merged
-        : { ...merged, searchPlaceholder: placeholder };
-    });
-    const liveFeatures = resources.use("features", [], () =>
-      computed(() => tableFeaturesOf(this.injector, this.features()))
-    );
-    const liveOptions = resources.use("options", [], () =>
-      computed(() => featureOptionsOf(liveFeatures()))
-    );
+    const labels = computed(() => this.ownLabels());
+    const liveFeatures = this.composedFeatures;
+    const liveOptions = this.composedOptions;
     const featureOptions = liveOptions();
+    if (ngDevMode) warnMissingCode(features, featureOptions);
+    const lasting = lastingOptions(
+      featureOptions,
+      liveOptions,
+      resources.use("lasting-options", [], () => new Map<string, unknown>())
+    );
     // A feature's code arrives with the feature: a table that composes none
     // of these never reaches their implementations.
     const editHistoryCode = featureImplementation(
@@ -1121,18 +1347,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const filtersRef = resources.use("filters-ref", [], () =>
       signal<FiltersView | undefined>(undefined)
     );
-    // One URL backend for the table, its density and its saved views — a
-    // private memory store when the table does not sync with the URL.
-    const urlBackends = resources.use("url-backends", [], (injector) => ({
-      shared: urlAdapterFor({ urlSync: true }, injector),
-      private: urlAdapterFor({ urlSync: false }, injector),
-    }));
-    const activeUrlAdapter = resources.use("url", [], () =>
-      computed(() =>
-        this.urlSync() ? urlBackends.shared : urlBackends.private
-      )
-    );
-    const urlAdapter = activeUrlAdapter();
+    const urlAdapter = this.urlAdapter();
+    // A table Angular hydrates starts from the server's answer, a desktop:
+    // the reduced-motion query asked for while the table was constructed
+    // noted its element for this one.
     const viewportMobile = resources.use("mobile", [], (injector) =>
       injectIsMobile({ injector, breakpoint: this.mobileBreakpoint() })
     );
@@ -1140,9 +1358,57 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     // the `cards` mode can draw the mobile layout at any width.
     const views = viewsStateFor(features, resources, urlAdapter, this.urlKey());
     const phone = computed(() => this.forceMobile() ?? viewportMobile());
-    const isMobile = computed(() => showsCards(views?.state()) || phone());
+    // The rows are cards only while a feature draws them; otherwise the table
+    // scrolls sideways on a phone.
+    const cards = resources.use("cards", [], () =>
+      computed(() =>
+        featureImplementation(liveFeatures(), FEATURE_IMPLEMENTATIONS.cards)
+      )
+    );
+    const isMobile = computed(
+      () => cards() !== undefined && (showsCards(views?.state()) || phone())
+    );
+    if (ngDevMode) {
+      resources.use("missing-cards", [views], (injector) =>
+        effect(
+          () => {
+            if (cards()) return;
+            warnMissingCards({
+              columns: flattenColumns(this.columns()).leaves,
+              renderCard: this.renderCard(),
+              mobileBreakpoint: this.mobileBreakpoint(),
+              forceMobile: this.forceMobile(),
+              sortByOptions: this.sortByOptions(),
+              cardsView: showsCards(views?.state()),
+            });
+          },
+          { injector }
+        )
+      );
+      resources.use("missing-row-actions", [], (injector) =>
+        effect(
+          () => {
+            const composed = liveFeatures();
+            warnMissingRowActions({
+              options: liveOptions(),
+              renderRowActions: this.renderRowActions(),
+              run: featureImplementation(
+                composed,
+                FEATURE_IMPLEMENTATIONS.rowActions
+              ),
+              drawn: featureImplementation(
+                composed,
+                FEATURE_IMPLEMENTATIONS.rowActionButtons
+              ),
+            });
+          },
+          { injector }
+        )
+      );
+    }
+    this.noticeUnreadColumns(resources, liveFeatures);
     const data = resources.use("data", [], (injector) =>
-      injectTableData<TRow>({
+      injectTableDataLean<TRow>({
         source: computed(() => readMaybe(this.source())),
         data: this.data,
         onViewChange: this.onViewChange,
@@ -1151,9 +1417,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         columns: computed(() => flattenColumns(this.columns()).leaves),
         // Read live: the data tier outlives a change of features.
         get engine() {
-          const current = liveOptions();
-          return Array.isArray(current.filters) ||
-            current.headerFilters === true
+          return declaresFilters(liveOptions())
             ? featureImplementation(liveFeatures(), FILTER_ENGINE)
             : undefined;
         },
@@ -1166,63 +1430,37 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         featureHost: computed(() => this.view()?.table.featureHost),
         getRowId: (row) => this.rowKey()(row),
         forceMobile: isMobile,
-        urlAdapter: activeUrlAdapter,
+        urlAdapter: this.urlAdapter,
         urlKey: this.urlKey,
+        viewState: computed(() =>
+          featureImplementation(
+            liveFeatures(),
+            FEATURE_IMPLEMENTATIONS.viewState
+          )
+        ),
         defaults: this.defaults,
-        paginationMode: computed(() => this.paginationMode() ?? "auto"),
+        paginationMode: this.paginationMode,
         locale: this.locale,
         mobileBreakpoint: this.mobileBreakpoint(),
         createEngine: computed(
           () =>
-            frontendRowModelOf(
-              tableFeaturesOf(this.injector, this.features())
-            ) as FrontendEngineFactory<TRow> | undefined
+            frontendRowModelOf(this.composedFeatures()) as
+              FrontendEngineFactory<TRow> | undefined
         ),
         injector,
       })
     );
     const source = data.source;
-    const declaredBulk = featureOptions.bulkActions;
-    const bulk = Array.isArray(declaredBulk)
-      ? (declaredBulk as BulkAction[])
-      : undefined;
-    const selectionState = resources.use("selection-state", [], () => ({
-      controller: undefined as RowSelection | undefined,
-    }));
-    const selectable = featureOptions.selectable === true || bulk !== undefined;
-    const selectionController =
-      selectable || selectionState.controller !== undefined
-        ? resources.use("selection", [], (injector) =>
-            injectSelection<TRow>({
-              rows: computed(() => source().rows),
-              rowKey: (row) => {
-                const getId = liveOptions().selectionGetId as
-                  ((row: TRow) => string) | undefined;
-                return (getId ?? this.rowKey())(row);
-              },
-              selectedIds: computed(() => {
-                const ids = liveOptions().selectedIds as
-                  MaybeSignalOptional<readonly string[]> | undefined;
-                return ids === undefined ? undefined : readMaybe(ids);
-              }),
-              defaultSelectedIds: featureOptions.defaultSelectedIds as
-                readonly string[] | undefined,
-              onSelectionChange: (ids) => {
-                const change = liveOptions().onSelectionChange as
-                  ((ids: string[]) => void) | undefined;
-                change?.(ids);
-              },
-              labels,
-              acrossPages: computed(
-                () => sourceCapabilities(source()).selectAcrossPages
-              ),
-              resetKey: computed(() => selectionResetKey(source())),
-              injector,
-            })
-          )
-        : undefined;
-    selectionState.controller = selectionController;
-    const selection = selectable ? selectionController : undefined;
+    const bulk = bulkActionsOf(featureOptions.bulkActions);
+    const selection = this.rowSelection(
+      featureOptions.selectable === true || bulk !== undefined
+        ? featureImplementation(features, FEATURE_IMPLEMENTATIONS.selection)
+        : undefined,
+      resources,
+      liveOptions,
+      source,
+      labels
+    );
     const selectionRef = resources.use("selection-ref", [], () =>
       signal<RowSelection | undefined>(undefined)
     );
@@ -1233,12 +1471,38 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       signal<Signal<TableGrouping<TRow> | undefined> | undefined>(undefined)
     );
     const viewSource = resources.use("view-source", [], () =>
-      computed(() =>
-        projectedGroupingSource(source(), { model: groupingRef()?.() })
-      )
+      computed(() => {
+        const read = source();
+        const model = groupingRef()?.();
+        return model ? this.groupedSource(read, model) : read;
+      })
+    );
+    this.noticeMissingGrouping(resources, source);
+    // The live layout arrives with a layout feature. Without one the columns
+    // stay as declared.
+    const layoutRef = resources.use("layout-ref", [], () =>
+      signal<Signal<ColumnLayout<TRow>> | undefined>(undefined)
+    );
+    this.noticeUnreadAddress(resources);
+    this.noticeUnappliedLayout(resources, () => layoutRef() !== undefined);
+    // The tree is made over the table, so the table reads it through a signal.
+    const treeRef = resources.use("tree-ref", [], () =>
+      signal<Signal<TableTree<TRow> | undefined> | undefined>(undefined)
+    );
+    const searchRef = resources.use("search-ref", [], () =>
+      signal<SearchField | undefined>(undefined)
+    );
+    const columnRename = () => {
+      const rename = liveOptions().onColumnRename;
+      return typeof rename === "function"
+        ? (rename as (key: string, name: string) => void)
+        : undefined;
+    };
+    const locale = resources.use("locale", [], () =>
+      computed(() => this.locale() ?? this.kitEnvironment().locale)
     );
     const table = resources.use("table", [], (injector) =>
-      injectDataTable<TRow>({
+      injectDataTableLean<TRow>({
         source: viewSource,
         columns: this.columns,
         rowKey: (row) => this.rowKey()(row),
@@ -1246,8 +1510,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         labels,
         pager: this.pager,
         dir: computed(() => this.dir() ?? this.kitEnvironment().dir ?? "ltr"),
-        locale: computed(() => this.locale() ?? this.kitEnvironment().locale),
-        searchDebounceMs: this.searchDebounceMs(),
+        locale,
+        searchField: searchRef,
         forceMobile: isMobile,
         cellTemplates: this.cellTemplates,
         get selection() {
@@ -1259,19 +1523,69 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           this.onClearFilters()?.();
         },
         columnLayout: this.columnLayout,
-        onColumnLayoutChange: (next) => {
-          this.columnLayoutChange.emit(next);
-        },
         defaultColumnLayout: this.defaultColumnLayout(),
+        liveColumnLayout: computed(() => layoutRef()?.()),
+        drawnCount: computed(() => treeRef()?.()?.entries.length),
         get onColumnRename() {
-          const rename = liveOptions().onColumnRename;
-          return typeof rename === "function"
-            ? (rename as (key: string, name: string) => void)
-            : undefined;
+          return columnRename();
         },
         injector,
       })
     );
+    const search = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.search
+    );
+    searchRef.set(
+      resources.use("search", [search], (injector) => {
+        const placeholder = this.searchPlaceholder;
+        if (ngDevMode && !search) {
+          warnMissingSearch({
+            searchPlaceholder: untracked(placeholder),
+            searchDebounceMs: untracked(this.searchDebounceMs),
+            "defaults.search": untracked(this.defaults)?.search,
+          });
+        }
+        return search?.field(
+          table.search,
+          (term) => {
+            table.source().setSearch(term);
+          },
+          this.searchDebounceMs() ?? SEARCH_DEBOUNCE_MS,
+          table.labels,
+          injector
+        );
+      })
+    );
+    const layoutFor = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.columnLayout
+    );
+    const liveLayout =
+      layoutFor &&
+      resources.use("column-layout", [layoutFor], (injector) =>
+        layoutFor<TRow>(
+          table.allColumns,
+          {
+            columnLayout: this.columnLayout,
+            onColumnLayoutChange: (next) => {
+              this.columnLayoutChange.emit(next);
+            },
+            defaultColumnLayout: this.defaultColumnLayout(),
+            get onColumnRename() {
+              return columnRename();
+            },
+          },
+          injector,
+          {
+            columnGroups: table.columnGroups,
+            get collapsible() {
+              return liveOptions().collapsibleColumnGroups === true;
+            },
+          }
+        )
+      );
+    layoutRef.set(liveLayout);
     resources.use("rows-change", [], (injector) =>
       effect(
         () => {
@@ -1285,24 +1599,27 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
     const filterMode =
       (featureOptions.filtersMode as FiltersMode | undefined) ?? "popover";
-    const filterFields = featureOptions.filterFields !== false;
+    const filterFields = featureOptions.filterFields as boolean | undefined;
     const closeHeaderFilter = featureOptions.closeHeaderFilterOnSelect === true;
+    const filtersView = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.filtersView
+    ) as typeof filtersViewFor | undefined;
     const filters =
-      filtersOn || headerOn
+      filtersView && declaresFilters(featureOptions)
         ? resources.use(
             "filters",
             [filtersOn, headerOn, filterMode, filterFields, closeHeaderFilter],
             () =>
-              filtersViewFor({
+              filtersView({
+                injector: this.injector,
                 table,
                 source,
                 // The host's chip labels win over the ones the definitions
                 // derive, as on the other bindings.
                 runtime: computed(() => {
                   const runtime = data.runtime();
-                  const host = featureOptionsOf(
-                    tableFeaturesOf(this.injector, this.features())
-                  ).filterLabels as
+                  const host = this.composedOptions().filterLabels as
                     Readonly<Record<string, ChipLabelResolver>> | undefined;
                   return host
                     ? {
@@ -1318,15 +1635,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
                 closeHeaderFilterOnSelect: closeHeaderFilter,
                 dir: table.dir,
                 extraChips: computed(() => {
-                  const chips = featureOptionsOf(
-                    tableFeaturesOf(this.injector, this.features())
-                  ).extraChips;
+                  const chips = this.composedOptions().extraChips;
                   return (
                     (chips as readonly ActiveFilterChip[] | undefined) ?? []
                   );
                 }),
-                form: this.filtersForm,
-                trigger: this.filtersTrigger,
               })
           )
         : undefined;
@@ -1334,26 +1647,35 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const confirm: ConfirmHandler = (request) => {
       (this.confirm() ?? defaultConfirm)(request);
     };
-    const rowMutations = rowMutationsFor<TRow>(
-      resources,
-      featureOptions,
-      table.labels
+    const rowActionsCode = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.rowActions
     );
-    const rowActions = computed(() =>
-      withRowMutationActions({
-        host: featureOptions.rowActions as RowAction<TRow>[] | undefined,
-        mutations: rowMutations?.().actions ?? [],
-        actionsHidden: table.layout().isHidden(ACTIONS_COLUMN_KEY),
-      })
+    const rowActions = resources.use(
+      "row-actions",
+      [
+        rowActionsCode,
+        featureOptions.rowActions,
+        featureOptions.onAddRow,
+        featureOptions.onDuplicateRow,
+        featureOptions.onDeleteRow,
+        featureOptions.confirmDeleteRow,
+      ],
+      (injector) => rowActionsCode?.<TRow>(table, featureOptions, injector)
     );
     const history = resources.use(
       "history",
-      [editHistoryCode, featureOptions.editHistory, featureOptions.onCellEdit],
+      [
+        editHistoryCode,
+        Boolean(featureOptions.editHistory),
+        lasting.onCellEdit,
+      ],
       (injector) =>
-        historyFor(
+        editHistoryCode?.wiring?.historyFor<TRow>(
           editHistoryCode,
-          featureOptions,
-          computed(() => table.allColumns()),
+          lasting,
+          liveOptions,
+          table,
           injector
         )
     );
@@ -1367,19 +1689,28 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
             labels: table.labels(),
           }))
         : undefined;
+    const rowKey = computed(() => this.rowKey());
+    // The rows in the order they are drawn: what a cell's row number counts.
+    // Groups, a tree and pinned rows, composed below, set another order than
+    // the source's.
+    const drawnRowsRef = resources.use("drawn-rows-ref", [], () =>
+      signal<Signal<readonly TRow[] | undefined> | undefined>(undefined)
+    );
+    const drawnRows = resources.use("drawn-rows", [], () =>
+      computed(() => drawnRowsRef()?.() ?? table.source().rows)
+    );
     const find = resources.use(
       "find",
       [findCode, featureOptions.findInTable, urlAdapter, this.urlKey()],
       (injector) =>
-        findStateFor({
-          implementation: findCode,
-          enabled: featureOptions.findInTable === true,
-          table,
-          urlAdapter,
-          urlSync: true,
-          urlKey: this.urlKey(),
-          injector,
-        })
+        featureOptions.findInTable === true
+          ? findCode?.wiring?.stateFor<TRow>(findCode, table, {
+              urlAdapter,
+              urlKey: this.urlKey(),
+              rows: drawnRows,
+              injector,
+            })
+          : undefined
     );
     const grid = resources.use(
       "grid",
@@ -1388,10 +1719,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         editableCell,
         find,
         history,
-        featureOptions.onCellEdit,
-        featureOptions.onCellPaste,
-        featureOptions.onCellFill,
-        featureOptions.getCellSpan,
+        lasting.onCellEdit,
+        lasting.onCellPaste,
+        lasting.onCellFill,
+        lasting.getCellSpan,
       ],
       (injector) => {
         const createGrid = featureImplementation(
@@ -1408,10 +1739,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         const created = createGrid({
           table,
           enabled: true,
+          rows: drawnRows,
           scrollToRow: (index) => this.scrollToGridRow?.(index),
           find,
           onActivate: (cell) => {
-            const rows = table.rows();
+            const rows = drawnRows();
             const row = rows[cell.row - table.windowStart()];
             const column = table.columns()[cell.col];
             if (row === undefined || column === undefined) return;
@@ -1439,10 +1771,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           host: computed(
             () =>
               ({
-                onCellEdit: featureOptions.onCellEdit,
-                onCellPaste: featureOptions.onCellPaste,
-                onCellFill: featureOptions.onCellFill,
-                getCellSpan: featureOptions.getCellSpan,
+                onCellEdit: lasting.onCellEdit,
+                onCellPaste: lasting.onCellPaste,
+                onCellFill: lasting.onCellFill,
+                getCellSpan: lasting.getCellSpan,
               }) as CellNavigationChannelsOptions<TRow>["host"]
           ),
           recordEdits: history?.().history.record,
@@ -1461,25 +1793,48 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     resources.use("scroll-reset", [], (injector) => {
       wireScrollReset({
         root,
-        keys: () => scrollResetKeys(table.source(), filtersRef()?.count() ?? 0),
+        keys: () => {
+          const source = table.source();
+          return [
+            ...scrollResetKeys(source, filtersRef()?.count() ?? 0),
+            // By value: a source may hand equal filters over anew.
+            selectionResetKey({
+              search: "",
+              extra: source.extra,
+              filterTree: source.filterTree,
+            }),
+          ];
+        },
         enabled: () => this.scrollToTopOnChange(),
         offset: () => this.stickyTop(),
         gap: () => this.scrollTopGap(),
+        reducedMotion: this.reducedMotion,
         injector,
       });
     });
-    resources.use("find-chrome", [find, grid], (injector) =>
-      wireFindChrome({ implementation: findCode, find, grid, root, injector })
-    );
+    resources.use("find-chrome", [find, grid], (injector) => {
+      if (find) {
+        findCode?.wiring?.wireChrome<TRow>(findCode, {
+          find,
+          grid,
+          root,
+          injector,
+        });
+      }
+    });
     const defaultDensity = resources.use("default-density", [], () =>
       this.defaultDensity()
     );
+    const createDensity = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.density
+    );
     const densityState = resources.use(
       "density",
-      [featureOptions.densityChooser, urlAdapter, this.urlKey()],
+      [featureOptions.densityChooser, createDensity, urlAdapter, this.urlKey()],
       (injector) =>
         featureOptions.densityChooser === true
-          ? injectDensity({
+          ? createDensity?.({
               urlAdapter,
               urlKey: this.urlKey(),
               defaultDensity,
@@ -1493,13 +1848,20 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         densityState?.density() ?? defaultDensity
       )
     );
+    const createFullscreen = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.fullscreen
+    );
     const fullscreen = resources.use(
       "fullscreen",
-      [featureOptions.fullscreen],
+      [featureOptions.fullscreen, createFullscreen],
       (injector) =>
         featureOptions.fullscreen === true
-          ? injectFullscreen(
-              computed(() => this.root()?.nativeElement),
+          ? createFullscreen?.(
+              computed(() => {
+                const root = this.root()?.nativeElement;
+                return root && this.fullscreenElement(root);
+              }),
               { injector: injector }
             )
           : undefined
@@ -1523,8 +1885,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       layout: table.layout(),
       labels: table.labels(),
       dir: table.dir(),
-      sortBy: table.sortBy(),
-      sortDir: table.sortDir(),
+      sortLevels: table.sortLevels(),
       onAutoSize: () => {
         table.autoSizeColumns(root());
       },
@@ -1532,36 +1893,32 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         table.autoSizeColumn(root(), key);
       },
       onSortColumn: (key, dir) => {
-        table.source().setSort(key, dir);
+        table.source().setSortLevels([{ key, dir }]);
       },
       onRenameColumn: featureOptions.onColumnRename
         ? table.layout().setName
         : undefined,
+      onFilterColumn: filters?.button ? () => filters.show() : undefined,
       hasRowActions: mergedActions().hasRowActions,
+      hasRowReorder: reorder !== undefined,
+      groupingPanel: groupingPanel?.().state,
     }));
     const grouping = resources.use(
       "grouping",
       [
         features.some((feature) => feature.id === "grouping"),
-        features.find((feature) => feature.id === "grouping-panel"),
-        featureOptions.groupBy,
-        featureOptions.onGroupByChange,
-        featureOptions.groupFooters,
-        featureOptions.groupPageSize,
-        featureOptions.groupRowPageSize,
-        featureOptions.groupFilter,
-        featureOptions.groupSort,
-        featureOptions.groupAggregates,
-        featureOptions.collapsedGroupIds,
-        featureOptions.onCollapsedGroupIdsChange,
-        featureOptions.onGroupLoadMore,
-        featureOptions.extraRows,
+        features.some((feature) => feature.id === "grouping-panel"),
+        featureOptions.onCollapsedGroupIdsChange === undefined,
       ],
       (injector) =>
-        injectGrouping<TRow>({
+        featureImplementation(
+          features,
+          FEATURE_IMPLEMENTATIONS.groupingModel
+        )?.<TRow>({
           table,
           source,
-          features,
+          features: liveFeatures,
+          locale,
           injector,
         })
     );
@@ -1570,28 +1927,63 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       "tree",
       [
         features.some((feature) => feature.id === "tree"),
-        featureOptions.getChildren,
-        featureOptions.getParentId,
-        featureOptions.hasChildren,
-        featureOptions.treeColumn,
-        featureOptions.onLoadChildren,
-        featureOptions.expandedIds,
-        featureOptions.onExpandedIdsChange,
+        lasting.getChildren,
+        lasting.getParentId,
+        lasting.hasChildren,
+        lasting.treeColumn,
+        lasting.onLoadChildren,
+        lasting.onExpandedIdsChange,
       ],
-      (injector) => injectTree<TRow>({ table, source, features, injector })
+      (injector) =>
+        featureImplementation(
+          features,
+          FEATURE_IMPLEMENTATIONS.treeModel
+        )?.<TRow>(
+          { table, source, features, injector },
+          {
+            ...lasting,
+            // Read live: a host that holds the open ids gives them anew each
+            // time a branch opens.
+            expandedIds: computed(() => {
+              const ids = liveOptions().expandedIds as
+                MaybeSignalOptional<readonly string[]> | undefined;
+              return ids === undefined ? undefined : readMaybe(ids);
+            }),
+          }
+        )
     );
+    treeRef.set(tree);
+    this.windowFacts.set(() => {
+      const current = source();
+      const mode = views?.state().mode;
+      // A host view draws in place of the rows and cards, so that body
+      // mounts nothing. Cards use the phone count at any width.
+      const replaced =
+        mode !== undefined && mode !== "table" && mode !== "cards";
+      return {
+        rowCount: replaced ? 0 : current.rows.length,
+        mobile: isMobile(),
+        grouped: grouping?.() !== undefined,
+        tree: tree?.() !== undefined,
+        fullDataset: sourceCapabilities(current).fullDataset,
+        paged: current.paginationMode === "paged",
+      };
+    });
+    const rowDetailModel = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.rowDetailModel
+    ) as typeof rowDetailOver | undefined;
     const rowDetail = resources.use(
       "detail",
       [
+        rowDetailModel,
         features.some(
           (feature) =>
             feature.id === "row-detail" || feature.id === "nested-table"
         ),
-        featureOptions.renderRowDetail,
-        featureOptions.nestedTable,
-        featureOptions.defaultExpandedRowIds,
       ],
-      (injector) => injectRowDetail<TRow>({ features, injector })
+      (injector) =>
+        rowDetailModel?.<TRow>({ features, injector }, () => liveOptions())
     );
     // Pinning refuses a grouped table or a tree: a nested list is not a flat
     // pin stack.
@@ -1607,7 +1999,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         this.urlKey(),
       ],
       (injector) =>
-        injectTableRowPinning<TRow>({
+        featureImplementation(
+          features,
+          FEATURE_IMPLEMENTATIONS.rowPinningModel
+        )?.<TRow>({
           features,
           getRowId: (row) => this.rowKey()(row),
           labels: table.labels,
@@ -1639,65 +2034,64 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           )
         : undefined;
     });
+    drawnRowsRef.set(
+      computed(() => {
+        const pins = pinnedRows();
+        if (pins && pins.top.length + pins.bottom.length > 0) {
+          return [...pins.top, ...pins.scroll, ...pins.bottom];
+        }
+        const groups = grouping?.();
+        const nodes = tree?.();
+        return groups || nodes
+          ? renderedRowsOf({
+              source: table.source(),
+              grouping: groups,
+              tree: nodes,
+            })
+          : undefined;
+      })
+    );
+    const drawnIndex = (index: number, rowId: string): number =>
+      drawnRowsRef()?.() === undefined
+        ? index
+        : (rowPositions(drawnRows(), rowKey()).find(rowId) ?? index);
     const summaryRows = featureOptions.pinnedRows as
       PinnedRows<TRow> | undefined;
     const extraRows = featureOptions.extraRows as
       readonly ExtraRow[] | undefined;
     const getCellSpan = featureOptions.getCellSpan as
       GetCellSpan<TRow> | undefined;
-    const exportOption = featureOptions.exportCsv as
-      boolean | ExportCsvOptions<TRow> | undefined;
-    const treeShape = featureOptions as TreeShape<TRow>;
+    const exporting = (featureOptions.exportCsv ?? false) !== false;
     const exporter = resources.use(
       "export",
       [
         exportCsv,
-        exportOption,
+        exporting,
         selection,
         grid,
         grouping,
         tree,
-        getCellSpan,
-        table.featureHost,
+        lasting.getCellSpan,
       ],
       (injector) =>
-        exportOption === undefined || exportOption === false
-          ? undefined
-          : exportCsv?.<TRow>({
-              exportCsv: exportOption,
-              source: table.source,
-              columns: table.columns,
-              context: computed(() => {
-                const currentTree = tree?.();
-                const getChildren = currentTree
-                  ? treeShape.getChildren
-                  : undefined;
-                const getParentId = currentTree
-                  ? treeShape.getParentId
-                  : undefined;
-                return {
-                  selectedIds: selection?.selectedIds(),
-                  getRowId: (row: TRow) => this.rowKey()(row),
-                  allColumns: table.allColumns(),
-                  range: grid?.range(),
-                  firstRowIndex: table.windowStart(),
-                  getCellSpan,
-                  grouping: grouping?.(),
-                  tree: currentTree
-                    ? {
-                        ...currentTree,
-                        ...(getChildren ? { getChildren } : {}),
-                        ...(getParentId ? { getParentId } : {}),
-                      }
-                    : undefined,
-                  groupTotal: table.labels().groupTotal,
-                  summaryRow: this.summaryRow(),
-                };
-              }),
-              labels: table.labels,
-              featureHost: table.featureHost,
+        exporting && exportCsv
+          ? featureImplementation(
+              features,
+              FEATURE_IMPLEMENTATIONS.tableExport
+            )?.<TRow>(exportCsv, {
+              table,
+              live: liveOptions,
+              lasting,
+              drawnRows,
+              rowKey,
+              selection,
+              grid,
+              grouping,
+              tree,
+              summaryRow: this.summaryRow,
               injector,
             })
+          : undefined
     );
     const densityToolbar = computed((): DensityToolbar => ({
       density: density(),
@@ -1712,21 +2106,18 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       },
       labels: table.labels(),
     }));
-    const fullscreenToolbar = fullscreen
-      ? computed((): FullscreenToolbar => ({
-          onToggleFullscreen: fullscreen().supported
-            ? fullscreen().toggle
-            : undefined,
-          isFullscreen: fullscreen().active,
-          labels: table.labels(),
-        }))
-      : undefined;
-    const exportToolbar = exporter
-      ? computed((): ExportToolbar => ({
-          ...exporter(),
-          labels: table.labels(),
-        }))
-      : undefined;
+    const fullscreenToolbar = derived(
+      fullscreen,
+      (state): FullscreenToolbar => ({
+        onToggleFullscreen: state.supported ? state.toggle : undefined,
+        isFullscreen: state.active,
+        labels: table.labels(),
+      })
+    );
+    const exportToolbar = derived(exporter, (state): ExportToolbar => ({
+      ...state,
+      labels: table.labels(),
+    }));
     const printToolbar = computed((): PrintToolbar =>
       printToolbarProps(
         featureOptions.printButton === true,
@@ -1734,16 +2125,13 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         table.labels()
       )
     );
-    const undoRedoToolbar = history
-      ? computed((): UndoRedoToolbar => ({
-          ...undoRedoToolbarProps(
-            featureOptions.undoRedoButtons === true,
-            history().history,
-            table.labels()
-          ),
-          labels: table.labels(),
-        }))
-      : undefined;
+    const undoRedoToolbar =
+      history &&
+      editHistoryCode?.wiring?.toolbarFor<TRow>(
+        history,
+        featureOptions.undoRedoButtons === true,
+        table.labels
+      );
     const columnMenuToolbar =
       table.featureOptions.enableColumnMenu === true
         ? computed(() => (table.isMobile() ? undefined : columnMenuProps()))
@@ -1764,8 +2152,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     // The pin entries ride the actions column beside the host's actions.
     const mergedActions = computed(() =>
       withRowPinActions({
-        rowActions: rowActions().rowActions,
-        hasRowActions: rowActions().hasRowActions,
+        rowActions: rowActions?.merged().rowActions,
+        hasRowActions: rowActions?.merged().hasRowActions ?? false,
         pinning: pinning?.() !== undefined,
         pins: pinning?.()?.actions ?? [],
         actionsHidden: table.layout().isHidden(ACTIONS_COLUMN_KEY),
@@ -1775,25 +2163,35 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       "grouping-panel",
       [features.find((feature) => feature.id === "grouping-panel"), grouping],
       (injector) =>
-        injectGroupingPanelState({
+        featureImplementation(
+          features,
+          FEATURE_IMPLEMENTATIONS.groupingPanelModel
+        )?.({
           table,
           source: viewSource,
           features,
           grouping,
+          runtime: () => tableRuntimeFor(table, viewSource, features, grouping),
           injector,
         })
     );
     const reorder = resources.use(
       "reorder",
-      [features.find((feature) => feature.id === "row-reorder"), grouping],
+      [features.some((feature) => feature.id === "row-reorder"), grouping],
       (injector) =>
-        injectRowReorder({
-          table,
-          source: viewSource,
+        featureImplementation(
           features,
-          grouping,
+          FEATURE_IMPLEMENTATIONS.rowReorderModel
+        )?.({
+          features: liveFeatures,
+          runtime: () =>
+            tableRuntimeFor(table, viewSource, liveFeatures, grouping),
           injector,
         })
+    );
+    // The column menu lists a hidden reorder column; only a visible one draws.
+    const reorderHidden = resources.use("reorder-hidden", [table], () =>
+      computed(() => table.layout().isHidden(REORDER_COLUMN_KEY))
     );
     // Editing code comes with the editing features; a table without one
     // never reaches it.
@@ -1801,39 +2199,24 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       features,
       FEATURE_IMPLEMENTATIONS.editing
     );
+    const editingView = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.editingView
+    );
     const editing = resources.use(
       "editing",
       [
-        featureOptions.onCellEdit,
-        featureOptions.rowEditing,
-        featureOptions.onRowEdit,
-        featureOptions.batchEditing,
-        featureOptions.onBatchEdit,
-        featureOptions.dirtyIndicators,
-        featureOptions.onDirtyChange,
-        featureOptions.onEditStart,
-        featureOptions.onEditCancel,
-        featureOptions.onEditCommit,
-        featureOptions.validateRow,
-        featureOptions.applyEdit,
-        featureOptions.onEditRollback,
-        featureOptions.formatEditError,
-        featureOptions.onEditError,
-        featureOptions.rowEditIcons,
-        featureOptions.onValidationFail,
-        featureOptions.editActivation,
+        editingView,
         history,
         grouping,
+        ...(editingView?.optionValues(lasting) ?? []),
       ],
       (injector) =>
         createEditing?.<TRow>({
           live: computed(() => {
             const options = liveOptions();
             return {
-              rows: renderedRowsOf({
-                source: viewSource(),
-                grouping: grouping?.(),
-              }),
+              rows: drawnRows(),
               columns: table.allColumns(),
               rowKey: this.rowKey(),
               rowVersion:
@@ -1844,15 +2227,19 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
                 EditConflictHandler<TRow> | undefined,
             };
           }),
-          featureOptions: editingOptionsFor(
-            featureOptions,
-            history,
-            editHistoryCode
-          ),
+          featureOptions:
+            (history &&
+              editHistoryCode?.wiring?.recordedOptions<TRow>(
+                editHistoryCode,
+                lasting,
+                history,
+                table.rowKey
+              )) ??
+            lasting,
           activation: computed(
             () =>
-              featureOptionsOf(tableFeaturesOf(this.injector, this.features()))
-                .editActivation as "doubleClick" | "click" | undefined
+              this.composedOptions().editActivation as
+                "doubleClick" | "click" | undefined
           ),
           columns: computed(() => table.allColumns()),
           get featureHost() {
@@ -1864,17 +2251,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
 
     const batchBar =
-      editing === undefined
-        ? undefined
-        : computed((): BatchEditBarProps<TRow> | undefined => {
-            const current = editing();
-            if (current.batch === undefined) return undefined;
-            return {
-              batch: current.batch,
-              contested: current.conflict?.anyContested,
-              labels: table.labels(),
-            };
-          });
+      editing && editingView?.batchBar<TRow>(editing, table.labels);
     const virtualizer = featureImplementation(
       liveFeatures(),
       FEATURE_IMPLEMENTATIONS.virtualize
@@ -1889,15 +2266,27 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       virtualScrollMargin: () =>
         featureOptions.virtualScrollMargin as number | undefined,
       phone,
+      printing: this.nativePrinting,
       lines: virtualizer?.lines,
+      pageOffset: injectMeasuredWindowScrollMargin,
     });
     this.viewBodySlot?.set(viewsLayout?.body ?? null);
+    this.layoutScrollBox = () =>
+      viewsLayout?.body() ? viewsLayout.scrollBox() : null;
+    const scrollRows = computed(
+      () => pinnedRows()?.scroll ?? table.source().rows
+    );
+    const drawnScrollBox = (): HTMLElement | null =>
+      (table.isMobile()
+        ? this.cardsScrollBox()
+        : this.desktopTable()?.scrollElement()) ?? null;
     const bodyWindow = resources.use(
       "body-window",
       [
         grouping,
         tree,
         rowDetail,
+        extraRows,
         pinning,
         featureOptions.virtualize,
         virtualizer,
@@ -1914,81 +2303,100 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           grouping,
           tree,
           expandable: rowDetail !== undefined,
-          scrollRows: computed(
-            () => pinnedRows()?.scroll ?? table.source().rows
-          ),
+          scrollRows,
           featureOptions,
           virtualizer,
           rowKey: (row) => this.rowKey()(row),
           maxHeight: this.maxHeight(),
-          scrollBox: () =>
-            (table.isMobile()
-              ? this.mobileCards()?.scrollElement()
-              : this.desktopTable()?.scrollElement()) ?? null,
+          scrollBox: drawnScrollBox,
           root: () => this.root()?.nativeElement ?? null,
           printing: this.nativePrinting,
+          awaited: this.awaitedWindow,
+          viewport: () => this.firstScreenfulHeight(),
+          rowDetail,
+          extraRows,
           injector,
         })
     );
     this.scrollToGridRow = (index) => {
-      const row = table.rows()[index - table.windowStart()];
+      const row = drawnRows()[index - table.windowStart()];
       if (row === undefined) return;
-      const rows = pinnedRows()?.scroll ?? table.source().rows;
-      const localIndex = rows.indexOf(row);
+      const localIndex = (pinnedRows()?.scroll ?? drawnRows()).indexOf(row);
       const window = bodyWindow();
-      if (
+      const entries: readonly object[] =
+        window.groupingEntries ??
+        window.treeEntries ??
+        window.virtualization.rows;
+      const drawn =
         localIndex < 0 ||
-        window.virtualization.rows.some((entry) => entry.row === row)
-      )
-        return;
-      window.scrollToRowIndex?.(localIndex);
+        entries.some((entry) => "row" in entry && entry.row === row);
+      // Past the first screenful, the row waits for the window that can
+      // scroll to it. A later request replaces the one still waiting.
+      const waits =
+        !drawn &&
+        window.scrollToRowIndex === undefined &&
+        untracked(this.awaitedWindow) !== undefined;
+      this.awaitedGridRow.set(waits ? index : undefined);
+      if (!drawn) window.scrollToRowIndex?.(localIndex);
     };
-    resources.use("find-window", [find, bodyWindow], (injector) =>
-      scrollFindWindow({
-        implementation: findCode,
-        find,
-        rows: computed(() => table.source().rows),
-        firstRowIndex: computed(() => table.windowStart()),
-        scrollToIndex: () => bodyWindow().scrollToRowIndex,
-        injector,
-      })
+    resources.use("awaited-grid-row", [bodyWindow], (injector) =>
+      effect(
+        () => {
+          const index = this.awaitedGridRow();
+          if (index === undefined) return;
+          if (bodyWindow().scrollToRowIndex === undefined) return;
+          untracked(() => {
+            this.awaitedGridRow.set(undefined);
+            this.scrollToGridRow?.(index);
+          });
+        },
+        { injector }
+      )
     );
-    const rowKey = computed(() => this.rowKey());
+    resources.use("find-window", [find, bodyWindow], (injector) => {
+      if (find) {
+        findCode?.wiring?.wireWindow<TRow>(findCode, {
+          find,
+          rows: drawnRows,
+          table,
+          scrollToRow: (rowIndex) => this.scrollToGridRow?.(rowIndex),
+          injector,
+        });
+      }
+    });
     const rowActionList = computed(() => mergedActions().rowActions);
     const columnWindow = resources.use(
       "column-window",
-      [featureOptions.virtualizeColumns],
+      [featureOptions.virtualizeColumns, virtualizer],
       (injector) =>
-        injectColumnWindow<TRow>({
-          columns: table.columns,
-          enabled: computed(
-            () =>
-              featureOptions.virtualizeColumns === true &&
-              !this.nativePrinting()
-          ),
-          widths: computed(() => table.layout().state.widths),
-          pinnedKeys: computed(() => {
-            const { pinned } = table.layout().state;
-            return new Set(
-              Object.keys(pinned).filter((key) => pinned[key] !== undefined)
-            );
-          }),
-          getScrollElement: () => this.desktopTable()?.scrollElement() ?? null,
+        columnWindowFor({
+          table,
+          featureOptions,
+          scrollBox: () => this.desktopTable()?.scrollElement() ?? null,
+          printing: this.nativePrinting,
           injector,
         })
     );
     const stickyToolbar = resources.use("sticky-toolbar", [], (injector) =>
       this.stickyToolbarLayout(injector)
     );
+    const emptyUnderHeader = filters?.keepsHeader;
     const surface = buildSurfaceBody({
+      features,
+      emptyUnderHeader,
       table,
       bodyWindow,
       columnWindow,
       selection,
       grid,
+      drawnRows,
+      drawnIndex,
       editing,
-      reorder,
+      get reorder() {
+        return reorderHidden() ? undefined : reorder;
+      },
       grouping,
+      tree,
       rowDetail,
       pinnedRows,
       summaryRows,
@@ -2029,7 +2437,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       stickyHead,
       reportHeaderHeight,
     } = surface;
-    const findBar = findBarFor(find, table.labels);
+    const findBar = find && findCode?.wiring?.barFor(find, table.labels);
     // The palette and the menu bring their props' builders with them.
     const commandPalette = featureImplementation(
       features,
@@ -2055,28 +2463,34 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       pinning,
       grid,
       filters,
+      rows: drawnRows,
       rowKey: (row) => this.rowKey()(row),
       onCellCut: computed(() => {
-        const cut = featureOptionsOf(
-          tableFeaturesOf(this.injector, this.features())
-        ).onCellCut;
+        const cut = this.composedOptions().onCellCut;
         return cut as ((range: CellRange) => void) | undefined;
       }),
     });
-    const cellAttrs = cellAttrsWithFind(table, grid, find, findCode);
+    // The grid paints find's marks itself; without one, find marks the cells.
+    const cellAttrs: (
+      column: ColumnDef<TRow>,
+      index: number,
+      col: number
+    ) => Attrs =
+      grid?.cellAttrs ??
+      (find && findCode?.wiring?.markedAttrs<TRow>(findCode, table, find)) ??
+      table.cellAttrs;
     const markedCellAttrs = (
       column: ColumnDef<TRow>,
       index: number,
       col: number,
       rowId?: string
     ): Attrs => {
-      return {
-        ...cellAttrs(column, index, col),
-        "data-flash":
-          rowId !== undefined && isCellFlashing(rowId, column.key)
-            ? ""
-            : undefined,
-      };
+      const place = rowId === undefined ? index : drawnIndex(index, rowId);
+      const attrs = cellAttrs(column, place, col);
+      if (rowId === undefined || !isCellFlashing(rowId, column.key)) {
+        return attrs;
+      }
+      return { ...attrs, "data-flash": "" };
     };
     const currentVirtualization = resources.use("view-virtualization", [], () =>
       signal(virtualization)
@@ -2088,8 +2502,14 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         { ...table },
         Object.getOwnPropertyDescriptors(table)
       );
-      // A page sentinel below a bounded virtual body never leaves view.
-      // The virtualizer requests more rows only at its own scroll end.
+      // A page sentinel below a box the rows scroll in never leaves view.
+      Object.defineProperty(model, "loadMoreAttrs", {
+        value: (): Attrs =>
+          this.maxHeight() != null && table.source().rows.length > 0
+            ? {}
+            : table.loadMoreAttrs(),
+      });
+      // A bounded virtual body requests more rows at its own scroll end.
       Object.defineProperty(model, "canLoadMore", {
         value: computed(
           () =>
@@ -2100,13 +2520,34 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       });
       return model;
     });
+    resources.use("box-load-more", [viewTable, viewsLayout], (injector) =>
+      boxLoadMore({
+        box: computed(() => {
+          if (this.maxHeight() == null) return null;
+          return viewsLayout?.body()
+            ? viewsLayout.scrollBox()
+            : drawnScrollBox();
+        }),
+        enabled: viewTable.canLoadMore,
+        itemCount: computed(
+          () => treeRef()?.()?.entries.length ?? table.source().rows.length
+        ),
+        loadMore: table.loadMore,
+        injector,
+      })
+    );
     this.view.set({
+      emptyUnderHeader,
       table: viewTable,
       classNames: this.classNames,
       renderCard: this.renderCard,
       renderRowActions: this.renderRowActions,
       isCellFlashing,
       selection,
+      selectionCheckbox: featureImplementation(
+        features,
+        FEATURE_IMPLEMENTATIONS.selectionCheckbox
+      ),
       selectionRowId: (row) => {
         const getId = liveOptions().selectionGetId as
           ((row: TRow) => string) | undefined;
@@ -2116,6 +2557,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       findBar,
       commandPalette,
       contextMenu,
+      drawnIndex,
+      drawnRows,
       markedCellAttrs,
       filters,
       bulkBar,
@@ -2124,9 +2567,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       stickyHead,
       reportHeaderHeight,
       toolbarEntry: computed(() => ({ labels: table.labels() })),
-      rowMutations,
+      rowMutations: rowActions?.mutations,
       groupingPanel,
-      reorder,
+      get reorder() {
+        return reorderHidden() ? undefined : reorder;
+      },
       tree,
       treeCellFilled: table.slotFills.has(TREE_CELL.id),
       columnSelect:
@@ -2143,6 +2588,14 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       editableCells,
       showActions,
       actionsCells,
+      rowActionButtons: featureImplementation(
+        features,
+        FEATURE_IMPLEMENTATIONS.rowActionButtons
+      ),
+      rowActionHint: featureImplementation(
+        features,
+        FEATURE_IMPLEMENTATIONS.rowActionHint
+      ),
       batchBar,
       grouping,
       virtualization,
@@ -2152,16 +2605,16 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       columns: renderedColumns,
       columnSpacers,
       columnIndex,
+      groupedHeader: featureImplementation(
+        features,
+        FEATURE_IMPLEMENTATIONS.groupedHeader
+      ),
       rowActionsLayout: featureOptions.rowActionsLayout as
         RowActionsLayout | undefined,
       toolbarAttrs: stickyToolbar.attrs,
-      sortSelect: computed(() =>
-        toolbarSortOptions(
-          this.sortByOptions(),
-          viewTable.isMobile(),
-          viewTable.sortByOptions()
-        )
-      ),
+      sortByOptions: this.sortByOptions,
+      cards: featureImplementation(features, FEATURE_IMPLEMENTATIONS.cards),
+      search,
       confirm,
     });
     table.featureState.set(DENSITY_TOOLBAR_STATE, densityToolbar);
@@ -2177,9 +2630,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       editing: editing !== undefined,
     });
     resources.use("mounted-features", [], (injector) => {
-      const liveFeatures = computed(() =>
-        tableFeaturesOf(this.injector, this.features())
-      );
       const runtime = tableRuntimeFor(
         table,
         viewSource,
@@ -2191,17 +2641,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           return {
             filterDefs: data.runtime().defs,
             filterRegistry: data.runtime().registry,
-            columnLayoutLive: liveFeatures().some((feature) =>
-              [
-                "column-menu",
-                "resizable-columns",
-                "collapsible-column-groups",
-                "context-menu",
-                "saved-views",
-                "fit-columns",
-              ].includes(feature.id ?? "")
+            columnLayoutLive: layoutRef() !== undefined,
+            selection: publishedSelection(
+              current?.selection?.state(),
+              options.selectionGetId as ((row: TRow) => string) | undefined
             ),
-            selection: current?.selection?.state(),
             tree: current?.tree?.(),
             views: viewsLayout?.contribution(),
             rowPinning: livePinning(),
@@ -2220,10 +2664,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
               ? { items: table.featureHost.contextMenuItems }
               : undefined,
             commandPalette: paletteContribution(
-              featureOptions.commandPalette,
+              options.commandPalette,
               table.featureHost.commands
             ),
-            print: printContribution(featureOptions),
+            print: printContribution(options),
             rowActions: options.rowActions as
               readonly RowAction<TRow>[] | undefined,
             bulkActions: options.bulkActions as
@@ -2240,7 +2684,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   }
 }
 
-/** Grouping keys from a feature patch, which may be one key or a list. */
 /** The `views` feature's mode and active row, when composed. */
 function viewsStateFor(
   features: readonly AdaptTableFeature[],
@@ -2270,12 +2713,6 @@ function viewsLayoutFor<TRow>(
   );
 }
 
-function groupByKeys(value: unknown): readonly string[] {
-  if (typeof value === "string") return [value];
-  if (!Array.isArray(value)) return [];
-  return value as readonly string[];
-}
-
 /** The host's commands, when the palette is armed. The array is the host's. */
 function paletteContribution<TCommand extends { readonly key: string }>(
   commandPalette: unknown,
@@ -2295,56 +2732,4 @@ function printContribution(
     return undefined;
   }
   return { onPrint: onPrint as () => void };
-}
-
-/** What the status strip shows for one table. */
-function statusBarSlotProps<TRow>(
-  view: TableView<TRow>,
-  options: Readonly<Record<string, unknown>>
-) {
-  const source = view.table.source();
-  const columns = view.table.columns();
-  const keys = groupByKeys(options.groupBy);
-  const labels = view.table.labels();
-  return {
-    enabled: options.statusBar === true,
-    shown: source.rows.length,
-    page: source.page,
-    limit: source.limit,
-    total: source.total,
-    selected: view.selection?.selectedCount() ?? 0,
-    stats:
-      options.selectionStats === true
-        ? selectionStatsOf({
-            enabled: true,
-            range: view.grid?.range() ?? null,
-            rows: source.rows,
-            columns,
-            firstRowIndex: view.table.windowStart(),
-          })
-        : null,
-    labels,
-    notices: chromeFeatureNotices({
-      options: {
-        virtualize: options.virtualize === true,
-        onCellEdit: options.onCellEdit,
-        rowEditing: options.rowEditing === true,
-        onRowEdit: options.onRowEdit,
-        batchEditing: options.batchEditing === true,
-        onBatchEdit: options.onBatchEdit,
-        exportCsv: options.exportCsv as
-          boolean | ExportCsvOptions<TRow> | undefined,
-        pinnedRowIds: options.pinnedRowIds,
-        onPinnedRowIdsChange: options.onPinnedRowIdsChange,
-      },
-      source,
-      groupByKeys: keys,
-      rowReorderRequested:
-        options.rowReorder != null && options.rowReorder !== false,
-      nestedArmed:
-        keys.length > 0 || options.tree != null || options.nestedTable != null,
-      hasEditableColumn: columns.some((column) => column.editable != null),
-      labels,
-    }),
-  };
 }

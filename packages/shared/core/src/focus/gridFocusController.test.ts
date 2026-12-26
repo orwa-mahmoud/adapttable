@@ -13,6 +13,7 @@ import {
 } from "vitest";
 
 import type { ColumnModel } from "../contracts/columns";
+import { createEditHistory } from "../editing/editHistory";
 import type { CellEdit } from "./cellEdits";
 import {
   createGridFocusController,
@@ -171,6 +172,75 @@ describe("key dispatch", () => {
     const grid = createGridFocusController(base({ pageSize: 2 }));
     grid.keyDown(key("PageDown"));
     expect(grid.getSnapshot().active).toEqual({ row: 2, col: 0 });
+  });
+
+  it("leaves a key held with Alt to the browser", () => {
+    const grid = createGridFocusController(base());
+    grid.focusCell({ row: 1, col: 1 });
+    const back = key("ArrowLeft", { altKey: true });
+    grid.keyDown(back);
+    expect(back.preventDefault).not.toHaveBeenCalled();
+    expect(grid.getSnapshot().active).toEqual({ row: 1, col: 1 });
+  });
+
+  it("leaves the arrows to a menu opened over the grid", () => {
+    const grid = createGridFocusController(base());
+    const page = document.createElement("div");
+    page.setAttribute("role", "dialog");
+    const container = document.createElement("div");
+    const cell = document.createElement("div");
+    cell.setAttribute(GRID_CELL_ATTR, "1:0");
+    container.append(cell);
+    page.append(container);
+    const inside = document.createElement("div");
+    inside.setAttribute("role", "menu");
+    const portalled = inside.cloneNode() as HTMLElement;
+    for (const menu of [inside, portalled]) {
+      menu.append(document.createElement("button"));
+    }
+    container.append(inside);
+    document.body.append(page, portalled);
+    grid.attach(container);
+    grid.focusCell({ row: 1, col: 0 });
+    for (const menu of [inside, portalled]) {
+      const down = key("ArrowDown", { target: menu.firstChild });
+      grid.keyDown(down);
+      expect(down.preventDefault).not.toHaveBeenCalled();
+      expect(grid.getSnapshot().active).toEqual({ row: 1, col: 0 });
+    }
+    // A table in a dialog still answers its own cells' keys.
+    grid.keyDown(key("ArrowDown", { target: cell }));
+    expect(grid.getSnapshot().active).toEqual({ row: 2, col: 0 });
+  });
+
+  it("leaves the keys typed into a field in the table to the field", () => {
+    const onPaste = vi.fn();
+    const grid = createGridFocusController(base({ onPaste }));
+    grid.focusCell({ row: 1, col: 1 });
+    grid.selectRange({ anchor: { row: 0, col: 0 }, head: { row: 1, col: 1 } });
+    for (const field of ["input", "textarea", "select"]) {
+      const target = document.createElement(field);
+      for (const event of [
+        key("ArrowLeft", { target }),
+        key("Home", { target }),
+        key("c", { target, ctrlKey: true }),
+        key("v", { target, ctrlKey: true }),
+        key("z", { target, metaKey: true }),
+      ]) {
+        grid.keyDown(event);
+        expect(event.preventDefault).not.toHaveBeenCalled();
+      }
+    }
+    expect(grid.getSnapshot().active).toEqual({ row: 1, col: 1 });
+  });
+
+  it("moves on from a checkbox in a cell, which uses no arrow keys", () => {
+    const grid = createGridFocusController(base());
+    grid.focusCell({ row: 1, col: 1 });
+    const target = document.createElement("input");
+    target.type = "checkbox";
+    grid.keyDown(key("ArrowUp", { target }));
+    expect(grid.getSnapshot().active).toEqual({ row: 0, col: 1 });
   });
 
   it("flips the horizontal arrows right to left", () => {
@@ -352,6 +422,52 @@ describe("history keys", () => {
     expect(grid.getSnapshot().announcement).toBe("1 cell redone");
     grid.keyDown(key("y", { ctrlKey: true }));
     expect(onRedo).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks the host for nothing when no cell can take the values", async () => {
+    const onPaste = vi.fn();
+    const onFill = vi.fn();
+    clipboard.readText.mockResolvedValue("A\tB");
+    const grid = createGridFocusController(
+      base({
+        columns: COLUMNS.map((column) => ({ ...column, editable: false })),
+        onPaste,
+        onFill,
+      })
+    );
+    grid.focusCell({ row: 0, col: 0 });
+    grid.selectRange({ anchor: { row: 0, col: 0 }, head: { row: 1, col: 1 } });
+    grid.keyDown(key("v", { ctrlKey: true }));
+    await settle();
+    expect(grid.getSnapshot().announcement).toBe("0 cells pasted");
+    grid.keyDown(key("d", { ctrlKey: true }));
+    expect(grid.getSnapshot().announcement).toBe("0 cells filled");
+    expect(onPaste).not.toHaveBeenCalled();
+    expect(onFill).not.toHaveBeenCalled();
+  });
+
+  it("says when the host refuses an undo or a redo", async () => {
+    const onCellEdit = vi.fn();
+    const history = createEditHistory<Row>({
+      enabled: true,
+      columns: COLUMNS,
+      onCellEdit,
+    });
+    history.record([{ row: ROWS[0]!, columnKey: "name", value: "Augusta" }]);
+    const grid = createGridFocusController(
+      base({ onUndo: () => history.undo(), onRedo: () => history.redo() })
+    );
+    onCellEdit.mockRejectedValueOnce(new Error("409"));
+    grid.keyDown(key("z", { ctrlKey: true }));
+    expect(grid.getSnapshot().announcement).not.toBe("1 cell restored");
+    await settle();
+    expect(grid.getSnapshot().announcement).toBe("Undo failed");
+    grid.keyDown(key("z", { ctrlKey: true }));
+    expect(grid.getSnapshot().announcement).toBe("1 cell restored");
+    onCellEdit.mockRejectedValueOnce(new Error("409"));
+    grid.keyDown(key("y", { ctrlKey: true }));
+    await settle();
+    expect(grid.getSnapshot().announcement).toBe("Redo failed");
   });
 
   it("says when there is nothing to undo", () => {
@@ -832,6 +948,88 @@ describe("columns", () => {
     });
     grid.clickHeader(1, { metaKey: true });
     expect(grid.getSnapshot().range?.anchor).toEqual({ row: 0, col: 0 });
+  });
+
+  it("leaves a header's controls and the panels opened from it to themselves", () => {
+    const edited = document.createElement("div");
+    edited.setAttribute("contenteditable", "true");
+    const header = document.createElement("div");
+    header.innerHTML =
+      "<span>Name</span><button><i></i></button><div role='dialog'><p></p></div>";
+    const elsewhere = document.createElement("p");
+    edited.append(header);
+    document.body.append(edited, elsewhere);
+    const clicked = (target: Element | null, ctrlKey = false) => {
+      const grid = createGridFocusController(base());
+      grid.clickHeader(0, { target, currentTarget: header, ctrlKey });
+      return grid.getSnapshot().range !== null;
+    };
+    // The document around the header is being edited; the header is not in it.
+    expect(clicked(header)).toBe(true);
+    expect(clicked(header.querySelector("span"))).toBe(true);
+    expect(clicked(header.querySelector("i"))).toBe(false);
+    expect(clicked(header.querySelector("i"), true)).toBe(true);
+    expect(clicked(header.querySelector("p"))).toBe(false);
+    expect(clicked(header.querySelector("p"), true)).toBe(false);
+    // An overlay drawn elsewhere on the page, which React bubbles to here.
+    expect(clicked(elsewhere)).toBe(false);
+    expect(clicked(elsewhere, true)).toBe(false);
+    edited.remove();
+    elsewhere.remove();
+  });
+});
+
+describe("configure", () => {
+  it("reads no row id again while the rows are the same", () => {
+    const getRowId = vi.fn((row: Row) => row.id);
+    const options = base({ getRowId });
+    const grid = createGridFocusController(options);
+    getRowId.mockClear();
+    grid.configure({ ...options, pageSize: 5 });
+    expect(getRowId).not.toHaveBeenCalled();
+    grid.configure({ ...options, rows: [...ROWS] });
+    expect(getRowId).toHaveBeenCalled();
+  });
+
+  /** Three rows, the last one given its saved id in place. */
+  function savedInPlace(
+    overrides: Partial<GridFocusControllerOptions<Row>> = {}
+  ) {
+    const rows = ROWS.map((row) => ({ ...row }));
+    const options = base({ rows, ...overrides });
+    const grid = createGridFocusController(options);
+    grid.selectRange({ anchor: { row: 0, col: 0 }, head: { row: 1, col: 0 } });
+    rows[2]!.id = "saved";
+    grid.configure({ ...options });
+    return { rows, options, grid };
+  }
+
+  it("pastes after a row got its saved id in place", async () => {
+    const onPaste = vi.fn();
+    const { grid, options } = savedInPlace({ onPaste });
+    clipboard.readText.mockResolvedValue("Zed");
+    grid.keyDown(key("v", { ctrlKey: true }));
+    grid.configure({ ...options, pageSize: 5 });
+    await settle();
+    expect(onPaste).toHaveBeenCalledOnce();
+  });
+
+  it("drops a paste whose rows get other ids while it is read", async () => {
+    const onPaste = vi.fn();
+    const { grid, options, rows } = savedInPlace({ onPaste });
+    clipboard.readText.mockResolvedValue("Zed");
+    grid.keyDown(key("v", { ctrlKey: true }));
+    rows[0]!.id = "other";
+    grid.configure({ ...options });
+    await settle();
+    expect(onPaste).not.toHaveBeenCalled();
+  });
+
+  it("selects no row a sort puts between the ends, also one saved in place", () => {
+    const { grid, options, rows } = savedInPlace();
+    grid.configure({ ...options, rows: [rows[0]!, rows[2]!, rows[1]!] });
+    grid.syncFocus();
+    expect(grid.getSnapshot().range).toBeNull();
   });
 });
 

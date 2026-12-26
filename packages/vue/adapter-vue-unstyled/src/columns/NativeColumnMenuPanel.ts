@@ -6,7 +6,6 @@ import {
   onMounted,
   onScopeDispose,
   onUpdated,
-  type PropType,
   type VNode,
 } from "vue";
 
@@ -71,8 +70,6 @@ export const NativeColumnMenuPanel = defineComponent(
   },
   {
     name: "NativeColumnMenuPanel",
-    props: {
-      control: { type: Object as PropType<PanelControl> },
-    },
+    props: ["control"],
   }
 );

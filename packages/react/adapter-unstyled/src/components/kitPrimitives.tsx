@@ -24,41 +24,41 @@ const FULL_WIDTH: CSSProperties = { width: "100%" };
 const AT_START: CSSProperties = { textAlign: "start" };
 
 /** A native button; a quiet one is marked for the host's styles. */
-export const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function Button(
-    {
-      elementRef,
-      variant,
-      tone,
-      fullWidth,
-      justify,
-      busy,
-      disabled,
-      style,
-      type = "button",
-      ...rest
-    },
-    ref
-  ) {
-    "use no memo";
-    return (
-      <button
-        ref={mergeRefs(ref, elementRef)}
-        type={type}
-        data-variant={variant === "text" ? "quiet" : undefined}
-        data-tone={tone === "danger" ? "danger" : undefined}
-        disabled={disabled === true || busy === true}
-        aria-busy={busy === true ? true : undefined}
-        style={{
-          ...(fullWidth ? FULL_WIDTH : undefined),
-          ...(justify ? AT_START : undefined),
-          ...style,
-        }}
-        {...rest}
-      />
-    );
-  }
-);
+export const Button = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function Button(
+  {
+    elementRef,
+    variant,
+    tone,
+    fullWidth,
+    justify,
+    busy,
+    disabled,
+    style,
+    type = "button",
+    ...rest
+  },
+  ref
+) {
+  return (
+    <button
+      ref={mergeRefs(ref, elementRef)}
+      type={type}
+      data-variant={variant === "text" ? "quiet" : undefined}
+      data-tone={tone === "danger" ? "danger" : undefined}
+      disabled={disabled === true || busy === true}
+      aria-busy={busy === true ? true : undefined}
+      style={{
+        ...(fullWidth ? FULL_WIDTH : undefined),
+        ...(justify ? AT_START : undefined),
+        ...style,
+      }}
+      {...rest}
+    />
+  );
+});
 
 const LINK: CSSProperties = {
   font: "inherit",
@@ -82,7 +82,6 @@ export function LinkButton({
   type = "button",
   ...rest
 }: Readonly<KitButtonProps>): ReactElement {
-  "use no memo";
   return (
     <button
       ref={elementRef}
@@ -106,6 +105,10 @@ const ICON_BUTTON: CSSProperties = {
   color: "inherit",
   cursor: "pointer",
 };
+
+/** The edge of a floating surface: the text colour, faint, in any theme. */
+export const SURFACE_BORDER =
+  "1px solid color-mix(in srgb, currentColor 20%, transparent)";
 
 const OUTLINED_ICON_BUTTON: CSSProperties = {
   border: "1px solid currentColor",
@@ -134,7 +137,6 @@ export function iconButtonOf(base: CSSProperties) {
     },
     ref
   ) {
-    "use no memo";
     return (
       <button
         ref={mergeRefs(ref, elementRef)}
@@ -150,22 +152,27 @@ export function iconButtonOf(base: CSSProperties) {
   });
 }
 
+/** The glyph button's style with a difference of its own. */
+/* @__NO_SIDE_EFFECTS__ */
+const iconStyle = (own: CSSProperties): CSSProperties => ({
+  ...ICON_BUTTON,
+  ...own,
+});
+
 /** The kit's glyph button. */
 export const IconButton = /* @__PURE__ */ iconButtonOf(ICON_BUTTON);
 
 /** A column group's toggle: a glyph button set off from the caption. */
-export const GroupToggleButton = /* @__PURE__ */ iconButtonOf({
-  ...ICON_BUTTON,
-  marginInlineEnd: "0.25em",
-});
+export const GroupToggleButton = /* @__PURE__ */ iconButtonOf(
+  /* @__PURE__ */ iconStyle({ marginInlineEnd: "0.25em" })
+);
 
 /** The style of a row's reorder controls: a larger glyph button. */
-export const REORDER_BUTTON: CSSProperties = {
-  ...ICON_BUTTON,
+export const REORDER_BUTTON = /* @__PURE__ */ iconStyle({
   width: "1.75em",
   height: "1.75em",
   cursor: "grab",
-};
+});
 
 /** A row's reorder controls. */
 export const ReorderButton = /* @__PURE__ */ iconButtonOf(REORDER_BUTTON);
@@ -180,7 +187,6 @@ export function TextInput({
   invalid,
   ...rest
 }: Readonly<KitTextInputProps>): ReactElement {
-  "use no memo";
   return (
     <input
       ref={elementRef}
@@ -199,7 +205,6 @@ const FIND_INPUT: CSSProperties = { font: "inherit", padding: "0.25em 0.5em" };
 
 /** The find bar's field, in the text's own font. */
 export function FindInput(props: Readonly<KitTextInputProps>): ReactElement {
-  "use no memo";
   return <TextInput {...props} style={{ ...FIND_INPUT, ...props.style }} />;
 }
 
@@ -213,7 +218,6 @@ export function Select({
   label: _label,
   ...rest
 }: Readonly<KitSelectProps>): ReactElement {
-  "use no memo";
   return (
     <select
       value={value}
@@ -249,7 +253,6 @@ export function Checkbox({
   style,
   ...rest
 }: Readonly<KitCheckboxProps>): ReactElement {
-  "use no memo";
   const box = (
     <input
       type="checkbox"
@@ -284,7 +287,6 @@ export function Text({
   as: As = "span",
   ...rest
 }: Readonly<KitTextProps>): ReactElement {
-  "use no memo";
   return <As {...rest} />;
 }
 
@@ -293,6 +295,5 @@ export function Divider({
   style,
   ...data
 }: Readonly<KitDividerProps>): ReactElement {
-  "use no memo";
   return <hr style={style} {...data} />;
 }

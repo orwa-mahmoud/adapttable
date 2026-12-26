@@ -9,6 +9,8 @@ import { createTheme, ThemeProvider } from "@mui/material";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { cardsInWindow } from "../../react/test/kit/cardsInWindow";
+import { cards } from "./cards";
 import { DataTable } from "./data-table.test-utils";
 import { filters as filtersFeature } from "./filters";
 import type { ColumnDef } from "./index";
@@ -115,7 +117,7 @@ describe("MUI gaps", () => {
     fireEvent.mouseDown(screen.getByLabelText("Sort by"));
     const listbox = screen.getByRole("listbox");
     fireEvent.click(within(listbox).getByText("Name"));
-    expect(adapter.getSearch()).toContain("sortBy=name");
+    expect(adapter.getSearch()).toContain("sort=name%3A");
   });
 
   it("rows-per-page select commits a new limit (paged mode)", () => {
@@ -213,16 +215,16 @@ describe("MUI gaps", () => {
   });
 
   it("virtualizes mobile cards when enabled", () => {
-    mockBodyData(
-      [{ row: { id: "b", name: "Bob" }, index: 1, key: "b" }],
-      132,
-      0
-    );
+    const windowed = cardsInWindow(cards(), {
+      rows: [{ row: { id: "b", name: "Bob" }, index: 1, key: "b" }],
+      paddingTop: 132,
+      paddingBottom: 0,
+    });
     mount({
       forceMobile: true,
       virtualize: true,
       estimateCardSize: 132,
-      features: [virtualize({ estimateCardSize: 132 })],
+      features: [windowed, virtualize({ estimateCardSize: 132 })],
     });
     expect(screen.queryByText("Alice")).toBeNull();
     expect(screen.getByText("Bob")).toBeInTheDocument();

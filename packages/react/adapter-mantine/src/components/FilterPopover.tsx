@@ -1,5 +1,9 @@
 import { usePointerDismiss } from "@adapttable/react";
-import type { Direction, TableLabels } from "@adapttable/react/adapter";
+import {
+  type Direction,
+  OVERLAY_LAYER,
+  type TableLabels,
+} from "@adapttable/react/adapter";
 import { Button, Group, Popover, Stack, Text } from "@mantine/core";
 import { type ReactNode, useRef } from "react";
 
@@ -54,10 +58,11 @@ export function FilterPopover({
     <span ref={anchorRef} style={{ display: "contents" }}>
       <Popover
         opened={open}
-        onChange={(nextOpen) => {
-          if (!nextOpen) onClose();
-        }}
         closeOnClickOutside={false}
+        trapFocus
+        // The dismissal above owns Escape: it leaves the key to an input
+        // method that is composing a word.
+        closeOnEscape={false}
         returnFocus={false}
         position={dir === "rtl" ? "bottom-start" : "bottom-end"}
         middlewares={{
@@ -76,7 +81,7 @@ export function FilterPopover({
           },
         }}
         withinPortal
-        zIndex={10050}
+        zIndex={OVERLAY_LAYER.panel}
         shadow="md"
         radius="md"
         width={380}

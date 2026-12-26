@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { h, nextTick } from "vue";
 
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { extraRows, pinnedSummaryRows, rowAppearance } from "../src/rows";
 import { installOwnedStyles, mount, node } from "./mount";
@@ -18,7 +19,6 @@ const base = {
   data: rows,
   columns: [{ key: "name" }],
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   searchable: false,
 };
 async function tick() {
@@ -34,6 +34,7 @@ describe("Vuestic UI card scroll ownership with actual vendor CSS", () => {
           ...base,
           forceMobile: mobile,
           features: [
+            cards(),
             pinnedSummaryRows<Row>({ bottom: [{ id: "sum", name: "Total" }] }),
             extraRows([
               { key: "note", kind: "fullWidth", render: () => "Note" },
@@ -47,13 +48,25 @@ describe("Vuestic UI card scroll ownership with actual vendor CSS", () => {
         '[data-adapttable-part="scroll-box"]'
       );
       expect(getComputedStyle(viewport).overflow).toBe("auto");
-      const cards = [...viewport.querySelectorAll<HTMLElement>(".va-card")];
-      expect(cards).toHaveLength(mobile ? 4 : 1);
-      for (const card of cards) {
+      const drawn = [...viewport.querySelectorAll<HTMLElement>(".va-card")];
+      // On a phone two rows and the total are cards; what spans the list is the
+      // kit's own surface, and no scroll container either.
+      expect(drawn).toHaveLength(mobile ? 3 : 1);
+      if (mobile) {
+        const note = node<HTMLElement>(
+          root,
+          '[data-adapttable-part="full-width-row"]'
+        );
+        expect(["", "visible"]).toContain(getComputedStyle(note).overflow);
+        expect(getComputedStyle(note).padding).not.toBe("");
+      }
+      for (const card of drawn) {
         expect(["", "visible"]).toContain(getComputedStyle(card).overflow);
         const body = node<HTMLElement>(card, ".va-card__content");
         expect(["", "visible"]).toContain(getComputedStyle(body).overflow);
-        expect(body.style.padding).not.toBe("");
+        // A phone card keeps the library's own body padding.
+        if (mobile) expect(body.style.padding).toBe("");
+        else expect(body.style.padding).not.toBe("");
       }
     });
   }
@@ -63,6 +76,7 @@ describe("Vuestic UI card scroll ownership with actual vendor CSS", () => {
         ...base,
         forceMobile: true,
         features: [
+          cards(),
           pinnedSummaryRows<Row>({ bottom: [{ id: "sum", name: "Total" }] }),
         ],
       })
@@ -75,11 +89,13 @@ describe("Vuestic UI card scroll ownership with actual vendor CSS", () => {
     );
     expect(Number.parseFloat(getComputedStyle(normal).padding)).toBe(0);
     expect(Number.parseFloat(getComputedStyle(summary).padding)).toBe(0);
-    expect(node<HTMLElement>(normal, ".va-card__content").style.padding).toBe(
-      "1rem"
+    const [body, total] = [normal, summary].map((card) =>
+      node<HTMLElement>(card, ".va-card__content")
     );
-    expect(node<HTMLElement>(summary, ".va-card__content").style.padding).toBe(
-      "1rem"
+    expect(total?.className).toBe(body?.className);
+    expect(total?.style.padding).toBe(body?.style.padding);
+    expect(getComputedStyle(total!).padding).toBe(
+      getComputedStyle(body!).padding
     );
   });
   it("keeps an explicit host card overflow style authoritative", async () => {
@@ -88,6 +104,7 @@ describe("Vuestic UI card scroll ownership with actual vendor CSS", () => {
         ...base,
         forceMobile: true,
         features: [
+          cards(),
           rowAppearance<Row>({
             rowStyle: (row) => ({
               overflow: row.id === "a" ? "hidden" : undefined,

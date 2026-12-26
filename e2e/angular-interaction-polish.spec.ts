@@ -65,8 +65,11 @@ for (const kit of ANGULAR_KITS) {
       .getByRole("combobox", { name: "Filters", exact: true })
       .selectOption("drawer");
     const table = page.locator('[data-adapttable-part="table"]');
-    await expect(table).toBeVisible();
-    const before = await table.boundingBox();
+    // Another filter mode draws the table again.
+    let before: Awaited<ReturnType<typeof table.boundingBox>> = null;
+    await expect
+      .poll(async () => (before = await table.boundingBox()))
+      .not.toBeNull();
     const rows = page.locator('[data-adapttable-part="row"]');
     const count = await rows.count();
     const trigger = angularPart(kit, page, "filters-button");

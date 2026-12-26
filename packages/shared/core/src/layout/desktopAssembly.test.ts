@@ -26,6 +26,7 @@ import {
   type DesktopBodySlotsInput,
   desktopEdgeBodyStyle,
   desktopEdgeHeadStyle,
+  desktopFlatBodySlots,
   desktopHeadCellStyle,
   desktopHeaderLeaf,
   type DesktopHeaderLeafContext,
@@ -37,7 +38,6 @@ import {
   desktopRowWiringEqual,
   desktopStickyPlan,
   desktopTableStyle,
-  headerSortDir,
 } from "./desktopAssembly";
 
 interface Row {
@@ -513,9 +513,40 @@ describe("desktopRowWiring", () => {
     expect(top.pinPart).toBe("pinned-summary-top");
     expect(top.rowDomProps["aria-label"]).toBe("Summary");
 
+    const below = desktopRowWiring(
+      ctx,
+      rowArgs({ summary: true, rowPinSide: "bottom", drawnIndex: 9 })
+    );
+    expect(below.focusIndex).toBe(9);
+
     const unplaced = desktopRowWiring(ctx, rowArgs({ summary: true }));
     expect(unplaced.pinPart).toBeUndefined();
     expect(unplaced.rowDomProps["data-adapttable-part"]).toBe("row");
+  });
+});
+
+describe("a measured row's place", () => {
+  const indexOf = (
+    args: Partial<DesktopRowWiringArgs<Row>>,
+    measureElement: (() => void) | undefined = vi.fn()
+  ) =>
+    desktopRowWiring(
+      makeCtx({
+        measureElement,
+        table: { getRowProps: (_, index) => ({ "data-index": index }) },
+      }),
+      rowArgs(args)
+    ).rowDomProps["data-index"];
+
+  it("is the window's own count, whatever the grid counts", () => {
+    // Two totals stand above, and the row is the sixth of the data.
+    expect(indexOf({ index: 3 })).toBe(3);
+    expect(indexOf({ index: 3, windowIndex: 8 })).toBe(8);
+  });
+
+  it("is the grid's count for a row no window measures", () => {
+    expect(indexOf({ index: 3, measure: false })).toBe(7);
+    expect(indexOf({ index: 3, rowPinSide: "top" })).toBe(7);
   });
 });
 
@@ -566,6 +597,28 @@ describe("desktopBodySlots", () => {
       treeEntry: undefined,
       measure: true,
     });
+  });
+
+  it("places many pinned rows without scanning the rows for each one", () => {
+    const rows = Array.from({ length: 200 }, (_, index) => ({
+      id: String(index),
+      name: `Row ${String(index)}`,
+    }));
+    const read = vi.fn(getRowId);
+    const slots = desktopBodySlots(
+      slotsInput({
+        rows,
+        entries: [],
+        getRowId: read,
+        pinnedTopRows: rows.slice(180, 190),
+        pinnedBottomRows: rows.slice(190),
+      })
+    );
+    expect(
+      slots.map((slot) => slot.kind === "row" && slot.wiring.sourceIndex)
+    ).toEqual(Array.from({ length: 20 }, (_, index) => 180 + index));
+    // One scan, one index, and each pinned row's own id a few times.
+    expect(read.mock.calls.length).toBeLessThan(600);
   });
 
   it("lays out summaries, pins, pads, rows and extras in reading order", () => {
@@ -622,6 +675,7 @@ describe("desktopBodySlots", () => {
       treeEntry: undefined,
       measure: false,
       summary: true,
+      drawnIndex: 0,
     });
     expect(separator).toEqual({
       kind: "extra",
@@ -663,6 +717,8 @@ describe("desktopBodySlots", () => {
     expect(bottomRow?.kind === "row" && bottomRow.wiring.rowPinSide).toBe(
       "bottom"
     );
+    // The grid counts it after the total above and the three rows.
+    expect(bottomRow?.kind === "row" && bottomRow.wiring.drawnIndex).toBe(4);
   });
 
   it("finds a pinned row's place in the rendered rows", () => {
@@ -708,6 +764,79 @@ describe("desktopBodySlots", () => {
       sourceIndex: 1,
       treeEntry: entries[1],
     });
+  });
+
+  it("gives the entries a window cut their place among all of them", () => {
+    const leaf = (key: string) => ({
+      row: ROWS[0]!,
+      key,
+      level: 0,
+      hasChildren: false,
+      expanded: false,
+      path: [],
+      descendantIds: [],
+    });
+    const tree = desktopBodySlots(
+      slotsInput({ tree: { entries: [leaf("x"), leaf("y")] }, firstEntry: 40 })
+    );
+    expect(
+      tree.map((slot) => slot.kind === "row" && slot.wiring.sourceIndex)
+    ).toEqual([40, 41]);
+
+    const entries = [
+      { kind: "group", key: "g5" },
+      { kind: "separator", key: "sep" },
+      { kind: "row", key: "b", row: ROWS[1], index: 30 },
+    ] as unknown as GroupedFlatEntry<Row>[];
+    const [group, extra, row] = desktopBodySlots(
+      slotsInput({ grouping: { entries }, firstEntry: 40 })
+    );
+    expect(group).toMatchObject({ kind: "group", windowIndex: 40 });
+    expect(extra).toMatchObject({ kind: "extra", windowIndex: 41 });
+    // The grid counts the row among the rows, the window among the entries.
+    expect(row?.kind === "row" && row.wiring).toMatchObject({
+      index: 30,
+      sourceIndex: 30,
+      windowIndex: 42,
+    });
+  });
+
+  it("lays out an ungrouped body the same with the flat builder", () => {
+    const body = slotsInput({
+      pinnedSummaryTop: [ROWS[0]!],
+      pinnedSummaryBottom: [ROWS[1]!],
+      pinnedTopRows: [ROWS[2]!],
+      pinnedBottomRows: [ROWS[0]!],
+      paddingTop: 20,
+      paddingBottom: 40,
+    });
+    const flat = desktopFlatBodySlots(body);
+    expect(flat).toEqual(desktopBodySlots(body));
+    expect(flat.some((slot) => slot.kind === "row")).toBe(true);
+    // Its rows are the scrolled ones, whatever grouping it is handed.
+    const grouping = {
+      entries: [
+        { kind: "group", key: "g" },
+      ] as unknown as GroupedFlatEntry<Row>[],
+    };
+    expect(desktopFlatBodySlots({ ...body, grouping })).toEqual(flat);
+  });
+
+  it("counts the rows a window left out before a total below", () => {
+    const slots = desktopBodySlots(
+      slotsInput({
+        pinnedSummaryTop: [ROWS[0]!],
+        pinnedSummaryBottom: [ROWS[1]!, ROWS[2]!],
+        rowCount: 500,
+      })
+    );
+    expect(
+      slots.flatMap((slot) =>
+        slot.kind === "row" && slot.wiring.summary
+          ? [slot.wiring.drawnIndex]
+          : []
+      )
+    ).toEqual([0, 501, 502]);
   });
 
   it("renders grouped entries: headers, footers, more, extras and leaves", () => {
@@ -999,31 +1128,6 @@ describe("columnHeaderControllerFor", () => {
   });
 });
 
-describe("headerSortDir", () => {
-  it("reads the multi-sort chain first", () => {
-    expect(
-      headerSortDir(
-        {
-          sortBy: "name",
-          sortDir: "asc",
-          source: { sortLevels: [{ key: "team", dir: "desc" }] },
-        },
-        "team"
-      )
-    ).toBe("desc");
-  });
-
-  it("falls back to the single sort for the sorted column only", () => {
-    const table = {
-      sortBy: "name",
-      sortDir: "asc" as const,
-      source: { sortLevels: [] },
-    };
-    expect(headerSortDir(table, "name")).toBe("asc");
-    expect(headerSortDir(table, "team")).toBeUndefined();
-  });
-});
-
 interface LeafCol {
   key: string;
   header?: unknown;
@@ -1038,9 +1142,7 @@ function leafCtx(
   return {
     table: {
       columns: [{ key: "name" }, { key: "team" }],
-      sortBy: "name",
-      sortDir: "asc",
-      source: { sortLevels: [] },
+      source: { sortLevels: [{ key: "name", dir: "asc" }] },
       getHeaderCellProps: (column, extra) => ({
         "data-key": column.key,
         style: extra?.style as CssProperties | undefined,
@@ -1148,6 +1250,21 @@ describe("desktopHeaderLeaf", () => {
       "Resize: Name"
     );
     expect(leaf.resizeHandleProps).toEqual({ role: "separator" });
+    // With a live region, the handle can say the width under this name.
+    const announceResize = { labels: {}, say: vi.fn() };
+    desktopHeaderLeaf(
+      { ...ctx, announceResize },
+      column,
+      0,
+      2,
+      new Map([["name", 7]])
+    );
+    expect(columnResizeHandleProps).toHaveBeenLastCalledWith(
+      "name",
+      setWidth,
+      "Resize: Name",
+      { announce: { ...announceResize, column: "Name" } }
+    );
     expect(leaf.columnName).toBe("Name");
     expect(leaf.showColumnCheckbox).toBe(true);
     expect(leaf.columnCheckboxChecked).toBe(true);

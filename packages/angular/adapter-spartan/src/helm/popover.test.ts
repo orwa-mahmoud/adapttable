@@ -88,6 +88,26 @@ describe("native Brain popover names", () => {
     }
   );
 
+  it("follows the window only while the popover is open", async () => {
+    const add = vi.spyOn(window, "addEventListener");
+    const remove = vi.spyOn(window, "removeEventListener");
+    const resizes = (calls: readonly (readonly unknown[])[]) =>
+      calls.filter(([name]) => name === "resize").length;
+    const fixture = TestBed.createComponent(Host);
+    document.body.append(fixture.nativeElement as HTMLElement);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    expect(resizes(add.mock.calls)).toBe(0);
+    const trigger = (fixture.nativeElement as HTMLElement).querySelector(
+      "button"
+    )!;
+    focusAndClick(trigger);
+    await fixture.whenStable();
+    expect(resizes(add.mock.calls)).toBeGreaterThan(0);
+    fixture.destroy();
+    expect(resizes(remove.mock.calls)).toBeGreaterThan(0);
+  });
+
   it("names the controlled native pane, updates its locale and names a reopened pane", async () => {
     const fixture = TestBed.createComponent(Host);
     document.body.append(fixture.nativeElement as HTMLElement);

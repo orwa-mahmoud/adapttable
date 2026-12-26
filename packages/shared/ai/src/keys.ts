@@ -21,7 +21,7 @@ export const CAPABILITY_KEYS = [
   "columns.describe",
   "view.describe",
   "view.setPage",
-  "view.setSort",
+  "view.setSortLevels",
   "view.setSearch",
   "view.setFilters",
   "view.setGroupBy",

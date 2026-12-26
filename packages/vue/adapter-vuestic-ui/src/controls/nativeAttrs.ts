@@ -1,6 +1,7 @@
+import { eventHandlers } from "@adapttable/vue/adapter";
 import { onBeforeUnmount, onMounted, onUpdated } from "vue";
 
-import { eventHandlers, LISTENER } from "./handlers";
+import { LISTENER } from "./handlers";
 
 type AttrBag = Readonly<Record<string, unknown>>;
 

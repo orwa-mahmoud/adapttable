@@ -1,10 +1,10 @@
 import {
+  isElementRef,
   type SelectionCheckboxControl,
   selectionCheckboxInputAttrs,
 } from "@adapttable/vue/adapter";
 import { h, type VNode } from "vue";
 
-import { isElementRef } from "./ref";
 import VuesticCheckbox from "./VuesticCheckbox.vue";
 
 /** Parts/classes belong to the checkbox's label host; focus belongs to its input. */

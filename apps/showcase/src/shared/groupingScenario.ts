@@ -17,7 +17,9 @@ import { budget, type Person } from "../people";
 export const PEOPLE_GROUP_BY: readonly string[] = ["team", "status"];
 
 /** What each group adds up: its budget. */
-export const PEOPLE_GROUP_TOTALS: AggregateSpec = { budget: "sum" };
+export const PEOPLE_GROUP_TOTALS = {
+  budget: "sum",
+} as const satisfies AggregateSpec;
 
 /**
  * The column the subtotal reads, by the value the table sorts budget by, so

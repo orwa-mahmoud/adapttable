@@ -18,6 +18,24 @@
   min-inline-size: 0;
   padding: 0.75rem;
 }
+/* The selection bar lines up with the toolbar and keeps its actions apart. */
+[data-adapttable-kit="angular-cdk"]
+  :is(
+    [data-adapttable-part="bulk-bar"],
+    [data-adapttable-part="select-all-banner"]
+  ) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+/* The CDK draws a row's menu outside the table. */
+[data-adapttable-cdk-control][data-danger] {
+  color: var(--adapt-cdk-danger, color-mix(in srgb, #d92d20 75%, CanvasText));
+}
+[data-adapttable-kit="angular-cdk"] [data-adapttable-part="bulk-bar"] {
+  padding: 0.5rem 0.75rem;
+}
 [data-adapttable-kit="angular-cdk"] [data-adapttable-part="toolbar"] {
   border-block-end: 1px solid
     var(--adapt-cdk-border, color-mix(in srgb, CanvasText 16%, Canvas));
@@ -85,9 +103,29 @@
     var(--adapt-cdk-background, Canvas)
   );
 }
+/* A table with no rows says so in the middle, its clear button below. */
+[data-adapttable-kit="angular-cdk"] [data-adapttable-part="empty"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+[data-adapttable-kit="angular-cdk"] [data-adapttable-part="error"] {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+[data-adapttable-kit="angular-cdk"] [data-adapttable-part="error"] > p {
+  margin: 0;
+}
+[data-adapttable-kit="angular-cdk"] [data-adapttable-part="toolbar"]:empty {
+  display: none;
+}
 [data-adapttable-kit="angular-cdk"] [data-adapttable-part="cards"] {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   grid-auto-rows: max-content;
   align-content: start;
   gap: 0.75rem;
@@ -98,7 +136,11 @@
   padding: 12px;
 }
 [data-adapttable-kit="angular-cdk"]
-  :is([data-adapttable-part="card"], [data-adapttable-part="summary-card"]) {
+  :is(
+    [data-adapttable-part="card"],
+    [data-adapttable-part="summary-card"],
+    [data-adapttable-part="cards"] > [data-adapttable-part^="pinned-summary-"]
+  ) {
   box-sizing: border-box;
   min-inline-size: 0;
   padding: 0.75rem;
@@ -108,22 +150,8 @@
   color: var(--adapt-cdk-color, CanvasText);
   background: var(--adapt-cdk-background, Canvas);
 }
-[data-adapttable-kit="angular-cdk"] [data-adapttable-part="card-row"] {
-  display: flex;
-  min-inline-size: 0;
-  gap: 0.75rem;
-  padding-block: 0.25rem;
-}
 [data-adapttable-kit="angular-cdk"] [data-adapttable-part="card-label"] {
-  flex: 0 1 35%;
-  min-inline-size: 0;
   font-weight: 600;
-  overflow-wrap: anywhere;
-}
-[data-adapttable-kit="angular-cdk"] [data-adapttable-part="card-value"] {
-  flex: 1 1 0;
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
 }
 [data-adapttable-kit="angular-cdk"] [data-adapttable-part="card-actions"] {
   display: flex;
@@ -169,7 +197,6 @@ select[data-adapttable-cdk-control][data-adapttable-part="edit-cell-editor"] {
   border: 0;
   padding: 0;
   background: transparent;
-  font-weight: 600;
   text-align: inherit;
 }
 .adapt-cdk-surface {
@@ -184,6 +211,17 @@ select[data-adapttable-cdk-control][data-adapttable-part="edit-cell-editor"] {
   max-inline-size: calc(100vw - 16px);
   max-block-size: calc(100dvh - 16px);
   overflow: auto;
+}
+/* A menu is a column of quiet entries. */
+.adapt-cdk-menu {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 10rem;
+  padding: 0.25rem;
+}
+.adapt-cdk-menu > button[data-adapttable-cdk-control] {
+  border-color: transparent;
+  text-align: start;
 }
 .adapt-cdk-surface-header {
   display: flex;
@@ -265,6 +303,18 @@ select[data-adapttable-cdk-control][data-adapttable-part="edit-cell-editor"] {
     var(--adapt-cdk-background, Canvas)
   );
 }
+/* A selected row takes a tint of the accent, on its pinned cells too. */
+[data-adapttable-kit="angular-cdk"] tbody > tr[data-selected] > td,
+[data-adapttable-kit="angular-cdk"]
+  tbody
+  > tr[data-selected]
+  > td[data-pinned] {
+  background: color-mix(
+    in srgb,
+    var(--adapt-cdk-accent, #3158b6) 10%,
+    var(--adapt-cdk-background, Canvas)
+  );
+}
 button[data-adapttable-cdk-control] {
   cursor: pointer;
   transition: background-color 0.15s;
@@ -341,8 +391,52 @@ button[data-adapttable-cdk-control]:hover:not(:disabled) {
 }
 
 /* A pinned column's pin button fills with the accent colour. */
-button[data-adapttable-cdk-control][data-adapttable-part="column-menu-pin"][aria-pressed="true"] {
+button[data-adapttable-cdk-control][data-adapttable-part="column-menu-pin"][data-active] {
   border-color: var(--adapt-cdk-accent, #3158b6);
   background: var(--adapt-cdk-accent, #3158b6);
   color: var(--adapt-cdk-on-accent, #fff);
+}
+
+/* The active filters: one line of chips that wraps, each with its own way out. */
+[data-adapttable-kit="angular-cdk"] [data-adapttable-part="chips"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  list-style: none;
+}
+[data-adapttable-kit="angular-cdk"]
+  [data-adapttable-part="chip"]:not(:last-child) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  border: 1px solid
+    var(--adapt-cdk-border, color-mix(in srgb, CanvasText 16%, Canvas));
+  border-radius: 9999px;
+  padding-inline: 0.75rem 0.25rem;
+  background: color-mix(in srgb, CanvasText 4%, Canvas);
+  overflow-wrap: anywhere;
+}
+[data-adapttable-kit="angular-cdk"] [data-adapttable-part="chip-remove"] {
+  flex: none;
+  min-inline-size: 1.75rem;
+  min-block-size: 1.75rem;
+}
+[data-adapttable-kit="angular-cdk"]
+  [data-adapttable-part="chip"]:not(:last-child)
+  > [data-adapttable-part="chip-remove"][data-adapttable-cdk-control] {
+  border-color: transparent;
+  border-radius: 9999px;
+  padding: 0;
+  background: transparent;
+}
+@media (max-width: 767px) {
+  [data-adapttable-kit="angular-cdk"] [data-adapttable-part="chip-remove"] {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
 }

@@ -42,6 +42,7 @@ export {
 } from "./components/fillHandle";
 export { AdaptFilterDrawer, AdaptFiltersForm } from "./components/filterPanel";
 export { AdaptFilterPopover } from "./components/filterPopover";
+export { AdaptFiltersControl } from "./components/filtersControl";
 export {
   AdaptGroupHeaderCard,
   AdaptGroupHeaderRow,
@@ -57,8 +58,12 @@ export {
 export { AdaptPaginationFooter } from "./components/paginationFooter";
 export { AdaptPivotPanel } from "./components/pivotPanel";
 export { AdaptPivotRowHeader } from "./components/pivotRowHeader";
+export { AdaptRowActions } from "./components/rowActionButtons";
 export { AdaptSavedViewsMenu } from "./components/savedViewsMenu";
 export { AdaptSavedViewsPanel } from "./components/savedViewsPanel";
+export { AdaptSearchField } from "./components/searchField";
+export { AdaptSelectionCheckbox } from "./components/selectionCheckbox";
+export { AdaptSortChoice } from "./components/sortChoice";
 export { AdaptTableRegion } from "./components/tableRegion";
 export { AdaptTableSkeleton } from "./components/tableSkeleton";
 export {
@@ -91,5 +96,10 @@ export { TAIGA_CONTROLS as ɵTAIGA_CONTROLS } from "./taigaControls";
 /** @internal Makes the shared labels pipe referenceable across entry points. */
 export { AdaptTaigaLabels as ɵAdaptTaigaLabels } from "./selectLabels";
 
+/** @internal Lifts the right-click menu, which has an entry of its own. */
+export { AdaptTopLayer as ɵAdaptTopLayer } from "./topLayer";
+
 /** @internal Makes native popup labels referenceable across entry points. */
 export { AdaptTaigaDropdownLabel as ɵAdaptTaigaDropdownLabel } from "./taigaDropdownLabel";
+/** @internal The hint `rowActions()` brings, from an entry of its own. */
+export { AdaptRowActionHint as ɵAdaptRowActionHint } from "./components/rowActionHint";

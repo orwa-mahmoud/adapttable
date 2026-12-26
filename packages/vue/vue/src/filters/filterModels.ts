@@ -16,6 +16,7 @@ import {
   CHECKLIST_VIRTUALIZE_AT,
   checklistActions,
   checklistItems,
+  devWarn,
   filterTreeEditorActions,
   initialTextFilterOp,
   searchChecklistItems,
@@ -99,7 +100,17 @@ export function useFilterOptions<TRow>(
             if (current) loaded.value = { options: value, loading: false };
           },
           (error) => {
-            if (current) loaded.value = { options: [], loading: false, error };
+            if (!current) return;
+            loaded.value = {
+              options: [],
+              loading: false,
+              // Never absent: a loader that rejects with nothing failed too.
+              error: error ?? new Error("The filter's options did not load."),
+            };
+            devWarn(
+              `async options for filter "${toValue(definition).key}" failed to load.`,
+              error
+            );
           }
         );
     },

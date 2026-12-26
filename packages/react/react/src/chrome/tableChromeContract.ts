@@ -11,7 +11,7 @@ import { type RefObject } from "react";
 
 import type { ColumnDef } from "../columnDef";
 import type { ReactUseColumnLayoutResult } from "../columns/useColumnLayout";
-import { type UseDataTableResult } from "../useDataTable/useDataTable";
+import { type TableCore } from "../useDataTable/useTableCore";
 
 /**
  * Which body region a `DataTable` should render. Named `TableBodyRegion`
@@ -37,12 +37,12 @@ export interface TableChrome<TRow> {
    */
   source: TableSource<TRow>;
   /** The headless table state + prop-getters. */
-  table: UseDataTableResult<TRow>;
+  table: TableCore<TRow>;
   /**
-   * Columns the toolbar sorts by: `table.columns`, after responsive hiding
-   * and the mobile or desktop filter.
+   * The columns the body draws, in order: the reader's layout without the
+   * columns hidden for this device or dropped for width.
    */
-  columns?: UseDataTableResult<TRow>["columns"];
+  columns?: TableCore<TRow>["columns"];
   /** The view mode and the active row, when the table composes `views`. */
   views?: ViewsContribution;
   /** Resolved mobile layout flag. */
@@ -74,6 +74,13 @@ export interface TableChrome<TRow> {
    * source itself is empty. Only meaningful while `body === "empty"`.
    */
   emptyVariant: "noData" | "noResults";
+  /**
+   * The table's header stays while there are no rows under it: the columns'
+   * filters are in the header, and one of them, or the search, matched nothing
+   * or has its rows on the way. `headerFilters()` says so to the kit's body; a
+   * kit draws its desktop table without rows then.
+   */
+  emptyUnderHeader?: boolean;
   /**
    * A background refresh is in flight (`isFetching` without `isLoading`):
    * rows on screen are potentially stale. Adapters show a subtle,
@@ -113,10 +120,10 @@ export interface TableChrome<TRow> {
   /** All declared columns (pre layout/device filtering) for the column menu. */
   allColumns: ColumnDef<TRow>[];
   /**
-   * Opted-in features that cannot run. Empty when everything the host
-   * asked for can. Adapters show these on the status bar (when it is
-   * on) and as `data-adapttable-notices` on the root; the matching
-   * control already looks off, disabled, or one-page.
+   * Composed features that cannot run. The features a notice is about raise
+   * them, so a table that composes none has none. Adapters show these on the
+   * status bar (when it is on) and as `data-adapttable-notices` on the root;
+   * the matching control already looks off, disabled, or one-page.
    */
   featureNotices: readonly FeatureNotice[];
 }

@@ -51,7 +51,6 @@ describe("optional editing model lifetime", () => {
         data: rows,
         columns,
         rowKey,
-        urlSync: false,
         features: declarations,
       })
     )!;
@@ -104,7 +103,6 @@ describe("optional editing model lifetime", () => {
         data: rows,
         columns,
         rowKey,
-        urlSync: false,
         features: declarations,
       })
     )!;

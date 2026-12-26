@@ -4,7 +4,7 @@ import { resolveLabels } from "@adapttable/vue/adapter";
 import { ID_INJECTION_KEY, ZINDEX_INJECTION_KEY } from "element-plus";
 import { describe, expect, it } from "vitest";
 import { createSSRApp, h } from "vue";
-import { renderToString } from "vue/server-renderer";
+import { renderToString, type SSRContext } from "vue/server-renderer";
 
 import DataTable from "../src/DataTable.vue";
 import { filters } from "../src/filters";
@@ -29,7 +29,6 @@ describe("Element Plus header filter Node SSR", () => {
             data: rows,
             columns: [{ key: "name" }],
             rowKey: (row) => row.name,
-            urlSync: false,
             forceMobile: false,
             features: [
               filters<Row>([{ key: "name", type: "text" }]),
@@ -44,6 +43,32 @@ describe("Element Plus header filter Node SSR", () => {
     );
     expect(html).toContain('aria-expanded="false"');
     expect(html).not.toContain('data-adapttable-part="filter-header-cell"');
+  });
+  it("sends a select's choices with the field, not apart from the page", async () => {
+    const context: SSRContext = {};
+    const html = await renderToString(
+      seeded(
+        createSSRApp(() =>
+          h(FilterHeaderControl<Row>, {
+            def: {
+              key: "name",
+              type: "select",
+              label: "Name",
+              options: [{ value: "Grace", label: "Grace" }],
+            },
+            source: {
+              extra: {},
+              setExtra: () => undefined,
+              setExtras: () => undefined,
+            },
+            labels: resolveLabels(undefined),
+          })
+        )
+      ),
+      context
+    );
+    expect(html).toContain("Grace");
+    expect(JSON.stringify(context.teleports ?? {})).not.toContain("Grace");
   });
   it("renders actual compact kit fields over the supplied source", async () => {
     const source: FilterFormSource<Row> = {

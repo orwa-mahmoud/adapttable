@@ -1,14 +1,25 @@
 # @adapttable/ai-vue
 
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+An AI assistant for a Vue data table. `tableAgent` gives an agent the actions your table
+allows, `useTableAssistant` holds the conversation, and `useSpeechInput` adds dictation. A
+write can wait for a person's approval.
 
-Optional Vue 3.5 bindings for AdaptTable agents, conversations, and speech.
-This package is a public `0.1.0` release.
+**[Live demo](https://adapttable.orwamahmoud.com/vue/demo/element-plus/ai/)** · **[Guide](https://adapttable.orwamahmoud.com/vue/assistant/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
 
-The framework-neutral `@adapttable/ai` owns policy, approval transactions,
-capability execution, conversation state, and speech. This package connects
-those stores to Vue scopes and readonly refs. The Vue binding and native kit
-remain usable without any AI dependency.
+<!-- clips: vue/element-plus ai -->
+
+**AI**: ask the assistant for a view, then approve a change
+
+[![Element Plus data table: the assistant changes the view, proposes an edit, and applies it once it is approved](https://adapttable-media.orwamahmoud.com/vue/element-plus/ai-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/element-plus/ai/)
+
+<!-- /clips -->
+
+```bash
+pnpm add @adapttable/ai-vue @adapttable/vue-unstyled vue@^3.5.0
+```
+
+With npm, write `npm install` in place of `pnpm add`. Any Vue kit takes the place of
+`@adapttable/vue-unstyled`, and no model SDK is needed.
 
 ## A table agent
 
@@ -90,5 +101,12 @@ reconnects with current inputs. Unmounting or stopping an effect scope disposes
 the stores and ignores late work. Switching sessions or transport keys
 invalidates queued actions and ends the old connection.
 
-See [the Vue assistant guide](https://adapttable.orwamahmoud.com/vue/assistant/)
-for the presentation and approval contract.
+## Documentation
+
+[Assistant and approvals](https://adapttable.orwamahmoud.com/vue/assistant/) · [Agent integrations](https://adapttable.orwamahmoud.com/ai-integrations/) · [Connect a backend](https://adapttable.orwamahmoud.com/ai-http/)
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+
+## License
+
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

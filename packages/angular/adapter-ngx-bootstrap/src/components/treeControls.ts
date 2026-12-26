@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * The tree's native controls: the chevron, the tree column's cell on
  * desktop, and the disclosure a phone card leads with.

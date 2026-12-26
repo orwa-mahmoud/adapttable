@@ -14,9 +14,8 @@ import {
 } from "@adapttable/angular/adapter";
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
-import { MatCheckboxModule } from "@angular/material/checkbox";
 
-import { AdaptMaterialCheckboxAttrs } from "./materialCheckbox";
+import { AdaptSelectionCheckbox } from "./selectionCheckbox";
 
 /** The entry either slot draws. */
 
@@ -69,9 +68,8 @@ export class AdaptGroupMore {
   selector: "tr[adaptGroupHeaderRow]",
   styles: GROUP_CHEVRON_STYLE,
   imports: [
-    AdaptMaterialCheckboxAttrs,
+    AdaptSelectionCheckbox,
     MatButtonModule,
-    MatCheckboxModule,
     AdaptAttrs,
     AdaptGroupMoreButtonChrome,
     AdaptGroupToggleSpacer,
@@ -99,24 +97,15 @@ export class AdaptGroupMore {
             type="button"
             data-adapttable-part="group-toggle"
             [attr.aria-expanded]="view.expanded()"
-            [attr.aria-label]="
-              view.expanded() ? p.labels.collapseGroup : p.labels.expandGroup
-            "
+            [attr.aria-label]="toggleName()"
             (click)="p.onToggleCollapse(group.key)"
           >
             <span aria-hidden="true" class="group-chevron">
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection; as selection) {
-            <mat-checkbox
-              adaptCheckboxPart="group-select"
-              data-adapttable-part="group-select"
-              [aria-label]="p.labels.selectAll"
-              [checked]="view.selectState() === 'all'"
-              [indeterminate]="view.selectState() === 'some'"
-              (change)="selection.toggleGroupLeaves(group.leafIds)"
-            ></mat-checkbox>
+          @if (p.selection) {
+            <adapt-selection-checkbox [attrs]="selectionAttrs()" />
           }
         } @else {
           <adapt-group-toggle-spacer />
@@ -184,9 +173,8 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
   selector: "adapt-group-header-card",
   styles: GROUP_CHEVRON_STYLE,
   imports: [
-    AdaptMaterialCheckboxAttrs,
+    AdaptSelectionCheckbox,
     MatButtonModule,
-    MatCheckboxModule,
     AdaptGroupMoreButtonChrome,
     AdaptIcon,
   ],
@@ -206,27 +194,21 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
             type="button"
             data-adapttable-part="group-toggle"
             [attr.aria-expanded]="view.expanded()"
-            [attr.aria-label]="
-              view.expanded() ? p.labels.collapseGroup : p.labels.expandGroup
-            "
+            [attr.aria-label]="toggleName()"
             (click)="p.onToggleCollapse(group.key)"
           >
             <span aria-hidden="true" class="group-chevron">
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection; as selection) {
-            <mat-checkbox
-              adaptCheckboxPart="group-select"
-              data-adapttable-part="group-select"
-              [aria-label]="p.labels.selectAll"
-              [checked]="view.selectState() === 'all'"
-              [indeterminate]="view.selectState() === 'some'"
-              (change)="selection.toggleGroupLeaves(group.leafIds)"
-            ></mat-checkbox>
+          @if (p.selection) {
+            <adapt-selection-checkbox [attrs]="selectionAttrs()" />
           }
         }
-        <span [attr.data-adapttable-part]="view.parts().label">
+        <span
+          [attr.data-adapttable-part]="view.parts().label"
+          style="min-width: 0; overflow-wrap: anywhere"
+        >
           @if (view.more(); as more) {
             <adapt-group-more-button-chrome
               [scope]="more.scope"

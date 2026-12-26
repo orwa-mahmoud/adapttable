@@ -1,4 +1,5 @@
 /** Shared desktop-table assembly — wiring, not pixels. */
+
 import {
   type ConfirmHandler,
   type FilterDef,
@@ -20,27 +21,22 @@ import {
   type ChromeVirtualPadSlot,
   DESKTOP_RESIZE_HANDLE_STYLE as NEUTRAL_DESKTOP_RESIZE_HANDLE_STYLE,
   desktopBodyPinStyle as neutralDesktopBodyPinStyle,
-  desktopBodySlots,
   desktopChromeMetrics,
   type DesktopChromeWidths,
-  desktopEdgeBodyStyle,
-  desktopEdgeHeadStyle as neutralDesktopEdgeHeadStyle,
-  desktopHasPinned,
-  desktopHeadCellStyle as neutralDesktopHeadCellStyle,
+  desktopFlatBodySlots,
   desktopHeaderLeaf,
-  desktopPinEdges,
   desktopRowWiring,
   type DesktopRowWiringContext as DesktopRowWiringContextModel,
   desktopRowWiringEqual as neutralDesktopRowWiringEqual,
   desktopScrollBoxStyle as neutralDesktopScrollBoxStyle,
   desktopStickyPlan,
   desktopTableStyle,
-  fittedPinOffset,
   type HtmlGroupedHeaderCell,
   type pinnedRowCellStyle,
   type pinnedRowPart,
   type pinnedRowSticky,
   type RailInsets,
+  renderedRowsOf,
   REORDER_COLUMN_WIDTH,
   resolveAssembly,
   treeTableAria,
@@ -54,7 +50,6 @@ import {
   type RefCallback,
   useCallback,
   useMemo,
-  useRef,
   useSyncExternalStore,
 } from "react";
 
@@ -69,7 +64,12 @@ import {
   toReactColumnResizeHandleProps,
 } from "../columns/reactColumnResize";
 import { type EditableCellEditing } from "../editing/editableCellController";
+import { useEveryEntry } from "../features/drawnRows";
+import { useFeatureState } from "../features/featureState";
+import { COLUMN_PINS_STATE, GROUPED_BODY_STATE } from "../features/stateKeys";
 import type { GridFocusState } from "../focus/useGridFocus";
+import { useKept } from "../hooks/useKept";
+import { useLatest } from "../hooks/useLatest";
 import type { RowPinSide } from "../rows/rowPinning";
 import { withRowDropTarget } from "../rows/rowReorder";
 import {
@@ -81,12 +81,12 @@ import {
 import type {
   CellElementProps,
   SortButtonElementProps,
-  UseDataTableResult,
-} from "../useDataTable/useDataTable";
+  TableCore,
+} from "../useDataTable/useTableCore";
 import type { RowPairMeasurer } from "../virtual/measureRowPair";
 import { useHorizontalOverflow } from "./useHorizontalOverflow";
 import { unmeasuredElementRef, useOffsetHeight } from "./useOffsetHeight";
-import { useRailWidths } from "./useRailWidths";
+import { useRails } from "./useRailWidths";
 
 export type { DesktopChromeWidths } from "@adapttable/core/binding";
 export {
@@ -109,8 +109,8 @@ export type { RowPinSide } from "../rows/rowPinning";
 export type {
   CellElementProps,
   SortButtonElementProps,
-  UseDataTableResult,
-} from "../useDataTable/useDataTable";
+  TableCore,
+} from "../useDataTable/useTableCore";
 export type { GroupedFlatEntry, TreeEntry } from "@adapttable/core";
 
 /**
@@ -186,7 +186,7 @@ export interface DesktopRowWiring<TRow> {
   /** Stable row identity from `getRowId`. */
   id: string;
   /** The table hook's result, for prop-getters and state. */
-  table: UseDataTableResult<TRow>;
+  table: TableCore<TRow>;
   /** Visible columns, in order. */
   columns: readonly ColumnDef<TRow>[];
   /** This row's cells, already resolved and span-aware. */
@@ -301,6 +301,8 @@ export interface DesktopRowWiring<TRow> {
   railInsets: RailInsets;
   /** Index focus and ARIA address this row by — the source index. */
   focusIndex: number;
+  /** The place the window measures the row at; none for one not measured. */
+  measuredIndex?: number;
   /** Part name for a pinned row. */
   pinPart:
     ReturnType<typeof pinnedRowPart> | ReturnType<typeof pinnedSummaryPart>;
@@ -474,7 +476,7 @@ export interface DesktopTableAssembly<TRow> {
   /** Style for the `<table>` element, absent when it needs none. */
   tableStyle: CSSProperties | undefined;
   /** Props for the `<table>` element. */
-  tableProps: ReturnType<UseDataTableResult<TRow>["getTableProps"]>;
+  tableProps: ReturnType<TableCore<TRow>["getTableProps"]>;
   /** Grid role and ARIA dimensions, absent when the table is not a grid. */
   gridProps: Record<string, unknown> | undefined;
   /** Row-level handlers an adapter wires to its markup. */
@@ -553,42 +555,6 @@ export function desktopBodyPinStyle(
 }
 
 /**
- * Header-cell sticky / pin / width style.
- *
- * @param column - The column.
- * @param options - Pin, widths, resize, sticky.
- */
-export function desktopHeadCellStyle(
-  column: { key: string; width?: number | string },
-  options: {
-    pinOffset?: (key: string) => PinOffset | undefined;
-    leads: PinLeads;
-    columnWidths?: Readonly<Record<string, number>>;
-    setWidth?: (key: string, width: number) => void;
-    stickyStyle?: CSSProperties;
-    /** A column is pinned, so an unpinned cell isolates its content. */
-    anyPinned?: boolean;
-  }
-): CSSProperties | undefined {
-  return neutralDesktopHeadCellStyle(column, options);
-}
-
-/**
- * Sticky + edge-pin style for an injected header cell.
- *
- * @param side - Start or end.
- * @param active - Whether a data column on that side is pinned.
- * @param stickyStyle - Sticky-header style, if any.
- */
-export function desktopEdgeHeadStyle(
-  side: "start" | "end",
-  active: boolean,
-  stickyStyle: CSSProperties | undefined
-): CSSProperties | undefined {
-  return neutralDesktopEdgeHeadStyle(side, active, stickyStyle);
-}
-
-/**
  * Re-render a row only when a visual input changes.
  *
  * @typeParam TRow - The row type.
@@ -599,7 +565,11 @@ export function desktopRowWiringEqual<TRow>(
   prev: Readonly<DesktopRowWiring<TRow>>,
   next: Readonly<DesktopRowWiring<TRow>>
 ): boolean {
-  return neutralDesktopRowWiringEqual(prev, next);
+  return (
+    neutralDesktopRowWiringEqual(prev, next) &&
+    // An open row draws the host's detail, which can read the host's state.
+    (next.expanded !== true || prev.renderDetail === next.renderDetail)
+  );
 }
 
 /**
@@ -616,13 +586,10 @@ export function createDesktopRow<TRow, TProps extends DesktopRowWiring<TRow>>(
   RowBase: (props: Readonly<TProps>) => ReactElement,
   extraEqual?: (prev: Readonly<TProps>, next: Readonly<TProps>) => boolean
 ): (props: TProps) => ReactElement {
-  const Row = memo(RowBase, (prev, next) => {
-    if (!desktopRowWiringEqual(prev, next)) return false;
-    return extraEqual?.(prev, next) ?? true;
-  });
   // Each row follows the drop edge a drag hovers on it, so a drag redraws the
-  // rows it crosses instead of the table.
-  return function DesktopRow(props: TProps): ReactElement {
+  // rows it crosses instead of the table. The comparison wraps that follower
+  // too: a row that did not change runs nothing.
+  function DesktopRow(props: TProps): ReactElement {
     const hover = props.showReorder ? props.rowReorder?.hover : undefined;
     const dropAt = () => hover?.dropAt(props.id, props.index);
     const drop = useSyncExternalStore(
@@ -630,21 +597,32 @@ export function createDesktopRow<TRow, TProps extends DesktopRowWiring<TRow>>(
       dropAt,
       dropAt
     );
-    if (drop === undefined) return createElement(Row, props);
-    return createElement(Row, {
+    if (drop === undefined) return createElement(RowBase, props);
+    return createElement(RowBase, {
       ...props,
       reorderSignature: `${props.reorderSignature ?? ""}${drop}`,
       rowDomProps: withRowDropTarget(props.rowDomProps, drop),
     });
-  };
+  }
+  return memo(
+    DesktopRow,
+    (prev, next) =>
+      desktopRowWiringEqual(prev, next) && (extraEqual?.(prev, next) ?? true)
+  ) as typeof DesktopRow;
 }
+
+/** A table without row details draws none. */
+const NO_DETAIL = (): ReactNode => undefined;
+
+/** The edges of a table whose layout pins no column. */
+const NO_PIN_EDGES = { hasStartPin: false, hasEndPin: false, signature: "" };
 
 /** A row with no reorder hover has nothing to follow. */
 const NO_HOVER = (): (() => void) => () => undefined;
 
 /** What every desktop row of one table shares, in this binding's types. */
 type DesktopRowWiringContext<TRow> = DesktopRowWiringContextModel<TRow> & {
-  readonly table: UseDataTableResult<TRow>;
+  readonly table: TableCore<TRow>;
   readonly gridFocus: SharedTableRenderProps<TRow>["gridFocus"];
   readonly editing: SharedTableRenderProps<TRow>["editing"];
   readonly columns: readonly ColumnDef<TRow>[];
@@ -662,7 +640,7 @@ type DesktopRowWiringContext<TRow> = DesktopRowWiringContextModel<TRow> & {
 
 /**
  * Shared desktop-table assembly. Calls {@link tableRenderModel} and
- * `UseDataTableResult.getRowProps`; does not replace them.
+ * `TableCore.getRowProps`; does not replace them.
  *
  * @typeParam TRow - The row type.
  * @param props - The shared render contract plus actionsPinned.
@@ -691,6 +669,7 @@ export function useDesktopTableAssembly<TRow>(
     rowStyle,
     rowHeight,
     renderRowDetail,
+    emptyUnderHeader,
     summaryRow,
     expansion,
     editing,
@@ -699,6 +678,7 @@ export function useDesktopTableAssembly<TRow>(
     rowEntries,
     paddingTop = 0,
     paddingBottom = 0,
+    firstEntry,
     measureElement,
     measureRowPair,
     stickyHeader = false,
@@ -707,6 +687,7 @@ export function useDesktopTableAssembly<TRow>(
     maxHeight,
     virtualScrollRef,
     setWidth,
+    announce,
     columnWidths,
     resizeLabel = "Resize column",
     actionsPinned = false,
@@ -730,19 +711,40 @@ export function useDesktopTableAssembly<TRow>(
     renderRowActions,
     assembly,
   } = props;
+  // A window draws some of a tree's rows; the grid states how many there are.
+  const { grouping: everyGroup, tree: everyNode } = useEveryEntry<TRow>({
+    grouping,
+    tree,
+  });
+  // The totals below follow every row, the ones outside the window too.
+  const totalsBelow = pinnedSummaryBottom.length > 0;
+  const rowCount = useMemo(
+    () =>
+      totalsBelow
+        ? renderedRowsOf({
+            source: { rows },
+            grouping: everyGroup,
+            tree: everyNode,
+          }).length
+        : undefined,
+    [everyGroup, everyNode, rows, totalsBelow]
+  );
   const assemblyFns = resolveAssembly(assembly);
   const {
     ref: overflowRef,
     overflowing,
     boxWidth,
   } = useHorizontalOverflow<HTMLDivElement>();
+  // Columns are pinned by the layout a feature owns; a table without one has
+  // no pins to place.
+  const pins = useFeatureState(COLUMN_PINS_STATE);
   // Pins that would cover each other in this box stand down before anything
   // reads them.
   const pinOffset = useMemo(
     () =>
       layoutPinOffset &&
-      fittedPinOffset(table.columns, layoutPinOffset, columnWidths, boxWidth),
-    [table.columns, layoutPinOffset, columnWidths, boxWidth]
+      pins?.fitted(table.columns, layoutPinOffset, columnWidths, boxWidth),
+    [pins, table.columns, layoutPinOffset, columnWidths, boxWidth]
   );
 
   const model = tableRenderModel({
@@ -787,54 +789,45 @@ export function useDesktopTableAssembly<TRow>(
   const expansionState = renderRowDetail ? expansion : undefined;
   const expandable = expansionState !== undefined;
 
-  const live = useRef({
+  const live = useLatest({
     selection,
     expansion: expansionState,
     grouping,
     onRowClick,
     prefetch,
-    renderRowDetail,
   });
-  live.current = {
-    selection,
-    expansion: expansionState,
-    grouping,
-    onRowClick,
-    prefetch,
-    renderRowDetail,
-  };
   const onToggleSelect = useCallback(
     (id: string) => live.current.selection?.toggle(id),
-    []
+    [live]
   );
   const onToggleExpand = useCallback(
     (id: string) => live.current.expansion?.toggle(id),
-    []
+    [live]
   );
   const onToggleGroup = useCallback(
     (groupKey: string) => live.current.grouping?.collapsed.toggle(groupKey),
-    []
+    [live]
   );
   const handleRowClick = useCallback(
     (row: TRow) => live.current.onRowClick?.(row),
-    []
+    [live]
   );
   const handlePrefetch = useCallback(
     (row: TRow) => live.current.prefetch?.(row),
-    []
+    [live]
   );
-  const renderDetail = useCallback(
-    (row: TRow) => live.current.renderRowDetail?.(row),
-    []
-  );
+  const renderDetail = renderRowDetail ?? NO_DETAIL;
 
-  const hasPinned = desktopHasPinned(
-    columns,
-    pinOffset,
-    stickActions,
-    showReorder && reorderPinned
+  const hasPinned =
+    pins?.hasPinned(
+      columns,
+      pinOffset,
+      stickActions,
+      showReorder && reorderPinned
+    ) === true;
+  const [railRef, measuredRails] = useRails(
+    hasPinned ? pins?.observeRails : undefined
   );
-  const [railRef, measuredRails] = useRailWidths(hasPinned);
   const bindHead = useCallback(
     (node: HTMLElement | null) => {
       theadRef(node);
@@ -850,16 +843,7 @@ export function useDesktopTableAssembly<TRow>(
     widths: options.widths,
     measured: measuredRails,
   });
-  const {
-    expand,
-    reorder,
-    selection: selectionInset,
-    actions,
-  } = metrics.railInsets;
-  const railInsets = useMemo(
-    () => ({ expand, reorder, selection: selectionInset, actions }),
-    [expand, reorder, selectionInset, actions]
-  );
+  const railInsets = useKept(metrics.railInsets);
   const {
     inScrollBox,
     headerStickTop,
@@ -879,22 +863,24 @@ export function useDesktopTableAssembly<TRow>(
     hasStartPin,
     hasEndPin,
     signature: columnPinSignature,
-  } = desktopPinEdges(columns, pinOffset);
+  } = pins?.edges(columns, pinOffset) ?? NO_PIN_EDGES;
   // Rows repaint their pinned cells when a rail's width moves the insets.
   const pinSignature = `${columnPinSignature}|${metrics.railSignature}`;
   const headStyle = (column: { key: string; width?: number | string }) =>
-    desktopHeadCellStyle(column, {
-      pinOffset,
-      leads: metrics.leads,
-      columnWidths,
-      setWidth,
-      stickyStyle,
-      anyPinned: hasStartPin || hasEndPin,
-    });
+    pins
+      ? pins.headStyle(column, {
+          pinOffset,
+          leads: metrics.leads,
+          columnWidths,
+          setWidth,
+          stickyStyle,
+          anyPinned: hasStartPin || hasEndPin,
+        })
+      : stickyStyle;
   const edgeHeadStyle = (side: "start" | "end", active: boolean) =>
-    desktopEdgeHeadStyle(side, active, stickyStyle);
+    pins ? pins.edgeHeadStyle(side, active, stickyStyle) : stickyStyle;
   const edgeBodyStyle = (side: "start" | "end", active: boolean) =>
-    desktopEdgeBodyStyle(side, active);
+    pins?.edgeBodyStyle(side, active);
 
   const headerPlan = assemblyFns.groupedHeaderPlan(
     columns,
@@ -904,7 +890,8 @@ export function useDesktopTableAssembly<TRow>(
   );
   const headerBand = headerPlan?.length ?? 1;
   const summary = useSummaryCells(summaryRow, rows);
-  const showColumnFooter = summary !== undefined || columnsHaveFooter(columns);
+  const showColumnFooter =
+    !emptyUnderHeader && (summary !== undefined || columnsHaveFooter(columns));
 
   const resolvedTableStyle: CSSProperties | undefined = desktopTableStyle(
     columns,
@@ -970,7 +957,10 @@ export function useDesktopTableAssembly<TRow>(
     renderDetail,
   };
 
-  const bodySlots = desktopBodySlots<
+  // Grouping brings the layout of a grouped body.
+  const layOutBody =
+    useFeatureState(GROUPED_BODY_STATE) ?? desktopFlatBodySlots;
+  const bodySlots = layOutBody<
     TRow,
     DesktopRowWiring<TRow>,
     ReactNode,
@@ -986,6 +976,8 @@ export function useDesktopTableAssembly<TRow>(
     insertExtrasBeforeRows: assemblyFns.insertExtrasBeforeRows,
     paddingTop,
     paddingBottom,
+    firstEntry,
+    rowCount,
     grouping,
     entries,
     tree,
@@ -1011,6 +1003,7 @@ export function useDesktopTableAssembly<TRow>(
     setWidth,
     resizeLabel,
     columnResizeHandleProps: assemblyFns.columnResizeHandleProps,
+    announceResize: announce && { labels, say: announce },
     labels,
   };
   const leaf = (
@@ -1097,10 +1090,10 @@ export function useDesktopTableAssembly<TRow>(
     tableStyle: resolvedTableStyle,
     tableProps: table.getTableProps(),
     gridProps:
-      tree && !grouping
+      everyNode && !grouping
         ? {
             ...gridFocus?.getGridProps(),
-            ...treeTableAria(tree.entries.length),
+            ...treeTableAria(everyNode.entries.length),
           }
         : gridFocus?.getGridProps(),
     callbacks: {

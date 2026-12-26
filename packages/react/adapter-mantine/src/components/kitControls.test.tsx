@@ -5,7 +5,7 @@ import {
   type RowEditingState,
   type RowReorderState,
 } from "@adapttable/react/adapter";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
@@ -145,11 +145,15 @@ describe("kit header filters (mantine)", () => {
       target: { value: "Web" },
     });
     expect(screen.getByLabelText("Team")).toHaveValue("Web");
-    fireEvent.click(screen.getByLabelText("Tags"));
+    fireEvent.click(
+      screen.getByRole("button", { name: `Tags: ${defaultLabels.boolAny}` })
+    );
     const firstTag = await screen.findByRole("checkbox", { name: "A" });
     fireEvent.click(firstTag);
     expect(firstTag).toBeChecked();
-    expect(screen.getByLabelText("Tags")).toHaveTextContent("A");
+    expect(screen.getByRole("button", { name: "Tags: A" })).toHaveTextContent(
+      "A"
+    );
     fireEvent.change(screen.getByLabelText("Core"), {
       target: { value: "true" },
     });
@@ -168,10 +172,10 @@ describe("kit header filters (mantine)", () => {
     renderMantine(
       <HeaderHarness extra={{ ageOp: "between", ageMin: "10", ageMax: "40" }} />
     );
-    const bounds = screen.getAllByLabelText("Age");
-    expect(bounds).toHaveLength(2);
-    fireEvent.change(bounds[1]!, { target: { value: "50" } });
-    expect(bounds[1]).toHaveValue(50);
+    expect(screen.getByLabelText("Age From")).toHaveValue(10);
+    const upper = screen.getByLabelText("Age To");
+    fireEvent.change(upper, { target: { value: "50" } });
+    expect(upper).toHaveValue(50);
   });
 
   it("renders a lone header control", () => {
@@ -227,8 +231,10 @@ describe("kit filter tree (mantine)", () => {
     pickSelect("Field", "Hired");
     pickSelect("Operator", "Relative");
     pickSelect("Relative", "Last N days");
-    fireEvent.change(screen.getByLabelText("N"), { target: { value: "14" } });
-    expect(screen.getByLabelText("N")).toHaveValue(14);
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Value" }), {
+      target: { value: "14" },
+    });
+    expect(screen.getByRole("spinbutton", { name: "Value" })).toHaveValue(14);
   });
 
   it("nests a group, flips the combinator, and removes both", () => {
@@ -605,10 +611,38 @@ describe("kit header filter trigger (mantine)", () => {
   });
 });
 
+describe("Escape in the header filter panel (mantine)", () => {
+  const panel = () =>
+    document.querySelector('[data-adapttable-part="filter-header-cell"]');
+  const openPanel = () => {
+    renderMantine(<TriggerHarness />);
+    fireEvent.click(
+      document.querySelector('[data-adapttable-part="filter-header-trigger"]')!
+    );
+    expect(panel()).not.toBeNull();
+  };
+
+  it("closes a field's open list and leaves the panel", () => {
+    openPanel();
+    const field = document.createElement("input");
+    field.setAttribute("aria-haspopup", "listbox");
+    field.setAttribute("data-expanded", "true");
+    panel()!.append(field);
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(panel()).not.toBeNull();
+  });
+
+  it("closes the panel from any other field", async () => {
+    openPanel();
+    fireEvent.keyDown(panel()!.querySelector("input")!, { key: "Escape" });
+    await waitFor(() => expect(panel()).toBeNull());
+  });
+});
+
 describe("kit multi-select header widget (mantine)", () => {
   const openTags = () => {
     renderMantine(<HeaderHarness extra={{ tags: ["a"] }} />);
-    fireEvent.click(screen.getByRole("button", { name: "Tags" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tags: A" }));
   };
 
   it("shows which options are already chosen", () => {

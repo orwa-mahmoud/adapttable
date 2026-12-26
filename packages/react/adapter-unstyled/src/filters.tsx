@@ -7,6 +7,7 @@ import {
   type FiltersFormSlotProps,
   type FilterTypeSpec,
   type FilterWidget,
+  type RowTypedFactory,
 } from "@adapttable/react/adapter";
 export { filterTypes } from "@adapttable/react/features";
 
@@ -15,6 +16,7 @@ import { FILTER_WIDGETS, FilterFields } from "./components/AutoFilterForm";
 import { useClassNames } from "./components/classNamesContext";
 import { FilterPanel } from "./components/FilterPanel";
 import { FilterPopover } from "./components/FilterPopover";
+import { FiltersControl } from "./components/FiltersControl";
 import { FilterTreeBuilder } from "./components/FilterTreeBuilder";
 
 /** The filters panel body, drawing its simple fields with `widgets`. */
@@ -84,11 +86,12 @@ function PopoverSlot(props: Readonly<FilterOverlaySlotProps>) {
  */
 export function filtersWith(
   widgets: readonly FilterWidget[]
-): AdapterFiltersFeature {
+): RowTypedFactory<AdapterFiltersFeature> {
   // The engine holds only the types these widgets carry.
   return createAdapterFiltersFeatureOn(
     {
       FiltersForm: filtersFormWith(widgets),
+      FiltersControl,
       ActiveFilterChips: ChipsSlot,
       FilterDrawer: DrawerSlot,
       FilterPopover: PopoverSlot,
@@ -113,10 +116,11 @@ export function filtersWith(
 export function filtersDeclared(
   widgets: readonly FilterWidget[],
   specs: readonly FilterTypeSpec[]
-): AdapterFiltersFeature {
+): RowTypedFactory<AdapterFiltersFeature> {
   return createAdapterFiltersFeatureOn(
     {
       FiltersForm: filtersFormWith(widgets),
+      FiltersControl,
       ActiveFilterChips: ChipsSlot,
       FilterDrawer: DrawerSlot,
       FilterPopover: PopoverSlot,

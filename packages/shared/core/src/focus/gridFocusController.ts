@@ -14,6 +14,7 @@
  * the row and holds the address; {@link GridFocusController.syncFocus} focuses
  * the cell once a render produces its element.
  */
+import { takeReplay } from "../editing/replayResult";
 import { GRID_LABELS } from "../labelGroups/gridLabels";
 import { singleCellRange } from "./cellRange";
 import {
@@ -66,6 +67,7 @@ export {
   type GridFocusController,
   type GridFocusControllerOptions,
   type GridFocusSnapshot,
+  type GridHeaderClick,
   type GridKeyEvent,
   type PointerReleaseTarget,
 } from "./gridNavigation";
@@ -85,14 +87,26 @@ function handleHistoryKey<TRow>(
   if (!undo && !redo) return false;
   const run = redo ? session.options.onRedo : session.options.onUndo;
   if (!run) return false;
-  const cells = run();
+  const labels = session.labels();
   const done = redo
-    ? (session.labels()?.editRedone ?? GRID_LABELS.editRedone)
-    : (session.labels()?.editUndone ?? GRID_LABELS.editUndone);
-  session.say(
-    cells === 0
-      ? (session.labels()?.editNothingToUndo ?? GRID_LABELS.editNothingToUndo)
-      : done(cells)
+    ? (labels?.editRedone ?? GRID_LABELS.editRedone)
+    : (labels?.editUndone ?? GRID_LABELS.editUndone);
+  const failed = redo
+    ? (labels?.editRedoFailed ?? GRID_LABELS.editRedoFailed)
+    : (labels?.editUndoFailed ?? GRID_LABELS.editUndoFailed);
+  let cells = 0;
+  session.applyGesture(
+    () => {
+      cells = run();
+      return takeReplay();
+    },
+    () =>
+      session.say(
+        cells === 0
+          ? (labels?.editNothingToUndo ?? GRID_LABELS.editNothingToUndo)
+          : done(cells)
+      ),
+    failed
   );
   return true;
 }

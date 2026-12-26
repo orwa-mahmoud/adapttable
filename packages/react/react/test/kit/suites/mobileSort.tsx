@@ -42,6 +42,7 @@ export function mobileSortTests(
                 columns={columns}
                 rowKey={(row) => row.id}
                 forceMobile
+                features={[kit.features.cards()]}
                 dir={dir}
               />
             );
@@ -51,16 +52,22 @@ export function mobileSortTests(
             ...container.querySelectorAll('[data-adapttable-part="card"]'),
           ];
           expect(cards()[0]?.textContent).toContain("Ada");
-          fireEvent.click(
-            screen.getByRole("button", { name: "Sort descending" })
-          );
+          expect(
+            container.querySelectorAll('[data-adapttable-part="sort-select"]')
+          ).toHaveLength(1);
+          // What it shows is what it is called, so it can be asked for by name.
+          const toDescending = screen.getByRole("button", {
+            name: "Sort descending",
+          });
+          expect(toDescending).toHaveTextContent("Sort descending");
+          fireEvent.click(toDescending);
           expect(cards()[0]?.textContent).toContain("Grace");
-          expect(adapter.getSearch()).toContain("sortDir=desc");
+          expect(adapter.getSearch()).toContain("%3Adesc");
           fireEvent.click(
             screen.getByRole("button", { name: "Sort ascending" })
           );
           expect(cards()[0]?.textContent).toContain("Ada");
-          expect(adapter.getSearch()).toContain("sortDir=asc");
+          expect(adapter.getSearch()).toContain("%3Aasc");
           act(() => adapter.setSearch("sortBy=name&sortDir=desc"));
           expect(cards()[0]?.textContent).toContain("Grace");
           act(() => adapter.setSearch(""));

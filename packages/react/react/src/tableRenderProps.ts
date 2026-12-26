@@ -12,6 +12,7 @@
  *
  * @typeParam TRow - The row type.
  */
+
 import {
   type CellSpanAppearance,
   type ColumnGroupRecord,
@@ -38,13 +39,18 @@ import {
   chromeRenderModel,
   SummaryCellsCache,
 } from "@adapttable/core/binding";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ComponentType, type ReactNode, useMemo, useState } from "react";
 
 import type { ColumnDef } from "./columnDef";
 import type { PinOffset } from "./columns/useColumnLayout";
 import type { EditableCellEditing } from "./editing/editableCellController";
 import type { GridFocusState } from "./focus/useGridFocus";
 import type { GroupCollapseState } from "./grouping/useGroupCollapse";
+import type {
+  KitDesktopCellProps,
+  KitDesktopRowProps,
+} from "./kit/desktopTable";
+import type { DesktopTableAssembly } from "./layout/desktopTableAssembly";
 import { paintCells } from "./paintText";
 import type { ReactMobileCardRenderer } from "./rows/mobileCard";
 import type { RowPinningState } from "./rows/rowPinning";
@@ -52,7 +58,7 @@ import type { RowReorderState } from "./rows/rowReorder";
 import type { RowExpansionState } from "./rows/useRowExpansion";
 import type { SelectionState } from "./selection/useSelection";
 import type { TreeExpansionState } from "./tree/useTreeExpansion";
-import type { UseDataTableResult } from "./useDataTable/useDataTable";
+import type { TableCore } from "./useDataTable/useTableCore";
 import type { RowPairMeasurer } from "./virtual/measureRowPair";
 import type { ColumnWindow } from "./virtual/useColumnWindow";
 
@@ -77,7 +83,7 @@ export interface SharedTableRenderProps<TRow> {
   /** Injected assembly heavies — present when optional features compose them. */
   assembly?: Partial<AssemblyFns<TRow>>;
   /** The resolved table model from `useDataTable`. */
-  table: UseDataTableResult<TRow>;
+  table: TableCore<TRow>;
   /** The rows to render for the current page/window. */
   rows: readonly TRow[];
   /**
@@ -226,6 +232,11 @@ export interface SharedTableRenderProps<TRow> {
   paddingTop?: number;
   /** Spacer height below the virtual window. */
   paddingBottom?: number;
+  /**
+   * The place of the first grouped or tree entry given, among all of them,
+   * when the virtual window cut them.
+   */
+  firstEntry?: number;
   /** Ref callback that lets the virtualizer measure a row element. */
   measureElement?: (element: Element | null) => void;
   /**
@@ -246,6 +257,20 @@ export interface SharedTableRenderProps<TRow> {
    * widths only mean anything under a fixed table layout.
    */
   fitColumns?: boolean;
+  /**
+   * There are no rows and the header stays for the filters in it: the table
+   * draws neither extra rows nor column totals, which belong to the rows.
+   */
+  emptyUnderHeader?: boolean;
+  /**
+   * Placeholder rows to draw in the table's own columns: the header stays for
+   * the filters in it while the rows are on their way.
+   */
+  loadingRows?: (
+    Row: ComponentType<KitDesktopRowProps>,
+    Cell: ComponentType<KitDesktopCellProps>,
+    assembly: DesktopTableAssembly<TRow>
+  ) => ReactNode;
   /**
    * Compact per-column filter row under the header. Desktop only.
    * Driven by `filterDefs` and the source extra bag.
@@ -275,6 +300,11 @@ export interface SharedTableRenderProps<TRow> {
   virtualScrollRef?: (node: HTMLElement | null) => void;
   /** Commit a new width (px) for a resizable column. */
   setWidth?: (key: string, width: number) => void;
+  /**
+   * Says a sentence in the table's status region, such as the width the arrow
+   * keys gave a column. Present when columns resize.
+   */
+  announce?: (message: string) => void;
   /** Current per-column widths (px), keyed by column key. */
   columnWidths?: Readonly<Record<string, number>>;
   /** Accessible label for a column-resize handle. */
@@ -336,7 +366,6 @@ export interface TableRenderModel<TRow> {
 export function tableRenderModel<TRow>(
   props: Pick<
     SharedTableRenderProps<TRow>,
-    | "table"
     | "rows"
     | "rowActions"
     | "getRowId"
@@ -356,18 +385,18 @@ export function tableRenderModel<TRow>(
     | "grouping"
     | "extraRows"
     | "assembly"
-  >
+  > & {
+    readonly table: Pick<TableCore<TRow>, "columns" | "labels" | "selection">;
+  }
 ): TableRenderModel<TRow> {
   return chromeRenderModel(props);
 }
 
 /**
- * Memoised `summaryRow` aggregation: re-executes ONLY when the rendered
- * rows change, never on unrelated table re-renders (a search keystroke,
- * a checkbox toggle). The builder is read through a ref because callers
- * routinely pass it inline — a fresh identity every render — and the
- * aggregate walks the full filtered set, which is exactly the work this
- * exists to avoid repeating.
+ * Memoised `summaryRow` aggregation: runs again when the rendered rows or the
+ * builder change, never on the table's own re-renders (a search keystroke, a
+ * checkbox toggle). A builder may read the host's state, so an inline one runs
+ * once for each host render; a host with many rows keeps it with `useCallback`.
  *
  * @typeParam TRow - The row type.
  * @param summaryRow - The caller's summary builder, or `undefined` when off.

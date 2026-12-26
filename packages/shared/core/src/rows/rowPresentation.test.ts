@@ -7,7 +7,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
-import { estimateFromRowHeight } from "../virtual/windowMath";
+import { estimateFromRowHeight } from "../virtual/itemSize";
 import type { BodyCell } from "./cellSpan";
 import type { EditableCellEditing } from "./rowEditingDigest";
 import {
@@ -170,6 +170,25 @@ describe("the cell-span helpers", () => {
     expect(rowSpanSignature(undefined)).toBe("");
     expect(rowSpanSignature([])).toBe("");
     expect(rowSpanSignature([cell("a", 2, 1), cell("b")])).toBe("a:2x1,b:1x1");
+  });
+
+  it("reads a frozen cell list once, however many rows share it", () => {
+    const read = vi.fn(() => "a");
+    const column = Object.defineProperty({ key: "a" }, "key", { get: read });
+    const shared: readonly BodyCell<Row>[] = Object.freeze([
+      Object.freeze({ column, columnIndex: 0, colSpan: 1, rowSpan: 1 }),
+    ]);
+    for (let row = 0; row < 5; row++) {
+      expect(rowSpanSignature(shared)).toBe("a:1x1");
+    }
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads an unfrozen list every time, since its owner may change it", () => {
+    const cells = [cell("a")];
+    expect(rowSpanSignature(cells)).toBe("a:1x1");
+    cells.push(cell("b", 2));
+    expect(rowSpanSignature(cells)).toBe("a:1x1,b:2x1");
   });
 
   it("answers an unknown row with no cells rather than undefined", () => {

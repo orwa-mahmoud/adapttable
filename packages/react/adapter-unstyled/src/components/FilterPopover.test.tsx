@@ -256,4 +256,15 @@ describe("FilterPopover", () => {
       expect(card.style.maxWidth).toBe("calc(100vw - 16px)");
     });
   });
+
+  it("leaves an Escape that a layer over it answered", () => {
+    const { onClose } = renderPopover();
+    const answered = (event: Event) => event.preventDefault();
+    window.addEventListener("keydown", answered, true);
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    window.removeEventListener("keydown", answered, true);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });

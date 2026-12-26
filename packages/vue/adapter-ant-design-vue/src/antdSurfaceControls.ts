@@ -1,72 +1,58 @@
 import {
   createPaginationFooter,
   type DataTableSurfaceSlots,
+  mergeVueAttrs,
   type PaginationFooterControls,
+  statesOnDemand,
   type TableChromeSlots,
 } from "@adapttable/vue/adapter";
-import { h } from "vue";
+import { Empty } from "ant-design-vue";
+import { h, isVNode, type VNode } from "vue";
 
 import { AntdLoadingState } from "./AntdLoadingState";
-import AntdInput from "./controls/AntdInput.vue";
 import AntdSelect from "./controls/AntdSelect.vue";
 import { antdButton } from "./controls/button";
-import { antdIcon } from "./controls/icon";
 import { AntdDesktopTable } from "./presentation/AntdDesktopTable";
-import { AntdMobileCards } from "./presentation/AntdMobileCards";
+
+/** The kit's quiet picture for a table without rows. */
+function emptyImage(): VNode | undefined {
+  const image: unknown = Empty.PRESENTED_IMAGE_SIMPLE;
+  return isVNode(image) ? image : undefined;
+}
+
+/** Ant Design Vue's alert and spinner, loaded with the first state drawn. */
+const states = /* @__PURE__ */ statesOnDemand(
+  () => import("./antdStates").then((part) => part.antdStates),
+  ({ attrs, content }) => antdButton(attrs, content)
+);
 
 /** Kit-owned renderers over the binding's optional outer assembly. */
 export function antdSurfaceControls<TRow>(
   controls: TableChromeSlots<TRow>
 ): DataTableSurfaceSlots<TRow> {
   return {
-    Search: ({ attrs, label, value, onChange, classNames }) => {
-      const inputAttrs = Object.fromEntries(
-        Object.entries(attrs).filter(
-          ([key]) => !["value", "type", "onInput"].includes(key)
-        )
-      );
-      return h(
-        "div",
-        {
-          "data-adapttable-part": "search-field",
-          class: classNames.searchWrapper,
-        },
-        [
-          antdIcon(
-            {
-              "aria-hidden": "true",
-              "data-adapttable-part": "search-icon",
-              class: classNames.searchIcon,
-            },
-            h(
-              "svg",
-              {
-                viewBox: "0 0 24 24",
-                width: "1em",
-                height: "1em",
-                fill: "none",
-                stroke: "currentColor",
-              },
-              [
-                h("circle", { cx: 10, cy: 10, r: 6 }),
-                h("path", { d: "m15 15 5 5" }),
-              ]
-            )
-          ),
-          h(AntdInput, {
-            ...inputAttrs,
-            type: "search",
-            value,
-            "aria-label": label,
-            onChange,
-          }),
-        ]
-      );
-    },
     ...pagerControls,
     Loading: (props) => h(AntdLoadingState, props),
     Desktop: (props) => h(AntdDesktopTable<TRow>, { ...props, controls }),
-    Mobile: (props) => h(AntdMobileCards<TRow>, { ...props, controls }),
+    controls,
+    Empty: ({ attrs, message, clear }) =>
+      h("div", attrs, [
+        h(
+          Empty,
+          { image: emptyImage(), description: message },
+          clear
+            ? { default: () => antdButton(clear.attrs, clear.label) }
+            : undefined
+        ),
+      ]),
+    Error: states.Error,
+    Refreshing: ({ attrs, label }) =>
+      states.Refreshing({
+        attrs: mergeVueAttrs(attrs, {
+          class: "adapttable-ant-design-vue-refreshing",
+        }),
+        label,
+      }),
   };
 }
 

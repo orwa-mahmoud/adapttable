@@ -13,18 +13,22 @@ import {
 } from "vue";
 
 import type { ColumnDef } from "../src/columnDef";
+import { cards } from "../src/features/cards";
+import { cellSpan, extraRows } from "../src/features/headlessFactories";
+import { rowPinning } from "../src/features/rowPinning";
+import type * as CardModels from "../src/layout/cardModels";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
-import type * as TableModels from "../src/layout/tableModels";
+import { virtualize } from "../src/specialized/virtualize";
 import { useDataTableShell } from "../src/useDataTableShell";
 
 const counts = vi.hoisted(() => ({ cards: 0 }));
 
-vi.mock("../src/layout/tableModels", async (importOriginal) => {
-  const actual = await importOriginal<typeof TableModels>();
+vi.mock("../src/layout/cardModels", async (importOriginal) => {
+  const actual = await importOriginal<typeof CardModels>();
   return {
     ...actual,
     useMobileCardsModel: (
@@ -47,6 +51,7 @@ const columns: readonly ColumnDef<Row>[] = [{ key: "name" }];
 const slots: TableChromeSlots<Row> = {
   SortButton: (props) => h("button", props.attrs, [props.content]),
   SelectionCheckbox: (props) => h("input", props.attrs),
+  RowActions: () => null,
 };
 
 describe("the card projection", () => {
@@ -67,7 +72,7 @@ describe("the card projection", () => {
             data: data.value,
             columns,
             rowKey: (row) => row.id,
-            urlSync: false,
+            features: [cards()],
             forceMobile: mobile,
             defaults: { limit: 50 },
           }));
@@ -99,4 +104,48 @@ describe("the card projection", () => {
     app.unmount();
     element.remove();
   });
+
+  it.each([
+    { name: "spans", features: [cellSpan<Row>(() => undefined)] },
+    { name: "extra rows", features: [extraRows([])] },
+    { name: "pinned rows", features: [rowPinning()] },
+    { name: "a row window", features: [virtualize({ maxHeight: 400 })] },
+  ])(
+    "is not built by a desktop body a feature assembles: $name",
+    async ({ features }) => {
+      counts.cards = 0;
+      const mobile = shallowRef(false);
+      const element = document.createElement("div");
+      document.body.append(element);
+      const app = createApp(
+        defineComponent({
+          setup() {
+            const shell = useDataTableShell<Row>(() => ({
+              data: [
+                { id: "a", name: "Ada" },
+                { id: "b", name: "Bea" },
+              ],
+              columns,
+              rowKey: (row) => row.id,
+              forceMobile: mobile,
+              features: [cards(), features],
+            }));
+            return () =>
+              shell.table.isMobile.value
+                ? MobileCardsChrome({ model: shell.mobile.value, slots })
+                : DesktopTableChrome({ model: shell.desktop.value, slots });
+          },
+        })
+      );
+      app.mount(element);
+      await nextTick();
+      expect(element.querySelectorAll("tbody [data-row-id]")).toHaveLength(2);
+      expect(counts.cards).toBe(0);
+      mobile.value = true;
+      await nextTick();
+      expect(counts.cards).toBeGreaterThan(0);
+      app.unmount();
+      element.remove();
+    }
+  );
 });

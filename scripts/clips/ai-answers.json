@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "model": "opus",
+  "answers": [
+    {
+      "message": "Show only the Platform team, highest salary first.",
+      "phases": [
+        {
+          "fragments": [
+            {
+              "at": 2611,
+              "text": "{\"text\": \"The table"
+            },
+            {
+              "at": 2657,
+              "text": " now shows only the Platform"
+            },
+            {
+              "at": 2707,
+              "text": " team, sorted by salary"
+            },
+            {
+              "at": 2754,
+              "text": " from"
+            },
+            {
+              "at": 2805,
+              "text": " highest to lowest.\","
+            },
+            {
+              "at": 2858,
+              "text": " \"toolCalls\": ["
+            },
+            {
+              "at": 2909,
+              "text": "{\"name\": \"view.set"
+            },
+            {
+              "at": 2959,
+              "text": "Filters\", \"args\": {"
+            },
+            {
+              "at": 3009,
+              "text": "\"filters\": {\"team\":"
+            },
+            {
+              "at": 3059,
+              "text": " [\"Platform\"]}"
+            },
+            {
+              "at": 3112,
+              "text": "}}, {\"name\": \""
+            },
+            {
+              "at": 3160,
+              "text": "view.setSortLevels"
+            },
+            {
+              "at": 3212,
+              "text": "\", \"args\": {\"levels"
+            },
+            {
+              "at": 3260,
+              "text": "\": [{\"key\": \"sal"
+            },
+            {
+              "at": 3317,
+              "text": "ary\", \"dir\": \"des"
+            },
+            {
+              "at": 3362,
+              "text": "c\"}]}}]}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "message": "Raise Priya Nair's salary to 185.",
+      "phases": [
+        {
+          "fragments": [
+            {
+              "at": 2745,
+              "text": "{"
+            },
+            {
+              "at": 2792,
+              "text": "\"text\": \"Loo"
+            },
+            {
+              "at": 2843,
+              "text": "king up Priya Nair"
+            },
+            {
+              "at": 2894,
+              "text": "'s row so"
+            },
+            {
+              "at": 2943,
+              "text": " I can set her salary to"
+            },
+            {
+              "at": 2994,
+              "text": " 185.\", \"toolC"
+            },
+            {
+              "at": 3047,
+              "text": "alls\": [{\"name\":"
+            },
+            {
+              "at": 3097,
+              "text": " \"rows.read\", \"args"
+            },
+            {
+              "at": 3147,
+              "text": "\": {\"offset\": 0"
+            },
+            {
+              "at": 3199,
+              "text": ", \"limit\": 100,"
+            },
+            {
+              "at": 3248,
+              "text": " \"columns\": [\"person\","
+            },
+            {
+              "at": 3297,
+              "text": " \"team\", \"salary\"],"
+            },
+            {
+              "at": 3350,
+              "text": " \"scope\": \"full\"}"
+            },
+            {
+              "at": 3399,
+              "text": "}]}"
+            }
+          ]
+        },
+        {
+          "fragments": [
+            {
+              "at": 1007,
+              "text": "{"
+            },
+            {
+              "at": 1204,
+              "text": "\"text\":"
+            },
+            {
+              "at": 1204,
+              "text": " \"Pri"
+            },
+            {
+              "at": 1204,
+              "text": "ya Nair's salary is"
+            },
+            {
+              "at": 1204,
+              "text": " now 185 "
+            },
+            {
+              "at": 1248,
+              "text": "($185k"
+            },
+            {
+              "at": 1298,
+              "text": "), up from $170k.\","
+            },
+            {
+              "at": 1351,
+              "text": " \"toolCalls\": ["
+            },
+            {
+              "at": 1400,
+              "text": "{\"name\": \"edit."
+            },
+            {
+              "at": 1453,
+              "text": "cells\", \"args\": {\""
+            },
+            {
+              "at": 1502,
+              "text": "edits\": [{\"r"
+            },
+            {
+              "at": 1553,
+              "text": "owKey\": \"p1\","
+            },
+            {
+              "at": 1601,
+              "text": " \"column\": \"salary\", \""
+            },
+            {
+              "at": 1652,
+              "text": "value\": 185}]}}"
+            },
+            {
+              "at": 1701,
+              "text": "]}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

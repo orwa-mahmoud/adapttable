@@ -77,6 +77,10 @@ describe("<AutoFilterForm> (Chakra)", () => {
     });
     expect(setExtra).toHaveBeenCalledWith("core", "true");
     fireEvent.change(screen.getByLabelText("Core team"), {
+      target: { value: "false" },
+    });
+    expect(setExtra).toHaveBeenCalledWith("core", "false");
+    fireEvent.change(screen.getByLabelText("Core team"), {
       target: { value: "" },
     });
     expect(setExtra).toHaveBeenCalledWith("core", undefined);

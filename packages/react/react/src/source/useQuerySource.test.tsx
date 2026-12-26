@@ -79,7 +79,7 @@ function makeQuery(opts?: {
 }
 
 const last = <T,>(arr: T[]): T => {
-  const v = arr[arr.length - 1];
+  const v = arr.at(-1);
   if (v === undefined) throw new Error("empty");
   return v;
 };
@@ -420,8 +420,7 @@ describe("useQuerySource", () => {
     expect(l.page).toBe(2);
     expect(l.limit).toBe(50);
     expect(l.search).toBe("alpha");
-    expect(l.sortBy).toBe("name");
-    expect(l.sortDir).toBe("desc");
+    expect(l.sortLevels).toEqual([{ key: "name", dir: "desc" }]);
     // Filter values travel under their own namespace, never at top level.
     expect(l.filters).toEqual({ status: ["Active", "Planned"] });
     expect(l.scopeId).toBe("s-1");
@@ -435,7 +434,7 @@ describe("useQuerySource", () => {
     });
     const l = last(q.calls);
     // The state params and the same-named filters coexist untouched.
-    expect(l.sortBy).toBe("name");
+    expect(l.sortLevels?.[0]?.key).toBe("name");
     expect(l.filters).toEqual({ sortBy: "priority", search: "urgent" });
     expect(l.search).toBeUndefined();
   });
@@ -444,13 +443,17 @@ describe("useQuerySource", () => {
     const q = makeQuery({ pages: [page([], 0)] });
     mount(q, {
       selectPage,
-      baseParams: { scopeId: "s-1", sortBy: "createdAt", page: 99 },
+      baseParams: {
+        scopeId: "s-1",
+        sortLevels: [{ key: "createdAt", dir: "asc" }],
+        page: 99,
+      },
       initial: "page=3&sortBy=name&sortDir=desc",
     });
     const l = last(q.calls);
     expect(l.scopeId).toBe("s-1");
     expect(l.page).toBe(3);
-    expect(l.sortBy).toBe("name");
+    expect(l.sortLevels?.[0]?.key).toBe("name");
   });
 
   it("applies sanitizeParams as the final scrubber", () => {
@@ -637,5 +640,22 @@ describe("useQuerySource — facets", () => {
       facetKeys: ["team"],
     });
     expect(result.current.facets).toEqual(facets);
+  });
+
+  it("pages as the table asks, unless it was given a mode of its own", () => {
+    const pages = [page([{ id: "1", name: "A" }], 2)];
+    const query = makeQuery({ pages, hasNextPage: true });
+    const { result } = mount(query, { selectPage, forceMobile: false });
+    expect(result.current.paginationMode).toBe("paged");
+
+    act(() => result.current.requestPaginationMode?.("infinite"));
+    expect(result.current.paginationMode).toBe("infinite");
+    expect(result.current.hasNextPage).toBe(true);
+
+    act(() => result.current.requestPaginationMode?.(undefined));
+    expect(result.current.paginationMode).toBe("paged");
+
+    const own = mount(query, { selectPage, paginationMode: "paged" });
+    expect(own.result.current.requestPaginationMode).toBeUndefined();
   });
 });

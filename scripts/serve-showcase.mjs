@@ -26,10 +26,11 @@
  *   node scripts/serve-showcase.mjs --docs --port 4323
  */
 import { spawnSync } from "node:child_process";
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
-import { dirname, extname, isAbsolute, join, relative } from "node:path";
+import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -37,6 +38,15 @@ import {
   VUE_BROWSER_DIST,
   VUE_BROWSER_ROUTE,
 } from "./build-vue-browser-consumer.mjs";
+import {
+  CONTENT_TYPES,
+  fileWithin,
+  isClientAbort,
+  requestPath,
+  sendFile,
+  sendNotFound,
+} from "./static-files.mjs";
+import { createWebFonts, FONTS_PATH } from "./web-fonts.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = process.argv.includes("--docs");
@@ -51,21 +61,6 @@ const PORT = Number(
 /** Same path, frames and cadence as the dev-server middleware. */
 const PATCH_STREAM_PATH = "/__adapttable/patches";
 const PATCH_STREAM_INTERVAL_MS = 1200;
-
-const TYPES = new Map(
-  Object.entries({
-    ".css": "text/css; charset=utf-8",
-    ".html": "text/html; charset=utf-8",
-    ".js": "text/javascript; charset=utf-8",
-    ".json": "application/json; charset=utf-8",
-    ".map": "application/json; charset=utf-8",
-    ".png": "image/png",
-    ".svg": "image/svg+xml",
-    ".webp": "image/webp",
-    ".woff": "font/woff",
-    ".woff2": "font/woff2",
-  })
-);
 
 /**
  * Build the showcase unless the caller says it is already current.
@@ -122,12 +117,8 @@ function build() {
 
 /** Resolve one URL path to a file inside `dist`, or null. */
 function fileFor(urlPath) {
-  let decoded;
-  try {
-    decoded = decodeURIComponent(urlPath.split("?")[0] ?? "");
-  } catch {
-    return null;
-  }
+  let decoded = requestPath(urlPath);
+  if (decoded === null) return null;
   // This test-only route is a separate packed artifact. It is never copied
   // into public showcase dist, and cannot fall through to source fixtures.
   let directory = DIST;
@@ -135,30 +126,7 @@ function fileFor(urlPath) {
     directory = join(ROOT, VUE_BROWSER_DIST);
     decoded = decoded.slice(VUE_BROWSER_ROUTE.length);
   }
-  const parts = [];
-  for (const part of decoded.split("/")) {
-    if (part === "" || part === ".") continue;
-    if (part === ".." || part.includes("\0")) return null;
-    parts.push(part);
-  }
-  const target = parts.length === 0 ? directory : join(directory, ...parts);
-  const rel = relative(directory, target);
-  if (rel.startsWith("..") || isAbsolute(rel)) return null;
-
-  if (existsSync(target) && statSync(target).isFile()) return target;
-  // Directory routes (`/mui/realtime/`) are served by their index.
-  const index = join(target, "index.html");
-  return existsSync(index) ? index : null;
-}
-
-function isClientAbort(err) {
-  const code = err && typeof err === "object" && "code" in err ? err.code : "";
-  return (
-    code === "EPIPE" ||
-    code === "ECONNRESET" ||
-    code === "ERR_STREAM_DESTROYED" ||
-    code === "ERR_STREAM_PREMATURE_CLOSE"
-  );
+  return fileWithin(directory, decoded);
 }
 
 function patchStream(req, res) {
@@ -204,6 +172,36 @@ process.on("uncaughtException", (err) => {
   process.exit(1);
 });
 
+const webFonts = createWebFonts();
+
+/** Answer with text or bytes held in memory, never cached. */
+function sendBody(res, type, body) {
+  res.on("error", (err) => {
+    if (!isClientAbort(err)) throw err;
+  });
+  res.writeHead(200, { "Content-Type": type, "Cache-Control": "no-store" });
+  res.end(body);
+}
+
+/** Answer with a page or stylesheet whose fonts come from this server. */
+async function sendWithFonts(res, file, type) {
+  sendBody(res, type, await webFonts.localize(await readFile(file, "utf8")));
+}
+
+async function sendFont(res, path) {
+  const font = await webFonts.read(path);
+  if (font) sendBody(res, font.type, font.body);
+  else sendNotFound(res);
+}
+
+/** A request that failed ends its own response and reports the error. */
+function reportFailure(req, res) {
+  return (error) => {
+    console.error(`${req.url} failed`, error);
+    res.destroy();
+  };
+}
+
 const server = createServer((req, res) => {
   const url = req.url ?? "/";
   if (!DOCS && url.split("?")[0] === PATCH_STREAM_PATH) {
@@ -211,30 +209,28 @@ const server = createServer((req, res) => {
     return;
   }
 
-  const file = fileFor(url);
-  if (!file) {
-    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("not found");
+  const path = requestPath(url);
+  if (path?.startsWith(FONTS_PATH)) {
+    sendFont(res, path).catch(reportFailure(req, res));
     return;
   }
 
-  res.writeHead(200, {
-    "Content-Type": TYPES.get(extname(file)) ?? "application/octet-stream",
-    // The suite must see the build it just made, never a cached earlier one.
-    "Cache-Control": "no-store",
-  });
-  // Playwright aborts in-flight navigations under parallel load. An unhandled
-  // `EPIPE` / `ERR_STREAM_DESTROYED` from the file stream kills this process
-  // and the rest of the suite then fails with `ERR_CONNECTION_REFUSED`.
-  const stream = createReadStream(file);
-  const abort = () => {
-    stream.destroy();
-    if (!res.writableEnded) res.destroy();
-  };
-  stream.on("error", abort);
-  res.on("error", abort);
-  res.on("close", () => stream.destroy());
-  stream.pipe(res);
+  const file = fileFor(url);
+  if (!file) {
+    sendNotFound(res);
+    return;
+  }
+  const extension = extname(file);
+  if (extension === ".html" || extension === ".css") {
+    sendWithFonts(res, file, CONTENT_TYPES.get(extension)).catch(
+      reportFailure(req, res)
+    );
+    return;
+  }
+  // The suite must see the build it just made, never a cached earlier one,
+  // and Playwright aborts in-flight navigations under parallel load:
+  // `sendFile` answers uncached and survives the abort.
+  sendFile(res, file);
 });
 server.listen(PORT, () => {
   const address = server.address();

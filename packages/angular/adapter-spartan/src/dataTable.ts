@@ -7,28 +7,26 @@ import {
   AdaptAttrs,
   AdaptDataTableShell,
   AdaptGridFocusAnnouncer,
-  AdaptIcon,
   AdaptSlot,
   AdaptTableStatusAnnouncer,
   type KitEnvironment,
   provideAdaptTableState,
 } from "@adapttable/angular/adapter";
 import { Directionality } from "@angular/cdk/bidi";
-import { NgTemplateOutlet } from "@angular/common";
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  type Type,
+} from "@angular/core";
 
 import { AdaptDesktopTable } from "./components/desktopTable";
 import { AdaptErrorState } from "./components/errorState";
-import { AdaptMobileCards } from "./components/mobileCards";
 import { AdaptPaginationFooter } from "./components/paginationFooter";
 import { AdaptTableRegion } from "./components/tableRegion";
 import { AdaptTableSkeleton } from "./components/tableSkeleton";
-import {
-  HlmButton,
-  HlmInput,
-  HlmNativeOption,
-  HlmNativeSelect,
-} from "./helm/controls";
+import { HlmButton } from "./helm/controls";
 
 export type {
   BodyCellView,
@@ -42,16 +40,12 @@ export type {
   selector: "adapt-data-table",
   imports: [
     HlmButton,
-    HlmInput,
-    HlmNativeSelect,
-    HlmNativeOption,
+    NgComponentOutlet,
     NgTemplateOutlet,
     AdaptAttrs,
     AdaptDesktopTable,
-    AdaptIcon,
     AdaptErrorState,
     AdaptGridFocusAnnouncer,
-    AdaptMobileCards,
     AdaptPaginationFooter,
     AdaptSlot,
     AdaptTableRegion,
@@ -66,6 +60,10 @@ export class AdaptDataTable<TRow> extends AdaptDataTableShell<TRow> {
   private readonly inheritedDirection = inject(Directionality, {
     optional: true,
   });
+
+  protected override loadRefreshBar(): Promise<Type<unknown>> {
+    return import("./components/refreshBar").then((mod) => mod.AdaptRefreshBar);
+  }
 
   /**
    * Spartan primitives take direction from CDK `Directionality`. Spartan

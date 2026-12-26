@@ -33,12 +33,13 @@ export {
   type EditingOptions,
   rowEditing,
 } from "./features/editing";
-export { exportCsv } from "./features/export-csv";
+export { exportCsv, type StaticExportCsvOptions } from "./features/export-csv";
 export {
   bulkActions,
   cellSpan,
   collapsibleColumnGroups,
   columnGroups,
+  columnLayout,
   columnMenu,
   columnSelectionCheckbox,
   commandPalette,
@@ -73,6 +74,7 @@ export type {
   FeatureSlotKey,
 } from "./features/providers";
 export { rowActions } from "./features/row-actions";
+export type { RowDetailFeatureOptions } from "./features/row-detail";
 export { nestedTable, rowDetail } from "./features/row-detail";
 export { rowPinning } from "./features/row-pinning";
 export { rowReorder } from "./features/row-reorder";
@@ -81,6 +83,9 @@ export type {
   FeatureApplyInput,
   FeatureMountContext,
   FeaturePatch,
+  NoCall,
+  RowTypedFactory,
+  RowTypedFeature,
   StaticFeatureHost,
   StaticFeatureMountContext,
   StaticTableFeature,
@@ -88,7 +93,8 @@ export type {
   TableFeatureHost,
 } from "./features/tableFeature";
 export { applyTableFeatures } from "./features/tableFeature";
-export { tree } from "./features/tree";
+export { tree, type TreeFeatureOptions } from "./features/tree";
+export { urlState, type UrlStateOptions } from "./features/url-state";
 export {
   virtualize,
   type VirtualizeOptions,
@@ -126,7 +132,6 @@ export { views } from "./views/views";
 export type {
   CustomLayoutContainerProps,
   CustomLayoutItemProps,
-  CustomLayoutLine,
   CustomLayoutRender,
   CustomLayoutView,
   CustomLayoutVirtual,
@@ -184,7 +189,11 @@ export type {
 export type { RowHeight, RowStyle } from "@adapttable/core";
 export type { RowAction } from "@adapttable/core";
 export type { BulkAction } from "@adapttable/core";
-export type { ViewModeDef, ViewsOptions } from "@adapttable/core/binding";
+export type {
+  CustomLayoutLine,
+  ViewModeDef,
+  ViewsOptions,
+} from "@adapttable/core/binding";
 export type {
   ColumnMenuOptions,
   HeaderFilterOptions,

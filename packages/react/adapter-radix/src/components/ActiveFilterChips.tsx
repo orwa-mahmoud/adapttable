@@ -1,7 +1,31 @@
 /** Removable chips for the active filters. */
 import type { ActiveFilterChip } from "@adapttable/react";
-import type { TableLabels } from "@adapttable/react/adapter";
+import { POINTER_TARGET, type TableLabels } from "@adapttable/react/adapter";
 import { Badge, Button, Flex, IconButton } from "@radix-ui/themes";
+import type { CSSProperties } from "react";
+
+import { useMobileTarget } from "./mobileTarget";
+
+/**
+ * A long value wraps, and the badge grows with it. The radius is half a phone
+ * chip, which keeps the corners of several lines clear of the text.
+ */
+const CHIP: CSSProperties = {
+  boxSizing: "border-box",
+  maxWidth: "100%",
+  whiteSpace: "normal",
+  overflowWrap: "anywhere",
+  borderRadius: 22,
+};
+
+/**
+ * A 24 px target centred on the glyph: the margins reach over the badge's own
+ * padding, so the badge keeps its size.
+ */
+const REMOVE: CSSProperties = {
+  boxSizing: "border-box",
+  margin: "-4px -8px",
+};
 
 /** Removable Radix badge chips. */
 export function Chips({
@@ -13,6 +37,7 @@ export function Chips({
   onClearAll: () => void;
   labels: Required<TableLabels>;
 }>) {
+  const touchTarget = useMobileTarget();
   if (chips.length === 0) return null;
   return (
     <Flex
@@ -28,7 +53,7 @@ export function Chips({
       >
         {chips.map((chip) => (
           <li key={chip.key} data-adapttable-part="chip">
-            <Badge size="2" radius="full">
+            <Badge size="2" radius="full" style={CHIP}>
               {chip.label}
               <IconButton
                 data-adapttable-part="chip-remove"
@@ -36,6 +61,7 @@ export function Chips({
                 variant="ghost"
                 radius="full"
                 color="gray"
+                style={{ ...POINTER_TARGET, ...REMOVE, ...touchTarget }}
                 aria-label={labels.removeFilter(chip.label)}
                 onClick={chip.onRemove}
               >
@@ -49,6 +75,15 @@ export function Chips({
             data-adapttable-part="chip-remove"
             size="1"
             variant="ghost"
+            // A ghost button reaches outside its box; a touch target stays in
+            // it, clear of the chip beside it.
+            style={
+              touchTarget && {
+                ...touchTarget,
+                boxSizing: "border-box",
+                margin: 0,
+              }
+            }
             onClick={onClearAll}
           >
             {labels.clearAll}

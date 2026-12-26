@@ -1,4 +1,5 @@
 import "../entry-navigation-shell";
+import "./vuestic-ui-icons.css";
 import "vuestic-ui/dist/vuestic-ui.css";
 import "@adapttable/vuestic-ui/styles.css";
 

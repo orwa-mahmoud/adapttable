@@ -9,26 +9,21 @@ import {
   useTableFeatures,
   withKitEnvironment,
 } from "@adapttable/react/adapter";
-import { createContext, type CSSProperties, useContext } from "react";
+import { type CSSProperties } from "react";
 
 import { AccentColor, useAccentColor } from "./components/accent";
 import { DesktopTable } from "./components/DesktopTable";
 import { ErrorState } from "./components/ErrorState";
-import { MobileCards } from "./components/MobileCards";
 import { footer } from "./components/PaginationFooter";
 import { PortalContainerProvider } from "./components/portalContainer";
-import { LoadingState } from "./components/TableSkeleton";
+import { TableSize, useTableSize } from "./components/tableSize";
+import { loadingLine, LoadingState } from "./components/TableSkeleton";
 import { Toolbar, ToolbarClassName } from "./components/Toolbar";
 import { ensureBaseUiStyles } from "./injectStyles";
 import { useBaseUiLibrary } from "./libraryEnvironment";
 import { subtleText } from "./styles";
 import type { DataTableProps } from "./types";
 import { Box, Button, Flex, Progress, Text } from "./ui";
-
-/** The table `size` the host chose; absent, the density picks it. */
-const TableSize = /* @__PURE__ */ createContext<"1" | "2" | "3" | undefined>(
-  undefined
-);
 
 /** The table's regions in the kit's surface, a stack apart. */
 function Frame({
@@ -53,6 +48,7 @@ function Frame({
 }: Readonly<KitTableFrameProps>) {
   useMountStagger(rootRef, [rowCount, mobile], { enabled: animate });
   const { className, ...root } = rootProps;
+  const loadMoreRef = loadMore?.ref;
   return (
     <PortalContainerProvider value={fullscreenContainer}>
       <Box
@@ -68,16 +64,27 @@ function Frame({
             </ToolbarClassName.Provider>
           </div>
           {refreshing && (
-            <Progress size="1" duration="1.5s" aria-label={labels.loading} />
+            <Progress
+              size="1"
+              duration="1.5s"
+              aria-label={labels.loading}
+              data-adapttable-part="refresh-indicator"
+            />
           )}
           {bars}
           {main}
           {loadMore && (
-            <Flex ref={loadMore.ref} justify="center" py="2">
+            <Flex
+              ref={loadMoreRef}
+              data-adapttable-part="load-more"
+              justify="center"
+              py="2"
+            >
               <Button
                 size="2"
                 variant="outline"
                 loading={loadMore.busy}
+                data-adapttable-part="load-more-button"
                 onClick={loadMore.onClick}
               >
                 {labels.loadMore}
@@ -92,7 +99,7 @@ function Frame({
   );
 }
 
-/** The desktop table or the cards, at the host's size or the density's. */
+/** The desktop table, at the host's size or the density's. */
 function Body<TRow>({
   view,
   headerOffset,
@@ -102,14 +109,8 @@ function Body<TRow>({
   headerOffset: number;
   props: KitTableProps<TRow>;
 }>) {
-  // Redrawn with the table; the bodies below memoize their own rows.
-  "use no memo";
-  const size =
-    useContext(TableSize) ?? (view.density === "compact" ? "1" : "2");
+  const size = useTableSize(view.density);
   const tableProps = { ...view.tableProps, size };
-  if (view.chrome.body === "mobile") {
-    return <MobileCards {...tableProps} className={props.classNames?.card} />;
-  }
   return (
     <DesktopTable
       {...tableProps}
@@ -130,6 +131,7 @@ function ClearFilters({
       size="2"
       variant="outline"
       color={useAccentColor()}
+      data-adapttable-part="empty-clear"
       onClick={onClear}
     >
       {label}
@@ -148,6 +150,7 @@ const NO_RESULTS: CSSProperties = {
 const NO_DATA: CSSProperties = { display: "block", padding: "1.5rem 0" };
 
 const kit: KitTable = {
+  windowsLongLists: true,
   Frame,
   toolbar: (props) => <Toolbar {...props} />,
   body: (view, headerOffset, props) => (
@@ -161,6 +164,7 @@ const kit: KitTable = {
       mobile={shape.mobile}
     />
   ),
+  loadingLine,
   empty: (labels, onClear) =>
     onClear ? (
       <output
@@ -183,7 +187,12 @@ const kit: KitTable = {
       </output>
     ),
   error: (state, labels) => (
-    <ErrorState error={state.error} labels={labels} onRetry={state.retry} />
+    <ErrorState
+      error={state.error}
+      labels={labels}
+      onRetry={state.retry}
+      retrying={state.retrying}
+    />
   ),
   footer,
 };

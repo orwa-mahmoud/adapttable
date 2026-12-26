@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /** Native controls for the shared approval review Chrome. */
 export {
   AdaptBootstrapApprovalAction as AdaptApprovalAction,

@@ -115,6 +115,8 @@ material-table's remote mode —
 same idea as AdaptTable's server tier, minus two quirks:
 
 ```tsx
+import { serializeTableQuery, useServerData } from "@adapttable/react";
+
 const source = useServerData<Person>({
   rows,
   total,
@@ -125,7 +127,9 @@ const source = useServerData<Person>({
     // AdaptTable:    query.page, query.limit, query.search,
     //                query.sortBy (the column KEY, a string), query.sortDir,
     //                query.filters
-    const res = await fetch(`/api/people?${toParams(query)}`, { signal });
+    const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+      signal,
+    });
     const body = await res.json();
     setRows(body.items); // no { data, page, totalCount } envelope required
     setTotal(body.total);
@@ -172,6 +176,7 @@ function PeopleTable({ people }) {
 import { DataTable } from "@adapttable/mui";
 import { bulkActions } from "@adapttable/mui/bulk-actions";
 import { columnMenu } from "@adapttable/mui/column-menu";
+import { filters } from "@adapttable/mui/filters";
 import { rowActions } from "@adapttable/mui/row-actions";
 
 function PeopleTable({ people }: { people: Person[] }) {
@@ -180,6 +185,7 @@ function PeopleTable({ people }: { people: Person[] }) {
       data={people}
       rowKey={(r) => r.id}
       features={[
+        filters([]), // runs the column `filter` declarations
         columnMenu(),
         bulkActions([]),
         rowActions([

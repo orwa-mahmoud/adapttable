@@ -47,6 +47,9 @@ export default defineConfig({
       "../adapter-vue-unstyled/test/filter-chip-tree-ownership.test.ts",
       "../adapter-vue-unstyled/test/table-surfaces.test.ts",
       "../adapter-vue-unstyled/test/table-surface-ownership.test.ts",
+      // The suites every kit shares, run here through the native kit's controls.
+      "../adapter-vue-unstyled/test/{column-layout-feature,dirty-marks,edit-conflict,filter-header-input,grid-gestures,grouped-body,host-controls,localized-filter,move-confirmation,refused-selection,row-drop-line,row-menu,row-redraws,saved-view-names,status-bar-range,surface-marks,surface-states,views}.test.ts",
+      "../adapter-vue-unstyled/test/{editing-native,hierarchy-native,navigation-native,rows-native,specialized-native,view-controls}.test.ts",
       "../adapter-vue-unstyled/test/assistant-native.test.ts",
       "../adapter-vue-unstyled/test/assistant-examples.test.ts",
     ],
@@ -68,7 +71,7 @@ export default defineConfig({
         "src/**/*.d.ts",
         "src/**/types.ts",
       ],
-      thresholds: { statements: 97, branches: 90, functions: 97, lines: 98 },
+      thresholds: { statements: 97, branches: 91, functions: 97, lines: 98 },
     },
   },
 });

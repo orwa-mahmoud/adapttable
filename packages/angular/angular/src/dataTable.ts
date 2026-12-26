@@ -5,14 +5,13 @@
  * its own markup and applies the attributes with {@link AdaptAttrs}.
  */
 import {
-  autoSizeColumns,
   type ColumnGroupRecord,
   type Direction,
   pageSizeOptions,
   type PaginationInfo,
   type PaginationSlot,
   type SortByOption,
-  type SortDirection,
+  type SortLevel,
   type TableLabels,
   type TableSource,
   visibleColumns,
@@ -23,6 +22,7 @@ import {
   cardPositionAttributes,
   cardSetSize,
   cellAttributes,
+  cellsDrawnOutside,
   type ChromeBodyRegion,
   chromeBodyRegion,
   chromeEmptyVariant,
@@ -31,15 +31,16 @@ import {
   clearChromeFilters,
   clearSearchAndFilters,
   columnFlexShares,
+  columnValue,
   computePagination,
   type CssProperties,
+  declaredColumnLayout,
   deriveSortByOptions,
   desktopTableStyle,
   type FeatureHostState,
   featureLabelsOf,
   type FeatureListEntry,
   fetchNextBodyPage,
-  fittedPinOffset,
   gridCellAttributes,
   gridColumnHeaderAttributes,
   gridContainerAttributes,
@@ -47,17 +48,15 @@ import {
   headerCellAttributes,
   headerRowAttributes,
   type HtmlGroupedHeaderCell,
-  nextSort,
+  nextSortLevels,
   type PaginationControl,
   paginationSlots,
-  PIN_Z,
-  pinnedCellStyle,
   resolveAssembly,
   resolveTableLabels,
+  responsiveColumns,
   rowAttributes,
-  SCROLLED_CELL_STYLE,
+  sameItems,
   SEARCH_DEBOUNCE_MS,
-  searchInputAttributes,
   sortButtonAttributes,
   sourceWindowStart,
   tableAttributes,
@@ -87,9 +86,10 @@ import {
 } from "./columnDef";
 import {
   type ColumnLayout,
-  columnLayoutFor,
   type ColumnLayoutOptions,
+  drawnColumnLayout,
 } from "./columns/columnLayout";
+import { HEADLESS_LAYOUT_DRAWING } from "./columns/columnLayoutDrawing";
 import {
   type AdaptTableFeature,
   featureHostFor,
@@ -99,10 +99,13 @@ import {
 } from "./featureHost";
 import { createFeatureState, type FeatureState } from "./featureState";
 import { withRailRoom } from "./layout/railRoom";
-import { createSearchInput } from "./searchInput";
+import type { SearchField } from "./searchContracts";
+import { createSearchField } from "./searchInput";
 import type { RowSelection } from "./selection/selection";
 import type { SlotFills } from "./slotContracts";
 import { type MaybeSignal, type MaybeSignalOptional, readMaybe } from "./store";
+
+export type { SearchField, SearchInput } from "./searchContracts";
 
 /**
  * Options for {@link injectDataTable}.
@@ -164,6 +167,37 @@ export interface DataTableOptions<TRow> extends ColumnLayoutOptions {
 }
 
 /**
+ * Options for {@link injectDataTableLean}.
+ *
+ * @public
+ */
+export interface DataTableLeanOptions<TRow> extends DataTableOptions<TRow> {
+  /**
+   * The live column layout a composed layout feature brings. While it is
+   * `undefined`, the table draws the columns as they are declared.
+   */
+  readonly liveColumnLayout: Signal<ColumnLayout<TRow> | undefined>;
+  /**
+   * How many items the body draws, while that is not one for each loaded row:
+   * the open rows of a tree. A page that draws nothing new, such as the
+   * children of a closed row, does not load the page after it.
+   */
+  readonly drawnCount?: Signal<number | undefined>;
+  /**
+   * The search box a composed `search()` brings. While it is `undefined` a
+   * term commits as it is set, and `searchInputAttrs` is empty.
+   */
+  readonly searchField?: Signal<SearchField | undefined>;
+}
+
+/** What the live column layout is built over. */
+interface LayoutParts<TRow> {
+  readonly allColumns: Signal<readonly ColumnDef<TRow>[]>;
+  readonly columnGroups: Signal<ReadonlyMap<string, ColumnGroupRecord<TRow>>>;
+  readonly collapsible: boolean;
+}
+
+/**
  * Everything a headless Angular table renders from.
  *
  * @public
@@ -208,10 +242,8 @@ export interface DataTable<TRow> {
   readonly dir: Signal<Direction>;
   /** Page count and the visible range. */
   readonly pagination: Signal<PaginationInfo>;
-  /** The active sort column. */
-  readonly sortBy: Signal<string | undefined>;
-  /** The active sort direction. */
-  readonly sortDir: Signal<SortDirection | undefined>;
+  /** The sort, first level first; empty while nothing is sorted. */
+  readonly sortLevels: Signal<readonly SortLevel[]>;
   /** Sort choices derived from the sortable columns, for a sort select. */
   readonly sortByOptions: Signal<SortByOption[]>;
   /** The committed search term. */
@@ -252,6 +284,8 @@ export interface DataTable<TRow> {
    * region that is present from the first paint.
    */
   readonly statusAnnouncement: Signal<string>;
+  /** Say a message through the same region, such as a column's new width. */
+  readonly announce: (message: string) => void;
   /**
    * The failure to show in place of the rows, or absent when the load
    * succeeded. Retry is offered only when the source can ask again.
@@ -300,7 +334,8 @@ export interface DataTable<TRow> {
   readonly clearSearchAndFilters: () => void;
   /**
    * Size every visible column to its rendered content, measured under
-   * `root`, and keep the widths in the layout.
+   * `root`, and keep the widths in the layout. A table whose features apply
+   * no layout keeps its widths.
    */
   readonly autoSizeColumns: (root: Element | null) => void;
   /** Size one column to its rendered content. */
@@ -314,8 +349,8 @@ export interface DataTable<TRow> {
   /** The `<table>` element's attributes. */
   readonly tableAttrs: () => Attrs;
   /**
-   * A desktop table reports its scroll box's width while a column is pinned,
-   * so pins that do not fit the box stand down.
+   * A desktop table reports its scroll box's width while a column is pinned
+   * or has a `responsivePriority`, so what does not fit the box stands down.
    */
   readonly reportPinBoxWidth: (px: number) => void;
   /** The header row's attributes. */
@@ -358,6 +393,67 @@ export function injectDataTable<TRow>(
 ): DataTable<TRow> {
   if (!options.injector) assertInInjectionContext(injectDataTable);
   const injector = options.injector ?? inject(Injector);
+  return dataTableWith(options, injector, {
+    layoutOver: (parts) =>
+      drawnColumnLayout(
+        HEADLESS_LAYOUT_DRAWING,
+        parts.allColumns,
+        options,
+        injector,
+        parts
+      ),
+    searchOver: (search, setSearch, labels) => {
+      const field = createSearchField(
+        search,
+        setSearch,
+        options.searchDebounceMs ?? SEARCH_DEBOUNCE_MS,
+        labels,
+        injector
+      );
+      return () => field;
+    },
+  });
+}
+
+/**
+ * The headless table for a table that composes its features: everything
+ * `injectDataTable` does, with no column layout of its own. A table whose
+ * features apply no layout never loads the layout controller.
+ *
+ * @param options - See {@link DataTableLeanOptions}.
+ * @returns Signals and attribute getters; see {@link DataTable}.
+ *
+ * @public
+ */
+export function injectDataTableLean<TRow>(
+  options: DataTableLeanOptions<TRow>
+): DataTable<TRow> {
+  if (!options.injector) assertInInjectionContext(injectDataTableLean);
+  return dataTableWith(options, options.injector ?? inject(Injector), {
+    layoutOver: () => options.liveColumnLayout,
+    searchOver: () => () => options.searchField?.(),
+    drawnCount: options.drawnCount,
+  });
+}
+
+/** The parts a table brings itself, or takes from its features. */
+interface TableParts<TRow> {
+  readonly layoutOver: (
+    parts: LayoutParts<TRow>
+  ) => Signal<ColumnLayout<TRow> | undefined>;
+  readonly searchOver: (
+    search: Signal<string>,
+    setSearch: (term: string) => void,
+    labels: Signal<Required<TableLabels>>
+  ) => () => SearchField | undefined;
+  readonly drawnCount?: Signal<number | undefined>;
+}
+
+function dataTableWith<TRow>(
+  options: DataTableOptions<TRow>,
+  injector: Injector,
+  { layoutOver, searchOver, drawnCount }: TableParts<TRow>
+): DataTable<TRow> {
   const { source, rowKey } = options;
 
   const dir = computed(() => readMaybe(options.dir ?? "ltr"));
@@ -395,12 +491,13 @@ export function injectDataTable<TRow>(
       const template = templates.find(
         (candidate) => candidate.key() === column.key
       );
-      return template
-        ? {
-            ...column,
-            cell: template.template as TemplateRef<CellContext<TRow>>,
-          }
-        : column;
+      if (!template) return column;
+      // The source reads the column as declared, without the template.
+      cellsDrawnOutside([column]);
+      return {
+        ...column,
+        cell: template.template as TemplateRef<CellContext<TRow>>,
+      };
     });
     return resolveColumns(
       declared,
@@ -419,17 +516,39 @@ export function injectDataTable<TRow>(
     );
   }
 
-  const layout = columnLayoutFor(allColumns, options, injector, {
+  const liveLayout = layoutOver({
+    allColumns,
     columnGroups,
     get collapsible() {
       return collapsibleGroups();
     },
   });
-  const columns = computed(() =>
+  // Without a layout feature the columns stay as declared.
+  const declaredLayout = computed((): ColumnLayout<TRow> =>
+    declaredColumnLayout(allColumns())
+  );
+  const layout = computed(() => liveLayout() ?? declaredLayout());
+  // The scroll box's width, reported by the desktop table while it is needed.
+  const boxWidth = signal<number | undefined>(undefined);
+  const shownColumns = computed(() =>
     visibleColumns(
       layout().visibleColumns as ColumnDef<TRow>[],
       isMobile() ? "mobile" : "desktop"
     )
+  );
+  // The same list while the same columns fit: a box that is resized keeps
+  // the rows as they are drawn.
+  const columns = computed(
+    () =>
+      // A card gives each column a line of its own, so it keeps them all.
+      isMobile()
+        ? shownColumns()
+        : responsiveColumns({
+            columns: shownColumns(),
+            available: boxWidth(),
+            widths: widths(),
+          }).columns,
+    { equal: sameItems }
   );
   const columnIndices = computed(
     () => new Map(columns().map((column, index) => [column.key, index]))
@@ -468,30 +587,48 @@ export function injectDataTable<TRow>(
     columnWidths: widths(),
   }));
   // Pins that would cover each other in the scroll box stand down.
-  const pinBoxWidth = signal<number | undefined>(undefined);
   const pinOffset = computed(() =>
-    fittedPinOffset(columns(), layout().pinOffset, widths(), pinBoxWidth())
+    layout().drawing?.fittedPins(
+      columns(),
+      layout().pinOffset,
+      widths(),
+      boxWidth()
+    )
   );
-  /** A pinned column's sticky style, at the header's layer or the body's. */
-  const pinStyle = (key: string, header: boolean): CssProperties => ({
-    ...(pinnedCellStyle(
-      pinOffset()(key),
-      header ? PIN_Z.headerPinned : PIN_Z.body
-    ) ??
-      (Object.keys(layout().state.pinned).length > 0
-        ? SCROLLED_CELL_STYLE
-        : undefined)),
-  });
+  /** A pinned column's mark and sticky style, over the cell's own style. */
+  const pinAttrs = (
+    key: string,
+    header: boolean,
+    style: CssProperties | undefined
+  ): Attrs => {
+    const offset = pinOffset()?.(key);
+    const { drawing, state } = layout();
+    return {
+      "data-pinned": offset?.side,
+      style: {
+        ...style,
+        ...drawing?.pinStyle(offset, state.pinned, header),
+      },
+    };
+  };
+
+  const sizeToContent = (
+    root: Element | null,
+    keys: readonly string[]
+  ): void => {
+    layout().drawing?.autoSize(root, keys, layout().setWidth);
+  };
 
   const search = computed(() => source().search);
-  const searchInput = createSearchInput(
-    search,
-    (term) => {
-      source().setSearch(term);
-    },
-    options.searchDebounceMs ?? SEARCH_DEBOUNCE_MS,
-    injector
-  );
+  const commitTerm = (term: string): void => {
+    source().setSearch(term);
+  };
+  const searchField = searchOver(search, commitTerm, labels);
+  const setSearch = (term: string): void => {
+    const field = searchField();
+    if (field) field.commit(term);
+    else commitTerm(term.trim());
+  };
 
   const windowStart = computed(() => sourceWindowStart(source()));
   const isEmpty = computed(
@@ -515,7 +652,7 @@ export function injectDataTable<TRow>(
   };
   const loadMoreSentinel = watchLoadMore(
     canLoadMore,
-    computed(() => source().rows.length),
+    computed(() => drawnCount?.() ?? source().rows.length),
     loadMore,
     injector
   );
@@ -530,10 +667,35 @@ export function injectDataTable<TRow>(
 
   const toggleSort = (key: string): void => {
     const current = source();
-    const next = nextSort({ key: current.sortBy, dir: current.sortDir }, key);
-    current.setSort(next.key, next.dir);
+    current.setSortLevels(nextSortLevels(current.sortLevels, key));
   };
 
+  const cellAttrsOf = (column: ColumnDef<TRow>): Attrs => {
+    const attributes = cellAttributes(column, sizing());
+    return {
+      ...attributes,
+      ...gridCellAttributes(
+        {
+          enabled: false,
+          columnsWindowed: featureOptions().virtualizeColumns === true,
+          active: null,
+          firstRowIndex: windowStart(),
+          range: null,
+          fillPreview: null,
+        },
+        {
+          row: 0,
+          col: columnIndices().get(column.key) ?? -1,
+        }
+      ),
+      ...pinAttrs(column.key, false, attributes.style),
+    };
+  };
+  // A cell reads its record on every check, so a column's cells share one
+  // until something the record is made of changes.
+  const heldCellAttrs = computed(
+    () => new Map(columns().map((column) => [column, cellAttrsOf(column)]))
+  );
   return {
     source,
     rows: computed(() => source().rows),
@@ -558,14 +720,13 @@ export function injectDataTable<TRow>(
     labels,
     dir,
     pagination: computed(() => {
-      const { page, limit, total } = source();
-      return computePagination({ page, limit, total });
+      const { page, limit, total, pageCount } = source();
+      return computePagination({ page, limit, total, pageCount });
     }),
-    sortBy: computed(() => source().sortBy),
-    sortDir: computed(() => source().sortDir),
+    sortLevels: computed(() => source().sortLevels),
     sortByOptions: computed(() => deriveSortByOptions(columns())),
     search,
-    searchValue: searchInput.value,
+    searchValue: computed(() => searchField()?.value() ?? search()),
     bodyRegion: computed(() =>
       chromeBodyRegion({
         isLoading: source().isLoading,
@@ -611,7 +772,10 @@ export function injectDataTable<TRow>(
     }),
     canLoadMore,
     windowStart,
-    statusAnnouncement,
+    statusAnnouncement: statusAnnouncement.asReadonly(),
+    announce: (message) => {
+      statusAnnouncement.set(message);
+    },
     errorState: computed(() => tableErrorState(source())),
     isRefreshing: computed(() => chromeIsRefreshing(source())),
     get featureHost() {
@@ -626,8 +790,12 @@ export function injectDataTable<TRow>(
     },
     hasSlot: (slot) => slotFills().has(slot.id),
     toggleSort,
-    setSearch: searchInput.commit,
-    setSearchValue: searchInput.setValue,
+    setSearch,
+    setSearchValue: (text) => {
+      const field = searchField();
+      if (field) field.setValue(text);
+      else setSearch(text);
+    },
     setPage: (page) => {
       source().setPage(page);
     },
@@ -636,29 +804,24 @@ export function injectDataTable<TRow>(
     },
     loadMore,
     autoSizeColumns: (root) => {
-      autoSizeColumns(
+      sizeToContent(
         root,
-        columns().map((column) => column.key),
-        layout().setWidth
+        columns().map((column) => column.key)
       );
     },
     autoSizeColumn: (root, key) => {
-      autoSizeColumns(root, [key], layout().setWidth);
+      sizeToContent(root, [key]);
     },
     clearFilters: () => {
       clearChromeFilters(source(), options.onClearFilters);
     },
     clearSearchAndFilters: () => {
-      clearSearchAndFilters(
-        source(),
-        searchInput.commit,
-        options.onClearFilters
-      );
+      clearSearchAndFilters(source(), setSearch, options.onClearFilters);
     },
     rowKey,
-    cellValue: (column, row) => column.accessor?.(row) ?? null,
+    cellValue: (column, row) => columnValue(column, row) ?? null,
     reportPinBoxWidth: (px) => {
-      pinBoxWidth.set(px);
+      boxWidth.set(px);
     },
     tableAttrs: () => ({
       ...tableAttributes(
@@ -676,12 +839,8 @@ export function injectDataTable<TRow>(
     }),
     headerRowAttrs: () => headerRowAttributes(),
     headerCellAttrs: (column) => {
-      const { sortBy, sortDir, sortLevels } = source();
-      const attributes = headerCellAttributes(
-        column,
-        { sortBy, sortDir, sortLevels },
-        sizing()
-      );
+      const { sortLevels } = source();
+      const attributes = headerCellAttributes(column, { sortLevels }, sizing());
       return {
         ...attributes,
         ...gridColumnHeaderAttributes(
@@ -691,8 +850,7 @@ export function injectDataTable<TRow>(
           },
           columnIndices().get(column.key) ?? -1
         ),
-        "data-pinned": pinOffset()(column.key)?.side,
-        style: { ...attributes.style, ...pinStyle(column.key, true) },
+        ...pinAttrs(column.key, true, attributes.style),
       };
     },
     sortButtonAttrs: (column) =>
@@ -708,8 +866,10 @@ export function injectDataTable<TRow>(
       }),
     rowAttrs: (row, index) => {
       const id = rowKey(row);
+      const selected = options.selection?.isSelected(id);
       return {
-        ...rowAttributes(id, index, options.selection?.isSelected(id)),
+        ...rowAttributes(id, index, selected),
+        "data-selected": selected === true ? "" : undefined,
         ...gridRowAttributes(
           { enabled: false, windowed: windowed() },
           windowStart() + index
@@ -717,28 +877,7 @@ export function injectDataTable<TRow>(
         "data-stagger": "",
       };
     },
-    cellAttrs: (column) => {
-      const attributes = cellAttributes(column, sizing());
-      return {
-        ...attributes,
-        ...gridCellAttributes(
-          {
-            enabled: false,
-            columnsWindowed: featureOptions().virtualizeColumns === true,
-            active: null,
-            firstRowIndex: windowStart(),
-            range: null,
-            fillPreview: null,
-          },
-          {
-            row: 0,
-            col: columnIndices().get(column.key) ?? -1,
-          }
-        ),
-        "data-pinned": pinOffset()(column.key)?.side,
-        style: { ...attributes.style, ...pinStyle(column.key, false) },
-      };
-    },
+    cellAttrs: (column) => heldCellAttrs().get(column) ?? cellAttrsOf(column),
     loadMoreAttrs: () => ({ ref: loadMoreSentinel }),
     loadMoreButtonAttrs: () => ({
       type: "button",
@@ -760,18 +899,13 @@ export function injectDataTable<TRow>(
         ...cardPositionAttributes(setSize, windowStart() + index, partial),
       };
     },
-    searchInputAttrs: () =>
-      searchInputAttributes(
-        searchInput.value(),
-        labels(),
-        searchInput.setValue
-      ),
+    searchInputAttrs: () => searchField()?.attrs() ?? {},
   };
 }
 
 /**
  * Load the next rows once the load-more area comes within 200px of the
- * viewport. The observer re-arms whenever the row count moves, so a page
+ * viewport. The observer re-arms whenever more rows are drawn, so a page
  * too short to push the area away keeps loading until it fills or the rows
  * run out.
  *

@@ -2,9 +2,7 @@
  * Mantine's primitives — the controls the binding draws features with, in
  * Mantine's own components. A feature picks the size it has always used, so
  * each primitive is made for a size: `button("xs")`, `iconButton("sm")`.
- *
- * Every one hands its props straight to a Mantine component, so each opts out
- * of the compiler: a cache around a pass-through outweighs what it saves.
+ * Every one hands its props straight to a Mantine component.
  */
 import type {
   KitButtonProps,
@@ -29,6 +27,7 @@ import {
   Tooltip,
 } from "@mantine/core";
 import {
+  type CSSProperties,
   isValidElement,
   type ReactElement,
   type ReactNode,
@@ -56,7 +55,6 @@ export function button(
     justify,
     ...rest
   }) {
-    "use no memo";
     return (
       <MantineButton
         ref={elementRef}
@@ -69,6 +67,17 @@ export function button(
       />
     );
   };
+}
+
+/**
+ * Mantine clips what overflows an `ActionIcon`, for its loader; a toggle of
+ * 22 px shows its glyph's 24 px press area whole.
+ */
+const UNCLIPPED: CSSProperties = { overflow: "visible" };
+
+/** The style of a toggle with a press area, on top of a size of its own. */
+export function unclipped(style?: CSSProperties): CSSProperties {
+  return style ? { ...UNCLIPPED, ...style } : UNCLIPPED;
 }
 
 /**
@@ -86,7 +95,6 @@ export function iconButton(
     justify: _justify,
     ...rest
   }) {
-    "use no memo";
     const outlined = variant === "outlined";
     return (
       <ActionIcon
@@ -113,7 +121,6 @@ export function TooltipIconButton({
   justify: _justify,
   ...rest
 }: Readonly<KitIconButtonProps>) {
-  "use no memo";
   return (
     <Tooltip label={rest["aria-label"]} withArrow openDelay={200}>
       <ActionIcon
@@ -138,7 +145,6 @@ export function TextInput({
   type = "text",
   ...rest
 }: Readonly<KitTextInputProps>) {
-  "use no memo";
   return (
     <MantineTextInput
       ref={elementRef}
@@ -163,7 +169,6 @@ export function Select({
   label,
   ...rest
 }: Readonly<KitSelectProps>) {
-  "use no memo";
   return (
     <NativeSelect
       size="xs"
@@ -186,7 +191,6 @@ export function Checkbox({
   onCheckedChange,
   ...rest
 }: Readonly<KitCheckboxProps>) {
-  "use no memo";
   return (
     <MantineCheckbox
       size="xs"
@@ -212,7 +216,6 @@ export function Text({
   color: _color,
   ...rest
 }: Readonly<KitTextProps>) {
-  "use no memo";
   return (
     <MantineText
       component={as ?? "p"}
@@ -226,7 +229,6 @@ export function Text({
 
 /** A rule between groups. @public */
 export function Divider({ style, ...data }: Readonly<KitDividerProps>) {
-  "use no memo";
   return <MantineDivider style={style} {...data} />;
 }
 
@@ -249,7 +251,6 @@ export function Popover({
   dir,
   "aria-label": label,
 }: Readonly<KitPopoverProps>) {
-  "use no memo";
   return (
     <MantinePopover
       withinPortal
@@ -257,6 +258,8 @@ export function Popover({
       shadow="sm"
       opened={open}
       onChange={onOpenChange}
+      trapFocus
+      returnFocus
     >
       <PopoverTarget popupType={role ?? "dialog"}>
         {trigger({
@@ -293,7 +296,6 @@ export function PopoverTarget({
   /** The popup's role, for the target's `aria-haspopup`. */
   popupType?: "dialog" | "menu";
 }>) {
-  "use no memo";
   const own = isValidElement<{ elementRef?: Ref<HTMLButtonElement> }>(children)
     ? children.props.elementRef
     : undefined;

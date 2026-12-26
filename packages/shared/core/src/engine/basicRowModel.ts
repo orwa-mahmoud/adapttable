@@ -10,6 +10,7 @@ import {
   applyPatchLog,
   type DerivedStage,
   evaluateRows,
+  evaluationOf,
   reconfigureView,
 } from "../rows/evaluator";
 import type { RowModel } from "./rowModelContract";
@@ -19,7 +20,8 @@ export function createRowModel<TRow>(
   stage?: DerivedStage<TRow>
 ): RowModel<TRow> {
   return {
-    create: (rows, config) => evaluateRows(rows, config, stage),
+    create: (rows, config, last) =>
+      evaluateRows(rows, config, stage, last && evaluationOf(last)),
     reconfigure: (view, patch, cleared) =>
       reconfigureView(view, patch, cleared, "new record"),
     applyPatch: applyPatchLog,

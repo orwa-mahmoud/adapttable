@@ -34,6 +34,9 @@ function change(
   return resolveTableStatus({ ...base, ...to }, first.signature).announcement;
 }
 
+/** Names the column as its header does. */
+const columnName = () => "Name";
+
 describe("resolveTableStatus", () => {
   it("says nothing on the first settle", () => {
     expect(resolveTableStatus(base, undefined).announcement).toBe("");
@@ -45,29 +48,29 @@ describe("resolveTableStatus", () => {
 
   it("names the column and direction when a sort is applied", () => {
     expect(
-      change({}, { sortBy: "name", sortDir: "asc", sortColumnName: "Name" })
+      change({}, { sortLevels: [{ key: "name", dir: "asc" }], columnName })
     ).toBe("Sorted by Name, ascending");
   });
 
   it("names the new direction when a sort is reversed", () => {
     expect(
       change(
-        { sortBy: "name", sortDir: "asc", sortColumnName: "Name" },
-        { sortBy: "name", sortDir: "desc", sortColumnName: "Name" }
+        { sortLevels: [{ key: "name", dir: "asc" }], columnName },
+        { sortLevels: [{ key: "name", dir: "desc" }], columnName }
       )
     ).toBe("Sorted by Name, descending");
   });
 
   it("falls back to the column key when it has no text header", () => {
-    expect(change({}, { sortBy: "name", sortDir: "asc" })).toBe(
+    expect(change({}, { sortLevels: [{ key: "name", dir: "asc" }] })).toBe(
       "Sorted by name, ascending"
     );
   });
 
   it("says the sort was removed", () => {
-    expect(
-      change({ sortBy: "name", sortDir: "asc", sortColumnName: "Name" }, {})
-    ).toBe("Sorting cleared");
+    expect(change({ sortLevels: [{ key: "name", dir: "asc" }] }, {})).toBe(
+      "Sorting cleared"
+    );
   });
 
   it("states the new count when a filter narrows the rows", () => {
@@ -84,7 +87,7 @@ describe("resolveTableStatus", () => {
     expect(
       change(
         {},
-        { total: 0, sortBy: "name", sortDir: "asc", sortColumnName: "Name" }
+        { total: 0, sortLevels: [{ key: "name", dir: "asc" }], columnName }
       )
     ).toBe("Sorted by Name, ascending");
   });
@@ -110,9 +113,9 @@ describe("resolveTableStatus", () => {
       change(
         {},
         {
-          sortBy: "name",
-          sortDir: "asc",
-          sortColumnName: "Name",
+          sortLevels: [{ key: "name", dir: "asc" }],
+          columnName,
+
           total: 87,
         }
       )
@@ -152,6 +155,38 @@ describe("useTableStatusAnnouncement", () => {
 
     rerender({ ...base, total: 50 });
     expect(result.current).toBe("Page 1 of 2. Showing 1–25 of 50");
+  });
+
+  it("names every level of a sort by several columns", () => {
+    const names: Record<string, string> = { name: "Name", age: "Age" };
+    const { result, rerender } = renderHook(
+      (sort: Partial<TableStatusAnnouncementOptions>) =>
+        useTableStatusAnnouncement({
+          ...base,
+          columnName: (key) => names[key],
+          ...sort,
+        }),
+      {
+        initialProps: {
+          sortLevels: [{ key: "name", dir: "asc" }],
+          columnName,
+        },
+      }
+    );
+    const name = { key: "name", dir: "asc" } as const;
+    rerender({ sortLevels: [name, { key: "age", dir: "asc" }] });
+    expect(result.current).toBe(
+      "Sorted by Name, ascending. Sorted by Age, ascending"
+    );
+    rerender({ sortLevels: [name, { key: "age", dir: "desc" }] });
+    expect(result.current).toBe(
+      "Sorted by Name, ascending. Sorted by Age, descending"
+    );
+    // The same levels in a new list keep the sentence standing.
+    rerender({ sortLevels: [{ ...name }, { key: "age", dir: "desc" }] });
+    expect(result.current).toBe(
+      "Sorted by Name, ascending. Sorted by Age, descending"
+    );
   });
 
   it("re-announces when only `shown` moves and the source reports no limit", () => {

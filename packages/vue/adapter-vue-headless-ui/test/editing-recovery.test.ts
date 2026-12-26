@@ -57,7 +57,6 @@ function mount(
           rowKey: (row) => row.id,
           features,
           forceMobile: false,
-          urlSync: false,
           classNames: {
             editCellRollback: "consumer-rollback",
             editCellConflictButton: "consumer-conflict",

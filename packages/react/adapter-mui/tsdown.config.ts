@@ -1,4 +1,3 @@
-import { babel } from "@rollup/plugin-babel";
 import { defineConfig } from "tsdown";
 
 export default defineConfig({
@@ -47,6 +46,9 @@ export default defineConfig({
     "src/editing.tsx",
     "src/virtualize.ts",
     "src/column-menu.tsx",
+    "src/cards.tsx",
+    "src/search.ts",
+    "src/url-state.ts",
     "src/column-layout.ts",
     "src/cell-navigation.tsx",
     "src/pivot.ts",
@@ -76,12 +78,4 @@ export default defineConfig({
       "@adapttable/core",
     ],
   },
-  plugins: [
-    babel({
-      babelHelpers: "bundled",
-      extensions: [".ts", ".tsx"],
-      presets: ["@babel/preset-typescript"],
-      plugins: [["babel-plugin-react-compiler", { target: "18" }]],
-    }),
-  ],
 });

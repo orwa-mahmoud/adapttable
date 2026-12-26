@@ -1,6 +1,9 @@
 /** The live table a session observes and changes, and the session itself. */
 import type {
   ApprovalPresentation,
+  ExtraFilters,
+  QueryCondition,
+  SortLevel,
   TableSourceCapabilities,
 } from "@adapttable/core";
 
@@ -117,10 +120,8 @@ export interface AgentObservation {
   readonly limit: number;
   /** Current search string. */
   readonly search: string;
-  /** Current sort column, when set. */
-  readonly sortBy?: string;
-  /** Current sort direction, when set. */
-  readonly sortDir?: "asc" | "desc";
+  /** The columns the rows are sorted by, first level first; absent when unsorted. */
+  readonly sortLevels?: readonly SortLevel[];
   /** Current grouping keys, outermost first, when grouped. */
   readonly groupBy?: readonly string[];
   /**
@@ -172,8 +173,8 @@ export interface AgentApply {
   setLimit?(limit: number): void;
   /** Set the toolbar search string. */
   setSearch?(search: string): void;
-  /** Sort by a column id, or clear sort. */
-  setSort?(key: string | undefined, dir?: "asc" | "desc"): void;
+  /** Sort by these column ids, first level first; an empty list clears the sort. */
+  setSortLevels?(levels: readonly SortLevel[]): void;
   /** Replace the active filter model. */
   setFilters?(filters: unknown): void;
   /** Group by these column ids, outermost first; an empty list clears grouping. */
@@ -203,6 +204,13 @@ export interface AgentApply {
   readRows?(query: RowReadQuery): Promise<RowWindow> | RowWindow;
   /** Resolve a row key or 1-based position. */
   resolveRow?(ref: RowRef): Promise<ResolvedRow> | ResolvedRow;
+  /**
+   * The filter values one condition stands for, as its filter type stores them.
+   *
+   * A live table answers from its own filter types. Without an answer the
+   * condition is written as the built-in types write it.
+   */
+  conditionToExtra?(condition: QueryCondition): ExtraFilters | undefined;
   /**
    * Immediate cell writes through the host edit path.
    *

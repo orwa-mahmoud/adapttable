@@ -13,18 +13,16 @@ import {
   type FilterDef,
   type FilterFormSource,
   filterLabel,
-  filterOpLabel,
+  filterOpOptions,
   type FilterTypeRegistry,
   type FilterWidget,
   FilterWidgetField,
   type FilterWidgetProps,
-  joinRelativeToken,
-  RELATIVE_PRESET_LABEL_KEYS,
-  RELATIVE_PRESETS,
+  relativeTokenEditor,
   resolveTableLabels,
   scalarFilterText,
-  splitRelativeToken,
   type TableLabels,
+  toggledItem,
 } from "@adapttable/react/adapter";
 import {
   Checkbox,
@@ -52,7 +50,6 @@ function GroupField({
   id,
   children,
 }: Readonly<{ label: ReactNode; id: string; children: ReactNode }>) {
-  "use no memo";
   return (
     <Stack gap={4} data-adapttable-part="filter-field">
       <Text id={id} as="span" fontSize="sm">
@@ -89,9 +86,7 @@ function RelativeTokenField({
   value: string;
   onValue: (next: string) => void;
 }>) {
-  "use no memo";
-  const { preset, n } = splitRelativeToken(value);
-  const counted = preset === "last" || preset === "next";
+  const editor = relativeTokenEditor(value, labels);
   return (
     <>
       <NativeSelect
@@ -99,19 +94,16 @@ function RelativeTokenField({
         flex="1 1 8.5rem"
         minW="8.5rem"
         aria-label={labels.opRelative}
-        value={preset}
-        onChange={(e) => {
-          const next = RELATIVE_PRESETS.find((p) => p === e.target.value);
-          if (next) onValue(joinRelativeToken(next, n));
-        }}
+        value={editor.preset}
+        onChange={(e) => onValue(editor.writePreset(e.target.value))}
       >
-        {RELATIVE_PRESETS.map((p) => (
-          <option key={p} value={p}>
-            {labels[RELATIVE_PRESET_LABEL_KEYS[p]]}
+        {editor.options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
           </option>
         ))}
       </NativeSelect>
-      {counted && (
+      {editor.counted && (
         <Input
           size="sm"
           flex="0 0 4.5rem"
@@ -119,10 +111,8 @@ function RelativeTokenField({
           type="number"
           min={1}
           aria-label={labels.value}
-          value={n}
-          onChange={(e) =>
-            onValue(joinRelativeToken(preset, Number(e.target.value)))
-          }
+          value={editor.n}
+          onChange={(e) => onValue(editor.writeCount(e.target.value))}
         />
       )}
     </>
@@ -144,7 +134,6 @@ function RangeField<TRow>({
   source: FilterFormSource<TRow>;
   labels: Required<TableLabels>;
 }>) {
-  "use no memo";
   const id = useId();
   const { label, ops, opLabelKeys, inputType, arity, op, setOp, a, b, write } =
     useRangeFilterWidget(def, source);
@@ -169,12 +158,9 @@ function RangeField<TRow>({
             write(next, a, b);
           }}
         >
-          {ops.map((o) => (
-            <option key={o} value={o}>
-              {filterOpLabel(
-                labels,
-                opLabelKeys[o as keyof typeof opLabelKeys]
-              )}
+          {filterOpOptions(ops, opLabelKeys, labels).map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
         </NativeSelect>
@@ -242,7 +228,6 @@ function TextFilterField<TRow>({
   source: FilterFormSource<TRow>;
   labels: Required<TableLabels>;
 }>) {
-  "use no memo";
   const { label, ops, opLabelKeys, op, value, needsValue, write } =
     useTextFilterWidget(def, source);
   return (
@@ -260,9 +245,9 @@ function TextFilterField<TRow>({
             if (found) write(found, value);
           }}
         >
-          {ops.map((choice) => (
-            <option key={choice} value={choice}>
-              {filterOpLabel(labels, opLabelKeys[choice])}
+          {filterOpOptions(ops, opLabelKeys, labels).map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
         </NativeSelect>
@@ -293,7 +278,6 @@ function BooleanFilterField<TRow>({
   source: FilterFormSource<TRow>;
   labels: Required<TableLabels>;
 }>) {
-  "use no memo";
   const { label, choice, write } = useBooleanFilterWidget(def, source);
   return (
     <FormField label={label} data-adapttable-part="filter-field">
@@ -304,7 +288,7 @@ function BooleanFilterField<TRow>({
         value={choice}
         onChange={(e) => {
           const next = e.target.value;
-          if (next === "" || next === "true" || next === "false") write(next);
+          write(next === "true" || next === "false" ? next : "");
         }}
       >
         <option value="">{labels.boolAny}</option>
@@ -320,7 +304,6 @@ function SelectFilterField<TRow>({
   source,
   labels,
 }: Readonly<FilterWidgetProps<TRow>>) {
-  "use no memo";
   // Static arrays resolve instantly; async loaders run once and report
   // `loading` so the select shows a native affordance.
   const { options, loading } = useFilterOptions(def);
@@ -356,17 +339,11 @@ function MultiSelectFilterField<TRow>({
   source,
   accentColor,
 }: Readonly<FilterWidgetProps<TRow> & { accentColor?: string }>) {
-  "use no memo";
   const id = useId();
   const { options, loading } = useFilterOptions(def);
   const selected = listFilterValues(source.extra[def.key]);
   const toggle = (value: string) =>
-    source.setExtra(
-      def.key,
-      selected.includes(value)
-        ? selected.filter((v) => v !== value)
-        : [...selected, value]
-    );
+    source.setExtra(def.key, toggledItem(selected, value));
   return (
     <GroupField label={filterLabel(def)} id={id}>
       {loading ? (
@@ -466,8 +443,6 @@ export function FilterFields({
   registry,
   widgets,
 }: Readonly<FilterFieldsProps>) {
-  // Every field reads the live source, so a cache would miss on each change.
-  "use no memo";
   // The kit's own extras ride along; widgets that draw them read them.
   const field = (def: FilterDef<unknown>): FilterWidgetProps => {
     const props = { def, source, labels, accentColor };
@@ -502,7 +477,6 @@ export function AutoFilterForm<TRow>({
   labels,
   registry = defaultFilterRegistry,
 }: Readonly<AutoFilterFormProps<TRow>>) {
-  "use no memo";
   return (
     <FilterFields
       defs={defs}

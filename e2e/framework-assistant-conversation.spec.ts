@@ -28,8 +28,10 @@ for (const framework of ["angular", "vue"] as const) {
         const readable = async () => {
           const messages = page.locator(selector("assistant-message-text"));
           for (const message of await messages.all()) {
-            const bounds = await message.boundingBox();
-            expect(bounds?.width).toBeGreaterThan(90);
+            // A new message grows into place in some kits.
+            await expect
+              .poll(async () => (await message.boundingBox())?.width)
+              .toBeGreaterThan(90);
           }
           const pane = page.locator(selector("assistant-surface"));
           // Native kit sheets animate on reopening; check their settled edge.

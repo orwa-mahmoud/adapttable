@@ -77,7 +77,6 @@ function mount(
     data: ROWS,
     columns,
     rowKey: (r: Row) => r.id,
-    urlSync: false,
   });
   let view: DataTableShellResult<Row> | undefined;
   let exportState: ExportHandlerState | undefined;
@@ -143,7 +142,6 @@ describe("a paged table without cell navigation", () => {
       data: ROWS,
       columns,
       rowKey: (r: Row) => r.id,
-      urlSync: false,
       defaults: { limit: 1 },
     });
     const seen: DataTableShellResult<Row>[] = [];
@@ -242,7 +240,6 @@ describe("each live feature replaces its stand-in with the real hook", () => {
       data: ROWS,
       columns,
       rowKey: (r: Row) => r.id,
-      urlSync: false,
     });
     const focus = {
       enabled: true,
@@ -289,7 +286,6 @@ describe("each live feature replaces its stand-in with the real hook", () => {
         data: ROWS,
         columns,
         rowKey: (r: Row) => r.id,
-        urlSync: false,
       });
       let view: DataTableShellResult<Row> | undefined;
       function Probe() {
@@ -402,7 +398,6 @@ describe("each live feature replaces its stand-in with the real hook", () => {
         data,
         columns: editableColumns,
         rowKey: (r: Row) => r.id,
-        urlSync: false,
       });
     const before = withData(ROWS);
     const after = withData(changed);
@@ -524,7 +519,6 @@ it.each(["nested", "parent-id"] as const)(
         rowKey: (row: TreeExportRow) => row.id,
         defaults: { limit: 1 },
         features,
-        urlSync: false,
       });
       return (
         <FeatureProviders props={props}>
@@ -542,6 +536,12 @@ it.each(["nested", "parent-id"] as const)(
     const run = () => {
       act(() => exportState?.onExportCsv?.());
     };
+    // By its answer: the export's reader leaves a root's `null` out.
+    const parentIn = (
+      shape:
+        | { getParentId?: (row: TreeExportRow) => string | null | undefined }
+        | undefined
+    ) => shape?.getParentId?.(firstChild);
     try {
       expect(current?.chrome.source.rows.map((row) => row.id)).toEqual([
         "first",
@@ -549,7 +549,7 @@ it.each(["nested", "parent-id"] as const)(
       const initialTree = treeOf(current);
       expect(initialTree).toBeDefined();
       expect(initialTree?.getChildren).toBe(initialShape.getChildren);
-      expect(initialTree?.getParentId).toBe(initialShape.getParentId);
+      expect(parentIn(initialTree)).toBe(parentIn(initialShape));
       expect(Object.hasOwn(initialTree ?? {}, "getChildren")).toBe(
         kind === "nested"
       );
@@ -571,9 +571,9 @@ it.each(["nested", "parent-id"] as const)(
           : { getParentId: () => undefined };
       result.rerender(table([tree<TreeExportRow>(replacementShape), exporter]));
       expect(treeOf(current)?.getChildren).toBe(replacementShape.getChildren);
-      expect(treeOf(current)?.getParentId).toBe(replacementShape.getParentId);
+      expect(parentIn(treeOf(current))).toBeUndefined();
       expect(initialTree?.getChildren).toBe(initialShape.getChildren);
-      expect(initialTree?.getParentId).toBe(initialShape.getParentId);
+      expect(parentIn(initialTree)).toBe(parentIn(initialShape));
       run();
       expect(exportedIds()).toEqual(data.map((row) => row.id));
       result.rerender(table([exporter]));

@@ -1,6 +1,29 @@
 import type { ActiveFilterChip } from "@adapttable/react";
-import { FILTER_LABELS } from "@adapttable/react/adapter";
+import {
+  FILTER_LABELS,
+  POINTER_TARGET,
+  useMobileTarget,
+} from "@adapttable/react/adapter";
 import { Anchor, Group, Pill } from "@mantine/core";
+import type { CSSProperties } from "react";
+
+/**
+ * A long value wraps, and the pill grows with it. The radius stops at half a
+ * phone chip, which keeps the corners of several lines clear of the text.
+ */
+const CHIP: CSSProperties = {
+  flex: "0 1 auto",
+  height: "auto",
+  minHeight: "var(--pill-height)",
+  whiteSpace: "normal",
+  overflowWrap: "anywhere",
+  borderRadius: "min(var(--pill-radius, 1000rem), 22px)",
+};
+
+/** A 24 px target that leaves the 22 px pill its height. */
+const REMOVE: CSSProperties = {
+  marginBlock: -1,
+};
 
 /**
  * Props for {@link ActiveFilterChips}.
@@ -32,6 +55,7 @@ export function ActiveFilterChips({
   clearAllLabel,
   removeLabel = FILTER_LABELS.removeFilter,
 }: Readonly<ActiveFilterChipsProps>) {
+  const touchTarget = useMobileTarget();
   if (chips.length === 0) return null;
   return (
     <Group
@@ -47,6 +71,7 @@ export function ActiveFilterChips({
           component="li"
           data-adapttable-part="chip"
           attributes={{ remove: { "data-adapttable-part": "chip-remove" } }}
+          style={CHIP}
           withRemoveButton
           onRemove={chip.onRemove}
           // Mantine's Pill defaults its close button to `aria-hidden` and
@@ -57,6 +82,9 @@ export function ActiveFilterChips({
             "aria-label": removeLabel(chip.label),
             "aria-hidden": false,
             tabIndex: 0,
+            style: { ...POINTER_TARGET, ...REMOVE, ...touchTarget },
+            // The glyph keeps its size when the target grows.
+            iconSize: "1.1em",
           }}
         >
           {chip.label}
@@ -70,6 +98,7 @@ export function ActiveFilterChips({
             type="button"
             fz="xs"
             fw={600}
+            style={touchTarget}
             onClick={onClearAll}
           >
             {clearAllLabel}

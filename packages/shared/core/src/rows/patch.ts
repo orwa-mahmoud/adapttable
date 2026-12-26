@@ -48,6 +48,7 @@ export type {
   RowPatchEvent,
   RowPatchLog,
   RowPatchOptions,
+  RowPatchUpdater,
   UpdatePatch,
   UpsertPatch,
 } from "../contracts/rows";
@@ -227,7 +228,9 @@ interface PatchProvenance {
  * One registry per JavaScript realm, keyed by the shape of the provenance, so
  * the ESM and CommonJS builds loaded side by side read each other's patches.
  */
-const PROVENANCE_KEY = Symbol.for("adapttable.rowPatchProvenance.v3");
+const PROVENANCE_KEY = /* @__PURE__ */ Symbol.for(
+  "adapttable.rowPatchProvenance.v3"
+);
 
 let provenance: PatchProvenance | undefined;
 
@@ -451,6 +454,23 @@ export function rowRekeys<TRow>(
  *
  * @public
  */
+export function applyRowPatches<TRow>(
+  rows: TRow[],
+  patches: readonly RowPatch<TRow>[],
+  getRowId: (row: TRow) => string,
+  options?: RowPatchOptions
+): TRow[];
+/**
+ * Apply patches to rows the caller only reads.
+ *
+ * @public
+ */
+export function applyRowPatches<TRow>(
+  rows: readonly TRow[],
+  patches: readonly RowPatch<TRow>[],
+  getRowId: (row: TRow) => string,
+  options?: RowPatchOptions
+): readonly TRow[];
 export function applyRowPatches<TRow>(
   rows: readonly TRow[],
   patches: readonly RowPatch<TRow>[],

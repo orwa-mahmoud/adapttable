@@ -1,8 +1,8 @@
 /** The pivot configuration panel, in Ant Design. */
 import {
+  createPivotField,
   type PivotAddProps,
   type PivotAggProps,
-  type PivotFieldProps,
   PivotPanelChrome,
   type PivotPanelChromeProps,
   type PivotPanelSlots,
@@ -33,44 +33,14 @@ const slots: PivotPanelSlots = {
       </Flex>
     </fieldset>
   ),
-  Field: ({
-    label,
-    onMoveUp,
-    onMoveDown,
-    onRemove,
-    moveUpLabel,
-    moveDownLabel,
-    removeLabel,
-    aggregation,
-    ...rest
-  }: PivotFieldProps) => (
-    <Flex gap={4} align="center" {...rest}>
-      <Typography.Text style={{ flex: 1 }}>{label}</Typography.Text>
-      {aggregation}
-      <Button
-        size="small"
-        aria-label={`${moveUpLabel}: ${label}`}
-        disabled={!onMoveUp}
-        onClick={onMoveUp}
-      >
-        {"↑"}
-      </Button>
-      <Button
-        size="small"
-        aria-label={`${moveDownLabel}: ${label}`}
-        disabled={!onMoveDown}
-        onClick={onMoveDown}
-      >
-        {"↓"}
-      </Button>
-      <Button
-        size="small"
-        aria-label={`${removeLabel}: ${label}`}
-        onClick={onRemove}
-      >
-        {"✕"}
-      </Button>
-    </Flex>
+  Field: /* @__PURE__ */ createPivotField(
+    ({ label, children, ...rest }) => (
+      <Flex gap={4} align="center" {...rest}>
+        <Typography.Text style={{ flex: 1 }}>{label}</Typography.Text>
+        {children}
+      </Flex>
+    ),
+    (props) => <Button size="small" {...props} />
   ),
   Add: ({ label, options, onAdd }: PivotAddProps) => (
     <Select
@@ -93,13 +63,16 @@ const slots: PivotPanelSlots = {
       }}
     />
   ),
-  Agg: ({ label, value, options, onChange }: PivotAggProps) => (
+  Agg: ({ label, value, options, optionLabels, onChange }: PivotAggProps) => (
     <Select
       aria-label={label}
       size="small"
       style={{ width: 90 }}
       value={value}
-      options={options.map((option) => ({ value: option, label: option }))}
+      options={options.map((option) => ({
+        value: option,
+        label: optionLabels?.[option] ?? option,
+      }))}
       getPopupContainer={(trigger: HTMLElement) =>
         trigger.parentElement ?? document.body
       }

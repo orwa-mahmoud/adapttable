@@ -1,8 +1,11 @@
 import {
+  AdaptCommandEmpty,
+  AdaptCommandField,
   AdaptCommandPaletteChrome,
   ADAPTTABLE_PALETTE_OPEN,
+  type CommandInputSlotProps,
+  type CommandItemSlotProps,
   type CommandPaletteInjectOptions,
-  commandPaletteInputValue,
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
   injectCommandPalette,
@@ -15,54 +18,64 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  type ElementRef,
   inject,
   input,
-  viewChild,
+  signal,
 } from "@angular/core";
 
 /**
  * The command palette and its toolbar button, drawn with native controls.
  */
 
-/** The native dialog surface; the binding keeps its keyboard and focus model. */
+/**
+ * The dialog surface, above Taiga's own popups: its shortcut works from an open
+ * menu or filter panel. The binding keeps its keyboard and focus model.
+ */
 @Component({
   selector: "adapt-command-surface",
   imports: [...TAIGA_CONTROLS, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
-    <div
-      style="position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: flex; align-items: flex-start; justify-content: center; padding-block-start: 12vh; z-index: 1000"
-    >
+    <ng-template [tuiPopup]="layered()">
       <div
-        role="dialog"
-        aria-modal="true"
-        [attr.aria-label]="props().label"
-        [class]="props().className"
-        [attr.dir]="props().dir"
-        data-adapttable-part="command-palette"
-        style="min-inline-size: min(360px, 100%); max-inline-size: 520px; inline-size: 100%"
+        style="position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: flex; align-items: flex-start; justify-content: center; padding-block-start: 12vh; z-index: 1000"
       >
-        <ng-container [ngTemplateOutlet]="props().children ?? null" />
+        <div
+          role="dialog"
+          aria-modal="true"
+          [attr.aria-label]="props().label"
+          [class]="props().className"
+          [attr.dir]="props().dir"
+          data-adapttable-part="command-palette"
+          style="min-inline-size: min(360px, 100%); max-inline-size: 520px; inline-size: 100%"
+        >
+          <ng-container [ngTemplateOutlet]="props().children ?? null" />
+        </div>
       </div>
-    </div>
+    </ng-template>
   `,
 })
 class AdaptCommandSurface {
   readonly props = input.required<CommandPaletteSurfaceProps>();
+  /** Taiga's layer is drawn after the table, so a first drawing waits for it. */
+  protected readonly layered = signal(false);
+
+  constructor() {
+    afterNextRender(() => this.layered.set(true));
+  }
 }
 
 /** The search box. @internal */
 @Component({
-  imports: [...TAIGA_CONTROLS],
+  imports: [AdaptCommandField, ...TAIGA_CONTROLS],
   selector: "adapt-command-input",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <tui-textfield
       ><input
         tuiInput
-        #box
+        [adaptCommandField]="props()"
         type="text"
         data-adapttable-part="command-input"
         role="combobox"
@@ -73,40 +86,14 @@ class AdaptCommandSurface {
         [attr.placeholder]="field().placeholder"
         [value]="field().value"
         style="font: inherit; width: 100%; padding: 0.5em; box-sizing: border-box"
-        (input)="changed($event)"
-        (keydown)="field().onKeyDown($event)"
     /></tui-textfield>
   `,
 })
 export class AdaptCommandInput {
   /** The combobox props the chrome computed. */
-  readonly props = input.required<{
-    readonly inputProps: {
-      readonly value: string;
-      readonly onChange: (next: string) => void;
-      readonly onKeyDown: (event: KeyboardEvent) => void;
-      readonly ref: (element: HTMLInputElement | null) => void;
-      readonly "aria-controls": string;
-      readonly "aria-activedescendant": string | undefined;
-      readonly "aria-label": string;
-      readonly placeholder: string;
-    };
-  }>();
-  private readonly box =
-    viewChild.required<ElementRef<HTMLInputElement>>("box");
+  readonly props = input.required<CommandInputSlotProps>();
   /** The input's own props. */
   protected readonly field = computed(() => this.props().inputProps);
-
-  constructor() {
-    afterNextRender(() => {
-      this.field().ref(this.box().nativeElement);
-    });
-  }
-
-  /** Report the typed value. */
-  protected changed(event: Event): void {
-    this.field().onChange(commandPaletteInputValue(event));
-  }
 }
 
 /** One command. @internal */
@@ -137,31 +124,7 @@ export class AdaptCommandInput {
 })
 export class AdaptCommandItem {
   /** The row's props. */
-  readonly props = input.required<{
-    readonly command: { readonly label: string; readonly disabled?: boolean };
-    readonly active: boolean;
-    readonly itemProps: {
-      readonly id: string;
-      readonly "aria-selected": boolean;
-      readonly "aria-disabled": boolean | undefined;
-      readonly onClick: () => void;
-      readonly onMouseEnter: () => void;
-    };
-  }>();
-}
-
-/** Shown when the query matches nothing. @internal */
-@Component({
-  imports: [...TAIGA_CONTROLS],
-  selector: "adapt-command-empty",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <p data-adapttable-part="command-empty">{{ props().message }}</p>
-  `,
-})
-export class AdaptCommandEmpty {
-  /** The empty line. */
-  readonly props = input.required<{ readonly message: string }>();
+  readonly props = input.required<CommandItemSlotProps>();
 }
 
 const SLOTS: CommandPaletteSlots = {
@@ -193,9 +156,8 @@ const SLOTS: CommandPaletteSlots = {
 export class AdaptCommandPaletteLive {
   /** The table's palette options. */
   readonly props = input.required<CommandPaletteInjectOptions>();
-  private readonly options = computed(() => this.props());
   /** The open state and the commands. */
-  readonly palette = injectCommandPalette(this.options);
+  readonly palette = injectCommandPalette(this.props);
   /** The kit's input, rows and empty line. */
   readonly slots = SLOTS;
 }

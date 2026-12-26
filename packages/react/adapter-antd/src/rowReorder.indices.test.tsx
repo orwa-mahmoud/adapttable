@@ -16,7 +16,9 @@ import { expect, it, vi } from "vitest";
 
 import { DataTable } from "./data-table.test-utils";
 import type { ColumnDef } from "./index";
+import { pinnedSummaryRows } from "./pinned-summary-rows";
 import { rowReorder } from "./row-reorder";
+import { virtualize } from "./virtualize";
 
 interface Task {
   id: string;
@@ -43,7 +45,12 @@ const gripOf = (row: HTMLElement) =>
     '[data-adapttable-part="row-reorder-handle"]'
   )!;
 
-function pointerDrop(origin: HTMLElement, target: HTMLElement): void {
+function pointerDrop(
+  origin: HTMLElement,
+  target: HTMLElement,
+  // Over the middle of a row a flat list shows the side the row lands on.
+  zone: "before" | "inside" | "after" = "inside"
+): void {
   const grip = gripOf(origin);
   const data = new Map<string, string>();
   const dataTransfer = {
@@ -85,7 +92,7 @@ function pointerDrop(origin: HTMLElement, target: HTMLElement): void {
     (node) => node.dataset.rowId === target.dataset.rowId
   )!;
   expect(hoveredOrigin).toHaveAttribute("data-dragging");
-  expect(dropTarget).toHaveAttribute("data-drop", "inside");
+  expect(dropTarget).toHaveAttribute("data-drop", zone);
   vi.spyOn(dropTarget, "getBoundingClientRect").mockReturnValue(
     new DOMRect(0, 20, 300, 40)
   );
@@ -217,7 +224,7 @@ it("keeps the dataset offset for a flat paged drag", () => {
   );
   const inventory = leaves();
   expect(inventory.map((node) => node.dataset.rowId)).toEqual(["c", "d"]);
-  pointerDrop(inventory[0]!, inventory[1]!);
+  pointerDrop(inventory[0]!, inventory[1]!, "after");
   expect(onRowReorder).toHaveBeenCalledExactlyOnceWith(2, 3, rows[2]);
 });
 
@@ -275,7 +282,7 @@ it("keeps source indexes when native pinning moves a row ahead of its source slo
   )!;
   expect(pinned).toHaveAttribute("data-row-id", "c");
   expect(pinned).toHaveAttribute("data-index", "0");
-  pointerDrop(pinned, leaves()[0]!);
+  pointerDrop(pinned, leaves()[0]!, "before");
   expect(onRowReorder).toHaveBeenCalledExactlyOnceWith(2, 0, rows[2]);
   expect(leaves()[0]).toHaveAttribute("data-index", "1");
 });
@@ -326,8 +333,8 @@ it("keeps the full leaf inventory when the native grouped body is windowed", () 
   expect(
     inventory.map((node) => [node.dataset.rowId, node.dataset.index])
   ).toEqual([
-    ["c", "0"],
-    ["b", "2"],
+    ["c", "2"],
+    ["b", "4"],
   ]);
   pointerDrop(inventory[0]!, inventory[1]!);
   expect(onGroupMove).toHaveBeenCalledExactlyOnceWith(
@@ -336,4 +343,48 @@ it("keeps the full leaf inventory when the native grouped body is windowed", () 
     expect.objectContaining({ label: "Web" }),
     0
   );
+});
+
+it("shows where a dragged row lands in antd's own windowed table", () => {
+  const onRowReorder = vi.fn();
+  render(
+    <DataTable
+      data={rows}
+      columns={columns}
+      rowKey={rowKey}
+      urlSync={false}
+      paginationMode="infinite"
+      maxHeight={300}
+      features={[virtualize(), rowReorder<Task>(onRowReorder)]}
+    />
+  );
+  expect(document.querySelector(".ant-table-tbody-virtual")).not.toBeNull();
+  const inventory = leaves();
+  // antd draws these rows itself, so the table follows the drag for them.
+  pointerDrop(inventory[0]!, inventory[1]!, "after");
+  expect(onRowReorder).toHaveBeenCalledExactlyOnceWith(0, 1, rows[0]);
+});
+
+it("puts no handle on a pinned total", () => {
+  render(
+    <DataTable
+      data={rows}
+      columns={columns}
+      rowKey={rowKey}
+      urlSync={false}
+      features={[
+        rowReorder<Task>(vi.fn()),
+        pinnedSummaryRows<Task>({
+          bottom: [{ id: "total", title: "3 tasks", team: "" }],
+        }),
+      ]}
+    />
+  );
+  expect(leaves()).toHaveLength(rows.length);
+  for (const row of leaves()) expect(gripOf(row)).not.toBeNull();
+  const total = document.querySelector<HTMLElement>(
+    '[data-adapttable-part="pinned-summary-bottom"]'
+  )!;
+  expect(total).toHaveTextContent("3 tasks");
+  expect(gripOf(total)).toBeNull();
 });

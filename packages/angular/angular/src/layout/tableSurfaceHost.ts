@@ -14,13 +14,16 @@ import {
   type DataTable,
   type DataTableClassNames,
   type EditableCellEditing,
+  type EditingView,
   FEATURE_IMPLEMENTATIONS,
   featureImplementation,
   featureOptionsOf,
   flattenColumns,
   type GridFocus,
+  type groupedHeader,
+  type GroupHeaderSlots,
   injectDataTable,
-  injectTableData,
+  injectTableDataLean,
   type MaybeSignal,
   type MaybeSignalOptional,
   type MobileCardRenderer,
@@ -56,21 +59,24 @@ import {
 import {
   type AssemblyFns,
   type BodyCell,
+  CARD_LINE_ATTRIBUTE,
   cardPositionAttributes,
   cardSetSize,
   cellSpanMark,
   type ChromeBodySlot,
   chromeRenderModel,
-  desktopBodySlots,
   desktopDetailMeasureRef,
+  desktopFlatBodySlots,
   desktopRowMeasureRef,
   type DesktopRowWiringArgs,
   desktopStickyPlan,
   devWarn,
   type EditableCellSlotProps,
+  estimateBodyItemSize,
   type ExpandToggleSlotProps,
   extraHostFillStyle,
   type FeatureListEntry,
+  firstWindow,
   flattenFeatures,
   gridRowAttributes,
   type GroupedFlatEntry,
@@ -81,15 +87,13 @@ import {
   insertExtrasBeforeRows,
   pinnedRowPart,
   pinnedRowSticky,
+  renderedRowsOf,
   resolveDensity,
   resolveRowStyle,
   rowClickProps,
-  treeRowAria,
+  VIRTUAL_OVERSCAN,
+  withSourceIndices,
 } from "@adapttable/core/binding";
-import {
-  resolveRowEditTrigger,
-  rowEditConflict,
-} from "@adapttable/core/editing";
 import {
   computed,
   DestroyRef,
@@ -98,20 +102,22 @@ import {
   Injector,
   type Signal,
   signal,
+  type Type,
   untracked,
 } from "@angular/core";
 
 import type { RowEditActionsProps } from "../editing/rowEditGate";
 import { rowIsDirty } from "../editing/rowEditingHelpers";
-import { injectGrouping, type TableGrouping } from "../grouping/tableGrouping";
+import type { TableGrouping } from "../grouping/tableGrouping";
 import type { RowReorderState } from "../rows/rowReorder";
 import { frontendRowModelOf } from "../source/rowModel";
 import type { TableRowDetail } from "../tree/tableRowDetail";
 import type { TableTree } from "../tree/tableTree";
-import { type ColumnWindow, injectColumnWindow } from "../virtual/columnWindow";
+import type { ColumnWindow } from "../virtual/columnWindow";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
 import { tableRuntimeFor } from "./tableRuntime";
-import { readWindowMath } from "./windowMathSlot";
+import type { AwaitedWindow, BodyWindow } from "./windowedBody";
+import { readColumnWindow, readWindowMath } from "./windowMathSlot";
 
 /**
  * One row's actions cell: row editing's controls and the host's actions.
@@ -173,100 +179,22 @@ export interface BodyCellView<TRow> {
  */
 export type BodySlot<TRow> = ChromeBodySlot<TRow, BodyRow<TRow>>;
 
-/**
- * The group header slots' props — {@link GROUP_HEADER_ROW} on desktop and
- * {@link GROUP_HEADER_CARD} on phones — keyed by entry key.
- */
-function groupHeadersFor<TRow>(options: {
-  readonly table: DataTable<TRow>;
-  readonly grouping: Signal<TableGrouping<TRow> | undefined>;
-  readonly slots: Signal<readonly BodySlot<TRow>[]>;
-  readonly columns: Signal<readonly ColumnDef<TRow>[]>;
-  readonly selection: RowSelection | undefined;
-  readonly leadingCells: Signal<number>;
-  readonly showActions: Signal<boolean>;
-}): Signal<{
-  readonly rows: ReadonlyMap<string, GroupHeaderRowSlotProps<unknown>>;
-  readonly cards: ReadonlyMap<string, GroupHeaderCardSlotProps<unknown>>;
-}> {
-  const { table } = options;
-  const getCellProps = (column: ColumnDef<TRow>) => table.cellAttrs(column);
-  return computed(() => {
-    const grouping = options.grouping();
-    const rows = new Map<string, GroupHeaderRowSlotProps<unknown>>();
-    const cards = new Map<string, GroupHeaderCardSlotProps<unknown>>();
-    if (!grouping) return { rows, cards };
-    const columns = options.columns();
-    const labels = table.labels();
-    const selection = options.selection?.state() ?? null;
-    const onToggleCollapse = (groupKey: string): void => {
-      grouping.collapsed.toggle(groupKey);
-    };
-    for (const slot of options.slots()) {
-      if (slot.kind !== "group") continue;
-      const shared = {
-        entry: slot.entry,
-        columns,
-        selection,
-        labels,
-        onToggleCollapse,
-        onShowMore: grouping.showMore,
-      };
-      rows.set(slot.key, {
-        ...shared,
-        leadingCells: options.leadingCells(),
-        showActions: options.showActions(),
-        getCellProps,
-      });
-      cards.set(slot.key, {
-        ...shared,
-        compact: false,
-      });
-    }
-    return { rows, cards };
-  });
-}
-
-/**
- * The {@link EDITABLE_CELL} props of every cell in the body window, keyed
- * `rowId:columnKey`. A computed map keeps each object the same between
- * change-detection passes, so a slot's props change only when editing,
- * the rows or the columns do.
- */
-function editableCellsFor<TRow>(options: {
-  readonly table: DataTable<TRow>;
-  readonly editing: Signal<EditableCellEditing<TRow>>;
-  readonly rows: Signal<readonly BodyRow<TRow>[]>;
-  readonly rowKey: Signal<(row: TRow) => string>;
-}): Signal<ReadonlyMap<string, EditableCellSlotProps<unknown>>> {
-  return computed(() => {
-    const { table } = options;
-    const editing = options.editing();
-    const labels = table.labels();
-    const rows = table.rows();
-    const columns = table.columns();
-    const rowKey = options.rowKey();
-    const cells = new Map<string, EditableCellSlotProps<unknown>>();
-    for (const entry of options.rows()) {
-      const rowId = rowKey(entry.row);
-      for (const column of columns) {
-        const props = {
-          editing,
-          row: entry.row,
-          column,
-          rowId,
-          rowIndex: entry.index,
-          rows,
-          columns,
-          rowKey,
-          editLabel: labels.editCell,
-          undoLabel: labels.undoEdit,
-        };
-        cells.set(`${rowId}:${column.key}`, props);
-      }
-    }
-    return cells;
-  });
+/** Whether two bodies draw the same rows at the same places. */
+function sameBodyRows<TRow>(
+  before: readonly BodyRow<TRow>[],
+  after: readonly BodyRow<TRow>[]
+): boolean {
+  return (
+    before.length === after.length &&
+    before.every((entry, place) => {
+      const next = after[place];
+      return (
+        entry.row === next?.row &&
+        entry.index === next.index &&
+        entry.id === next.id
+      );
+    })
+  );
 }
 
 /**
@@ -277,40 +205,38 @@ function editableCellsFor<TRow>(options: {
 function actionsCellsFor<TRow>(options: {
   readonly table: DataTable<TRow>;
   readonly editing: Signal<EditableCellEditing<TRow>> | undefined;
+  /** What draws the row-edit controls, once an editing feature brings it. */
+  readonly controls: EditingView["editedRowControls"] | undefined;
   readonly rowActions: Signal<RowAction<TRow>[] | undefined>;
   readonly rows: Signal<readonly BodyRow<TRow>[]>;
   readonly rowKey: Signal<(row: TRow) => string>;
 }): Signal<ReadonlyMap<string, RowActionsCell<TRow>>> {
+  // An action that opens the row's form has none to open here.
+  const plain = computed((): RowActionsCell<TRow> => ({
+    rowEdit: undefined,
+    actions: (options.rowActions() ?? []).filter(
+      (action) => action.editsRow !== true
+    ),
+  }));
   return computed(() => {
+    const { controls } = options;
     const editing = options.editing?.();
-    const rowEditing = editing?.rowEditing;
-    const actions = options.rowActions();
-    const labels = options.table.labels();
     const rowKey = options.rowKey();
-    const cells = new Map<string, RowActionsCell<TRow>>();
-    for (const entry of options.rows()) {
-      const rowId = rowKey(entry.row);
-      const trigger = resolveRowEditTrigger(
-        actions,
-        rowEditing,
-        entry.row,
-        rowId
-      );
-      const rowEdit: RowEditActionsProps<TRow> | undefined = rowEditing && {
-        rowEditing,
-        row: entry.row,
-        rowId,
-        showBegin: trigger.showBegin,
-        icons: editing.rowEditIcons,
-        conflict: rowEditConflict(editing, rowId),
-        labels,
-      };
-      cells.set(rowId, {
-        rowEdit,
-        actions: trigger.actions,
-      });
-    }
-    return cells;
+    return new Map(
+      options.rows().map(({ row }) => {
+        const rowId = rowKey(row);
+        const cell =
+          editing?.rowEditing && controls
+            ? controls<TRow>(editing, {
+                actions: options.rowActions(),
+                labels: options.table.labels(),
+                row,
+                rowId,
+              })
+            : plain();
+        return [rowId, cell] as const;
+      })
+    );
   });
 }
 
@@ -320,28 +246,13 @@ function numberOption(value: unknown): number | undefined {
 }
 
 /**
- * The window the body draws: the flat rows (or a keyed window's spacers)
- * and, while grouping renders, the grouped entries in view.
- */
-interface BodyWindow<TRow> {
-  /** The row window — every row when virtualization is off. */
-  readonly virtualization: TableVirtualization<TRow>;
-  /**
-   * Scroll the flat virtual window to a loaded-row index. Absent when the
-   * body is not a flat virtual list.
-   */
-  readonly scrollToRowIndex?: (index: number) => void;
-  /** The grouped entries in the window, while grouping renders. */
-  readonly groupingEntries: readonly GroupedFlatEntry<TRow>[] | undefined;
-  /** The tree entries in the window, while the rows are a tree. */
-  readonly treeEntries: readonly TreeEntry<TRow>[] | undefined;
-}
-
-/**
  * The body window for a composed `virtualize` feature, or every row
  * and entry when the feature is absent. A grouped body windows over its
  * entries — headers, footers and leaves — and a tree over its open nodes,
  * rather than over the rows.
+ *
+ * A table that windows by itself has no window code at first. Until that
+ * code has loaded and produced a slice, the body draws what `awaited` names.
  */
 export function bodyWindowFor<TRow>(options: {
   readonly table: DataTable<TRow>;
@@ -358,6 +269,17 @@ export function bodyWindowFor<TRow>(options: {
   readonly scrollBox: () => HTMLElement | null;
   readonly root: () => HTMLElement | null;
   readonly printing?: Signal<boolean>;
+  /**
+   * What the body draws until the automatic window has a slice. Absent, or
+   * `undefined`, on a table that does not window by itself.
+   */
+  readonly awaited?: Signal<AwaitedWindow | undefined>;
+  /** The height the first screenful fills, when the caller knows it. */
+  readonly viewport?: () => number | undefined;
+  /** The open details: a card whose detail is open takes a whole line. */
+  readonly rowDetail?: Signal<TableRowDetail<TRow>>;
+  /** The host's extra rows: the card after one begins a line. */
+  readonly extraRows?: readonly ExtraRow[];
   readonly injector: Injector;
 }): Signal<BodyWindow<TRow>> {
   const {
@@ -373,6 +295,10 @@ export function bodyWindowFor<TRow>(options: {
     scrollBox,
     root,
     printing,
+    awaited,
+    viewport,
+    rowDetail,
+    extraRows,
     injector,
   } = options;
   const source = table.source;
@@ -409,90 +335,105 @@ export function bodyWindowFor<TRow>(options: {
     paddingTop: 0,
     paddingBottom: 0,
   }));
-  if (!wantVirtualize || math === undefined) {
-    return computed(() => ({
-      virtualization: direct(),
-      scrollToRowIndex: undefined,
-      groupingEntries: groupEntries(),
-      treeEntries: treeEntries(),
-    }));
-  }
   const sizes = {
     estimateRowSize: numberOption(featureOptions.estimateRowSize),
     estimateCardSize: numberOption(featureOptions.estimateCardSize),
     rowHeight: featureOptions.rowHeight as RowHeight<TRow> | undefined,
   };
   const estimateSize = computed(() =>
-    math.estimateBodyItemSize(bodyChrome(), sizes, scrollRows())
+    estimateBodyItemSize(bodyChrome(), sizes, scrollRows())
   );
   const overscan = numberOption(featureOptions.virtualOverscan);
-  const hostMargin = numberOption(featureOptions.virtualScrollMargin);
-  const inScrollBox = maxHeight != null;
-  // Scrolling the page, a list that starts down the page windows from where
-  // it starts; the host's margin wins when it gave one.
-  const measuredMargin = injectMeasuredWindowScrollMargin({
-    enabled: !inScrollBox && hostMargin === undefined,
-    element: root,
-    injector,
-  });
-  const scrollMargin = computed(() => hostMargin ?? measuredMargin());
-  const getScrollElement = inScrollBox ? () => scrollBox() : undefined;
-  const onEndReached = (): void => {
-    if (!printing?.()) table.loadMore();
-  };
-  const kind = computed(() => math.bodyWindowKind(true, bodyChrome()));
-  const flat = virtualizer.flat<TRow>({
-    rows: scrollRows,
-    rowKey,
-    enabled: computed(() => kind() === "flat"),
-    expandable,
-    estimateSize,
-    overscan,
-    scrollMargin,
-    getScrollElement,
-    onEndReached,
-    injector,
-  });
-  const keyed = virtualizer.keyed({
-    keys: computed(() =>
-      (kind() === "tree" ? (treeEntries() ?? []) : (groupEntries() ?? [])).map(
-        (entry) => entry.key
-      )
-    ),
-    enabled: computed(() => kind() === "grouped" || kind() === "tree"),
-    estimateSize,
-    overscan,
-    scrollMargin,
-    getScrollElement,
-    onEndReached,
-    injector,
-  });
-  return computed(() => {
-    const entries = groupEntries();
-    const nodes = treeEntries();
-    if (printing?.()) {
-      return {
-        virtualization: direct(),
-        scrollToRowIndex: undefined,
-        groupingEntries: entries,
-        treeEntries: nodes,
-      };
-    }
-    const window = keyed();
+  // The first screenful of a flat list, over one spacer for the rest of it.
+  const screenful = computed((): TableVirtualization<TRow> => {
+    const rows = scrollRows();
+    const first = firstWindow({
+      count: rows.length,
+      estimate: estimateSize(),
+      overscan: overscan ?? VIRTUAL_OVERSCAN,
+      viewport: viewport?.(),
+    });
     return {
-      virtualization: math.resolveBodyVirtualization(
-        window,
-        flat.virtualization()
-      ),
-      scrollToRowIndex: kind() === "flat" ? flat.scrollToIndex : undefined,
-      groupingEntries:
-        entries && math.windowGroupedEntries(entries, window.indices),
-      treeEntries: nodes && math.windowGroupedEntries(nodes, window.indices),
+      enabled: true,
+      rows: first.indices.flatMap((index) => {
+        const row = rows[index];
+        return row === undefined ? [] : [{ row, index, key: rowKey(row) }];
+      }),
+      paddingTop: first.paddingTop,
+      paddingBottom: first.paddingBottom,
     };
+  });
+  const held = (): TableVirtualization<TRow> =>
+    awaited?.() === "screenful" ? screenful() : direct();
+  if (!wantVirtualize || math === undefined) {
+    return computed(() => ({
+      virtualization: printing?.() ? direct() : held(),
+      scrollToRowIndex: undefined,
+      groupingEntries: groupEntries(),
+      treeEntries: treeEntries(),
+    }));
+  }
+  return math.windowedBody<TRow>({
+    table,
+    virtualizer,
+    expandable,
+    scrollRows,
+    rowKey,
+    inScrollBox: maxHeight != null,
+    hostMargin: numberOption(featureOptions.virtualScrollMargin),
+    measureMargin: injectMeasuredWindowScrollMargin,
+    scrollBox,
+    root,
+    printing,
+    awaited,
+    rowDetail,
+    extraRows,
+    bodyChrome,
+    groupEntries,
+    treeEntries,
+    direct,
+    held,
+    estimateSize,
+    overscan,
+    injector,
   });
 }
 
+/**
+ * The columns the desktop table draws: a window of them once `virtualize()`
+ * has brought its code, else every one.
+ */
+export function columnWindowFor<TRow>(options: {
+  readonly table: DataTable<TRow>;
+  readonly featureOptions: Readonly<Record<string, unknown>>;
+  readonly scrollBox: () => HTMLElement | null;
+  /** While a print is laid out, every column renders. */
+  readonly printing?: Signal<boolean>;
+  readonly injector: Injector;
+}): Signal<ColumnWindow<TRow>> {
+  const { table, printing } = options;
+  const windowed =
+    options.featureOptions.virtualizeColumns === true
+      ? readColumnWindow()
+      : undefined;
+  if (windowed) {
+    return windowed<ColumnDef<TRow>>(table, {
+      enabled: computed(() => printing?.() !== true),
+      getScrollElement: options.scrollBox,
+      injector: options.injector,
+    });
+  }
+  return computed(() => ({
+    enabled: false,
+    columns: table.columns(),
+    paddingStart: 0,
+    paddingEnd: 0,
+  }));
+}
+
 interface SurfaceBodyInput<TRow> {
+  /** The composed features: they bring what the body draws for them. */
+  readonly features: readonly AdaptTableFeature[];
   readonly table: DataTable<TRow>;
   readonly bodyWindow: Signal<{
     readonly virtualization: TableVirtualization<TRow>;
@@ -502,9 +443,14 @@ interface SurfaceBodyInput<TRow> {
   readonly columnWindow: Signal<ColumnWindow<TRow>>;
   readonly selection: RowSelection | undefined;
   readonly grid: GridFocus<TRow> | undefined;
+  /** The rows in the order they are drawn: Tab edits them one after another. */
+  readonly drawnRows: Signal<readonly TRow[]>;
+  /** A row's place among the rows as drawn, which the grid numbers. */
+  readonly drawnIndex: (index: number, rowId: string) => number;
   readonly editing: Signal<EditableCellEditing<TRow>> | undefined;
   readonly reorder: Signal<RowReorderState<TRow>> | undefined;
   readonly grouping: Signal<TableGrouping<TRow> | undefined> | undefined;
+  readonly tree?: Signal<TableTree<TRow> | undefined>;
   readonly rowDetail: Signal<TableRowDetail<TRow>> | undefined;
   readonly pinnedRows: Signal<
     | {
@@ -533,6 +479,11 @@ interface SurfaceBodyInput<TRow> {
   readonly onRowClick: () => ((row: TRow) => void) | undefined;
   readonly prefetch: () => ((row: TRow) => void) | undefined;
   readonly summaryRow: () => SummaryRowFn<TRow> | undefined;
+  /**
+   * The header stays over no rows, so the body draws nothing: pinned,
+   * extra and total rows belong to the rows.
+   */
+  readonly emptyUnderHeader?: Signal<boolean>;
 }
 
 export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
@@ -543,7 +494,6 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
     selection,
     grid,
     editing,
-    reorder,
     grouping,
     rowDetail,
     pinnedRows,
@@ -576,7 +526,7 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
       rowEntries: window.virtualization.rows,
       columnWindow: columnWindow(),
       editing: editing?.(),
-      rowReorder: reorder?.(),
+      rowReorder: input.reorder?.(),
       grouping: entries === undefined ? undefined : { entries },
       renderRowDetail: rowDetail?.(),
       expansion: rowDetail?.().expansion,
@@ -645,8 +595,6 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
     attrs: Attrs,
     ref: ((node: Element | null) => void) | undefined
   ): Attrs => (ref === undefined ? attrs : { ...attrs, ref });
-  const measured = (attrs: Attrs): Attrs =>
-    withRef(attrs, virtualization().measureElement);
   // A pinned row keeps its place above or below the scrolling rows, stuck
   // there inside a scroll box; a host summary row is marked and named, with
   // none of a data row's interactions. A pinned card is an ordinary card.
@@ -766,7 +714,12 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
       },
     };
   };
+  const layOut: typeof desktopFlatBodySlots =
+    featureImplementation(input.features, FEATURE_IMPLEMENTATIONS.groupedLayout)
+      ?.slots ?? desktopFlatBodySlots;
+  const headerOnly = (): boolean => input.emptyUnderHeader?.() === true;
   const body = computed((): readonly BodySlot<TRow>[] => {
+    if (headerOnly()) return [];
     const window = bodyWindow();
     const entries = window.groupingEntries;
     const start = table.windowStart();
@@ -775,15 +728,13 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
     const setSize = window.virtualization.enabled
       ? cardSetSize(source, start)
       : undefined;
-    const math = readWindowMath();
     const indexed =
       setSize !== undefined && pins && (pins.top.length || pins.bottom.length)
-        ? math?.withSourceIndices(window.virtualization, source.rows, rowKey())
-            ?.rows
+        ? withSourceIndices(window.virtualization, source.rows, rowKey()).rows
         : undefined;
     const rowEntries = indexed ?? window.virtualization.rows;
     let focusIndex = 0;
-    return desktopBodySlots<TRow, BodyRow<TRow>>({
+    return layOut<TRow, BodyRow<TRow>>({
       pinnedTopRows: pins?.top ?? [],
       pinnedBottomRows: pins?.bottom ?? [],
       pinnedSummaryTop: summaryRows?.top ?? [],
@@ -801,6 +752,7 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
       insertExtrasBeforeRows,
       paddingTop: window.virtualization.paddingTop,
       paddingBottom: window.virtualization.paddingBottom,
+      firstEntry: window.virtualization.firstEntry,
       grouping: entries === undefined ? undefined : { entries },
       entries: rowEntries,
       tree:
@@ -815,6 +767,12 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
         const rowFocusIndex = args.summary === true ? -1 : focusIndex++;
         const rowWindowed = setSize !== undefined && args.summary !== true;
         const position = start + args.sourceIndex;
+        // The window reads a measured row's place from this attribute: grouped
+        // rows are counted with their headers, and pinned rows are not.
+        const measured =
+          args.measure &&
+          args.rowPinSide === undefined &&
+          window.measureElement !== undefined;
         return {
           ...args,
           rowAttrs: withRef(
@@ -824,7 +782,10 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
                   appearance(
                     {
                       ...(grid && args.summary !== true
-                        ? grid.rowAttrs(args.row, args.index)
+                        ? grid.rowAttrs(
+                            args.row,
+                            input.drawnIndex(args.index, args.id)
+                          )
                         : table.rowAttrs(args.row, args.index)),
                       ...(!grid && rowWindowed
                         ? gridRowAttributes(
@@ -832,9 +793,16 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
                             position
                           )
                         : {}),
-                      ...treeRowAria(
-                        args.summary === true ? undefined : args.treeEntry
-                      ),
+                      ...(measured
+                        ? { "data-index": args.windowIndex ?? args.index }
+                        : {}),
+                      // A total is the host's figure: the grid does not count it.
+                      ...(args.summary === true
+                        ? { "aria-rowindex": undefined }
+                        : {}),
+                      ...(args.summary === true
+                        ? undefined
+                        : input.tree?.()?.drawing.rowAria(args.treeEntry)),
                     },
                     args
                   ),
@@ -853,25 +821,40 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
               window.measureElement
             )
           ),
-          cardAttrs: (args.measure ? measured : (attrs: Attrs) => attrs)(
-            pinnedAttrs(
-              interactiveAttrs(
-                appearance(
-                  {
-                    ...table.cardAttrs(args.row, args.index),
-                    ...(rowWindowed
-                      ? cardPositionAttributes(setSize, position, true)
-                      : {}),
-                  },
-                  args
+          // Read by the phone cards alone, so a desktop row never builds it.
+          get cardAttrs(): Attrs {
+            // In a list windowed by lines only a line's first card is
+            // measured, and it says which line it is.
+            const mark = args.measure
+              ? (readWindowMath()?.cardLineMark(
+                  window.measureElement,
+                  args.id
+                ) ?? { measure: window.measureElement, line: undefined })
+              : undefined;
+            return withRef(
+              pinnedAttrs(
+                interactiveAttrs(
+                  appearance(
+                    {
+                      ...table.cardAttrs(args.row, args.index),
+                      ...(rowWindowed
+                        ? cardPositionAttributes(setSize, position, true)
+                        : {}),
+                      ...(mark?.line === undefined
+                        ? {}
+                        : { [CARD_LINE_ATTRIBUTE]: mark.line }),
+                    },
+                    args
+                  ),
+                  args,
+                  rowFocusIndex
                 ),
                 args,
-                rowFocusIndex
+                true
               ),
-              args,
-              true
-            )
-          ),
+              mark?.measure
+            );
+          },
           detailAttrs: withRef(
             {},
             desktopDetailMeasureRef(
@@ -884,16 +867,29 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
       },
     });
   });
-  const bodyRows = computed(() =>
-    body().flatMap((slot) => (slot.kind === "row" ? [slot.wiring] : []))
+  // The cells' props are made of the rows and their places alone, so a
+  // selection or a window step that leaves those be keeps every props object.
+  const bodyRows = computed(
+    () => body().flatMap((slot) => (slot.kind === "row" ? [slot.wiring] : [])),
+    { equal: sameBodyRows }
+  );
+  const editingView = featureImplementation(
+    input.features,
+    FEATURE_IMPLEMENTATIONS.editingView
   );
   const editableCells =
-    editing === undefined
-      ? undefined
-      : editableCellsFor({ table, editing, rows: bodyRows, rowKey });
+    editing &&
+    editingView?.editableCells<TRow>({
+      table,
+      editing,
+      rows: bodyRows,
+      drawnRows: input.drawnRows,
+      rowKey,
+    });
   const actionsCells = actionsCellsFor({
     table,
     editing,
+    controls: editingView?.editedRowControls,
     rowActions: rowActionList,
     rows: bodyRows,
     rowKey,
@@ -917,25 +913,35 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
     }
     return toggles;
   });
-  const summary = computed(() => input.summaryRow()?.(table.source().rows));
+  // The host's totals describe rows; with none under the header, none is asked.
+  const summary = computed(() =>
+    headerOnly() ? undefined : input.summaryRow()?.(table.source().rows)
+  );
   const showSummary = computed(
     () =>
-      input.summaryRow() !== undefined ||
-      table.columns().some((column) => column.footer !== undefined)
+      !headerOnly() &&
+      (input.summaryRow() !== undefined ||
+        table.columns().some((column) => column.footer !== undefined))
   );
   const detailParent = computed((): NestedTableParent => ({
     density: density(),
     labels: labels(),
   }));
-  const groupHeaders = groupHeadersFor({
-    table,
-    grouping: grouping ?? computed(() => undefined),
-    slots: body,
-    columns: renderedColumns,
-    selection,
-    leadingCells: computed(() => renderModel().leadingCells),
-    showActions,
-  });
+  const groupHeaders =
+    (grouping &&
+      featureImplementation(
+        input.features,
+        FEATURE_IMPLEMENTATIONS.groupHeaders
+      )?.<TRow>({
+        table,
+        grouping,
+        slots: body,
+        columns: renderedColumns,
+        selection,
+        leadingCells: computed(() => renderModel().leadingCells),
+        showActions,
+      })) ??
+    computed((): GroupHeaderSlots => ({ rows: new Map(), cards: new Map() }));
   return {
     renderModel,
     body,
@@ -976,6 +982,8 @@ export interface TableSurfaceView<TRow> {
   readonly renderCard: Signal<MobileCardRenderer<TRow> | undefined>;
   /** Row selection, when the table is selectable. */
   readonly selection: RowSelection | undefined;
+  /** What draws a selection checkbox, from the kit's selection features. */
+  readonly selectionCheckbox?: Type<unknown>;
   /** Cell navigation, when it is on. */
   readonly grid: GridFocus<TRow> | undefined;
   /** The row density the root states. */
@@ -1020,6 +1028,10 @@ export interface TableSurfaceView<TRow> {
   readonly showActions: Signal<boolean>;
   /** Each window row's actions cell, keyed by row id. */
   readonly actionsCells: Signal<ReadonlyMap<string, RowActionsCell<TRow>>>;
+  /** What draws a row's actions, from the kit's `rowActions()` or `rowPinning()`. */
+  readonly rowActionButtons?: Type<unknown>;
+  /** The kit's hint for a blocked action, when its `rowActions()` is composed. */
+  readonly rowActionHint?: Type<unknown>;
   /** The grouped model, while grouping is composed. */
   readonly grouping: Signal<TableGrouping<TRow> | undefined> | undefined;
   /** The body window — every row when virtualization is off. */
@@ -1039,6 +1051,8 @@ export interface TableSurfaceView<TRow> {
   readonly columnSpacers: Signal<{ start: number; end: number } | undefined>;
   /** Each column's position among all visible columns, by key. */
   readonly columnIndex: Signal<ReadonlyMap<string, number>>;
+  /** The header rows over grouped columns, from a column-group feature. */
+  readonly groupedHeader?: typeof groupedHeader;
 }
 
 /**
@@ -1122,26 +1136,24 @@ function surfaceViewFor<TRow>(
     root: () => null,
     injector,
   });
-  const columnWindow = injectColumnWindow<TRow>({
-    columns: table.columns,
-    enabled: featureOptions.virtualizeColumns === true,
-    widths: computed(() => table.layout().state.widths),
-    pinnedKeys: computed(() => {
-      const { pinned } = table.layout().state;
-      return new Set(
-        Object.keys(pinned).filter((key) => pinned[key] !== undefined)
-      );
-    }),
-    getScrollElement: () => null,
+  const columnWindow = columnWindowFor({
+    table,
+    featureOptions,
+    scrollBox: () => null,
     injector,
   });
   const rowKey = computed(() => options.rowKey);
   const surface = buildSurfaceBody<TRow>({
+    features,
     table,
     bodyWindow,
     columnWindow,
     selection: undefined,
     grid,
+    drawnRows: computed(() =>
+      renderedRowsOf({ source: table.source(), grouping: grouping?.() })
+    ),
+    drawnIndex: (index) => index,
     editing,
     reorder: undefined,
     grouping,
@@ -1198,6 +1210,14 @@ function surfaceViewFor<TRow>(
     editableCells: surface.editableCells,
     showActions: surface.showActions,
     actionsCells: surface.actionsCells,
+    rowActionButtons: featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.rowActionButtons
+    ),
+    rowActionHint: featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.rowActionHint
+    ),
     virtualization: surface.virtualization,
     body: surface.body,
     groupHeaders: surface.groupHeaders,
@@ -1205,6 +1225,10 @@ function surfaceViewFor<TRow>(
     columns: surface.renderedColumns,
     columnSpacers: surface.columnSpacers,
     columnIndex: surface.columnIndex,
+    groupedHeader: featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.groupedHeader
+    ),
   };
 }
 
@@ -1258,7 +1282,7 @@ export function injectTableSurfaceHost<TRow>(
     const columns = computed(
       () => flattenColumns(readMaybe(options.columns)).leaves
     );
-    const data = injectTableData<TRow>({
+    const data = injectTableDataLean<TRow>({
       source: options.source,
       data: options.data,
       columns,
@@ -1268,7 +1292,6 @@ export function injectTableSurfaceHost<TRow>(
           frontendRowModelOf(featureList()) as
             FrontendEngineFactory<TRow> | undefined
       ),
-      urlSync: false,
       injector: child,
     });
     const groupingRef = signal<
@@ -1304,7 +1327,10 @@ export function injectTableSurfaceHost<TRow>(
         );
       },
       createGrouping: (injector) =>
-        injectGrouping({
+        featureImplementation(
+          featureList(),
+          FEATURE_IMPLEMENTATIONS.groupingModel
+        )?.({
           table,
           source: data.source,
           features: featureList(),

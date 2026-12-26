@@ -38,7 +38,6 @@ const COLUMNS: ColumnDef<Person>[] = [
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile()"
       [defaults]="{ limit: 5 }"
       [features]="features()"
@@ -166,29 +165,33 @@ describe("the unstyled Angular row actions", () => {
     edits.length = 0;
   });
 
-  it("puts the actions behind one button in the menu layout", async () => {
-    const { part, parts, settle } = await mount([
+  /** Open the first row's menu from its trigger, up to its first action. */
+  async function openMenu() {
+    const { part, settle } = await mount([
       rowActions(actions, { layout: "menu" }),
     ]);
-    const menu = part<HTMLDetailsElement>("row-actions-menu");
-    expect(menu).not.toBeNull();
-    if (!menu) throw new Error("menu is not rendered");
-    menu.open = true;
-    parts<HTMLButtonElement>("action-button", menu)[0]!.click();
+    const menu = part<HTMLDetailsElement>("row-actions-menu")!;
+    part<HTMLElement>("row-actions-trigger", menu)!.click();
+    expect(menu.open).toBe(true);
+    const action = await vi.waitFor(async () => {
+      await settle();
+      const first = part<HTMLButtonElement>("action-button", menu);
+      expect(first).not.toBeNull();
+      return first!;
+    });
+    return { menu, action, settle };
+  }
+
+  it("puts the actions behind one button in the menu layout", async () => {
+    const { menu, action, settle } = await openMenu();
+    action.click();
     await settle();
     expect(edits).toEqual(["1"]);
     expect(menu.open).toBe(false);
   });
 
   it("closes the menu on Escape and returns focus to its trigger", async () => {
-    const { part, settle } = await mount([
-      rowActions(actions, { layout: "menu" }),
-    ]);
-    const menu = part<HTMLDetailsElement>("row-actions-menu");
-    if (!menu) throw new Error("menu is not rendered");
-    menu.open = true;
-    const action = menu.querySelector("button");
-    if (!action) throw new Error("action is not rendered");
+    const { menu, action, settle } = await openMenu();
     action.focus();
     action.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true })

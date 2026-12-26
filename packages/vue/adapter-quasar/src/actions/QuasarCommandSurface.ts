@@ -1,17 +1,10 @@
 import {
+  finishOverlayFocus,
   type ManagedCommandPaletteSurfaceProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { QCard, QCardSection, QDialog } from "quasar";
-import {
-  defineComponent,
-  h,
-  onBeforeUnmount,
-  type PropType,
-  shallowRef,
-} from "vue";
-
-import { finishOverlayFocus } from "./focusHandoff";
+import { defineComponent, h, onBeforeUnmount, shallowRef } from "vue";
 
 /** QDialog owns focus containment and dismissal; unmount finishes its focus handoff. */
 export const QuasarCommandSurface = defineComponent(
@@ -71,9 +64,6 @@ export const QuasarCommandSurface = defineComponent(
   },
   {
     name: "QuasarCommandSurface",
-    props: {
-      control: { type: Object as PropType<ManagedCommandPaletteSurfaceProps> },
-      dir: { type: String as PropType<"ltr" | "rtl"> },
-    },
+    props: ["control", "dir"],
   }
 );

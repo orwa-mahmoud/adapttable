@@ -1,19 +1,38 @@
 import { fileURLToPath } from "node:url";
 
-import { babel } from "@rollup/plugin-babel";
-import { defineConfig } from "tsdown";
+import { defineConfig, type UserConfig } from "tsdown";
 
 import {
   devWarningPlugins,
   type Flavor,
   FLAVORS,
 } from "../../../scripts/dev-build.mjs";
+import { onDemandFile } from "../../../scripts/on-demand-file.mjs";
 
 const SOURCE_DIR = fileURLToPath(new URL("src/", import.meta.url));
 
+/**
+ * The row window a long table loads by itself, as a file of its own. It holds
+ * the parts of core it uses: importing them from the package entry instead
+ * would put them in every table's first load.
+ */
+const autoWindowPlugin = () =>
+  onDemandFile({
+    loader: /[\\/]virtual[\\/]windowLoader\.ts$/,
+    source: "./AutoWindow",
+    target: "#auto-window",
+  });
+
+const BANNER = { js: '"use client";' };
+
+const outExtensions: UserConfig["outExtensions"] = ({ format }) => ({
+  js: format === "es" ? ".js" : ".cjs",
+  dts: format === "es" ? ".d.ts" : ".d.cts",
+});
+
 const library = (flavor: Flavor) =>
   defineConfig({
-    banner: { js: '"use client";' },
+    banner: BANNER,
     outDir: flavor.outDir,
     entry: [
       "src/index.ts",
@@ -34,10 +53,7 @@ const library = (flavor: Flavor) =>
     sourcemap: true,
     clean: flavor.production,
     treeshake: true,
-    outExtensions: ({ format }) => ({
-      js: format === "es" ? ".js" : ".cjs",
-      dts: format === "es" ? ".d.ts" : ".d.cts",
-    }),
+    outExtensions,
     deps: {
       neverBundle: [
         "react",
@@ -89,15 +105,36 @@ const library = (flavor: Flavor) =>
         ],
       },
     },
-    plugins: [
-      ...devWarningPlugins(flavor, SOURCE_DIR),
-      babel({
-        babelHelpers: "bundled",
-        extensions: [".ts", ".tsx"],
-        presets: ["@babel/preset-typescript"],
-        plugins: [["babel-plugin-react-compiler", { target: "18" }]],
-      }),
-    ],
+    plugins: [autoWindowPlugin(), ...devWarningPlugins(flavor, SOURCE_DIR)],
   });
 
-export default FLAVORS.map(library);
+const autoWindow = (flavor: Flavor) =>
+  defineConfig({
+    banner: BANNER,
+    outDir: flavor.outDir,
+    entry: { autoWindow: "src/virtual/AutoWindow.tsx" },
+    format: ["esm", "cjs"],
+    tsconfig: "./tsconfig.build.json",
+    dts: false,
+    sourcemap: true,
+    // The library build writes the rest of `dist/` first.
+    clean: false,
+    // No module here reads a property for its effect.
+    treeshake: { propertyReadSideEffects: false },
+    outExtensions,
+    deps: {
+      neverBundle: ["react", "react-dom", "@tanstack/react-virtual"],
+      alwaysBundle: [/^@adapttable\/core/],
+    },
+    inputOptions: {
+      resolve: {
+        conditionNames: flavor.production
+          ? ["import", "default"]
+          : ["development", "import", "default"],
+      },
+    },
+    outputOptions: { codeSplitting: false },
+    plugins: devWarningPlugins(flavor, SOURCE_DIR),
+  });
+
+export default [...FLAVORS.map(library), ...FLAVORS.map(autoWindow)];

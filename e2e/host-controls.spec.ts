@@ -62,8 +62,8 @@ for (const { framework, path } of PAGES) {
           "t1"
         );
         const sorted = await session.execute(
-          "view.setSort",
-          { key: "date", dir: "desc" },
+          "view.setSortLevels",
+          { levels: [{ key: "date", dir: "desc" }] },
           session.manifest().viewRevision,
           "t2"
         );
@@ -106,8 +106,7 @@ for (const { framework, path } of PAGES) {
         .toBe(true);
       const params = new URL(page.url()).searchParams;
       expect(params.get("f_status")).toBe("unpaid");
-      expect(params.get("sortBy")).toBe("date");
-      expect(params.get("sortDir")).toBe("desc");
+      expect(params.get("sort")).toBe("date:desc");
 
       // The trigger's name carries the active count, so it is found by part.
       await page

@@ -20,6 +20,8 @@ import {
   type PivotUrlState,
   type QueryCondition,
   type QueryFilterGroup,
+  serializeTableQuery,
+  type TableQuery,
   type TableViewStateConfig,
   type TableViewStore,
   TEXT_OPS,
@@ -354,12 +356,13 @@ describe("paging, search, sort and grouping read back as the table wrote them", 
       expected: { search: "Ada & co, 100%" },
     },
     {
-      name: "a single sort",
-      act: (store) => store.setSort("team:lead, ops", "desc"),
+      name: "a sort by one column",
+      act: (store) =>
+        store.setSortLevels([{ key: "team:lead, ops", dir: "desc" }]),
       expected: { sort: [{ key: "team:lead, ops", dir: "desc" }] },
     },
     {
-      name: "a sort chain",
+      name: "a sort by several columns",
       act: (store) => {
         store.toggleSortLevel("name");
         store.toggleSortLevel("team:lead, ops");
@@ -499,5 +502,74 @@ describe("a namespaced table reads back from its own namespace", () => {
     expect(read["declared filters"]?.typedFilters).toEqual({
       budget: { type: "numberRange", op: "between", min: 1, max: 2 },
     });
+  });
+});
+
+describe("a request written from the query the table hands its host", () => {
+  const TREE: QueryFilterGroup = {
+    combinator: "or",
+    conditions: [
+      { key: "status", op: "eq", value: "open" },
+      { key: "budget", op: "gte", value: 10 },
+    ],
+  };
+  const QUERY: TableQuery = {
+    page: 3,
+    limit: 50,
+    search: "ada & co",
+    sortLevels: [
+      { key: "team:lead, ops", dir: "asc" },
+      { key: "100% done", dir: "desc" },
+    ],
+    filters: { team: ["core", "a, b"], budgetMin: 12 },
+    filterTree: TREE,
+    groupBy: ["status", "team"],
+    aggregates: [{ key: "budget", fn: "stats:median" }],
+    cursor: "after=50",
+  };
+
+  for (const urlKey of [undefined, "people"]) {
+    it(`is read back whole ${urlKey ? "under a urlKey" : "at the top level"}`, () => {
+      const search = serializeTableQuery(QUERY, { urlKey });
+      for (const schema of Object.values(levels(["team", "budgetMin"]))) {
+        const read = parseTableQuery(search, { ...schema, urlKey });
+        expect(read.rejected).toEqual([]);
+        expect(read).toMatchObject({
+          page: 3,
+          limit: 50,
+          search: "ada & co",
+          sort: QUERY.sortLevels,
+          groupBy: ["status", "team"],
+          groupAggregates: { budget: "stats:median" },
+          filterTree: TREE,
+          cursor: "after=50",
+        });
+      }
+      const { typedFilters } = parseTableQuery(search, {
+        columns: COLUMNS,
+        filters: DEFS,
+        filterTypes: [STARS],
+        urlKey,
+      });
+      expect(typedFilters).toMatchObject({
+        team: { values: ["core", "a, b"] },
+        budget: { min: 12 },
+      });
+    });
+  }
+
+  it("writes a sort by one column, and nothing for what is empty", () => {
+    const search = serializeTableQuery({
+      page: 1,
+      limit: 25,
+      search: "",
+      sortLevels: [{ key: "name", dir: "desc" }],
+      filters: { status: "" },
+    });
+    expect(search).toBe("page=1&limit=25&sort=name%3Adesc");
+    expect(parseTableQuery(search, { columns: ["name"] }).sort).toEqual([
+      { key: "name", dir: "desc" },
+    ]);
+    expect(serializeTableQuery({})).toBe("");
   });
 });

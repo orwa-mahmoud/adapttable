@@ -18,7 +18,6 @@ import type {
   ColumnMetadata,
   ExtraFilters,
   SortableValue,
-  SortDirection,
 } from "../contracts/columns";
 import type { QueryFilterGroup, SortLevel } from "../contracts/query";
 import type { RowPatch, RowPatchLog, RowPatchOptions } from "../contracts/rows";
@@ -83,11 +82,7 @@ export interface IncrementalViewConfig<TRow> {
   locale?: string;
   /** Override a column's sort value. */
   getSortValue?: (row: TRow, columnKey: string) => SortableValue;
-  /** Single-column sort. Ignored when `sortLevels` is non-empty. */
-  sortBy?: string;
-  /** Single-column sort direction. */
-  sortDir?: SortDirection;
-  /** Multi-column sort chain. Supersedes `sortBy` / `sortDir`. */
+  /** The columns the rows are sorted by, first level first; empty when unsorted. */
   sortLevels?: readonly SortLevel[];
   /** Group by one key, or several for a nested grouping. */
   groupBy?: string | readonly string[];
@@ -99,13 +94,11 @@ export interface IncrementalViewConfig<TRow> {
    */
   groupAggregateOps?: GroupAggregateOps;
   /**
-   * What the derived callbacks would answer, as a value.
-   *
-   * A host rebuilds `groupAggregates`, `groupSort` and `groupFilter` on every
-   * render, so their identity says nothing and is deliberately ignored — but
-   * their BEHAVIOUR does change, when a reader picks a different aggregation.
-   * Set this to something that changes with the choice (the serialized
-   * overrides, say) and the groups are rebuilt exactly then.
+   * Which operations `groupAggregates` runs, as a value: the serialized
+   * overrides of the reader, say. A change to it rebuilds the groups. The
+   * host's own functions need no key. A new `groupAggregates`, `groupSort` or
+   * `groupFilter` is asked again over the same rows, and the groups stand when
+   * it answers as before.
    */
   derivedKey?: string;
   /** Order groups within their parent. */

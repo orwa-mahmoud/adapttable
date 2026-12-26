@@ -1,30 +1,27 @@
 /** Group rows and cards, drawn by the binding with native elements. */
 import {
   createGroupHeader,
+  ExpandChevron,
   type KitCheckboxProps,
   type KitGroupCardProps,
   type KitGroupLook,
   type KitGroupTextProps,
   type KitGroupToggleProps,
+  PressArea,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import type { CSSProperties } from "react";
 
 import { useClassNames, useClassOfPart } from "./classNamesContext";
 import { Cell, Row } from "./DesktopTable";
-import { ChevronIcon } from "./icons";
 import { GroupMoreButton } from "./kitControls";
 import { Checkbox as NativeCheckbox } from "./kitPrimitives";
 
-const ROTATED: CSSProperties = {
-  display: "inline-flex",
-  transform: "rotate(90deg)",
-  transition: "transform 150ms ease",
-};
-const UPRIGHT: CSSProperties = { ...ROTATED, transform: "rotate(0deg)" };
+/** The chevron draws at this size whatever type the button inherits. */
+const CHEVRON: CSSProperties = { display: "inline-flex", fontSize: 14 };
 
 /** A native button with a chevron that turns as the group opens. */
 function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
-  "use no memo";
   return (
     <button
       type="button"
@@ -32,10 +29,14 @@ function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
       aria-expanded={expanded}
       aria-label={label}
       className={useClassNames().groupToggle}
+      // A touch target in a group card; the host's size in the table.
+      style={useMobileTarget()}
       onClick={onToggle}
     >
-      <span style={expanded ? ROTATED : UPRIGHT}>
-        <ChevronIcon size={14} />
+      <span style={CHEVRON}>
+        <PressArea>
+          <ExpandChevron open={expanded} />
+        </PressArea>
       </span>
     </button>
   );
@@ -46,7 +47,6 @@ const AT_END: CSSProperties = { marginInlineStart: "auto" };
 
 /** Inline text; the count and a subtotal's caption are muted. */
 function Text({ kind, style, ...rest }: Readonly<KitGroupTextProps>) {
-  "use no memo";
   const classNames = useClassNames();
   if (kind === "count" || kind === "caption")
     return (
@@ -69,7 +69,6 @@ function Text({ kind, style, ...rest }: Readonly<KitGroupTextProps>) {
 
 /** The group's select-all, with the class of its part. */
 function Checkbox(props: Readonly<KitCheckboxProps>) {
-  "use no memo";
   return (
     <NativeCheckbox
       className={useClassOfPart(props["data-adapttable-part"])}
@@ -86,7 +85,6 @@ function Card({
   aggregates,
   ...data
 }: Readonly<KitGroupCardProps>) {
-  "use no memo";
   return (
     <div {...data} className={useClassNames().groupCard} style={SEMIBOLD}>
       {head}

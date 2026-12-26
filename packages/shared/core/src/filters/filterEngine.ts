@@ -11,6 +11,7 @@ import {
   applyFilterExtends,
   type FeatureHostState,
 } from "../features/currentHost";
+import { readFilterTreesWith } from "../selection/selectionBindingState";
 import { stableKey } from "../utils/stableKey";
 import { computeFilterFacets } from "./facets";
 import { defaultFilterRegistry } from "./filterBuiltins";
@@ -28,7 +29,9 @@ import {
   type FilterWidgetKind,
   withFilterType,
 } from "./filterRegistry";
-import { evaluatePreparedFilterTree } from "./filterTree";
+import { evaluateFilterTree, prepareFilterTree } from "./filterTree";
+import { filterTreeKey } from "./filterTreeKey";
+import { createTableFilters, type TableFilters } from "./tableFilters";
 
 /**
  * Functions the lean data hook calls only when filters are composed.
@@ -36,6 +39,8 @@ import { evaluatePreparedFilterTree } from "./filterTree";
  * @public
  */
 export interface FilterEngine {
+  /** The filter half of one table's data controller. */
+  createTableFilters<TRow>(notify: () => void): TableFilters<TRow>;
   buildRuntime<TRow>(input: {
     columns: readonly ColumnMetadata<TRow>[];
     declaredFilters: readonly FilterDef<TRow>[] | undefined;
@@ -63,6 +68,14 @@ export interface FilterEngine {
     registry: FilterTypeRegistry
   ): FacetMap;
 }
+
+/**
+ * A filter engine's rules alone, for a binding that runs a table's filters
+ * itself: the runtime, the filter tree and facet counts.
+ *
+ * @public
+ */
+export type FilterRules = Omit<FilterEngine, "createTableFilters">;
 
 // Callback identities belong to the optional engine, so plain tables do not
 // carry the authored-filter encoder. Weak keys never keep a callback alive.
@@ -114,6 +127,10 @@ function filterSemanticKey<TRow>(
           i18n: column.i18n,
           label: typeof column.header === "string" ? column.header : undefined,
         })),
+      // A listed filter reads the localized field of the column it names.
+      paths: input.columns
+        .filter((column) => column.i18n && overridden.has(column.key))
+        .map((column) => ({ key: column.key, i18n: column.i18n })),
       locale: input.locale,
       types: input.filterTypes ?? [],
       registered: input.featureHost?.filterTypes ?? [],
@@ -121,6 +138,35 @@ function filterSemanticKey<TRow>(
       loadedOptions: input.loadedOptions,
     })
   );
+}
+
+/** One row evaluates the tree; a pass over the rows prepares it once. */
+const TREE_RULE = /* @__PURE__ */ Object.assign(
+  <TRow>(
+    tree: QueryFilterGroup,
+    row: TRow,
+    defs: readonly FilterDef<TRow>[],
+    registry: FilterTypeRegistry
+  ) => evaluateFilterTree(tree, row, defs, registry),
+  { prepare: prepareFilterTree }
+);
+
+/**
+ * The rules of a filter engine whose built-in types are `builtIns`. A bundle
+ * that uses them alone holds no code of {@link TableFilters}.
+ *
+ * @param builtIns - The built-in types the table's widgets carry.
+ * @returns The rules.
+ *
+ * @public
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function createFilterRules(builtIns: FilterTypeRegistry): FilterRules {
+  return {
+    buildRuntime: (input) => buildRuntimeOn(builtIns, input),
+    evaluateTree: TREE_RULE,
+    computeFacets: computeFilterFacets,
+  };
 }
 
 /**
@@ -134,11 +180,7 @@ function filterSemanticKey<TRow>(
  */
 /* @__NO_SIDE_EFFECTS__ */
 export function createFilterEngine(builtIns: FilterTypeRegistry): FilterEngine {
-  return {
-    buildRuntime: (input) => buildRuntimeOn(builtIns, input),
-    evaluateTree: evaluatePreparedFilterTree,
-    computeFacets: computeFilterFacets,
-  };
+  return { ...createFilterRules(builtIns), createTableFilters };
 }
 
 /**
@@ -160,7 +202,8 @@ export function filterEngineForWidgets(
 }
 
 /**
- * The engine for the filter types a table declares. Widget `specs` are
+ * The engine's rules for the filter types a table declares, for a binding that
+ * runs the filters itself. Widget `specs` are
  * ignored: the registry is `specs` alone. A spec with no `render` whose
  * widget kind none of `widgets` draw throws, naming the type. A type that
  * is not in `specs` stays out of the engine; a filter of that type warns,
@@ -169,15 +212,15 @@ export function filterEngineForWidgets(
  *
  * @param widgets - The widgets the filters form draws with.
  * @param specs - The types the table declares, such as `textFilterSpecs()`.
- * @returns The engine.
+ * @returns The rules.
  *
  * @public
  */
 /* @__NO_SIDE_EFFECTS__ */
-export function filterEngineForDeclared(
+export function filterRulesForDeclared(
   widgets: readonly { readonly kinds: readonly FilterWidgetKind[] }[],
   specs: readonly FilterTypeSpec[]
-): FilterEngine {
+): FilterRules {
   const drawn = new Set<FilterWidgetKind>(
     widgets.flatMap((widget) => widget.kinds)
   );
@@ -193,7 +236,26 @@ export function filterEngineForDeclared(
       `AdaptTable: filtersDeclared was given ${listed}, and none of the composed widgets draw ${kinds}. Pass the widget for each declared type, or give the spec its own render.`
     );
   }
-  return createFilterEngine(createFilterRegistry(specs));
+  return createFilterRules(createFilterRegistry(specs));
+}
+
+/**
+ * The engine for the filter types a table declares: the rules of
+ * {@link filterRulesForDeclared}, which checks and holds the same types, with
+ * the filter half of the table's data controller.
+ *
+ * @param widgets - The widgets the filters form draws with.
+ * @param specs - The types the table declares, such as `textFilterSpecs()`.
+ * @returns The engine.
+ *
+ * @public
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function filterEngineForDeclared(
+  widgets: readonly { readonly kinds: readonly FilterWidgetKind[] }[],
+  specs: readonly FilterTypeSpec[]
+): FilterEngine {
+  return { ...filterRulesForDeclared(widgets, specs), createTableFilters };
 }
 
 function buildRuntimeOn<TRow>(
@@ -212,6 +274,7 @@ function buildRuntimeOn<TRow>(
     featureHost,
     optionCache,
   } = input;
+  readFilterTreesWith(filterTreeKey);
   const filterKey = filterSemanticKey(input);
   const materialized = materializeAutoOptions(
     resolveFilterDefs(columns, declaredFilters, locale),
@@ -255,3 +318,13 @@ function buildRuntimeOn<TRow>(
  */
 export const FILTER_ENGINE_IMPL: FilterEngine =
   /* @__PURE__ */ createFilterEngine(defaultFilterRegistry);
+
+/**
+ * The full engine's rules alone: every built-in type, without the filter half
+ * of a table's data controller.
+ *
+ * @public
+ */
+export const FILTER_RULES: FilterRules = /* @__PURE__ */ createFilterRules(
+  defaultFilterRegistry
+);

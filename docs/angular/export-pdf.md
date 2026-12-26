@@ -47,9 +47,11 @@ export class PrintableLines {
 }
 ```
 
+Composing `exportCsv()`, `exportXlsx()` and `exportPdf()` together yields one
+button: the last format wins. Compose a single export feature.
+
 Use the matching `@adapttable/ng-zorro` imports for NG-ZORRO controls.
-See [getting started](./getting-started.md) for installation and first-release
-status. `print(callback, { button: true })` adds a separate print
+See [getting started](./getting-started.md) for installation. `print(callback, { button: true })` adds a separate print
 button; the host callback runs on activation and owns the browser print flow.
 It does not start automatically during SSR.
 
@@ -62,7 +64,7 @@ that covers your content through the neutral `pdfWriter` helper and use
 
 ```ts
 import { exportCsv } from "@adapttable/angular-unstyled/export";
-import { pdfWriter } from "@adapttable/core/pdf";
+import { pdfWriter } from "@adapttable/angular/pdf";
 
 export async function createArabicPdfFeature() {
   const response = await fetch("/fonts/NotoSansArabic-Regular.ttf");
@@ -102,8 +104,9 @@ All-row server exports need `onExportAll`, `request` or explicitly capped
 export controller owns busy, error and retry presentation and releases its run
 on destroy. `onAfterExport` means browser handoff, not a confirmed file save.
 
-Browser printing only sees content available to the print flow. A virtualized
-or server-paged table is not automatically a complete report. Build a full
+Browser printing takes every row the table holds, the rows a virtualized table
+keeps off screen included. A paged or server table holds the rows it has loaded,
+so it is not automatically a complete report. Build a full
 report with a declared export scope when that is the intent. Keep print/export
 controls available to keyboard and mobile users, and use localized labels and
 the correct direction in the host.

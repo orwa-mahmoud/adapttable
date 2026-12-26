@@ -186,7 +186,7 @@ export function readableRowLabel<TRow>(
     if (formatted !== undefined && formatted !== "") return formatted;
     const rendered = column.accessor?.(row);
     if (
-      typeof rendered === "string" ||
+      (typeof rendered === "string" && rendered !== "") ||
       typeof rendered === "number" ||
       typeof rendered === "boolean"
     ) {
@@ -295,19 +295,19 @@ export function tableRuntimeView<TRow>(
     visibleRows: runtimeVisibleRows(chrome, grouping),
     getRowId: chrome.getRowId,
     rowLabel: (row: TRow) => readableRowLabel(chrome, row),
-    sortBy: source.sortBy,
+    sortLevels: source.sortLevels,
     query: {
       page: source.page,
       limit: source.limit,
       defaultLimit: source.defaultLimit,
-      total: source.total,
+      total: source.pageCount === undefined ? source.total : undefined,
+      pageCount: source.pageCount,
       search: source.search,
-      sortBy: source.sortBy,
-      sortDir: source.sortDir,
+      sortLevels: source.sortLevels,
       setPage: source.setPage,
       setLimit: source.setLimit,
       setSearch: source.setSearch,
-      setSort: source.setSort,
+      setSortLevels: source.setSortLevels,
       extra: source.extra,
       setExtras: source.setExtras,
       clearExtras: source.clearExtras,
@@ -778,6 +778,12 @@ export function finishShellLive<
 /** The chrome as {@link overlayChromeExtras} reads it. */
 export interface OverlayChrome {
   readonly droppedColumns: readonly string[];
+  /**
+   * The columns the body draws, in order: the layout's visible columns without
+   * the ones hidden for this device or dropped for width. Absent, the layout's
+   * visible columns are drawn less the dropped ones.
+   */
+  readonly columns?: readonly { readonly key: string }[];
   readonly columnLayout: {
     readonly visibleColumns: readonly { readonly key: string }[];
     readonly state: {
@@ -841,9 +847,10 @@ export function overlayChromeExtras<
   const dropped = new Set(chrome.droppedColumns);
   const visible = chrome.columnLayout.visibleColumns;
   const columns =
-    dropped.size === 0
+    chrome.columns ??
+    (dropped.size === 0
       ? visible
-      : visible.filter((column) => !dropped.has(column.key));
+      : visible.filter((column) => !dropped.has(column.key)));
   const table = { ...shell.tableProps.table, ...chrome.table, columns };
   const layout = chrome.columnLayout;
   return {
@@ -903,6 +910,7 @@ export interface ShellBodyInput<TRef> {
     readonly rows: readonly unknown[];
     readonly paddingTop: number;
     readonly paddingBottom: number;
+    readonly firstEntry?: number;
     readonly measureElement?: unknown;
     readonly measureRowPair?: unknown;
   };
@@ -962,6 +970,7 @@ export function finishShellBody<
       rowWindowed: body.virtualization.enabled,
       paddingTop: body.virtualization.paddingTop,
       paddingBottom: body.virtualization.paddingBottom,
+      firstEntry: body.virtualization.firstEntry,
       measureElement: body.virtualization.measureElement,
       measureRowPair: body.virtualization.measureRowPair,
       columnWindow: body.columnWindow ?? shell.tableProps.columnWindow,

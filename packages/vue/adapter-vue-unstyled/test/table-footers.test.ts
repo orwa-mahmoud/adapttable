@@ -9,13 +9,16 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps, type DataTableSlots } from "../src";
+import { cards } from "../src/cards";
 import { cellSpan } from "../src/cell-span";
 import { collapsibleColumnGroups } from "../src/column-groups";
+import { columnLayout } from "../src/column-layout";
 import { grouping } from "../src/grouping";
 import { pinnedSummaryRows } from "../src/pinned-summary-rows";
 import { rowActions } from "../src/row-actions";
 import { rowDetail } from "../src/row-detail";
 import { rowReorder } from "../src/row-reorder";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 import { virtualize } from "../src/virtualize";
 import { find, mountNative, part, tick, write } from "./filter-editing-helpers";
@@ -44,8 +47,8 @@ const summaryRow = aggregate<Row>({ amount: "sum" });
 const defaults: DataTableProps<Row> = {
   data,
   columns,
+  features: [search()],
   rowKey: (row) => row.id,
-  urlSync: false,
   paginationMode: "paged",
   searchDebounceMs: 0,
 };
@@ -71,6 +74,7 @@ describe("column and custom footers", () => {
     async (forceMobile) => {
       const visible = shallowRef(false);
       const { host } = mount({
+        features: [search(), cards()],
         forceMobile,
         summaryRow: () => ({
           name: visible.value && h("b", "Ready"),
@@ -103,6 +107,7 @@ describe("column and custom footers", () => {
       ...props.value,
       summaryRow,
       features: [
+        search(),
         selection(),
         rowActions<Row>([{ key: "open", label: "Open", onClick: vi.fn() }]),
         rowReorder<Row>(vi.fn()),
@@ -204,6 +209,7 @@ describe("column and custom footers", () => {
       summaryRow,
       defaults: { limit: 1 },
       features: [
+        search(),
         grouping<Row>("team"),
         pinnedSummaryRows<Row>({
           top: [{ id: "summary", team: "", name: "Pinned", amount: 1000 }],
@@ -235,7 +241,12 @@ describe("column and custom footers", () => {
           hidden: ["team"],
           pinned: { amount: "start", name: "end" },
         },
-        features: [selection(), cellSpan<Row>(() => ({ colSpan: 2 }))],
+        features: [
+          search(),
+          columnLayout(),
+          selection(),
+          cellSpan<Row>(() => ({ colSpan: 2 })),
+        ],
       });
       const footer = summary(host);
       expect(
@@ -273,8 +284,7 @@ describe("column and custom footers", () => {
     const { host } = mount({
       columns: grouped,
       summaryRow,
-      collapsibleColumnGroups: true,
-      features: [collapsibleColumnGroups()],
+      features: [search(), collapsibleColumnGroups()],
     });
     expect(values(summary(host))).toEqual(["", "", "60"]);
     find(host, part("column-group-toggle")).click();
@@ -363,6 +373,8 @@ describe("column and custom footers", () => {
       paginationMode: "infinite",
       defaultColumnLayout: { pinned: { amount: "start" } },
       features: [
+        search(),
+        columnLayout(),
         virtualize({
           maxHeight: 240,
           estimateRowSize: 48,
@@ -473,7 +485,7 @@ describe("column and custom footers", () => {
 
   it("uses labeled mobile fields for populated values and independent column footers, with no row controls", async () => {
     const { host, props } = mount({
-      features: [selection()],
+      features: [search(), cards(), selection()],
       summaryRow,
       forceMobile: true,
       classNames: {
@@ -517,7 +529,12 @@ describe("column and custom footers", () => {
     props.value = { ...props.value, forceMobile: false };
     await tick();
     expect(values(summary(host))).toEqual(["", "Desktop only", "", ""]);
-    props.value = { ...props.value, forceMobile: true, columns };
+    props.value = {
+      ...props.value,
+      features: [cards(), ...(props.value.features ?? [])],
+      forceMobile: true,
+      columns,
+    };
     await tick();
     expect(host.querySelector(part("summary-card"))).toBeNull();
   });

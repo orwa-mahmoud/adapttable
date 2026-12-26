@@ -38,7 +38,8 @@
         @let parts = extraParts[slot.extraKind];
         @let separator = slot.extraKind === "separator";
         <li
-          style="display: block"
+          style="display: block; grid-column: 1 / -1; min-width: 0"
+          [adaptAttrs]="lineAttrs(slot.key)"
           [attr.data-adapttable-part]="parts.row"
           [class]="separator ? classes.separatorRow : classes.fullWidthRow"
         >
@@ -60,7 +61,16 @@
         </li>
       }
       @case ("group") {
-        <li style="display: block">
+        @let group = slot.entry;
+        <!-- The button for more of a group's rows stands as deep as its heading. -->
+        @let moreRows = group.kind === "groupMore" && group.scope === "rows";
+        <li
+          style="display: block; grid-column: 1 / -1; min-width: 0"
+          [style.margin-inline-start]="
+            levelIndent(moreRows ? group.level - 1 : group.level)
+          "
+          [adaptAttrs]="lineAttrs(slot.key)"
+        >
           <ng-container
             [adaptSlot]="groupHeaderCardSlot"
             [adaptSlotProps]="v.groupHeaders().cards.get(slot.key)!"
@@ -73,12 +83,14 @@
         @let summary = entry.summary === true;
         @let treeCard = summary ? undefined : treeCards().get(rowId(entry.row));
         @let card = cardBodies().get(slot.key)!;
+        <!-- The kit's card fills the list item, so the cards of a line are
+             equally tall. -->
         <li
-          style="display: block"
+          [style.display]="kit.card ? 'grid' : 'block'"
           [adaptAttrs]="card.attrs"
           [attr.data-index]="entry.index"
         >
-          <ng-template #cardBody>
+          <ng-template #cardControls>
             @if (treeCard) {
               <ng-container
                 [adaptSlot]="treeToggleSlot"
@@ -88,12 +100,11 @@
             }
             @if (!summary && v.selection; as selection) {
               <ng-container
-                [ngTemplateOutlet]="kit.checkbox"
-                [ngTemplateOutletContext]="{
+                [ngComponentOutlet]="v.selectionCheckbox ?? null"
+                [ngComponentOutletInputs]="{
                   attrs: selection.rowCheckboxAttrs(selectionRowId(entry.row)),
-                  label: v.table.labels().selectRow,
                   className: classes.checkbox,
-                  rowId: rowId(entry.row),
+                  card: true,
                 }"
               />
             }
@@ -104,6 +115,21 @@
                 [adaptSlotTable]="v.table"
               />
             }
+          </ng-template>
+          <!-- The row's title: its first field without a label. -->
+          <ng-template #cardTitle>
+            <ng-container
+              [ngTemplateOutlet]="cardFieldList"
+              [ngTemplateOutletContext]="{
+                fields: card.title ? [card.title] : [],
+                entry: entry,
+                summary: summary,
+              }"
+            />
+          </ng-template>
+          <!-- The fields, or the host's own card. With `all`, the title
+               stays among them, where a card without a title line draws it. -->
+          <ng-template #cardFields let-all="all">
             @if (card.content?.template; as template) {
               <ng-container
                 [ngTemplateOutlet]="template"
@@ -116,25 +142,18 @@
               />
             } @else {
               <div class="adapt-card-fields">
-                @for (field of card.context.fields; track field.column.key) {
-                  <ng-container
-                    [ngTemplateOutlet]="fieldRow"
-                    [ngTemplateOutletContext]="{
-                      label: field.label,
-                      classes: classes,
-                      grid: true,
-                      flash:
-                        !summary && v.isCellFlashing(entry.id, field.column.key)
-                          ? ''
-                          : null,
-                      value: field.value,
-                      valueContext: field.context,
-                      text: null,
-                    }"
-                  />
-                }
+                <ng-container
+                  [ngTemplateOutlet]="cardFieldList"
+                  [ngTemplateOutletContext]="{
+                    fields: all ? card.context.fields : card.fields,
+                    entry: entry,
+                    summary: summary,
+                  }"
+                />
               </div>
             }
+          </ng-template>
+          <ng-template #cardFooter>
             @if (!summary && v.reorder; as reorder) {
               <ng-container
                 [adaptSlot]="reorderButtonsSlot"
@@ -159,35 +178,47 @@
                 }
                 @if (actionsCell.actions.length > 0) {
                   <ng-container
-                    [ngTemplateOutlet]="kit.rowActions"
-                    [ngTemplateOutletContext]="{
+                    [ngComponentOutlet]="v.rowActionButtons ?? null"
+                    [ngComponentOutletInputs]="{
+                      view: v,
                       row: entry.row,
                       actions: actionsCell.actions,
-                      confirm: v.confirm,
-                      labels: v.table.labels(),
-                      layout: v.rowActionsLayout,
-                      render: v.renderRowActions(),
-                      classNames: classes,
+                      minTargetSize: 44,
                     }"
                   />
                 }
               </div>
             }
+          </ng-template>
+          <ng-template #cardDetail>
             @if (v.rowDetail; as detail) {
               @if (!summary && detail().expansion.isExpanded(entry.id)) {
                 <div
                   data-adapttable-part="card-detail"
                   [class]="classes.cardDetail"
                 >
-                  <adapt-row-detail
-                    [row]="entry.row"
-                    [render]="detail().render"
-                    [nested]="detail().nested"
-                    [parent]="v.detailParent()"
+                  <ng-container
+                    [ngComponentOutlet]="detail().panel"
+                    [ngComponentOutletInputs]="{
+                      row: entry.row,
+                      render: detail().render,
+                      nested: detail().nested,
+                      parent: v.detailParent(),
+                    }"
                   />
                 </div>
               }
             }
+          </ng-template>
+          <!-- Every region in the order a card without regions draws them. -->
+          <ng-template #cardBody>
+            <ng-container *ngTemplateOutlet="cardControls" />
+            <ng-container
+              [ngTemplateOutlet]="cardFields"
+              [ngTemplateOutletContext]="{ all: true }"
+            />
+            <ng-container *ngTemplateOutlet="cardFooter" />
+            <ng-container *ngTemplateOutlet="cardDetail" />
           </ng-template>
           @if (kit.card) {
             <ng-container
@@ -195,6 +226,19 @@
               [ngTemplateOutletContext]="{
                 content: cardBody,
                 summaryList: false,
+                controls:
+                  treeCard || (!summary && (v.selection || v.rowDetail))
+                    ? cardControls
+                    : null,
+                title: card.title ? cardTitle : null,
+                body: cardFields,
+                footer:
+                  !summary && (v.reorder || v.showActions())
+                    ? cardFooter
+                    : null,
+                detail: card.context.expanded ? cardDetail : null,
+                selected: card.context.selected,
+                expanded: card.context.expanded,
               }"
             />
           } @else {
@@ -207,7 +251,7 @@
   @if (v.summary(); as summary) {
     <li
       data-adapttable-part="summary-card"
-      style="display: block"
+      style="display: block; grid-column: 1 / -1; min-width: 0"
       [class]="[classes.card, classes.summaryCard]"
     >
       <ng-template #summaryBody>
@@ -242,6 +286,28 @@
     </li>
   }
 </ul>
+<ng-template
+  #cardFieldList
+  let-fields="fields"
+  let-entry="entry"
+  let-summary="summary"
+>
+  @for (field of fields; track field.column.key) {
+    <ng-container
+      [ngTemplateOutlet]="fieldRow"
+      [ngTemplateOutletContext]="{
+        label: field.label,
+        classes: classes,
+        grid: true,
+        flash:
+          !summary && v.isCellFlashing(entry.id, field.column.key) ? '' : null,
+        value: field.value,
+        valueContext: field.context,
+        text: null,
+      }"
+    />
+  }
+</ng-template>
 <ng-template
   #fieldRow
   let-label="label"

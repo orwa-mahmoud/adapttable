@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { isAbsolute } from "node:path";
+import { mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { isAbsolute, join } from "node:path";
 import { describe, it } from "node:test";
 
-import { GIT_CANDIDATES, gitBinary } from "./git-binary.mjs";
+import { GIT_CANDIDATES, gitBinary, outsideGitHook } from "./git-binary.mjs";
 
 describe("git binary resolution", () => {
   it("only ever considers absolute paths", () => {
@@ -25,5 +27,31 @@ describe("git binary resolution", () => {
 
   it("answers the same path on a second call", () => {
     assert.equal(gitBinary(), gitBinary());
+  });
+});
+
+describe("the environment a hook hands its children", () => {
+  it("lets git work in the folder it is started in, not in the pushed repository", () => {
+    const scratch = realpathSync(mkdtempSync(join(tmpdir(), "git-hook-")));
+    const git = (cwd, args, env) =>
+      execFileSync(gitBinary(), args, {
+        cwd,
+        encoding: "utf8",
+        env: outsideGitHook(env),
+      }).trim();
+    try {
+      const [pushed, fixture] = ["pushed", "fixture"].map((name) => {
+        git(scratch, ["init", name], process.env);
+        return join(scratch, name);
+      });
+      // What git sets for the hook of a push from a linked worktree.
+      const hook = { ...process.env, GIT_DIR: join(pushed, ".git") };
+      assert.equal(
+        git(fixture, ["rev-parse", "--absolute-git-dir"], hook),
+        join(fixture, ".git")
+      );
+    } finally {
+      rmSync(scratch, { recursive: true, force: true });
+    }
   });
 });

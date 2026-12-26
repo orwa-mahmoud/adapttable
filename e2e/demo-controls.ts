@@ -75,11 +75,12 @@ async function choose(
     ]);
   } else {
     const radio = page.locator(`input[name="${key}"][value="${value}"]`);
+    const select = page.locator(`select[data-demo-control="${key}"]`);
+    // The page draws its controls anew after some choices.
+    await expect(radio.or(select)).toBeAttached();
     await Promise.all([
       page.waitForURL(new RegExp(`[?&]${key}=${value}(?:&|$)`)),
-      (await radio.count()) > 0
-        ? radio.click()
-        : page.locator(`[data-demo-control="${key}"]`).selectOption(value),
+      (await radio.count()) > 0 ? radio.click() : select.selectOption(value),
     ]);
   }
   await settled(page);
@@ -119,7 +120,7 @@ async function cellHeight(page: Page): Promise<number> {
   });
 }
 
-/** URL state shares a suffix (`q`, `sortBy`, `page`); the namespace differs by page. */
+/** URL state shares a suffix (`q`, `sort`, `page`); the namespace differs by page. */
 async function expectUrlSuffix(
   page: Page,
   suffix: string,
@@ -249,7 +250,7 @@ export async function assertLiveDemo(
   await expect(
     root(page).locator('[data-adapttable-part="header-cell"]').first()
   ).toHaveAttribute("aria-sort", /asc|desc/);
-  await expectUrlSuffix(page, "sortBy", /person/);
+  await expectUrlSuffix(page, "sort", /person/);
   await expect(
     root(page).locator('[data-adapttable-part="grid-announcer"]')
   ).toHaveCount(1);
@@ -275,8 +276,8 @@ export async function assertLiveDemo(
     .locator('[data-adapttable-part="column-menu-item"]')
     .first();
   await expect(menuItem).toBeVisible();
-  // Mantine leaves focus on the trigger. Several kits move it into the menu.
-  // Either place is still inside the control the click opened.
+  // A kit may keep focus on the trigger or move it into the menu. Either place
+  // is still inside the control the click opened.
   await expect
     .poll(() =>
       page.evaluate(() => {

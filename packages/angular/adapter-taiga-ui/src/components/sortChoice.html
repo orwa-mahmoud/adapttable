@@ -1,0 +1,48 @@
+@let v = view();
+@if (options().length > 0) {
+  <label data-taiga-part="sort-field">
+    {{ v.table.labels().sortBy }}
+    <tui-textfield
+      tuiTextfieldSize="s"
+      [stringify]="options() | taigaLabels: { '': '—' }"
+      ><input
+        tuiSelect
+        data-taiga-part="sort-select"
+        data-adapttable-part="sort-select"
+        [attr.aria-label]="v.table.labels().sortBy"
+        [ngModel]="sorted()?.key ?? ''"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="choose($event ?? '')"
+      /><tui-data-list *tuiDropdown>
+        <button tuiOption type="button" value="">—</button>
+        @for (option of options(); track option.value) {
+          <button tuiOption type="button" [value]="option.value">
+            {{ option.label }}
+          </button>
+        }
+      </tui-data-list></tui-textfield
+    >
+  </label>
+  @if (v.table.isMobile()) {
+    <button
+      tuiButton
+      size="s"
+      appearance="secondary"
+      type="button"
+      data-adapttable-part="sort-direction"
+      [disabled]="!sorted()"
+      [attr.aria-label]="
+        sorted()?.dir === 'desc'
+          ? v.table.labels().sortAscending
+          : v.table.labels().sortDescending
+      "
+      (click)="reverse()"
+    >
+      {{
+        sorted()?.dir === "desc"
+          ? v.table.labels().sortAscending
+          : v.table.labels().sortDescending
+      }}
+    </button>
+  }
+}

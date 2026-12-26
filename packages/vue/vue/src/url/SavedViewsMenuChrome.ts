@@ -1,5 +1,5 @@
 /** Saved-view disclosure and keyboard wiring, shared by every Vue kit. */
-/** Saved-view disclosure and keyboard wiring, shared by every Vue kit. */
+import { isComposingKey, savedViewsErrorText } from "@adapttable/core/binding";
 import {
   defineComponent,
   h,
@@ -12,11 +12,13 @@ import {
 } from "vue";
 
 import { type Attrs, elementRef } from "../attrs";
+import { keepFocusNear } from "../keepFocusNear";
 import { isManagedOverlayPanel, type OverlayPanelSlot } from "../overlayPanel";
 import { scheduleTick } from "../scheduleTick";
 import { useScopeActivity } from "../store";
 import type { SavedViewsControlProps } from "../viewControls/contracts";
 import type { ViewControlButtonProps } from "../viewControls/viewControlsChrome";
+import { useViewControlTarget } from "./viewControlTarget";
 
 export interface SavedViewsMenuSlots {
   readonly Trigger: (props: ViewControlButtonProps) => VNodeChild;
@@ -27,13 +29,24 @@ export interface SavedViewsMenuSlots {
     readonly onChange: (value: string) => void;
   }) => VNodeChild;
   readonly Panel: OverlayPanelSlot;
+  /**
+   * The line saying a change was not kept, in the kit's own error text.
+   * Absent, the line is a plain element.
+   */
+  readonly Error?: (props: {
+    readonly attrs: Attrs;
+    readonly text: string;
+  }) => VNodeChild;
 }
 export interface SavedViewsMenuChromeProps extends SavedViewsControlProps {
   readonly slots: SavedViewsMenuSlots;
 }
+/** Never the key of a row, which is the name the reader gave the view. */
+const ERROR_KEY = Symbol("views-error");
 export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
   (props: SavedViewsMenuChromeProps) => {
     const active = useScopeActivity();
+    const target = useViewControlTarget();
     const open = shallowRef(false);
     const name = shallowRef("");
     const root = shallowRef<HTMLElement | null>(null);
@@ -186,6 +199,12 @@ export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
               attrs: {
                 ...parts("views-item", names.viewsItem),
                 type: "button",
+                style: {
+                  flex: "1 1 auto",
+                  minWidth: 0,
+                  justifyContent: "flex-start",
+                  textAlign: "start",
+                },
                 onClick: () => {
                   if (!canAct() || !model.views.value.includes(view)) return;
                   model.apply(view.name);
@@ -198,6 +217,7 @@ export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
               attrs: {
                 ...parts("views-delete", names.viewsDelete),
                 type: "button",
+                style: target.value,
                 disabled: view.readOnly === true,
                 "aria-label": `${props.labels.deleteView}: ${view.name}`,
                 onClick: () => {
@@ -205,8 +225,10 @@ export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
                     canAct() &&
                     model.views.value.includes(view) &&
                     !view.readOnly
-                  )
+                  ) {
+                    keepFocusNear("views-row", "views-panel");
                     model.remove(view.name);
+                  }
                 },
               },
               label: "×",
@@ -214,12 +236,26 @@ export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
           ]
         )
       );
+      const errorText = savedViewsErrorText(model.error.value, props.labels);
+      // Named, as a library may drop the empty place of a line that is not
+      // drawn: the field a reader types in must stay the same one.
+      const errorAttrs: Attrs = {
+        key: ERROR_KEY,
+        ...parts("views-error", names.viewsError),
+        role: "alert",
+      };
+      const errorLine = (text: string): VNodeChild =>
+        control.Error
+          ? control.Error({ attrs: errorAttrs, text })
+          : h("div", errorAttrs, text);
       const content = [
         ...rows,
         h("hr", parts("views-divider", names.viewsDivider)),
+        errorText === undefined ? null : errorLine(errorText),
         h(
           "div",
           {
+            key: "save",
             ...parts("views-save-row", names.viewsSaveRow),
             style: {
               display: "flex",
@@ -235,7 +271,15 @@ export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
                 "aria-label": props.labels.viewName,
                 placeholder: props.labels.viewName,
                 onKeydown: (event: KeyboardEvent) => {
-                  if (event.key === "Enter" && !event.isComposing) {
+                  const composing = isComposingKey(event);
+                  if (event.key === "Escape" && (composing || name.value)) {
+                    // The menu closes on the Escape after this one.
+                    event.stopPropagation();
+                    if (composing) return;
+                    event.preventDefault();
+                    if (canAct()) name.value = "";
+                  }
+                  if (event.key === "Enter" && !composing) {
                     event.preventDefault();
                     save();
                   }

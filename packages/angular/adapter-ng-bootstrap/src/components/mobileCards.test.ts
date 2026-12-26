@@ -153,7 +153,6 @@ class Detail {
       [tableLabel]="tableLabel()"
       [labels]="labels()"
       [dir]="dir()"
-      [urlSync]="false"
       [forceMobile]="mobile()"
       [maxHeight]="maxHeight()"
       [features]="shownFeatures()"
@@ -250,6 +249,30 @@ function part(name: string, root: ParentNode = document): HTMLElement {
 afterEach(() => {
   document.body.replaceChildren();
   vi.unstubAllGlobals();
+});
+
+describe("Bootstrap card", () => {
+  it("places the title, the fields and the selection in Bootstrap's card", async () => {
+    const { settle } = await mount();
+    const card = part("card");
+    const surface = card.querySelector(".card");
+    const title = surface?.querySelector(".card-header .card-title");
+    expect(title?.textContent?.trim()).toBe("Ada");
+    expect(title?.querySelector("[data-card-identity]")).not.toBeNull();
+    const body = surface?.querySelector(".card-body");
+    expect(
+      parts("card-label", body ?? undefined).map((label) =>
+        label.textContent?.trim()
+      )
+    ).toEqual(["Budget"]);
+    expect(body?.textContent).not.toContain("Ada");
+
+    expect(surface?.classList).not.toContain("border-primary");
+    card.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
+    await settle();
+    expect(card.hasAttribute("data-selected")).toBe(true);
+    expect(card.querySelector(".card")?.classList).toContain("border-primary");
+  });
 });
 
 describe("mobile card reach", () => {

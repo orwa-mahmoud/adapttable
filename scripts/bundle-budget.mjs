@@ -11,7 +11,7 @@
  * framework installed.
  *
  *   pnpm build && node scripts/bundle-budget.mjs      # measure and check
- *   node scripts/bundle-budget.mjs --update           # print current sizes
+ *   node scripts/bundle-budget.mjs --update           # measure and rewrite the ceilings
  *   node scripts/bundle-budget.mjs --json             # machine-readable sizes
  *   node scripts/bundle-budget.mjs --case mui-table --case core-formula
  *                                                     # only the named cases
@@ -23,11 +23,13 @@
  * React and the UI kits are external because an application already ships
  * them; counting them would drown the number the budget is about. Vue fixtures
  * externalize the same way — the Vue runtime and each kit's peer UI library.
+ * Every kit's plain table and its table with a text filter are measured once
+ * more as a complete application, so a library part they start to load shows.
  *
  * Every emitted chunk and asset is counted once, gzipped on its own, and
  * reported as initial (the entries' complete static closure and the styles
  * they load) or lazy (behind a dynamic import). Each fixture holds an initial
- * and a total ceiling.
+ * and a total ceiling, written in `bundle-ceilings.json`.
  *
  * The bundler is rolldown, re-exported by tsdown, which builds this repo
  * already — the measurement adds no dependency of its own.
@@ -50,15 +52,21 @@ import {
   compileAngularConsumers,
 } from "./angular-consumer-build.mjs";
 import { angularConsumerCoverageProblems } from "./angular-consumer-fixtures.mjs";
+import {
+  rowCeilings,
+  withCeilings,
+  writeCeilings,
+} from "./bundle-ceilings.mjs";
 import { requestedCases, selectCases } from "./case-selection.mjs";
 import {
+  adapterAcceptanceKB,
   fixtureFolders,
   FIXTURES,
   PLAIN_ADAPTER_CEILING_KB,
   plantedLeakFixture,
 } from "./consumer-fixtures.mjs";
 import {
-  ESBUILD_CEILINGS,
+  ESBUILD_CASES,
   esbuildMarkerProblems,
   measureEsbuild,
 } from "./esbuild-budget.mjs";
@@ -97,7 +105,6 @@ const KIB = 1024;
 const EXTERNAL = [
   /^react($|\/)/,
   /^react-dom($|\/)/,
-  /^react-compiler-runtime($|\/)/,
   /^@mantine\//,
   /^@mui\//,
   /^@emotion\//,
@@ -158,26 +165,41 @@ export function entryModule(fixture, install) {
 const SOURCE_MAP = /\.map$/;
 
 /**
- * One language's label preset from `@adapttable/i18n`. Presets load on demand
- * and an application loads at most one, so a group of them counts as its
- * largest member, not their sum.
+ * One language's strings from `@adapttable/i18n`, by the folder they ship
+ * in: the complete preset, the table's half or the assistant's half. Each
+ * loads on demand and an application loads at most one language of a kind,
+ * so a group of them counts as its largest member, not their sum.
  */
-const LOCALE_PRESET =
-  /[\\/]@adapttable[\\/]i18n[\\/]dist[\\/]locales[\\/][\w-]+\.js$/;
+const LOCALE_STRINGS =
+  /[\\/]@adapttable[\\/]i18n[\\/]dist[\\/](locales|table|assistant)[\\/][\w-]+\.js$/;
+
+const LOCALE_GROUPS = {
+  locales: "locale preset",
+  table: "locale table strings",
+  assistant: "locale assistant strings",
+};
+
+/** The group a module of one language's strings belongs to, if it is one. */
+function localeGroupOf(id) {
+  const folder = LOCALE_STRINGS.exec(id)?.[1];
+  return folder ? LOCALE_GROUPS[folder] : undefined;
+}
 
 /**
  * The group a lazy chunk is one alternative of, when it is one: a chunk that
- * holds only presets, or one a preset loads, whose other modules (the strings
- * the preset spreads) arrive only with that preset.
+ * holds only one kind of language strings, or one such a module loads, whose
+ * other modules (the strings it spreads) arrive only with it.
  */
 function alternativeOf(file) {
   const ids = file.moduleIds ?? [];
-  const loadedByPreset =
-    typeof file.facadeModuleId === "string" &&
-    LOCALE_PRESET.test(file.facadeModuleId);
-  const onlyPresets =
-    ids.length > 0 && ids.every((id) => LOCALE_PRESET.test(id));
-  return loadedByPreset || onlyPresets ? "locale preset" : undefined;
+  const loadedBy =
+    typeof file.facadeModuleId === "string"
+      ? localeGroupOf(file.facadeModuleId)
+      : undefined;
+  if (loadedBy) return loadedBy;
+  const groups = new Set(ids.map(localeGroupOf));
+  const [only] = groups;
+  return ids.length > 0 && groups.size === 1 ? only : undefined;
 }
 
 function emittedBytes(file) {
@@ -352,6 +374,7 @@ const ON_DEMAND_WINDOW = new Set([
   "useVirtualizer",
   "coreVirtualize",
   "injectVirtualizer",
+  "planCardLines",
 ]);
 
 /**
@@ -480,6 +503,53 @@ async function bundleFixture(fixture, entry, dir, externals, plugins) {
   }
 }
 
+/** Style sheets, fonts and pictures, which an application serves apart. */
+const ASSETS = /\.(?:css|scss|sass|svg|png|woff2?)(?:\?.*)?$/;
+
+/**
+ * A React or Vue consumer with its framework and UI library bundled in, as an
+ * application ships it. The budgets above leave the library out, so they
+ * cannot see a library part a plain table starts to load; this can.
+ */
+async function bundleApplication(fixture, entry, dir) {
+  if (fixture.consumerHost) {
+    return buildVueNativeConsumer(fixture, entry, dir, true, [], []);
+  }
+  const bundle = await Rolldown.rolldown({
+    input: entry,
+    platform: "browser",
+    logLevel: "silent",
+    transform: {
+      define: {
+        "process.env.NODE_ENV": '"production"',
+        __VUE_OPTIONS_API__: "true",
+        __VUE_PROD_DEVTOOLS__: "false",
+        __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false",
+      },
+    },
+    plugins: [
+      {
+        name: "assets-served-apart",
+        load: (id) =>
+          ASSETS.test(id)
+            ? { code: "export default ''", moduleType: "js" }
+            : null,
+      },
+    ],
+  });
+  try {
+    return await bundle.generate({ format: "esm", minify: true });
+  } finally {
+    await bundle.close();
+  }
+}
+
+/** The tables whose complete application is held to a ceiling of its own. */
+export const holdsApplication = ({ kind, id = "", pkg }) =>
+  kind === "adapter-base" ||
+  (kind === "vue-consumer" && pkg !== "vue" && id.endsWith("-table")) ||
+  id.endsWith("-plus-text-filters");
+
 /**
  * Bundle one fixture: its emitted-file ledger and per-phase bytes, plus any
  * names that were supposed to be shaken out and were not.
@@ -524,14 +594,18 @@ export async function measure(fixture, dir, install, angular) {
   const [min, readable] = compiled
     ? await bundled(externals)
     : await bundleFixture(fixture, entry, dir, externals, [recorder.plugin]);
-  // The complete application bundles the framework too, so its bytes are
-  // reported beside AdaptTable's own share and never checked against it.
-  const application = compiled && (await bundled([]));
+  // The complete application bundles the framework and the UI library too. Its
+  // first load is held to a ceiling of its own, beside AdaptTable's share.
+  const application = compiled
+    ? await bundled([])
+    : holdsApplication(fixture) && [
+        await bundleApplication(fixture, entry, dir),
+      ];
   const buildMs = Math.round(performance.now() - started);
 
   const esbuildEntry = compiled?.entry ?? entry;
   const esbuild =
-    COMPARE_BUNDLERS || ESBUILD_CEILINGS[fixture.name]
+    COMPARE_BUNDLERS || ESBUILD_CASES.has(fixture.name)
       ? await measureEsbuild(
           esbuildEntry,
           externals,
@@ -542,10 +616,11 @@ export async function measure(fixture, dir, install, angular) {
   const accounted = accountOutputs(min.output, readable.output);
   const modules = packedModules(recorder.ids, dir);
   const app =
-    application && accountOutputs(application[0].output, application[1].output);
+    application &&
+    accountOutputs(application[0].output, application.at(-1).output);
   return {
     ...accounted,
-    ...(app && { application: app.total }),
+    ...(app && { application: app.initial }),
     entryCode: code,
     entryImports: imports,
     resolvedFiles: modules.files,
@@ -570,7 +645,12 @@ export function fixtureCeilings(fixture) {
       `${fixture.name} needs an initial ceiling and a total ceiling no lower than it`
     );
   }
-  return { initialKB, totalKB, ...(fixture.appKB && { appKB: fixture.appKB }) };
+  return {
+    initialKB,
+    totalKB,
+    ...(fixture.appKB && { appKB: fixture.appKB }),
+    ...(fixture.esbuildKB && { esbuildKB: fixture.esbuildKB }),
+  };
 }
 
 export { requestedCases };
@@ -670,7 +750,7 @@ function headroomText(sizeKB, ceilingKB) {
 
 function logEsbuild(fixture, row) {
   if (!row.esbuild) return;
-  const ceiling = ESBUILD_CEILINGS[fixture.name];
+  const ceiling = row.esbuildKB;
   const limit = (value) => (value === undefined ? "" : ` / ${value}`);
   console.log(
     `  └ esbuild initial ${kib(row.esbuild.initialGzip).toFixed(1)}${limit(ceiling?.initialKB)} KiB` +
@@ -937,13 +1017,34 @@ export function resolutionProblems(fixture, measured) {
   return problems;
 }
 
+/** The hard cap on a plain table's first load, whatever it measures. */
+function initialCapKB(fixture) {
+  if (fixture.kind === "adapter-base") return adapterAcceptanceKB(fixture.kit);
+  return fixture.hardBaseCeiling ? PLAIN_ADAPTER_CEILING_KB : undefined;
+}
+
+/** The ceilings `--update` writes for a measured case. */
+export function measuredCeilings(fixture, measured) {
+  const { esbuild, ...own } = measured;
+  return rowCeilings(
+    ESBUILD_CASES.has(fixture.name) ? { ...own, esbuild } : own,
+    initialCapKB(fixture)
+  );
+}
+
 async function measuredRow(fixture, install, angular) {
   const measured = await measure(fixture, install.dir, install, angular);
-  const ceilings = fixtureCeilings(fixture);
+  const written = UPDATE && measuredCeilings(fixture, measured);
+  const [held] = written
+    ? withCeilings([fixture], { [fixture.id]: written })
+    : [fixture];
+  const ceilings = fixtureCeilings(held);
   const problems = resolutionProblems(fixture, measured);
+  // Without a ceiling of its own a complete application fails too.
   const appOver =
-    measured.application && kib(measured.application.gzipBytes) > fixture.appKB;
-  const esbuildCeiling = ESBUILD_CEILINGS[fixture.name];
+    measured.application &&
+    kib(measured.application.gzipBytes) > (ceilings.appKB ?? 0);
+  const esbuildCeiling = ceilings.esbuildKB;
   const esbuildMarkers =
     measured.esbuild && esbuildCeiling
       ? esbuildMarkerProblems(fixture, measured.esbuild)
@@ -970,6 +1071,7 @@ async function measuredRow(fixture, install, angular) {
     kit: fixture.kit,
     ...measured,
     ...ceilings,
+    ...(written && { written }),
     resolutionProblems: problems,
     ...(appOver && { appOver: true }),
     ...(esbuildOver && { esbuildOver: true }),
@@ -1113,12 +1215,12 @@ async function main() {
   else logChecks(rows);
 
   if (UPDATE) {
-    console.log("\nCurrent sizes with ~15% headroom — for the FIXTURES table:");
-    for (const r of rows) {
-      console.log(
-        `  ${r.name.padEnd(34)} initialKB: ${Math.ceil(kib(r.initial.gzipBytes) * 1.15)}` +
-          `   totalKB: ${Math.ceil(kib(r.total.gzipBytes) * 1.15)}`
+    if (!over) {
+      writeCeilings(
+        new Map(rows.map((row) => [row.id, row.written])),
+        FIXTURES.map((fixture) => fixture.id)
       );
+      console.error(`Wrote the ceilings of ${rows.length} fixtures.`);
     }
     process.exit(over ? 1 : 0);
   }

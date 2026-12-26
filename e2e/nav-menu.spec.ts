@@ -190,11 +190,11 @@ test("a kit's feature rail answers for the kit the reader is in", async ({
   page,
 }) => {
   await page.goto("/mantine/pivot/");
-  const hrefs = await page
-    .locator(".mx-rail a")
-    .evaluateAll((links) =>
-      links.map((link) => link.getAttribute("href") ?? "")
-    );
+  const rail = page.locator(".mx-rail a");
+  await expect(rail.first()).toBeVisible();
+  const hrefs = await rail.evaluateAll((links) =>
+    links.map((link) => link.getAttribute("href") ?? "")
+  );
   // Root-relative from the showcase root this page is served under, and every
   // destination stays inside the kit whose page this is. The rail is the path
   // that made a Features menu redundant, so this is the contract that menu

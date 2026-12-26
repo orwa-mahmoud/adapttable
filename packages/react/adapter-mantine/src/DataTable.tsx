@@ -16,9 +16,8 @@ import { DesktopTable } from "./components/DesktopTable";
 import { EmptyState } from "./components/EmptyState";
 import { ErrorState } from "./components/ErrorState";
 import { FullscreenPortals } from "./components/FullscreenPortals";
-import { MobileCards } from "./components/MobileCards";
 import { footer } from "./components/PaginationFooter";
-import { TableSkeleton } from "./components/TableSkeleton";
+import { loadingLine, TableSkeleton } from "./components/TableSkeleton";
 import { Toolbar } from "./components/Toolbar";
 import { useMantineLibrary } from "./libraryEnvironment";
 import { SURFACE } from "./surface";
@@ -50,8 +49,7 @@ function Frame({
   overlays,
   labels,
 }: Readonly<KitTableFrameProps>) {
-  // Lays out regions that are new on every table render; a cache would miss.
-  "use no memo";
+  const loadMoreRef = loadMore?.ref;
   return (
     <FullscreenPortals container={fullscreenContainer}>
       <Paper {...rootProps} ref={rootRef} p="xs" radius="md" withBorder>
@@ -76,15 +74,22 @@ function Frame({
               animated
               value={100}
               aria-label={labels.loading}
+              data-adapttable-part="refresh-indicator"
             />
           )}
           {main}
           {loadMore && (
-            <Group ref={loadMore.ref} justify="center" py="xs">
+            <Group
+              ref={loadMoreRef}
+              data-adapttable-part="load-more"
+              justify="center"
+              py="xs"
+            >
               <Button
                 variant="default"
                 size="sm"
                 loading={loadMore.busy}
+                data-adapttable-part="load-more-button"
                 onClick={loadMore.onClick}
               >
                 {labels.loadMore}
@@ -99,10 +104,7 @@ function Frame({
   );
 }
 
-/**
- * The desktop table or the mobile cards. A component so the entrance stagger
- * can hold a ref on whichever body is drawn.
- */
+/** The desktop table. A component so the entrance stagger can hold its ref. */
 function Body<TRow>({
   view,
   headerOffset,
@@ -112,26 +114,11 @@ function Body<TRow>({
   headerOffset: number;
   props: KitTableProps<TRow>;
 }>) {
-  // Redrawn with the table; the bodies below memoize their own rows.
-  "use no memo";
   const desktopBodyRef = useRef<HTMLTableSectionElement>(null);
-  const mobileBodyRef = useRef<HTMLDivElement>(null);
-  const mobile = view.chrome.body === "mobile";
   const tableProps = { ...view.tableProps, density: view.density };
-  useMountStagger(
-    mobile ? mobileBodyRef : desktopBodyRef,
-    [tableProps.rows.length, mobile],
-    { enabled: props.animate === true }
-  );
-  if (mobile) {
-    return (
-      <MobileCards
-        {...tableProps}
-        bodyRef={mobileBodyRef}
-        className={props.classNames?.card}
-      />
-    );
-  }
+  useMountStagger(desktopBodyRef, [tableProps.rows.length], {
+    enabled: props.animate === true,
+  });
   return (
     <DesktopTable
       {...tableProps}
@@ -145,6 +132,7 @@ function Body<TRow>({
 }
 
 const kit: KitTable = {
+  windowsLongLists: true,
   Frame,
   toolbar: (props) => <Toolbar {...props} />,
   body: (view, headerOffset, props) => (
@@ -158,12 +146,18 @@ const kit: KitTable = {
       mobile={shape.mobile}
     />
   ),
+  loadingLine,
   empty: (labels, onClear) =>
     onClear ? (
       <EmptyState
         title={labels.noResults}
         action={
-          <Button variant="light" size="sm" onClick={onClear}>
+          <Button
+            variant="light"
+            size="sm"
+            data-adapttable-part="empty-clear"
+            onClick={onClear}
+          >
             {labels.clearAll}
           </Button>
         }

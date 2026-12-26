@@ -9,7 +9,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { classify } from "./ci-detect.mjs";
-import { gitBinary } from "./git-binary.mjs";
+import { gitBinary, outsideGitHook } from "./git-binary.mjs";
 import { shimCommand } from "./shim-command.mjs";
 import { verifiedVersionDiff } from "./version-diff.mjs";
 
@@ -109,7 +109,11 @@ function changedFiles() {
 
 function runPnpm(args) {
   execFileSync(
-    ...shimCommand("pnpm", args, { cwd: REPO_ROOT, stdio: "inherit" })
+    ...shimCommand("pnpm", args, {
+      cwd: REPO_ROOT,
+      env: outsideGitHook(),
+      stdio: "inherit",
+    })
   );
 }
 

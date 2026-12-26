@@ -13,7 +13,7 @@ import { execFileSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { gitBinary } from "./git-binary.mjs";
+import { gitBinary, outsideGitHook } from "./git-binary.mjs";
 import { shimCommand } from "./shim-command.mjs";
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -106,6 +106,7 @@ function runPlaywright(args) {
   execFileSync(
     ...shimCommand(PLAYWRIGHT, ["test", ...projectsFor(args), ...args], {
       cwd: REPO_ROOT,
+      env: outsideGitHook(),
       stdio: "inherit",
     })
   );

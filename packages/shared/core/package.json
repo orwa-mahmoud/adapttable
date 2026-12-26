@@ -61,6 +61,18 @@
         "default": "./dist/binding.cjs"
       }
     },
+    "./window": {
+      "import": {
+        "types": "./dist/window.d.ts",
+        "development": "./dist/dev/window.js",
+        "default": "./dist/window.js"
+      },
+      "require": {
+        "types": "./dist/window.d.cts",
+        "development": "./dist/dev/window.cjs",
+        "default": "./dist/window.cjs"
+      }
+    },
     "./xlsx": {
       "import": {
         "types": "./dist/xlsx.d.ts",

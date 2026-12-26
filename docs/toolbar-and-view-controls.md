@@ -64,8 +64,7 @@ export function People() {
 
 After the search input the toolbar shows the density toggle (captioned
 **Comfortable**), **Export CSV**, the fullscreen toggle and **Print**, and a
-strip under the table reads "Showing 1–3 of 3". The snippets below reuse
-`people` and `columns` from this example.
+strip under the table reads "Showing 1–3 of 3".
 
 ## How it works
 
@@ -147,20 +146,44 @@ import { Anchor, Button, SegmentedControl } from "@mantine/core";
 `densityChooser()` from `@adapttable/<kit>/density` adds a toolbar button that
 switches between `"comfortable"` and `"compact"`. Its caption is the current
 density (`labels.densityComfortable` / `labels.densityCompact`) and its
-accessible name is `labels.density`.
+accessible name puts `labels.density` in front of it: "Density: Compact".
 
-Without a `density` prop, the feature owns the value and starts at
-`"comfortable"`. Pass `density` to control it; `onDensityChange` receives
-every request in both modes, and a controlled table changes only when its
-prop does.
+Without a `density` prop, the feature owns the value: it starts at
+`defaultDensity`, or `"comfortable"`, and stays in the URL as
+[`density`](#density-in-the-url) beside `urlState()`. Pass `density` to control it;
+`onDensityChange` receives every request in both modes, and a controlled table
+changes only when its prop does.
+
+```tsx
+<DataTable {...props} defaultDensity="compact" features={[densityChooser()]} />
+```
 
 ```tsx
 import { useState } from "react";
-import { DataTable } from "@adapttable/mantine";
-import { type Density, densityChooser } from "@adapttable/mantine/density";
+import { type ColumnDef, DataTable } from "@adapttable/mantine";
+import { densityChooser } from "@adapttable/mantine/density";
+import type { TableDensity } from "@adapttable/react";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  budget: number;
+}
+
+const people: Person[] = [
+  { id: "1", name: "Amira Hassan", team: "Platform", budget: 12000 },
+  { id: "2", name: "Tom Becker", team: "Design", budget: 8400 },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", sortable: true },
+  { key: "budget", sortable: true },
+];
 
 export function People() {
-  const [density, setDensity] = useState<Density>("compact");
+  const [density, setDensity] = useState<TableDensity>("compact");
   return (
     <DataTable
       data={people}
@@ -174,8 +197,8 @@ export function People() {
 }
 ```
 
-The `density` prop works without the feature too: `density="compact"` alone
-renders a compact table with no toolbar button.
+`density` and `defaultDensity` work without the feature too: either one set to
+`"compact"` renders a compact table with no toolbar button.
 
 ### Density and kit sizes
 
@@ -196,14 +219,36 @@ Mantine exports the mapping as `DENSITY_SPACING` (typed
 
 ### Density in the URL
 
-`useDensityUrlState()` from `@adapttable/react` keeps the choice in the URL
-beside sort and filters, so a reload and a shared link reproduce it. Pair it
-with the controlled prop:
+Beside [`urlState()`](./url-state.md), `densityChooser()` keeps the reader's
+choice in the URL with sort and filters, so a reload, a shared link and a
+[saved view](./saved-views.md) reproduce it. Without `urlState()` the choice lasts
+until the table unmounts.
+
+`useDensityUrlState()` from `@adapttable/react` does the same for a density you
+control, so your own code can read or set it:
 
 ```tsx
-import { DataTable } from "@adapttable/mantine";
+import { type ColumnDef, DataTable } from "@adapttable/mantine";
 import { densityChooser } from "@adapttable/mantine/density";
 import { useDensityUrlState } from "@adapttable/react";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  budget: number;
+}
+
+const people: Person[] = [
+  { id: "1", name: "Amira Hassan", team: "Platform", budget: 12000 },
+  { id: "2", name: "Tom Becker", team: "Design", budget: 8400 },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", sortable: true },
+  { key: "budget", sortable: true },
+];
 
 export function People() {
   const { density, onDensityChange } = useDensityUrlState();
@@ -225,12 +270,10 @@ export function People() {
 | `urlKey`         | `string`          | —               | Namespace: the parameter becomes `<urlKey>.density`. Match the table's `urlKey`. |
 | `urlSync`        | `boolean`         | `true`          | Mirror the value into the URL.                                                   |
 | `urlAdapter`     | `UrlStateAdapter` | the browser URL | Router adapter. See [URL state](./url-state.md).                                 |
-| `defaultDensity` | `Density`         | `"comfortable"` | The value before anyone chooses one.                                             |
+| `defaultDensity` | `TableDensity`    | `"comfortable"` | The value before anyone chooses one.                                             |
 
 The parameter is `density=compact`. Choosing the default removes it rather
-than restating it, and writes are debounced by 150 ms. A density kept in the
-URL is part of a [saved view](./saved-views.md); the feature's own
-uncontrolled value is not.
+than restating it, and writes are debounced by 150 ms.
 
 ## Fullscreen
 
@@ -249,17 +292,17 @@ is `labels.enterFullscreen` or `labels.exitFullscreen`.
 
 ## Print
 
-`print(onPrint, printButton?)` from `@adapttable/<kit>/print` registers a print
+`print(onPrint, options?)` from `@adapttable/<kit>/print` registers a print
 action. What is printed is yours to decide; `printTable` from
 `@adapttable/core/pdf` lays rows and columns out for paper and opens the
 browser's print dialog. See [PDF export and print](./export-pdf.md).
 
-| Argument      | Type         | Default | Description                                                                |
-| ------------- | ------------ | ------- | -------------------------------------------------------------------------- |
-| `onPrint`     | `() => void` | —       | Runs when Print is chosen. Required.                                       |
-| `printButton` | `boolean`    | `false` | `true` also draws a Print button in the toolbar, captioned `labels.print`. |
+| Argument         | Type         | Default | Description                                                                |
+| ---------------- | ------------ | ------- | -------------------------------------------------------------------------- |
+| `onPrint`        | `() => void` | —       | Runs when Print is chosen. Required.                                       |
+| `options.button` | `boolean`    | `false` | `true` also draws a Print button in the toolbar, captioned `labels.print`. |
 
-With `printButton` left at `false`, the handler is only a
+Without `{ button: true }`, the handler is only a
 [command palette](./command-palette.md) entry. The palette lists Print
 whenever `print(...)` is composed.
 
@@ -280,6 +323,17 @@ import {
   editing,
   undoRedoButtons,
 } from "@adapttable/mantine/editing";
+
+interface Person {
+  id: string;
+  name: string;
+  budget: number;
+}
+
+const people: Person[] = [
+  { id: "1", name: "Amira Hassan", budget: 12000 },
+  { id: "2", name: "Tom Becker", budget: 8400 },
+];
 
 export function Budgets() {
   const [rows, setRows] = useState(people);
@@ -366,13 +420,16 @@ Notices reach the page in two ways:
   composed. They render first, as `status-item` parts with
   `data-status="<kind>"` and `data-appearance="<appearance>"`. They show
   without `statusBar()`; the row and selected counts need it.
-- **On the root element** always, as `data-adapttable-notices` — the active
-  kinds separated by spaces, e.g.
+- **On the root element**, as `data-adapttable-notices`, in a table that composes
+  the strip or a feature a notice is about: `virtualize()`, `rowPinning()`,
+  `grouping()`, `exportCsv()`, `editing()`, `rowEditing()` or `batchEditing()`. It
+  holds the active kinds separated by spaces, e.g.
   `data-adapttable-notices="virtualize-paged export-all-page"`. The attribute
   is absent when there are none, so CSS and tests can select on it.
 
-Adapter authors receive the list as `TableChrome.featureNotices` and pass it
-to `StatusBarChromeProps.notices`.
+Adapter authors receive the list as `TableChrome.featureNotices`, which those
+features fill, and pass it to `StatusBarChromeProps.notices`. The strip's own
+features bring the notices to it and leave `featureNotices` empty.
 
 ## Side panel
 
@@ -384,8 +441,26 @@ opener of its own; `toolbarSlots` is where the opener usually goes.
 ```tsx
 import { useState } from "react";
 import { Button } from "@mantine/core";
-import { DataTable } from "@adapttable/mantine";
+import { type ColumnDef, DataTable } from "@adapttable/mantine";
 import { sidePanel } from "@adapttable/mantine/side-panel";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  budget: number;
+}
+
+const people: Person[] = [
+  { id: "1", name: "Amira Hassan", team: "Platform", budget: 12000 },
+  { id: "2", name: "Tom Becker", team: "Design", budget: 8400 },
+];
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", sortable: true },
+  { key: "budget", sortable: true },
+];
 
 export function People() {
   const [panel, setPanel] = useState<string | null>(null);
@@ -404,7 +479,7 @@ export function People() {
       features={[
         sidePanel({
           panels: [
-            { key: "summary", label: "Summary", content: <p>3 people</p> },
+            { key: "summary", label: "Summary", content: <p>2 people</p> },
             { key: "help", label: "Help", content: <p>Sort any column.</p> },
           ],
           open: panel,
@@ -441,8 +516,8 @@ covered in [exporting](./exporting.md).
 
 ## Notes
 
-- **Mobile.** The toolbar is the same on phones: the view controls stay in
-  place and the card layout adds the sort select. See
+- **Mobile.** On phones the toolbar keeps every control except Columns, and
+  the card layout adds the sort select. See
   [mobile cards](./mobile.md).
 - **RTL.** The toolbar follows the table's `dir`, so the order above reads
   right to left. `sidePanel`'s `side` is logical.

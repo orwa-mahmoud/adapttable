@@ -5,6 +5,7 @@ import { createVuetify } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import {
   cellNavigation,
   columnSelectionCheckbox,
@@ -36,7 +37,6 @@ function fixture(overrides: Partial<DataTableProps<Person>> = {}) {
       { key: "score", header: "Score", editable: true, editor: "number" },
     ],
     rowKey: (row) => row.id,
-    urlSync: false,
     forceMobile: false,
     searchable: false,
     features: [
@@ -221,7 +221,7 @@ it("walks match controls and removes optional navigation models live", async () 
 it("finds inside mobile Vuetify cards without enabling desktop grid navigation", async () => {
   const { host } = fixture({
     forceMobile: true,
-    features: [findInTable({ button: true })],
+    features: [cards(), findInTable({ button: true })],
   });
   await settle();
   node<HTMLButtonElement>(host, part("find-button")).click();
@@ -254,7 +254,7 @@ it("mirrors RTL grid keys and delegates fill requests without modifying host row
   );
   await key(node(host, '[data-grid-cell="1:1"]'), "d", { ctrlKey: true });
   expect(fill).toHaveBeenCalledExactlyOnceWith([
-    { row: people[1], columnKey: "score", value: "10" },
+    { row: people[1], columnKey: "score", value: 10 },
   ]);
   expect(people[1]?.score).toBe(30);
 });
@@ -266,7 +266,6 @@ it("server-renders status controls and hydrates navigation admission without mis
         data: people,
         columns: [{ key: "name", header: "Name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         features: [
           cellNavigation(),
@@ -286,7 +285,7 @@ it("server-renders status controls and hydrates navigation admission without mis
   expect(html).toContain("host-find");
   expect(html).toContain('data-adapttable-part="footer"');
   expect(html).toContain("Showing 1–2 of 2");
-  expect(html).not.toContain('data-status="rows"');
+  expect(html).toContain('data-status="rows"');
   const host = document.createElement("div");
   host.innerHTML = html;
   document.body.append(host);

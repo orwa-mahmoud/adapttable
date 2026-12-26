@@ -4,6 +4,7 @@ import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { densityChooser } from "../src/density";
 import { selection } from "../src/selection";
 describe("Nuxt table hydration", () => {
@@ -15,9 +16,8 @@ describe("Nuxt table hydration", () => {
         columns: [{ key: "name", sortable: true }],
         rowKey: (row: { id: string; name: string }) => row.id,
         forceMobile: mobile,
-        urlSync: false,
         dir: "rtl" as const,
-        features: [selection(), densityChooser()],
+        features: [cards(), selection(), densityChooser()],
       };
       const create = () =>
         createSSRApp({

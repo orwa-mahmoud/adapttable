@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,18 +14,17 @@ import {
   emittedLedger,
   entryModule,
   fixtureCeilings,
+  holdsApplication,
   inspectOutputs,
   measure,
   requestedCases,
   selectFixtures,
   withoutComments,
 } from "./bundle-budget.mjs";
-import {
-  caseId,
-  FIXTURES,
-  LAZY_LOCALE_PRESET_KB,
-} from "./consumer-fixtures.mjs";
-import { ON_DEMAND_WINDOW_KB } from "./vue-consumer-fixtures.mjs";
+import { ceilingOf, withCeilings, writeCeilings } from "./bundle-ceilings.mjs";
+import { caseId, FIXTURES } from "./consumer-fixtures.mjs";
+import { ESBUILD_CASES } from "./esbuild-budget.mjs";
+import { KITS } from "./kits.mjs";
 import { vueNativeConsumerConfig } from "./vue-native-consumer.mjs";
 
 let dir;
@@ -237,6 +236,54 @@ describe("emitted-file accounting", () => {
     const arabic = ledger.find((file) => file.fileName === "ar-1.js");
     assert.equal(accounted.lazy.files, 1);
     assert.equal(accounted.lazy.gzipBytes, arabic.gzipBytes);
+  });
+
+  it("counts one table half and one assistant half of a language, each its largest", () => {
+    const half = (folder, fileName, size) => ({
+      type: "chunk",
+      fileName,
+      isEntry: false,
+      imports: [],
+      dynamicImports: [],
+      moduleIds: [
+        `/app/node_modules/@adapttable/i18n/dist/${folder}/${fileName}`,
+      ],
+      code: `export const strings = ${JSON.stringify(fileName.repeat(size))};`,
+    });
+    const output = [
+      {
+        type: "chunk",
+        fileName: "entry.js",
+        isEntry: true,
+        imports: [],
+        dynamicImports: ["ar-t.js", "de-t.js", "ar-a.js", "de-a.js"],
+        moduleIds: ["/app/entry.js"],
+        code: "export const a = 1;",
+      },
+      half("table", "ar-t.js", 400),
+      half("table", "de-t.js", 10),
+      half("assistant", "ar-a.js", 10),
+      half("assistant", "de-a.js", 300),
+    ];
+    const ledger = emittedLedger(output);
+    assert.deepEqual(
+      ledger.map(({ fileName, alternative }) => [fileName, alternative]),
+      [
+        ["ar-a.js", "locale assistant strings"],
+        ["ar-t.js", "locale table strings"],
+        ["de-a.js", "locale assistant strings"],
+        ["de-t.js", "locale table strings"],
+        ["entry.js", undefined],
+      ]
+    );
+    const accounted = accountOutputs(output, output);
+    const sizeOf = (name) =>
+      ledger.find((file) => file.fileName === name).gzipBytes;
+    assert.equal(accounted.lazy.files, 2);
+    assert.equal(
+      accounted.lazy.gzipBytes,
+      sizeOf("ar-t.js") + sizeOf("de-a.js")
+    );
   });
 
   it("counts a preset's chunk as that preset, with the strings it spreads", () => {
@@ -503,18 +550,47 @@ describe("ceilings", () => {
     }
   });
 
-  it("keeps Vue ceilings, which always counted every output, as totals", () => {
-    for (const fixture of FIXTURES.filter((f) => f.framework === "vue")) {
+  it("holds the two-bundler cases to a ceiling of the second bundler", () => {
+    for (const fixture of FIXTURES) {
       assert.equal(
-        fixture.totalKB,
-        fixture.initialKB +
-          (fixture.followsLibraryLocale ? LAZY_LOCALE_PRESET_KB : 0) +
-          (fixture.loadsWindow || fixture.hardBaseCeiling
-            ? ON_DEMAND_WINDOW_KB
-            : 0),
+        "esbuildKB" in fixture,
+        ESBUILD_CASES.has(fixture.name),
         fixture.name
       );
     }
+  });
+
+  it("holds each kit's plain and text-filter tables as complete applications", () => {
+    const held = withCeilings(FIXTURES).filter(
+      (fixture) => holdsApplication(fixture) || fixture.appKB
+    );
+    const folders = KITS.map(({ name }) => name);
+    for (const kit of folders) {
+      const own = held.filter((fixture) => fixture.pkg === kit);
+      assert.ok(own.length >= 2, `${kit} has ${own.length} complete tables`);
+      for (const { name, appKB, initialKB } of own)
+        assert.ok(appKB > initialKB, `${name} has no application ceiling`);
+    }
+  });
+
+  it("holds a case 3% over its measured size and never past its cap", () => {
+    const kib = (value) => Math.round(value * 1024);
+    assert.equal(ceilingOf(kib(60)), 61.8);
+    assert.equal(ceilingOf(20), 0.2);
+    assert.equal(ceilingOf(kib(79), 80), 80);
+    // A size past the cap is written as it is, for the cap's own test to fail.
+    assert.equal(ceilingOf(kib(82), 80), 82);
+  });
+
+  it("rewrites the measured cases, keeps the others and drops a removed one", () => {
+    const file = join(dir, "ceilings.json");
+    const one = { initial: 1, total: 1 };
+    const two = { initial: 2, total: 3 };
+    writeFileSync(file, JSON.stringify({ gone: one, kept: one, moved: one }));
+    writeCeilings(new Map([["moved", two]]), ["moved", "kept", "new"], file);
+    const written = JSON.parse(readFileSync(file, "utf8"));
+    assert.deepEqual(written, { moved: two, kept: one });
+    assert.equal(withCeilings([{ id: "moved" }], written)[0].totalKB, 3);
   });
 
   it("refuses a fixture with a missing or inverted ceiling", () => {

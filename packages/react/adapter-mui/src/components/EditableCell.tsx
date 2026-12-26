@@ -7,20 +7,31 @@ import {
   type KitCellInputProps,
   multiDraftFromSelect,
   readMultiDraft,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
-import { Checkbox as MuiCheckbox, MenuItem, TextField } from "@mui/material";
+import {
+  Checkbox as MuiCheckbox,
+  FormControl,
+  FormHelperText,
+  MenuItem,
+  TextField,
+} from "@mui/material";
 
 import { editableCellSlots } from "./kitControls";
+
+/** MUI's medium field in a card, where it is a touch target. */
+const useFieldSize = (): "small" | "medium" =>
+  useMobileTarget() ? "medium" : "small";
 
 function Checkbox({
   ctrl,
   label,
   aria,
+  error,
   checked,
   onCheckedChange,
   onKeyDown,
 }: Readonly<KitCellCheckboxProps>) {
-  "use no memo";
   const input = {
     ref: ctrl.focusRef,
     "aria-label": label,
@@ -28,12 +39,18 @@ function Checkbox({
     ...aria,
   };
   return (
-    <MuiCheckbox
-      slotProps={{ input }}
-      checked={checked}
-      onChange={(_, next) => onCheckedChange(next)}
-      onKeyDown={onKeyDown}
-    />
+    <FormControl error={error !== undefined}>
+      <MuiCheckbox
+        style={useMobileTarget()}
+        slotProps={{ input }}
+        checked={checked}
+        onChange={(_, next) => onCheckedChange(next)}
+        onKeyDown={onKeyDown}
+      />
+      {error === undefined ? null : (
+        <FormHelperText id={ctrl.errorId}>{error}</FormHelperText>
+      )}
+    </FormControl>
   );
 }
 
@@ -41,15 +58,17 @@ function MultiSelect({
   ctrl,
   label,
   aria,
+  error,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
   return (
     <TextField
       inputRef={ctrl.focusRef}
       select
-      size="small"
+      size={useFieldSize()}
       fullWidth
+      error={error !== undefined}
+      helperText={error}
       value={readMultiDraft(ctrl.draft)}
       onKeyDown={onKeyDown}
       onBlur={ctrl.commitOnBlur}
@@ -82,12 +101,11 @@ function Select({
   error,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
   return (
     <TextField
       inputRef={ctrl.focusRef}
       select
-      size="small"
+      size={useFieldSize()}
       fullWidth
       value={ctrl.draft}
       onChange={(event) => ctrl.setDraft(event.target.value)}
@@ -115,11 +133,10 @@ function Input({
   type,
   onKeyDown,
 }: Readonly<KitCellInputProps>) {
-  "use no memo";
   return (
     <TextField
       inputRef={ctrl.focusRef}
-      size="small"
+      size={useFieldSize()}
       fullWidth
       type={type}
       value={ctrl.draft}

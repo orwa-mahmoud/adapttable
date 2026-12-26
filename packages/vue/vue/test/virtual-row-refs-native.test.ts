@@ -2,10 +2,11 @@ import { RowPairMeasureController } from "@adapttable/core/binding";
 import { afterEach, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
+import { cards } from "../src/features/cards";
 import { rowDetail } from "../src/features/rowDetail";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
 import { virtualize } from "../src/specialized/virtualize";
@@ -89,8 +90,8 @@ it("releases actual native row refs and observers after reorder, removal and lay
           forceMobile: mobile,
           defaults: { limit: 30 },
           paginationMode: "infinite",
-          urlSync: false,
           features: [
+            cards(),
             virtualize({ maxHeight: 240 }),
             rowDetail<{ id: string }>(() => h("p", "Panel"), {
               defaultExpandedRowIds: ["0", "1"],

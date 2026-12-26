@@ -10,7 +10,7 @@ export default mergeConfig(sharedConfig, {
       exclude: ["src/cli.ts"],
       thresholds: {
         statements: 100,
-        branches: 93,
+        branches: 94,
         functions: 100,
         lines: 100,
       },

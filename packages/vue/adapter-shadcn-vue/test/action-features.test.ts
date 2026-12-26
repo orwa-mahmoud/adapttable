@@ -21,6 +21,7 @@ import {
 import { DataTable, type DataTableProps } from "../src";
 import { ShadcnCommandDialog } from "../src/actions/CommandDialog";
 import { bulkActions } from "../src/bulk-actions";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { commandPalette } from "../src/command-palette";
 import { contextMenu } from "../src/context-menu";
@@ -60,7 +61,6 @@ const base = {
   data: [{ id: "a", name: "Ada" }],
   columns: [{ key: "name" }],
   rowKey: (row: { id: string }) => row.id,
-  urlSync: false,
   forceMobile: false,
 };
 function mount(render: () => ReturnType<typeof h>) {
@@ -283,7 +283,6 @@ function mountExport(options: () => Partial<DataTableProps<Row>>) {
         data: rows,
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         ...options(),
       }),
@@ -432,7 +431,6 @@ function mountContext() {
         data: [{ id: "a", name: "Ada" }],
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         dir: "rtl",
         features: [
@@ -457,6 +455,7 @@ function mountContext() {
         classNames: {
           contextMenu: "consumer-context",
           contextMenuItem: "consumer-context-item",
+          contextMenuSeparator: "consumer-context-separator",
         },
       }),
   });
@@ -475,6 +474,12 @@ it("uses shadcn-styled menu items, semantic disabled navigation, portal and retu
   expect(menu.getAttribute("role")).toBe("menu");
   expect(menu.getAttribute("data-slot")).toBe("context-menu-content");
   expect(menu.classList.contains("consumer-context")).toBe(true);
+  const lines = [
+    ...menu.querySelectorAll('[data-adapttable-part="context-menu-separator"]'),
+  ];
+  expect(lines.length).toBeGreaterThan(0);
+  for (const line of lines)
+    expect(line.classList.contains("consumer-context-separator")).toBe(true);
   expect(menu.getAttribute("dir")).toBe("rtl");
   const disabledItem = [
     ...menu.querySelectorAll<HTMLElement>('[role="menuitem"]'),
@@ -571,6 +576,7 @@ it("renders mobile host side-panel content and keeps rejected closure controlled
         sidePanelClose: "consumer-close",
       },
       features: [
+        cards(),
         sidePanel({
           open,
           onOpenChange: close,
@@ -615,7 +621,10 @@ it("shows an empty command search, dismisses outside, and removes the feature wi
       ...base,
       forceMobile: true,
       dir: "rtl",
-      features: enabled.value ? [commandPalette({ button: true })] : [],
+      features: [
+        cards(),
+        enabled.value ? [commandPalette({ button: true })] : [],
+      ],
       classNames: {
         commandEmpty: "consumer-empty",
         commandPaletteButton: "consumer-command-trigger",
@@ -667,9 +676,10 @@ it.each([
             h(DataTable<Row>, {
               ...base,
               forceMobile: true,
-              features: enabled
-                ? [factory(), print(vi.fn(), { button: true })]
-                : [],
+              features: [
+                cards(),
+                enabled ? [factory(), print(vi.fn(), { button: true })] : [],
+              ],
             }),
         })
       );

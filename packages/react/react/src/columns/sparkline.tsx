@@ -5,6 +5,7 @@
  * library. The entry is a separate package path: a table that does not
  * import this file never pays for it.
  */
+
 import {
   finiteSparklineValues,
   SPARKLINE_DEFAULT_HEIGHT,
@@ -162,7 +163,7 @@ export function sparklineColumn<TRow>(
   return {
     ...spec.column,
     key: spec.key,
-    header: spec.header,
+    header: spec.header ?? spec.column?.header,
     accessor: (row) => {
       const values = spec.values(row);
       return (

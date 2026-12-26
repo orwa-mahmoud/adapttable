@@ -24,7 +24,6 @@ interface Person {
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features"
-      [urlSync]="false"
     />
     <p>{{ selectedIds().length }} selected</p>
   `,
@@ -57,7 +56,7 @@ the value the host supplies.
 
 The NG-ZORRO kit publishes the same `selection()` entry. Replace the root
 kit import with `@adapttable/ng-zorro`; see [getting started](./getting-started.md)
-for package installation and first-release status.
+for package installation.
 
 ## Bulk actions and all matching rows
 

@@ -23,6 +23,7 @@ import { NzCardModule } from "ng-zorro-antd/card";
 import { NzFlexModule } from "ng-zorro-antd/flex";
 import { NzProgressModule } from "ng-zorro-antd/progress";
 import { NzSpinModule } from "ng-zorro-antd/spin";
+import { NzTooltipDirective } from "ng-zorro-antd/tooltip";
 import { NzTypographyModule } from "ng-zorro-antd/typography";
 
 /** Switches between comfortable and compact rows. @internal */
@@ -38,7 +39,13 @@ import { NzTypographyModule } from "ng-zorro-antd/typography";
         nzSize="small"
         type="button"
         data-adapttable-part="density-toggle"
-        [attr.aria-label]="p.labels.density"
+        [attr.aria-label]="
+          p.labels.density +
+          ': ' +
+          (p.density === 'compact'
+            ? p.labels.densityCompact
+            : p.labels.densityComfortable)
+        "
         (click)="
           p.onDensityChange(p.density === 'compact' ? 'comfortable' : 'compact')
         "
@@ -124,28 +131,38 @@ const EXPORT_SLOTS: ExportProgressSlots = {
     AdaptExportProgressChrome,
     NzButtonModule,
     NzSpinModule,
+    NzTooltipDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
     @if (state(); as p) {
       @if (p.onExportCsv; as start) {
-        <button
-          nz-button
-          nzSize="small"
-          type="button"
-          data-adapttable-part="export-csv-button"
-          style="flex-shrink: 0; white-space: nowrap"
-          [disabled]="p.exportBusy === true || p.exportDisabled === true"
-          [attr.aria-busy]="p.exportBusy"
-          [attr.title]="p.exportDisabled ? p.exportDisabledReason : null"
-          (click)="start()"
+        @let reason = p.exportDisabled ? p.exportDisabledReason : undefined;
+        <span
+          nz-tooltip
+          [nzTooltipTitle]="reason"
+          [style.display]="reason ? 'inline-flex' : 'contents'"
+          [style.cursor]="reason ? 'not-allowed' : null"
         >
-          @if (p.exportBusy) {
-            <nz-spin aria-hidden="true" nzSize="small" />
-          }
-          <span>{{ p.exportLabel }} </span>
-        </button>
+          <button
+            nz-button
+            nzSize="small"
+            type="button"
+            data-adapttable-part="export-csv-button"
+            style="flex-shrink: 0; white-space: nowrap"
+            [style.pointer-events]="reason ? 'none' : null"
+            [disabled]="p.exportBusy === true || p.exportDisabled === true"
+            [attr.aria-busy]="p.exportBusy"
+            [attr.title]="reason ?? null"
+            (click)="start()"
+          >
+            @if (p.exportBusy) {
+              <nz-spin aria-hidden="true" nzSize="small" />
+            }
+            <span>{{ p.exportLabel }} </span>
+          </button>
+        </span>
         <adapt-export-progress-chrome
           [progress]="p.exportProgressState ?? null"
           [labels]="p.labels"

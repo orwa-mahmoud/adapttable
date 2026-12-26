@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isDangerColor } from "@adapttable/vue/adapter";
 import {
   type ButtonHTMLAttributes,
   computed,
@@ -17,6 +18,11 @@ const props = defineProps<{
 const button = shallowRef<InstanceType<typeof VBtn> | null>(null);
 const defaults = { type: "button" } satisfies ButtonHTMLAttributes;
 const attrs = computed(() => ({ ...defaults, ...controlAttrs(props.attrs) }));
+const current = computed(() => props.attrs["aria-current"] === "page");
+const color = computed(() => {
+  if (current.value) return "primary";
+  return isDangerColor(String(props.attrs["data-color"])) ? "error" : undefined;
+});
 useControlRef(
   () => {
     const element: unknown = button.value?.$el;
@@ -29,7 +35,13 @@ const Content = () => props.content;
 </script>
 
 <template>
-  <VBtn ref="button" variant="text" size="small" v-bind="attrs">
+  <VBtn
+    ref="button"
+    :variant="current ? 'tonal' : 'text'"
+    :color="color"
+    size="small"
+    v-bind="attrs"
+  >
     <Content />
   </VBtn>
 </template>

@@ -20,10 +20,13 @@ import {
   createTreeToggle,
   type EditableCellSlots,
   type FilterHeaderControlProps,
-  filterLabel,
   hasActiveHeaderFilter,
-  restoreFocusSoon,
+  headerFilterLabel,
+  returnFocus,
   type RowMoveMenuSlotProps,
+  useLatest,
+  useMobileTarget,
+  useOpenForQuestion,
 } from "@adapttable/react/adapter";
 import {
   Button as UiButton,
@@ -33,10 +36,13 @@ import {
   Popover as RadixPopover,
   Text,
 } from "@radix-ui/themes";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { FiltersIcon, iconForRowEditPart } from "../icons";
 import { AutoFilterForm } from "./AutoFilterForm";
+import { keepOnComposingEscape } from "./composingEscape";
+import { keepTakenFocus, pointerWhileOpen } from "./keepTakenFocus";
 import {
   AccentIconButton,
   Button,
@@ -92,7 +98,7 @@ export function FilterHeaderTrigger<TRow>(
           type="button"
           size="1"
           variant={active ? "soft" : "ghost"}
-          aria-label={filterLabel(props.def)}
+          aria-label={headerFilterLabel(props.def, props.labels)}
           data-adapttable-part="filter-header-trigger"
           data-active={active ? "" : undefined}
         >
@@ -102,13 +108,12 @@ export function FilterHeaderTrigger<TRow>(
       <RadixPopover.Content
         container={portalContainer}
         {...sessionProps}
-        aria-label={filterLabel(props.def)}
+        aria-label={headerFilterLabel(props.def, props.labels)}
         align="start"
         sideOffset={4}
         data-adapttable-part="filter-header-cell"
+        onEscapeKeyDown={keepOnComposingEscape}
         style={{ minWidth: "20rem", padding: 8 }}
-        onPointerDownOutside={(event) => event.preventDefault()}
-        onFocusOutside={(event) => event.preventDefault()}
         onInteractOutside={(event) => event.preventDefault()}
       >
         <AutoFilterForm
@@ -158,22 +163,19 @@ function RowMoveMenu({
   items,
   confirmation,
 }: Readonly<RowMoveMenuSlotProps>) {
+  const targetStyle = useMobileTarget();
   const portalContainer = usePortalContainer();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useOpenForQuestion(confirmation);
   const [direction, setDirection] = useState<"ltr" | "rtl">("ltr");
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const confirmationRef = useRef(confirmation);
-  confirmationRef.current = confirmation;
-  useEffect(() => {
-    if (confirmation) setOpen(true);
-  }, [confirmation]);
+  const confirmationRef = useLatest(confirmation);
 
-  const restoreTriggerFocus = () => {
-    queueMicrotask(() => restoreFocusSoon(triggerRef.current));
-  };
-  const close = () => {
-    setOpen(false);
-    restoreTriggerFocus();
+  // An open Radix menu holds on to the focus. Closed before the row moves, it
+  // leaves it to the question or to a dialog of the host's.
+  const leaveWith = (action: () => void) => {
+    flushSync(() => setOpen(false));
+    action();
+    returnFocus(triggerRef);
   };
 
   return (
@@ -188,7 +190,7 @@ function RowMoveMenu({
             );
           } else {
             setTimeout(() => confirmationRef.current?.onCancel(), 0);
-            restoreTriggerFocus();
+            returnFocus(triggerRef);
           }
           setOpen(next);
         }}
@@ -200,6 +202,7 @@ function RowMoveMenu({
             size="1"
             variant="ghost"
             color="gray"
+            style={targetStyle}
             aria-label={label}
             data-adapttable-part="row-move-menu-trigger"
             onClick={(event) => event.stopPropagation()}
@@ -208,6 +211,11 @@ function RowMoveMenu({
           </UiIconButton>
         </DropdownMenu.Trigger>
         <DropdownMenu.Content
+          // Drawn anew for a question, which then takes the focus.
+          key={confirmation ? "question" : "places"}
+          onCloseAutoFocus={(event) =>
+            keepTakenFocus(event, triggerRef.current)
+          }
           container={portalContainer}
           aria-label={label}
           align="start"
@@ -235,8 +243,7 @@ function RowMoveMenu({
                   onPointerDown={(event) => event.stopPropagation()}
                   onClick={(event) => {
                     event.stopPropagation();
-                    confirmation.onCancel();
-                    close();
+                    leaveWith(confirmation.onCancel);
                   }}
                 >
                   {confirmation.cancelLabel}
@@ -248,8 +255,7 @@ function RowMoveMenu({
                   onPointerDown={(event) => event.stopPropagation()}
                   onClick={(event) => {
                     event.stopPropagation();
-                    confirmation.onConfirm();
-                    close();
+                    leaveWith(confirmation.onConfirm);
                   }}
                 >
                   {confirmation.confirmLabel}
@@ -260,9 +266,9 @@ function RowMoveMenu({
             <Flex direction="column" gap="1">
               {items.map((item) => (
                 <DropdownMenu.Item
+                  {...pointerWhileOpen(open)}
                   key={item.id}
                   disabled={item.disabled}
-                  title={item.disabledReason}
                   data-adapttable-part="row-move-menu-item"
                   style={{
                     height: "auto",
@@ -272,10 +278,7 @@ function RowMoveMenu({
                   }}
                   onSelect={(event) => {
                     event.preventDefault();
-                    item.onSelect();
-                    setTimeout(() => {
-                      if (!confirmationRef.current) close();
-                    }, 0);
+                    leaveWith(item.onSelect);
                   }}
                 >
                   <Flex direction="column" align="start">

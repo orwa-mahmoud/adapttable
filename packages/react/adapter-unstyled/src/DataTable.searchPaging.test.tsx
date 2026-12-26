@@ -9,6 +9,10 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DataTable } from "./DataTable";
+import { search as searchFeature } from "./search";
+import { urlState } from "./url-state";
+
+const FEATURES = [searchFeature()];
 
 interface Row {
   id: string;
@@ -67,6 +71,7 @@ function FrontendHost({
   });
   return (
     <DataTable
+      features={FEATURES}
       source={source}
       columns={COLS}
       rowKey={rowKey}
@@ -89,10 +94,11 @@ describe("search across pages", () => {
     it(`finds a word on page 5 from page 3, then clears to page 1 (urlSync ${String(urlSync)})`, () => {
       render(
         <DataTable
+          features={[...(urlSync ? [urlState()] : []), ...FEATURES]}
           data={ROWS}
           columns={COLS}
           rowKey={rowKey}
-          urlSync={urlSync}
+
           defaults={{ limit: 10 }}
         />
       );

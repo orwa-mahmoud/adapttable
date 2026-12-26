@@ -10,9 +10,9 @@ import {
   toValue,
 } from "vue";
 
+import { useDataTable } from "../src/headlessDataTable";
 import { useRowSelection } from "../src/selection/selection";
 import { useFrontendData } from "../src/source/useFrontendData";
-import { useDataTable } from "../src/useDataTable";
 import { useDataTableShell } from "../src/useDataTableShell";
 interface Row {
   id: string;
@@ -281,6 +281,48 @@ it("projects skeleton, empty, refresh, errors, pagination, pins, autosize and co
   expect(typeof table.statusAnnouncement.value).toBe("string");
   scope.stop();
 });
+it("announces every level of a sort by several columns", async () => {
+  const scope = effectScope();
+  const made = scope.run(() => {
+    const base = useFrontendData({
+      data: rows,
+      columns,
+      getRowId: rowKey,
+      urlSync: false,
+    });
+    const source = shallowRef<TableSource<Row>>({ ...base.value });
+    return {
+      source,
+      table: useDataTable({
+        source,
+        columns: [
+          { key: "name", header: "Name" },
+          { key: "id", header: "Id" },
+        ],
+        rowKey,
+      }),
+    };
+  });
+  if (!made) throw new Error("missing scope");
+  const { source, table } = made;
+  await nextTick();
+  source.value = {
+    ...source.value,
+    sortLevels: [
+      { key: "name", dir: "asc" },
+      { key: "id", dir: "desc" },
+    ],
+  };
+  await nextTick();
+  const { sortedBy } = table.labels.value;
+  expect(table.statusAnnouncement.value).toBe(
+    [
+      sortedBy({ column: "Name", ascending: true }),
+      sortedBy({ column: "Id", ascending: false }),
+    ].join(". ")
+  );
+  scope.stop();
+});
 it("selection actions use core group/set semantics and current callbacks", () => {
   const scope = effectScope();
   const changes = vi.fn();
@@ -323,7 +365,6 @@ it("headless table keys follow the newest callback and exposes its live surface 
       data: rows,
       columns,
       rowKey: callback.value,
-      urlSync: false,
     }))
   );
   if (!shell) throw new Error("missing shell");
@@ -339,6 +380,26 @@ it("headless table keys follow the newest callback and exposes its live surface 
   shell.handle.focus();
   scope.stop();
   expect(shell.handle.getView()).toBeUndefined();
+});
+
+it("hands out a neutral table that agrees with the view it stands in", () => {
+  const scope = effectScope();
+  const shell = scope.run(() =>
+    useDataTableShell({ data: rows, columns, rowKey })
+  );
+  if (!shell) throw new Error("missing shell");
+  const read = () => {
+    const view = shell.handle.getView();
+    if (!view?.neutralTable) throw new Error("missing neutral table");
+    return { view, neutral: view.neutralTable };
+  };
+  const before = read().neutral.revisions.view;
+  read().view.query?.setLimit(1);
+  const { view, neutral } = read();
+  expect(view.rows).toHaveLength(1);
+  expect(neutral.rows("page")).toEqual(view.rows);
+  expect(neutral.revisions.view).toBe(before + 1);
+  scope.stop();
 });
 
 it("supports immediate search, duplicate diagnostics and reactive sort/rename projections", async () => {
@@ -368,8 +429,7 @@ it("supports immediate search, duplicate diagnostics and reactive sort/rename pr
   expect(current.source.value.search).toBe("Ada");
   current.table.setSearch("");
   current.table.toggleSort("name");
-  expect(current.table.sortBy.value).toBe("name");
-  expect(current.table.sortDir.value).toBe("asc");
+  expect(current.table.sortLevels.value).toEqual([{ key: "name", dir: "asc" }]);
   expect(current.table.canRenameColumns.value).toBe(true);
   current.table.layout.value.setName("name", "Person");
   expect(rename).toHaveBeenCalledWith("name", "Person");

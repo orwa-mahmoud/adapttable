@@ -23,6 +23,10 @@ import {
 import type { ColumnDef } from "../columnDef";
 import { fromStore, type MaybeSignalOptional, readMaybe } from "../store";
 import { tableStoreOf } from "../tableStore";
+import {
+  COLUMN_LAYOUT_DRAWING,
+  type ColumnLayoutDrawing,
+} from "./columnLayoutDrawing";
 
 /**
  * The column-layout options a table takes.
@@ -50,13 +54,26 @@ export interface ColumnLayoutOptions {
  *
  * @public
  */
-export type ColumnLayout<TRow> = UseColumnLayoutResult<TRow>;
+export interface ColumnLayout<TRow> extends UseColumnLayoutResult<TRow> {
+  /**
+   * What draws the pins and measures the columns of a layout that can change.
+   * Absent on the declared columns of a table without a layout feature.
+   */
+  readonly drawing?: ColumnLayoutDrawing;
+}
 
 /**
- * The column layout for a table's columns.
+ * The column layout for a table's columns. A layout feature brings it to a
+ * kit's table, with what draws it there.
  *
+ * @param columns - Every declared column.
+ * @param options - The host's layout options.
+ * @param injector - Owns the layout's effects.
+ * @param groups - The header groups, and whether they collapse.
  * @returns The layout as a signal, recomputed when the state or the
  *   columns move.
+ *
+ * @public
  */
 export function columnLayoutFor<TRow>(
   columns: Signal<readonly ColumnDef<TRow>[]>,
@@ -68,6 +85,23 @@ export function columnLayoutFor<TRow>(
     /** Whether the reader may collapse a group to one column. */
     readonly collapsible: boolean;
   }
+): Signal<ColumnLayout<TRow>> {
+  return drawnColumnLayout(
+    COLUMN_LAYOUT_DRAWING,
+    columns,
+    options,
+    injector,
+    groups
+  );
+}
+
+/** {@link columnLayoutFor}, drawn with `drawing`. */
+export function drawnColumnLayout<TRow>(
+  drawing: ColumnLayoutDrawing,
+  columns: Signal<readonly ColumnDef<TRow>[]>,
+  options: ColumnLayoutOptions,
+  injector: Injector,
+  groups: Parameters<typeof columnLayoutFor<TRow>>[3]
 ): Signal<ColumnLayout<TRow>> {
   const resolvedGroups = groups ?? {
     columnGroups: computed(() => new Map()),
@@ -138,6 +172,7 @@ export function columnLayoutFor<TRow>(
       pinOffset: (key) => insets.get(key),
       reset: controller.reset,
       toggleColumnGroup: controller.toggleColumnGroup,
+      drawing,
     };
   });
 }

@@ -91,6 +91,9 @@
   color: var(--adapttable-ark-ui-muted, #66758c);
   font-size: 10px;
 }
+.adapttable-ark-ui-select-icon::before {
+  content: "\25BC";
+}
 
 .adapttable-ark-ui-icon-button {
   inline-size: 34px;
@@ -163,6 +166,7 @@
 .adapttable-ark-ui-checkbox-label {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 9px;
   padding-block: 4px;
   cursor: pointer;
@@ -191,9 +195,11 @@
   padding: 16px;
 }
 
+/* Its dialog follows it on the page. It dims the panel or the drawer the dialog
+ * was opened from too, which stands on the same layer. */
 .adapttable-ark-ui-backdrop {
   position: fixed;
-  z-index: 1099;
+  z-index: 1100;
   inset: 0;
   background: rgb(12 18 31 / 42%);
 }
@@ -241,7 +247,14 @@
   outline: none;
 }
 
+/* The highlighted entry shows where the keyboard is, so the menu that holds
+   the focus draws no ring of its own. */
+.adapttable-ark-ui-menu {
+  outline: none;
+}
+
 .adapttable-ark-ui-menu-item {
+  box-sizing: border-box;
   inline-size: 100%;
 }
 
@@ -306,6 +319,20 @@
   padding: 16px;
   border-block-end: 1px solid var(--adapttable-ark-ui-border);
 }
+/* The selection bar lines up with the toolbar and keeps its actions apart. */
+.adapttable-ark-ui
+  :is(
+    [data-adapttable-part="bulk-bar"],
+    [data-adapttable-part="select-all-banner"]
+  ) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.adapttable-ark-ui [data-adapttable-part="bulk-bar"] {
+  padding: 10px 16px;
+}
 /* The search icon sits inside the field, as every kit draws it. */
 .adapttable-ark-ui-search {
   position: relative;
@@ -361,7 +388,7 @@
 }
 .adapttable-ark-ui [data-adapttable-part="sort-button"] {
   min-block-size: 28px;
-  padding: 2px 4px;
+  padding: 2px 0;
   border-color: transparent;
   background: transparent;
   color: inherit;
@@ -386,8 +413,36 @@
   background: var(--adapttable-ark-ui-accent-soft);
   border-color: #c7aff4;
 }
-.adapttable-ark-ui [data-adapttable-part="card"] {
-  margin: 12px;
+/* The list keeps the gutter at its start, so a tree's indent is the whole
+   margin of its cards there, as in every kit. */
+.adapttable-ark-ui [data-adapttable-part="cards"] {
+  column-gap: 12px;
+  padding-inline-start: 12px;
+}
+.adapttable-ark-ui [data-adapttable-part="card"],
+.adapttable-ark-ui :where([data-adapttable-part="cards"]) > [data-row-id] {
+  margin-block: 12px;
+  margin-inline: 0 12px;
+  padding: 16px;
+  border: 1px solid var(--adapttable-ark-ui-border);
+  border-radius: 10px;
+}
+/* What stands between the cards keeps their gutter; a pinned total is a card
+   of its own. */
+.adapttable-ark-ui
+  [data-adapttable-part="cards"]
+  > :not([data-adapttable-part="card"]) {
+  margin-inline: 0 12px;
+}
+.adapttable-ark-ui
+  [data-adapttable-part="cards"]
+  > :is(
+    [data-adapttable-part="summary-card"],
+    [data-adapttable-part="group-card"],
+    [data-adapttable-part="group-footer-card"],
+    [data-adapttable-part="group-more-card"]
+  ) {
+  margin-block: 12px;
   padding: 16px;
   border: 1px solid var(--adapttable-ark-ui-border);
   border-radius: 10px;
@@ -515,6 +570,7 @@
   border: 1px solid var(--adapttable-ark-ui-border);
   border-radius: var(--adapttable-ark-ui-radius);
   background: var(--adapttable-ark-ui-background);
+  box-shadow: 0 8px 28px rgb(24 34 52 / 18%);
 }
 .adapttable-ark-ui-progress {
   overflow: hidden;
@@ -559,6 +615,16 @@
   block-size: 1px;
   background: var(--adapttable-ark-ui-border, #dce2eb);
 }
+.adapttable-ark-ui-menu-item-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adapttable-ark-ui-button[data-danger]:not(
+    :disabled,
+    .adapttable-ark-ui-button--primary
+  ),
 .adapttable-ark-ui-menu-item[data-danger] {
   color: #b91c1c;
 }
@@ -705,15 +771,21 @@
 
 .adapttable-ark-ui-assistant-panel,
 .adapttable-ark-ui-assistant-window {
+  box-sizing: border-box;
   inline-size: min(28rem, 100%);
-  min-block-size: 24rem;
   overflow: hidden;
   padding: 0.75rem;
+}
+/* The window takes its height from the space there is over the page. */
+.adapttable-ark-ui-assistant-panel {
+  min-block-size: 24rem;
 }
 .adapttable-ark-ui-assistant-sheet {
   position: fixed;
   inset-block: 0;
   inset-inline-end: 0;
+  box-sizing: border-box;
+  padding: 1rem;
   /* Match the fixed containing block, including classic scrollbar gutters. */
   inline-size: min(30rem, 100%);
   border-radius: 0;
@@ -759,6 +831,13 @@
   border: 1px solid var(--adapttable-ark-ui-border, #dce2eb);
   border-radius: 9px;
   padding: 0.75rem;
+}
+/* A measure's aggregation sits on the line with its name. */
+.adapttable-ark-ui-pivot
+  [data-adapttable-part="pivot-field"]
+  > :not(span, button) {
+  flex: 0 1 8rem;
+  inline-size: 8rem;
 }
 
 .adapttable-ark-ui-density {
@@ -860,25 +939,42 @@
   min-block-size: 2rem;
 }
 @media (max-width: 767px) {
-  .adapttable-ark-ui [data-adapttable-part="chip-remove"] {
+  .adapttable-ark-ui
+    :is(
+      [data-adapttable-part="chip-remove"],
+      [data-adapttable-part="row-reorder-handle"]
+    ) {
     min-inline-size: 44px;
     min-block-size: 44px;
   }
 }
+/* The move menu beside a row's grip stays on one line. */
+.adapttable-ark-ui
+  [data-adapttable-part="reorder-cell"]
+  [data-adapttable-part="row-move-menu-trigger"] {
+  white-space: nowrap;
+}
 
-/* Card fields use the available card width, including embedded phone previews. */
+/* The title takes the card's width; only a field has a label beside it. */
+.adapttable-ark-ui :not(dl) > [data-adapttable-part="card-row"] {
+  display: block;
+  min-inline-size: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Card fields: one to a line, the label beside its value. */
 .adapttable-ark-ui dl:has(> [data-adapttable-part="card-row"]) {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-  gap: 0.75rem;
+  gap: 0.5rem;
   margin: 0.75rem 0;
   min-inline-size: 0;
 }
 .adapttable-ark-ui dl > [data-adapttable-part="card-row"] {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.25rem;
+  display: grid;
+  grid-template-columns: minmax(6rem, 2fr) 3fr;
+  align-items: baseline;
+  gap: 0.5rem;
   min-inline-size: 0;
   padding: 0.625rem;
   border: 0;
@@ -922,21 +1018,35 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-block-start: 0.75rem;
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid
-    color-mix(in srgb, currentColor 15%, transparent);
 }
-.adapttable-ark-ui [data-adapttable-part="card"][data-selected] {
+/* Save and Cancel stand apart, in a row, a card and the batch bar. */
+.adapttable-ark-ui
+  :is(
+    [data-adapttable-part="row-edit-actions"],
+    [data-adapttable-part="batch-edit-bar"]
+  ) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* The detail stands apart from what is above it. */
+.adapttable-ark-ui [data-adapttable-part="card-detail"] {
+  margin-block-start: 0.75rem;
+}
+.adapttable-ark-ui [data-adapttable-part="card"][data-selected],
+.adapttable-ark-ui
+  :where([data-adapttable-part="cards"])
+  > [data-row-id][data-selected] {
   outline: 2px solid var(--adapttable-ark-ui-accent);
   outline-offset: -2px;
 }
 
 .adapttable-ark-ui
-  [data-adapttable-part="card"]
+  [data-adapttable-part="cards"]
   [data-adapttable-part="action-button"],
 .adapttable-ark-ui
-  [data-adapttable-part="card"]
+  [data-adapttable-part="cards"]
   [data-adapttable-part="row-actions-trigger"] {
   min-inline-size: 44px;
   min-block-size: 44px;
@@ -944,13 +1054,17 @@
 
 /* Editing and hierarchy actions remain comfortable in embedded phone cards. */
 .adapttable-ark-ui
-  [data-adapttable-part="card"]
+  [data-adapttable-part="cards"]
   :is(
     [data-adapttable-part="row-edit-begin"],
     [data-adapttable-part="row-edit-save"],
     [data-adapttable-part="row-edit-cancel"],
     [data-adapttable-part="expand-button"],
-    [data-adapttable-part="tree-toggle"]
+    [data-adapttable-part="tree-toggle"],
+    [data-adapttable-part="row-reorder-up"],
+    [data-adapttable-part="row-reorder-down"],
+    [data-adapttable-part="group-toggle"],
+    [data-adapttable-part="edit-cell-activate"]
   ) {
   min-width: 44px;
   min-height: 44px;
@@ -958,7 +1072,7 @@
 }
 
 /* A pinned column's pin button fills with the accent colour. */
-.adapttable-ark-ui-button[data-adapttable-part="column-menu-pin"][aria-pressed="true"] {
+.adapttable-ark-ui-button[data-adapttable-part="column-menu-pin"][data-active] {
   border-color: var(--adapttable-ark-ui-accent);
   background: var(--adapttable-ark-ui-accent);
   color: var(--adapttable-ark-ui-background);

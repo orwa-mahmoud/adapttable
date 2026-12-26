@@ -5,7 +5,7 @@
  * these cover is the wiring — every control reaching the find state it belongs
  * to, and the keyboard that walks matches and closes without leaving the box.
  */
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { findBarTestSlots } from "../internal/chromeTestSlots";
@@ -44,6 +44,50 @@ describe("FindBar", () => {
   it("focuses the box the reader just opened", () => {
     render(<FindBarChrome slots={findBarTestSlots} find={stateFor()} />);
     expect(part("find-input")).toHaveFocus();
+  });
+
+  it("hands focus back when it closes", async () => {
+    const bar = (open: boolean) => (
+      <>
+        <button type="button">Opener</button>
+        <FindBarChrome slots={findBarTestSlots} find={stateFor({ open })} />
+      </>
+    );
+    const { rerender } = render(bar(false));
+    screen.getByRole("button", { name: "Opener" }).focus();
+    rerender(bar(true));
+    expect(part("find-input")).toHaveFocus();
+    rerender(bar(false));
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Opener" })).toHaveFocus();
+    });
+  });
+
+  it("leaves the focus where the reader moved it when the bar draws again", () => {
+    // A kit whose input takes a new ref on every render.
+    const Search: typeof findBarTestSlots.Search = (props) =>
+      findBarTestSlots.Search({
+        ...props,
+        focusRef: (field) => props.focusRef(field),
+      });
+    const page = (query: string) => (
+      <>
+        <button type="button">Elsewhere</button>
+        <FindBarChrome
+          slots={{ ...findBarTestSlots, Search }}
+          find={stateFor({ query })}
+        />
+      </>
+    );
+    const { rerender } = render(page("a"));
+    expect(part("find-input")).toHaveFocus();
+    const elsewhere = screen.getByRole("button", { name: "Elsewhere" });
+    elsewhere.focus();
+
+    rerender(page("ad"));
+
+    expect(part("find-input")).toHaveValue("ad");
+    expect(elsewhere).toHaveFocus();
   });
 
   it("reports what the reader types", () => {

@@ -193,7 +193,7 @@ function measuredGap(
   const inner = cell.getBoundingClientRect();
   const fromLeft = inner.left - outer.left;
   const fromRight = outer.right - inner.right;
-  return (side === "start") !== rtl ? fromLeft : fromRight;
+  return (side === "start") === rtl ? fromRight : fromLeft;
 }
 
 /** The gap a table's border and cell spacing make, for a cell not at rest. */
@@ -708,6 +708,8 @@ export interface ChromeExtraSlot<TNode = unknown, TStyle = unknown> {
   render?: () => TNode;
   /** Style that makes the row fill its band. */
   fillStyle?: TStyle;
+  /** Its place among all the entries a window counts, when it counts them. */
+  windowIndex?: number;
 }
 
 /**
@@ -738,6 +740,8 @@ export interface ChromeGroupSlot<TRow> {
   key: string;
   /** The group header this slot renders. */
   entry: ChromeGroupEntry<TRow>;
+  /** Its place among all the entries a window counts, when it counts them. */
+  windowIndex?: number;
 }
 
 /**
@@ -783,7 +787,7 @@ export function columnTextAlign(
 }
 
 /**
- * The multi-sort level for a column, if the chain has one.
+ * The sort level of a column, when the table is sorted by it.
  *
  * @public
  */
@@ -795,7 +799,8 @@ export function sortLevelOf(
 }
 
 /**
- * A column's 1-based position in the sort chain, for a header badge.
+ * A column's 1-based position in a sort by several columns, for a header
+ * badge; `undefined` while one column alone is sorted.
  *
  * @public
  */
@@ -804,22 +809,24 @@ export function sortIndexOf(
   key: string
 ): number | undefined {
   const index = levels.findIndex((level) => level.key === key);
-  return index === -1 ? undefined : index + 1;
+  return index === -1 || levels.length < 2 ? undefined : index + 1;
 }
 
 /**
  * The `aria-sort` a sortable header announces.
  *
+ * @param column - The header's column.
+ * @param dir - The direction the table sorts the column in, if it does.
+ *
  * @public
  */
 export function columnAriaSort(
   column: { readonly key: string; readonly sortable?: boolean },
-  sortBy: string | undefined,
-  sortDir: SortDirection | undefined
+  dir: SortDirection | undefined
 ): "ascending" | "descending" | "none" | undefined {
   if (!column.sortable) return undefined;
-  if (sortBy !== column.key) return "none";
-  return sortDir === "asc" ? "ascending" : "descending";
+  if (dir === undefined) return "none";
+  return dir === "asc" ? "ascending" : "descending";
 }
 
 /* ── Prop getters ──────────────────────────────────────────────────── */
@@ -830,11 +837,7 @@ export function columnAriaSort(
  * @public
  */
 export interface ChromeSortState {
-  /** Single sort key. */
-  readonly sortBy: string | undefined;
-  /** Single sort direction. */
-  readonly sortDir: SortDirection | undefined;
-  /** Multi-column sort chain. */
+  /** The columns the rows are sorted by, first level first; empty when unsorted. */
   readonly sortLevels: readonly { key: string; dir: SortDirection }[];
 }
 
@@ -889,7 +892,6 @@ export function headerCellAttributes<TRow>(
   "data-column-key": string;
   style: CssProperties;
 } {
-  const level = sortLevelOf(sort.sortLevels, column.key);
   return {
     role: "columnheader",
     // The HTML half of the statement the role makes, so a cell's header
@@ -897,8 +899,7 @@ export function headerCellAttributes<TRow>(
     scope: "col",
     "aria-sort": columnAriaSort(
       column,
-      level?.key ?? sort.sortBy,
-      level?.dir ?? sort.sortDir
+      sortLevelOf(sort.sortLevels, column.key)?.dir
     ),
     "data-sort-index": sortIndexOf(sort.sortLevels, column.key),
     "data-column-key": column.key,
@@ -908,7 +909,7 @@ export function headerCellAttributes<TRow>(
 
 /**
  * The attributes of a header's sort button. A shift-click adds the column
- * to a multi-sort chain when multi-sort is on; a plain click single-sorts.
+ * to the sort when multi-sort is on; a plain click sorts by it alone.
  *
  * @public
  */

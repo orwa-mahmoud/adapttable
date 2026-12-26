@@ -8,10 +8,12 @@ import { buildPrintDocument } from '@adapttable/vue/pdf';
 import { buildPrintTableHtml } from '@adapttable/vue/pdf';
 import { buildTablePdf } from '@adapttable/vue/pdf';
 import { ExportPdfOptions } from '@adapttable/vue/pdf';
+import { NoCall } from '@adapttable/vue';
 import { openPrintLayout } from '@adapttable/vue/pdf';
 import { pdfWriter } from '@adapttable/vue/pdf';
 import { printStyles } from '@adapttable/vue/pdf';
 import { printTable } from '@adapttable/vue/pdf';
+import { RowTypedFeature } from '@adapttable/vue';
 import { StaticTableFeature } from '@adapttable/vue';
 import { TableFeature } from '@adapttable/vue';
 
@@ -23,6 +25,9 @@ export { buildTablePdf }
 
 // @public
 export function exportPdf(options?: boolean): StaticTableFeature;
+
+// @public
+export function exportPdf<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 
 // @public (undocumented)
 export function exportPdf<TRow>(options?: boolean | ExportPdfOptions<TRow>): TableFeature<TRow>;

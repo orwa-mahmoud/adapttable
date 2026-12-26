@@ -34,6 +34,8 @@ import {
   Component,
   computed,
   type ElementRef,
+  inject,
+  Injector,
   input,
   type TemplateRef,
   type Type,
@@ -42,6 +44,7 @@ import {
 
 import { AdaptLiveRegion } from "../a11y/liveRegion";
 import { AdaptControl } from "../control";
+import { keepFocusNear } from "../focus/keepFocusNear";
 
 /**
  * The kit's controls for the grouping strip. Each is a standalone component
@@ -187,7 +190,8 @@ function drawGroupingPanel(
   mobile: boolean,
   dir: Direction | undefined,
   onRemoveAggregate: (key: string) => void,
-  onToggleAggregate: (value: string, checked: boolean) => void
+  onToggleAggregate: (value: string, checked: boolean) => void,
+  onRemove: (key: string) => void
 ): PanelDraw {
   const byKey = new Map(columns.map((column) => [column.key, column]));
   const plan = groupingDropPlan(state.groupBy, state.drag);
@@ -208,7 +212,7 @@ function drawGroupingPanel(
         dragProps: state.chipDragProps(key),
         keyboardProps: state.chipKeyboardProps(key, label),
         onRemove: () => {
-          state.remove(key);
+          onRemove(key);
         },
         removeLabel: labels.removeGroupingColumn(label),
         "data-adapttable-part": "grouping-chip",
@@ -489,6 +493,7 @@ export class AdaptGroupingPanelView<TRow> {
   private readonly body = viewChild.required<TemplateRef<unknown>>("body");
   private readonly root = viewChild<ElementRef<HTMLElement>>("root");
   private pendingRemovalIndex: number | null = null;
+  private readonly injector = inject(Injector);
 
   constructor() {
     // Focus moves after the removed aggregation's control is gone, so a
@@ -524,6 +529,10 @@ export class AdaptGroupingPanelView<TRow> {
         }
         this.noteRemoval(value);
         this.state().removeAggregate(value);
+      },
+      (key) => {
+        keepFocusNear("grouping-panel", this.injector);
+        this.state().remove(key);
       }
     )
   );

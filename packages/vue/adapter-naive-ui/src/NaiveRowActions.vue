@@ -2,6 +2,7 @@
 import type { Direction, RowActionControl } from "@adapttable/vue";
 import {
   rowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
   scheduleTick,
 } from "@adapttable/vue/adapter";
@@ -16,6 +17,7 @@ import {
 } from "vue";
 
 import { naiveButton } from "./controls/button";
+import { useNaiveOverlayContainer } from "./controls/overlayContainer";
 
 defineOptions({ name: "NaiveRowActions" });
 const props = defineProps<{
@@ -25,14 +27,40 @@ const props = defineProps<{
   readonly dir?: Direction;
   readonly classNames?: {
     readonly actionButton?: string;
+    readonly rowActionsList?: string;
     readonly rowActionsMenu?: string;
     readonly rowActionsTrigger?: string;
   };
 }>();
 const open = shallowRef(false);
 const trigger = shallowRef<HTMLElement | null>(null);
+const container = useNaiveOverlayContainer();
+const enabledActions = (surface: Element): HTMLElement[] => [
+  ...surface.querySelectorAll<HTMLElement>("button:not(:disabled)"),
+];
+let menu: unknown = null;
+/** The menu mounts beside the table's other overlays, so focus goes to it. */
+function focusMenu(element: unknown): void {
+  if (element === menu) return;
+  menu = element;
+  if (!(element instanceof HTMLElement)) return;
+  scheduleTick(() =>
+    enabledActions(element)[0]?.focus({ preventScroll: true })
+  );
+}
+/** Tab past either end of the menu leaves it, as Escape does. */
+function leavesMenu(event: KeyboardEvent): boolean {
+  if (event.key !== "Tab" || !(event.currentTarget instanceof HTMLElement))
+    return false;
+  const actions = enabledActions(event.currentTarget);
+  const edge = event.shiftKey ? 0 : actions.length - 1;
+  return (
+    event.target instanceof HTMLElement &&
+    actions.indexOf(event.target) === edge
+  );
+}
 function dismiss(event: KeyboardEvent): void {
-  if (event.key !== "Escape" || !open.value) return;
+  if (!open.value || (event.key !== "Escape" && !leavesMenu(event))) return;
   event.preventDefault();
   event.stopPropagation();
   open.value = false;
@@ -44,25 +72,39 @@ const surfaceAttrs = computed<HTMLAttributes>(() => ({
   "aria-label": props.label,
   dir: props.dir,
   "data-adapttable-part": "row-actions-menu",
-  class: props.classNames?.rowActionsMenu,
+  class: [props.classNames?.rowActionsMenu, props.classNames?.rowActionsList],
+  style: { padding: "4px" },
   onKeydown: dismiss,
   onPointerdown: (event: PointerEvent) => event.stopPropagation(),
 }));
-const Actions = () =>
+/**
+ * A chosen action closes the menu, and focus goes back to its button before
+ * the action runs, so a surface the action opens returns focus there.
+ */
+function closeToTrigger(event: MouseEvent): void {
+  event.stopPropagation();
+  if (!open.value) return;
+  open.value = false;
+  trigger.value?.focus({ preventScroll: true });
+}
+const Actions = ({ menu = false }: { readonly menu?: boolean }) =>
   h(
     Fragment,
     null,
     props.controls.map((control) =>
       naiveButton(
-        mergeProps(control.attrs, {
+        mergeProps({ onClick: closeToTrigger }, control.attrs, {
           key: control.key,
           class: props.classNames?.actionButton,
-          onClick: (event: MouseEvent) => {
-            event.stopPropagation();
-            open.value = false;
-          },
+          style: menu
+            ? { width: "100%", justifyContent: "flex-start" }
+            : undefined,
         }),
-        rowActionContent(control)
+        menu ? control.label : rowActionContent(control),
+        { quaternary: menu },
+        menu && rowActionIconOnly(control)
+          ? () => rowActionContent(control)
+          : undefined
       )
     )
   );
@@ -90,13 +132,15 @@ const Trigger = () =>
     v-bind="surfaceAttrs"
     :show="open"
     trigger="click"
-    :to="false"
+    :to="container()"
     :placement="dir === 'rtl' ? 'bottom-start' : 'bottom-end'"
     :show-arrow="false"
     @update:show="open = $event"
   >
     <template #trigger><Trigger /></template>
-    <Actions />
+    <div :ref="focusMenu" style="display: flex; flex-direction: column">
+      <Actions :menu="true" />
+    </div>
   </NPopover>
   <Actions v-else />
 </template>

@@ -10,29 +10,79 @@ import {
 import { dirname, extname, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { KITS } from "./detect";
-import { findPackageManager } from "./findPackageManager";
-import { migrateVueScripts, type MigrationResult } from "./importMigration";
-import { InitError, type InitIO, type InitOptions, runInit } from "./init";
-import { migrateV3Source } from "./migrateV3";
-import { migrateV4File, migrateV4Source } from "./migrateV4";
-import { migrateV5Source } from "./migrateV5";
+import type { KitInfo } from "./detect";
+import type { MigrationResult } from "./importMigration";
+import type { InitIO, InitOptions } from "./init";
+import { InitError } from "./initError";
+import type { FileResult } from "./steps";
 
-/** Each migrate command and the transform it applies. */
-const MIGRATIONS: Readonly<
-  Record<string, (source: string) => MigrationResult>
-> = {
-  "migrate-v3": migrateV3Source,
-  "migrate-v4": migrateV4Source,
-  "migrate-v5": migrateV5Source,
+/**
+ * What a migrate command does to one file: its source and its path in, and
+ * whether the result is only looked at. A result may hold the templates the
+ * file names, each by its path from it.
+ */
+type FileMigration = (
+  source: string,
+  file: string,
+  check: boolean
+) => MigrationResult & Partial<Pick<FileResult, "beside">>;
+
+/** The result of a migration that leaves a file as it is. */
+function untouched(source: string): MigrationResult {
+  return { code: source, changed: false, movedImports: 0, issues: [] };
+}
+
+/**
+ * A migration of script source, applied to a file by its kind: the script
+ * blocks of a Vue component, nothing in an Angular template, the whole of a
+ * script file.
+ */
+async function scriptMigration(
+  load: () => Promise<(source: string) => MigrationResult>
+): Promise<FileMigration> {
+  const [migrate, { migrateVueScripts }] = await Promise.all([
+    load(),
+    import("./importMigration"),
+  ]);
+  return (source, file) => {
+    if (file.endsWith(".vue")) return migrateVueScripts(source, migrate);
+    if (file.endsWith(".html")) return untouched(source);
+    return migrate(source);
+  };
+}
+
+/**
+ * Each migrate command and the loader of its transform. A command's code is
+ * read from disk when that command runs, so `--help`, `init` and each
+ * migration start without parsing the others.
+ */
+const MIGRATIONS: Readonly<Record<string, () => Promise<FileMigration>>> = {
+  "migrate-v3": () =>
+    scriptMigration(async () => (await import("./migrateV3")).migrateV3Source),
+  "migrate-v4": async () => (await import("./migrateV4")).migrateV4File,
+  "migrate-v5": () =>
+    scriptMigration(async () => (await import("./migrateV5")).migrateV5Source),
+  "migrate-v6": async () => {
+    const { migrateV6File } = await import("./migrateV6");
+    return (source, file, check) => {
+      if (file.endsWith(".html")) return untouched(source);
+      const readBeside = (path: string): string | undefined => {
+        const beside = resolve(dirname(file), path);
+        return existsSync(beside) ? readFileSync(beside, "utf8") : undefined;
+      };
+      return migrateV6File(source, readBeside, check ? "read" : "written");
+    };
+  },
 };
 
 const SOURCE_EXTENSIONS = new Set([
   ".cjs",
+  ".cts",
   ".html",
   ".js",
   ".jsx",
   ".mjs",
+  ".mts",
   ".ts",
   ".tsx",
   ".vue",
@@ -100,45 +150,36 @@ function sourceFiles(path: string): string[] {
 }
 
 function migrateFile(
-  command: string,
   cwd: string,
   file: string,
   check: boolean,
-  migrate: (source: string) => MigrationResult
+  migrate: FileMigration
 ): { changedFiles: number; movedImports: number; issueCount: number } {
   const source = readFileSync(file, "utf8");
-  const result = migratedSource(command, file, source, migrate);
+  const result = migrate(source, file, check);
+  const { beside = [] } = result;
   const displayPath = relative(cwd, file) || file;
-  if (result.changed && !check) writeFileSync(file, result.code, "utf8");
+  const ownChange = result.code !== source;
+  if (!check) {
+    if (ownChange) writeFileSync(file, result.code, "utf8");
+    for (const { path, code } of beside)
+      writeFileSync(resolve(dirname(file), path), code, "utf8");
+  }
   for (const issue of result.issues) {
     console.error(
       `${displayPath}:${issue.line}:${issue.column} ${issue.message}`
     );
   }
   return {
-    changedFiles: result.changed ? 1 : 0,
+    changedFiles: (ownChange ? 1 : 0) + beside.length,
     movedImports: result.movedImports,
     issueCount: result.issues.length,
   };
 }
 
-function migratedSource(
-  command: string,
-  file: string,
-  source: string,
-  migrate: (source: string) => MigrationResult
-): MigrationResult {
-  if (command === "migrate-v4") return migrateV4File(source, file);
-  if (file.endsWith(".vue")) return migrateVueScripts(source, migrate);
-  if (file.endsWith(".html")) {
-    return { code: source, changed: false, movedImports: 0, issues: [] };
-  }
-  return migrate(source);
-}
-
 function runMigrate(
   command: string,
-  migrate: (source: string) => MigrationResult,
+  migrate: FileMigration,
   cwd: string,
   argv: readonly string[]
 ): number {
@@ -164,7 +205,7 @@ function runMigrate(
   let issueCount = 0;
 
   for (const file of files) {
-    const result = migrateFile(command, root, file, check, migrate);
+    const result = migrateFile(root, file, check, migrate);
     changedFiles += result.changedFiles;
     movedImports += result.movedImports;
     issueCount += result.issueCount;
@@ -183,7 +224,11 @@ function runMigrate(
   return issueCount > 0 ? 1 : 0;
 }
 
-function initOptions(argv: readonly string[]): InitOptions {
+/** The options written after `init`; `--kit=<kit>` reads as `--kit <kit>`. */
+function initOptions(
+  argv: readonly string[],
+  kits: readonly KitInfo[]
+): InitOptions {
   const args = argv.flatMap((argument) =>
     argument.startsWith("--kit=") ? argument.split("=", 2) : [argument]
   );
@@ -194,14 +239,30 @@ function initOptions(argv: readonly string[]): InitOptions {
     if (argument !== "--kit")
       throw new InitError(`Unknown init option: ${argument}`);
     const name = args[++index];
-    kit = KITS.find((entry) => entry.kit === name)?.kit;
+    kit = kits.find((entry) => entry.kit === name)?.kit;
     if (kit === undefined)
       throw new InitError(`Unknown kit: ${name ?? "(missing --kit value)"}`);
   }
   return { force: args.includes("--force"), kit };
 }
 
-function main(argv: readonly string[], cwd: string): number {
+/** Scaffold a table into the project at `cwd`. */
+async function runInitCommand(
+  argv: readonly string[],
+  cwd: string
+): Promise<void> {
+  const [{ runInit }, { KITS }, { findPackageManager }] = await Promise.all([
+    import("./init"),
+    import("./detect"),
+    import("./findPackageManager"),
+  ]);
+  runInit(createNodeIO(cwd), {
+    ...initOptions(argv.slice(1), KITS),
+    packageManager: findPackageManager(cwd),
+  });
+}
+
+async function main(argv: readonly string[], cwd: string): Promise<number> {
   const command = argv[0];
   // A bare `adapttable` must never write files — require the explicit
   // command and show usage instead.
@@ -212,7 +273,7 @@ function main(argv: readonly string[], cwd: string): number {
     argv.includes("-h")
   ) {
     console.log(
-      "Usage:\n  adapttable init [--force] [--kit <kit>]\n  adapttable migrate-v3 [paths...] [--check]\n  adapttable migrate-v4 [paths...] [--check]\n  adapttable migrate-v5 [paths...] [--check]\n  adapttable --version\n\nScaffold a table or migrate the provably safe parts of v2, v3 or v4 source."
+      "Usage:\n  adapttable init [--force] [--kit <kit>]\n  adapttable migrate-v3 [paths...] [--check]\n  adapttable migrate-v4 [paths...] [--check]\n  adapttable migrate-v5 [paths...] [--check]\n  adapttable migrate-v6 [paths...] [--check]\n  adapttable --version\n\nScaffold a table, or migrate the provably safe parts of v2, v3, v4 or v5 source. migrate-v6 also upgrades Vue tables to 0.13 and Angular tables to 0.17."
     );
     return 0;
   }
@@ -224,23 +285,23 @@ function main(argv: readonly string[], cwd: string): number {
     console.log((JSON.parse(manifest) as { version: string }).version);
     return 0;
   }
-  const migrate = MIGRATIONS[command];
-  if (command !== "init" && migrate === undefined) {
+  const loadMigration = Object.hasOwn(MIGRATIONS, command)
+    ? MIGRATIONS[command]
+    : undefined;
+  if (command !== "init" && loadMigration === undefined) {
     console.error(
-      `Unknown command "${command}". Try: adapttable init, adapttable migrate-v3, adapttable migrate-v4 or adapttable migrate-v5`
+      `Unknown command "${command}". Try: adapttable init, adapttable migrate-v3, adapttable migrate-v4, adapttable migrate-v5 or adapttable migrate-v6`
     );
     return 1;
   }
 
   try {
-    if (migrate) {
-      return runMigrate(command, migrate, cwd, argv.slice(1));
+    // The command's code loads before any file is read or written, so a
+    // failed load reports and changes nothing.
+    if (loadMigration) {
+      return runMigrate(command, await loadMigration(), cwd, argv.slice(1));
     }
-    const io = createNodeIO(cwd);
-    runInit(io, {
-      ...initOptions(argv.slice(1)),
-      packageManager: findPackageManager(cwd),
-    });
+    await runInitCommand(argv, cwd);
     return 0;
   } catch (error) {
     const message = error instanceof InitError ? error.message : String(error);
@@ -254,7 +315,7 @@ function main(argv: readonly string[], cwd: string): number {
 export function runCli(
   argv: readonly string[],
   cwd: string = process.cwd()
-): number {
+): Promise<number> {
   return main(argv, cwd);
 }
 
@@ -267,18 +328,18 @@ export function runCli(
  *   path is compared after resolving its links.
  * @param argv - Arguments after the program path.
  */
-export function runCliEntry(
+export async function runCliEntry(
   moduleUrl: string,
   entry: string | undefined = process.argv[1],
   argv: readonly string[] = process.argv.slice(2)
-): void {
+): Promise<void> {
   if (
     entry &&
     existsSync(entry) &&
     moduleUrl === pathToFileURL(realpathSync(entry)).href
   ) {
-    process.exit(runCli(argv));
+    process.exit(await runCli(argv));
   }
 }
 
-runCliEntry(import.meta.url);
+await runCliEntry(import.meta.url);

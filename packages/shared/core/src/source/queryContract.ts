@@ -13,12 +13,13 @@
  * something the source did not sign up for — silence there would look like a
  * bug in the table rather than a gap in the integration.
  */
-import type { ExtraFilters, SortDirection } from "../contracts/columns";
-import type {
-  QueryCondition,
-  QueryExtensions,
-  QueryFilterGroup,
-  QuerySupport,
+import type { ExtraFilters } from "../contracts/columns";
+import {
+  type QueryCondition,
+  type QueryExtensions,
+  type QueryFilterGroup,
+  type QuerySupport,
+  type SortLevel,
 } from "../contracts/query";
 import { devWarn } from "../utils/devWarn";
 export type {
@@ -119,6 +120,8 @@ export interface QueryContribution {
    * rather than substituting what happens to be loaded.
    */
   readonly total?: number;
+  /** Pages the reader can reach, when the source cannot count its rows. */
+  readonly pageCount?: number;
   /**
    * The table's default page size, so a rows-per-page list can keep it
    * after the reader picks another size.
@@ -126,18 +129,16 @@ export interface QueryContribution {
   readonly defaultLimit?: number;
   /** The committed search text. */
   readonly search: string;
-  /** Active sort key, when one is set. */
-  readonly sortBy?: string;
-  /** Active sort direction. */
-  readonly sortDir?: SortDirection;
+  /** The columns the rows are sorted by, first level first; empty when unsorted. */
+  readonly sortLevels?: readonly SortLevel[];
   /** Set the 1-based page. */
   readonly setPage: (page: number) => void;
   /** Set the page size. */
   readonly setLimit: (limit: number) => void;
   /** Set or clear the committed search text. */
   readonly setSearch: (search: string) => void;
-  /** Set or clear the single-column sort. */
-  readonly setSort: (key?: string, dir?: SortDirection) => void;
+  /** Replace the sort; an empty list clears it. */
+  readonly setSortLevels: (levels: readonly SortLevel[]) => void;
   /** Applied extra filters. */
   readonly extra?: ExtraFilters;
   /** Replace the applied extra filters. */

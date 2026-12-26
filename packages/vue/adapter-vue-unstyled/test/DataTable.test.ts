@@ -19,6 +19,8 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 import { useChangedCellFlash } from "../src/stream";
 interface Row {
@@ -38,8 +40,8 @@ const columns: readonly ColumnDef<Row>[] = [
 const defaults: DataTableProps<Row> = {
   data: rows,
   columns,
+  features: [search()],
   rowKey: (row) => row.id,
-  urlSync: false,
   paginationMode: "paged",
   searchDebounceMs: 0,
 };
@@ -91,7 +93,7 @@ describe("native DataTable", () => {
     const update = vi.fn();
     const fixture = mount(
       {
-        features: [selection({ onSelectionChange: update })],
+        features: [search(), selection({ onSelectionChange: update })],
         defaults: { limit: 1 },
         tableLabel: "People",
         dir: "rtl",
@@ -147,6 +149,7 @@ describe("native DataTable", () => {
     const selectedIds = shallowRef<readonly string[]>([]);
     const fixture = mount({
       features: [
+        search(),
         selection({
           selectedIds,
           onSelectionChange: update,
@@ -175,6 +178,7 @@ describe("native DataTable", () => {
     });
     const fixture = mount({
       features: [
+        search(),
         selection({
           selectedIds,
           onSelectionChange: update,
@@ -189,7 +193,7 @@ describe("native DataTable", () => {
   });
   it("renders mobile cards with native sort and selection, respecting RTL and card parts", async () => {
     const fixture = mount({
-      features: [selection()],
+      features: [search(), cards(), selection()],
       forceMobile: true,
       dir: "rtl",
       classNames: {
@@ -340,11 +344,11 @@ describe("native DataTable", () => {
     );
     if (!source) throw new Error("Source was not created");
     cleanup.push(() => scope.stop());
-    const fixture = mount({ features: [feature] });
+    const fixture = mount({ features: [search(), feature] });
     expect(mounted).toHaveBeenCalledTimes(1);
     fixture.props.value = {
       ...fixture.props.value,
-      features: [feature],
+      features: [search(), feature],
       source: source.value,
     };
     await nextTick();

@@ -7,6 +7,7 @@
  * feature publishes its bundle as `EDITING_STATE`) and a column sets
  * `editable`.
  */
+
 import { type CellEditingState } from "@adapttable/core";
 import {
   cellEditingView,

@@ -1,6 +1,7 @@
 import type { ColumnModelEditor, SortableValue } from "../contracts/columns";
 import type { RowCallback } from "../contracts/rowCallback";
 import type { DisplayValue } from "../display";
+import { dateDayText, localDateTimeInput } from "../export/dateText";
 import {
   currentFeatureHost,
   type FeatureHostState,
@@ -341,9 +342,12 @@ function resolveEditorValue(
   host?: FeatureHostState
 ): CellEditor {
   let resolved: CellEditor;
-  if (typeof editor === "string" && BUILTIN_EDITORS.has(editor)) {
-    resolved = editor as CellEditor;
-  } else if (typeof editor !== "string") {
+  if (typeof editor === "string") {
+    const render = BUILTIN_EDITORS.has(editor)
+      ? undefined
+      : (host ?? currentFeatureHost())?.editors.get(editor);
+    resolved = render ? { type: "custom", render } : (editor as CellEditor);
+  } else {
     // Accept the object spelling of a built-in editor ({ type: "number" })
     // the way the bare string ("number") is accepted, so porting a column
     // between frameworks cannot silently degrade the editor to text.
@@ -362,9 +366,6 @@ function resolveEditorValue(
     } else {
       resolved = editor as CellEditor;
     }
-  } else {
-    const render = (host ?? currentFeatureHost())?.editors.get(editor);
-    resolved = render ? { type: "custom", render } : (editor as CellEditor);
   }
   return resolved;
 }
@@ -400,18 +401,23 @@ export function readEditableCellValue<TRow>(
   column: EditableColumnLike<TRow>,
   host?: FeatureHostState
 ): string {
-  const seed = readSeed(row, column);
+  const editor = resolveCellEditor(column, host);
+  const seed = readSeed(row, column, editor);
   // A date editor holds a day, a time editor holds a time of day: trim the
   // stored value to the part its own input can hold, or the browser rejects it
   // and the editor opens empty.
-  return trimToEditor(seed, resolveCellEditor(column, host));
+  return trimToEditor(seed, editor);
 }
 
 /** The raw seed, before the editor's own shape is applied. */
-function readSeed<TRow>(row: TRow, column: EditableColumnLike<TRow>): string {
+function readSeed<TRow>(
+  row: TRow,
+  column: EditableColumnLike<TRow>,
+  editor: CellEditor | null
+): string {
   if (column.editValue) return column.editValue(row);
-  if (column.sortValue) return stringifyEditSeed(column.sortValue(row));
-  return stringifyEditSeed(getPath(row, column.key));
+  if (column.sortValue) return stringifyEditSeed(column.sortValue(row), editor);
+  return stringifyEditSeed(getPath(row, column.key), editor);
 }
 
 /** Cut a `YYYY-MM-DDTHH:mm` seed down to what a date or time input holds. */
@@ -424,7 +430,7 @@ function trimToEditor(seed: string, editor: CellEditor | null): string {
   return seed;
 }
 
-function stringifyEditSeed(value: unknown): string {
+function stringifyEditSeed(value: unknown, editor: CellEditor | null): string {
   if (value === null || value === undefined) return "";
   if (
     typeof value === "string" ||
@@ -438,20 +444,12 @@ function stringifyEditSeed(value: unknown): string {
   if (Array.isArray(value)) {
     return formatMultiDraft(value.map(String));
   }
-  // A Date seeds the date editors in the shape their inputs hold. Local parts,
-  // not the ISO string: `toISOString` shifts to UTC, which moves the day for
-  // most of the world.
+  // A Date seeds a day editor with the day every other cell text gives it, and
+  // an editor with a clock with its local time.
   if (value instanceof Date && !Number.isNaN(value.getTime())) {
-    return localDateTimeParts(value);
+    return editor === "date" ? dateDayText(value) : localDateTimeInput(value);
   }
   return "";
-}
-
-/** `YYYY-MM-DDTHH:mm` in local time — a `datetime` input's own format. */
-function localDateTimeParts(value: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const date = `${String(value.getFullYear())}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
-  return `${date}T${pad(value.getHours())}:${pad(value.getMinutes())}`;
 }
 
 /**
@@ -471,6 +469,119 @@ export function parseCellEditValue(editor: CellEditor, draft: string): unknown {
   // `YYYY-MM-DD`, `YYYY-MM-DDTHH:mm`, `HH:mm`. A `Date` would be worse: it
   // carries a timezone the reader never chose, and "the 3rd" is not an instant.
   return draft;
+}
+
+/**
+ * A draft parsed back into the stored value's type: the column's own
+ * `parseValue`, else its editor's parse.
+ *
+ * @public
+ */
+export function parseColumnDraft<TRow>(
+  column: EditableColumnLike<TRow>,
+  draft: string,
+  row: TRow,
+  featureHost?: FeatureHostState
+): unknown {
+  return column.parseValue
+    ? column.parseValue(draft, row)
+    : parseCellEditValue(
+        resolveCellEditor(column, featureHost) ?? "text",
+        draft
+      );
+}
+
+/**
+ * Pasted or filled text as the value a column stores: what typing the same
+ * text commits. A spreadsheet writes `TRUE` for a boolean, several choices as a
+ * list with commas, and a choice by the label it shows.
+ *
+ * @param column - The column the text lands in.
+ * @param text - The cell's text.
+ * @param row - The row it lands in.
+ * @returns The value, or `undefined` when the column's editor cannot read the
+ *   text, so the cell keeps what it holds.
+ */
+export function parseCellText<TRow>(
+  column: EditableColumnLike<TRow>,
+  text: string,
+  row: TRow
+): { readonly value: unknown } | undefined {
+  if (column.parseValue) return { value: column.parseValue(text, row) };
+  const editor = resolveCellEditor(column) ?? "text";
+  const draft = editorDraft(editor, text);
+  return draft === undefined
+    ? undefined
+    : { value: parseCellEditValue(editor, draft) };
+}
+
+/** Cell text as this editor's own draft; `undefined` when it cannot hold it. */
+function editorDraft(editor: CellEditor, text: string): string | undefined {
+  const trimmed = text.trim();
+  if (trimmed === "") return text;
+  if (editor === "number") {
+    return parseNumberDraft(trimmed) === null ? undefined : trimmed;
+  }
+  if (editor === "boolean") {
+    const flag = trimmed.toLowerCase();
+    return flag === "true" || flag === "false" ? flag : undefined;
+  }
+  if (editor === "date" || editor === "datetime" || editor === "time") {
+    return clockDraft(editor, trimmed);
+  }
+  if (typeof editor !== "object" || editor.type === "custom") return text;
+  if (editor.type === "select") return choiceNamed(editor.options, trimmed);
+  if (text.includes(MULTI_SEPARATOR)) return text;
+  // One choice whose own name holds a comma is that choice, not a list.
+  const single = choiceNamed(editor.options, trimmed);
+  if (single !== undefined) return single;
+  const chosen = trimmed
+    .split(",")
+    .map((part) => choiceNamed(editor.options, part.trim()));
+  return chosen.includes(undefined)
+    ? undefined
+    : formatMultiDraft(chosen as string[]);
+}
+
+/** The value of the choice `name` stands for: its value, else its label. */
+function choiceNamed(
+  options: readonly CellEditorOption[] | readonly string[],
+  name: string
+): string | undefined {
+  const choices = normalizeEditorOptions(options);
+  const choice =
+    choices.find(({ value }) => value === name) ??
+    choices.find(({ label }) => label === name);
+  return choice?.value;
+}
+
+/** A time of day, with the seconds a stored one may carry. */
+const CLOCK_TIME_RE = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?$/;
+
+/** The zone a stored time may end with. */
+const ZONE_RE = /(?:Z|[+-]\d{2}:\d{2})$/;
+
+/** Whether `text` is a day of the calendar, written `YYYY-MM-DD`. */
+function isCalendarDay(text: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const at = Date.parse(text);
+  return !Number.isNaN(at) && new Date(at).toISOString().startsWith(text);
+}
+
+/** The part of `text` a date, datetime or time input holds, when it has one. */
+function clockDraft(
+  editor: "date" | "datetime" | "time",
+  text: string
+): string | undefined {
+  const parts = text.split(/[T ]/);
+  const day = isCalendarDay(parts[0] ?? "") ? parts.shift() : undefined;
+  const [time, ...rest] = parts;
+  if (rest.length > 0) return undefined;
+  if (time !== undefined && !CLOCK_TIME_RE.test(time.replace(ZONE_RE, "")))
+    return undefined;
+  if (editor === "time") return time?.slice(0, 5);
+  if (day === undefined || editor === "date") return day;
+  return `${day}T${time ?? "00:00"}`;
 }
 
 /** An empty number field is nothing, not zero. */
@@ -597,12 +708,12 @@ export function resolveCommitValue<TRow>(options: {
     (c) => c.key === options.commit.columnKey
   );
   if (!row || !column) return null;
-  const editor = resolveCellEditor(column, options.featureHost) ?? "text";
-  // A column that states how to read its own drafts owns the conversion; the
-  // editor's built-in parsing is the fallback, not an extra step on top.
-  const value = column.parseValue
-    ? column.parseValue(options.commit.draft, row)
-    : parseCellEditValue(editor, options.commit.draft);
+  const value = parseColumnDraft(
+    column,
+    options.commit.draft,
+    row,
+    options.featureHost
+  );
   return { row, column, value };
 }
 

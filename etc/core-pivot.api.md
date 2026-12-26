@@ -181,6 +181,19 @@ export interface PivotField {
 }
 
 // @public
+export interface PivotLeafColumn<TCell extends DisplayValue | undefined = DisplayValue | undefined> {
+    readonly accessor: (row: PivotRow) => TCell;
+    readonly align: "end";
+    readonly group: readonly string[] | undefined;
+    readonly header: string;
+    readonly key: string;
+    readonly meta: {
+        readonly pivotLeaf: PivotColumnLeaf;
+    };
+    readonly mobileLabel: string;
+}
+
+// @public
 export function pivotLeafColumnKey(index: number): string;
 
 // @public
@@ -191,6 +204,9 @@ export interface PivotLeafColumnLayout {
     readonly key: string;
     readonly leaf: PivotColumnLeaf;
 }
+
+// @public
+export function pivotLeafColumns<TCell extends DisplayValue | undefined = DisplayValue | undefined>(layout: Pick<PivotTableLayout, "leafColumns">): PivotLeafColumn<TCell>[];
 
 // @public
 export function pivotLeafGroup(leaf: PivotColumnLeaf, totalLabel: string): readonly string[] | undefined;
@@ -425,11 +441,20 @@ export interface TableLabels {
     collapseGroup?: string;
     collapseRow?: string;
     columnActions?: string;
+    columnMoved?: (change: {
+        column: string;
+        position: number;
+        total: number;
+    }) => string;
     columnName?: string;
     columnNameRequired?: string;
     columnRenamed?: (info: {
         previous: string;
         name: string;
+    }) => string;
+    columnResized?: (change: {
+        column: string;
+        width: number;
     }) => string;
     columns?: string;
     commandEmpty?: string;
@@ -452,8 +477,10 @@ export interface TableLabels {
     editCell?: string;
     editConflict?: string;
     editNothingToUndo?: string;
+    editRedoFailed?: string;
     editRedone?: (cells: number) => string;
     editRow?: string;
+    editUndoFailed?: string;
     editUndone?: (cells: number) => string;
     enterFullscreen?: string;
     errorMessage?: string;
@@ -655,6 +682,7 @@ export interface TableLabels {
     saveAll?: string;
     saveColumnName?: string;
     savedViews?: string;
+    savedViewsError?: string;
     saveRow?: string;
     saveView?: string;
     search?: string;

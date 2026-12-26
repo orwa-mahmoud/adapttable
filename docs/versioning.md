@@ -15,18 +15,20 @@ Given `MAJOR.MINOR.PATCH`:
 - **MAJOR** — breaking changes to the public API. We avoid these; when one is
   unavoidable, it ships in a major with a migration note in the CHANGELOG.
 
-The published packages (`@adapttable/core`, `@adapttable/react`, the adapters,
-`@adapttable/i18n`, `@adapttable/server`, `@adapttable/ai`,
-`@adapttable/ai-react`, and `@adapttable/cli`) each follow
+The published packages (`@adapttable/core`, the `@adapttable/react`,
+`@adapttable/vue` and `@adapttable/angular` bindings, their kits,
+`@adapttable/i18n`, `@adapttable/server`, `@adapttable/ai`, the
+`@adapttable/ai-react`, `@adapttable/ai-vue` and `@adapttable/ai-angular`
+bindings, and `@adapttable/cli`) each follow
 [changesets](https://github.com/changesets/changesets) **independently**: a
 package only bumps when a changeset names it. Internal dependencies are exact
-pins at publish time: adapters pin `@adapttable/core` and `@adapttable/react`,
-`@adapttable/shadcn` pins `@adapttable/unstyled`, and `@adapttable/i18n`,
-`@adapttable/server`, `@adapttable/ai` and `@adapttable/ai-react` pin
-`@adapttable/core` (`@adapttable/ai-react` also pins `@adapttable/ai` and
-`@adapttable/react`), so you do not need matching version numbers across
-kits — install the adapter you use and let npm pull the core it was published
-against. `@adapttable/cli` versions on its own cadence; its programmatic API
+pins at publish time: each kit pins its framework binding,
+`@adapttable/shadcn` also pins `@adapttable/unstyled`, each binding pins
+`@adapttable/core` and `@adapttable/i18n`, each AI binding pins
+`@adapttable/ai` and its framework binding, and `@adapttable/i18n`,
+`@adapttable/server` and `@adapttable/ai` pin `@adapttable/core`, so you do
+not need matching version numbers across kits — install the adapter you use
+and let npm pull the binding and core it was published against. `@adapttable/cli` versions on its own cadence; its programmatic API
 is still part of the public surface below.
 
 ## Stability
@@ -37,17 +39,16 @@ package's `CHANGELOG.md`.
 
 | Package                                                                                                                                                              | Major line |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `@adapttable/core`, the React kits, `@adapttable/i18n`                                                                                                               | `4.x`      |
-| `@adapttable/cli`                                                                                                                                                    | `3.x`      |
-| `@adapttable/react`                                                                                                                                                  | `2.x`      |
+| `@adapttable/core`, the React kits                                                                                                                                   | `5.x`      |
+| `@adapttable/i18n`                                                                                                                                                   | `4.x`      |
+| `@adapttable/react`, `@adapttable/cli`                                                                                                                               | `3.x`      |
 | `@adapttable/vue`, `@adapttable/angular`, their kits, `@adapttable/server`, `@adapttable/ai`, `@adapttable/ai-react`, `@adapttable/ai-vue`, `@adapttable/ai-angular` | `0.x`      |
 
 The packages at `1.0` and above are **stable**. The full SemVer contract above
 applies to them: breaking changes to the public API surface (below) ship only
 in a major release, with a migration note in the relevant package's
-`CHANGELOG.md`. `@adapttable/server`, `@adapttable/ai` and
-`@adapttable/ai-react` are `0.x`: under SemVer a `0.x` minor may carry a
-breaking change, and its changelog names it. In
+`CHANGELOG.md`. The packages at `0.x` follow SemVer's rule for that line: a
+minor may carry a breaking change, and its changelog names it. In
 practice such changes are rare — most releases are additive minors and safe
 patches.
 
@@ -56,11 +57,11 @@ patches.
 Every entry point belongs to one tier, and the tier says what a minor release
 may change.
 
-| Tier            | Entries                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | A minor release                                                                                           |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Application API | `@adapttable/core` and its `/engine`, `/grouping`, `/locale`, `/editing`, `/selection`, `/query`, `/pivot`, `/formula`, `/incremental-flat`, `/stream`, `/pdf`, `/xlsx` and `/export` entries; each binding's main entry and its `/features`, `/pdf`, `/xlsx`, `/pivot`, `/formula`, `/stream` and `/sparkline` entries; the kits' main entries and feature subpaths; `@adapttable/ai`, `@adapttable/server`, `@adapttable/i18n`, `@adapttable/cli` and the three AI bindings | adds names and optional options only                                                                      |
-| Kit contract    | `@adapttable/react/adapter`, `@adapttable/vue/adapter`, `@adapttable/angular/adapter`                                                                                                                                                                                                                                                                                                                                                                                         | adds names, optional members and optional slots only; a kit built for one minor keeps working on the next |
-| Internal        | `@adapttable/core/binding`, `@adapttable/core/conformance`, `@adapttable/ai/runtime`                                                                                                                                                                                                                                                                                                                                                                                          | may change; the bindings, kits and AI packages that build on them are released together                   |
+| Tier            | Entries                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | A minor release                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| Application API | `@adapttable/core` and its `/engine`, `/grouping`, `/locale`, `/editing`, `/selection`, `/query`, `/pivot`, `/formula`, `/incremental-flat`, `/stream`, `/pdf`, `/xlsx` and `/export` entries; each binding's main entry and its `/features`, `/pdf`, `/xlsx`, `/pivot`, `/formula`, `/stream` and `/sparkline` entries; `@adapttable/vue/nested-table`; `@adapttable/angular/window`, `/virtualize` and `/router`; the kits' main entries and feature subpaths; `@adapttable/ai`, `@adapttable/server`, `@adapttable/i18n`, `@adapttable/cli` and the three AI bindings | adds names and optional options only                                                                      |
+| Kit contract    | `@adapttable/react/adapter` and `/window`, `@adapttable/vue/adapter` and the entries under it, `@adapttable/angular/adapter` and `/toolbar`                                                                                                                                                                                                                                                                                                                                                                                                                              | adds names, optional members and optional slots only; a kit built for one minor keeps working on the next |
+| Internal        | `@adapttable/core/binding`, `@adapttable/core/window`, `@adapttable/core/conformance`, `@adapttable/ai/runtime`                                                                                                                                                                                                                                                                                                                                                                                                                                                          | may change; the bindings, kits and AI packages that build on them are released together                   |
 
 An application that imports only from the first tier upgrades across minors
 without code changes. A new option, slot or member arrives optional with a
@@ -98,11 +99,10 @@ cannot omit one.
 
 ### `@adapttable/core`
 
-The framework-neutral engine: `createTableEngine` and the view it publishes;
+The framework-neutral engine: `createBasicTableEngine` and the view it publishes;
 `TableSource`; the neutral column and filter models (`ColumnInput`,
 `ColumnFilter`, `ColumnLayoutState`, …); the data operations — filtering,
-sorting, paging, grouping, aggregation; URL-state codecs
-(`parseTableUrlState` / `applyTableUrlState` / `UrlStateAdapter` /
+sorting, paging; the URL-state contracts (`UrlStateAdapter`,
 `routerUrlAdapter`); the labels contract. No React in its import graph. The
 [API reference](./api.md) lists every export on this entry.
 
@@ -139,6 +139,7 @@ Each is a published, supported entry — not an implementation detail:
 | `@adapttable/core/binding`          | The framework-neutral adapter machinery `@adapttable/react/adapter` re-exports — import it from there                                                        |
 | `@adapttable/core/editing`          | Cell and row editing (`createCellEditSession`, `createEditHistory`, …)                                                                                       |
 | `@adapttable/core/engine`           | Table constructors (`createTableEngine`, `createBasicTableEngine`, …)                                                                                        |
+| `@adapttable/core/export`           | CSV and the export route (`rowsToCsv`, `downloadCsv`, `downloadTableCsv`) and the export writer contract                                                     |
 | `@adapttable/core/formula`          | Formula columns (`buildFormulaColumns`, `FormulaValue`, …)                                                                                                   |
 | `@adapttable/core/grouping`         | Row grouping (`buildGroupedFlatModel`, `groupSelectionState`, …)                                                                                             |
 | `@adapttable/core/incremental-flat` | A filtered and sorted snapshot with no grouping (`createFlatIncrementalView`, `configureFlatIncrementalView`, `applyFlatRowPatches`, `applyFlatRowPatchLog`) |
@@ -152,7 +153,7 @@ Each is a published, supported entry — not an implementation detail:
 
 A name a focused entry owns is served by that entry only: the editing, pivot,
 formula, grouping, stream and selection names are not on the main entry. The
-query codecs and the engine constructors are on the main entry as well, since
+query codecs and `createBasicTableEngine` are on the main entry as well, since
 every table speaks them.
 
 `@adapttable/react` publishes the React-facing counterparts of the ones that
@@ -161,9 +162,12 @@ sparkline column helper. `pivotTableModel` lives on `@adapttable/react/pivot`.
 
 ### Adapter main entries
 
-Published kits: `@adapttable/mantine`, `@adapttable/mui`,
+Published React kits: `@adapttable/mantine`, `@adapttable/mui`,
 `@adapttable/chakra`, `@adapttable/antd`, `@adapttable/radix`,
-`@adapttable/base-ui`, `@adapttable/unstyled`, `@adapttable/shadcn`.
+`@adapttable/base-ui`, `@adapttable/unstyled`, `@adapttable/shadcn`. The Vue
+and Angular kits are listed in their own
+[Vue](./vue/getting-started.md) and [Angular](./angular/getting-started.md)
+guides.
 
 Each main entry exports `<DataTable>` with `DataTableProps` /
 `DataTablePropsBase` / `DataTableSlots` / `SavedViewsMenuProps`, plus the
@@ -176,18 +180,19 @@ their `classNames` are the documented wrapper hooks; per-node classes and
 
 ### Kit feature subpaths
 
-Forty paths, the same on every published adapter, re-exporting
-`@adapttable/react/features` (and the pivot panel on `/pivot`):
+The same paths on every published React adapter, each drawing its feature
+with that kit's controls (and the pivot panel on `/pivot`):
 
-`/features`, `/preset`, `/assistant`, `/batch-editing`, `/bulk-actions`,
-`/cell-navigation`, `/cell-span`, `/column-groups`, `/column-menu`,
-`/column-selection`, `/command-palette`, `/context-menu`, `/density`,
-`/editing`, `/export`, `/extra-rows`, `/filters`, `/find-in-table`,
-`/fit-columns`, `/fullscreen`, `/grouping`, `/grouping-panel`,
-`/header-filters`, `/multi-sort`, `/nested-table`, `/pinned-summary-rows`,
-`/pivot`, `/print`, `/resizable-columns`, `/row-actions`, `/row-appearance`,
-`/row-detail`, `/row-pinning`, `/row-reorder`, `/saved-views`,
-`/selection-stats`, `/side-panel`, `/status-bar`, `/tree`, `/virtualize`.
+`/preset`, `/assistant`, `/batch-editing`, `/bulk-actions`,
+`/cell-navigation`, `/cell-span`, `/column-groups`, `/column-layout`,
+`/column-menu`, `/column-selection`, `/command-palette`, `/context-menu`,
+`/density`, `/editing`, `/export`, `/extra-rows`, `/filtering`, `/filters`,
+`/find-in-table`, `/fit-columns`, `/fullscreen`, `/grouping`,
+`/grouping-panel`, `/header-filters`, `/multi-sort`, `/nested-table`,
+`/pinned-summary-rows`, `/pivot`, `/print`, `/resizable-columns`,
+`/row-actions`, `/row-appearance`, `/row-detail`, `/row-pinning`,
+`/row-reorder`, `/saved-views`, `/selection`, `/selection-stats`,
+`/side-panel`, `/status-bar`, `/tree`, `/virtualize`.
 
 `/preset` carries `standardFeatures` — the composed starting point. Import
 from the kit you mount (`@adapttable/mantine/row-reorder`, …) so the factory
@@ -195,9 +200,11 @@ and the table share one package.
 
 ### `@adapttable/i18n`
 
-Locale presets (`en`, `ar`, …, `zhTW`), `getLabels` / `hasLocale` /
-`locales` / `LocaleKey`, and direction helpers (`getDirection`,
-`isRtlLocale`, `primarySubtag`, `RTL_LANGUAGES`).
+`loadLabels`, `hasLocale`, `LocaleKey` and the direction helpers
+(`getDirection`, `isRtlLocale`, `primarySubtag`, `RTL_LANGUAGES`). `/catalog`
+has `getLabels` and `locales`; `/locales/<tag>` has one locale.
+`/table-labels` has `loadTableLabels`, a language without the assistant's
+strings, and `/assistant-labels` has `loadAssistantLabels`, those strings alone.
 
 ### `@adapttable/ai`
 
@@ -233,10 +240,10 @@ re-export it. Its subpaths are supported entries too:
 
 ### `@adapttable/cli`
 
-The `adapttable` binary — `init [--force]`, `migrate-v3 [paths...] [--check]`
-and `migrate-v4 [paths...] [--check]`
-— and the programmatic surface:
-`detectKit`, `runInit`, `choosePackageManager`, `installCommand`,
+The `adapttable` binary — `init [--force] [--kit <kit>]`, `migrate-v3`,
+`migrate-v4`, `migrate-v5` and `migrate-v6`, each migration as
+`[paths...] [--check]` — and the programmatic surface:
+`detectFramework` / `Framework`, `detectKit`, `runInit`, `choosePackageManager`, `installCommand`,
 `scaffoldFiles`, plus `KITS` / `Kit` / `KitInfo` / `SHADCN`,
 `packagesFor` / `mergeDependencies`, `starterComponent` / `ScaffoldFile` /
 `STARTER_PATH`, `PackageManager`, `InitError`, `InitOptions` /

@@ -5,7 +5,11 @@ import { AgentTurnError, createPhasePlan, isQuestionTool } from "./httpTurn";
 const CONTEXT = { tableId: "orders", turnId: "t-1", phaseId: 0 };
 
 const PAGE_TWO = { id: "c0", name: "view.setPage", args: { page: 2 } };
-const SORT_NAME = { id: "c1", name: "view.setSort", args: { key: "name" } };
+const SORT_NAME = {
+  id: "c1",
+  name: "view.setSortLevels",
+  args: { levels: [{ key: "name" }] },
+};
 const DESCRIBE_EDIT = {
   id: "q0",
   name: "describe",
@@ -62,7 +66,9 @@ describe("the pending plan of one phase", () => {
     const outcome = phase.absorb({ toolCalls: [SORT_NAME] });
 
     expect(outcome.kind).toBe("ready");
-    expect(phase.finalized().map((call) => call.key)).toEqual(["view.setSort"]);
+    expect(phase.finalized().map((call) => call.key)).toEqual([
+      "view.setSortLevels",
+    ]);
   });
 
   it("keeps a standing proposal when a round only asks", () => {

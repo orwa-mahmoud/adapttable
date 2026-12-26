@@ -45,7 +45,6 @@ describe("optional per-cell editor ownership", () => {
         data,
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         defaults: { limit: 50 },
         features,
       })

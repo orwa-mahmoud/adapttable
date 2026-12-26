@@ -5,6 +5,7 @@
  * never imports it never carries the find walk. The hook mounts in-tree as
  * find's live stage.
  */
+
 import { type GridCell } from "@adapttable/core";
 import {
   coreFindInTable,
@@ -12,8 +13,9 @@ import {
   liveStageKey,
   sourceWindowStart,
 } from "@adapttable/core/binding";
-import { type ReactNode, useContext, useEffect, useRef } from "react";
+import { type ReactNode, useContext, useEffect, useMemo } from "react";
 
+import { drawnColumns } from "../chrome/drawnColumns";
 import {
   FindStateContext,
   useFindScroll,
@@ -21,13 +23,16 @@ import {
   withFindMarks,
 } from "../find/findMarks";
 import { type FindInTableState, useFindInTable } from "../find/useFindInTable";
+import { useLatest } from "../hooks/useLatest";
 import { RowScrollContext } from "../virtual/rowScroll";
 import { FIND_BAR_RENDER } from "./areaRegions";
+import { useDrawnSource } from "./drawnRows";
 import type { LiveStageProps } from "./liveStage";
 import { slotRender, useFeatureSlotFilled } from "./providers";
 import { type FindLiveSlotProps } from "./slotKeys";
 import { CELL_NAV_STAGE } from "./stageKeys";
 import type { StaticTableFeature } from "./tableFeature";
+import { useViewSliceOptions } from "./urlStateKey";
 
 /** Find's live stage: reads nothing, writes the matches. */
 const FIND_STAGE = liveStageKey<LiveStageProps<unknown>>("find-in-table", {
@@ -50,16 +55,17 @@ function FindMarksStage<TRow>({
   live,
   children,
 }: LiveStageProps<TRow>): ReactNode {
-  "use no memo";
-  if (live.gridFocus.enabled) return children(live);
-  return children({
-    ...live,
-    gridFocus: withFindMarks(
-      live.gridFocus,
-      live.find,
-      sourceWindowStart(shell.chrome.source)
-    ),
-  });
+  const { gridFocus, find } = live;
+  const windowStart = sourceWindowStart(shell.chrome.source);
+  // Every row draws again when the grid it reads is another one.
+  const marked = useMemo(
+    () =>
+      gridFocus.enabled
+        ? gridFocus
+        : withFindMarks(gridFocus, find, windowStart),
+    [gridFocus, find, windowStart]
+  );
+  return children({ ...live, gridFocus: marked });
 }
 
 /** Build the find walk's inputs from the shell and run it. */
@@ -68,18 +74,15 @@ function FindStage<TRow>({
   live,
   children,
 }: LiveStageProps<TRow>): ReactNode {
-  "use no memo";
   const chrome = shell.chrome;
+  const source = useDrawnSource(shell);
   const findProps = {
     enabled: shell.chromeProps.findInTable === true,
-    rows: chrome.source.rows,
-    columns: chrome.columnLayout.visibleColumns,
-    firstRowIndex: sourceWindowStart(chrome.source),
-    // Same resolved adapter the shell already owns — find rides the table URL
-    // and Saved Views without a second History binding.
-    urlAdapter: shell.urlAdapter,
-    urlSync: shell.chromeProps.urlSync,
-    urlKey: shell.chromeProps.urlKey,
+    rows: source.rows,
+    columns: drawnColumns(chrome),
+    firstRowIndex: sourceWindowStart(source),
+    // Find rides the table's own view, so a link and a saved view keep it.
+    ...useViewSliceOptions(),
     root: chrome.rootRef,
     children: (find: FindInTableState) => children({ ...live, find }),
   } satisfies FindLiveSlotProps<TRow>;
@@ -102,8 +105,7 @@ function useScrollMatchIntoWindow<TRow>(
     ((row: TRow) => void) | null;
   // Keyed on the walk alone: rows arriving must not pull the reader back to a
   // match they scrolled away from, so the rest is read through a ref.
-  const latest = useRef({ rows, firstRowIndex, scrollToRow });
-  latest.current = { rows, firstRowIndex, scrollToRow };
+  const latest = useLatest({ rows, firstRowIndex, scrollToRow });
   useEffect(() => {
     const {
       rows: loaded,
@@ -113,7 +115,7 @@ function useScrollMatchIntoWindow<TRow>(
     if (!scroll) return;
     const row = findMatchRow(loaded, first, current);
     if (row !== undefined) scroll(row);
-  }, [current]);
+  }, [current, latest]);
 }
 
 /** Run find: the walk, its shortcut, and scrolling the match into view. */
@@ -123,18 +125,26 @@ export function LiveFind<TRow>({
   ...options
 }: Readonly<FindLiveSlotProps<TRow>>): ReactNode {
   const find = useFindInTable(options);
-  // With cell navigation the grid owns the walk's focus; without it, find
-  // brings the current match into view itself.
+  // With cell navigation the grid takes focus to the match a step reached.
+  // Without it, and while the query is typed, find brings the match into view.
   const gridNavigation = useFeatureSlotFilled(CELL_NAV_STAGE);
   useFindShortcut(root, find.openBar);
   useScrollMatchIntoWindow(options.rows, options.firstRowIndex, find.current);
-  useFindScroll(root, find.current, !gridNavigation);
+  useFindScroll(root, find.current, !gridNavigation || find.walk === 0);
   return (
     <FindStateContext.Provider value={find}>
       {children(find)}
     </FindStateContext.Provider>
   );
 }
+
+const DRAWS = [
+  /* @__PURE__ */ slotRender(FIND_STAGE, (props) => <FindStage {...props} />),
+  /* @__PURE__ */ slotRender(FIND_MARKS_STAGE, (props) => (
+    <FindMarksStage {...props} />
+  )),
+  FIND_BAR_RENDER,
+];
 
 /**
  * Add the find bar, opened with Ctrl/Cmd+F with focus anywhere in the table,
@@ -146,10 +156,6 @@ export function LiveFind<TRow>({
 export function findInTable(): StaticTableFeature {
   return {
     ...coreFindInTable(),
-    renders: [
-      slotRender(FIND_STAGE, (props) => <FindStage {...props} />),
-      slotRender(FIND_MARKS_STAGE, (props) => <FindMarksStage {...props} />),
-      FIND_BAR_RENDER,
-    ],
+    renders: DRAWS,
   };
 }

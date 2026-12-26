@@ -22,7 +22,7 @@ export interface SearchInput {
   readonly commit: (value: string) => void;
 }
 
-/** What {@link useSearchInput} reads and writes. */
+/** What `useSearchInput` reads and writes. */
 export interface SearchInputOptions {
   /** The committed search term. */
   readonly committed: () => string;

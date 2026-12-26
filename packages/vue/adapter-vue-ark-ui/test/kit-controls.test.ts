@@ -49,7 +49,6 @@ it("marks a destructive context command for the kit's danger styling", async () 
       data: [{ id: "a", name: "Ada" }],
       columns: [{ key: "name" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
       features: [
         cellNavigation(),

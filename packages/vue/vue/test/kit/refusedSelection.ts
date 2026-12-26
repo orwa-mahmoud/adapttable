@@ -1,0 +1,166 @@
+import {
+  collectConformanceTests,
+  type ConformanceTest,
+} from "@adapttable/core/conformance";
+import type { cards, grouping, selection } from "@adapttable/vue/features";
+import { expect } from "vitest";
+import { type App, type Component, createApp, h, shallowRef } from "vue";
+
+import { boxIn, isChecked, settle, textOfIds } from "./harness";
+
+/** A Vue kit as the shared refused-selection suite drives it. */
+export interface VueRefusedSelectionKit {
+  /** The kit's `DataTable`. */
+  readonly DataTable: Component;
+  /** The kit's `selection`. */
+  readonly selection: typeof selection;
+  /** The kit's `cards`. */
+  readonly cards: typeof cards;
+  /** The kit's grouping factory. */
+  readonly grouping: typeof grouping;
+  /** Installs what the kit's components need on an app (a plugin). */
+  readonly install?: (app: App) => void;
+}
+
+interface Row {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const ROWS: Row[] = [
+  { id: "1", name: "Ada", team: "Core" },
+  { id: "2", name: "Grace", team: "Core" },
+  { id: "3", name: "Linus", team: "Kits" },
+];
+
+/** The name a screen reader announces for `box`. */
+function accessibleName(box: HTMLElement): string {
+  const own = box.getAttribute("aria-label");
+  if (own) return own;
+  const labelledBy = box.getAttribute("aria-labelledby");
+  if (labelledBy) return textOfIds(labelledBy);
+  const labels = box instanceof HTMLInputElement ? [...(box.labels ?? [])] : [];
+  return labels
+    .map((label) => label.textContent)
+    .join(" ")
+    .trim();
+}
+
+interface Place {
+  readonly place: string;
+  readonly label: string;
+  readonly mobile: boolean;
+  readonly grouped: boolean;
+  readonly asked: readonly string[];
+  readonly find: (root: Element) => Element | null;
+}
+
+const PLACES: readonly Place[] = [
+  {
+    place: "row",
+    label: "Select row",
+    mobile: false,
+    grouped: false,
+    asked: ["1"],
+    find: (root) => root.querySelector('tbody [data-row-id="1"]'),
+  },
+  {
+    place: "header",
+    label: "Select all",
+    mobile: false,
+    grouped: false,
+    asked: ["1", "2", "3"],
+    find: (root) => root.querySelector("thead"),
+  },
+  {
+    place: "card",
+    label: "Select row",
+    mobile: true,
+    grouped: false,
+    asked: ["1"],
+    find: (root) => root.querySelector('[data-row-id="1"]'),
+  },
+  {
+    place: "group",
+    label: "Select all: Core",
+    mobile: false,
+    grouped: true,
+    asked: ["1", "2"],
+    find: (root) => root.querySelector('[data-adapttable-part="group-select"]'),
+  },
+  {
+    place: "group card",
+    label: "Select all: Core",
+    mobile: true,
+    grouped: true,
+    asked: ["1", "2"],
+    find: (root) => root.querySelector('[data-adapttable-part="group-select"]'),
+  },
+];
+
+/**
+ * The shared refused-selection suite: a host that keeps `selectedIds` as it
+ * was sees the clicked checkbox go back, every time, and every checkbox
+ * carries its name where a screen reader reads it.
+ *
+ * @param kit - The kit under test.
+ * @returns The tests, for the kit's runner to register.
+ */
+export function refusedSelectionTests(
+  kit: VueRefusedSelectionKit
+): readonly ConformanceTest[] {
+  return collectConformanceTests(({ it }) => {
+    for (const { place, label, mobile, grouped, asked, find } of PLACES) {
+      it(`names a ${place} checkbox and puts it back when the host refuses, every time`, async () => {
+        const selected = shallowRef<readonly string[]>([]);
+        const changes: string[][] = [];
+        const root = document.createElement("div");
+        document.body.append(root);
+        const features = [
+          kit.selection({
+            selectedIds: () => selected.value,
+            onSelectionChange: (ids) =>
+              changes.push([...ids].sort((a, b) => a.localeCompare(b))),
+          }),
+          ...(grouped ? [kit.grouping("team")] : []),
+        ];
+        const app = createApp({
+          setup() {
+            return () =>
+              h(kit.DataTable, {
+                data: ROWS,
+                columns: [
+                  { key: "name", header: "Name" },
+                  { key: "team", header: "Team" },
+                ],
+                rowKey: (row: Row) => row.id,
+                forceMobile: mobile,
+                features: [kit.cards(), features],
+              });
+          },
+        });
+        kit.install?.(app);
+        try {
+          app.mount(root);
+          await settle();
+          const box = () => boxIn(find(root));
+          expect(accessibleName(box())).toBe(label);
+          for (const times of [1, 2]) {
+            box().click();
+            await settle();
+            expect(changes).toHaveLength(times);
+            expect(changes.at(-1)).toEqual(asked);
+            expect(isChecked(box())).toBe(false);
+          }
+          selected.value = asked;
+          await settle();
+          expect(isChecked(box())).toBe(true);
+        } finally {
+          app.unmount();
+          root.remove();
+        }
+      });
+    }
+  });
+}

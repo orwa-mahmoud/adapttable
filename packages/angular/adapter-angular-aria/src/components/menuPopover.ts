@@ -4,6 +4,7 @@
  * sits under its trigger inside the viewport. This adapter owns simple disclosure surfaces;
  * Aria supplies behavior only for its supported composites.
  */
+import { isComposingKey } from "@adapttable/angular/adapter";
 import {
   afterRenderEffect,
   effect,
@@ -59,7 +60,7 @@ export function menuPopover(
         close();
       };
       const onKey = (event: KeyboardEvent): void => {
-        if (event.key !== "Escape") return;
+        if (event.key !== "Escape" || isComposingKey(event)) return;
         close();
         elements.trigger()?.focus();
       };

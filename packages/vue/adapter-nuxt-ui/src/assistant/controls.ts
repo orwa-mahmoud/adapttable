@@ -1,10 +1,12 @@
-import type {
-  ApprovalReviewSlots,
-  TableAssistantSlots,
+import {
+  type ApprovalReviewSlots,
+  assistantButtonStyle,
+  type TableAssistantSlots,
 } from "@adapttable/vue/adapter";
 import UBadge from "@nuxt/ui/components/Badge.vue";
 import { h, type StyleValue, type VNodeChild } from "vue";
 
+import { withNuxtHint } from "../controls/hint";
 import NuxtButton from "../controls/NuxtButton.vue";
 import NuxtCard from "../controls/NuxtCard.vue";
 import NuxtSelect from "../controls/NuxtSelect.vue";
@@ -46,23 +48,30 @@ const surface = (
 
 export const nuxtAssistantControls: TableAssistantSlots = {
   Button: (props) =>
-    h(
-      NuxtButton,
-      {
-        attrs: {
-          "data-adapttable-part": props.part,
-          "aria-label": props.label,
-          "aria-expanded": props.expanded,
-          title: props.tooltip,
-          class: props.className,
-          disabled: props.disabled,
-          onClick: props.onClick,
-        },
-      },
-      () => [
-        props.icon,
-        props.iconOnly && props.icon ? null : (props.children ?? props.label),
-      ]
+    withNuxtHint(
+      { text: props.tooltip, name: props.label, disabled: props.disabled },
+      (hint) =>
+        h(
+          NuxtButton,
+          {
+            attrs: {
+              ...hint,
+              "data-adapttable-part": props.part,
+              "aria-label": props.label,
+              "aria-expanded": props.expanded,
+              style: assistantButtonStyle(props.part),
+              class: props.className,
+              disabled: props.disabled,
+              onClick: props.onClick,
+            },
+          },
+          () => [
+            props.icon,
+            props.iconOnly && props.icon
+              ? null
+              : (props.children ?? props.label),
+          ]
+        )
     ),
   Composer: (control) => h(NuxtAssistantComposer, { control }),
   Badge: (props) =>

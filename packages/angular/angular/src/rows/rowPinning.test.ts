@@ -74,6 +74,16 @@ describe("injectRowPinning", () => {
     expect(pinning().sideOf("a")).toBeUndefined();
   });
 
+  it("tells the host about each change to the lists the table holds", () => {
+    const onPinnedRowIdsChange = vi.fn();
+    const pinning = pinningWith({ onPinnedRowIdsChange });
+    pinning().pin("a", "top");
+    pinning().pin("a", "top");
+    expect(onPinnedRowIdsChange.mock.calls).toEqual([
+      [{ top: ["a"], bottom: [] }],
+    ]);
+  });
+
   it("asks the host that holds the lists, and follows its answer", () => {
     const pinnedRowIds = signal<RowPinState>({ top: ["a"], bottom: [] });
     const onPinnedRowIdsChange = vi.fn();

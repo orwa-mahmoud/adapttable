@@ -49,7 +49,6 @@ function mount() {
         data: [{ id: "a", name: "Ada" }],
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         dir: "rtl",
         features: [
@@ -74,6 +73,7 @@ function mount() {
         classNames: {
           contextMenu: "consumer-context",
           contextMenuItem: "consumer-context-item",
+          contextMenuSeparator: "consumer-context-separator",
         },
       }),
   });
@@ -91,6 +91,12 @@ it("uses actual Ark menu items, semantic disabled navigation, portal and return 
   expect(host.contains(menu)).toBe(false);
   expect(menu.getAttribute("role")).toBe("menu");
   expect(menu.classList.contains("consumer-context")).toBe(true);
+  const lines = [
+    ...menu.querySelectorAll('[data-adapttable-part="context-menu-separator"]'),
+  ];
+  expect(lines.length).toBeGreaterThan(0);
+  for (const line of lines)
+    expect(line.classList.contains("consumer-context-separator")).toBe(true);
   expect(menu.getAttribute("dir")).toBe("rtl");
   const disabledItem = [
     ...menu.querySelectorAll<HTMLElement>('[role="menuitem"]'),

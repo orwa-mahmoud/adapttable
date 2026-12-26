@@ -5,6 +5,7 @@ import type {
   TableRowModel,
 } from "@adapttable/vue";
 import {
+  columnGroupHeaders,
   type TableChromeSlots,
   useDataTableShell,
 } from "@adapttable/vue/adapter";
@@ -22,11 +23,15 @@ import {
   Text,
 } from "vue";
 
+import type { HeaderDrawing } from "../../vue/src/layout/headerRows";
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { collapsibleColumnGroups } from "../src/column-groups";
 import QuasarButton from "../src/controls/QuasarButton.vue";
+import { quasarRowCheckbox } from "../src/controls/rowCheckbox";
 import { grouping } from "../src/grouping";
 import { rowActions } from "../src/row-actions";
+import { search } from "../src/search";
 import { selection as selectionFeature } from "../src/selection";
 import { quasarTableControls } from "../src/table/controls";
 import { QuasarDesktop } from "../src/table/desktop";
@@ -66,7 +71,10 @@ const settle = async () => {
   await nextTick();
   await nextTick();
 };
-const controls = quasarTableControls<Row>();
+const controls = {
+  ...quasarTableControls<Row>(),
+  SelectionCheckbox: quasarRowCheckbox,
+};
 function preparedModel(
   refs: Record<string, (node: Element | null) => void> = {}
 ): DesktopTableModel<Row> {
@@ -315,6 +323,7 @@ describe("Quasar prepared table renderer", () => {
       ...model,
       columnCount: 5,
       columnSpacers: { start: 25, end: 40 },
+      ...({ headerGroups: columnGroupHeaders } satisfies HeaderDrawing),
       headerPlan: [
         [
           { kind: "leaf", key: name.key, columnIndex: 0, rowSpan: 2 },
@@ -441,7 +450,9 @@ describe("Quasar prepared table renderer", () => {
     expect(wrapper.findAllComponents(QCard)).toHaveLength(2);
     expect(wrapper.findAll("article")).toHaveLength(2);
     expect(wrapper.get("article").attributes("role")).toBe("listitem");
-    expect(wrapper.get("dl").classes()).toContain("q-card__section");
+    expect(
+      wrapper.get("dl").element.closest(".q-card__section")
+    ).not.toBeNull();
     expect(wrapper.findAll("dt").map((label) => label.text())).toEqual([
       "Name",
       "Score",
@@ -474,7 +485,6 @@ describe("Quasar prepared table renderer", () => {
     const action = vi.fn();
     const detail = vi.fn();
     const tree = vi.fn();
-    const measured = vi.fn();
     const row: TableRowModel<Row> = {
       ...original,
       attrs: { role: "listitem", "data-adapttable-part": "card" },
@@ -496,7 +506,6 @@ describe("Quasar prepared table renderer", () => {
           onClick: detail,
         },
         render: () => "Prepared child",
-        measure: measured,
       },
       cells: original.cells.map((cell, index) =>
         index === 0
@@ -587,9 +596,9 @@ describe("Quasar prepared table renderer", () => {
     expect(
       wrapper.get('[data-adapttable-part="summary-card"]').text()
     ).not.toContain("Empty");
-    expect(measured).toHaveBeenLastCalledWith(
-      wrapper.get('[data-adapttable-part="card-detail"]').element
-    );
+    expect(
+      wrapper.get('[data-adapttable-part="card-detail"]').text()
+    ).toContain("Prepared child");
     await wrapper
       .get('[data-adapttable-part="expand-toggle"]')
       .trigger("click");
@@ -605,10 +614,10 @@ describe("Quasar prepared table renderer", () => {
       props: {
         data: rows,
         columns,
+        features: [search()],
         rowKey: (row: Row) => row.id,
         defaults: { limit: 1 },
         paginationMode: "paged",
-        urlSync: false,
         searchDebounceMs: 0,
         forceMobile: false,
       },
@@ -634,6 +643,36 @@ describe("Quasar prepared table renderer", () => {
     await wrapper.get('[data-adapttable-part="sort-button"]').trigger("click");
     await settle();
     expect(wrapper.get("tbody").text()).toContain("Ada");
+  });
+
+  it("draws the search icon in the field's own prepend slot", async () => {
+    const wrapper = host(DataTable<Row>, {
+      props: {
+        data: rows,
+        columns,
+        features: [search()],
+        rowKey: (row: Row) => row.id,
+        forceMobile: false,
+        classNames: { searchWrapper: "host-search", searchIcon: "host-icon" },
+      },
+    });
+    await settle();
+    const field = wrapper.get('[data-adapttable-part="search-field"]');
+    const icon = wrapper.get('[data-adapttable-part="search-icon"]');
+    expect(field.classes()).toContain("host-search");
+    expect(icon.classes()).toContain("q-icon");
+    expect(icon.classes()).toContain("host-icon");
+    expect(icon.attributes("aria-hidden")).toBe("true");
+    expect(
+      icon.element.parentElement?.classList.contains("q-field__prepend")
+    ).toBe(true);
+    expect(
+      wrapper
+        .get('input[type="search"]')
+        .element.closest(".q-field")
+        ?.contains(icon.element)
+    ).toBe(true);
+    expect(field.element.contains(icon.element)).toBe(true);
   });
 
   it.each([
@@ -736,9 +775,11 @@ describe("Quasar prepared table renderer", () => {
     expect(
       wrapper.get('[data-adapttable-part="expand-cell"]').classes()
     ).toContain("expand-cell");
-    expect(wrapper.get('[data-adapttable-part="reorder-header"]').text()).toBe(
-      "Order"
+    const reorderHeader = wrapper.get(
+      '[data-adapttable-part="reorder-header"]'
     );
+    expect(reorderHeader.attributes("aria-label")).toBe("Order");
+    expect(reorderHeader.text()).toBe("");
     expect(wrapper.get('[data-adapttable-part="actions-header"]').text()).toBe(
       "Actions"
     );
@@ -758,9 +799,8 @@ describe("Quasar prepared table renderer", () => {
         data: rows,
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         forceMobile: true,
-        features: [selectionFeature(), grouping("score")],
+        features: [search(), cards(), selectionFeature(), grouping("score")],
       },
     });
     await settle();
@@ -823,6 +863,7 @@ describe("Quasar prepared table renderer", () => {
         () => () =>
           h(DataTable<Row>, {
             features: [
+              search(),
               selectionFeature({
                 onSelectionChange: changed,
                 selectedIds: selected.value,
@@ -831,7 +872,6 @@ describe("Quasar prepared table renderer", () => {
             data: rows,
             columns,
             rowKey: (row: Row) => row.id,
-            urlSync: false,
             forceMobile: false,
           })
       )
@@ -856,10 +896,8 @@ describe("Quasar prepared table renderer", () => {
         data: rows,
         columns: [{ header: "Identity", children: columns }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         forceMobile: false,
-        collapsibleColumnGroups: true,
-        features: [collapsibleColumnGroups()],
+        features: [search(), collapsibleColumnGroups()],
       },
     });
     await settle();
@@ -885,9 +923,8 @@ describe("Quasar prepared table renderer", () => {
         data: rows,
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         forceMobile: false,
-        features: [grouping("score")],
+        features: [search(), grouping("score")],
       },
     });
     await settle();
@@ -907,10 +944,10 @@ describe("Quasar prepared table renderer", () => {
         data: rows,
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         forceMobile: false,
         rowActionsLayout: "menu",
         features: [
+          search(),
           rowActions<Row>([{ key: "open", label: "Open", onClick: action }]),
         ],
       },
@@ -963,8 +1000,8 @@ describe("Quasar prepared table renderer", () => {
       props: {
         data: [],
         columns,
+        features: [search()],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         forceMobile: false,
         isLoading: true,
         skeletonRows: 2,
@@ -989,7 +1026,7 @@ describe("Quasar prepared table renderer", () => {
         .get('[data-adapttable-part="loading-table"]')
         .attributes("aria-hidden")
     ).toBe("true");
-    await wrapper.setProps({ forceMobile: true });
+    await wrapper.setProps({ features: [cards()], forceMobile: true });
     await settle();
     expect(
       wrapper.findAll('[data-adapttable-part="loading-card"]')
@@ -1004,8 +1041,8 @@ describe("Quasar prepared table renderer", () => {
           const shell = useDataTableShell<Row>({
             data: rows,
             columns,
+            features: [search()],
             rowKey: (row) => row.id,
-            urlSync: false,
           });
           return () => {
             count = shell.desktop.value.rows.length;

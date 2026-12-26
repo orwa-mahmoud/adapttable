@@ -4,23 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
-    <meta name="description" content="Try spreadsheet formulas in a Angular CDK table: ROUND, POWER, SQRT and IF, computed columns and explicit cell errors. Includes Angular integration code." />
+    <meta name="description" content="Try spreadsheet formulas in an Angular CDK table: ROUND, POWER, SQRT and IF, computed columns and explicit cell errors. Includes Angular integration code." />
     <link rel="canonical" href="https://adapttable.orwamahmoud.com/angular/demo/angular-cdk/formulas/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AdaptTable" />
     <meta property="og:title" content="Angular CDK table formulas — AdaptTable" />
-    <meta property="og:description" content="Try spreadsheet formulas in a Angular CDK table: ROUND, POWER, SQRT and IF, computed columns and explicit cell errors. Includes Angular integration code." />
+    <meta property="og:description" content="Try spreadsheet formulas in an Angular CDK table: ROUND, POWER, SQRT and IF, computed columns and explicit cell errors. Includes Angular integration code." />
     <meta property="og:url" content="https://adapttable.orwamahmoud.com/angular/demo/angular-cdk/formulas/" />
     <meta property="og:image" content="https://adapttable.orwamahmoud.com/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Angular CDK table formulas — AdaptTable" />
-    <meta name="twitter:description" content="Try spreadsheet formulas in a Angular CDK table: ROUND, POWER, SQRT and IF, computed columns and explicit cell errors. Includes Angular integration code." />
+    <meta name="twitter:description" content="Try spreadsheet formulas in an Angular CDK table: ROUND, POWER, SQRT and IF, computed columns and explicit cell errors. Includes Angular integration code." />
     <meta name="twitter:image" content="https://adapttable.orwamahmoud.com/og.png" />
     <script type="application/ld+json">
-      {"@context":"https://schema.org","@type":"SoftwareApplication","name":"AdaptTable","description":"Try spreadsheet formulas in a Angular CDK table: ROUND, POWER, SQRT and IF, computed columns and explicit cell errors. Includes Angular integration code.","url":"https://adapttable.orwamahmoud.com/angular/demo/angular-cdk/formulas/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","license":"https://opensource.org/license/mit","programmingLanguage":"TypeScript","codeRepository":"https://github.com/orwa-mahmoud/adapttable","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+      {"@context":"https://schema.org","@type":"SoftwareApplication","name":"AdaptTable","description":"Try spreadsheet formulas in an Angular CDK table: ROUND, POWER, SQRT and IF, computed columns and explicit cell errors. Includes Angular integration code.","url":"https://adapttable.orwamahmoud.com/angular/demo/angular-cdk/formulas/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","license":"https://opensource.org/license/mit","programmingLanguage":"TypeScript","codeRepository":"https://github.com/orwa-mahmoud/adapttable","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
     </script>
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AdaptTable","item":"https://adapttable.orwamahmoud.com/"},{"@type":"ListItem","position":2,"name":"Angular demos","item":"https://adapttable.orwamahmoud.com/angular/demo/"},{"@type":"ListItem","position":3,"name":"Angular CDK","item":"https://adapttable.orwamahmoud.com/angular/demo/angular-cdk/"},{"@type":"ListItem","position":4,"name":"Angular CDK table formulas","item":"https://adapttable.orwamahmoud.com/angular/demo/angular-cdk/formulas/"}]}
@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -155,17 +162,6 @@
       [data-theme="dark"] .at-fallback a {
         color: #a5b4fc;
       }
-      .at-fallback {
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-        overflow-wrap: anywhere;
-      }
-      .at-fallback pre {
-        box-sizing: border-box;
-        max-width: 100%;
-        min-width: 0;
-      }
     </style>
   </head>
   <body>
@@ -210,8 +206,7 @@ export class ComputedPeople {
   ]);
 }</code></pre>
         <h2>Install</h2>
-        <pre><code># Follow the kit setup guide for compatible peers
-pnpm add @adapttable/angular-cdk @adapttable/angular @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.2</code></pre>
+        <pre><code>pnpm add @adapttable/angular-cdk @adapttable/angular @angular/cdk@^22.2.1</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/angular/getting-started/">Getting started</a></p>
         <h2>The same feature in the other kits</h2>
         <ul>
@@ -239,7 +234,7 @@ pnpm add @adapttable/angular-cdk @adapttable/angular @angular/cdk@22.2.1 @angula
           <li><a href="/angular/demo/angular-cdk/export/">CSV export in Angular CDK</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/angular/demo/angular-cdk/scale/">Row and column virtualization in Angular CDK</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/angular/demo/angular-cdk/tree/">Tree data in Angular CDK</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/angular/demo/angular-cdk/mobile-cards/">Mobile cards in Angular CDK</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/angular/demo/angular-cdk/mobile-cards/">Mobile cards in Angular CDK</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/angular/demo/angular-cdk/pivot/">Pivot tables in Angular CDK</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/angular/demo/angular-cdk/saved-views/">Saved views in Angular CDK</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/angular/demo/angular-cdk/rtl/">Right-to-left Angular CDK data table</a> — Arabic strings, a flipped axis, and a popover that opens from the right edge.</li>

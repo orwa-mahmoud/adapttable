@@ -192,6 +192,34 @@ export function createFindShortcutScope(
 }
 
 /**
+ * Listen for the shortcut on a page, in the capture phase, so it works
+ * whichever element of the table holds the focus.
+ *
+ * @param page - The document the table is in.
+ * @param scope - What {@link createFindShortcutScope} returned.
+ * @returns Stops listening.
+ *
+ * @public
+ */
+export function listenForFindShortcut(
+  page: Document,
+  scope: Pick<FindShortcutScope, "pointerDown" | "focusIn"> & {
+    readonly keyDown: (event: KeyboardEvent) => void;
+  }
+): () => void {
+  const onPointerDown = (event: Event): void => scope.pointerDown(event.target);
+  const onFocusIn = (event: Event): void => scope.focusIn(event.target);
+  page.addEventListener("pointerdown", onPointerDown, true);
+  page.addEventListener("focusin", onFocusIn, true);
+  page.addEventListener("keydown", scope.keyDown, true);
+  return () => {
+    page.removeEventListener("pointerdown", onPointerDown, true);
+    page.removeEventListener("focusin", onFocusIn, true);
+    page.removeEventListener("keydown", scope.keyDown, true);
+  };
+}
+
+/**
  * The selector for the cell the find walk is on.
  *
  * @public

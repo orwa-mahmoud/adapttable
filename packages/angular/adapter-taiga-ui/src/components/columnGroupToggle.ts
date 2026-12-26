@@ -52,6 +52,7 @@ import { TAIGA_CONTROLS } from "../taigaControls";
       [attr.aria-expanded]="p.expanded"
       [attr.aria-label]="p.label"
       style="
+        overflow: visible;
         display: inline-flex;
         align-items: center;
         justify-content: center;

@@ -11,6 +11,7 @@ import {
   type FeatureApplyInput,
   type FeatureHostState,
   type FeatureListEntry,
+  type FeatureLocaleLabels,
   type FeaturePatch,
   type FeatureRender,
   type FeatureSetup,
@@ -72,6 +73,11 @@ export interface AdaptTableFeature extends FeatureSetup<
   apply?(input: FeatureApplyInput<never>): FeaturePatch<never>;
   /** The strings the feature draws, with their English defaults. */
   readonly labels?: Partial<TableLabels>;
+  /**
+   * Loads those strings in another language. A kit that follows its UI
+   * library's language calls it beside the table's own strings.
+   */
+  readonly localeLabels?: FeatureLocaleLabels;
   /** The high-contrast rules for what the feature draws. */
   readonly contrast?: ContrastRules;
   /** Where its fills sit in a slot several features fill; lower first. */
@@ -93,29 +99,6 @@ export interface AdaptTableFeature extends FeatureSetup<
    * the code of a feature it was not given.
    */
   readonly implementations?: Readonly<Record<string, unknown>>;
-}
-
-/**
- * A feature that brings `implementation` for `key`.
- *
- * @param feature - The feature to extend.
- * @param key - The implementation's key.
- * @param implementation - The code the table runs for this feature.
- * @returns The feature with the implementation filed under the key.
- *
- * @public
- */
-export function withFeatureImplementation<
-  TFeature extends {
-    readonly id?: string;
-    readonly implementations?: Readonly<Record<string, unknown>>;
-  },
-  T,
->(feature: TFeature, key: FeatureStateKey<T>, implementation: T): TFeature {
-  return {
-    ...feature,
-    implementations: { ...feature.implementations, [key.id]: implementation },
-  };
 }
 
 /**
@@ -369,13 +352,8 @@ export function featureHostFor(
   ): FeatureHostState => {
     if (disposed) return published;
     const next = list.map((feature) => ({ id: feature.id, feature }));
-    const retainedIds = [...owned.keys()];
-    retainedIds.reverse();
-    const retained = retainedIds.map((id) => {
-      const entry = owned.get(id);
-      if (!entry) throw new Error("Missing retained feature");
-      return { id, feature: entry.feature };
-    });
+    const retained = [...owned].map(([id, { feature }]) => ({ id, feature }));
+    retained.reverse();
     const plan = planFeatureRegistration(retained, next, Object.is);
     const pending = new Map<string, OwnedSetup>();
     try {

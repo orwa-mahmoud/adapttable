@@ -11,6 +11,7 @@
  * to it, moves DOM focus after each render, and turns core's attribute
  * builders into prop getters carrying React's event handlers.
  */
+
 import {
   type GridCell,
   type GridFocusControllerOptions,
@@ -23,8 +24,10 @@ import {
   gridContainerAttributes,
   gridFillHandleCell,
   type GridFocusState,
+  type GridHeaderClick,
   gridRowAttributes,
   gridRowFocusSignature,
+  isFromPopup,
   isGridColumnSelected,
 } from "@adapttable/core/binding";
 import {
@@ -40,6 +43,13 @@ import type { ColumnDef } from "../columnDef";
 import { TableStoreContext } from "../state/tableStoreContext";
 export { GRID_CELL_ATTR, gridCellAttr } from "@adapttable/core";
 export type { GridFocusState } from "@adapttable/core/binding";
+
+/** What a press or a focus in a cell says of itself. */
+interface GridCellEvent {
+  readonly shiftKey?: boolean;
+  readonly target?: EventTarget | null;
+  readonly currentTarget?: EventTarget | null;
+}
 
 /**
  * Options for `useGridFocus`.
@@ -155,14 +165,16 @@ export function useGridFocus<TRow>(
       if (!enabled) return { ...attributes };
       return {
         ...attributes,
-        onMouseDown: (event: { shiftKey?: boolean }) => {
+        onMouseDown: (event: GridCellEvent) => {
+          if (isFromPopup(event.currentTarget, event.target)) return;
           controller.pressCell(cell, event);
         },
         onMouseEnter: () => {
           controller.enterCell(cell);
         },
         onMouseUp: controller.releaseCell,
-        onFocus: () => {
+        onFocus: (event: GridCellEvent) => {
+          if (isFromPopup(event.currentTarget, event.target)) return;
           controller.trackFocus(cell);
         },
       };
@@ -202,7 +214,7 @@ export function useGridFocus<TRow>(
       if (!enabled) return { ...position };
       return {
         ...position,
-        onClick: (event: { ctrlKey?: boolean; metaKey?: boolean }) => {
+        onClick: (event: GridHeaderClick) => {
           controller.clickHeader(col, event, headerOptions?.sortable);
         },
       };
@@ -210,9 +222,10 @@ export function useGridFocus<TRow>(
     [controller, enabled, columnsWindowed]
   );
 
+  const canFill = onFill !== undefined;
   const fillHandleCell = useMemo(
-    () => gridFillHandleCell({ enabled, range, canFill: onFill !== undefined }),
-    [enabled, range, onFill]
+    () => gridFillHandleCell({ enabled, range, canFill }),
+    [enabled, range, canFill]
   );
 
   const getFillHandleProps = useCallback(
@@ -290,6 +303,7 @@ export function useGridFocus<TRow>(
       announcement: enabled ? announcement : "",
       range: enabled ? range : null,
       selectRange: controller.selectRange,
+      trackFocus: controller.trackFocus,
       selectColumn: controller.selectColumn,
       columnCheckbox: enabled && headerCheckbox,
       isColumnSelected,

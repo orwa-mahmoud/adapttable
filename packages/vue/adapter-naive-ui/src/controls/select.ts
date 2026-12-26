@@ -1,11 +1,14 @@
 import type { Attrs, ElementRef } from "@adapttable/vue";
-import { mergeVueAttrs, useElementRef } from "@adapttable/vue/adapter";
+import {
+  mergeVueAttrs,
+  useElementRef,
+  useInheritedDirection,
+} from "@adapttable/vue/adapter";
 import { NSelect, type SelectInst } from "naive-ui";
 import {
   type ComponentPublicInstance,
   defineComponent,
   h,
-  type PropType,
   shallowRef,
   useAttrs,
   useId,
@@ -14,12 +17,15 @@ import {
 
 import { eventHandler, withoutAttributes } from "./attributes";
 import { htmlRoot } from "./elementTarget";
+import { useNaiveOverlayContainer } from "./overlayContainer";
 
 export interface NaiveSelectControl {
   readonly attrs: Attrs;
   readonly value: string;
   readonly optionPart?: string;
   readonly virtualScroll?: boolean;
+  /** Mount the list with the table's overlays instead of beside its field. */
+  readonly teleported?: boolean;
   readonly options: readonly {
     readonly value: string;
     readonly label: string;
@@ -34,12 +40,29 @@ function textAttribute(attrs: Attrs, name: string): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
+/**
+ * The value NSelect shows. It draws any string it holds, an empty one too, so
+ * nothing chosen has to be `null` for the placeholder to show.
+ */
+function chosenValue({ options, value }: NaiveSelectControl): string | null {
+  if (value !== "" || options.some((option) => option.value === ""))
+    return value;
+  return null;
+}
+
 const NaiveSelectControl = defineComponent(
   (props: { readonly control: NaiveSelectControl }) => {
     const inherited = useAttrs();
     const show = shallowRef(false);
+    const container = useNaiveOverlayContainer();
     const select = shallowRef<(ComponentPublicInstance & SelectInst) | null>(
       null
+    );
+    // A list away from its field stands in the page's direction, not in the
+    // table's.
+    const [direction, readDirection] = useInheritedDirection(
+      () => (select.value ? htmlRoot(select.value) : null),
+      () => undefined
     );
     useElementRef(
       () => {
@@ -76,9 +99,11 @@ const NaiveSelectControl = defineComponent(
         size: "small",
         filterable: true,
         virtualScroll: control.virtualScroll,
-        to: false,
+        // Named, as Naive UI would else mount it in the popover around the
+        // field, whose scroll box cuts it off.
+        to: control.teleported ? (container() ?? "body") : false,
         show: show.value,
-        value: control.value,
+        value: chosenValue(control),
         options: [...control.options],
         inputProps: {
           id: typeof id === "string" ? id : undefined,
@@ -94,6 +119,7 @@ const NaiveSelectControl = defineComponent(
         menuProps: {
           id: listId,
           role: "listbox",
+          dir: control.teleported ? direction.value : undefined,
           "aria-label": textAttribute(attrs, "aria-label"),
         },
         nodeProps: (option) => ({
@@ -105,6 +131,7 @@ const NaiveSelectControl = defineComponent(
         }),
         "onUpdate:value": (value: string) => control.onChange(value),
         "onUpdate:show": (value: boolean) => {
+          if (value) readDirection();
           show.value = value;
         },
         onKeydownCapture: (event: KeyboardEvent) => {
@@ -127,9 +154,7 @@ const NaiveSelectControl = defineComponent(
   {
     name: "NaiveSelectControl",
     inheritAttrs: false,
-    props: {
-      control: { type: Object as PropType<NaiveSelectControl> },
-    },
+    props: ["control"],
   }
 );
 

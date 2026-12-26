@@ -44,7 +44,7 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "lcov", "html"],
       include: ["src/**/*.ts", "src/**/*.vue"],
-      thresholds: { statements: 96, branches: 90, functions: 95, lines: 97 },
+      thresholds: { statements: 98, branches: 91, functions: 98, lines: 99 },
     },
   },
 });

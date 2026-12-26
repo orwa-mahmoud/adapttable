@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import { resetDevWarnings } from "../utils/devWarn";
 import {
   appendBaseKey,
   appendedRows,
@@ -22,8 +23,6 @@ const baseQuery = {
   page: 1,
   limit: 25,
   search: "",
-  sortBy: undefined,
-  sortDir: undefined,
   sortLevels: [],
   filters: {},
 };
@@ -220,9 +219,7 @@ describe("serverQuery", () => {
         page: 2,
         limit: 25,
         search: "ada",
-        sortBy: "name",
-        sortDir: "asc" as const,
-        sortLevels: [],
+        sortLevels: [{ key: "name", dir: "asc" as const }],
         groupBy: ["team"],
         extra: { status: "open" },
         filterTree: undefined,
@@ -247,5 +244,31 @@ describe("serverQuery", () => {
     expect(
       serverQuery({ ...input, view: { ...input.view, page: 3 } }).queryKey
     ).not.toBe(first.queryKey);
+  });
+
+  it("asks for no counts when no filter needs them", () => {
+    resetDevWarnings();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const ask = (supports: { facets: true } | undefined) =>
+      serverQuery({
+        view: {
+          page: 1,
+          limit: 25,
+          search: "",
+          sortLevels: [],
+          groupBy: [],
+          extra: {},
+          filterTree: undefined,
+        },
+        supports,
+        expandedIds: undefined,
+        facetKeys: [],
+        aggregates: undefined,
+        cursor: undefined,
+      }).query;
+    expect(ask(undefined)).not.toHaveProperty("facets");
+    expect(warn).not.toHaveBeenCalled();
+    expect(ask({ facets: true })).not.toHaveProperty("facets");
+    warn.mockRestore();
   });
 });

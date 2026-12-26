@@ -30,16 +30,11 @@
 
 /* Preflight is skipped (above), so restore border-box sizing and a button
    reset — but only on unstyled surfaces, so Mantine / MUI / Chakra / AntD
-   keep their own chrome. Portalled filters / columns / views leave `root`
-   for `document.body` and need the same substitutes. */
+   keep their own chrome. Every part counts as a surface: portalled panels
+   leave `root` for `document.body`, and a cell finds a part one step up,
+   where a list of surfaces is searched up the whole tree for each element. */
 @layer base {
-  :is(
-    [data-adapttable-part="root"],
-    [data-adapttable-part="column-menu-panel"],
-    [data-adapttable-part="views-panel"],
-    [data-adapttable-part="filters-popover"],
-    [data-adapttable-part="filters-panel"]
-  ) {
+  [data-adapttable-part] {
     /* Do not set border-style on the host. A solid style with the UA
        `medium` width paints a black card on kits that never asked for one
        (Radix Box, kit popovers). Descendants zero the width so a `border`
@@ -87,6 +82,8 @@
   --color-foreground: hsl(0 0% 3.9%);
   --color-card: hsl(0 0% 100%);
   --color-card-foreground: hsl(0 0% 3.9%);
+  --color-popover: hsl(0 0% 100%);
+  --color-popover-foreground: hsl(0 0% 3.9%);
   --color-muted: hsl(0 0% 96.1%);
   --color-muted-foreground: hsl(0 0% 45.1%);
   --color-border: hsl(0 0% 89.8%);
@@ -106,6 +103,8 @@
   --color-foreground: hsl(0 0% 95%);
   --color-card: hsl(0 0% 12.5%);
   --color-card-foreground: hsl(0 0% 95%);
+  --color-popover: hsl(0 0% 12.5%);
+  --color-popover-foreground: hsl(0 0% 95%);
   --color-muted: hsl(0 0% 17%);
   --color-muted-foreground: hsl(0 0% 64%);
   --color-border: hsl(0 0% 22%);

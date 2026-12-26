@@ -2,6 +2,7 @@
 import {
   createPager,
   createPaginationFooter,
+  type KitDataAttributes,
   type KitPagerFrameProps,
   type KitPagesProps,
   type KitRowsPerPageProps,
@@ -9,11 +10,15 @@ import {
 import {
   MenuItem,
   Pagination,
+  PaginationItem,
+  type PaginationRenderItemParams,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
 import type { ReactNode } from "react";
+
+import { selectControl } from "./selectControl";
 
 const ALIGNED = { alignItems: "center" } as const;
 const SPREAD = {
@@ -24,7 +29,6 @@ const SPREAD = {
 
 /** Page size and range on the left, the pager on the right. */
 function Frame({ rowsPerPage, range, pages }: KitPagerFrameProps) {
-  "use no memo";
   return (
     <Stack direction="row" spacing={2} useFlexGap sx={SPREAD}>
       <Stack direction="row" spacing={1.5} useFlexGap sx={ALIGNED}>
@@ -37,7 +41,6 @@ function Frame({ rowsPerPage, range, pages }: KitPagerFrameProps) {
 }
 
 function Caption({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return (
     <Typography variant="caption" color="text.secondary">
       {children}
@@ -46,6 +49,9 @@ function Caption({ children }: Readonly<{ children: ReactNode }>) {
 }
 
 const ROWS_PER_PAGE = { minWidth: 132 } as const;
+const ROWS_PER_PAGE_PART = /* @__PURE__ */ selectControl({
+  "data-adapttable-part": "rows-per-page",
+});
 
 /** The page size as a labelled select field. */
 function RowsPerPage({
@@ -54,7 +60,6 @@ function RowsPerPage({
   options,
   onValueChange,
 }: Readonly<KitRowsPerPageProps>) {
-  "use no memo";
   return (
     <TextField
       select
@@ -62,6 +67,7 @@ function RowsPerPage({
       label={label}
       value={String(value)}
       onChange={(event) => onValueChange(Number(event.target.value))}
+      slotProps={ROWS_PER_PAGE_PART}
       sx={ROWS_PER_PAGE}
     >
       {options.map((size) => (
@@ -73,15 +79,28 @@ function RowsPerPage({
   );
 }
 
+/** The part each of MUI's page items is. */
+const PAGE_PARTS: Partial<
+  Record<PaginationRenderItemParams["type"], KitDataAttributes>
+> = {
+  page: { "data-adapttable-part": "page-number" },
+  previous: { "data-adapttable-part": "page-prev" },
+  next: { "data-adapttable-part": "page-next" },
+  "start-ellipsis": { "data-adapttable-part": "page-ellipsis" },
+  "end-ellipsis": { "data-adapttable-part": "page-ellipsis" },
+};
+
 /** MUI's own pagination, named in the table's labels. */
 function Pages({ page, totalPages, onPageChange, labels }: KitPagesProps) {
-  "use no memo";
   return (
     <Pagination
       count={totalPages}
       page={page}
       onChange={(_, next) => onPageChange(next)}
       size="small"
+      renderItem={(item) => (
+        <PaginationItem {...item} {...PAGE_PARTS[item.type]} />
+      )}
       // Only page items and the previous/next controls render here (no
       // first/last buttons), so the mapping is total.
       getItemAriaLabel={(type, item) => {

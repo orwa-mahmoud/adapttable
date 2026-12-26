@@ -28,6 +28,7 @@ import type {
 } from "@adapttable/angular";
 import type { FilterWidgetRenderProps } from "@adapttable/angular/adapter";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { filters, filterTypes } from "@adapttable/angular-unstyled/filters";
 import { headerFilters } from "@adapttable/angular-unstyled/header-filters";
 
@@ -126,7 +127,6 @@ export class TeamFilter {
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features"
-      urlKey="teams"
     />
   `,
 })
@@ -153,6 +153,7 @@ export class CustomFilter {
   ];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
+    urlState({ key: "teams" }),
     filterTypes([
       {
         ...caseInsensitiveChoice,
@@ -198,7 +199,7 @@ JavaScript predicates are not sent to an endpoint or stored in a URL.
 ## Component renderers and live props
 
 `FilterWidgetRenderProps` and `renderRegisteredFilter` are public exports
-from `@adapttable/angular`. The helper calls the registered renderer with
+from `@adapttable/angular/adapter`. The helper calls the registered renderer with
 `{ def, source, labels, className }`. `source` is a `FilterFormSource`: read
 current values from `source.extra` and write through `source.setExtra`.
 The labels are fully resolved. The automatic form passes `className` as

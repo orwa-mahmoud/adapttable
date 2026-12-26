@@ -1,18 +1,18 @@
 /** Destructurable readonly projections and stable actions, with no rendered UI. */
 import {
-  autoSizeColumns,
   type Direction,
   pageSizeOptions,
+  type SortByOption,
   type TableLabels,
   type TableSource,
   visibleColumns,
 } from "@adapttable/core";
 import {
+  applyColumnNames,
   type AssemblyFns,
   bodyCanLoadMore,
-  cardPositionAttributes,
-  cardSetSize,
   cellAttributes,
+  cellsDrawnOutside,
   chromeBodyRegion,
   chromeEmptyVariant,
   chromeIsRefreshing,
@@ -20,40 +20,36 @@ import {
   clearChromeFilters,
   clearSearchAndFilters,
   columnFlexShares,
-  columnPinInsets,
+  columnValue,
   computePagination,
-  deriveSortByOptions,
-  desktopChromeMetrics,
+  declaredColumnLayout,
+  devWarn,
   fetchNextBodyPage,
   gridContainerAttributes,
   gridRowAttributes,
   headerCellAttributes,
   headerRowAttributes,
-  type MeasuredRailWidths,
-  nextSort,
-  observeRailWidths,
+  nextSortLevels,
   observeScrollBoxWidth,
   paginationSlots,
   PIN_Z,
-  pinnedCellStyle,
   resolveAssembly,
   resolveTableLabels,
   resolveTableStatus,
+  responsiveColumns,
   rowAttributes,
   rowClickProps,
-  SCROLLED_CELL_STYLE,
-  SEARCH_DEBOUNCE_MS,
-  searchInputAttributes,
   sortButtonAttributes,
   sourceWindowStart,
   tableAttributes,
   tableErrorState,
   type TableStatusSignature,
   warnDuplicateColumnKeys,
+  warnUnappliedColumnLayout,
 } from "@adapttable/core/binding";
 import {
   computed,
-  type ComputedRef,
+  getCurrentInstance,
   type MaybeRefOrGetter,
   shallowReadonly,
   type ShallowRef,
@@ -70,12 +66,17 @@ import {
   flattenColumns,
   resolveColumns,
 } from "./columnDef";
+import type { ColumnLayout, ColumnLayoutOptions } from "./columns/columnLayout";
+import { LAYOUT_MEASURES, type MeasuredLayout } from "./columns/layoutMeasures";
+import { devEffect } from "./devEffect";
+import { CARD_FACTS, type CardFacts } from "./features/cardFacts";
 import {
-  type ColumnLayout,
-  type ColumnLayoutOptions,
-  useColumnLayout,
-} from "./columns/columnLayout";
-import { useSearchInput } from "./searchInput";
+  type SearchField,
+  type SearchFieldOptions,
+  useSearchField,
+} from "./features/searchParts";
+import { partKeeper } from "./keptPart";
+import { keptByRow } from "./rows/keptByRow";
 import type { RowSelection } from "./selection/selection";
 import { useViewportMobile } from "./source/sourceLifecycle";
 import {
@@ -85,6 +86,13 @@ import {
   useScopeActivity,
 } from "./store";
 export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
+  /**
+   * The live column layout, from a layout feature or `useColumnLayout`: it
+   * applies the hidden columns, order, pins and widths of `columnLayout` or
+   * `defaultColumnLayout`. Without it the table draws the declared columns
+   * and reads only the display names of a passed layout.
+   */
+  readonly liveColumnLayout?: MaybeRefOrGetterOptional<ColumnLayout<TRow>>;
   readonly source: MaybeRefOrGetter<TableSource<TRow>>;
   readonly columns: MaybeRefOrGetter<readonly ColumnInput<TRow>[]>;
   readonly rowKey: (row: TRow) => string;
@@ -97,12 +105,24 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
   readonly dir?: MaybeRefOrGetter<Direction>;
   readonly forceMobile?: MaybeRefOrGetter<boolean>;
   readonly mobileBreakpoint?: MaybeRefOrGetterOptional<number>;
+  /**
+   * What the toolbar's sort select offers, on any layout. Without it, cards
+   * offer the sortable columns and a desktop table draws no select.
+   */
+  readonly sortByOptions?: readonly SortByOption[];
   readonly locale?: MaybeRefOrGetterOptional<string>;
   readonly searchDebounceMs?: number;
   /** Stick the header while the body scrolls. Inside `maxHeight`, it sticks at 0. */
   readonly stickyHeader?: MaybeRefOrGetterOptional<boolean>;
   /** Page offset for a sticky header, in pixels. Ignored inside a scroll box. */
   readonly stickyTop?: MaybeRefOrGetterOptional<number>;
+  /**
+   * Scroll the page back to the table's top when the search, sort, filters or
+   * page change while that top is out of view. Defaults to true.
+   */
+  readonly scrollToTopOnChange?: boolean;
+  /** Space left above the table after scrolling back, in pixels. Defaults to 8. */
+  readonly scrollTopGap?: number;
   /** The search box's placeholder. Defaults to the `searchPlaceholder` label. */
   readonly searchPlaceholder?: MaybeRefOrGetterOptional<string>;
   readonly multiSort?: MaybeRefOrGetter<boolean>;
@@ -118,11 +138,66 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
   readonly onClearFilters?: () => void;
   /** Activate a row by clicking its body, Enter or Space. */
   readonly onRowClick?: (row: TRow) => void;
+  /**
+   * How many items the body draws, while that is not one for each loaded row:
+   * the open rows of a tree. A page that draws nothing new, such as the
+   * children of a closed row, does not load the page after it.
+   */
+  readonly drawnCount?: MaybeRefOrGetterOptional<number>;
+  /** Called with the rows the table holds whenever they change, first load included. */
+  readonly onRowsChange?: (rows: readonly TRow[]) => void;
+  /** Called when the pointer enters a desktop row, to warm what a click would load. */
+  readonly prefetch?: (row: TRow) => void;
   /** Live changed-cell reader, such as `useChangedCellFlash().isFlashing`. */
   readonly isCellFlashing?: (rowId: string, columnKey: string) => boolean;
 }
-export function useDataTable<TRow>(
+/**
+ * Warned when `collapsibleColumnGroups` is set and no feature draws the group
+ * headers, or none brings the layout that keeps which groups are closed.
+ */
+export const COLLAPSIBLE_GROUPS_WITHOUT_FEATURE =
+  "collapsibleColumnGroups is set but the collapsibleColumnGroups() feature is not composed, so the group headers draw no collapse toggle. Add collapsibleColumnGroups() to features.";
+
+/**
+ * The table `useDataTable` and a kit's table build on. Exported as a type, so
+ * `UseDataTableResult` can be named.
+ *
+ * @public
+ */
+export function useDataTableBase<TRow>(
   input: MaybeRefOrGetter<UseDataTableOptions<TRow>>
+) {
+  return useTableModel(input, {
+    cards: () => CARD_FACTS,
+    applyNames: applyColumnNames,
+    search: (make) => shallowRef(make(useSearchField)),
+  });
+}
+
+/** The code a table's features bring to it; the headless table has it all. */
+export interface TableModelParts {
+  /** What the model says of the cards, when something draws them. */
+  readonly cards: () => CardFacts | undefined;
+  /**
+   * Applies the display names of a passed layout where no live layout does.
+   * A table leaves it out: its layout features apply them.
+   */
+  readonly applyNames?: typeof applyColumnNames;
+  /** Makes the search field's text once something brings the code for it. */
+  readonly search: (
+    make: (use: (options: SearchFieldOptions) => SearchField) => SearchField
+  ) => Readonly<ShallowRef<SearchField | undefined>>;
+}
+
+/**
+ * The table's model over the parts it is given.
+ *
+ * @param input - See {@link UseDataTableOptions}.
+ * @param parts - The optional code, read when it is needed.
+ */
+export function useTableModel<TRow>(
+  input: MaybeRefOrGetter<UseDataTableOptions<TRow>>,
+  parts: TableModelParts
 ) {
   requireScope("useDataTable");
   // Read option by option: a change to one option reaches its readers only.
@@ -146,9 +221,13 @@ export function useDataTable<TRow>(
   const columnLocale = computed(() => toValue(options.value.locale));
   const flattened = computed(() => flattenColumns(columnInputs.value));
   const columnGroups = computed(() => flattened.value.groups);
-  const allColumns = computed(() =>
-    resolveColumns(flattened.value.leaves, columnLocale.value)
-  );
+  const instance = getCurrentInstance();
+  const allColumns = computed(() => {
+    const { leaves } = flattened.value;
+    // The table's `cell` slot draws every column that has no `cell` of its own.
+    if (instance?.slots.cell) cellsDrawnOutside(leaves);
+    return resolveColumns(leaves, columnLocale.value);
+  });
   watch(
     allColumns,
     (columns) => {
@@ -156,40 +235,77 @@ export function useDataTable<TRow>(
     },
     { immediate: true, flush: "sync" }
   );
-  const collapsed = computed(
+  const groupsCollapse = computed(
     () => toValue(options.value.collapsibleColumnGroups) ?? false
   );
   const groupedHeaderPlan = computed(
     () => resolveAssembly<TRow>(options.value.assembly).groupedHeaderPlan
   );
-  const authoredLayout = useColumnLayout(() => ({
-    ...options.value,
-    columns: toValue(allColumns),
-    columnGroups: toValue(columnGroups),
-    collapsibleColumnGroups: collapsed.value,
-  }));
-  // The scroll box's width while anything is pinned: pins that do not fit it
-  // stand down.
-  const pinBoxWidth = shallowRef<number | undefined>(undefined);
+  // Without a live layout the columns stay as declared, under the display
+  // names of the passed layout where something applies them.
+  const passedLayout = computed(
+    () =>
+      toValue(options.value.columnLayout) ?? options.value.defaultColumnLayout
+  );
+  const passedNames = computed(() => passedLayout.value?.names);
+  const declaredLayout = computed((): ColumnLayout<TRow> =>
+    declaredColumnLayout(
+      parts.applyNames?.(allColumns.value, passedNames.value) ??
+        allColumns.value
+    )
+  );
+  const liveLayout = computed(() => toValue(options.value.liveColumnLayout));
+  // After the first render, once every feature has mounted: a layout that no
+  // feature applies is known then and not before.
+  devEffect(() => {
+    if (liveLayout.value === undefined)
+      warnUnappliedColumnLayout(passedLayout.value);
+    if (
+      groupsCollapse.value &&
+      (liveLayout.value === undefined ||
+        options.value.assembly?.groupedHeaderPlan === undefined)
+    )
+      devWarn(COLLAPSIBLE_GROUPS_WITHOUT_FEATURE);
+  });
+  // What a live layout brings to measure and place its columns with.
+  const measures = computed(
+    () => (liveLayout.value as MeasuredLayout | undefined)?.[LAYOUT_MEASURES]
+  );
+  const authoredLayout = computed(
+    () => liveLayout.value ?? declaredLayout.value
+  );
+  /**
+   * The reader's columns in order, with the ones hidden for this device: a
+   * file is the same on a phone and on a desktop.
+   */
+  const arrangedColumns = computed(() => authoredLayout.value.visibleColumns);
+  // The scroll box's width while something depends on it: pins that do not fit
+  // stand down, and columns with a `responsivePriority` are given up.
+  const boxWidth = shallowRef<number | undefined>(undefined);
   const effectiveColumns = computed(() => {
     const authored = authoredLayout.value;
-    const columns = visibleColumns(
-      authored.visibleColumns,
-      isMobile.value ? "mobile" : "desktop"
-    );
     const columnWidths = {
       ...authored.state.widths,
       ...toValue(options.value.columnWidths),
     };
-    const insets = columnPinInsets(
+    const { columns } = responsiveColumns({
+      columns: visibleColumns(
+        authored.visibleColumns,
+        isMobile.value ? "mobile" : "desktop"
+      ),
+      // Cards have room for every field.
+      available: isMobile.value ? undefined : boxWidth.value,
+      widths: columnWidths,
+    });
+    const insets = measures.value?.pinInsets(
       columns,
       { pinned: authored.state.pinned, widths: columnWidths },
-      pinBoxWidth.value
+      boxWidth.value
     );
     const layout: ColumnLayout<TRow> = {
       ...authored,
       visibleColumns: columns,
-      pinOffset: (key) => insets.get(key),
+      pinOffset: (key) => insets?.get(key),
     };
     return {
       layout,
@@ -210,17 +326,55 @@ export function useDataTable<TRow>(
     () => sizing.value.columnWidths
   );
   const rowKey = (row: TRow): string => options.value.rowKey(row);
+  /**
+   * A row's click attributes, the same object on every read, so a row is not
+   * drawn again for them. The host's handler is read when the row is clicked.
+   */
+  const keptClickProps = keptByRow((row: TRow, index) =>
+    rowClickProps(row, (clicked) => options.value.onRowClick?.(clicked), index)
+  );
+  const clickProps = (row: TRow, index: number) =>
+    options.value.onRowClick ? keptClickProps(row, index) : undefined;
+  /** A row's pointer handler, kept like its click attributes. */
+  const keptPrefetch = keptByRow((row: TRow) => ({
+    onMouseEnter: () => options.value.prefetch?.(row),
+  }));
+  // Told once the table is live, so a server render tells nothing, and once
+  // for each list of rows.
+  let told: readonly TRow[] | undefined;
+  watch(
+    [active, rows],
+    ([live, current]) => {
+      if (!live || current === told) return;
+      told = current;
+      options.value.onRowsChange?.(current);
+    },
+    { immediate: true }
+  );
+  const derivedSortOptions = computed(
+    () => parts.cards()?.deriveSortOptions(columns.value) ?? []
+  );
   const search = computed(() => source.value.search);
-  const searchInput = useSearchInput({
-    committed: () => search.value,
-    resets: [() => source.value.tableEngine, () => source.value.setSearch],
-    setSearch: (value) => source.value.setSearch(value),
-    delayMs: () => options.value.searchDebounceMs ?? SEARCH_DEBOUNCE_MS,
-    active: () => active.value,
-  });
-  const searchValue = searchInput.value;
-  const setSearch = searchInput.commit;
-  const setSearchValue = searchInput.setValue;
+  const searchField = parts.search((use) =>
+    use({
+      committed: () => search.value,
+      resets: [() => source.value.tableEngine, () => source.value.setSearch],
+      setSearch: (value) => source.value.setSearch(value),
+      delayMs: () => options.value.searchDebounceMs,
+      active: () => active.value,
+    })
+  );
+  const searchValue = computed(
+    () => searchField.value?.value.value ?? search.value
+  );
+  const setSearch = (value: string): void => {
+    if (searchField.value) searchField.value.commit(value);
+    else source.value.setSearch(value);
+  };
+  const setSearchValue = (value: string): void => {
+    if (searchField.value) searchField.value.setValue(value);
+    else source.value.setSearch(value);
+  };
   const windowStart = computed(() => sourceWindowStart(source.value));
   const windowed = computed(() => source.value.total > rows.value.length);
   const isEmpty = computed(() => !rows.value.length && !source.value.isLoading);
@@ -235,14 +389,17 @@ export function useDataTable<TRow>(
     fetchNextBodyPage(source.value);
   };
   const loadMoreElement = shallowRef<Element | null>(null);
+  const drawnCount = () => toValue(options.value.drawnCount);
   watch(
     [
       loadMoreElement,
       canLoadMore,
-      () => rows.value.length,
+      () => drawnCount() ?? rows.value.length,
       active,
-      () => source.value.fetchNextPage,
-      () => source.value.tableEngine,
+      // Another source asks anew. A body that draws fewer rows than it loads
+      // counts them instead: a source may be new with every page.
+      () => (drawnCount() === undefined ? source.value.fetchNextPage : null),
+      () => (drawnCount() === undefined ? source.value.tableEngine : null),
     ],
     ([element, enabled, , mounted], _previous, onCleanup) => {
       if (
@@ -283,15 +440,14 @@ export function useDataTable<TRow>(
       {
         labels: labels.value,
         total: current.total,
+        pageCount: current.pageCount,
         shown: current.rows.length,
         page: current.page,
         limit: current.limit,
         paged: current.paginationMode === "paged",
-        sortBy: current.sortBy,
-        sortDir: current.sortDir,
-        sortColumnName: allColumns.value.find(
-          (column) => column.key === current.sortBy
-        )?.header,
+        sortLevels: current.sortLevels,
+        columnName: (key) =>
+          allColumns.value.find((column) => column.key === key)?.header,
       },
       signature
     );
@@ -307,39 +463,21 @@ export function useDataTable<TRow>(
       current.toggleSortLevel(key);
       return;
     }
-    const next = nextSort({ key: current.sortBy, dir: current.sortDir }, key);
-    current.setSort(next.key, next.dir);
+    current.setSortLevels(nextSortLevels(current.sortLevels, key));
   };
-  // Pinned columns sit past the rails (expand, reorder, selection, actions)
-  // at their rendered widths, read from the header while anything is pinned.
-  const railHead = shallowRef<Element | null>(null);
-  const railWidths = shallowRef<MeasuredRailWidths>({});
-  // Booleans, so a layout rebuilt for another reason redraws no rail.
-  const pinnedSides = {
-    start: computed(() =>
-      Object.values(layout.value.state.pinned).includes("start")
-    ),
-    end: computed(() =>
-      Object.values(layout.value.state.pinned).includes("end")
-    ),
-  };
-  watch(
-    [railHead, () => pinnedSides.start.value || pinnedSides.end.value],
-    ([head, pinned], _previous, onCleanup) => {
-      if (!head || !pinned) {
-        if (Object.keys(railWidths.value).length > 0) railWidths.value = {};
-        return;
-      }
-      onCleanup(
-        observeRailWidths(head, (widths) => {
-          railWidths.value = widths;
-        })
-      );
-    },
-    { flush: "post", immediate: true }
+  // Made in this table's scope with the first live layout, and read while one
+  // is live.
+  const columnPins = partKeeper()(
+    () => measures.value?.usePins,
+    (usePins) =>
+      usePins({
+        pinned: () => layout.value.state.pinned,
+        offset: (key) => layout.value.pinOffset(key),
+      })
   );
-  // The header row is drawn by every desktop table, rails or not: while a
-  // column is pinned, the scroll box around it decides which pins fit.
+  const pins = computed(() => (measures.value ? columnPins.value : undefined));
+  // The header row is drawn by every desktop table, rails or not: the scroll
+  // box around it decides which pins fit and which columns are given up.
   const headerRow = shallowRef<Element | null>(null);
   const holdHeaderRow = elementRef<Element>(
     (row) => {
@@ -348,55 +486,27 @@ export function useDataTable<TRow>(
     (component) => (component.$el instanceof Element ? component.$el : null)
   );
   watch(
-    [headerRow, () => pinnedSides.start.value || pinnedSides.end.value],
-    ([row, pinned], _previous, onCleanup) => {
-      if (!row || !pinned) {
-        pinBoxWidth.value = undefined;
+    [
+      headerRow,
+      () =>
+        Object.keys(layout.value.state.pinned).length > 0 ||
+        arrangedColumns.value.some(
+          (column) => column.responsivePriority !== undefined
+        ),
+    ],
+    ([row, measured], _previous, onCleanup) => {
+      if (!row || !measured) {
+        boxWidth.value = undefined;
         return;
       }
       onCleanup(
         observeScrollBoxWidth(row, (width) => {
-          pinBoxWidth.value = width;
+          boxWidth.value = width;
         })
       );
     },
     { flush: "post", immediate: true }
   );
-  const railMetrics = computed(() => {
-    const measured = railWidths.value;
-    return desktopChromeMetrics({
-      expandable: measured.expansion !== undefined,
-      showReorder: measured.reorder !== undefined,
-      hasSelection: measured.selection !== undefined,
-      showActions: measured.actions !== undefined,
-      measured,
-    });
-  });
-  // Numbers, so a cell or rail redraws only when its own inset moves.
-  const leadStart = computed(() => railMetrics.value.leads.start ?? 0);
-  const leadEnd = computed(() => railMetrics.value.leads.end ?? 0);
-  const railInsets: Readonly<Record<TableRail, ComputedRef<number>>> = {
-    expand: computed(() => railMetrics.value.railInsets.expand),
-    reorder: computed(() => railMetrics.value.railInsets.reorder),
-    selection: computed(() => railMetrics.value.railInsets.selection),
-    actions: computed(() => railMetrics.value.railInsets.actions),
-  };
-  // A kit may draw its rail cell as a component; its root is the cell.
-  const holdRailHead = elementRef<Element>(
-    (cell) => {
-      if (cell) railHead.value = cell.closest("thead") ?? cell.parentElement;
-    },
-    (component) => (component.$el instanceof Element ? component.$el : null)
-  );
-  const pinStyle = (key: string, header: boolean) =>
-    pinnedCellStyle(
-      layout.value.pinOffset(key),
-      header ? PIN_Z.headerPinned : PIN_Z.body,
-      { start: leadStart.value, end: leadEnd.value }
-    ) ??
-    (Object.keys(layout.value.state.pinned).length > 0
-      ? SCROLLED_CELL_STYLE
-      : undefined);
   /** A header cell's sticky-header style, when the header sticks. */
   const headerStickyStyle = () =>
     toValue(options.value.stickyHeader) === true
@@ -425,6 +535,7 @@ export function useDataTable<TRow>(
     columns,
     columnWidths,
     allColumns,
+    arrangedColumns,
     columnGroups,
     layout,
     labels,
@@ -435,7 +546,8 @@ export function useDataTable<TRow>(
       groupedHeaderPlan.value(
         columns.value,
         layout.value.state.collapsedGroups ?? [],
-        collapsed.value,
+        // A toggle closes its group through the live layout.
+        groupsCollapse.value && liveLayout.value !== undefined,
         columnGroups.value
       )
     ),
@@ -450,9 +562,19 @@ export function useDataTable<TRow>(
     pageSizeOptions: computed(() =>
       pageSizeOptions([source.value.limit, source.value.defaultLimit])
     ),
-    sortBy: computed(() => source.value.sortBy),
-    sortDir: computed(() => source.value.sortDir),
-    sortByOptions: computed(() => deriveSortByOptions(columns.value)),
+    sortLevels: computed(() => source.value.sortLevels),
+    sortByOptions: derivedSortOptions,
+    /** What the toolbar's sort select offers; empty where it is not drawn. */
+    toolbarSortOptions: computed(
+      () =>
+        parts
+          .cards()
+          ?.toolbarSortOptions(
+            options.value.sortByOptions,
+            isMobile.value,
+            derivedSortOptions.value
+          ) ?? []
+    ),
     search,
     searchValue: readonlySearchValue,
     isEmpty,
@@ -477,13 +599,17 @@ export function useDataTable<TRow>(
     canLoadMore,
     windowStart,
     statusAnnouncement: readonlyStatusAnnouncement,
+    /** Say a message in the table's live region. */
+    announce: (message: string): void => {
+      statusAnnouncement.value = message;
+    },
     errorState: computed(() => tableErrorState(source.value)),
     isRefreshing: computed(() => chromeIsRefreshing(source.value)),
     rowKey,
     cellValue: <TValue>(
       column: ColumnDef<TRow, TValue>,
       row: TRow
-    ): TValue | undefined => column.accessor?.(row),
+    ): TValue | undefined => columnValue(column, row),
     toggleSort,
     setSearch,
     setSearchValue,
@@ -500,7 +626,7 @@ export function useDataTable<TRow>(
     loadMore,
     autoSizeColumns: (root: HTMLElement | null): void => {
       if (root)
-        autoSizeColumns(
+        measures.value?.autoSize(
           root,
           columns.value.map((column) => column.key),
           layout.value.setWidth
@@ -513,9 +639,9 @@ export function useDataTable<TRow>(
      * the table hands it, so a min-width built from it would widen the table,
      * which widens the rail again; the pin insets read the rendered widths.
      */
-    railWidth: computed(() => railMetrics.value.extraMinWidth),
+    railWidth: computed(() => pins.value?.railWidth.value ?? 0),
     autoSizeColumn: (root: HTMLElement | null, key: string): void => {
-      if (root) autoSizeColumns(root, [key], layout.value.setWidth);
+      if (root) measures.value?.autoSize(root, [key], layout.value.setWidth);
     },
     tableAttrs: () =>
       toVueAttrs({
@@ -541,7 +667,7 @@ export function useDataTable<TRow>(
         "data-sticky": stickyStyle ? "" : undefined,
         style: {
           ...attrs.style,
-          ...pinStyle(column.key, true),
+          ...pins.value?.cellStyle(column.key, true),
           ...stickyStyle,
         },
       });
@@ -551,24 +677,19 @@ export function useDataTable<TRow>(
      * column is pinned to its edge. A header rail also reports the header,
      * so pinned columns can be placed past the rails' rendered widths.
      */
-    railAttrs: (rail: TableRail, header: boolean) => {
-      const side = rail === "actions" ? "end" : "start";
-      const pinned = pinnedSides[side].value;
-      const inset = railInsets[rail].value;
+    railAttrs: (
+      rail: TableRail,
+      header: boolean
+    ): Readonly<Record<string, unknown>> => {
+      const pinned = pins.value?.railAttrs(rail, header);
       const stickyStyle = header ? headerStickyStyle() : undefined;
-      const pinStyle = pinnedCellStyle(
-        pinned ? { side, inset } : undefined,
-        header ? PIN_Z.headerPinned : PIN_Z.body
-      );
-      // Only what applies, so an unpinned rail renders exactly as the kit
-      // draws it.
-      const attrs: Record<string, unknown> = {};
-      if (header) attrs.ref = holdRailHead;
-      if (pinned) attrs["data-pinned"] = side;
-      if (stickyStyle) attrs["data-sticky"] = "";
-      if (stickyStyle || pinStyle)
-        attrs.style = { ...stickyStyle, ...pinStyle };
-      return attrs;
+      return stickyStyle
+        ? {
+            ...pinned,
+            "data-sticky": "",
+            style: { ...stickyStyle, ...(pinned?.style as object) },
+          }
+        : { ...pinned };
     },
     sortButtonAttrs: (column: ColumnDef<TRow>) =>
       toVueAttrs(
@@ -585,7 +706,7 @@ export function useDataTable<TRow>(
       index: number,
       state?: { readonly selected?: boolean }
     ) => {
-      const click = rowClickProps(row, options.value.onRowClick, index);
+      const click = clickProps(row, index);
       return toVueAttrs({
         ...rowAttributes(rowKey(row), index, rowSelected(row, state)),
         ...gridRowAttributes(
@@ -593,6 +714,7 @@ export function useDataTable<TRow>(
           windowStart.value + index
         ),
         ...click,
+        ...(options.value.prefetch ? keptPrefetch(row, index) : undefined),
         "data-clickable": click ? "" : undefined,
         "data-stagger": "",
       });
@@ -605,7 +727,10 @@ export function useDataTable<TRow>(
       return toVueAttrs({
         ...attrs,
         "data-pinned": layout.value.pinOffset(column.key)?.side,
-        style: { ...attrs.style, ...pinStyle(column.key, false) },
+        style: {
+          ...attrs.style,
+          ...pins.value?.cellStyle(column.key, false),
+        },
       });
     },
     cardAttrs: (
@@ -613,26 +738,23 @@ export function useDataTable<TRow>(
       index: number,
       state?: { readonly selected?: boolean }
     ) => {
-      const size = cardSetSize(source.value, windowStart.value);
-      const click = rowClickProps(row, options.value.onRowClick, index);
-      return toVueAttrs({
-        ...click,
-        "data-clickable": click ? "" : undefined,
-        "data-adapttable-part": "card",
-        "data-row-id": rowKey(row),
-        "data-index": index,
-        "data-selected": rowSelected(row, state) ? "" : undefined,
-        "data-stagger": "",
-        ...cardPositionAttributes(
-          size,
-          windowStart.value + index,
-          size > rows.value.length
-        ),
+      const attributes = parts.cards()?.attributes({
+        id: rowKey(row),
+        index,
+        windowStart: windowStart.value,
+        source: source.value,
+        click: clickProps(row, index),
+        selected: rowSelected(row, state),
       });
+      return attributes ? toVueAttrs(attributes) : {};
     },
     searchInputAttrs: () =>
       toVueAttrs(
-        searchInputAttributes(searchValue.value, labels.value, setSearchValue)
+        searchField.value?.attributes(
+          searchValue.value,
+          labels.value,
+          setSearchValue
+        ) ?? {}
       ),
     loadMoreAttrs: () => ({ ref: loadMoreRef }),
     loadMoreButtonAttrs: () => ({
@@ -648,7 +770,9 @@ export function useDataTable<TRow>(
     );
   }
 }
-export type UseDataTableResult<TRow> = ReturnType<typeof useDataTable<TRow>>;
+export type UseDataTableResult<TRow> = ReturnType<
+  typeof useDataTableBase<TRow>
+>;
 
 /**
  * A rail the table draws beside the data columns.

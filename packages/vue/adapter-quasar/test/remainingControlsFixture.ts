@@ -1,6 +1,7 @@
 import { h, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import {
   cellNavigation,
   columnSelectionCheckbox,
@@ -9,6 +10,7 @@ import { commandPalette } from "../src/command-palette";
 import { contextMenu } from "../src/context-menu";
 import { groupingPanel } from "../src/grouping-panel";
 import { rowReorder } from "../src/row-reorder";
+import { selection } from "../src/selection";
 import { sidePanel } from "../src/side-panel";
 
 interface Row {
@@ -27,8 +29,6 @@ const columns = [
   {
     key: "amount",
     header: "Amount",
-    editable: true,
-    editor: "number" as const,
     aggregatable: true,
   },
 ];
@@ -38,7 +38,6 @@ export function remainingControlsFixture(mobile: boolean) {
     columns,
     rowKey: (row: Row) => row.id,
     searchable: false,
-    urlSync: false,
     forceMobile: mobile,
     dir: "rtl" as const,
   };
@@ -47,7 +46,9 @@ export function remainingControlsFixture(mobile: boolean) {
     h(DataTable<Row>, {
       ...common,
       features: [
+        cards(),
         cellNavigation(),
+        selection(),
         columnSelectionCheckbox(),
         commandPalette({ button: true }),
         contextMenu<Row>(),
@@ -62,7 +63,11 @@ export function remainingControlsFixture(mobile: boolean) {
     }),
     h(DataTable<Row>, {
       ...common,
-      features: [groupingPanel<Row>("team"), rowReorder<Row>(() => undefined)],
+      features: [
+        cards(),
+        groupingPanel<Row>("team"),
+        rowReorder<Row>(() => undefined),
+      ],
     }),
   ]);
 }

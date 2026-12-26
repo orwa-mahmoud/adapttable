@@ -8,6 +8,7 @@
 import { runBeforeLayoutChange } from "../layout/layoutChange";
 import type { RowRekeyMoves } from "../state/rowRekeys";
 import type { TableStore } from "../state/tableStore";
+import { isComposingKey } from "../utils/composingKey";
 import { devWarn } from "../utils/devWarn";
 import {
   type CellEditCommit,
@@ -19,6 +20,7 @@ import {
   cellIdentity,
   cellIdentityParts,
   cellKeysByRow,
+  cellKeysOfRows,
   rekeyCellMap,
   rekeyCellSet,
 } from "./cellIdentity";
@@ -43,9 +45,9 @@ export function observeEdit<TRow>(
   try {
     handler(event);
   } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error);
     devWarn(
-      `an onEdit* handler threw (${detail}) — the table ignored it so the commit could finish`
+      "an onEdit* handler threw — the table ignored it so the commit could finish",
+      error
     );
   }
 }
@@ -267,7 +269,7 @@ export function createCellEditSession<TRow = unknown>(
       const { active } = state.get();
       if (!active) return;
       if (rows.some((row) => rowKey(row) === active.rowId)) return;
-      clear();
+      cancel();
     },
     rekey(moves) {
       const { active, draft } = state.get();
@@ -294,7 +296,7 @@ export function createCellEditSession<TRow = unknown>(
       write({ active: state.get().active, draft: value });
     },
     handleKeyDown(event, navigation) {
-      if (!state.get().active) return null;
+      if (!state.get().active || isComposingKey(event)) return null;
       if (event.key === "Escape") {
         event.preventDefault();
         cancel();
@@ -396,6 +398,11 @@ export interface CellSaveStore<TRow> {
     attempted: unknown;
     previousValue?: unknown;
     result: unknown;
+    /**
+     * Receives the row's id once the host has kept the value: a new one when
+     * the row was rekeyed while it was saving.
+     */
+    onSaved?: (rowId: string) => void;
   }) => Promise<boolean>;
   /** Undo a failed save through `onRollback` and clear its mark. */
   readonly rollback: (rowId: string, columnKey: string) => void;
@@ -403,7 +410,10 @@ export interface CellSaveStore<TRow> {
   readonly clear: (rowId: string, columnKey: string) => void;
   /** Whether a rejected save can be put back. */
   readonly canRollback: () => boolean;
-  /** Move each rekeyed row's saving and failed cells to its new id. */
+  /**
+   * Move each rekeyed row's saving and failed cells to its new id, and drop
+   * the failures of a removed row.
+   */
   readonly rekey: (moves: RowRekeyMoves<TRow>) => void;
 }
 
@@ -543,6 +553,7 @@ export function createCellSaveStore<TRow>(
         tokens.delete(key);
         setFailure(key, undefined);
         markSaving(key, false);
+        input.onSaved?.(rowId);
         return true;
       }
       const token = Symbol();
@@ -561,6 +572,7 @@ export function createCellSaveStore<TRow>(
         const at = cell();
         if (!at) return false;
         setFailure(at.key, undefined);
+        input.onSaved?.(at.rowId);
         return true;
       } catch (error) {
         const at = cell();
@@ -593,6 +605,9 @@ export function createCellSaveStore<TRow>(
     },
     rekey(moves) {
       const { ids } = moves;
+      for (const key of cellKeysOfRows(state.get().failures, moves.removed)) {
+        setFailure(key, undefined);
+      }
       const { saving, failures } = state.get();
       const movedSaving = rekeyCellSet(saving, ids);
       const movedFailures = rekeyCellMap(failures, ids);

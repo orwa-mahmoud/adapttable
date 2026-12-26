@@ -13,8 +13,11 @@ import {
   type ToolbarEntrySlotProps,
 } from "@adapttable/angular/adapter";
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
+import { TuiHintDirective, TuiLoader } from "@taiga-ui/core";
+import { TuiProgressBar } from "@taiga-ui/kit";
 
 import { TAIGA_CONTROLS } from "../taigaControls";
+import { AdaptTopLayer } from "../topLayer";
 
 /**
  * The toolbar's optional controls, drawn natively. Each renders through the
@@ -36,7 +39,13 @@ import { TAIGA_CONTROLS } from "../taigaControls";
         appearance="secondary"
         type="button"
         data-adapttable-part="density-toggle"
-        [attr.aria-label]="p.labels.density"
+        [attr.aria-label]="
+          p.labels.density +
+          ': ' +
+          (p.density === 'compact'
+            ? p.labels.densityCompact
+            : p.labels.densityComfortable)
+        "
         (click)="
           p.onDensityChange(p.density === 'compact' ? 'comfortable' : 'compact')
         "
@@ -92,15 +101,16 @@ export class AdaptFullscreenButton {
 
 /** The server-export progress surface. @internal */
 @Component({
-  imports: [...TAIGA_CONTROLS],
+  imports: [AdaptTopLayer, ...TAIGA_CONTROLS, TuiProgressBar],
   selector: "adapt-export-progress-surface",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
     <section
+      adaptTopLayer
       [attr.aria-label]="p.heading"
       data-adapttable-part="export-progress-surface"
-      style="position: fixed; z-index: 20; inset-inline-end: 16px; bottom: 16px; width: 320px; max-width: calc(100vw - 32px); padding: 16px; border: 1px solid currentColor; border-radius: 8px; background: Canvas; color: CanvasText"
+      style="position: fixed; z-index: 40; inset: auto; inset-inline-end: 16px; bottom: 16px; margin: 0; width: 320px; max-width: calc(100vw - 32px); padding: 16px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 8px; background: Canvas; color: CanvasText"
     >
       <div style="display: flex; align-items: center; gap: 8px">
         <strong style="flex: 1">{{ p.heading }}</strong>
@@ -119,11 +129,12 @@ export class AdaptFullscreenButton {
       </div>
       @if (p.status === "busy") {
         <progress
+          tuiProgressBar
           data-adapttable-part="export-progress-bar"
           max="100"
           [attr.value]="p.progress ?? null"
           [attr.aria-label]="p.progressLabel"
-          style="display: block; width: 100%; margin-block: 12px"
+          style="margin-block: 12px"
         ></progress>
       }
       @if (p.message) {
@@ -185,29 +196,48 @@ const EXPORT_SLOTS: ExportProgressSlots = {
 /** Exports the current view, and says how it went. @internal */
 @Component({
   selector: "adapt-export-button",
-  imports: [...TAIGA_CONTROLS, AdaptExportAnnouncer, AdaptExportProgressChrome],
+  imports: [
+    ...TAIGA_CONTROLS,
+    TuiHintDirective,
+    TuiLoader,
+    AdaptExportAnnouncer,
+    AdaptExportProgressChrome,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
     @if (state(); as p) {
       @if (p.onExportCsv; as start) {
-        <button
-          tuiButton
-          size="s"
-          appearance="secondary"
-          type="button"
-          data-adapttable-part="export-csv-button"
-          style="flex-shrink: 0; white-space: nowrap"
-          [disabled]="p.exportBusy === true || p.exportDisabled === true"
-          [attr.aria-busy]="p.exportBusy"
-          [attr.title]="p.exportDisabled ? p.exportDisabledReason : null"
-          (click)="start()"
+        @let reason = p.exportDisabled ? p.exportDisabledReason : undefined;
+        <span
+          [tuiHint]="reason"
+          [style.display]="reason ? 'inline-flex' : 'contents'"
         >
-          @if (p.exportBusy) {
-            <span aria-hidden="true" data-taiga-part="export-spinner"></span>
-          }
-          {{ p.exportLabel }}
-        </button>
+          <button
+            tuiButton
+            size="s"
+            appearance="secondary"
+            type="button"
+            data-adapttable-part="export-csv-button"
+            style="flex-shrink: 0; white-space: nowrap"
+            [style.pointer-events]="reason ? 'none' : null"
+            [disabled]="p.exportBusy === true || p.exportDisabled === true"
+            [attr.aria-busy]="p.exportBusy"
+            [attr.title]="reason ?? null"
+            (click)="start()"
+          >
+            @if (p.exportBusy) {
+              <tui-loader
+                aria-hidden="true"
+                size="xs"
+                [inheritColor]="true"
+                data-taiga-part="export-spinner"
+                style="display: inline-flex"
+              />
+            }
+            {{ p.exportLabel }}
+          </button>
+        </span>
         <adapt-export-progress-chrome
           [progress]="p.exportProgressState ?? null"
           [labels]="p.labels"

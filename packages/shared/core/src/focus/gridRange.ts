@@ -4,6 +4,8 @@
  * Shift-extend, drag, and column select. Clipboard and fill are not imported.
  */
 import { GRID_LABELS } from "../labelGroups/gridLabels";
+import { isFromPopup } from "../overlays/popupEvent";
+import { fromInteractiveChild } from "../rows/rowClickProps";
 import {
   type CellRange,
   cellRangeBounds,
@@ -14,6 +16,7 @@ import {
 } from "./cellRange";
 import type { GridCell } from "./gridFocus";
 import {
+  type GridHeaderClick,
   type GridKeyEvent,
   type GridNavSession,
   lastLoadedRow,
@@ -163,14 +166,29 @@ export function toggleGridColumn<TRow>(
   selectGridColumn(session, col, false);
 }
 
+/**
+ * Whether a header's click does something else than select its column: it came
+ * from a panel opened there, wherever that is drawn, or from a control in the
+ * header. With Ctrl or Cmd held, a click on a control selects as well.
+ */
+function answersElsewhere(event: GridHeaderClick, modified: boolean): boolean {
+  const { target, currentTarget: header } = event;
+  if (!target || !header) return false;
+  if (!(target instanceof Element) || !(header instanceof Element))
+    return false;
+  if (isFromPopup(header, target)) return true;
+  return !modified && fromInteractiveChild(target, header);
+}
+
 /** Ctrl/Cmd+click selects a column; a plain click selects only a non-sorting header. */
 export function clickGridHeader<TRow>(
   session: GridNavSession<TRow>,
   col: number,
-  event: { ctrlKey?: boolean; metaKey?: boolean },
+  event: GridHeaderClick,
   sortable?: boolean
 ): void {
   const modified = event.ctrlKey === true || event.metaKey === true;
+  if (answersElsewhere(event, modified)) return;
   if (!modified && sortable === true) return;
   selectGridColumn(session, col, modified);
 }

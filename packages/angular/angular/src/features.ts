@@ -16,6 +16,7 @@ export {
   cellSpan,
   collapsibleColumnGroups,
   columnGroups,
+  columnLayout,
   columnMenu,
   columnSelectionCheckbox,
   commandPalette,
@@ -48,7 +49,11 @@ export {
   groupingPanel,
   type GroupingPanelExtras,
 } from "./features/groupingPanel";
-export { nestedTable, rowDetail } from "./features/rowDetail";
+export {
+  nestedTable,
+  rowDetail,
+  type RowDetailFeatureOptions,
+} from "./features/rowDetail";
 export {
   rowPinning,
   type RowPinningFeatureOptions,
@@ -56,6 +61,7 @@ export {
 export { rowReorder } from "./features/rowReorder";
 export { selectionStats } from "./features/selectionStats";
 export { tree, type TreeFeatureOptions } from "./features/tree";
+export { urlState, type UrlStateFeatureOptions } from "./features/urlState";
 export {
   AdaptViewCell,
   AdaptViewItem,
@@ -67,7 +73,6 @@ export type {
   CustomLayoutCell,
   CustomLayoutContainerProps,
   CustomLayoutItemProps,
-  CustomLayoutLine,
   CustomLayoutRender,
   CustomLayoutView,
   CustomLayoutVirtual,
@@ -92,7 +97,11 @@ export {
   virtualize,
   type VirtualizeOptions,
 } from "@adapttable/angular/virtualize";
-export type { ViewModeDef, ViewsOptions } from "@adapttable/core/binding";
+export type {
+  CustomLayoutLine,
+  ViewModeDef,
+  ViewsOptions,
+} from "@adapttable/core/binding";
 
 // Types this entry's own signatures hand back, named from their owning entry.
 export type {
@@ -109,6 +118,7 @@ export type {
   FooterContext,
   HeaderContext,
   MaybeSignal,
+  MaybeSignalOptional,
   NestedTable,
   NestedTableContext,
   NestedTableFor,

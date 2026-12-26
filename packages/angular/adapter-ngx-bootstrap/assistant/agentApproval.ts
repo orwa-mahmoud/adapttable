@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /** The table approval strip, composed entirely from native kit controls. */
 import type { AdaptTableFeature } from "@adapttable/angular";
 import {

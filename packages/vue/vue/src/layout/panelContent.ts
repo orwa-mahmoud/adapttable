@@ -7,6 +7,9 @@ import {
   watch,
 } from "vue";
 
+/** Room around a scrolling box, so it does not clip its controls' focus rings. */
+const RING_ROOM = { margin: "-4px", padding: "4px" } as const;
+
 /** Bound structural content before the kit measures and places its native surface. */
 export const PanelContent = /*#__PURE__*/ defineComponent({
   name: "PanelContent",
@@ -68,6 +71,7 @@ export const PanelContent = /*#__PURE__*/ defineComponent({
             maxHeight: height.value,
             minHeight: 0,
             overflow: props.scroll ? "hidden" : undefined,
+            ...(props.scroll ? RING_ROOM : undefined),
           },
         },
         props.scroll
@@ -81,6 +85,7 @@ export const PanelContent = /*#__PURE__*/ defineComponent({
                     gap: "12px",
                     minHeight: 0,
                     overflowY: "auto",
+                    ...RING_ROOM,
                   },
                 },
                 [props.children]

@@ -39,16 +39,30 @@ export type {
   ViewsControl,
 } from "@adapttable/core/binding";
 
+/** Publishes the mounted table's state as it is now, by the link it is on. */
+const publishers = new WeakMap<object, () => void>();
+
 /** The table a link last published, followed for the life of the scope. */
-function useLinkedView<TRow>(
-  link: TableLink<TRow>
-): Readonly<ShallowRef<TableRuntimeView<TRow> | undefined>> {
+function useLinkedView<TRow>(link: TableLink<TRow>): {
+  readonly view: Readonly<ShallowRef<TableRuntimeView<TRow> | undefined>>;
+  /**
+   * Change the table and read it again at once: the table publishes with
+   * Vue's next flush, and a handler may read or write the control before it.
+   */
+  readonly change: (run: () => void) => void;
+} {
   const view = shallowRef(link.current());
   const stop = link.subscribe(() => {
     view.value = link.current();
   });
   onScopeDispose(stop);
-  return view;
+  return {
+    view,
+    change: (run) => {
+      run();
+      publishers.get(link)?.();
+    },
+  };
 }
 
 /**
@@ -66,25 +80,27 @@ export function useTableLink<TRow>(): TableLink<TRow> & {
       // Each mounted table claims the link for itself; a second one throws.
       const owner = {};
       link.claim(owner);
-      const stop = watch(
-        () => context.runtime.view(),
-        (view) => link.publish(view as Parameters<typeof link.publish>[0]),
-        { immediate: true }
-      );
+      const read = () => context.runtime.view();
+      const publish = (view: ReturnType<typeof read>): void =>
+        link.publish(view as Parameters<typeof link.publish>[0]);
+      const stop = watch(read, publish, { immediate: true });
+      publishers.set(linked, () => publish(read()));
       return () => {
         stop();
+        publishers.delete(linked);
         link.publish(undefined);
         link.release(owner);
       };
     },
   };
-  return {
+  const linked = {
     current: link.current,
     publish: link.publish,
     subscribe: link.subscribe,
     revision: link.revision,
     feature,
   };
+  return linked;
 }
 
 /**
@@ -93,7 +109,7 @@ export function useTableLink<TRow>(): TableLink<TRow> & {
  * @public
  */
 export function useFilter<TRow>(link: TableLink<TRow>, key: string) {
-  const view = useLinkedView(link);
+  const { view, change } = useLinkedView(link);
   const control = computed(() => filterControlOf(view.value, key));
   // The table keeps an async list as its loader, memoized per table, so the
   // list is read the way the Filters popover reads it: the loader runs once.
@@ -105,6 +121,16 @@ export function useFilter<TRow>(link: TableLink<TRow>, key: string) {
       }
   );
   const loaded = useFilterOptions(definition);
+  const range = computed((): FilterControl["range"] => {
+    const bounds = control.value.range;
+    return (
+      bounds && {
+        ...bounds,
+        setStart: (value) => change(() => bounds.setStart(value)),
+        setEnd: (value) => change(() => bounds.setEnd(value)),
+      }
+    );
+  });
   return reactive({
     get ready() {
       return control.value.ready;
@@ -133,19 +159,19 @@ export function useFilter<TRow>(link: TableLink<TRow>, key: string) {
       return control.value.value;
     },
     set value(next: FilterControl["value"]) {
-      control.value.set(next);
+      change(() => control.value.set(next));
     },
     get active() {
       return control.value.active;
     },
     set(value: FilterControl["value"]) {
-      control.value.set(value);
+      change(() => control.value.set(value));
     },
     clear() {
-      control.value.clear();
+      change(() => control.value.clear());
     },
     get range() {
-      return control.value.range;
+      return range.value;
     },
   });
 }
@@ -161,7 +187,7 @@ export function useFilter<TRow>(link: TableLink<TRow>, key: string) {
  * @public
  */
 export function usePagination<TRow>(link: TableLink<TRow>) {
-  const view = useLinkedView(link);
+  const { view, change } = useLinkedView(link);
   const control = computed(() => paginationControlOf(view.value));
   return reactive({
     get ready() {
@@ -171,7 +197,7 @@ export function usePagination<TRow>(link: TableLink<TRow>) {
       return control.value.page;
     },
     set page(next: number) {
-      control.value.onPageChange(next);
+      change(() => control.value.onPageChange(next));
     },
     get totalPages() {
       return control.value.totalPages;
@@ -180,7 +206,7 @@ export function usePagination<TRow>(link: TableLink<TRow>) {
       return control.value.limit;
     },
     set limit(next: number) {
-      control.value.onLimitChange(next);
+      change(() => control.value.onLimitChange(next));
     },
     get defaultLimit() {
       return control.value.defaultLimit;
@@ -198,10 +224,10 @@ export function usePagination<TRow>(link: TableLink<TRow>) {
       return control.value.toIndex;
     },
     onPageChange(page: number) {
-      control.value.onPageChange(page);
+      change(() => control.value.onPageChange(page));
     },
     onLimitChange(limit: number) {
-      control.value.onLimitChange(limit);
+      change(() => control.value.onLimitChange(limit));
     },
   });
 }
@@ -214,7 +240,7 @@ export function usePagination<TRow>(link: TableLink<TRow>) {
  * @public
  */
 export function useSort<TRow>(link: TableLink<TRow>) {
-  const view = useLinkedView(link);
+  const { view, change } = useLinkedView(link);
   const control = computed(() => sortControlOf(view.value));
   return reactive({
     get ready() {
@@ -227,19 +253,19 @@ export function useSort<TRow>(link: TableLink<TRow>) {
       return control.value.value;
     },
     set value(next: SortControl["value"]) {
-      control.value.set(next, control.value.direction);
+      change(() => control.value.set(next, control.value.direction));
     },
     get direction() {
       return control.value.direction;
     },
     set(key: string | undefined, direction?: SortDirection) {
-      control.value.set(key, direction);
+      change(() => control.value.set(key, direction));
     },
     toggleDirection() {
-      control.value.toggleDirection();
+      change(() => control.value.toggleDirection());
     },
     clear() {
-      control.value.clear();
+      change(() => control.value.clear());
     },
   });
 }
@@ -266,12 +292,12 @@ export function useSearch<TRow>(
   link: TableLink<TRow>,
   options: UseSearchOptions = {}
 ) {
-  const view = useLinkedView(link);
+  const { view, change } = useLinkedView(link);
   const control = computed(() => searchControlOf(view.value));
   const active = useScopeActivity();
   const input = useSearchInput({
     committed: () => control.value.value,
-    setSearch: (term) => control.value.set(term),
+    setSearch: (term) => change(() => control.value.set(term)),
     delayMs: () => options.debounceMs ?? SEARCH_DEBOUNCE_MS,
     active: () => active.value,
   });
@@ -302,7 +328,7 @@ export function useSearch<TRow>(
  * @public
  */
 export function useViews<TRow>(link: TableLink<TRow>) {
-  const view = useLinkedView(link);
+  const { view, change } = useLinkedView(link);
   const control = computed(() => viewsControlOf(view.value));
   return reactive({
     get ready() {
@@ -315,16 +341,16 @@ export function useViews<TRow>(link: TableLink<TRow>) {
       return control.value.mode;
     },
     set mode(key: string) {
-      control.value.setMode(key);
+      change(() => control.value.setMode(key));
     },
     setMode(key: string) {
-      control.value.setMode(key);
+      change(() => control.value.setMode(key));
     },
     get activeRowId() {
       return control.value.activeRowId;
     },
     setActiveRow(id: string | undefined) {
-      control.value.setActiveRow(id);
+      change(() => control.value.setActiveRow(id));
     },
   });
 }

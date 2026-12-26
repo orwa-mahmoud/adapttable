@@ -5,9 +5,10 @@
 ```ts
 
 import { FilteringFamilyFactory } from '@adapttable/react/adapter';
+import { RowTypedFactory } from '@adapttable/react';
 
 // @public
-export const filteringFamily: FilteringFamilyFactory;
+export const filteringFamily: RowTypedFactory<FilteringFamilyFactory>;
 
 // (No @packageDocumentation comment for this package)
 

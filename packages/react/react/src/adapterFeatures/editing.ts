@@ -29,6 +29,7 @@ import {
   type ToolbarEntrySlotProps,
 } from "../features/slotKeys";
 import type {
+  RowTypedFactory,
   StaticTableFeature,
   TableFeature,
 } from "../features/tableFeature";
@@ -104,8 +105,26 @@ export interface AdapterEditingFeatures {
   readonly undoRedoButtons: () => StaticTableFeature;
   /** Hold edits until the batch is saved or discarded. */
   readonly batchEditing: <TRow>(
-    onBatchEdit: (edits: readonly BatchRowEdit<TRow>[]) => unknown
+    onBatchEdit: (edits: readonly BatchRowEdit<TRow>[]) => unknown,
+    extras?: EditingOptions<TRow>
   ) => TableFeature<TRow>;
+}
+
+/**
+ * A kit's editing factories, with callbacks that take their row type from
+ * the table they are written in.
+ *
+ * @public
+ */
+export interface RowTypedEditingFeatures extends AdapterEditingFeatures {
+  /** Edit a single cell. */
+  readonly editing: RowTypedFactory<AdapterEditingFeatures["editing"]>;
+  /** Edit a whole row. */
+  readonly rowEditing: RowTypedFactory<AdapterEditingFeatures["rowEditing"]>;
+  /** Hold edits until the batch is saved or discarded. */
+  readonly batchEditing: RowTypedFactory<
+    AdapterEditingFeatures["batchEditing"]
+  >;
 }
 
 /**
@@ -179,10 +198,11 @@ function undoRedoChrome(
 /* @__NO_SIDE_EFFECTS__ */
 export function createAdapterEditing(
   EditableCell: AdapterEditingComponents["EditableCell"]
-): AdapterEditingFeatures["editing"] {
+): RowTypedEditingFeatures["editing"] {
   const chrome = editableCellChrome(EditableCell);
-  return (onCellEdit, extras) =>
+  const editing: AdapterEditingFeatures["editing"] = (onCellEdit, extras) =>
     extendFeature(coreEditing(onCellEdit, extras), chrome);
+  return editing as RowTypedEditingFeatures["editing"];
 }
 
 /**
@@ -198,15 +218,18 @@ export function createAdapterEditing(
 export function createAdapterRowEditing(
   EditableCell: AdapterEditingComponents["EditableCell"],
   RowEditActions: AdapterEditingComponents["RowEditActions"]
-): AdapterEditingFeatures["rowEditing"] {
+): RowTypedEditingFeatures["rowEditing"] {
   const chrome = [
     ...editableCellChrome(EditableCell),
     slotRender(ROW_EDIT_ACTIONS, (props) =>
       createElement(RowEditActions, props)
     ),
   ];
-  return (onRowEdit, extras) =>
-    extendFeature(coreRowEditing(onRowEdit, extras), chrome);
+  const rowEditing: AdapterEditingFeatures["rowEditing"] = (
+    onRowEdit,
+    extras
+  ) => extendFeature(coreRowEditing(onRowEdit, extras), chrome);
+  return rowEditing as RowTypedEditingFeatures["rowEditing"];
 }
 
 /**
@@ -222,12 +245,16 @@ export function createAdapterRowEditing(
 export function createAdapterBatchEditing(
   EditableCell: AdapterEditingComponents["EditableCell"],
   BatchEditBar: AdapterEditingComponents["BatchEditBar"]
-): AdapterEditingFeatures["batchEditing"] {
+): RowTypedEditingFeatures["batchEditing"] {
   const chrome = [
     ...editableCellChrome(EditableCell),
     slotRender(BATCH_EDIT_BAR, (props) => createElement(BatchEditBar, props)),
   ];
-  return (onBatchEdit) => extendFeature(coreBatchEditing(onBatchEdit), chrome);
+  const batchEditing: AdapterEditingFeatures["batchEditing"] = (
+    onBatchEdit,
+    extras
+  ) => extendFeature(coreBatchEditing(onBatchEdit, extras), chrome);
+  return batchEditing as RowTypedEditingFeatures["batchEditing"];
 }
 
 /**
@@ -271,7 +298,7 @@ export function createAdapterUndoRedoButtons(
  */
 export function createAdapterEditingFeatures(
   components: AdapterEditingComponents
-): AdapterEditingFeatures {
+): RowTypedEditingFeatures {
   const historyDraws = components.historyIncludesControls === true;
   return {
     editing: createAdapterEditing(components.EditableCell),

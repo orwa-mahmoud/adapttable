@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * The Columns menu — `@adapttable/ngx-bootstrap/column-menu`.
  *
@@ -5,13 +6,17 @@
  */
 import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
 import {
+  COLUMN_HEADER_RENAME,
   COLUMN_MENU,
   type ColumnMenuOptions,
-  coreColumnMenu,
   slotRender,
 } from "@adapttable/angular/adapter";
+import { columnMenu as bindingColumnMenu } from "@adapttable/angular/features";
 import { COLUMN_MENU_ENTRY } from "@adapttable/angular/toolbar";
-import { AdaptColumnMenu } from "@adapttable/ngx-bootstrap";
+import {
+  AdaptColumnHeaderRename,
+  AdaptColumnMenu,
+} from "@adapttable/ngx-bootstrap";
 
 /**
  * The Columns menu: show, hide, reorder, pin, rename and auto-size columns,
@@ -20,8 +25,9 @@ import { AdaptColumnMenu } from "@adapttable/ngx-bootstrap";
  * @public
  */
 export function columnMenu(options?: ColumnMenuOptions): AdaptTableFeature {
-  return extendFeature(coreColumnMenu(options), [
+  return extendFeature(bindingColumnMenu(options), [
     COLUMN_MENU_ENTRY,
     slotRender(COLUMN_MENU, () => AdaptColumnMenu),
+    slotRender(COLUMN_HEADER_RENAME, () => AdaptColumnHeaderRename),
   ]);
 }

@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 import type { ColumnDef } from "@adapttable/angular";
 import {
   type GroupingPanelSlotProps,
@@ -133,7 +134,6 @@ class Host {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [features]="features"
     />
   `,

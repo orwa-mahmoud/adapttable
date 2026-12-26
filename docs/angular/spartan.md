@@ -10,8 +10,8 @@ The Angular binding provides signals, controllers and structural Chrome. The
 Spartan adapter fills interactive slots with Brain-backed controls and supplies
 its own plain-CSS styling. It does not import the React or Angular unstyled adapters.
 
-Verified on 2026-10-02: `@spartan-ng/brain@1.5.0` declares Angular, Forms, Common
-and CDK compatibility with `>=21.0.0 <23.0.0`. This kit targets Angular 22. See
+The kit targets Angular 22 and `@spartan-ng/brain` `^1.5.0`. Brain declares
+Angular, Forms, Common and CDK compatibility with `>=21.0.0 <23.0.0`. See
 [Spartan's support policy](https://www.spartan.ng/documentation/version-support).
 
 ## Application setup
@@ -19,14 +19,17 @@ and CDK compatibility with `>=21.0.0 <23.0.0`. This kit targets Angular 22. See
 Install in an existing Angular 22 application:
 
 ```sh
-npm install @adapttable/spartan @adapttable/angular @spartan-ng/brain@1.5.0 @angular/cdk@^22 @angular/forms@^22 rxjs@^7.8.0 tailwindcss@^4 clsx@^2.1.1 tw-animate-css@^1
+npm install @adapttable/spartan @adapttable/angular @spartan-ng/brain@^1.5.0 @angular/cdk@^22
 ```
 
-Keep the host's Angular Common and Core packages on compatible Angular 22
-versions. Brain's Luxon peer is optional and is not needed for this kit's native
-date input. No kit-specific application provider is required.
+With pnpm, write `pnpm add` in place of `npm install`. The kit also uses
+Angular Forms and RxJS, which `ng new` installs. Brain lists Tailwind CSS and
+`tw-animate-css` as its own peers; the table's styles use neither. Brain's Luxon
+peer is optional and is not needed for this kit's native date input. No
+kit-specific application provider is required.
 
-Import the kit stylesheet (plain CSS — no Tailwind pipeline, cascade layer,
+Import the kit stylesheet in the application's global stylesheet,
+`src/styles.css` (plain CSS — no Tailwind pipeline, cascade layer,
 or host theme variables required, so it also works from an SCSS entry):
 
 ```css
@@ -57,7 +60,6 @@ interface Person {
     [columns]="columns"
     [rowKey]="rowKey"
     [features]="features"
-    [urlSync]="false"
   />`,
 })
 export class PeopleTable {
@@ -118,8 +120,14 @@ The host owns writes; callbacks remain the only way rows change.
 - Filter popovers and menus use Brain Popover without a backdrop.
 - Drawers and modal surfaces use Brain Dialog with a real backdrop and focus trap.
 - The Advanced filter section uses Brain Collapsible.
-- Small screens use the Angular binding's labelled cards. RTL uses logical
+- Small screens draw each row in the owned Helm card. RTL uses logical
   properties and direction-aware overlay alignment.
 
 State serialization, localized labels, live announcements and keyboard models
 remain in the shared engine/binding. Styling does not change those contracts.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/spartan/).
+
+<!-- kit-clips: angular/spartan -->

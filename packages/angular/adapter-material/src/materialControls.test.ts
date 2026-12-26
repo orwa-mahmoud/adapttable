@@ -5,7 +5,7 @@ import {
   CdkConnectedOverlay,
   OverlayContainer,
 } from "@angular/cdk/overlay";
-import { Component, signal } from "@angular/core";
+import { afterEveryRender, Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { MatCheckbox } from "@angular/material/checkbox";
 import { By } from "@angular/platform-browser";
@@ -22,7 +22,6 @@ import { AdaptDataTable } from "./dataTable";
     [data]="rows"
     [columns]="columns"
     [rowKey]="rowKey"
-    [urlSync]="false"
     [forceMobile]="mobile()"
     [labels]="labels()"
     [features]="features"
@@ -198,6 +197,9 @@ describe("Material control ownership", () => {
     input.click();
     await fixture.whenStable();
     expect(change).toHaveBeenCalledTimes(1);
+    expect(input.checked).toBe(false);
+    fixture.componentRef.setInput("attrs", { ...attrs, checked: true });
+    await fixture.whenStable();
     expect(input.checked).toBe(true);
     expectNaming("Select row", "row-name", "selection-help");
     input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
@@ -231,12 +233,26 @@ describe("Material control ownership", () => {
     input.click();
     await fixture.whenStable();
     expect(change).toHaveBeenCalledTimes(2);
-    expect(input.checked).toBe(true);
+    expect(input.checked).toBe(false);
     expectNaming(
       "Sélectionner la ligne",
       "translated-row-name",
       "translated-selection-help"
     );
+  });
+
+  it("finds its native input once, not on every render", async () => {
+    const fixture = TestBed.createComponent(AdaptSelectionCheckbox);
+    fixture.componentRef.setInput("attrs", { checked: false });
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const search = vi.spyOn(Element.prototype, "querySelector");
+    const rendered = vi.fn();
+    TestBed.runInInjectionContext(() => afterEveryRender(rendered));
+    fixture.changeDetectorRef.markForCheck();
+    await fixture.whenStable();
+    expect(rendered).toHaveBeenCalled();
+    expect(search).not.toHaveBeenCalled();
   });
 
   it("preserves mixed state, refs, class hooks and one toggle per Material event", async () => {

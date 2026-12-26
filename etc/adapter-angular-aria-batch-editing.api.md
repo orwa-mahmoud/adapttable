@@ -8,6 +8,7 @@ import { AdaptTableFeature } from '@adapttable/angular';
 import { BatchEditBarProps } from '@adapttable/angular/adapter';
 import { BatchEditBarSlots } from '@adapttable/angular/adapter';
 import { BatchEditHandler } from '@adapttable/angular';
+import { EditingOptions } from '@adapttable/angular/features';
 import * as i0 from '@angular/core';
 import { InputSignal } from '@angular/core';
 
@@ -29,7 +30,7 @@ export class AdaptBatchEditBar<TRow> {
 }
 
 // @public
-export function batchEditing<TRow>(onBatchEdit: BatchEditHandler<TRow>, extras?: Record<string, unknown>): AdaptTableFeature;
+export function batchEditing<TRow>(onBatchEdit: BatchEditHandler<TRow>, extras?: EditingOptions<TRow>): AdaptTableFeature;
 
 // (No @packageDocumentation comment for this package)
 

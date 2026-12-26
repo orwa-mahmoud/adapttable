@@ -230,7 +230,7 @@ export function peopleColumns(
       editValue: (row) => personName(row, dataLocale),
       validate: (value) =>
         String(value).trim() === "" ? s.nameRequired : undefined,
-      width: 230,
+      width: 215,
       // The card's identity block explains itself; a "Person" label is noise.
       mobileLabel: "",
     },
@@ -242,7 +242,7 @@ export function peopleColumns(
       aggregatable: false,
       editable,
       editor: "text",
-      width: 250,
+      width: 220,
       mobileLabel: s.email,
     },
     {
@@ -258,7 +258,7 @@ export function peopleColumns(
         })),
       },
       editValue: (row) => row.team,
-      width: 130,
+      width: 120,
       mobileLabel: s.team,
     },
     {
@@ -277,7 +277,7 @@ export function peopleColumns(
         })),
       },
       editValue: (row) => personStatus(row),
-      width: 130,
+      width: 125,
       mobileLabel: s.status,
     },
     {
@@ -319,7 +319,7 @@ export function peopleColumns(
       editor: "number",
       editValue: (row) => String(budget(row)),
       parseValue: (draft) => Number(draft),
-      width: 130,
+      width: 125,
       mobileLabel: s.budget,
     },
     {
@@ -335,7 +335,7 @@ export function peopleColumns(
       editor: "number",
       editValue: (row) => String(utilization(row)),
       parseValue: (draft) => Number(draft),
-      width: 175,
+      width: 165,
       mobileLabel: s.load,
     },
   ];

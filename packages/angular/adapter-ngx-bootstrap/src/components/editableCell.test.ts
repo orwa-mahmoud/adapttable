@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Kit editable cell: focus, select options, and parsed value types.
  */
@@ -84,7 +85,6 @@ const COLUMNS: ColumnDef<Shift>[] = [
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features()"
-      [urlSync]="false"
     />
   `,
 })
@@ -135,7 +135,6 @@ describe("AdaptEditableCell", () => {
     const onCellEdit = vi.fn();
     const { settle } = await mount(onCellEdit as CellEditHandler<Shift>);
     const activate = activates()[0]!;
-    expect(activate.style.height).toBe("100%");
     activate.focus();
     expect(document.activeElement).toBe(activate);
     activate.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));

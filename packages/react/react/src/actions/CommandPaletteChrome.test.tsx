@@ -8,6 +8,7 @@
  * completely fine in a screenshot.
  */
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { StrictMode, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -35,6 +36,17 @@ const slots: CommandPaletteSlots = {
   Item: ({ command, itemProps }) => <div {...itemProps}>{command.label}</div>,
   Empty: ({ message }) => <p data-testid="empty">{message}</p>,
 };
+
+/** A dialog with a control of its own beside the input. */
+const SurfaceWithClose: CommandPaletteSlots["Surface"] = ({
+  label,
+  children,
+}) => (
+  <div role="dialog" aria-label={label}>
+    <button type="button">Close</button>
+    {children}
+  </div>
+);
 
 const run = { print: vi.fn(), export: vi.fn(), locked: vi.fn() };
 const COMMANDS = [
@@ -96,6 +108,34 @@ describe("CommandPaletteChrome", () => {
       "aria-activedescendant",
       activeOption()?.id
     );
+  });
+
+  it("keeps the highlighted command in view", () => {
+    const seen: string[] = [];
+    const scroll = vi.fn(function (this: Element) {
+      seen.push(this.textContent);
+    });
+    Element.prototype.scrollIntoView = scroll;
+    try {
+      setup();
+      fireEvent.keyDown(input(), { key: "ArrowDown" });
+      fireEvent.keyDown(input(), { key: "End" });
+      expect(seen).toEqual(["Export CSV", "Résumé sync"]);
+      expect(scroll).toHaveBeenCalledWith({ block: "nearest" });
+      // A hovered command is on screen already: the list stays put.
+      fireEvent.mouseEnter(options()[0]!);
+      expect(scroll).toHaveBeenCalledTimes(2);
+    } finally {
+      Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+    }
+  });
+
+  it("says when no command matches", () => {
+    setup();
+    const status = screen.getByRole("status");
+    expect(status).toBeEmptyDOMElement();
+    fireEvent.change(input(), { target: { value: "zzz" } });
+    expect(status).toContainElement(screen.getByTestId("empty"));
   });
 
   it("moves the highlight with the arrows, wrapping, without moving focus", () => {
@@ -236,5 +276,123 @@ describe("CommandPaletteChrome", () => {
     );
 
     expect(document.activeElement).toBe(screen.getByTestId("opener"));
+  });
+
+  it("leaves the focus where the reader moved it when the page draws again", () => {
+    const palette = (open: boolean) => (
+      <>
+        <button type="button" data-testid="opener">
+          open
+        </button>
+        <CommandPaletteChrome
+          commands={COMMANDS}
+          open={open}
+          onClose={vi.fn()}
+          slots={{ ...slots, Surface: SurfaceWithClose }}
+        />
+      </>
+    );
+    const { rerender } = render(palette(false));
+    act(() => screen.getByTestId("opener").focus());
+    rerender(palette(true));
+    expect(input()).toHaveFocus();
+
+    const close = screen.getByRole("button", { name: "Close" });
+    act(() => close.focus());
+    rerender(palette(true));
+    expect(close).toHaveFocus();
+
+    rerender(palette(false));
+    expect(screen.getByTestId("opener")).toHaveFocus();
+    rerender(palette(true));
+    expect(input()).toHaveFocus();
+  });
+});
+
+describe("the palette among other layers", () => {
+  it("leaves Enter and Escape to an input method", () => {
+    run.print.mockClear();
+    const { onClose } = setup();
+    fireEvent.keyDown(input(), { key: "Enter", isComposing: true });
+    fireEvent.keyDown(input(), { key: "Escape", isComposing: true });
+    fireEvent.keyDown(input(), { key: "Escape", keyCode: 229 });
+
+    expect(run.print).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("answers Escape alone, from anywhere in its dialog", () => {
+    const under = vi.fn();
+    document.addEventListener("keydown", under, true);
+    const { onClose } = setup({
+      slots: { ...slots, Surface: SurfaceWithClose },
+    });
+    fireEvent.keyDown(screen.getByRole("button", { name: "Close" }), {
+      key: "Escape",
+    });
+    document.removeEventListener("keydown", under, true);
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(under).not.toHaveBeenCalled();
+  });
+
+  it("closes on a press outside its dialog, and not on one inside", () => {
+    const { onClose } = setup();
+    fireEvent.pointerDown(options()[1]!);
+    fireEvent.pointerDown(input());
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.pointerDown(screen.getByTestId("opener"));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves the focus where the command put it", () => {
+    function Host() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button
+            type="button"
+            data-testid="opener"
+            onClick={() => setOpen(true)}
+          >
+            open
+          </button>
+          <input aria-label="note" />
+          <CommandPaletteChrome
+            commands={[
+              {
+                key: "note",
+                label: "Write a note",
+                onSelect: () => screen.getByLabelText("note").focus(),
+              },
+            ]}
+            open={open}
+            onClose={() => setOpen(false)}
+            slots={slots}
+          />
+        </>
+      );
+    }
+    render(<Host />);
+    act(() => screen.getByTestId("opener").focus());
+    fireEvent.click(screen.getByTestId("opener"));
+    fireEvent.keyDown(input(), { key: "Enter" });
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByLabelText("note")).toHaveFocus();
+  });
+
+  it("holds the focus when StrictMode runs its effects twice", () => {
+    render(
+      <StrictMode>
+        <CommandPaletteChrome
+          commands={COMMANDS}
+          open
+          onClose={vi.fn()}
+          slots={slots}
+        />
+      </StrictMode>
+    );
+    expect(input()).toHaveFocus();
   });
 });

@@ -11,11 +11,13 @@ import {
   type KitPopoverProps,
   type KitRenameFieldProps,
   type KitSelectProps,
+  OVERLAY_LAYER,
 } from "@adapttable/react/adapter";
 import {
   ActionIcon,
   Button as MantineButton,
   Popover as MantinePopover,
+  rem,
   Select as MantineSelect,
   TextInput as MantineTextInput,
 } from "@mantine/core";
@@ -36,7 +38,6 @@ export function Button({
   justify,
   ...rest
 }: Readonly<KitButtonProps>) {
-  "use no memo";
   const trigger = variant === "outlined";
   return (
     <MantineButton
@@ -59,7 +60,6 @@ function IconButton({
   justify: _justify,
   ...rest
 }: Readonly<KitIconButtonProps>) {
-  "use no memo";
   const on = tone === "primary";
   let look = "subtle";
   if (on) look = variant === "filled" ? "filled" : "light";
@@ -85,7 +85,6 @@ function Select({
   style: _style,
   ...rest
 }: Readonly<KitSelectProps>) {
-  "use no memo";
   return (
     <MantineSelect
       size="xs"
@@ -118,7 +117,6 @@ export function RenameField({
   onBlur,
   onKeyDown,
 }: Readonly<KitRenameFieldProps>) {
-  "use no memo";
   return (
     <MantineTextInput
       ref={elementRef}
@@ -156,7 +154,6 @@ export function Popover({
   dir,
   "aria-label": label,
 }: Readonly<KitPopoverProps>) {
-  "use no memo";
   return (
     <MantinePopover
       opened={open}
@@ -165,9 +162,10 @@ export function Popover({
       }}
       position="bottom-end"
       withinPortal
+      trapFocus
       returnFocus={false}
       closeOnEscape={false}
-      zIndex={10050}
+      zIndex={OVERLAY_LAYER.panel}
       middlewares={{
         flip: false,
         shift: { padding: 8 },
@@ -198,43 +196,51 @@ export function Popover({
   );
 }
 
+/** Mantine's own unit: lengths that follow the theme's `scale`. */
+const STEP = /* @__PURE__ */ rem(4);
+const GAP = /* @__PURE__ */ rem(6);
+
 const LOOK: KitColumnMenuLook = {
-  panel: { padding: 4, minWidth: 250, maxHeight: "min(70vh, 480px)" },
+  panel: {
+    padding: STEP,
+    minWidth: /* @__PURE__ */ rem(250),
+    maxHeight: `min(70vh, ${/* @__PURE__ */ rem(480)})`,
+  },
   heading: {
     fontWeight: 600,
     textTransform: "uppercase",
-    paddingInline: 4,
-    paddingBottom: 6,
+    paddingInline: STEP,
+    paddingBottom: GAP,
   },
-  search: { marginBottom: 6 },
+  search: { marginBottom: GAP },
   bulk: {
     display: "flex",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: 4,
-    marginBottom: 6,
-    paddingInline: 4,
+    gap: STEP,
+    marginBottom: GAP,
+    paddingInline: STEP,
   },
   row: {
     display: "flex",
     flexWrap: "nowrap",
     alignItems: "center",
     justifyContent: "flex-start",
-    gap: 6,
-    padding: "2px 4px",
+    gap: GAP,
+    padding: `${/* @__PURE__ */ rem(2)} ${STEP}`,
   },
-  rowSpacer: { width: 22 },
+  rowSpacer: { width: /* @__PURE__ */ rem(22) },
   grip: {},
-  divider: { marginBlock: 4 },
-  submenu: { padding: "0 4px 4px" },
+  divider: { marginBlock: STEP },
+  submenu: { padding: `0 ${STEP} ${STEP}` },
   choice: {},
-  renameForm: { padding: 4 },
+  renameForm: { padding: STEP },
   renameActions: {
     display: "flex",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: 4,
-    marginTop: 4,
+    gap: STEP,
+    marginTop: STEP,
   },
   accent: "var(--mantine-primary-color-filled)",
 };

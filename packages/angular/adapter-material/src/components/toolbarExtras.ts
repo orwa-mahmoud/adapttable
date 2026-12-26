@@ -19,6 +19,10 @@ import {
 } from "@adapttable/angular/adapter";
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
+import { MatCard } from "@angular/material/card";
+import { MatProgressBar } from "@angular/material/progress-bar";
+import { MatProgressSpinner } from "@angular/material/progress-spinner";
+import { MatTooltip } from "@angular/material/tooltip";
 
 /** Switches between comfortable and compact rows. @internal */
 @Component({
@@ -32,7 +36,13 @@ import { MatButtonModule } from "@angular/material/button";
         mat-button
         type="button"
         data-adapttable-part="density-toggle"
-        [attr.aria-label]="p.labels.density"
+        [attr.aria-label]="
+          p.labels.density +
+          ': ' +
+          (p.density === 'compact'
+            ? p.labels.densityCompact
+            : p.labels.densityComfortable)
+        "
         (click)="
           p.onDensityChange(p.density === 'compact' ? 'comfortable' : 'compact')
         "
@@ -86,15 +96,16 @@ export class AdaptFullscreenButton {
 
 /** The server-export progress surface. @internal */
 @Component({
-  imports: [MatButtonModule],
+  imports: [MatButtonModule, MatCard, MatProgressBar],
   selector: "adapt-export-progress-surface",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
-    <section
+    <mat-card
+      role="region"
       [attr.aria-label]="p.heading"
       data-adapttable-part="export-progress-surface"
-      style="position: fixed; z-index: 20; inset-inline-end: 16px; bottom: 16px; width: 320px; max-width: calc(100vw - 32px); padding: 16px; border: 1px solid currentColor; border-radius: 8px; background: Canvas; color: CanvasText"
+      style="position: fixed; z-index: 40; inset-inline-end: 16px; bottom: 16px; width: 320px; max-width: calc(100vw - 32px); padding: 16px"
     >
       <div style="display: flex; align-items: center; gap: 8px">
         <strong style="flex: 1">{{ p.heading }}</strong>
@@ -110,13 +121,13 @@ export class AdaptFullscreenButton {
         }
       </div>
       @if (p.status === "busy") {
-        <progress
+        <mat-progress-bar
           data-adapttable-part="export-progress-bar"
-          max="100"
-          [attr.value]="p.progress ?? null"
+          [mode]="p.progress === undefined ? 'indeterminate' : 'determinate'"
+          [value]="p.progress ?? 0"
           [attr.aria-label]="p.progressLabel"
-          style="display: block; width: 100%; margin-block: 12px"
-        ></progress>
+          style="margin-block: 12px"
+        />
       }
       @if (p.message) {
         <p data-adapttable-part="export-progress-message">{{ p.message }}</p>
@@ -158,7 +169,7 @@ export class AdaptFullscreenButton {
           </a>
         }
       </div>
-    </section>
+    </mat-card>
   `,
 })
 export class AdaptExportProgressSurface {
@@ -173,30 +184,44 @@ const EXPORT_SLOTS: ExportProgressSlots = {
 /** Exports the current view, and says how it went. @internal */
 @Component({
   selector: "adapt-export-button",
-  imports: [MatButtonModule, AdaptExportAnnouncer, AdaptExportProgressChrome],
+  imports: [
+    MatButtonModule,
+    MatProgressSpinner,
+    MatTooltip,
+    AdaptExportAnnouncer,
+    AdaptExportProgressChrome,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
     @if (state(); as p) {
       @if (p.onExportCsv; as start) {
-        <button
-          mat-button
-          type="button"
-          data-adapttable-part="export-csv-button"
-          style="flex-shrink: 0; white-space: nowrap"
-          [disabled]="p.exportBusy === true || p.exportDisabled === true"
-          [attr.aria-busy]="p.exportBusy"
-          [attr.title]="p.exportDisabled ? p.exportDisabledReason : null"
-          (click)="start()"
+        @let reason = p.exportDisabled ? p.exportDisabledReason : undefined;
+        <span
+          [matTooltip]="reason ?? ''"
+          [style.display]="reason ? 'inline-flex' : 'contents'"
         >
-          @if (p.exportBusy) {
-            <span
-              aria-hidden="true"
-              class="adapt-material-export-spinner"
-            ></span>
-          }
-          {{ p.exportLabel }}
-        </button>
+          <button
+            mat-button
+            type="button"
+            data-adapttable-part="export-csv-button"
+            style="flex-shrink: 0; white-space: nowrap"
+            [disabled]="p.exportBusy === true || p.exportDisabled === true"
+            [attr.aria-busy]="p.exportBusy"
+            [attr.title]="reason ?? null"
+            (click)="start()"
+          >
+            @if (p.exportBusy) {
+              <mat-spinner
+                aria-hidden="true"
+                class="adapt-material-export-spinner"
+                diameter="16"
+                style="display: inline-block; vertical-align: middle"
+              />
+            }
+            {{ p.exportLabel }}
+          </button>
+        </span>
         <adapt-export-progress-chrome
           [progress]="p.exportProgressState ?? null"
           [labels]="p.labels"

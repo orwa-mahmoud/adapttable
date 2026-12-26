@@ -41,6 +41,12 @@ export interface ApplyCallLedger {
   observeHostRevision(revision: number): void;
   seal(): void;
   drain(): Promise<void> | void;
+  /**
+   * Wait until the binding has delivered what the host calls that answered at
+   * once changed. Those changes are made, so the wait never fails the call: a
+   * cancelled or retired one only stops waiting.
+   */
+  delivered(): Promise<void> | void;
   whenApplied(): Promise<void>;
   race<T>(work: Promise<T>): Promise<T>;
   close(): void;
@@ -131,6 +137,10 @@ function beginCall(
   let sealed = false;
   let invoked = false;
   let used = false;
+  // Host calls that answered at once, whose change the table may still be
+  // about to deliver. Until it has, a revision that moves is their own.
+  const undelivered = new Set<object>();
+  const deliveries: Promise<void>[] = [];
   let ordinal = 0;
   let failure: ControlledApplyError | undefined;
   let listening = false;
@@ -148,6 +158,18 @@ function beginCall(
       if (job.owner === owner) job.cancel(error);
     if (lane.active?.owner === owner) lane.active.cancel(error);
     for (const reject of failures) reject(error);
+  };
+  /** Refuse, with `message`, a source or a contract other than admitted. */
+  const assertSource = (message: string): void => {
+    if (
+      inputs.sourceEpoch() !== admittedSourceEpoch ||
+      inputs.contract() !== contract
+    )
+      throw new ControlledApplyError(
+        "revision-mismatch",
+        message,
+        lastRevision
+      );
   };
   const assertActive = (): void => {
     if (failure) throw failure;
@@ -172,16 +194,9 @@ function beginCall(
         "an earlier apply outcome is unconfirmed; read the table again",
         lastRevision
       );
+    if (undelivered.size > 0) lastRevision = inputs.observe().viewRevision;
     scope.guard(lastRevision);
-    if (
-      inputs.sourceEpoch() !== admittedSourceEpoch ||
-      inputs.contract() !== contract
-    )
-      throw new ControlledApplyError(
-        "revision-mismatch",
-        "the table source or contract changed",
-        lastRevision
-      );
+    assertSource("the table source or contract changed");
   };
   const abort = (): void =>
     fail(
@@ -245,6 +260,46 @@ function beginCall(
     if (settlements.length === 0) return complete();
     return race(Promise.all(settlements).then(complete));
   };
+  const isLive = (): boolean =>
+    !failure &&
+    !closed &&
+    !scope.signal?.aborted &&
+    !inputs.retirementSignal?.aborted &&
+    inputs.isCurrent();
+  /** Read the revision again as the table delivers a host call's change. */
+  const awaitDelivery = (capture: () => void): void => {
+    const token = {};
+    undelivered.add(token);
+    const settle = async (): Promise<void> => {
+      try {
+        await inputs.settle((reconcile) => {
+          if (!isLive()) return;
+          reconcile?.();
+          if (!isLive()) return;
+          capture();
+          undelivered.delete(token);
+        });
+      } catch (error) {
+        // The host has made the change; only its delivery failed.
+        console.warn(
+          "[adapttable] agent: the table failed while delivering a change",
+          error
+        );
+      } finally {
+        undelivered.delete(token);
+      }
+    };
+    deliveries.push(settle());
+  };
+  const delivered = (): Promise<void> | void => {
+    if (deliveries.length === 0) return;
+    return race(Promise.all(deliveries)).then(
+      () => undefined,
+      (error: unknown) => {
+        if (!(error instanceof ControlledApplyError)) throw error;
+      }
+    );
+  };
   return {
     get invoked() {
       return invoked;
@@ -304,135 +359,136 @@ function beginCall(
         } else resolve();
         lane.pump();
       };
+      const issue = (): void => {
+        if (finished) return;
+        try {
+          check();
+          if (lane.hostPending.size > 0)
+            throw new ControlledApplyError(
+              "apply-pending",
+              "wait for the earlier host mutation before requesting a controlled change",
+              lastRevision
+            );
+          if (!inputs.bindingOwned(method))
+            throw new ControlledApplyError(
+              "not-wired",
+              "the apply channel changed while this request was queued",
+              lastRevision
+            );
+          const expectedEpoch = inputs.revisionEpoch();
+          const before = inputs.view();
+          const planned = planControlledMutation(method, copied, before);
+          if (!planned.ok)
+            throw new ControlledApplyError(
+              planned.code,
+              planned.message,
+              lastRevision
+            );
+          const capture = (reconcile?: () => void): void => {
+            if (finished) return;
+            if (captured) {
+              finish(
+                new ControlledApplyError(
+                  "apply-failed",
+                  "the delivery hook captured twice",
+                  lastRevision
+                )
+              );
+              return;
+            }
+            try {
+              assertActive();
+              reconcile?.();
+              if (finished) return;
+              assertActive();
+              const actual = inputs.view();
+              const disposition = planned.plan.classify(actual);
+              if (disposition !== "accepted")
+                throw new ControlledApplyError(
+                  disposition === "foreign"
+                    ? "revision-mismatch"
+                    : "apply-not-confirmed",
+                  disposition === "foreign"
+                    ? "the table changed during controlled apply"
+                    : "the host did not confirm the requested model state",
+                  lastRevision
+                );
+              const observation = inputs.observe();
+              assertSource(
+                "the table source or contract changed during delivery"
+              );
+              if (
+                inputs.revisionEpoch() !==
+                  expectedEpoch + Number(planned.plan.changed) ||
+                (planned.plan.changed
+                  ? observation.viewRevision <= lastRevision
+                  : observation.viewRevision !== lastRevision)
+              )
+                throw new ControlledApplyError(
+                  "revision-mismatch",
+                  "the observed model revision does not identify this apply",
+                  lastRevision
+                );
+              lastRevision = observation.viewRevision;
+              captured = true;
+              scope.accept({
+                ordinal: number,
+                producedRevision: lastRevision,
+                changed: planned.plan.changed,
+              });
+            } catch (error) {
+              finish(errorOf(error, lastRevision));
+            }
+          };
+          inputs.flush(() => {
+            check();
+            if (issued)
+              throw new ControlledApplyError(
+                "apply-failed",
+                "flush invoked the apply callback twice",
+                lastRevision
+              );
+            scope.reserveEffect();
+            invoked = true;
+            issued = true;
+            inputs.invoke(method, copied);
+          });
+          if (!issued)
+            throw new ControlledApplyError(
+              "apply-failed",
+              "flush did not invoke the apply callback",
+              lastRevision
+            );
+          const delivery = inputs.settle(capture);
+          const afterDelivery = (): void => {
+            if (finished) return;
+            if (captured) finish();
+            else
+              finish(
+                new ControlledApplyError(
+                  "apply-not-confirmed",
+                  "the delivery hook completed without model capture",
+                  lastRevision
+                )
+              );
+          };
+          if (delivery && typeof delivery.then === "function")
+            void Promise.resolve(delivery).then(afterDelivery, (error) =>
+              finish(errorOf(error, lastRevision))
+            );
+          else afterDelivery();
+        } catch (error) {
+          finish(errorOf(error, lastRevision));
+        }
+      };
       const job: Job = {
         owner,
         cancel: (error) => finish(error),
         execute: () => {
-          try {
-            check();
-            if (lane.hostPending.size > 0)
-              throw new ControlledApplyError(
-                "apply-pending",
-                "wait for the earlier host mutation before requesting a controlled change",
-                lastRevision
-              );
-            if (!inputs.bindingOwned(method))
-              throw new ControlledApplyError(
-                "not-wired",
-                "the apply channel changed while this request was queued",
-                lastRevision
-              );
-            const expectedEpoch = inputs.revisionEpoch();
-            const before = inputs.view();
-            const planned = planControlledMutation(method, copied, before);
-            if (!planned.ok)
-              throw new ControlledApplyError(
-                planned.code,
-                planned.message,
-                lastRevision
-              );
-            const capture = (reconcile?: () => void): void => {
-              if (finished) return;
-              if (captured) {
-                finish(
-                  new ControlledApplyError(
-                    "apply-failed",
-                    "the delivery hook captured twice",
-                    lastRevision
-                  )
-                );
-                return;
-              }
-              try {
-                assertActive();
-                reconcile?.();
-                if (finished) return;
-                assertActive();
-                const actual = inputs.view();
-                const disposition = planned.plan.classify(actual);
-                if (disposition !== "accepted")
-                  throw new ControlledApplyError(
-                    disposition === "foreign"
-                      ? "revision-mismatch"
-                      : "apply-not-confirmed",
-                    disposition === "foreign"
-                      ? "the table changed during controlled apply"
-                      : "the host did not confirm the requested model state",
-                    lastRevision
-                  );
-                const observation = inputs.observe();
-                if (
-                  inputs.sourceEpoch() !== admittedSourceEpoch ||
-                  inputs.contract() !== contract
-                )
-                  throw new ControlledApplyError(
-                    "revision-mismatch",
-                    "the table source or contract changed during delivery",
-                    lastRevision
-                  );
-                if (
-                  inputs.revisionEpoch() !==
-                    expectedEpoch + Number(planned.plan.changed) ||
-                  (planned.plan.changed
-                    ? observation.viewRevision <= lastRevision
-                    : observation.viewRevision !== lastRevision)
-                )
-                  throw new ControlledApplyError(
-                    "revision-mismatch",
-                    "the observed model revision does not identify this apply",
-                    lastRevision
-                  );
-                lastRevision = observation.viewRevision;
-                captured = true;
-                scope.accept({
-                  ordinal: number,
-                  producedRevision: lastRevision,
-                  changed: planned.plan.changed,
-                });
-              } catch (error) {
-                finish(errorOf(error, lastRevision));
-              }
-            };
-            inputs.flush(() => {
-              check();
-              if (issued)
-                throw new ControlledApplyError(
-                  "apply-failed",
-                  "flush invoked the apply callback twice",
-                  lastRevision
-                );
-              scope.reserveEffect();
-              invoked = true;
-              issued = true;
-              inputs.invoke(method, copied);
-            });
-            if (!issued)
-              throw new ControlledApplyError(
-                "apply-failed",
-                "flush did not invoke the apply callback",
-                lastRevision
-              );
-            const delivered = inputs.settle(capture);
-            const afterDelivery = (): void => {
-              if (finished) return;
-              if (!captured)
-                finish(
-                  new ControlledApplyError(
-                    "apply-not-confirmed",
-                    "the delivery hook completed without model capture",
-                    lastRevision
-                  )
-                );
-              else finish();
-            };
-            if (delivered && typeof delivered.then === "function")
-              void Promise.resolve(delivered).then(afterDelivery, (error) =>
-                finish(errorOf(error, lastRevision))
-              );
-            else afterDelivery();
-          } catch (error) {
-            finish(errorOf(error, lastRevision));
-          }
+          // Planned against the view the earlier host calls left, and counted
+          // apart from them.
+          if (undelivered.size > 0) void Promise.all(deliveries).then(issue);
+          else issue();
         },
       };
       lane.queue.push(job);
@@ -485,6 +541,7 @@ function beginCall(
       ) {
         try {
           captured();
+          awaitDelivery(capture);
           return result;
         } finally {
           lane.hostPending.delete(token);
@@ -517,7 +574,12 @@ function beginCall(
       sealed = true;
     },
     drain,
-    whenApplied: () => Promise.resolve(drain()),
+    delivered,
+    whenApplied: async () => {
+      await drain();
+      await delivered();
+      complete();
+    },
     race,
     close() {
       if (closed) return;

@@ -134,7 +134,7 @@ describe("GroupHeaderRow (unstyled)", () => {
   it("uses expand aria-label when collapsed", () => {
     renderRow({ entry: makeGroupEntry({ collapsed: true }) });
     expect(
-      screen.getByRole("button", { name: labels.expandGroup })
+      screen.getByRole("button", { name: `${labels.expandGroup}: Core` })
     ).toHaveAttribute("aria-expanded", "false");
     expect(
       document.querySelector('[data-adapttable-part="group-row"]')
@@ -144,7 +144,7 @@ describe("GroupHeaderRow (unstyled)", () => {
   it("uses collapse aria-label when expanded", () => {
     renderRow({ entry: makeGroupEntry({ collapsed: false }) });
     expect(
-      screen.getByRole("button", { name: labels.collapseGroup })
+      screen.getByRole("button", { name: `${labels.collapseGroup}: Core` })
     ).toHaveAttribute("aria-expanded", "true");
   });
 
@@ -167,7 +167,9 @@ describe("GroupHeaderRow (unstyled)", () => {
         </tbody>
       </table>
     );
-    const checkbox = screen.getByRole("checkbox", { name: labels.selectAll });
+    const checkbox = screen.getByRole("checkbox", {
+      name: `${labels.selectAll}: Core`,
+    });
     expect(checkbox).not.toBeChecked();
     expect(checkbox).not.toBePartiallyChecked();
     fireEvent.click(checkbox);
@@ -192,7 +194,7 @@ describe("GroupHeaderRow (unstyled)", () => {
       </table>
     );
     expect(
-      screen.getAllByRole("checkbox", { name: labels.selectAll })[1]
+      screen.getAllByRole("checkbox", { name: `${labels.selectAll}: Core` })[1]
     ).toBeChecked();
 
     const some = makeSelection(["1"]);
@@ -214,7 +216,7 @@ describe("GroupHeaderRow (unstyled)", () => {
       </table>
     );
     expect(
-      screen.getAllByRole("checkbox", { name: labels.selectAll })[2]
+      screen.getAllByRole("checkbox", { name: `${labels.selectAll}: Core` })[2]
     ).toBePartiallyChecked();
   });
 });
@@ -240,9 +242,13 @@ describe("GroupHeaderCard (unstyled)", () => {
     expect(
       screen.getByText(labels.groupCount(LEAF_IDS.length))
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: labels.expandGroup }));
+    fireEvent.click(
+      screen.getByRole("button", { name: `${labels.expandGroup}: Core` })
+    );
     expect(onToggleCollapse).toHaveBeenCalledWith(GROUP_KEY);
-    fireEvent.click(screen.getByRole("checkbox", { name: labels.selectAll }));
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: `${labels.selectAll}: Core` })
+    );
     expect(selection.toggleGroupLeaves).toHaveBeenCalledWith(LEAF_IDS);
   });
 });

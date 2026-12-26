@@ -4,50 +4,50 @@ import {
   createMemoryAdapter,
   type RowAction,
   sourceCapabilities,
-  stableKey,
   type TableDensity,
 } from "@adapttable/core";
 import {
   ACTIVE_FILTER_CHIPS,
   AGENT_APPROVAL,
   AGENT_APPROVAL_STATE,
-  COLUMN_SELECT,
-  columnSelectLabel,
+  commitRowRekeys,
+  createFillsKeeper,
   createTableStore,
   DENSITY_STATE,
+  devWarn,
   type FeatureHostState,
   featureLabelsOf,
   type FeatureStateKey,
-  filterTreeSnapshot,
   FIND_BAR,
   flattenFeatures,
+  gridRowCount,
   LiveFeatureHost,
   overlayFeatureOptions,
   projectedGroupingSource,
-  rekeyedIds,
-  rekeyIdSet,
   REORDER_COLUMN_KEY,
-  resolveUrlAdapter,
+  REORDER_COLUMN_WIDTH,
   type RuntimeChromeInput,
-  sameFilterTree,
+  scrollResetKeys,
+  selectionResetKey,
   showsCards,
   STATUS_BAR,
   TABLE_ASSISTANT,
   type TableRuntime,
   TableRuntimePublisher,
   type TableRuntimeView,
+  warnEditableWithoutWriter,
   withRowPinActions,
 } from "@adapttable/core/binding";
-import { type EditingBundle, isCellEditable } from "@adapttable/core/editing";
 import {
   computed,
-  type ComputedRef,
   getCurrentInstance,
   getCurrentScope,
   type MaybeRefOrGetter,
   nextTick,
+  onBeforeMount,
   onScopeDispose,
   provide,
+  type ShallowRef,
   shallowRef,
   toValue,
   type VNodeChild,
@@ -63,12 +63,20 @@ import {
   CONTEXT_MENU_MODEL,
   PRINT_MODEL,
   SIDE_PANEL_CONTROL,
-  SIDE_PANEL_MODEL,
+  SIDE_PANEL_LAYOUT,
+  SIDE_PANEL_STATE,
 } from "./actions/contracts";
 import { mergeVueAttrs, toVueAttrs } from "./attrs";
 import { COLUMN_HEADER_RENAME } from "./columns/columnMenuContracts";
-import { sameDrawnView } from "./editing/editableUnitModel";
+import { devEffect } from "./devEffect";
+import { componentDrawer } from "./drawNow";
 import { type FeatureLifecycle, useFeatureLifecycle } from "./featureLifecycle";
+import { missingCards } from "./features/missingCards";
+import { missingCode, missingFigures } from "./features/missingCode";
+import { missingColumnLayout } from "./features/missingColumnLayout";
+import { missingFilters } from "./features/missingFilters";
+import { missingGrouping } from "./features/missingGrouping";
+import { missingSearch } from "./features/missingSearch";
 import {
   assertRequiredSlots,
   featureOptionsOf,
@@ -79,6 +87,7 @@ import {
 } from "./features/tableFeature";
 import { FILTERS_PANEL, renderToolbarEntries } from "./features/toolbarEntries";
 import { useDefaultWindowFeatures } from "./features/useDefaultWindow";
+import { useFirstScreenful } from "./features/useFirstScreenful";
 import { createFeatureState, provideFeatureState } from "./featureState";
 import {
   groupingModelKey,
@@ -86,30 +95,32 @@ import {
   treeModelKey,
 } from "./hierarchy/models";
 import { tableRowInventory } from "./hierarchy/rowInventory";
+import { partKeeper } from "./keptPart";
+import type { HeaderDrawing } from "./layout/headerRows";
 import {
   batchEditBarSlotKey,
   COLUMN_RESIZE_MODEL,
+  columnLayoutModelKey,
   editableCellSlotKey,
   editingChromeModelKey,
-  editingDrawnKey,
-  editingModelKey,
+  editingStateKey,
   filterViewKey,
   headerFilterModelKey,
   headerFilterSlotKey,
   rowActionsModelKey,
   rowEditActionsSlotKey,
+  rowEditorKey,
+  type RowPartInput,
   rowPinningModelKey,
   type TableBodyProjection,
 } from "./layout/modelChannels";
+import { useScrollReset } from "./layout/scrollReset";
 import {
-  keptAttrs,
-  lazyCells,
-  sameAttrs,
+  type MobileCardsModel,
   type TableBodySlot,
-  type TableCellModel,
+  type TableHeaderModel,
   type TableRowModel,
   useDesktopTableModel,
-  useMobileCardsModel,
 } from "./layout/tableModels";
 import {
   useSummaryCells,
@@ -118,13 +129,17 @@ import {
 import { useMountStagger } from "./motion/useMountStagger";
 import {
   FILL_HANDLE_CONTROL,
-  FIND_MODEL,
+  FIND_STATE,
+  findNavigationKey,
   GRID_ANNOUNCER,
-  GRID_FOCUS_MODEL,
+  GRID_FOCUS_STATE,
+  gridNavigationKey,
   SELECTION_STATS_MODEL,
 } from "./navigation/contracts";
-import { withLiveSelection } from "./rows/liveRowState";
-import { useRowSelection } from "./selection/selection";
+import { keptByRow } from "./rows/keptByRow";
+import { withRowFields } from "./rows/liveRowState";
+import { rowActionsControlKey } from "./rows/rowActionsControl";
+import { SELECTION_CHECKBOX } from "./selection/selectionCheckboxSlot";
 import type {
   DataTableHandle,
   DataTableSurface,
@@ -132,17 +147,20 @@ import type {
   UseDataTableShellOptions,
 } from "./shell/shellContract";
 import { useShellDataTier } from "./shell/shellDataTier";
+import { partsOf } from "./shell/tableParts";
 import { useViewportMobile } from "./source/sourceLifecycle";
+import { sourceRows } from "./source/sourceRows";
 import {
   bodyWindowModelKey,
   groupingPanelControlKey,
   groupingPanelModelKey,
   rowReorderControlKey,
-  rowReorderModelKey,
+  rowReorderingKey,
+  rowReorderStateKey,
 } from "./specialized/contracts";
 import { useOptionFields, useScopeActivity } from "./store";
-import { followRowRekeys, TABLE_STORE, withTableStore } from "./tableStore";
-import { useDataTable } from "./useDataTable";
+import { TABLE_STORE, withTableStore } from "./tableStore";
+import { useTableModel } from "./useDataTable";
 import { FULLSCREEN_MODEL, SAVED_VIEWS_MODEL } from "./viewControls/contracts";
 import { viewsModelKey } from "./views/contracts";
 export type {
@@ -151,92 +169,19 @@ export type {
   ResolvedTableOptions,
   UseDataTableShellOptions,
 } from "./shell/shellContract";
-/**
- * A row model with fields added or replaced. The row's own getters stay
- * getters, so what it reads lazily is still read when it is drawn; `getters`
- * add fields of that kind.
- */
-function withRowFields<TRow>(
-  row: TableRowModel<TRow>,
-  fields: Partial<TableRowModel<TRow>>,
-  getters: Readonly<Record<string, () => unknown>> = {}
-): TableRowModel<TRow> {
-  const descriptors: PropertyDescriptorMap = {
-    ...Object.getOwnPropertyDescriptors(row),
-  };
-  for (const [key, value] of Object.entries(fields))
-    descriptors[key] = { value, enumerable: true, configurable: true };
-  for (const [key, get] of Object.entries(getters))
-    descriptors[key] = { get, enumerable: true, configurable: true };
-  return Object.defineProperties({}, descriptors) as TableRowModel<TRow>;
-}
-
-/**
- * Whether two navigation cell lists draw the same: each cell's own fields are
- * the same, its attributes have the same entries, and it has a fill handle in
- * both or neither (the handle reads the current focus when drawn).
- */
-function sameNavigationCells<TRow>(
-  previous: readonly TableCellModel<TRow>[],
-  next: readonly TableCellModel<TRow>[]
-): boolean {
-  return (
-    previous.length === next.length &&
-    next.every((cell, index) => {
-      const before = previous[index]!;
-      return (
-        cell.key === before.key &&
-        cell.context === before.context &&
-        cell.render === before.render &&
-        (cell.addon === undefined) === (before.addon === undefined) &&
-        sameAttrs(before.attrs, cell.attrs)
-      );
-    })
-  );
-}
-
-/** Whether a value can key a weak map. */
-function isKeyable(value: unknown): value is object {
-  return typeof value === "object" && value !== null;
-}
-
-/** An array that reads `current` each time it is used, for a stable prop. */
-function liveArray<T>(current: () => readonly T[]): readonly T[] {
-  return new Proxy([] as T[], {
-    get: (_target, key): unknown => Reflect.get(current(), key) as unknown,
-    has: (_target, key) => Reflect.has(current(), key),
-  });
-}
-
-/** Every field of an editing bundle, for a view that reads the current one. */
-const EDITING_BUNDLE_FIELDS = [
-  "onCellEdit",
-  "state",
-  "validation",
-  "saving",
-  "dirty",
-  "rowEditing",
-  "batch",
-  "lifecycle",
-  "conflict",
-  "conflictLabels",
-  "featureHost",
-  "activation",
-] as const satisfies readonly (keyof EditingBundle<unknown>)[];
-
-/** A bundle whose every field is read from `current` when it is used. */
-function liveEditingBundle<TRow>(
-  current: () => EditingBundle<TRow> | undefined
-): EditingBundle<TRow> {
-  const view = {} as EditingBundle<TRow>;
-  for (const field of EDITING_BUNDLE_FIELDS) {
-    Object.defineProperty(view, field, {
-      enumerable: true,
-      get: () => current()?.[field],
-    });
-  }
-  return view;
-}
+/** A column no wider than its content, which leaves the data the spare width. */
+const NARROW_COLUMN = { style: { width: "1%", minWidth: "44px" } };
+/** The card body of a table that draws none. */
+const NO_CARDS = { attrs: {}, rows: [] };
+/** The slots a row draws itself. */
+const ROW_SLOTS: ReadonlySet<string> = new Set([
+  editableCellSlotKey().id,
+  FILL_HANDLE_CONTROL.id,
+  rowEditActionsSlotKey().id,
+  rowActionsControlKey().id,
+  rowReorderControlKey().id,
+  SELECTION_CHECKBOX.id,
+]);
 
 /** One source, feature lifecycle and model composition shared by every Vue kit. */
 
@@ -247,8 +192,13 @@ export function useDataTableShell<TRow>(
   const state = createFeatureState();
   const views = state.get(viewsModelKey());
   const viewportForWindow = useViewportMobile(options);
+  const composes = (...ids: readonly string[]): boolean =>
+    flattenFeatures(toValue(options.value.features) ?? []).some((feature) =>
+      ids.includes(feature.id)
+    );
   const paintedMobileLayout = computed(
-    () => showsCards(views.value) || viewportForWindow.value
+    () =>
+      composes("cards") && (showsCards(views.value) || viewportForWindow.value)
   );
   const hostViewActive = computed(() => {
     const modeKey = views.value?.mode;
@@ -264,46 +214,62 @@ export function useDataTableShell<TRow>(
     paged: false,
   });
   const windowCountReady = shallowRef(false);
-  const featureList = useDefaultWindowFeatures(
-    options,
-    windowFacts,
-    paintedMobileLayout,
-    hostViewActive
-  );
+  const { features: featureList, pending: windowPending } =
+    useDefaultWindowFeatures(
+      options,
+      windowFacts,
+      paintedMobileLayout,
+      hostViewActive
+    );
   const declarations = computed(() =>
     normalizeFeatures(featureList.value ?? [])
   );
   mountForcedColorsStyles(() => declarations.value);
   const patches = computed(() => featureOptionsOf(declarations.value));
-  // Read option by option: a change to one option reaches its readers only.
-  const resolved = useOptionFields(() =>
+  const composed = computed(() =>
     overlayFeatureOptions<
       UseDataTableShellOptions<TRow>,
       ResolvedTableOptions<TRow>
     >(patches.value, featureLabelsOf(declarations.value), options.value)
   );
+  // Read option by option: a change to one option reaches its readers only.
+  const resolved = useOptionFields(() => composed.value);
   const localUrlAdapter = createMemoryAdapter();
-  const urlAdapter = computed(() =>
-    resolveUrlAdapter(
-      toValue(resolved.value.urlAdapter),
-      toValue(resolved.value.urlSync) ?? true,
-      localUrlAdapter
-    )
-  );
+  // Read from the options as a whole: a feature brings the adapter and the
+  // key together, and one without the other is another table's place.
+  const viewPlace = () => {
+    const { urlAdapter: given, urlKey } = composed.value;
+    const { tableAddress, viewStores } = partsOf(composed.value);
+    const key = toValue(urlKey);
+    const adapter =
+      tableAddress?.(toValue(given), localUrlAdapter) ?? localUrlAdapter;
+    return {
+      stores: viewStores,
+      adapter,
+      inMemory: adapter === localUrlAdapter,
+      // An empty key is no namespace.
+      key: key === "" ? undefined : key,
+    };
+  };
+  const urlAdapter = computed(() => viewPlace().adapter);
   const root = shallowRef<HTMLElement | null>(null);
   const viewStateFlushers = new Set<() => void>();
   const flushViewState = (): void => {
     for (const flush of viewStateFlushers) flush();
   };
   const viewportMobile = useViewportMobile(resolved);
-  // The `views` feature's `cards` mode is the mobile layout at any width.
+  // The rows are cards only where `cards()` draws them. The `views` feature's
+  // `cards` mode is that layout at any width.
   const isMobile = computed(
-    () => showsCards(views.value) || viewportMobile.value
+    () =>
+      partsOf(resolved.value).cardParts !== undefined &&
+      (showsCards(views.value) || viewportMobile.value)
   );
   const supplied = computed(() => toValue(resolved.value.source));
   const registered = shallowRef<FeatureHostState<TRow>>(
     new LiveFeatureHost<TRow>()
   );
+  const keptPart = partKeeper();
   // One store per table: its view state, column layout, expansion and row
   // pinning are its slices. What this setup calls gets it passed; the
   // components inside the table inject it.
@@ -314,55 +280,63 @@ export function useDataTableShell<TRow>(
     declarations,
     registered,
     supplied,
-    urlAdapter,
+    viewPlace,
     isMobile,
-    tableStore
+    tableStore,
+    keptPart
+  );
+  // Whichever source the table draws, its rekeyed rows move what the table
+  // keeps by row id. It runs ahead of every reader of the rows.
+  watch(
+    () => sourceRows(source.value),
+    (rows, previous) => commitRowRekeys(tableStore, previous, rows),
+    { flush: "sync" }
   );
   const grouping = state.get(groupingModelKey<TRow>());
   const tree = state.get(treeModelKey<TRow>());
-  watch(
-    () => {
-      const flat = flattenFeatures(toValue(options.value.features) ?? []);
-      const composedGrouped =
-        flat?.some(
-          (feature) =>
-            feature.id === "grouping" || feature.id === "grouping-panel"
-        ) ?? false;
-      const composedTree =
-        flat?.some((feature) => feature.id === "tree") ?? false;
-      if (!windowCountReady.value) {
-        return {
-          rowCount: 0,
-          grouped: composedGrouped,
-          tree: composedTree,
-          fullDataset: false,
-          paged: false,
-        };
-      }
-      const current = source.value;
+  const readWindowFacts = (): typeof windowFacts.value => {
+    const composedGrouped = composes("grouping", "grouping-panel");
+    const composedTree = composes("tree");
+    if (!windowCountReady.value) {
       return {
-        rowCount: current.rows.length,
-        grouped: composedGrouped || grouping.value !== undefined,
-        tree: composedTree || tree.value !== undefined,
-        fullDataset: sourceCapabilities(current).fullDataset,
-        paged: current.paginationMode === "paged",
+        rowCount: 0,
+        grouped: composedGrouped,
+        tree: composedTree,
+        fullDataset: false,
+        paged: false,
       };
-    },
-    (facts) => {
-      const previous = windowFacts.value;
-      if (
-        previous.rowCount === facts.rowCount &&
-        previous.grouped === facts.grouped &&
-        previous.tree === facts.tree &&
-        previous.fullDataset === facts.fullDataset &&
-        previous.paged === facts.paged
-      ) {
-        return;
-      }
-      windowFacts.value = facts;
-    },
-    { immediate: true, flush: "post" }
-  );
+    }
+    const current = source.value;
+    return {
+      rowCount: current.rows.length,
+      grouped: composedGrouped || grouping.value !== undefined,
+      tree: composedTree || tree.value !== undefined,
+      fullDataset: sourceCapabilities(current).fullDataset,
+      paged: current.paginationMode === "paged",
+    };
+  };
+  const applyWindowFacts = (facts: typeof windowFacts.value): void => {
+    const previous = windowFacts.value;
+    if (
+      previous.rowCount === facts.rowCount &&
+      previous.grouped === facts.grouped &&
+      previous.tree === facts.tree &&
+      previous.fullDataset === facts.fullDataset &&
+      previous.paged === facts.paged
+    ) {
+      return;
+    }
+    windowFacts.value = facts;
+  };
+  // Before the rows are drawn again, so a table that grows past the count
+  // draws its first screenful and not every row.
+  watch(readWindowFacts, applyWindowFacts, { immediate: true, flush: "pre" });
+  // A watcher armed in setup runs after the first render. The rows of that
+  // render are counted before it: in the browser only, never on a server.
+  if (getCurrentInstance())
+    onBeforeMount(() => {
+      applyWindowFacts(readWindowFacts());
+    });
   const detail = state.get(rowDetailModelKey<TRow>());
   const viewSource = computed(() =>
     projectedGroupingSource(source.value, { model: grouping.value })
@@ -377,81 +351,50 @@ export function useDataTableShell<TRow>(
       pinning: pinning.value,
     })
   );
-  const selectionEnabled = computed(
-    () =>
-      toValue(resolved.value.selectable) === true ||
-      resolved.value.selectedIds !== undefined ||
-      resolved.value.onSelectionChange !== undefined
-  );
-  const selectionState = useRowSelection(() => ({
-    enabled: selectionEnabled,
-    rows: rowInventory.value.visibleRows,
-    rowKey: resolved.value.selectionGetId ?? resolved.value.rowKey,
-    selectedIds: resolved.value.selectedIds,
-    defaultSelectedIds: resolved.value.defaultSelectedIds,
-    onSelectionChange: resolved.value.onSelectionChange,
-    labels: resolved.value.labels,
-    acrossPages:
-      source.value.capabilities?.fullDataset === true ||
-      source.value.allFilteredRows !== undefined,
-  }));
-  // A selected row stays selected under its new id; the host hears the move.
-  followRowRekeys<TRow>(tableStore, (log) => {
-    const current = selectionState.selectedIds.value;
-    const next = rekeyIdSet(
-      current,
-      rekeyedIds(log, (row: TRow) =>
-        (resolved.value.selectionGetId ?? resolved.value.rowKey)(row)
+  const setupScope = getCurrentScope();
+  const tableActive = shallowRef<Readonly<ShallowRef<boolean>>>();
+  const madeSelection = keptPart(
+    () => partsOf(resolved.value).selectionParts?.use,
+    (useSelection) =>
+      withTableStore(tableStore, () =>
+        useSelection<TRow>({
+          options: () => resolved.value,
+          defaultSelectedIds: () => composed.value.defaultSelectedIds,
+          source: () => source.value,
+          rowInventory: () => rowInventory.value,
+          // Unset during setup, where the selection follows the component.
+          active: tableActive.value,
+        })
       )
-    );
-    if (next !== current) selectionState.replace([...next]);
-  });
-  const selection = computed(() =>
-    selectionEnabled.value ? selectionState : undefined
   );
-  const table = useDataTable(() => ({
-    ...resolved.value,
-    store: tableStore,
-    forceMobile: isMobile,
-    source: viewSource,
-    selection: selection.value,
-    stickyTop: resolved.value.maxHeight != null ? 0 : resolved.value.stickyTop,
-  }));
-  watch(
-    () => {
-      const current = source.value;
-      return {
-        key: stableKey([current.search, current.extra, current.groupBy]),
-        tree: current.filterTree,
-        snapshot: current.filterTree
-          ? filterTreeSnapshot(current.filterTree)
-          : undefined,
-        selectedIds: toValue(resolved.value.selectedIds),
-      };
-    },
-    (current, previous) => {
-      const sameTree = current.tree
-        ? sameFilterTree(current.tree, previous.snapshot)
-        : previous.snapshot === undefined;
-      if (current.key === previous.key && sameTree) return;
-      // An explicit host selection arriving with a restored query owns that
-      // scope. Ordinary query edits keep the same controlled value until reset.
-      if (
-        current.selectedIds !== undefined &&
-        current.selectedIds !== previous.selectedIds
-      )
-        return;
-      // Query changes start a new selection scope; page and sort changes do not.
-      if (
-        selectionState.selectedCount.value > 0 ||
-        selectionState.allMatching.value
-      )
-        selectionState.clear();
-    },
-    { flush: "post" }
+  const selection = computed(() => madeSelection.value?.selection.value);
+  const rowSelection = computed(() => madeSelection.value?.rowSelection.value);
+  // Published by the layout feature's mount; absent, the columns stay as
+  // declared.
+  const layoutModel = state.get(columnLayoutModelKey<TRow>());
+  const liveColumnLayout = () => layoutModel.value?.value;
+  const drawnCount = computed(() => tree.value?.entries.length);
+  const cardParts = computed(() => partsOf(resolved.value).cardParts);
+  const table = useTableModel(
+    () => ({
+      ...resolved.value,
+      liveColumnLayout,
+      store: tableStore,
+      forceMobile: isMobile,
+      source: viewSource,
+      selection: rowSelection.value,
+      drawnCount,
+      stickyTop:
+        resolved.value.maxHeight != null ? 0 : resolved.value.stickyTop,
+    }),
+    {
+      cards: () => cardParts.value,
+      search: (make) =>
+        keptPart(() => partsOf(resolved.value).searchModel, make),
+    }
   );
-  const gridFocus = state.get(GRID_FOCUS_MODEL);
-  const find = state.get(FIND_MODEL);
+  const gridFocus = state.get(GRID_FOCUS_STATE);
+  const find = state.get(FIND_STATE);
   const selectionStats = state.get(SELECTION_STATS_MODEL);
   const ownDensity = shallowRef(resolved.value.defaultDensity ?? "comfortable");
   const featureDensity = state.get(DENSITY_STATE);
@@ -500,7 +443,7 @@ export function useDataTableShell<TRow>(
       })),
     ];
   };
-  const publishedReorder = state.get(rowReorderModelKey<TRow>());
+  const publishedReorder = state.get(rowReorderStateKey<TRow>());
   const rowReorder = computed(() =>
     table.layout.value.isHidden(REORDER_COLUMN_KEY)
       ? undefined
@@ -520,7 +463,8 @@ export function useDataTableShell<TRow>(
   const commandPalette = state.get(COMMAND_PALETTE_MODEL);
   const contextMenu = state.get(CONTEXT_MENU_MODEL);
   const printing = state.get(PRINT_MODEL);
-  const sidePanel = state.get(SIDE_PANEL_MODEL);
+  const sidePanel = state.get(SIDE_PANEL_STATE);
+  const sidePanelLayout = state.get(SIDE_PANEL_LAYOUT);
   const renderBulkActions = (
     classNames?: Readonly<Record<string, string | undefined>>
   ) =>
@@ -548,8 +492,13 @@ export function useDataTableShell<TRow>(
           model: sidePanel.value,
         })
       : [];
-  const editing = state.get(editingModelKey<TRow>());
-  const drawnEditing = state.get(editingDrawnKey<TRow>());
+  const editing = state.get(editingStateKey<TRow>());
+  devEffect(() => {
+    warnEditableWithoutWriter(
+      table.allColumns.value.some((column) => column.editable),
+      resolved.value
+    );
+  });
   const editingChrome = state.get(editingChromeModelKey<TRow>());
   const approval = state.get(AGENT_APPROVAL_STATE);
   const renderAgentApproval = (
@@ -587,6 +536,22 @@ export function useDataTableShell<TRow>(
   const resize = state.get(COLUMN_RESIZE_MODEL);
   const headerFilters = state.get(headerFilterModelKey<TRow>());
   const filterPanel = state.get(filterViewKey<TRow>());
+  useScrollReset({
+    root,
+    // The filters count by value: another value in the same filter shows other
+    // rows, and a source may hand equal values over anew.
+    keys: () => [
+      ...scrollResetKeys(source.value, filterPanel.value?.count ?? 0),
+      selectionResetKey({
+        search: "",
+        extra: source.value.extra,
+        filterTree: source.value.filterTree,
+      }),
+    ],
+    enabled: () => resolved.value.scrollToTopOnChange ?? true,
+    offset: () => toValue(resolved.value.stickyTop) ?? 0,
+    gap: () => resolved.value.scrollTopGap ?? 8,
+  });
   const renderActiveFilterChips = () =>
     filterPanel.value?.chips?.length
       ? renderFeatureSlot(ACTIVE_FILTER_CHIPS, slotFills.value, {
@@ -595,6 +560,25 @@ export function useDataTableShell<TRow>(
           onClearAll: filterPanel.value.clear,
         })
       : [];
+  // After the render, when every feature has published what it asks for.
+  devEffect(() => {
+    if (partsOf(resolved.value).searchModel === undefined)
+      devWarn(() => missingSearch(resolved.value));
+    if (cardParts.value === undefined)
+      devWarn(() =>
+        missingCards(
+          resolved.value,
+          table.allColumns.value,
+          showsCards(views.value)
+        )
+      );
+    if (layoutModel.value === undefined)
+      devWarn(() => missingColumnLayout(resolved.value));
+    if (!composes("grouping", "grouping-panel"))
+      devWarn(() => missingGrouping(source.value));
+    devWarn(() => missingFilters(resolved.value, table.allColumns.value));
+    devWarn(() => missingFigures(resolved.value, slotFills.value));
+  });
   const mergedActions = computed(() =>
     withRowPinActions({
       rowActions: rowActions.value?.rowActions,
@@ -606,18 +590,36 @@ export function useDataTableShell<TRow>(
   );
   const baseDesktop = useDesktopTableModel(
     table,
-    () => selection.value,
+    () => rowSelection.value,
     () => toValue(resolved.value.fitColumns) ?? false,
     () => (detail.value ? table.labels.value.expandRow : undefined)
   );
-  const baseMobile = useMobileCardsModel(table, baseDesktop);
+  const cardsModel = keptPart(
+    () => cardParts.value?.model,
+    (useModel) => useModel(table, baseDesktop)
+  );
+  const cardBody = (): MobileCardsModel<TRow> =>
+    cardsModel.value?.value ?? NO_CARDS;
   const rowEditControlsVisible = computed(
     () =>
       editingChrome.value?.row !== undefined &&
       !table.layout.value.isHidden(ACTIONS_COLUMN_KEY)
   );
+  // Fitted columns take the width they are given: the grip's own, or an even
+  // share where a move menu stands beside it.
+  const reorderCell = computed(() => {
+    if (!toValue(resolved.value.fitColumns)) return NARROW_COLUMN;
+    return grouping.value || tree.value
+      ? {}
+      : { style: { width: REORDER_COLUMN_WIDTH } };
+  });
+  const railAttrs: typeof table.railAttrs = (rail, header) => {
+    const attrs = table.railAttrs(rail, header);
+    return rail === "reorder" ? mergeVueAttrs(reorderCell.value, attrs) : attrs;
+  };
   const actionsDesktop = computed(() => ({
     ...baseDesktop.value,
+    railAttrs,
     reorderLabel: rowReorder.value ? table.labels.value.reorderRow : undefined,
     actionsLabel:
       mergedActions.value.rowActions || rowEditControlsVisible.value
@@ -638,23 +640,52 @@ export function useDataTableShell<TRow>(
         options: resolved.value,
         desktop: actionsDesktop.value,
         get mobile() {
-          return baseMobile.value;
+          return cardBody();
         },
         pinning: pinning.value,
         grouping: grouping.value,
         tree: tree.value,
         detail: detail.value,
-        selection: selection.value,
+        selection: rowSelection.value,
       }) ?? {
         desktop: actionsDesktop.value,
         get mobile() {
-          return baseMobile.value;
+          return cardBody();
         },
       }
   );
+  const drawNow = componentDrawer(getCurrentInstance());
+  // While the window's file is on the way: the first screenful, with a
+  // spacer for the rest.
+  const firstScreenful = useFirstScreenful<TRow>({
+    drawNow,
+    pending: () => windowPending.value,
+    body: () => body.value,
+    cards: () => table.isMobile.value,
+    cutCards: () => cardParts.value?.window,
+    options: () => resolved.value,
+    rowCount: () => gridRowCount(source.value),
+  });
   const windowedBody = computed(
-    () => bodyWindow.value?.projection ?? body.value
+    () =>
+      bodyWindow.value?.projection ?? firstScreenful.value?.body ?? body.value
   );
+  // A row asked for while the window is on the way is scrolled to when the
+  // window can: the rows past the first screenful are not drawn before then.
+  let askedRow: string | undefined;
+  watch(
+    () => bodyWindow.value !== undefined,
+    (windowed) => {
+      const key = askedRow;
+      askedRow = undefined;
+      if (!windowed || key === undefined) return;
+      // After this flush, the window's virtualizer holds the table's rows.
+      void nextTick(() => bodyWindow.value?.scrollToRow(key));
+    }
+  );
+  watch(windowPending, (pending) => {
+    if (!pending && bodyWindow.value === undefined) askedRow = undefined;
+  });
   const bodyRows = computed(() =>
     body.value.desktop.bodySlots
       ? body.value.desktop.bodySlots.flatMap((slot) =>
@@ -662,101 +693,13 @@ export function useDataTableShell<TRow>(
         )
       : body.value.desktop.rows.filter((row) => !row.summary)
   );
-  const bodyRowPositions = computed(
-    () => new Map(bodyRows.value.map((row, index) => [row.key, index]))
-  );
-  const bodyColumnPositions = computed(
-    () =>
-      new Map(table.columns.value.map((column, index) => [column.key, index]))
-  );
   // What row decoration reads, narrowed to the value it uses: the options
-  // object is rebuilt with every data change, and the positions map with
-  // every row change, while each row's own value usually stays the same.
+  // object is rebuilt with every data change.
   const rowActionControls = computed(() => resolved.value.rowActionControls);
-  const positions = new Map<string, ComputedRef<number | undefined>>();
-  const columnPositions = new Map<string, ComputedRef<number>>();
-  const columnPosition = (key: string): number => {
-    let position = columnPositions.get(key);
-    if (!position) {
-      position = computed(() => bodyColumnPositions.value.get(key) ?? -1);
-      columnPositions.set(key, position);
-    }
-    return position.value;
-  };
-  const rowPosition = (key: string): number | undefined => {
-    let position = positions.get(key);
-    if (!position) {
-      position = computed(() => bodyRowPositions.value.get(key));
-      positions.set(key, position);
-    }
-    return position.value;
-  };
-  // Navigation decorates rows while cell navigation or find is on; the focus
-  // and matches a row shows are read when the row is drawn, and kept while
-  // they are the same, so a focus move redraws the rows it moves between.
+  // Navigation decorates rows while cell navigation or find is on.
   const navigationOn = computed(
     () => gridFocus.value !== undefined || find.value !== undefined
   );
-  const navigationCell = (
-    cell: TableCellModel<TRow>,
-    rowIndex: number,
-    absolute: number
-  ): TableCellModel<TRow> => {
-    const col = columnPosition(cell.key);
-    const key = `${absolute}:${col}`;
-    const search = find.value;
-    const current = search?.current;
-    const marks = search?.open
-      ? {
-          "data-cell-match": search.matchKeys.has(key) ? "" : undefined,
-          "data-cell-match-current":
-            current?.row === absolute && current.col === col ? "" : undefined,
-        }
-      : {};
-    const attrs = mergeVueAttrs(cell.attrs, {
-      ...gridFocus.value?.getCellProps({ row: absolute, col }),
-      ...marks,
-    });
-    return {
-      ...cell,
-      attrs,
-      addon: gridFocus.value?.enabled
-        ? (className?: string) =>
-            renderFeatureSlot(FILL_HANDLE_CONTROL, slotFills.value, {
-              focus: gridFocus.value!,
-              windowIndex: rowIndex,
-              firstRowIndex: table.windowStart.value,
-              col,
-              className,
-            })
-        : undefined,
-    };
-  };
-  const decorateNavigation = (
-    row: TableRowModel<TRow>
-  ): TableRowModel<TRow> => {
-    if (row.summary || !navigationOn.value) return row;
-    const rowIndex = rowPosition(row.key);
-    if (rowIndex === undefined) return row;
-    const absolute = table.windowStart.value + rowIndex;
-    const attrs = keptAttrs(() =>
-      mergeVueAttrs(row.attrs, gridFocus.value?.getRowProps(absolute) ?? {})
-    );
-    const cells = computed<readonly TableCellModel<TRow>[]>((previous) => {
-      const next = row.cells.map((cell) =>
-        navigationCell(cell, rowIndex, absolute)
-      );
-      return previous && sameNavigationCells(previous, next) ? previous : next;
-    });
-    return withRowFields(
-      row,
-      {},
-      {
-        attrs: () => attrs.value,
-        cells: () => cells.value,
-      }
-    );
-  };
   const renderNavigationBefore = (
     classNames?: Readonly<Record<string, string | undefined>>
   ) =>
@@ -767,24 +710,20 @@ export function useDataTableShell<TRow>(
           className: classNames?.findBar,
         })
       : [];
+  const drawStatusStrip = (className: string | undefined) => {
+    const { statusFigures } = partsOf(resolved.value);
+    return statusFigures
+      ? renderFeatureSlot(
+          STATUS_BAR,
+          slotFills.value,
+          statusFigures(lifecycleInput, className)
+        )
+      : [];
+  };
   const renderNavigationAfter = (
     classNames?: Readonly<Record<string, string | undefined>>
   ) => [
-    ...renderFeatureSlot(STATUS_BAR, slotFills.value, {
-      enabled: resolved.value.statusBar === true,
-      shown: bodyRows.value.length,
-      page: source.value.page,
-      limit: source.value.limit,
-      total: source.value.total,
-      selected: selection.value?.selectedIds.value.size ?? 0,
-      stats: selectionStats.value ?? null,
-      // The footer already prints this range. Blanking it keeps the two from repeating.
-      labels: table.showFooter.value
-        ? { ...table.labels.value, showing: () => "" }
-        : table.labels.value,
-      locale: toValue(resolved.value.locale),
-      className: classNames?.statusBar,
-    }),
+    ...drawStatusStrip(classNames?.statusBar),
     ...(gridFocus.value
       ? renderFeatureSlot(GRID_ANNOUNCER, slotFills.value, {
           focus: gridFocus.value,
@@ -792,6 +731,31 @@ export function useDataTableShell<TRow>(
         })
       : []),
   ];
+  const rowPartInput: RowPartInput<TRow> = {
+    state,
+    table,
+    visibleRows: () => rowInventory.value.visibleRows,
+    bodyRows: () => bodyRows.value,
+    fills: () => slotFills.value,
+    rowFills: () => rowFills.value,
+  };
+  const gridNavigation = state.get(gridNavigationKey<TRow>());
+  const findNavigation = state.get(findNavigationKey<TRow>());
+  const navigation = keptPart(
+    () => gridNavigation.value ?? findNavigation.value,
+    (make) => make(rowPartInput)
+  );
+  const reorderOn = computed(() => rowReorder.value !== undefined);
+  const makeRowReordering = state.get(rowReorderingKey<TRow>());
+  const rowReordering = keptPart(
+    () => makeRowReordering.value,
+    (make) => make(rowPartInput)
+  );
+  const makeRowEditor = state.get(rowEditorKey<TRow>());
+  const rowEditor = keptPart(
+    () => makeRowEditor.value,
+    (make) => make(rowPartInput)
+  );
   const requestConfirm: ConfirmHandler = (request) => {
     const confirm = resolved.value.confirm;
     if (!confirm)
@@ -814,17 +778,9 @@ export function useDataTableShell<TRow>(
   const sourceOwner = computed(rowSourceOwner);
   // Whether one row is still drawn, as its own value: the set of drawn rows is
   // rebuilt with each data change.
-  const visibility = new WeakMap<object, ComputedRef<boolean>>();
-  const rowVisible = (row: TRow): ComputedRef<boolean> => {
-    if (!isKeyable(row))
-      return computed(() => visibleRowObjects.value.has(row));
-    let visible = visibility.get(row);
-    if (!visible) {
-      visible = computed(() => visibleRowObjects.value.has(row));
-      visibility.set(row, visible);
-    }
-    return visible;
-  };
+  const rowVisible = keptByRow((row: TRow) =>
+    computed(() => visibleRowObjects.value.has(row))
+  );
   const rowControlOwner = (row: TRow) => {
     const owner = sourceOwner.value;
     const revision = rowOwnerRevision.value;
@@ -835,111 +791,12 @@ export function useDataTableShell<TRow>(
       sourceOwner.value === owner &&
       visible.value;
   };
-  // A row reads editing through what changes it: whether editing is on, and
-  // a view of the bundle that is replaced only when what the row's cells draw
-  // (`drawnRowEditing`) changes. The view reads the current bundle, so a row's
-  // actions always act on the latest state, while an edit redraws only the
-  // rows it changes.
+  // A row reads whether editing is on, and draws through the row editor that
+  // comes with the editing bundle.
   const editingOn = computed(() => editing.value !== undefined);
   const rowEditFactory = computed(() => editingChrome.value?.row);
-  let latestBundle = editing.value;
-  watch(
-    editing,
-    (bundle) => {
-      latestBundle = bundle;
-    },
-    { flush: "sync" }
-  );
-  const currentBundle = (): EditingBundle<TRow> | undefined => latestBundle;
-  // The drawn rows an editor reads when it moves on (Tab, Enter): read then,
-  // so drawing a row does not depend on every other row's data.
-  let latestVisibleRows = rowInventory.value.visibleRows;
-  watch(
-    () => rowInventory.value.visibleRows,
-    (rows) => {
-      latestVisibleRows = rows;
-    },
-    { flush: "sync" }
-  );
-  const liveVisibleRows = liveArray(() => latestVisibleRows);
-  const rowTargets = new Map<string, TRow>();
-  /** The editing view a row's edit controls draw with. */
-  const rowEditingView = (
-    model: TableRowModel<TRow>
-  ): EditingBundle<TRow> | undefined => {
-    rowTargets.set(model.key, model.row);
-    return bundleFor(model.key);
-  };
-  const rowBundles = new Map<
-    string,
-    ComputedRef<EditingBundle<TRow> | undefined>
-  >();
-  const bundleFor = (rowId: string): EditingBundle<TRow> | undefined => {
-    let view = rowBundles.get(rowId);
-    if (!view) {
-      let drawn: readonly unknown[] | undefined;
-      view = computed<EditingBundle<TRow> | undefined>((previous) => {
-        const next = editing.value;
-        const row = rowTargets.get(rowId);
-        const current =
-          next && row !== undefined && drawnEditing.value
-            ? drawnEditing.value(next, {
-                row,
-                rowId,
-                rows: rowInventory.value.visibleRows,
-                columns: table.columns.value,
-                rowKey: table.rowKey,
-              })
-            : undefined;
-        if (previous && drawn && current && sameDrawnView(drawn, current))
-          return previous;
-        drawn = current;
-        return next && liveEditingBundle(currentBundle);
-      });
-      rowBundles.set(rowId, view);
-    }
-    return view.value;
-  };
-  // A row that leaves the drawn rows leaves its bundle and position behind.
-  watch(
-    () => rowInventory.value.visibleRows,
-    (rows) => {
-      const drawn = new Set(rows.map(table.rowKey));
-      for (const rowId of rowBundles.keys()) {
-        if (drawn.has(rowId)) continue;
-        rowBundles.delete(rowId);
-        rowTargets.delete(rowId);
-      }
-      for (const rowId of positions.keys()) {
-        if (!drawn.has(rowId)) positions.delete(rowId);
-      }
-    }
-  );
-  /** A cell that edits in place, drawn through the kit's editable cell. */
-  const editableCell = (
-    row: TableRowModel<TRow>,
-    cell: TableCellModel<TRow>
-  ): TableCellModel<TRow> =>
-    isCellEditable(cell.context.column, row.row)
-      ? {
-          ...cell,
-          render: (display) =>
-            renderFeatureSlot(editableCellSlotKey<TRow>(), slotFills.value, {
-              editing: bundleFor(row.key),
-              row: row.row,
-              rowId: row.key,
-              rowIndex: row.index,
-              column: cell.context.column,
-              rows: liveVisibleRows,
-              columns: table.columns.value,
-              rowKey: table.rowKey,
-              editLabel: table.labels.value.editCell,
-              undoLabel: table.labels.value.undoEdit,
-              display,
-            }),
-        }
-      : cell;
-  const decorateRow = (original: TableRowModel<TRow>): TableRowModel<TRow> => {
+  const decorateRow = (wiring: TableRowModel<TRow>): TableRowModel<TRow> => {
+    let original = wiring;
     const ownsRow =
       original.detail || rowActionControls.value
         ? rowControlOwner(original.row)
@@ -960,36 +817,8 @@ export function useDataTableShell<TRow>(
         },
       });
     }
-    const reorder = rowReorder.value;
-    if (reorder && !original.summary) {
-      const localIndex = rowInventory.value.visibleRows.findIndex(
-        (row) => table.rowKey(row) === original.key
-      );
-      const model = original;
-      original = {
-        ...model,
-        attrs: {
-          ...model.attrs,
-          ...reorder.rowAttrs(
-            model.key,
-            localIndex,
-            model.row,
-            table.windowStart.value
-          ),
-        },
-        reorder: (mobile) =>
-          renderFeatureSlot(rowReorderControlKey<TRow>(), slotFills.value, {
-            model: reorder,
-            labels: table.labels.value,
-            row: model.row,
-            rowId: model.key,
-            localIndex,
-            windowStart: table.windowStart.value,
-            rowCount: rowInventory.value.visibleRows.length,
-            mobile,
-          }),
-      };
-    }
+    if (reorderOn.value && !original.summary)
+      original = rowReordering.value?.decorate(wiring, original) ?? original;
     const projector = rowActionControls.value;
     const rowEditing =
       !original.summary && rowEditControlsVisible.value
@@ -997,7 +826,7 @@ export function useDataTableShell<TRow>(
             original.row,
             original.key,
             rowActionList.value,
-            rowEditingView(original)
+            rowEditor.value?.view(original)
           )
         : undefined;
     const actions = rowEditing?.actions ?? rowActionList.value;
@@ -1020,24 +849,22 @@ export function useDataTableShell<TRow>(
               ? () =>
                   renderFeatureSlot(
                     rowEditActionsSlotKey<TRow>(),
-                    slotFills.value,
+                    rowFills.value,
                     rowEditing.props
                   )
               : undefined,
           })
         : original;
     if (!editingOn.value || row.summary) return row;
-    rowTargets.set(row.key, row.row);
-    const editableCells = lazyCells(() =>
-      row.cells.map((cell) => editableCell(row, cell))
-    );
-    return withRowFields(row, {}, { cells: editableCells });
+    return rowEditor.value?.decorate(row) ?? row;
   };
   // Each row is decorated by a computed of its own, keyed by the row model it
   // decorates: Vue re-runs it only when something that row's decoration read
   // changes, so a change to one row does not hand every row new props.
-  const selectable = computed(() => selection.value !== undefined);
-  const currentSelection = () => selection.value;
+  const liveSelection = computed(() =>
+    selection.value ? partsOf(resolved.value).selectionParts?.live : undefined
+  );
+  const currentSelection = () => rowSelection.value;
   const rowActionList = computed<readonly RowAction<TRow>[] | undefined>(
     (previous) => {
       const next = mergedActions.value.rowActions;
@@ -1047,28 +874,24 @@ export function useDataTableShell<TRow>(
         : next;
     }
   );
-  const decorated = {
-    row: new WeakMap<TableRowModel<TRow>, ComputedRef<TableRowModel<TRow>>>(),
-    card: new WeakMap<TableRowModel<TRow>, ComputedRef<TableRowModel<TRow>>>(),
-  };
+  const decorator = (element: "row" | "card") =>
+    keptByRow((wiring: TableRowModel<TRow>) =>
+      computed(() => {
+        const row = decorateRow(wiring);
+        const drawn =
+          navigationOn.value && !row.summary
+            ? (navigation.value?.decorate(row) ?? row)
+            : row;
+        // Whether rows are selectable, not the selection itself: a row reads
+        // its own selected state when it is drawn.
+        return liveSelection.value?.(drawn, currentSelection, element) ?? drawn;
+      })
+    );
+  const decorated = { row: decorator("row"), card: decorator("card") };
   const decorate = (
     wiring: TableRowModel<TRow>,
     element: "row" | "card"
-  ): TableRowModel<TRow> => {
-    let row = decorated[element].get(wiring);
-    if (!row) {
-      row = computed(() => {
-        const drawn = decorateNavigation(decorateRow(wiring));
-        // Whether rows are selectable, not the selection itself: a row reads
-        // its own selected state when it is drawn.
-        return selectable.value
-          ? withLiveSelection(drawn, currentSelection, element)
-          : drawn;
-      });
-      decorated[element].set(wiring, row);
-    }
-    return row.value;
-  };
+  ): TableRowModel<TRow> => decorated[element](wiring).value;
   const decorateSlots = (
     slots: readonly TableBodySlot<TRow>[] | undefined,
     element: "row" | "card"
@@ -1078,17 +901,62 @@ export function useDataTableShell<TRow>(
         ? { ...slot, wiring: decorate(slot.wiring, element) }
         : slot
     );
+  /**
+   * A body with its rows and slots decorated. An assembled body is drawn
+   * from its slots, and its plain row list holds other row objects: that
+   * list is decorated when something reads it, not beside the slots on
+   * every pass.
+   */
+  const decoratedBody = <
+    TBody extends {
+      readonly rows: readonly TableRowModel<TRow>[];
+      readonly bodySlots?: readonly TableBodySlot<TRow>[];
+    },
+  >(
+    body: TBody,
+    element: "row" | "card"
+  ): TBody => {
+    const plain = body.rows;
+    return Object.defineProperty(
+      { ...body, bodySlots: decorateSlots(body.bodySlots, element) },
+      "rows",
+      {
+        // Not kept: a row's decoration changes without this body changing,
+        // and whoever reads the list then reads it again.
+        get: () => plain.map((row) => decorate(row, element)),
+        enumerable: true,
+        configurable: true,
+      }
+    );
+  };
   const renameColumn = (key: string, name: string): void =>
     table.layout.value.setName(key, name);
-  const columnToggle = (col: number) => () =>
-    gridFocus.value?.toggleColumn(col);
+  // Only a header with filters in it stands without rows.
+  const emptyUnderHeader = computed(
+    () => headerFilters.value?.headerAlone?.() ?? false
+  );
+  // The host's totals describe rows; with none under the header, none is asked.
   const summaryCells = useSummaryCells(
     () => table.source.value.rows,
-    () => resolved.value.summaryRow
+    () => (emptyUnderHeader.value ? undefined : resolved.value.summaryRow)
+  );
+  // The body is cut anew with each step of a scroll, its headers seldom are:
+  // they stay one list until a header is another one.
+  const drawnHeaders = computed<readonly TableHeaderModel<TRow>[]>(
+    (previous) => {
+      const next = windowedBody.value.desktop.headers;
+      return previous?.length === next.length &&
+        next.every((header, index) => header === previous[index])
+        ? previous
+        : next;
+    }
+  );
+  const summaryColumns = computed(() =>
+    drawnHeaders.value.map((header) => header.column)
   );
   const desktopSummary = useTableSummaryModel(
     table,
-    () => windowedBody.value.desktop.headers.map((header) => header.column),
+    () => summaryColumns.value,
     () => summaryCells.value,
     () => resolved.value.footer !== undefined
   );
@@ -1098,49 +966,27 @@ export function useDataTableShell<TRow>(
     () => summaryCells.value,
     () => resolved.value.footer !== undefined
   );
-  const desktop = computed(() => ({
-    ...windowedBody.value.desktop,
-    summary: desktopSummary.value,
-    attrs: mergeVueAttrs(
-      windowedBody.value.desktop.attrs,
-      gridFocus.value?.getGridProps() ?? {}
-    ),
-    headers: windowedBody.value.desktop.headers.map((header) => {
-      const col = bodyColumnPositions.value.get(header.key) ?? -1;
+  const headers = computed(() =>
+    drawnHeaders.value.map((header) => {
       const resizeAttrs = resize.value?.attrs(
         header.key,
         `${table.labels.value.resizeColumn}: ${header.context.label}`
       );
-      return {
+      const model: TableHeaderModel<TRow> = {
         ...header,
         attrs: mergeVueAttrs(
           mergeVueAttrs(
-            mergeVueAttrs(
-              resizeAttrs ? { style: { position: "relative" } } : {},
-              header.attrs
-            ),
-            toVueAttrs({
-              ...groupingPanel.value?.state.headerDragProps(header.key),
-            })
+            resizeAttrs ? { style: { position: "relative" } } : {},
+            header.attrs
           ),
-          gridFocus.value?.getColumnHeaderProps(col, {
-            sortable: header.column.sortable,
-          }) ?? {}
+          toVueAttrs({
+            ...groupingPanel.value?.state.headerDragProps(header.key),
+          })
         ),
-        selection: gridFocus.value?.columnCheckbox
-          ? (className?: string) =>
-              renderFeatureSlot(COLUMN_SELECT, slotFills.value, {
-                label: columnSelectLabel(table.labels.value.selectColumn, {
-                  key: header.key,
-                  header: header.context.label,
-                }),
-                checked: gridFocus.value?.isColumnSelected(col) ?? false,
-                onToggle: columnToggle(col),
-                className,
-              })
-          : undefined,
         rename:
-          resolved.value.enableColumnMenu && header.column.renameable
+          resolved.value.enableColumnMenu &&
+          header.column.renameable &&
+          table.canRenameColumns.value
             ? (
                 children: VNodeChild,
                 classNames?: Readonly<Record<string, string | undefined>>
@@ -1169,18 +1015,36 @@ export function useDataTableShell<TRow>(
           : undefined,
         resizeAttrs,
       };
-    }),
-    rows: windowedBody.value.desktop.rows.map((row) => decorate(row, "row")),
-    bodySlots: decorateSlots(windowedBody.value.desktop.bodySlots, "row"),
-  }));
-  const mobile = computed(() => ({
-    ...windowedBody.value.mobile,
-    summary: mobileSummary.value,
-    rows: windowedBody.value.mobile.rows.map((row) => decorate(row, "card")),
-    bodySlots: decorateSlots(windowedBody.value.mobile.bodySlots, "card"),
-  }));
+      return navigation.value?.header(model) ?? model;
+    })
+  );
+  const desktop = computed(() =>
+    decoratedBody(
+      {
+        ...windowedBody.value.desktop,
+        summary: desktopSummary.value,
+        ...({
+          headerGroups: partsOf(resolved.value).headerGroups,
+          columnGroupToggle: partsOf(resolved.value).columnGroupToggle,
+        } satisfies HeaderDrawing),
+        attrs: mergeVueAttrs(
+          windowedBody.value.desktop.attrs,
+          gridFocus.value?.getGridProps() ?? {}
+        ),
+        headers: headers.value,
+      },
+      "row"
+    )
+  );
+  const mobile = computed(() =>
+    decoratedBody(
+      { ...windowedBody.value.mobile, summary: mobileSummary.value },
+      "card"
+    )
+  );
   if (getCurrentInstance()) provideFeatureState(state);
   const active = useScopeActivity();
+  tableActive.value = active;
   watch(
     [() => active.value, rowSourceOwner],
     ([live, owner], [, previousOwner]) => {
@@ -1192,6 +1056,14 @@ export function useDataTableShell<TRow>(
   // reconciliation. A throwing computed can cache undefined and mask that
   // contract error on the error boundary's next render.
   const slotFills = computed(() => featureSlotFillsOf(declarations.value));
+  // What a row draws, apart from the toolbar's drawings: a feature written
+  // inline in a template hands over a new one of those on each host render.
+  const keepRowFills = createFillsKeeper<VNodeChild>();
+  const rowFills = computed(() =>
+    keepRowFills(
+      new Map([...slotFills.value].filter(([slot]) => ROW_SLOTS.has(slot)))
+    )
+  );
   // Follows a replaced source's engine itself; the source owns the engine.
   const publisher = new TableRuntimePublisher<TRow>();
   let disposed = false;
@@ -1201,7 +1073,7 @@ export function useDataTableShell<TRow>(
     allColumns: table.allColumns.value,
     columns: table.columns.value,
     columnLayout: table.layout.value,
-    columnLayoutLive: true,
+    columnLayoutLive: layoutModel.value !== undefined,
     grouping: grouping.value,
     tree: tree.value,
     views: views.value?.contribution,
@@ -1217,6 +1089,7 @@ export function useDataTableShell<TRow>(
             allMatching: selection.value.state.value.allMatching,
             acrossPages: selection.value.state.value.acrossPages,
             replace: selection.value.replace,
+            getId: resolved.value.selectionGetId,
           }
         : undefined,
     },
@@ -1260,25 +1133,32 @@ export function useDataTableShell<TRow>(
     featureIds: () =>
       disposed ? [] : declarations.value.map((feature) => feature.id),
   };
-  const lifecycleOwner = getCurrentScope();
-  let editingLifecycle: FeatureLifecycle<TRow> | undefined;
+  // The models features bring in their options, mounted once each however
+  // many features bring the same one.
+  let modelLifecycle: FeatureLifecycle<TRow> | undefined;
   let reconciling = false;
   const reconcile = (): void => {
     if (reconciling || disposed) return;
     reconciling = true;
     try {
+      devWarn(() => missingCode({ ...patches.value, ...options.value }));
       assertRequiredSlots(declarations.value, slotFills.value);
       publish();
       withTableStore(tableStore, () => {
         lifecycle.reconcile(declarations.value);
-        const model = resolved.value.editingModel;
-        if (model) {
-          editingLifecycle ??= lifecycleOwner?.run(useEditingLifecycle);
-          // Another model is another implementation: it replaces this one.
-          editingLifecycle?.reconcile([
-            { id: "editing-model", mount: model, dependencies: [model] },
-          ]);
-        } else editingLifecycle?.reconcile([]);
+        // Another model is another implementation: it replaces the mounted one.
+        const models = [
+          {
+            id: "column-layout-model",
+            mount: resolved.value.columnLayoutModel,
+          },
+          { id: "editing-model", mount: resolved.value.editingModel },
+        ].flatMap(({ id, mount }) =>
+          mount ? [{ id, mount, dependencies: [mount] }] : []
+        );
+        if (models.length > 0)
+          modelLifecycle ??= setupScope?.run(useModelLifecycle);
+        modelLifecycle?.reconcile(models);
       });
       publish();
       windowCountReady.value = true;
@@ -1288,15 +1168,19 @@ export function useDataTableShell<TRow>(
   };
   const lifecycleInput = {
     selection,
+    rowSelection,
     bodyRows,
     scrollToRow: (index: number) => {
       const row = bodyRows.value[index - table.windowStart.value];
-      if (row) bodyWindow.value?.scrollToRow(row.key);
+      if (!row) return;
+      if (bodyWindow.value) bodyWindow.value.scrollToRow(row.key);
+      else if (windowPending.value) askedRow = row.key;
     },
     scrollToColumn: (index: number) => {
       const column = table.columns.value[index];
       if (column) bodyWindow.value?.scrollToColumn(column.key);
     },
+    drawNow,
     runtime,
     bodyProjection: body,
     root,
@@ -1324,7 +1208,7 @@ export function useDataTableShell<TRow>(
       if (active.value) reconcile();
     },
   };
-  function useEditingLifecycle(): FeatureLifecycle<TRow> {
+  function useModelLifecycle(): FeatureLifecycle<TRow> {
     return useFeatureLifecycle(lifecycleInput);
   }
   const lifecycle = useFeatureLifecycle(lifecycleInput);
@@ -1335,7 +1219,18 @@ export function useDataTableShell<TRow>(
     },
     { immediate: true, flush: "sync" }
   );
-  watch([declarations, frame], reconcile, { immediate: true, flush: "sync" });
+  watch(
+    [
+      declarations,
+      frame,
+      // A model is one of the resolved options, which can take a feature's
+      // change after the declarations have.
+      () => resolved.value.columnLayoutModel,
+      () => resolved.value.editingModel,
+    ],
+    reconcile,
+    { immediate: true, flush: "sync" }
+  );
   const surface = shallowRef<DataTableSurface | null>(null);
   const handle: DataTableHandle<TRow> = {
     runtime,
@@ -1362,6 +1257,7 @@ export function useDataTableShell<TRow>(
     mobile,
     bodyProjection: body,
     bodyWindow,
+    emptyUnderHeader,
     rowReorder,
     state,
     active,
@@ -1395,9 +1291,11 @@ export function useDataTableShell<TRow>(
     renderActionOverlays,
     renderSidePanel,
     sidePanel,
+    sidePanelLayout,
     renderGroupingPanel,
     groupingPanel,
     slotFills,
+    rowFills,
     runtime,
     handle,
     reconcile,

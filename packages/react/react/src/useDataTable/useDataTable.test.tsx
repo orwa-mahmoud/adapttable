@@ -94,11 +94,11 @@ describe("useDataTable", () => {
   it("toggleSort cycles asc → desc → cleared through the source", () => {
     const { result, adapter } = mount();
     act(() => result.current.toggleSort("name"));
-    expect(adapter.getSearch()).toContain("sortDir=asc");
+    expect(adapter.getSearch()).toContain("%3Aasc");
     act(() => result.current.toggleSort("name"));
-    expect(adapter.getSearch()).toContain("sortDir=desc");
+    expect(adapter.getSearch()).toContain("%3Adesc");
     act(() => result.current.toggleSort("name"));
-    expect(adapter.getSearch()).not.toContain("sortBy");
+    expect(adapter.getSearch()).not.toContain("sort");
   });
 
   it("debounces the search input and commits to the source", () => {
@@ -204,7 +204,7 @@ describe("useDataTable", () => {
       );
     });
 
-    it("defaults.sortBy alone sorts, reports aria-sort, and cycles on click", () => {
+    it("a default sort sorts, reports aria-sort, and cycles on click", () => {
       const adapter = createMemoryAdapter("");
       const { result } = renderHook(() => {
         const source = useFrontendData<Row>({
@@ -212,7 +212,7 @@ describe("useDataTable", () => {
           urlAdapter: adapter,
           columns: cols,
           paginationMode: "paged",
-          defaults: { sortBy: "name" },
+          defaults: { sortLevels: [{ key: "name", dir: "asc" }] },
         });
         return useDataTable<Row>({
           source,
@@ -227,7 +227,7 @@ describe("useDataTable", () => {
       );
       // First click cycles to descending instead of clearing.
       act(() => result.current.toggleSort("name"));
-      expect(result.current.sortDir).toBe("desc");
+      expect(result.current.sortLevels).toEqual([{ key: "name", dir: "desc" }]);
       expect(result.current.rows.map((r) => r.name)).toEqual(["Bob", "Alice"]);
     });
 
@@ -256,12 +256,12 @@ describe("useDataTable", () => {
       const { result, adapter } = mount();
       const props = result.current.getSortButtonProps(cols[0]!);
       act(() => props.onClick());
-      expect(adapter.getSearch()).toContain("sortBy=name");
+      expect(adapter.getSearch()).toContain("sort=name%3A");
 
       const disabled = result.current.getSortButtonProps(cols[1]!);
       expect(disabled.disabled).toBe(true);
       act(() => disabled.onClick());
-      expect(adapter.getSearch()).not.toContain("sortBy=city");
+      expect(adapter.getSearch()).not.toMatch(/sort(By)?=city/);
     });
 
     it("getRowProps sets aria-selected only when selection is active", () => {

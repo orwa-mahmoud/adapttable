@@ -1,10 +1,12 @@
 /** Group rows and cards, drawn by the binding with MUI's elements. */
 import {
   createGroupHeader,
+  ExpandChevron,
   type KitGroupCardProps,
   type KitGroupLook,
   type KitGroupTextProps,
   type KitGroupToggleProps,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import {
   Box,
@@ -15,47 +17,22 @@ import {
   useTheme,
 } from "@mui/material";
 
-import { Cell, Checkbox, Row } from "./DesktopTable";
+import { Cell, Row } from "./DesktopTable";
 import { GroupMoreButton } from "./kitControls";
-
-function GroupChevron({ expanded }: Readonly<{ expanded: boolean }>) {
-  return (
-    <Box
-      component="span"
-      aria-hidden
-      sx={{
-        display: "inline-flex",
-        transition: "transform 150ms",
-        transform: expanded ? "rotate(90deg)" : undefined,
-      }}
-    >
-      <svg
-        width="1em"
-        height="1em"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M9 6l6 6-6 6" />
-      </svg>
-    </Box>
-  );
-}
+import { Checkbox } from "./RowCheckbox";
 
 function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
-  "use no memo";
   return (
     <IconButton
       size="small"
+      // A touch target in a group card; the kit's size in the table.
+      style={useMobileTarget()}
       data-adapttable-part="group-toggle"
       aria-expanded={expanded}
       aria-label={label}
       onClick={onToggle}
     >
-      <GroupChevron expanded={expanded} />
+      <ExpandChevron open={expanded} />
     </IconButton>
   );
 }
@@ -68,7 +45,6 @@ const TEXT_SX = { label: SEMIBOLD, aggregate: AT_END } as const;
 
 /** Body type throughout; the label semibold, the count and captions muted. */
 function Text({ kind, style, ...rest }: Readonly<KitGroupTextProps>) {
-  "use no memo";
   if (kind === "aggregate" && style)
     return <Box component="span" style={style} {...rest} />;
   return (
@@ -93,9 +69,8 @@ function Card({
   aggregates,
   ...data
 }: Readonly<KitGroupCardProps>) {
-  "use no memo";
   return (
-    <MuiCard {...data} variant="outlined">
+    <MuiCard {...data} role="listitem" variant="outlined">
       <CardContent sx={compact ? COMPACT_CONTENT : undefined}>
         {head}
         {aggregates}

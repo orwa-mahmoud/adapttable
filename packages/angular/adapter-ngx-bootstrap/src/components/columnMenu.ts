@@ -8,9 +8,12 @@ import {
   AdaptColumnMenuEdgeRowModel,
   AdaptColumnMenuModel,
   AdaptColumnMenuRowModel,
+  AdaptComposingKeys,
   AdaptIcon,
   AdaptLiveRegion,
+  AdaptPanelFocus,
   injectPopoverSpace,
+  isComposingKey,
 } from "@adapttable/angular/adapter";
 import {
   afterNextRender,
@@ -31,6 +34,8 @@ import {
 } from "ngx-bootstrap/dropdown";
 
 import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
+import { directionOf, followBootstrapPane } from "./bootstrapPopoverGeometry";
+import { keepRemovedContentInside } from "./removedContent";
 
 /** The menu's props, with the row type erased as every slot erases it. */
 
@@ -79,7 +84,6 @@ import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
         type="button"
         data-ngx-bootstrap-part="column-menu-visibility"
         [attr.data-active]="r.hidden ? null : ''"
-        [attr.aria-pressed]="!r.hidden"
         [attr.aria-label]="
           (r.hidden ? p.labels.showColumn : p.labels.hideColumn) + ': ' + r.name
         "
@@ -100,7 +104,6 @@ import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
         type="button"
         data-ngx-bootstrap-part="column-menu-pin"
         [attr.data-active]="r.pinned !== undefined ? '' : null"
-        [attr.aria-pressed]="r.pinned !== undefined"
         [attr.aria-label]="pinLabel(r, p) + ': ' + r.name"
         [disabled]="!r.canPin"
         (click)="p.layout.setPinned(r.key, nextPin(r))"
@@ -121,10 +124,15 @@ import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
         <div data-adapttable-part="column-menu-submenu">
           @for (item of actions(); track item.id) {
             @if (asChoice(item); as choice) {
-              <label data-adapttable-part="column-menu-choice">
-                <span data-ngx-bootstrap-part="column-menu-choice-label">{{
-                  choice.label
-                }}</span>
+              <label
+                data-adapttable-part="column-menu-choice"
+                style="display: flex; flex-direction: column"
+              >
+                <span
+                  class="form-label"
+                  data-ngx-bootstrap-part="column-menu-choice-label"
+                  >{{ choice.label }}</span
+                >
                 <select
                   class="form-select form-select-sm"
                   data-ngx-bootstrap-part="column-menu-choice-select"
@@ -134,7 +142,12 @@ import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
                   (change)="choice.onChange($any($event.target).value)"
                 >
                   @for (option of choice.options; track option.value) {
-                    <option [value]="option.value">{{ option.label }}</option>
+                    <option
+                      [value]="option.value"
+                      [selected]="option.value === choice.value"
+                    >
+                      {{ option.label }}
+                    </option>
                   }
                 </select>
               </label>
@@ -159,6 +172,7 @@ import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
               (submit)="$event.preventDefault(); rename.submit()"
             >
               <label
+                class="form-label"
                 data-adapttable-part="column-rename-label"
                 [attr.for]="rename.inputId"
                 >{{ p.labels.columnName }}</label
@@ -230,7 +244,6 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
         type="button"
         data-ngx-bootstrap-part="column-menu-visibility"
         [attr.data-active]="hidden ? null : ''"
-        [attr.aria-pressed]="!hidden"
         [attr.aria-label]="(hidden ? showLabel() : hideLabel()) + ': ' + name()"
         (click)="layout().toggleVisible(columnKey())"
       >
@@ -248,7 +261,6 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
         type="button"
         data-ngx-bootstrap-part="column-menu-pin"
         [attr.data-active]="pinned ? '' : null"
-        [attr.aria-pressed]="pinned"
         [attr.aria-label]="(pinned ? unpinLabel() : pinLabel()) + ': ' + name()"
         (click)="layout().setPinned(columnKey(), pinned ? undefined : side())"
       >
@@ -267,6 +279,8 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
 @Component({
   selector: "adapt-column-menu",
   imports: [
+    AdaptComposingKeys,
+    AdaptPanelFocus,
     AdaptColumnMenuRow,
     AdaptColumnMenuEdgeRow,
     BsDropdownDirective,
@@ -297,7 +311,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         (click)="toggleMenu()"
         type="button"
         data-adapttable-part="column-menu-button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
         [attr.data-active]="popover.open() ? '' : null"
@@ -318,8 +332,12 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         "
       >
         @if (popover.open()) {
-          <fieldset
+          <div
+            role="dialog"
+            adaptComposingKeys
             #panel
+            adaptPanelFocus
+            (click)="keepRemovedContentInside($event)"
             data-ngx-bootstrap-part="column-menu-panel"
             [attr.aria-label]="p.labels.columns"
             [attr.dir]="p.dir ?? null"
@@ -370,7 +388,10 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
               <adapt-column-menu-row [row]="row" [props]="p" [drag]="drag" />
             }
             @if (p.hasRowReorder || p.hasRowActions) {
-              <hr data-ngx-bootstrap-part="column-menu-separator" />
+              <hr
+                class="dropdown-divider"
+                data-ngx-bootstrap-part="column-menu-separator"
+              />
             }
             @if (p.hasRowReorder) {
               <adapt-column-menu-edge-row
@@ -412,7 +433,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
             >
               {{ p.labels.resetColumns }}
             </button>
-          </fieldset>
+          </div>
         }
       </div>
     </div>
@@ -422,6 +443,8 @@ export class AdaptColumnMenu extends AdaptColumnMenuModel {
   protected readonly overlayContainer = injectBootstrapOverlayContainer();
 
   protected readonly menuOpen = signal(false);
+  protected readonly keepRemovedContentInside: (event: MouseEvent) => void =
+    keepRemovedContentInside;
   private readonly opener = viewChild<ElementRef<HTMLElement>>("trigger");
   private readonly room = injectPopoverSpace({
     origin: () => this.opener()?.nativeElement,
@@ -488,6 +511,15 @@ export class AdaptColumnMenu extends AdaptColumnMenuModel {
 
   constructor() {
     super();
+    // The library places the menu beside its button and knows no reading
+    // direction, so it is lined up with the button's end and kept on the page.
+    afterRenderEffect((cleanup) => {
+      const anchor = this.opener()?.nativeElement;
+      const pane =
+        this.panel()?.nativeElement.closest<HTMLElement>(".dropdown-menu");
+      if (!this.menuOpen() || !anchor || !pane) return;
+      cleanup(followBootstrapPane(pane, { anchor, dir: directionOf(anchor) }));
+    });
     afterRenderEffect((cleanup) => {
       if (!this.menuOpen()) return;
       const document = this.opener()?.nativeElement.ownerDocument;
@@ -496,7 +528,7 @@ export class AdaptColumnMenu extends AdaptColumnMenuModel {
         if (
           event.key !== "Escape" ||
           event.defaultPrevented ||
-          event.isComposing
+          isComposingKey(event)
         )
           return;
         this.closeMenu();

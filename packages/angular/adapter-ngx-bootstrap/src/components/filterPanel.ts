@@ -2,6 +2,7 @@
  * The filters form both overlays hold, and the slide-in filters drawer.
  */
 import {
+  AdaptComposingKeys,
   AdaptFilterTreeChrome,
   type FilterOverlaySlotProps,
   type FiltersFormSlotProps,
@@ -70,7 +71,7 @@ export class AdaptFiltersForm {
 /** Native ngx-bootstrap modal presented as an edge drawer. */
 @Component({
   selector: "adapt-filter-drawer",
-  imports: [NgTemplateOutlet],
+  imports: [AdaptComposingKeys, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -80,6 +81,7 @@ export class AdaptFiltersForm {
         data-state="open"
         [attr.aria-label]="p.labels.filters"
         [attr.dir]="p.dir ?? 'ltr'"
+        adaptComposingKeys
         [attr.data-dir]="p.dir ?? 'ltr'"
       >
         <header
@@ -109,6 +111,7 @@ export class AdaptFiltersForm {
         </div>
         <footer data-ngx-bootstrap-part="filters-footer">
           <button
+            data-adapttable-part="filters-clear"
             class="btn btn-outline-secondary btn-sm"
             type="button"
             data-ngx-bootstrap-part="filters-clear"
@@ -118,6 +121,7 @@ export class AdaptFiltersForm {
             {{ p.labels.clearAll }}
           </button>
           <button
+            data-adapttable-part="filters-done"
             class="btn btn-primary btn-sm"
             type="button"
             data-ngx-bootstrap-part="filters-done"

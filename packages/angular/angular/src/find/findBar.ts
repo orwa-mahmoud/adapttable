@@ -5,6 +5,7 @@
 import { type TableLabels } from "@adapttable/core";
 import {
   FIND_LABELS,
+  type FindButtonKind,
   type FindButtonProps,
   type FindInTableState,
   findMatchCountText,
@@ -15,9 +16,14 @@ import {
 } from "@adapttable/core/binding";
 import { focusEditorOnMount } from "@adapttable/core/editing";
 import {
+  afterNextRender,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
+  Directive,
+  ElementRef,
+  inject,
   input,
   type Signal,
   type Type,
@@ -27,10 +33,60 @@ import { AdaptControl } from "../control";
 
 const FIND_GROUPS = [FIND_LABELS] as const;
 
+/** The glyph of each of the find bar's buttons. */
+const FIND_GLYPH: Readonly<Record<FindButtonKind, string>> = {
+  previous: "↑",
+  next: "↓",
+  close: "✕",
+};
+
+/**
+ * What a kit's find bar button is given: the control, and its glyph.
+ *
+ * @public
+ */
+export interface FindButtonSlotProps extends FindButtonProps {
+  /** The glyph to draw. */
+  readonly glyph: string;
+}
+
+/**
+ * The input of a kit's find bar. It takes the focus when the bar opens, and
+ * hands on what is typed and the keys the bar owns.
+ *
+ * @public
+ */
+@Directive({
+  selector: "input[adaptFindField]",
+  host: {
+    "(input)": "adaptFindField().onChange(field.value)",
+    "(keydown)": "adaptFindField().onKeyDown($event)",
+  },
+})
+export class AdaptFindField {
+  /** The search field's props. */
+  readonly adaptFindField = input.required<FindSearchProps>();
+
+  protected readonly field =
+    inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
+
+  constructor() {
+    afterNextRender(() => {
+      // Not the element itself: core holds a focus back from an editor when the
+      // reader is outside the table, and a host may open find from there.
+      this.adaptFindField().focusRef({
+        focus: () => {
+          this.field.focus();
+        },
+      });
+    });
+  }
+}
+
 /**
  * The kit's controls for `AdaptFindBarChrome`. Each is a standalone
  * component with one `props` input: `FindSearchProps` or
- * `FindButtonProps`.
+ * `FindButtonSlotProps`.
  *
  * @public
  */
@@ -96,6 +152,28 @@ export class AdaptFindBarChrome {
   /** The kit's search field and buttons. */
   readonly slots = input.required<FindBarSlots>();
 
+  /** What find was opened from: focus returns there when the bar closes. */
+  private opener: Element | null = null;
+
+  private readonly takeFocus = (field: { focus: () => void } | null): void => {
+    if (field) this.opener ??= document.activeElement;
+    focusEditorOnMount(field);
+  };
+
+  constructor() {
+    afterRenderEffect(() => {
+      if (this.find().open || this.opener === null) return;
+      const opener = this.opener;
+      this.opener = null;
+      // A grid takes the focus to the last match in this same render.
+      queueMicrotask(() => {
+        const now = document.activeElement;
+        if (now !== null && now !== document.body && now.isConnected) return;
+        if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+      });
+    });
+  }
+
   /** "3 of 12", or the host's own wording. */
   protected readonly count = computed(() => {
     const find = this.find();
@@ -110,7 +188,7 @@ export class AdaptFindBarChrome {
       label: labels.findInTable,
       placeholder: labels.findPlaceholder,
       value: find.query,
-      focusRef: focusEditorOnMount,
+      focusRef: this.takeFocus,
       onChange: find.setQuery,
       onKeyDown: (event) => {
         handleFindBarKey(event, find);
@@ -119,34 +197,37 @@ export class AdaptFindBarChrome {
   });
 
   /** Previous match. */
-  protected readonly previousProps = computed((): FindButtonProps => {
+  protected readonly previousProps = computed((): FindButtonSlotProps => {
     const find = this.find();
     return {
       label: this.copy().findPrevious,
       part: "find-previous",
       kind: "previous",
+      glyph: FIND_GLYPH.previous,
       disabled: find.matches.length === 0,
       onClick: find.previous,
     };
   });
 
   /** Next match. */
-  protected readonly nextProps = computed((): FindButtonProps => {
+  protected readonly nextProps = computed((): FindButtonSlotProps => {
     const find = this.find();
     return {
       label: this.copy().findNext,
       part: "find-next",
       kind: "next",
+      glyph: FIND_GLYPH.next,
       disabled: find.matches.length === 0,
       onClick: find.next,
     };
   });
 
   /** Close the bar. */
-  protected readonly closeProps = computed((): FindButtonProps => ({
+  protected readonly closeProps = computed((): FindButtonSlotProps => ({
     label: this.copy().findClose,
     part: "find-close",
     kind: "close",
+    glyph: FIND_GLYPH.close,
     onClick: () => {
       this.find().setOpen(false);
     },

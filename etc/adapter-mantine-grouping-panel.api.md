@@ -10,6 +10,7 @@ import { GroupAggregateOverrides } from '@adapttable/react/features';
 import { GroupingPanelChromeProps } from '@adapttable/react/adapter';
 import { GroupSort } from '@adapttable/react/features';
 import { JSX } from 'react';
+import { RowTypedFactory } from '@adapttable/react';
 
 export { GroupAggregateOverride }
 
@@ -19,7 +20,7 @@ export { GroupAggregateOverrides }
 export function GroupingPanel<TRow>(props: Readonly<Omit<GroupingPanelChromeProps<TRow>, "slots">>): JSX.Element;
 
 // @public
-export const groupingPanel: AdapterGroupingPanelFeature;
+export const groupingPanel: RowTypedFactory<AdapterGroupingPanelFeature>;
 
 export { GroupSort }
 

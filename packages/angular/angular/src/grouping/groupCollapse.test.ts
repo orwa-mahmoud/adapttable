@@ -36,6 +36,16 @@ describe("injectGroupCollapse", () => {
     expect([...state().collapsedGroupIds]).toEqual(["inner"]);
   });
 
+  it("tells the host about each change to the set the table holds", () => {
+    const onChange = vi.fn();
+    const state = TestBed.runInInjectionContext(() =>
+      injectGroupCollapse({ onCollapsedGroupIdsChange: onChange })
+    );
+    state().toggle("g1");
+    state().toggle("g1");
+    expect(onChange.mock.calls).toEqual([[["g1"]], [[]]]);
+  });
+
   it("asks the host to change controlled ids and follows what it holds", () => {
     const onChange = vi.fn();
     const held = signal<readonly string[]>([]);

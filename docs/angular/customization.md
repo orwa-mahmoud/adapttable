@@ -88,6 +88,7 @@ or `header` keys. Style other shared surfaces through their documented
 - `AdaptCellTemplate` associates a projected body-cell template with a column key
 - `renderCard` replaces a card's field body, preserving its interactive shell
 - `renderRowActions` replaces the resolved action controls on desktop and cards
+- `#loading`, `#error` and `#empty` templates replace the table's own states
 
 See [Columns](./columns.md) for renderer contexts and
 [Mobile cards](./mobile.md) for a complete custom card. Component renderers
@@ -97,6 +98,36 @@ receive only context fields they declare as inputs.
 and live `labels`. Preserve action visibility, disabled state and confirmation
 semantics. Replacing the renderer does not authorize bypassing an action's
 confirmation or making the table own row writes.
+
+The three state templates go inside the table's element and need no feature:
+
+| Template   | Drawn in place of        | Context                                                                                                                                        |
+| ---------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `#loading` | The first-load skeleton. | None.                                                                                                                                          |
+| `#error`   | The kit's failed load.   | `$implicit` is the error. `retry` asks again and is `undefined` when the source cannot; `retrying` is true while a retry is running.           |
+| `#empty`   | The kit's empty state.   | `$implicit` is true when a search or a filter hides every row, false when there are no rows at all. `clear` clears the search and the filters. |
+
+```html
+<adapt-data-table [data]="rows" [columns]="columns" [rowKey]="rowKey">
+  <ng-template #loading><p role="status">Loading people…</p></ng-template>
+  <ng-template #error let-error let-retry="retry" let-retrying="retrying">
+    <p role="alert">{{ error.message }}</p>
+    @if (retry) {
+    <button type="button" [disabled]="retrying" (click)="retry()">
+      Try again
+    </button>
+    }
+  </ng-template>
+  <ng-template #empty let-filtered let-clear="clear">
+    @if (filtered) {
+    <p>No one matches.</p>
+    <button type="button" (click)="clear()">Clear the filters</button>
+    } @else {
+    <p>No people yet.</p>
+    }
+  </ng-template>
+</adapt-data-table>
+```
 
 Use `rowAppearance()` for row/card classes, inline styles and heights derived
 from a row; see [Row styling](./row-styling.md). Keep stable row ids when data

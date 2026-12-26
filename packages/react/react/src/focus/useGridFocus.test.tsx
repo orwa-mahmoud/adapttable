@@ -15,6 +15,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { createPortal } from "react-dom";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
@@ -720,6 +721,76 @@ describe("useGridFocus — drag, columns and the range announcement", () => {
     expect(selectionSize()).toBe("8");
   });
 
+  it("leaves the cells alone while a header's button or its open panel is used", () => {
+    function Header() {
+      const rows = makeRows(4);
+      const focus = useGridFocus<Row>({
+        enabled: true,
+        rowCount: rows.length,
+        columns: COLUMNS,
+        rows,
+      });
+      return (
+        <table data-selected={focus.range !== null}>
+          <thead>
+            <tr>
+              <th {...focus.getColumnHeaderProps(0)}>
+                <button type="button">Filter</button>
+                {createPortal(<p>Filter panel</p>, document.body)}
+              </th>
+            </tr>
+          </thead>
+        </table>
+      );
+    }
+    render(<Header />);
+    fireEvent.click(screen.getByRole("button", { name: "Filter" }));
+    fireEvent.click(screen.getByText("Filter panel"));
+    expect(screen.getByRole("table")).toHaveAttribute("data-selected", "false");
+    fireEvent.click(headers()[0]!);
+    expect(screen.getByRole("table")).toHaveAttribute("data-selected", "true");
+  });
+
+  it("leaves a press and a focus in a cell's panel to the panel", () => {
+    function Body() {
+      const rows = makeRows(2);
+      const focus = useGridFocus<Row>({
+        enabled: true,
+        rowCount: rows.length,
+        columns: COLUMNS,
+        rows,
+      });
+      return (
+        <table data-active={JSON.stringify(focus.active)}>
+          <thead>
+            <tr>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td {...focus.getCellProps({ row: 1, col: 1 })}>
+                Details
+                {createPortal(
+                  <button type="button">Panel</button>,
+                  document.body
+                )}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      );
+    }
+    render(<Body />);
+    const table = screen.getByRole("table");
+    const before = table.dataset.active;
+    fireEvent.mouseDown(screen.getByRole("button", { name: "Panel" }));
+    act(() => screen.getByRole("button", { name: "Panel" }).focus());
+    expect(table.dataset.active).toBe(before);
+    act(() => screen.getByRole("gridcell").focus());
+    expect(table.dataset.active).toBe('{"row":1,"col":1}');
+  });
+
   it("announces the rectangle's edges and size, not just the cell", () => {
     render(<Grid rows={makeRows(4)} />);
     act(() => cellAt(0, 0)!.focus());
@@ -968,8 +1039,10 @@ describe("useGridFocus — paste from a spreadsheet", () => {
     render(<Grid rows={makeRows(3)} onPaste={onPaste} />);
     act(() => cellAt(0, 0)!.focus());
     fireEvent.keyDown(cellAt(0, 0)!, { key: "v", ctrlKey: true });
-    await waitFor(() => expect(onPaste).toHaveBeenCalledOnce());
-    expect(onPaste.mock.calls[0]?.[0]).toEqual([]);
+    await waitFor(() => {
+      expect(screen.getByText("0 cells pasted")).toBeInTheDocument();
+    });
+    expect(onPaste).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
 

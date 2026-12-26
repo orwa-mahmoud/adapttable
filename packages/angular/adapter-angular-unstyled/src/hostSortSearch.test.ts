@@ -1,12 +1,14 @@
 import {
   ADAPTTABLE_URL_ADAPTER,
   createMemoryAdapter,
+  provideAdaptTableFeatures,
 } from "@adapttable/angular";
 import {
   injectSearch,
   injectSort,
   injectTableLink,
 } from "@adapttable/angular/features";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it } from "vitest";
@@ -73,7 +75,10 @@ describe("host-drawn sort and search controls", () => {
   it("sort newest first and follow a header click", async () => {
     const adapter = createMemoryAdapter();
     TestBed.configureTestingModule({
-      providers: [{ provide: ADAPTTABLE_URL_ADAPTER, useValue: adapter }],
+      providers: [
+        { provide: ADAPTTABLE_URL_ADAPTER, useValue: adapter },
+        provideAdaptTableFeatures(urlState()),
+      ],
     });
     const fixture = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
@@ -88,8 +93,9 @@ describe("host-drawn sort and search controls", () => {
     host.sort.set("date", "desc");
     await fixture.whenStable();
     expect(ids(root)).toEqual(["2", "3", "1"]);
-    expect(adapter.getSearch()).toContain("sortBy=date");
-    expect(adapter.getSearch()).toContain("sortDir=desc");
+    expect(new URLSearchParams(adapter.getSearch()).get("sort")).toBe(
+      "date:desc"
+    );
     expect(host.sort.value()).toBe("date");
     expect(host.sort.direction()).toBe("desc");
 
@@ -106,12 +112,22 @@ describe("host-drawn sort and search controls", () => {
     await fixture.whenStable();
     expect(host.sort.direction()).toBe("desc");
     expect(ids(root)).toEqual(["1", "3", "2"]);
+
+    host.sort.clear();
+    await fixture.whenStable();
+    expect(host.sort.value()).toBeUndefined();
+    expect(host.sort.direction()).toBeUndefined();
+    expect(ids(root)).toEqual(["1", "2", "3"]);
+    expect(adapter.getSearch()).not.toContain("sortBy=");
   });
 
   it("search after the debounce, follow an outside change and clear at once", async () => {
     const adapter = createMemoryAdapter();
     TestBed.configureTestingModule({
-      providers: [{ provide: ADAPTTABLE_URL_ADAPTER, useValue: adapter }],
+      providers: [
+        { provide: ADAPTTABLE_URL_ADAPTER, useValue: adapter },
+        provideAdaptTableFeatures(urlState()),
+      ],
     });
     const fixture = TestBed.createComponent(Host);
     fixture.autoDetectChanges();

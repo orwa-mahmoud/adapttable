@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Attrs, ElementRef } from "@adapttable/vue";
+import { isDangerColor } from "@adapttable/vue/adapter";
 import { QBtn } from "quasar";
 import { computed, shallowRef } from "vue";
 
@@ -13,6 +14,13 @@ const props = defineProps<{
 }>();
 const button = shallowRef<InstanceType<typeof QBtn> | null>(null);
 const attrs = computed(() => quasarAttrs(props.attrs));
+const current = computed(() => props.attrs["aria-current"] === "page");
+const color = computed(() => {
+  if (current.value) return "primary";
+  return isDangerColor(String(props.attrs["data-color"]))
+    ? "negative"
+    : undefined;
+});
 useQuasarControlRef(
   () => {
     if (!button.value) return null;
@@ -25,7 +33,16 @@ useQuasarControlRef(
 </script>
 
 <template>
-  <QBtn ref="button" type="button" v-bind="attrs" :label="label" flat no-caps>
+  <QBtn
+    ref="button"
+    type="button"
+    v-bind="attrs"
+    :label="label"
+    :flat="!current"
+    :unelevated="current"
+    :color="color"
+    no-caps
+  >
     <slot />
   </QBtn>
 </template>

@@ -68,12 +68,13 @@ export interface RowPinLabels {
 
 /**
  * Store options for the pin lists: a commit that leaves the lists as they are
- * changes nothing.
+ * changes nothing, and a host hears of the table's own changes too.
  *
  * @public
  */
 export const ROW_PIN_STORE_OPTIONS: ControllableStoreOptions<RowPinState> = {
   equals: sameRowPins,
+  observeUncontrolled: true,
 };
 
 /**

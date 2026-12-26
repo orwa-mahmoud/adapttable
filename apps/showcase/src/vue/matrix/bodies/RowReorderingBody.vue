@@ -24,6 +24,7 @@ import {
   SHOWCASE_PRESENTATION,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 
@@ -111,8 +112,7 @@ function toggleDirection(): void {
     </div>
     <div class="mx-demo__body">
       <!-- A new shape remounts the table, as React's `key` does. -->
-      <component
-        :is="kit.DataTable"
+      <KitTable
         :key="shape"
         v-bind="TABLE_PRESENTATION"
         table-label="People"

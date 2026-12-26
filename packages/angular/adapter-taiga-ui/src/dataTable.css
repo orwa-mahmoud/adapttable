@@ -2,7 +2,7 @@
   --adapt-cell-pad: 0.75rem;
   color: var(--tui-text-primary);
   background: var(--tui-background-base);
-  font: var(--tui-font-text-m);
+  font: var(--tui-typography-body-m);
   min-inline-size: 0;
   max-inline-size: 100%;
 }
@@ -27,6 +27,22 @@
   font-weight: 600;
   background: var(--tui-background-neutral-1);
 }
+/* A heading that sorts reads as the headings beside it that do not, and starts
+ * where its cells start. Naming the cell keeps this ahead of the size's own
+ * font and padding. */
+[data-adapttable-kit="taiga-ui"] th [data-taiga-part="sort-button"] {
+  padding-inline: 0;
+  color: inherit;
+  font: inherit;
+}
+/* A selected row takes a tint of Taiga's accent over the base surface. */
+[data-adapttable-kit="taiga-ui"] tr[data-selected] > td {
+  background: color-mix(
+    in srgb,
+    var(--tui-background-accent-1) 12%,
+    var(--tui-background-base)
+  );
+}
 /* The header tint is translucent; a pinned header lays it over the base
  * surface so the headers scrolling beneath it stay hidden. */
 [data-adapttable-kit="taiga-ui"] th[data-pinned] {
@@ -48,6 +64,68 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem;
+}
+/* The selection bar lines up with the toolbar and keeps its actions apart. */
+[data-adapttable-kit="taiga-ui"]
+  :is(
+    [data-adapttable-part="bulk-bar"],
+    [data-adapttable-part="select-all-banner"]
+  ) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+[data-adapttable-kit="taiga-ui"] [data-adapttable-part="bulk-bar"] {
+  padding: 0.5rem 0.75rem;
+}
+/* A table with no rows says so in the middle, its clear button below. */
+[data-adapttable-kit="taiga-ui"] [data-adapttable-part="empty"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+[data-adapttable-kit="taiga-ui"] [data-adapttable-part="toolbar"]:empty {
+  display: none;
+}
+[data-adapttable-kit="taiga-ui"] [data-adapttable-part="cards"] {
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+/* The filter chips, laid out as one wrapping line. */
+[data-adapttable-kit="taiga-ui"] [data-adapttable-part="chips"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0 0.75rem 0.5rem;
+  list-style: none;
+}
+/* Taiga's medium chip. A long value wraps, so the height is a floor. */
+[data-adapttable-kit="taiga-ui"] [data-adapttable-part="chip"][tuiAppearance] {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.875rem;
+  box-sizing: border-box;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-block-size: var(--tui-height-m);
+  padding: 0.125rem 1rem;
+  border-radius: var(--tui-radius-m);
+  font: var(--tui-typography-ui-m);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  [data-adapttable-kit="taiga-ui"] [data-adapttable-part="chip-remove"] {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
 }
 [data-adapttable-kit="taiga-ui"] [data-adapttable-part="scroll-box"] {
   max-inline-size: 100%;
@@ -81,8 +159,9 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  flex: 0 1 16rem;
+  flex: 1 1 10rem;
   min-inline-size: 0;
+  max-inline-size: 16rem;
   white-space: nowrap;
 }
 [data-adapttable-kit="taiga-ui"]
@@ -94,13 +173,6 @@
   [data-adapttable-part="search-field"]
   > tui-textfield {
   flex: 1 1 auto;
-}
-[data-adapttable-kit="taiga-ui"]
-  :is([data-adapttable-part="mobile-card"], [data-adapttable-part="card"]) {
-  border: 1px solid var(--tui-border-normal);
-  border-radius: var(--tui-radius-m);
-  padding: var(--adapt-cell-pad);
-  margin-block: 0.5rem;
 }
 [data-adapttable-kit="taiga-ui"] [data-adapttable-part="th-content"] {
   display: flex;

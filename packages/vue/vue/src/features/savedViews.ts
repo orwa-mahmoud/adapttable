@@ -2,6 +2,9 @@ import { coreSavedViews } from "@adapttable/core/binding";
 import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
 import { type MaybeRefOrGetter, onScopeDispose, toValue } from "vue";
 
+import { layoutFeature } from "../columns/columnLayoutModel";
+import type { TableParts } from "../shell/tableParts";
+import { createUrlViewStores } from "../url/movableViewStores";
 import { useSavedViews, type UseSavedViewsOptions } from "../url/useSavedViews";
 import {
   SAVED_VIEWS_CONTROL,
@@ -35,8 +38,15 @@ function useSavedViewsMount<TRow>(context: FeatureMountContext<TRow>): void {
 export function savedViews(
   options: MaybeRefOrGetter<UseSavedViewsOptions>
 ): StaticTableFeature {
+  const base = layoutFeature(coreSavedViews(options));
   return {
-    ...coreSavedViews(options),
+    ...base,
+    // A view is captured from a query string: the address with `urlState()`,
+    // the table's own memory without it.
+    apply: (input) => ({
+      ...base.apply?.(input),
+      ...({ viewStores: createUrlViewStores } satisfies TableParts),
+    }),
     mount: useSavedViewsMount,
     renders: [
       toolbarEntry((entry) => {

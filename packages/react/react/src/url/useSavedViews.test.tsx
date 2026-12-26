@@ -711,6 +711,27 @@ describe("useSavedViews", () => {
       return result;
     };
 
+    it("says why the store refused a change, until one is kept", async () => {
+      const server = makeServer([A]);
+      const refusal = new Error("Read-only account");
+      const store = {
+        ...server,
+        remove: vi.fn().mockRejectedValueOnce(refusal),
+      };
+      const result = await opened(store, 1);
+      expect(result.current.error).toBeUndefined();
+      act(() => result.current.remove("A"));
+      await waitFor(() => {
+        expect(result.current.error).toBe(refusal);
+      });
+      act(() => {
+        result.current.save("C");
+      });
+      await waitFor(() => {
+        expect(result.current.error).toBeUndefined();
+      });
+    });
+
     it("leaves exactly one default when the default moves", async () => {
       // Writing only the view that GAINED the flag left the other's flag in
       // the store, so the next list() answered with two defaults and
@@ -934,8 +955,8 @@ describe("useSavedViews", () => {
     act(() => result.current.save("chained"));
     expect(result.current.views[0]!.search).toContain("t.sort=");
 
-    // A live chain must be DISPLACED by a chainless view (the chain
-    // supersedes sortBy/sortDir, so leaving it wins over the view's sort).
+    // A live sort must be DISPLACED by a view saved with the older sortBy and
+    // sortDir pair: `sort` wins over the pair, so it may not stay beside it.
     adapter.setSearch("t.sortBy=city&t.sortDir=asc");
     act(() => result.current.save("single"));
     adapter.setSearch("t.sort=team%3Aasc");

@@ -53,8 +53,9 @@ your initial limit even after the reader chooses a different size.
 - `"auto"` is the default: desktop uses pages, mobile uses infinite loading
 
 `forceMobile` selects the card layout and influences automatic mode. A
-prebuilt source should receive its own matching `forceMobile` or
-`paginationMode` option; shell inputs do not rebuild it.
+source from `injectServerData` or `injectQuerySource` pages as the table's
+`paginationMode` says, unless it was given a mode of its own; in automatic
+mode, give it the same `forceMobile` as the table.
 
 Infinite mode offers a load-more control and observes the load-more area as
 it approaches the viewport. The source prevents concurrent append requests
@@ -90,7 +91,8 @@ For cursor endpoints, `injectServerData` accepts `nextCursor` and
 extractor with the same declared support. Tokens are opaque: preserve the
 exact token returned by the server and return `null` when exhausted. The
 source maintains the visited cursor trail; do not invent an offset from a
-cursor string or promise arbitrary jumps to unfetched pages.
+cursor string or promise arbitrary jumps to unfetched pages. With `total: 0`
+the pager counts the pages visited plus the next one and shows no row range.
 
 For a custom pager, read `table.pagination()` and `table.pagerSlots()` from
 `injectDataTable`, then call `table.setPage` and `table.setLimit`. For a
@@ -157,8 +159,8 @@ export class Invoices {
 
 ## State and feedback
 
-URL state stores page and limit by default. Set `urlKey` for multiple tables
-on one page; see [URL state](./url-state.md). Keep the permanent table status
+[`urlState()`](./url-state.md) stores page and limit in the address. Give each of
+several tables on one page its own `key`. Keep the permanent table status
 announcer when rendering headlessly, and announce the actual visible range.
 Do not remove current rows merely to represent a background refresh. Surface
 fetch failures and offer retry only when the source supplies it.

@@ -10,9 +10,6 @@ import {
   HStack,
   Text as ChakraText,
 } from "@chakra-ui/react";
-import { isValidElement } from "react";
-
-import { Tooltip } from "./primitives";
 
 function Frame({
   count,
@@ -22,17 +19,17 @@ function Frame({
   error,
   ...rest
 }: Readonly<KitBulkBarFrameProps>) {
-  "use no memo";
   return (
     <HStack gap={2} justify="space-between" flexWrap="wrap" {...rest}>
-      {scope ? (
-        <HStack gap={2} flexWrap="wrap" {...scope.attributes}>
-          {scope.text}
-          {scope.button}
-        </HStack>
-      ) : (
-        count
-      )}
+      <HStack gap={2} flexWrap="wrap">
+        {count}
+        {scope && (
+          <HStack gap={2} flexWrap="wrap" {...scope.attributes}>
+            {scope.text}
+            {scope.button}
+          </HStack>
+        )}
+      </HStack>
       <HStack gap={2} flexWrap="wrap">
         {clear}
         {actions}
@@ -42,10 +39,11 @@ function Frame({
   );
 }
 
+/** The count is a live `output`, announced as the selection changes. */
 function Text({ kind, ...rest }: Readonly<KitBulkTextProps>) {
-  "use no memo";
   return (
     <ChakraText
+      as={kind === "count" ? "output" : undefined}
       fontSize="sm"
       color={kind === "error" ? "red.500" : undefined}
       {...rest}
@@ -62,7 +60,6 @@ function Button({
   children,
   ...rest
 }: Readonly<KitBulkButtonProps>) {
-  "use no memo";
   if (kind !== "action") {
     return (
       <ChakraButton
@@ -75,12 +72,10 @@ function Button({
     );
   }
   return (
-    <Tooltip label={reason ?? ""} disabled={!reason}>
-      <ChakraButton size="xs" colorPalette={color} {...rest}>
-        {isValidElement(icon) ? icon : null}
-        {children}
-      </ChakraButton>
-    </Tooltip>
+    <ChakraButton size="xs" colorPalette={color} title={reason} {...rest}>
+      {icon}
+      {children}
+    </ChakraButton>
   );
 }
 

@@ -10,6 +10,8 @@
  * Escape leaves fullscreen without asking.
  */
 import { act, renderHook } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useFullscreen } from "./useFullscreen";
@@ -160,5 +162,24 @@ describe("useFullscreen", () => {
     });
 
     expect(result.current.active).toBe(false);
+  });
+
+  it("hydrates a table the server drew without the control", async () => {
+    function Probe() {
+      const { supported } = useFullscreen(null);
+      return <div>{supported ? <button>Fullscreen</button> : null}</div>;
+    }
+    element.innerHTML = renderToString(<Probe />);
+    expect(element.querySelector("button")).toBeNull();
+    const mismatch = vi.fn();
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    await act(async () => {
+      root = hydrateRoot(element, <Probe />, { onRecoverableError: mismatch });
+      await Promise.resolve();
+    });
+
+    expect(mismatch).not.toHaveBeenCalled();
+    expect(element.querySelector("button")).not.toBeNull();
+    act(() => root?.unmount());
   });
 });

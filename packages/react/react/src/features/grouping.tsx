@@ -5,6 +5,7 @@
  * that never imports it never carries that math. The hooks mount in-tree
  * through `GROUPING_LIVE`.
  */
+
 import {
   type GroupByInput,
   type GroupNode,
@@ -13,6 +14,7 @@ import {
 import {
   computePagination,
   coreGrouping,
+  desktopBodySlots,
   devWarn,
   groupingIgnoredWarning,
   groupingProjectionBundle,
@@ -34,6 +36,7 @@ import {
 import type { TableChrome } from "../chrome/tableChromeContract";
 import { useGroupCollapse } from "../grouping/useGroupCollapse";
 import { useGroupPaging } from "../grouping/useGroupPaging";
+import { FEATURE_NOTICES_RENDER } from "./featureNotices";
 import { GROUPING_PANEL_STATE } from "./groupingPanelKey";
 import {
   type FeatureProviderProps,
@@ -47,8 +50,17 @@ import {
   type ChromeExtraSlotProps,
   GROUPING_LIVE,
 } from "./slotKeys";
-import { GROUPING_STATE, type GroupingState } from "./stateKeys";
-import type { StaticTableFeature, TableFeature } from "./tableFeature";
+import {
+  GROUPED_BODY_STATE,
+  GROUPING_STATE,
+  type GroupingState,
+} from "./stateKeys";
+import type {
+  NoCall,
+  RowTypedFeature,
+  StaticTableFeature,
+  TableFeature,
+} from "./tableFeature";
 
 function GroupingModelProvider({
   children,
@@ -96,6 +108,7 @@ export function LiveGrouping<TRow>({
   );
   const groupCollapse = useGroupCollapse({
     collapsedGroupIds: props.collapsedGroupIds,
+    defaultCollapsedGroupIds: props.defaultCollapsedGroupIds,
     onCollapsedGroupIdsChange: props.onCollapsedGroupIdsChange,
   });
   // Only the fields grouping reads, so a source change elsewhere — a page, a
@@ -226,7 +239,11 @@ export function LiveGrouping<TRow>({
     ]
   );
 
-  const viewSource = projectedGroupingSource(source, projected);
+  // The drawn rows, find's matches and the edit sessions follow this object.
+  const viewSource = useMemo(
+    () => projectedGroupingSource(source, projected),
+    [source, projected]
+  );
   const next = {
     ...chrome,
     source: viewSource,
@@ -237,27 +254,30 @@ export function LiveGrouping<TRow>({
         page: viewSource.page,
         limit: viewSource.limit,
         total: viewSource.total,
+        pageCount: viewSource.pageCount,
       }),
     },
   };
   return (
-    <FeatureStateScope
-      stateKey={GROUPING_STATE}
-      value={grouping as GroupingState | undefined}
-    >
-      {Panel ? (
-        <Panel
-          groupBy={groupByKeys}
-          columns={chrome.allColumns}
-          source={source}
-          groupingSource={groupingSource}
-          entries={grouping?.entries}
-        >
-          {children(next)}
-        </Panel>
-      ) : (
-        children(next)
-      )}
+    <FeatureStateScope stateKey={GROUPED_BODY_STATE} value={desktopBodySlots}>
+      <FeatureStateScope
+        stateKey={GROUPING_STATE}
+        value={grouping as GroupingState | undefined}
+      >
+        {Panel ? (
+          <Panel
+            groupBy={groupByKeys}
+            columns={chrome.allColumns}
+            source={source}
+            groupingSource={groupingSource}
+            entries={grouping?.entries}
+          >
+            {children(next)}
+          </Panel>
+        ) : (
+          children(next)
+        )}
+      </FeatureStateScope>
     </FeatureStateScope>
   );
 }
@@ -287,6 +307,8 @@ export interface StaticGroupingExtras {
   groupFilter?: (group: GroupNode<unknown>) => boolean;
   /** Controlled collapse state. */
   collapsedGroupIds?: readonly string[];
+  /** The groups closed at the start, when the table holds them. */
+  defaultCollapsedGroupIds?: readonly string[];
   /** Told when a group opens or closes. */
   onCollapsedGroupIdsChange?: (ids: string[]) => void;
   /** Fetch the rest of a group on demand. */
@@ -313,6 +335,13 @@ export interface GroupingExtras<TRow> extends Omit<
   groupFilter?: (group: GroupNode<TRow>) => boolean;
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender<ChromeExtraDraw>(GROUPING_LIVE, (props) => (
+    <LiveGrouping {...props} />
+  )),
+  FEATURE_NOTICES_RENDER,
+];
+
 /**
  * Group rows under collapsible headers.
  *
@@ -325,6 +354,8 @@ export interface GroupingExtras<TRow> extends Omit<
 export function grouping(
   groupBy: string | readonly string[]
 ): StaticTableFeature;
+/** The row is the table's own when the feature is written inside it. @public */
+export function grouping<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Group rows with row-aware extras.
  *
@@ -346,11 +377,7 @@ export function grouping<TRow>(
   return {
     ...coreGrouping<TRow>(groupBy, extras),
     provider: { Provider: GroupingModelProvider },
-    renders: [
-      slotRender<ChromeExtraDraw>(GROUPING_LIVE, (props) => (
-        <LiveGrouping {...props} />
-      )),
-    ],
+    renders: DRAWS,
   };
 }
 

@@ -17,8 +17,6 @@ import { PIN_Z } from "../columns/columnLayoutModel";
 import type { CssProperties } from "../contracts/cssProperties";
 import type { DisplayValue } from "../display";
 
-export { extraHostFillStyle } from "./rowPresentation";
-
 /**
  * What the host may inject.
  *
@@ -164,7 +162,7 @@ export function insertExtrasBeforeRows<TRow>(
  * Lift an extra row above a continuing Team span so the note is not hidden
  * under it. Padding is the extra's own height — it is not folded into the
  * person below. Fill comes from that person's `rowStyle` (see
- * {@link extraHostFillStyle}); AdaptTable does not pick a colour.
+ * `extraHostFillStyle`); AdaptTable does not pick a colour.
  *
  * @public
  */
@@ -227,7 +225,10 @@ export function inflateBodyCellRowSpans<
   extraRows: readonly ExtraRow[] | undefined
 ): ReadonlyMap<string, readonly TCell[]> {
   if (!extraRows?.length) return cellsByRow;
-  const indexOf = new Map(visualIds.map((id, index) => [id, index] as const));
+  const indexOf = new Map<string, number>();
+  visualIds.forEach((id, index) => {
+    if (!indexOf.has(id)) indexOf.set(id, index);
+  });
   const next = new Map<string, readonly TCell[]>();
   for (const [id, cells] of cellsByRow) {
     const origin = indexOf.get(id);

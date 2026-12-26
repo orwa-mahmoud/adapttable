@@ -5,12 +5,14 @@ import type {
 } from "@adapttable/vue";
 import {
   type DataTableClassNames,
+  desktopRowContext,
   elementRef,
   EXTRA_ROW_PARTS,
   extraUncoveredColSpans,
   mergeVueAttrs,
   railCellAttrs,
   selectionCheckboxControl,
+  tableCellProps,
   type TableChromeSlots,
   tableRowView,
 } from "@adapttable/vue/adapter";
@@ -39,7 +41,8 @@ export function vuetifyBodyRows<TRow>(
             mergeVueAttrs(row.expandCellAttrs ?? {}, {
               "data-adapttable-part": "expand-cell",
               class: [names.td, names.expandCell],
-            })
+            }),
+            row
           ),
           [
             row.detail
@@ -60,10 +63,16 @@ export function vuetifyBodyRows<TRow>(
       cells.push(
         h(
           "td",
-          railCellAttrs(model, "reorder", false, {
-            "data-adapttable-part": "reorder-cell",
-            class: [names.td, names.reorderCell],
-          }),
+          railCellAttrs(
+            model,
+            "reorder",
+            false,
+            {
+              "data-adapttable-part": "reorder-cell",
+              class: [names.td, names.reorderCell],
+            },
+            row
+          ),
           [row.reorder?.(false)]
         )
       );
@@ -71,10 +80,16 @@ export function vuetifyBodyRows<TRow>(
       cells.push(
         h(
           "td",
-          railCellAttrs(model, "selection", false, {
-            "data-adapttable-part": "selection-cell",
-            class: names.selectionCell,
-          }),
+          railCellAttrs(
+            model,
+            "selection",
+            false,
+            {
+              "data-adapttable-part": "selection-cell",
+              class: names.selectionCell,
+            },
+            row
+          ),
           [
             row.checkboxAttrs
               ? controls.SelectionCheckbox({
@@ -92,17 +107,9 @@ export function vuetifyBodyRows<TRow>(
     cells.push(
       vuetifyColumnSpacer(model, "td", "start"),
       ...row.cells.map((cell) =>
-        h(
-          "td",
-          {
-            ...mergeVueAttrs(cell.attrs, {
-              "data-adapttable-part": "cell",
-              class: names.td,
-            }),
-            key: cell.key,
-          },
-          [vuetifyCellContent(cell, row, controls, names, !model.expandLabel)]
-        )
+        h("td", tableCellProps(cell, names.td, row), [
+          vuetifyCellContent(cell, row, controls, names, !model.expandLabel),
+        ])
       ),
       vuetifyColumnSpacer(model, "td", "end")
     );
@@ -110,10 +117,16 @@ export function vuetifyBodyRows<TRow>(
       cells.push(
         h(
           "td",
-          railCellAttrs(model, "actions", false, {
-            "data-adapttable-part": "actions-cell",
-            class: names.actionsCell,
-          }),
+          railCellAttrs(
+            model,
+            "actions",
+            false,
+            {
+              "data-adapttable-part": "actions-cell",
+              class: names.actionsCell,
+            },
+            row
+          ),
           [
             row.editActions?.(),
             row.actionControls?.length
@@ -155,9 +168,12 @@ export function vuetifyBodyRows<TRow>(
     ]);
   }
   // Each row in a component of its own: it redraws for its own changes.
+  const rowContext = desktopRowContext(controls, model);
   function rowView(row: TableRowModel<TRow>): VNode {
-    return tableRowView(row, { model, controls, classNames: names }, () =>
-      dataRow(row)
+    return tableRowView(
+      row,
+      { model: rowContext, controls, classNames: names },
+      () => dataRow(row)
     );
   }
   function bodySlot(slot: TableBodySlot<TRow>): VNode {

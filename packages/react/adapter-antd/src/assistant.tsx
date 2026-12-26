@@ -2,6 +2,7 @@
  * The assistant panel in Ant Design — `@adapttable/antd/assistant`.
  */
 import {
+  assistantButtonStyle,
   createAdapterTableAssistantFeature,
   type TableAssistantBadgeProps,
   type TableAssistantButtonProps,
@@ -13,6 +14,7 @@ import {
   type TableAssistantProps,
   type TableAssistantSheetProps,
   type TableAssistantWindowProps,
+  withAssistantLocaleLabels,
 } from "@adapttable/react/adapter";
 import {
   Button,
@@ -65,7 +67,7 @@ function AssistantButton({
         // are neither.
         size={launcher ? "large" : "small"}
         shape={launcher ? "circle" : undefined}
-        {...(launcher ? { style: { width: 56, height: 56 } } : {})}
+        style={assistantButtonStyle(part)}
         icon={icon}
         aria-label={label}
         aria-expanded={expanded}
@@ -81,6 +83,7 @@ function AssistantButton({
     <Button
       htmlType="button"
       size="small"
+      icon={icon}
       type={KIT_VARIANT[variant]}
       style={
         variant === "primary" && !disabled
@@ -245,11 +248,6 @@ function AssistantWindow({
 }
 
 /**
- * Ask this table a question, in Ant Design.
- *
- * @public
- */
-/**
  * The dictation language chooser, in antd.
  *
  * Drawn only beside a mic that is already there, and only when more than one
@@ -367,6 +365,11 @@ function AssistantMenu({
   );
 }
 
+/**
+ * Ask this table a question, in Ant Design.
+ *
+ * @public
+ */
 export function TableAssistant(props: Readonly<TableAssistantProps>) {
   return (
     <TableAssistantChrome
@@ -394,5 +397,7 @@ export function TableAssistant(props: Readonly<TableAssistantProps>) {
  * @public
  */
 export function tableAssistant() {
-  return createAdapterTableAssistantFeature(TableAssistant);
+  return withAssistantLocaleLabels(
+    createAdapterTableAssistantFeature(TableAssistant)
+  );
 }

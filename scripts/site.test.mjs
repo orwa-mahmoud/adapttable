@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -12,10 +13,13 @@ import {
   docsRoute,
   docsSlug,
   FRAMEWORK,
+  MEDIA_ORIGIN,
+  mediaUrl,
   ORIGIN,
   SHARED_DOCS,
   siteUrl,
   switchDocsRoute,
+  WRANGLER_VERSION,
 } from "./site.mjs";
 import { VUE_DOCS } from "./vue-docs.mjs";
 
@@ -51,13 +55,17 @@ describe("site addresses", () => {
       "vue/quasar.md",
       "vue/reka-ui.md",
       "vue/shadcn-vue.md",
+      "vue/vue-unstyled.md",
       "vue/vuestic-ui.md",
       "vue/vuetify.md",
+      "vue/migrating-to-0-13.md",
       "vue/features.md",
       "vue/sorting.md",
+      "vue/search.md",
       "vue/pagination.md",
       "vue/selection.md",
       "vue/mobile-cards.md",
+      "vue/url-state.md",
       "vue/data-tiers.md",
       "vue/filtering.md",
       "vue/header-filters.md",
@@ -118,7 +126,7 @@ describe("site addresses", () => {
     assert.equal(docsRoute("data-tiers"), "/data-tiers/");
     assert.equal(docsRoute("custom-table-source"), "/custom-table-source/");
     assert.equal(docsRoute("concepts", "angular"), "/concepts/");
-    assert.equal(ANGULAR_DOCS.length, 60);
+    assert.equal(ANGULAR_DOCS.length, 63);
     assert.ok(ANGULAR_DOCS.includes("angular/migrating-to-0-5.md"));
     for (const kit of [
       "material",
@@ -233,5 +241,30 @@ describe("site addresses", () => {
       angular: "/angular/demo/",
       vue: "/vue/demo/",
     });
+  });
+
+  it("serves clips from one level below the site's domain", () => {
+    const media = new URL(MEDIA_ORIGIN);
+    const site = new URL(ORIGIN);
+    assert.equal(media.protocol, "https:");
+    assert.equal(MEDIA_ORIGIN.endsWith("/"), false);
+    // The certificate of the domain covers one level below it and no deeper.
+    const domain = site.hostname.split(".").slice(1).join(".");
+    assert.equal(media.hostname.split(".").slice(1).join("."), domain);
+    assert.notEqual(media.hostname, site.hostname);
+    assert.equal(
+      mediaUrl("/vue/element-plus/pivot-v1.mp4"),
+      `${MEDIA_ORIGIN}/vue/element-plus/pivot-v1.mp4`
+    );
+  });
+
+  it("deploys the media Worker with the wrangler release the site uses", () => {
+    const workflow = readFileSync(
+      new URL("../.github/workflows/site.yml", import.meta.url),
+      "utf8"
+    );
+    const deploys = [...workflow.matchAll(/wrangler@([\d.]+) deploy/g)];
+    assert.notEqual(deploys.length, 0);
+    for (const [, version] of deploys) assert.equal(version, WRANGLER_VERSION);
   });
 });

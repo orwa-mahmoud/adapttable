@@ -1,5 +1,5 @@
 /* Native kit controls keep their appearance; rows reserve space for names. */
-fieldset {
+[data-adapttable-part="column-menu-panel"] {
   display: grid;
   inline-size: min(360px, calc(100vw - 64px));
   max-block-size: min(480px, calc(100dvh - 32px));

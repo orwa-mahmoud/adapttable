@@ -9,13 +9,15 @@ const shell = useDataTableShell({
   columns: [{ key: "name", sortable: true }],
   rowKey: (row) => row.id,
   getSortValue: (row) => row.name,
-  urlSync: false,
 });
 </script>
 
 <template>
   <article data-custom-layout="shell">
-    <button type="button" @click="shell.source.value.setSort('name', 'desc')">
+    <button
+      type="button"
+      @click="shell.source.value.setSortLevels([{ key: 'name', dir: 'desc' }])"
+    >
       Reverse names
     </button>
     <ol>

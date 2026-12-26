@@ -17,20 +17,24 @@
  * });
  * ```
  */
-import {
-  applyRowPatches,
-  type RowPatch,
-  type RowPatchStreamReconnect,
-  type RowPatchStreamStatus,
-  type StreamSocket,
+
+import type {
+  RowPatch,
+  RowPatchStreamReconnect,
+  RowPatchStreamStatus,
+  StreamSocket,
 } from "@adapttable/core";
 import type { RowPatchStreamState } from "@adapttable/core/binding";
 import {
   openRowPatchStream,
   parseRowPatchFrame,
-  STREAMED_ROW_PATCHES,
+  type RowPatchUpdater,
+  rowPatchUpdater,
 } from "@adapttable/core/stream";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { useKept } from "../hooks/useKept";
+import { useLatest } from "../hooks/useLatest";
 export type { RowPatchStreamState } from "@adapttable/core/binding";
 
 /**
@@ -55,7 +59,7 @@ export interface UseRowPatchStreamOptions<TRow> {
    * Apply the patched rows. Receives an updater, so it drops straight into
    * a `useState` setter and never races a concurrent update.
    */
-  onPatch: (update: (rows: readonly TRow[]) => readonly TRow[]) => void;
+  onPatch: (update: RowPatchUpdater<TRow>) => void;
   /**
    * Turn a frame into patches. Defaults to `parseRowPatchFrame`, which
    * reads the table's own patch shape as JSON. Supply this when the server
@@ -95,8 +99,7 @@ export function useRowPatchStream<TRow>(
   // Everything the frame handler reads lives behind a ref: a host writes
   // `onPatch` and `parse` inline, and re-opening the socket on every render
   // would drop frames for a living.
-  const latest = useRef(options);
-  latest.current = options;
+  const latest = useLatest(options);
   const handle = useRef<{ close: () => void } | null>(null);
 
   const {
@@ -119,12 +122,11 @@ export function useRowPatchStream<TRow>(
   const delayMs = reconnect?.delayMs;
   const maxAttempts = reconnect?.maxAttempts;
 
+  // An empty URL names no stream, so a host can pass both and fill in one.
+  const wanted = enabled && (Boolean(websocket) || Boolean(eventSource));
+
   useEffect(() => {
-    if (!enabled || (!websocket && !eventSource)) {
-      setStatus("idle");
-      setError(null);
-      return;
-    }
+    if (!wanted) return;
     const stream = openRowPatchStream({
       websocket,
       eventSource,
@@ -150,9 +152,7 @@ export function useRowPatchStream<TRow>(
         const parse = current.parse ?? parseRowPatchFrame<TRow>;
         const patches = parse(frame);
         if (patches.length === 0) return;
-        current.onPatch((rows) =>
-          applyRowPatches(rows, patches, current.getRowId, STREAMED_ROW_PATCHES)
-        );
+        current.onPatch(rowPatchUpdater(patches, current.getRowId));
         current.onPatches?.(patches);
       },
     });
@@ -160,9 +160,12 @@ export function useRowPatchStream<TRow>(
     return () => {
       stream.close();
       handle.current = null;
+      // Turned off is idle, not closed: that is where the next stream starts.
+      setStatus("idle");
+      setError(null);
     };
   }, [
-    enabled,
+    wanted,
     websocket,
     eventSource,
     event,
@@ -171,11 +174,16 @@ export function useRowPatchStream<TRow>(
     maxAttempts,
     hasWebSocketFactory,
     hasEventSourceFactory,
+    latest,
   ]);
 
   const close = useCallback(() => {
     handle.current?.close();
   }, []);
 
-  return { status, error, close };
+  return useKept({
+    status: wanted ? status : "idle",
+    error: wanted ? error : null,
+    close,
+  });
 }

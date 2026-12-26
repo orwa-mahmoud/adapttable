@@ -5,6 +5,7 @@ import {
   DataTable,
   type TableDensity,
 } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
 import { computed } from "vue";
 
 import { workspaceCopy } from "./copy";
@@ -35,6 +36,7 @@ const columns = computed<readonly ColumnDef<OrderLine>[]>(() => [
     formatValue: (row) => money(row.quantity * row.price, props.locale),
   },
 ]);
+const features = [cards()];
 </script>
 <template>
   <div class="order-lines">
@@ -51,9 +53,9 @@ const columns = computed<readonly ColumnDef<OrderLine>[]>(() => [
       :dir="locale === 'ar' ? 'rtl' : 'ltr'"
       :locale="locale"
       :force-mobile="mobile"
-      :url-sync="false"
       :searchable="false"
       :table-label="`${text.rowDetails} · ${order.id}`"
+      :features="features"
     />
   </div>
 </template>

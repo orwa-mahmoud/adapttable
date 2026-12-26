@@ -4,7 +4,7 @@ The table puts its whole state in the URL. That is what makes a view
 shareable and a page reloadable — and the moment that URL reaches a backend
 it stops being state and becomes **user input**.
 
-`limit=999999`. `sortBy=password`. A filter on a column that is not in the
+`limit=999999`. `sort=password:asc`. A filter on a column that is not in the
 table at all. Each is one fetch away from a slow query, a leaked field, or a
 stack trace in a log.
 
@@ -32,6 +32,21 @@ export async function GET(request: Request) {
 }
 ```
 
+In the browser, `serializeTableQuery(query)` writes that request from the query
+a server source hands `onQueryChange`. It comes from
+`@adapttable/react`, `@adapttable/vue`, `@adapttable/angular` or
+`@adapttable/core/query`:
+
+```ts
+const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+  signal,
+});
+```
+
+It writes the page, the search, the sort chain, filters, the filter tree,
+grouping, each column's aggregate and the cursor. `facets` and `expandedIds` have no
+parameter; send them your own way when your endpoint answers them.
+
 `parseTableQuery` takes a `Request`, a `URL`, a query string or
 `URLSearchParams` — so Next.js route handlers, Remix loaders and Server
 Actions all work without an adapter — and returns a `ServerTableQuery`:
@@ -56,7 +71,7 @@ Actions all work without an adapter — and returns a `ServerTableQuery`:
 
 ## The schema is an allowlist
 
-`columns` is the reason this package exists. A `sortBy` that reaches your
+`columns` is the reason this package exists. A sort key that reaches your
 database because nobody checked it is a column name chosen by whoever sent
 the request.
 
@@ -73,7 +88,7 @@ A schema cannot raise `maxLimit` past the table's own ceiling of 500
 (`MAX_LIMIT`); without `defaultLimit` the page size is the table's own
 default of 25 (`DEFAULT_LIMIT`).
 
-The parser reads `q`, `page`, `limit`, `sort` (or `sortBy` + `sortDir`),
+The parser reads `q`, `page`, `limit`, `sort` (or the `sortBy` + `sortDir` of an older link),
 every `f_*` param, `groupBy`, `groupAgg`, `ft`, `pivot` and `cursor`, each
 under the `<urlKey>.` prefix when `urlKey` is set. Session-only params —
 `groupClosed`, `rowPin`, `formula`, `density`, the `col*` layout — are not
@@ -216,7 +231,7 @@ It never throws. Anything invalid is dropped and reported:
 const query = parseTableQuery(request, schema);
 
 query.rejected;
-// [{ param: "sortBy", value: "password", reason: "not a sortable column" }]
+// [{ param: "sort", value: "password", reason: "not a sortable column" }]
 ```
 
 A stale bookmark should give a sensible table, not a 500 — so the default is

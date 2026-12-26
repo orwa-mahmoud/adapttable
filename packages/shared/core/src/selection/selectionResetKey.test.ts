@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { FILTER_ENGINE_IMPL } from "../filters/filterEngine";
 import { selectionResetKey } from "./selectionBindingState";
 
 const QUERY = {
@@ -36,7 +37,7 @@ describe("selectionResetKey", () => {
   });
 });
 
-describe("selectionResetKey with operands that are not plain values", () => {
+describe("selectionResetKey with an advanced filter", () => {
   const withValue = (value: unknown) =>
     selectionResetKey({
       ...QUERY,
@@ -46,26 +47,48 @@ describe("selectionResetKey with operands that are not plain values", () => {
       },
     });
 
-  it("keys a bigint without serializing it, apart from its number twin", () => {
-    expect(withValue(1n)).toBe(withValue(1n));
-    expect(withValue(1n)).not.toBe(withValue(1));
-    expect(withValue(Number.NaN)).not.toBe(withValue(null));
-    expect(withValue(-0)).not.toBe(withValue(0));
+  it("is the same for a tree built again, with a date or a list in it", () => {
+    const operands = [
+      () => ["core", 1, null],
+      () => ({ from: new Date(0), to: new Date(1) }),
+    ];
+    for (const operand of operands)
+      expect(withValue(operand())).toBe(withValue(operand()));
+    expect(withValue(new Date(0))).not.toBe(withValue(new Date(1)));
   });
 
-  it("counts an object operand by identity and never reads it", () => {
-    const operand = new Proxy(
-      {},
-      {
-        get() {
-          throw new Error("must not be read");
-        },
-        ownKeys() {
-          throw new Error("must not be listed");
-        },
-      }
-    );
-    expect(withValue(operand)).toBe(withValue(operand));
-    expect(withValue(operand)).not.toBe(withValue({}));
+  it("still names the query of a table without filters when JSON cannot write an operand", () => {
+    const cycle: { self?: unknown } = {};
+    cycle.self = cycle;
+    for (const operand of [1n, cycle]) {
+      expect(withValue(operand)).toBe(withValue(operand));
+      expect(withValue(operand)).not.toBe(
+        selectionResetKey({
+          ...QUERY,
+          search: "grace",
+          filterTree: {
+            combinator: "and",
+            conditions: [{ key: "n", op: "eq", value: operand }],
+          },
+        })
+      );
+    }
+  });
+
+  it("reads operands JSON cannot write once a table has filters, and any other as before", () => {
+    const listed = withValue(["core", 1, null]);
+    FILTER_ENGINE_IMPL.buildRuntime({
+      columns: [],
+      declaredFilters: undefined,
+      locale: undefined,
+      data: [],
+      loadedOptions: {},
+      filterTypes: undefined,
+      featureHost: undefined,
+      optionCache: new Map(),
+    });
+    expect(withValue(["core", 1, null])).toBe(listed);
+    expect(withValue(1n)).toBe(withValue(1n));
+    expect(withValue(1n)).not.toBe(withValue(2n));
   });
 });

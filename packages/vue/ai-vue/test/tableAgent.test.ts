@@ -257,3 +257,114 @@ describe("tableAgent lifecycle", () => {
     expect(result.revision).toBe(session.manifest().viewRevision);
   });
 });
+describe("what a caller is told when a write does not go through", () => {
+  const approvalHost = (write: () => void) =>
+    mount(
+      options({
+        writePolicy: "allow",
+        approval: "writes",
+        commit: "immediate",
+        capabilities: [operation(write)],
+      })
+    );
+  const pendingApproval = (host: ReturnType<typeof mount>) =>
+    host.state.get(AGENT_APPROVAL_STATE).value;
+  const run = (
+    host: ReturnType<typeof mount>,
+    key: string,
+    signal?: AbortSignal
+  ) =>
+    host
+      .session()
+      .execute(
+        "test.write",
+        {},
+        host.session().manifest().viewRevision,
+        key,
+        signal
+      );
+
+  it("applies the write once the reader approves it", async () => {
+    const write = vi.fn();
+    const host = approvalHost(write);
+    await nextTick();
+    const result = run(host, "approved");
+    await vi.waitFor(() => expect(pendingApproval(host)).toBeTruthy());
+    expect(write).not.toHaveBeenCalled();
+    pendingApproval(host)?.approve();
+    expect((await result).ok).toBe(true);
+    expect(write).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(pendingApproval(host)).toBeNull());
+  });
+
+  it("writes nothing when the reader refuses it", async () => {
+    const write = vi.fn();
+    const host = approvalHost(write);
+    await nextTick();
+    const result = run(host, "refused");
+    await vi.waitFor(() => expect(pendingApproval(host)).toBeTruthy());
+    pendingApproval(host)?.reject();
+    expect((await result).result).toMatchObject({ applied: false });
+    expect(write).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(pendingApproval(host)).toBeNull());
+  });
+
+  it("refuses a second write while the first waits for a decision", async () => {
+    const host = approvalHost(vi.fn());
+    await nextTick();
+    const first = run(host, "first");
+    await vi.waitFor(() => expect(pendingApproval(host)).toBeTruthy());
+    const second = await run(host, "second");
+    expect(second.ok).toBe(false);
+    expect(second.error?.message).toMatch(/already pending/);
+    pendingApproval(host)?.reject();
+    await first;
+  });
+
+  it("takes the question back from the reader when the caller aborts", async () => {
+    const write = vi.fn();
+    const host = approvalHost(write);
+    await nextTick();
+    const controller = new AbortController();
+    const result = run(host, "aborted", controller.signal);
+    await vi.waitFor(() => expect(pendingApproval(host)).toBeTruthy());
+    controller.abort();
+    expect((await result).ok).toBe(false);
+    await vi.waitFor(() => expect(pendingApproval(host)).toBeNull());
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it("never asks the reader about a write whose caller already gave up", async () => {
+    const write = vi.fn();
+    const host = approvalHost(write);
+    await nextTick();
+    const controller = new AbortController();
+    controller.abort();
+    const result = await run(host, "given-up", controller.signal);
+    expect(result.ok).toBe(false);
+    expect(write).not.toHaveBeenCalled();
+    expect(pendingApproval(host)).toBeFalsy();
+  });
+
+  it("reports the host's failure with its own message, never as success", async () => {
+    const host = mount(
+      options({
+        writePolicy: "allow",
+        approval: "never",
+        commit: "immediate",
+        capabilities: [
+          {
+            ...operation(() => undefined),
+            execute: () =>
+              Promise.reject(new Error("the save endpoint refused")),
+          },
+        ],
+      })
+    );
+    await nextTick();
+    const result = await run(host, "host-fails");
+    expect(result.ok).toBe(false);
+    expect(result.error?.code).toBe("apply-failed");
+    expect(result.error?.message).toBe("the save endpoint refused");
+  });
+});

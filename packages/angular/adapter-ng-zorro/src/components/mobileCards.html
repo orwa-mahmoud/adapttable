@@ -8,39 +8,49 @@
   ></li>
 </ng-template>
 <ng-template
-  #checkbox
-  let-attrs="attrs"
-  let-label="label"
-  let-className="className"
-  let-rowId="rowId"
+  #card
+  let-content="content"
+  let-summaryList="summaryList"
+  let-controls="controls"
+  let-title="title"
+  let-body="body"
+  let-footer="footer"
+  let-detail="detail"
+  let-selected="selected"
 >
-  <adapt-selection-checkbox [className]="className" [attrs]="attrs" />
-</ng-template>
-<ng-template
-  #rowActions
-  let-row="row"
-  let-actions="actions"
-  let-confirm="confirm"
-  let-labels="labels"
-  let-layout="layout"
-  let-render="render"
-  let-classNames="classNames"
->
-  <adapt-row-actions
-    [minTargetSize]="44"
-    [row]="row"
-    [actions]="actions"
-    [confirm]="confirm"
-    [labels]="labels"
-    [layout]="layout"
-    [render]="render"
-    [classNames]="classNames"
-  />
-</ng-template>
-<ng-template #card let-content="content">
-  <nz-card nzSize="small">
-    <ng-container *ngTemplateOutlet="content" />
-  </nz-card>
+  @if (summaryList) {
+    <nz-card nzSize="small" class="adapt-ng-zorro-card">
+      <ng-container *ngTemplateOutlet="content" />
+    </nz-card>
+  } @else {
+    <ng-template #cardHead>
+      <div class="adapt-ng-zorro-card-head">
+        <ng-container *ngTemplateOutlet="controls" />
+        @if (title) {
+          <div class="adapt-ng-zorro-card-title">
+            <ng-container *ngTemplateOutlet="title" />
+          </div>
+        }
+      </div>
+    </ng-template>
+    <ng-template #cardActions>
+      <div adaptPlainActionBar class="adapt-ng-zorro-card-footer">
+        <ng-container *ngTemplateOutlet="footer" />
+      </div>
+    </ng-template>
+    <nz-card
+      nzSize="small"
+      class="adapt-ng-zorro-card"
+      [class.adapt-ng-zorro-card-selected]="selected"
+      [nzTitle]="controls || title ? cardHead : undefined"
+      [nzActions]="footer ? [cardActions] : []"
+    >
+      <ng-container *ngTemplateOutlet="body" />
+      @if (detail) {
+        <ng-container *ngTemplateOutlet="detail" />
+      }
+    </nz-card>
+  }
 </ng-template>
 <ng-template
   #field
@@ -52,59 +62,39 @@
   let-valueContext="valueContext"
   let-text="text"
 >
-  @if (grid) {
-    <nz-descriptions
-      nzSize="small"
-      nzLayout="vertical"
-      [nzColumn]="1"
-      [nzColon]="false"
-      data-adapttable-part="card-row"
-      [style.grid-column]="label ? null : '1 / -1'"
-      [attr.data-card-identity]="label ? null : ''"
-      [class]="classes.cardRow"
-    >
-      <ng-template #fieldLabel>
-        @if (label) {
-          <span data-adapttable-part="card-label" [class]="classes.cardLabel">{{
-            label
-          }}</span>
-        }
-      </ng-template>
-      <nz-descriptions-item [nzTitle]="fieldLabel">
-        <span
-          data-adapttable-part="card-value"
-          [class]="classes.cardValue"
-          [attr.data-flash]="flash"
-        >
+  <nz-descriptions
+    nzSize="small"
+    [nzColumn]="1"
+    [nzColon]="false"
+    data-adapttable-part="card-row"
+    [style.grid-column]="grid && !label ? '1 / -1' : null"
+    [attr.data-card-identity]="grid && !label ? '' : null"
+    [class]="classes.cardRow"
+  >
+    <ng-template #fieldLabel>
+      @if (label) {
+        <span data-adapttable-part="card-label" [class]="classes.cardLabel">{{
+          label
+        }}</span>
+      }
+    </ng-template>
+    <nz-descriptions-item [nzTitle]="fieldLabel">
+      <span
+        data-adapttable-part="card-value"
+        [class]="classes.cardValue"
+        [attr.data-flash]="flash"
+      >
+        @if (value) {
           <ng-container
             [ngTemplateOutlet]="value"
             [ngTemplateOutletContext]="valueContext"
           />
-        </span>
-      </nz-descriptions-item>
-    </nz-descriptions>
-  } @else {
-    <nz-descriptions
-      nzSize="small"
-      [nzColumn]="1"
-      [nzColon]="false"
-      data-adapttable-part="card-row"
-      [class]="classes.cardRow"
-    >
-      <ng-template #fieldLabel>
-        @if (label) {
-          <span data-adapttable-part="card-label" [class]="classes.cardLabel">{{
-            label
-          }}</span>
+        } @else {
+          {{ text }}
         }
-      </ng-template>
-      <nz-descriptions-item [nzTitle]="fieldLabel">
-        <span data-adapttable-part="card-value" [class]="classes.cardValue">{{
-          text
-        }}</span>
-      </nz-descriptions-item>
-    </nz-descriptions>
-  }
+      </span>
+    </nz-descriptions-item>
+  </nz-descriptions>
 </ng-template>
 <adapt-mobile-structure
   [view]="view()"
@@ -112,8 +102,6 @@
   [maxHeight]="maxHeight()"
   [slots]="{
     spacer: spacer,
-    checkbox: checkbox,
-    rowActions: rowActions,
     card: card,
     field: field,
   }"

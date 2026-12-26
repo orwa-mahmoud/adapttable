@@ -35,18 +35,26 @@ import {
   type SavedViewGlyph,
   type SavedViewRowControl as NeutralSavedViewRowControl,
   savedViewRowControls,
+  savedViewsErrorText,
   type SavedViewsPanelChromeProps as NeutralSavedViewsPanelChromeProps,
   type SavedViewsPanelRowProps as NeutralSavedViewsPanelRowProps,
   type SavedViewsPanelSlots as NeutralSavedViewsPanelSlots,
   type SavedViewsPanelSurfaceProps as NeutralSavedViewsPanelSurfaceProps,
 } from "@adapttable/core/binding";
 import {
+  type ComponentType,
   type CSSProperties,
   type ReactNode,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
 
+import { useIsMobile } from "../hooks/useIsMobile";
+import { TOUCH_PX } from "../kit/mobileTarget";
+import { PressArea } from "../kit/pressArea";
+import { keepFocusInPlace, keepFocusNear } from "../overlays/keepFocusNear";
+import { useFieldEscape } from "../overlays/useFieldEscape";
 import type { SavedView } from "./useSavedViews";
 
 const SAVED_VIEW_GROUPS = [SAVED_VIEW_LABELS] as const;
@@ -86,7 +94,7 @@ const CAPTION: CSSProperties = {
   gap: 6,
   // Takes the line, and gives the cluster its own row rather than squeezing it
   // once the panel is narrower than this.
-  flex: "1 1 9rem",
+  flex: "1 1 12rem",
   minWidth: 0,
 };
 
@@ -99,8 +107,21 @@ const CONTROLS: CSSProperties = {
   minWidth: 0,
 };
 
-/** One control — an icon square, never stretched. */
+/** One control — an icon square, never stretched. Its glyph is 24 px to press. */
 const CONTROL: CSSProperties = { flex: "0 0 auto" };
+
+/** The same control on a phone. */
+const TOUCH_CONTROL: CSSProperties = {
+  flex: "0 0 auto",
+  minWidth: TOUCH_PX,
+  minHeight: TOUCH_PX,
+};
+
+/** The part names of the panel and of one view's row. */
+const PANEL = "saved-views-panel";
+const ROW_PART = "saved-view-row";
+/** The line the saved-views menu shows too, under the same name. */
+const ERROR_PART = "views-error";
 
 /** Held once so a row's props keep their identity between renders. */
 const ROW_LAYOUT = {
@@ -108,6 +129,13 @@ const ROW_LAYOUT = {
   caption: CAPTION,
   controls: CONTROLS,
   control: CONTROL,
+} as const;
+
+const TOUCH_ROW_LAYOUT = {
+  row: ROW,
+  caption: CAPTION,
+  controls: CONTROLS,
+  control: TOUCH_CONTROL,
 } as const;
 
 /**
@@ -192,7 +220,31 @@ export type SavedViewsPanelSlots = NeutralSavedViewsPanelSlots<
 export type SavedViewsPanelChromeProps = NeutralSavedViewsPanelChromeProps<
   ReactNode,
   CSSProperties
->;
+> & {
+  /**
+   * The `error` of `useSavedViews`. While there is one, a line under the views
+   * says they could not be updated; the reason itself is never shown.
+   */
+  readonly error?: unknown;
+};
+
+/**
+ * The kit's rename field. A plain function is called with its props, `ref`
+ * among them: React 18 keeps a `ref` written on a function component out of its
+ * props. A field wrapped in `forwardRef` or `memo` is an object, which only
+ * React can draw.
+ */
+function RenameField({
+  draw,
+  input,
+}: Readonly<{
+  draw: SavedViewsPanelSlots["Input"];
+  input: Parameters<SavedViewsPanelSlots["Input"]>[0];
+}>) {
+  if (typeof draw === "function") return <>{draw(input)}</>;
+  const Field = draw as ComponentType<typeof input>;
+  return <Field {...input} />;
+}
 
 /**
  * The saved-views management panel.
@@ -211,11 +263,17 @@ export function SavedViewsPanelChrome({
   onRemove,
   labels: labelsProp,
   footer,
+  error,
   slots,
   className,
 }: Readonly<SavedViewsPanelChromeProps>) {
   const labels = resolveFeatureLabels(labelsProp, SAVED_VIEW_GROUPS);
-  const { Surface, Row, Input, Empty } = slots;
+  const errorText = savedViewsErrorText(error, labels);
+  const { Surface, Row, Empty } = slots;
+  // The panel is mounted beside a table as often as in one, so it reads the
+  // screen's width itself.
+  const touch = useIsMobile();
+  const layout = touch ? TOUCH_ROW_LAYOUT : ROW_LAYOUT;
   // Which view is being renamed, and the draft. Held here rather than by the
   // host: a half-typed name is the panel's business, not the table's.
   const [rename] = useState(createSavedViewRenameController);
@@ -226,14 +284,24 @@ export function SavedViewsPanelChrome({
   );
 
   // Focus when the element arrives rather than in an effect: kits portal or
-  // mount their inputs a tick later, and an effect would run too early.
+  // mount their inputs a tick later, and an effect would run too early. A
+  // redraw hands the same element over again, and that one takes no focus.
+  const field = useRef<HTMLInputElement | null>(null);
   const focusOnArrival = (element: HTMLInputElement | null) => {
-    element?.focus();
+    if (element === null || element === field.current) return;
+    field.current = element;
+    element.focus();
   };
 
   const commit = () => {
+    keepFocusInPlace(ROW_PART);
     rename.commit(onRename);
   };
+  const cancel = () => {
+    keepFocusInPlace(ROW_PART);
+    rename.cancel();
+  };
+  useFieldEscape(editing !== null, field, cancel);
 
   /** The cluster for one view, in the order every kit renders it. */
   const controlsFor = (
@@ -256,11 +324,12 @@ export function SavedViewsPanelChrome({
         onSetDefault(view.name);
       },
       onRemove: () => {
+        keepFocusNear(PANEL);
         onRemove(view.name);
       },
     }).map(({ glyph: shape, ...control }) => ({
       ...control,
-      icon: glyph(shape),
+      icon: touch ? glyph(shape) : <PressArea>{glyph(shape)}</PressArea>,
     }));
 
   return (
@@ -268,14 +337,14 @@ export function SavedViewsPanelChrome({
       className={className}
       title={labels.savedViews}
       footer={footer}
-      data-adapttable-part="saved-views-panel"
+      data-adapttable-part={PANEL}
     >
       {views.length === 0 && <Empty message={labels.savedViews} />}
       {views.map((view, index) => (
         <Row
           key={view.name}
-          data-adapttable-part="saved-view-row"
-          layout={ROW_LAYOUT}
+          data-adapttable-part={ROW_PART}
+          layout={layout}
           viewName={view.name}
           isEditing={editing === view.name}
           isDefault={view.isDefault === true}
@@ -284,13 +353,16 @@ export function SavedViewsPanelChrome({
           readOnlyLabel={labels.readOnlyViewBadge}
           name={
             editing === view.name ? (
-              <Input
-                label={labels.viewName}
-                ref={focusOnArrival}
-                value={draft}
-                onChange={rename.setDraft}
-                onCommit={commit}
-                onCancel={rename.cancel}
+              <RenameField
+                draw={slots.Input}
+                input={{
+                  label: labels.viewName,
+                  ref: focusOnArrival,
+                  value: draft,
+                  onChange: rename.setDraft,
+                  onCommit: commit,
+                  onCancel: cancel,
+                }}
               />
             ) : (
               view.name
@@ -303,6 +375,11 @@ export function SavedViewsPanelChrome({
           controls={controlsFor(view, index)}
         />
       ))}
+      {errorText !== undefined && (
+        <div role="alert" data-adapttable-part={ERROR_PART}>
+          <Empty message={errorText} />
+        </div>
+      )}
     </Surface>
   );
 }

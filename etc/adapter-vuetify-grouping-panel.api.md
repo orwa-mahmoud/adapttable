@@ -5,18 +5,14 @@
 ```ts
 
 import { GroupingExtras } from '@adapttable/vue/features';
+import { groupingPanel as groupingPanel_2 } from '@adapttable/vue/adapter';
 import { GroupingPanelProps } from '@adapttable/vue';
 import { StaticGroupingExtras } from '@adapttable/vue/features';
-import { StaticTableFeature } from '@adapttable/vue';
-import { TableFeature } from '@adapttable/vue';
 
 export { GroupingExtras }
 
-// @public (undocumented)
-export function groupingPanel(initialGroupBy?: string | readonly string[], extras?: StaticGroupingExtras): StaticTableFeature;
-
-// @public (undocumented)
-export function groupingPanel<TRow>(initialGroupBy?: string | readonly string[], extras?: GroupingExtras<TRow>): TableFeature<TRow>;
+// @public
+export const groupingPanel: groupingPanel_2;
 
 export { GroupingPanelProps }
 

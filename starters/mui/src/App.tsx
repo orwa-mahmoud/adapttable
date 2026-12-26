@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { type ColumnDef, DataTable } from "@adapttable/mui";
+import { cards } from "@adapttable/mui/cards";
 import { cellNavigation } from "@adapttable/mui/cell-navigation";
 import { columnMenu } from "@adapttable/mui/column-menu";
 import { editHistory, editing, undoRedoButtons } from "@adapttable/mui/editing";
@@ -9,6 +10,8 @@ import { filters } from "@adapttable/mui/filters";
 import { groupingPanel } from "@adapttable/mui/grouping-panel";
 import { multiSort } from "@adapttable/mui/multi-sort";
 import { resizableColumns } from "@adapttable/mui/resizable-columns";
+import { search } from "@adapttable/mui/search";
+import { urlState } from "@adapttable/mui/url-state";
 
 import { type Person, people } from "./data";
 
@@ -60,6 +63,9 @@ export function App() {
       // Each import is the switch: a feature the table never names is a
       // feature it never downloads.
       features={[
+        urlState(),
+        search(),
+        cards(),
         // Arms every column `filter` above: the Filters control, chips and URL.
         filters([]),
         // Drag a header onto the panel to group; starts grouped by role.

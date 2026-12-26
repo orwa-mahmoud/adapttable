@@ -5,6 +5,7 @@
  * {@link FeatureHostProvider}. Chrome that runs in the same render receives
  * it as an argument; it is not left on a module stack.
  */
+
 import { type FeatureHostState } from "@adapttable/core";
 import {
   appendByKey,
@@ -15,7 +16,7 @@ import {
   planFeatureRegistration,
   projectFeatureHosts,
 } from "@adapttable/core/binding";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import type { SidePanelEntry } from "../layout/SidePanelChrome";
 import type { FeatureProps } from "../props";
@@ -88,30 +89,33 @@ function projectedHost(
   return parts.length === 0 ? EMPTY_FEATURE_HOST : projectFeatureHosts(parts);
 }
 
+/**
+ * The registrations of `resolved`, in its order: a kept declaration's own,
+ * and a fresh one for each declaration the plan mounts.
+ */
 function registerPlanned(
+  resolved: readonly TableFeature[],
   mount: readonly { id: string; feature: TableFeature }[],
-  pending: Map<string, OwnedFeature>
-): unknown {
-  try {
-    for (const entry of mount) {
-      pending.set(entry.id, {
-        feature: entry.feature,
-        host: createFeatureHost<SidePanelEntry>([entry.feature]),
-      });
-    }
-    return undefined;
-  } catch (error) {
-    return error;
+  owned: ReadonlyMap<string, OwnedFeature>
+): Map<string, OwnedFeature> {
+  const fresh = new Map(
+    mount.map(({ id, feature }) => [
+      id,
+      { feature, host: createFeatureHost<SidePanelEntry>([feature]) },
+    ])
+  );
+  const next = new Map<string, OwnedFeature>();
+  for (const { id } of resolved) {
+    const entry = fresh.get(id) ?? owned.get(id);
+    if (entry) next.set(id, entry);
   }
+  return next;
 }
 
-function ownedRecord(cache: { current: OwnedRecord | null }): OwnedRecord {
-  const existing = cache.current;
-  if (existing) return existing;
-  const created: OwnedRecord = { owned: new Map(), host: EMPTY_FEATURE_HOST };
-  cache.current = created;
-  return created;
-}
+const createOwnedRecord = (): OwnedRecord => ({
+  owned: new Map(),
+  host: EMPTY_FEATURE_HOST,
+});
 
 /**
  * The registrations of the composed features. Registration is pure, so this
@@ -127,9 +131,10 @@ function commitFeaturePlan(
     Object.is
   );
   if (plan.release.length === 0 && plan.mount.length === 0) return record.host;
-  const pending = new Map(record.owned);
-  const failure = registerPlanned(plan.mount, pending);
-  if (failure !== undefined) {
+  let next: Map<string, OwnedFeature>;
+  try {
+    next = registerPlanned(resolved, plan.mount, record.owned);
+  } catch (failure) {
     if (record.owned.size === 0) {
       throw failure instanceof Error
         ? failure
@@ -138,9 +143,8 @@ function commitFeaturePlan(
     registrationFailure.set(record.host, failure);
     return record.host;
   }
-  for (const id of plan.release) pending.delete(id);
-  record.owned = pending;
-  record.host = projectedHost(pending);
+  record.owned = next;
+  record.host = projectedHost(next);
   return record.host;
 }
 
@@ -186,8 +190,7 @@ export function useTableFeatures<P extends object>(
   const reused = hostOf.get(incoming);
   const applied = reused ? incoming : applyTableFeatures(incoming);
   const resolved = getAppliedFeatures(applied) ?? [];
-  const cache = useRef<OwnedRecord | null>(null);
-  const record = ownedRecord(cache);
+  const [record] = useState(createOwnedRecord);
   useFeatureMounts(resolved, reused === undefined);
 
   const host = reused ?? commitFeaturePlan(record, resolved);

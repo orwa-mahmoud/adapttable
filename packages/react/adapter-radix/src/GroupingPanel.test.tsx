@@ -216,6 +216,29 @@ describe("GroupingPanel (radix)", () => {
     expect(remove).toHaveAttribute("data-active", "true");
     expect(remove).toHaveTextContent("Drop here to remove grouping");
     expect(remove.style.minBlockSize).toBe("44px");
+    expect(remove.style.borderColor).toBe("var(--red-9)");
+    expect(remove.style.color).toBe("var(--red-11)");
+  });
+
+  it("fades the chip in the air, and leaves the way out quiet until it is over it", () => {
+    mountPanel(
+      panelState({
+        drag: { key: "team", source: "chip" },
+        chipDragProps: () => ({
+          draggable: true,
+          "data-grouping-dragging": true,
+        }),
+      })
+    );
+    const chip = document.querySelector<HTMLElement>(
+      '[data-adapttable-part="grouping-chip"]'
+    )!;
+    expect(chip).toHaveStyle({ opacity: "0.55" });
+    const remove = document.querySelector<HTMLElement>(
+      '[data-adapttable-part="grouping-remove-zone"]'
+    )!;
+    expect(remove).not.toHaveAttribute("data-active");
+    expect(remove.style.borderColor).toBe("var(--gray-a7)");
   });
 
   it("wraps into touch-sized select controls on mobile without drag targets", () => {

@@ -34,7 +34,7 @@ function view(): TableRuntimeView {
       setPage: vi.fn(),
       setLimit: vi.fn(),
       setSearch: vi.fn(),
-      setSort: vi.fn(),
+      setSortLevels: vi.fn(),
     },
     columnLayout: {
       keys: ["a", "b", "c"],
@@ -201,6 +201,23 @@ describe("controlled mutation target planning", () => {
       ).toMatchObject({ ok: false, code: "apply-not-confirmed" });
     }
   );
+
+  it("refuses to select a row whose id of the host's own it cannot know", () => {
+    const before = view();
+    const own: TableRuntimeView = {
+      ...before,
+      selection: {
+        ...before.selection!,
+        selectedIds: new Set(["sku-1"]),
+        getId: (row) => `sku-${before.getRowId(row)}`,
+      },
+    };
+    expect(planned("setSelection", [["1"]], own).changed).toBe(false);
+    expect(planned("setSelection", [["2"]], own).changed).toBe(true);
+    expect(
+      planControlledMutation("setSelection", [["2", "9"]], own)
+    ).toMatchObject({ ok: false, code: "invalid-arguments" });
+  });
 
   it.each([
     ["hideColumn", ["a", "true"]],

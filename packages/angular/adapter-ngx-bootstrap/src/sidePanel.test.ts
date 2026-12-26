@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * The unstyled side panel: a docked frame, its tabs, and the close control.
  */
@@ -45,7 +46,6 @@ const tab = (label: string) =>
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="features()"
     />

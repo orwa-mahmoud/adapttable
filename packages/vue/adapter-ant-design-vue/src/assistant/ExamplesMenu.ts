@@ -1,10 +1,12 @@
 import {
+  ASSISTANT_MENU_PROPS,
   scheduleTick,
   type TableAssistantMenuProps,
-  useScopeActivity,
+  useFullscreenContainer,
+  useShortcutsMenu,
 } from "@adapttable/vue/adapter";
 import { Dropdown, Menu, MenuItem } from "ant-design-vue";
-import { defineComponent, h, type PropType, shallowRef, watch } from "vue";
+import { defineComponent, h } from "vue";
 
 import { antdButton } from "../controls/button";
 import { focusOnOpen, handleMenuKey } from "../controls/menuKeyboard";
@@ -30,33 +32,12 @@ function menuItem(item: TableAssistantMenuProps["items"][number]) {
 /** The assistant's shortcuts in an Ant Design Vue dropdown under its trigger. */
 export const AntdExamplesMenu = defineComponent(
   (props: TableAssistantMenuProps) => {
-    const active = useScopeActivity();
-    const trigger = shallowRef<HTMLElement | null>(null);
-    const open = shallowRef(false);
-    let generation = 0;
+    const { open, trigger, keydown, draw } = useShortcutsMenu(props);
+    const container = useFullscreenContainer();
     const focusMenu = focusOnOpen(scheduleTick);
-    watch(
-      [active, () => props.disabled, () => props.items, () => props.onSelect],
-      () => {
-        generation++;
-        open.value = false;
-      },
-      { flush: "sync" }
-    );
-    // The menu closes itself on Escape and hands focus back to its trigger,
-    // so an Escape inside it never reaches the surface around the trigger.
-    const keydown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing) return;
-      event.preventDefault();
-      event.stopPropagation();
-      open.value = false;
-      trigger.value?.focus({ preventScroll: true });
-    };
     return () => {
-      if (!active.value) return null;
-      const ticket = generation;
-      const current = () =>
-        active.value && !props.disabled && ticket === generation;
+      const current = draw();
+      if (!current) return null;
       const choose = ({ key }: { key: string | number }) => {
         open.value = false;
         const id = String(key);
@@ -70,7 +51,7 @@ export const AntdExamplesMenu = defineComponent(
           open: open.value && !props.disabled,
           disabled: props.disabled,
           // The list leaves the sheet so the drawer's scrolling never clips it.
-          getPopupContainer: popupContainer(true),
+          getPopupContainer: popupContainer(true, container()),
           overlayStyle: { maxHeight: props.maxHeight },
           destroyPopupOnHide: true,
           onOpenChange: (value: boolean) => {
@@ -117,29 +98,6 @@ export const AntdExamplesMenu = defineComponent(
   },
   {
     name: "AntdExamplesMenu",
-    props: {
-      label: { type: String as PropType<TableAssistantMenuProps["label"]> },
-      part: { type: String as PropType<TableAssistantMenuProps["part"]> },
-      className: {
-        type: String as PropType<TableAssistantMenuProps["className"]>,
-      },
-      icon: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          TableAssistantMenuProps["icon"]
-        >,
-        default: undefined,
-      },
-      disabled: {
-        type: Boolean as PropType<TableAssistantMenuProps["disabled"]>,
-        default: undefined,
-      },
-      items: { type: Array as PropType<TableAssistantMenuProps["items"]> },
-      onSelect: {
-        type: Function as PropType<TableAssistantMenuProps["onSelect"]>,
-      },
-      maxHeight: {
-        type: String as PropType<TableAssistantMenuProps["maxHeight"]>,
-      },
-    },
+    props: ASSISTANT_MENU_PROPS,
   }
 );

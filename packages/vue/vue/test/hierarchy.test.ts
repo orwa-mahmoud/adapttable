@@ -12,6 +12,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import type { ColumnDef } from "../src/columnDef";
+import { cards } from "../src/features/cards";
 import { grouping } from "../src/features/grouping";
 import {
   extraRows,
@@ -22,9 +23,9 @@ import type { ComposedFeature } from "../src/features/tableFeature";
 import { tree } from "../src/features/tree";
 import { useGroupCollapse } from "../src/grouping/groupCollapse";
 import { GroupRowChrome } from "../src/grouping/groupRowChrome";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
 import { useRowExpansion } from "../src/rows/rowExpansion";
@@ -52,7 +53,6 @@ const options = {
   data: rows,
   columns,
   rowKey: (row: Row) => row.id,
-  urlSync: false,
 };
 function controls(): TableChromeSlots<Row> {
   return {
@@ -74,7 +74,9 @@ function controls(): TableChromeSlots<Row> {
 }
 function withShell(features: readonly ComposedFeature<Row>[]) {
   const scope = effectScope();
-  const shell = scope.run(() => useDataTableShell({ ...options, features }))!;
+  const shell = scope.run(() =>
+    useDataTableShell({ ...options, features: [cards(), ...features] })
+  )!;
   return { scope, shell };
 }
 function mountTable(features: readonly ComposedFeature<Row>[], mobile = false) {
@@ -83,7 +85,10 @@ function mountTable(features: readonly ComposedFeature<Row>[], mobile = false) {
   const app = createApp(
     defineComponent({
       setup() {
-        const shell = useDataTableShell({ ...options, features });
+        const shell = useDataTableShell({
+          ...options,
+          features: [cards(), ...features],
+        });
         return () =>
           mobile
             ? MobileCardsChrome({
@@ -431,7 +436,6 @@ describe("tree and detail", () => {
       expect.objectContaining({
         density: "comfortable",
         tableLabel: "Orders for Ada",
-        urlSync: false,
       })
     );
     shell.setDensity("compact");
@@ -571,3 +575,75 @@ function required<T>(value: T | undefined): T {
   if (value === undefined) throw new Error("Expected fixture value");
   return value;
 }
+
+describe("tree column", () => {
+  it.each([
+    [undefined, "Ada"],
+    ["team", "Core"],
+  ])(
+    "draws the chevron in the cell of the column treeColumn names (%s)",
+    (treeColumn, text) => {
+      const { el, stop } = mountTable([
+        tree<Row>({
+          getChildren: (row) => (row.id === "a" ? [rows[1]!] : undefined),
+          treeColumn,
+        }),
+      ]);
+      const toggles = el.querySelectorAll('[data-row-id="a"] [aria-expanded]');
+      expect(toggles).toHaveLength(1);
+      expect(toggles[0]?.closest("td")?.textContent).toContain(text);
+      stop();
+    }
+  );
+});
+
+describe("an endless tree", () => {
+  it("stops loading when a page only adds rows under a closed one", async () => {
+    // The marker stays in view: a page that draws nothing pushes it nowhere.
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        #live = true;
+        readonly #report: (entries: object[]) => void;
+        constructor(report: (entries: object[]) => void) {
+          this.#report = report;
+        }
+        observe() {
+          setTimeout(() => {
+            if (this.#live) this.#report([{ isIntersecting: true }]);
+          });
+        }
+        disconnect() {
+          this.#live = false;
+        }
+      }
+    );
+    const branch: readonly Row[] = Array.from({ length: 200 }, (_, index) => ({
+      id: String(index),
+      name: `Row ${String(index)}`,
+      team: "Core",
+      score: index,
+      parent: index === 0 ? undefined : "0",
+    }));
+    const scope = effectScope();
+    const shell = scope.run(() =>
+      useDataTableShell({
+        ...options,
+        data: branch,
+        paginationMode: "infinite",
+        defaults: { limit: 5 },
+        features: [tree<Row>({ getParentId: (row) => row.parent })],
+      })
+    )!;
+    const { ref } = shell.table.loadMoreAttrs();
+    if (typeof ref !== "function") throw new Error("missing ref");
+    ref(document.createElement("div"), {});
+    await new Promise((resolve) => {
+      setTimeout(resolve, 100);
+    });
+    expect(shell.source.value.rows.length).toBeLessThanOrEqual(10);
+    expect(shell.table.canLoadMore.value).toBe(true);
+    scope.stop();
+    vi.unstubAllGlobals();
+  });
+});

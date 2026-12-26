@@ -66,6 +66,8 @@ const features = standardFeatures();
 
 The zero-argument preset contains exactly:
 
+- `urlState()`, `search()` and `cards()` — the view in the address bar, the search
+  box and the phone cards
 - `columnMenu()`, `resizableColumns()` and `fitColumns()` — the column-layout
   family
 - `densityChooser()`
@@ -76,7 +78,8 @@ The zero-argument preset contains exactly:
 - `statusBar()`
 - `headerFilters()`
 
-Its optional `grouping`, `bulkActions`, `filters` and `savedViews` options add
+`urlState` takes the options of [`urlState()`](./url-state.md), or `false` for a
+table that keeps its view in memory. Its optional `grouping`, `bulkActions`, `filters` and `savedViews` options add
 the corresponding configured factories; `filters` brings the filtering
 family. For example, `standardFeatures({ grouping: "department" })` adds
 grouping by that column. The preset returns an ordinary array, so append
@@ -122,17 +125,22 @@ native table would mix two control libraries.
 
 ## Where each optional import lives
 
-- Filters: `/filters`, `/header-filters`, `/saved-views`
+- Filters: `/filters`, `/header-filters`, `/saved-views`, and `/filtering`
+  for every filtering member in one call
 - Columns: `/column-menu`, `/column-groups`, `/resizable-columns`,
-  `/fit-columns`, `/multi-sort`, `/column-selection`
-- Rows: `/row-actions`, `/bulk-actions`, `/row-detail`, `/nested-table`,
-  `/row-reorder`, `/row-pinning`, `/pinned-summary-rows`, `/tree`
+  `/fit-columns`, `/multi-sort`, `/column-selection`, and `/column-layout`
+  for `columnLayout()`, which applies a passed layout with no control, and
+  every column-layout member in one call
+- Rows: `/selection`, `/row-actions`, `/bulk-actions`, `/row-detail`,
+  `/nested-table`, `/row-reorder`, `/row-pinning`, `/pinned-summary-rows`,
+  `/tree`, `/extra-rows`, `/cell-span`, `/row-appearance`
 - Editing: `/editing`, with `batchEditing` on `/batch-editing`
 - Keyboard and tools: `/cell-navigation`, `/selection-stats`,
   `/find-in-table`, `/command-palette`, `/context-menu`
 - Analytics and layout: `/grouping`, `/grouping-panel`, `/pivot`,
   `/virtualize`, `/side-panel`, `/status-bar`, `/density`, `/fullscreen`
 - Export: `/export` and `/print`
+- The standard set: `/preset`
 
 Formula columns, sparklines, stream helpers and the Router adapter are binding
 entries: `@adapttable/angular/formula`, `/sparkline`, `/stream` and `/router`.

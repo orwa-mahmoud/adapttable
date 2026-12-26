@@ -48,7 +48,6 @@ function harness(features: readonly TableFeature<Row>[]) {
       data: [...data],
       columns,
       rowKey: (r: Row) => r.id,
-      urlSync: false,
       forceMobile: false,
     });
     const shell = useDataTableShell(props, noForm);

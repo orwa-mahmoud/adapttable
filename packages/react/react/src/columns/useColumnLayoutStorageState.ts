@@ -7,6 +7,8 @@ import {
 } from "@adapttable/core/binding";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { useKept } from "../hooks/useKept";
+import { useLatest } from "../hooks/useLatest";
 import { type ColumnLayoutState, EMPTY_COLUMN_LAYOUT } from "./useColumnLayout";
 export type { LayoutStorage } from "@adapttable/core";
 export type { UseColumnLayoutStorageStateResult } from "@adapttable/core/binding";
@@ -59,11 +61,15 @@ export function useColumnLayoutStorageState(
   // storage in the initializer made the client's first render differ from
   // the server's whenever a layout was saved (hydration mismatch).
   const [layout, setLayout] = useState<ColumnLayoutState>(fallback);
+  const latestFallback = useLatest(fallback);
   useEffect(() => {
-    const stored = readStoredColumnLayout(storage, storageKey);
-    if (stored !== null) setLayout(stored);
+    // A key with nothing saved starts from the default, not from the layout
+    // the last key showed.
+    setLayout(
+      readStoredColumnLayout(storage, storageKey) ?? latestFallback.current
+    );
     // `storage` is module-stable (localStorage) or caller-provided.
-  }, [storage, storageKey]);
+  }, [storage, storageKey, latestFallback]);
 
   const onLayoutChange = useCallback(
     (next: ColumnLayoutState) => {
@@ -73,5 +79,5 @@ export function useColumnLayoutStorageState(
     [storage, storageKey, fallback]
   );
 
-  return { layout, onLayoutChange };
+  return useKept({ layout, onLayoutChange });
 }

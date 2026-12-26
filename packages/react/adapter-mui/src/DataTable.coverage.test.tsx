@@ -2,9 +2,11 @@
 import { createMemoryAdapter, useFrontendData } from "@adapttable/react";
 import { createTheme, ThemeProvider } from "@mui/material";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import { cardsInWindow } from "../../react/test/kit/cardsInWindow";
 import { bulkActions as bulkActionsFeature } from "./bulk-actions";
+import { cards } from "./cards";
 import { columnMenu } from "./column-menu";
 import { LoadingState } from "./components/TableSkeleton";
 import { DataTable } from "./data-table.test-utils";
@@ -26,64 +28,7 @@ const columns: ColumnDef<Row>[] = [
 ];
 const theme = createTheme();
 
-import type * as AdapterModule from "@adapttable/react/adapter";
-import {
-  TableComposition,
-  type VirtualTableRow,
-} from "@adapttable/react/adapter";
-
-vi.mock("@adapttable/react/adapter", async (importOriginal) => {
-  const actual = await importOriginal<typeof AdapterModule>();
-  return { ...actual, TableComposition: vi.fn(actual.TableComposition) };
-});
-
-const actualAdapter = await vi.importActual<typeof AdapterModule>(
-  "@adapttable/react/adapter"
-);
-
-/**
- * Force a controlled virtual window by overriding the `tableProps` the kit's
- * body receives — the body renderers read `rowEntries` exactly as from a real
- * virtualizer.
- */
-function mockBodyData(
-  rows: VirtualTableRow<Row>[],
-  top: number,
-  bottom: number
-) {
-  vi.mocked(TableComposition).mockImplementation(({ props, kit }) =>
-    actualAdapter.TableComposition({
-      props,
-      kit: {
-        ...kit,
-        body: (view, headerOffset, tableProps) =>
-          kit.body(
-            {
-              ...view,
-              tableProps: {
-                ...view.tableProps,
-                rowEntries: rows as never,
-                paddingTop: top,
-                paddingBottom: bottom,
-                measureElement: vi.fn(),
-              },
-            },
-            headerOffset,
-            tableProps
-          ),
-      },
-    })
-  );
-}
-
 let adapter: ReturnType<typeof createMemoryAdapter>;
-
-beforeEach(() => {
-  // Default: the real composition, so non-virtual tests run untouched.
-  vi.mocked(TableComposition).mockImplementation(
-    actualAdapter.TableComposition
-  );
-});
 
 function mount(
   override: Partial<
@@ -315,8 +260,7 @@ describe("MUI coverage gaps", () => {
   });
 
   it("keeps an existing sort direction when changing the sort field", () => {
-    // sortDir present in the URL → switching to a *different* field reuses the
-    // existing direction (`source.sortDir ?? "asc"` left-hand branch).
+    // A direction in the URL: switching to a *different* field reuses it.
     mount(
       {
         sortByOptions: [
@@ -329,20 +273,18 @@ describe("MUI coverage gaps", () => {
     );
     fireEvent.mouseDown(screen.getByLabelText("Sort by"));
     const listbox = screen.getByRole("listbox");
-    // Switch from "name" to "id"; the onChange fires and keeps sortDir=desc.
+    // Switch from "name" to "id"; the onChange fires and keeps it descending.
     fireEvent.click(within(listbox).getByText("Id"));
-    expect(adapter.getSearch()).toContain("sortBy=id");
-    expect(adapter.getSearch()).toContain("sortDir=desc");
+    expect(adapter.getSearch()).toContain("sort=id%3Adesc");
   });
 
   it("defaults the sort direction to asc when none is set", () => {
-    // No sortDir in the URL → onChange uses `source.sortDir ?? "asc"` (right
-    // branch). Selecting a field commits sortDir=asc.
+    // No sort in the URL: selecting a field sorts by it ascending.
     mount({ sortByOptions: [{ value: "name", label: "Name" }] });
     fireEvent.mouseDown(screen.getByLabelText("Sort by"));
     const listbox = screen.getByRole("listbox");
     fireEvent.click(within(listbox).getByText("Name"));
-    expect(adapter.getSearch()).toContain("sortDir=asc");
+    expect(adapter.getSearch()).toContain("%3Aasc");
   });
 
   it("clears the sort field by selecting the empty option", () => {
@@ -356,7 +298,7 @@ describe("MUI coverage gaps", () => {
     fireEvent.mouseDown(screen.getByLabelText("Sort by"));
     const listbox = screen.getByRole("listbox");
     fireEvent.click(within(listbox).getByText("—"));
-    expect(adapter.getSearch()).not.toContain("sortBy=name");
+    expect(adapter.getSearch()).not.toMatch(/sort(By)?=name/);
   });
 
   it("renders a sticky header with an end-aligned column in a scroll box", () => {
@@ -449,12 +391,16 @@ describe("MUI coverage gaps", () => {
   it("virtualizes mobile cards with a trailing bottom-pad spacer", () => {
     // paddingBottom > 0 → the trailing `paddingBottom > 0 &&` spacer renders
     // (MobileCards true branch). paddingTop is 0 so only the bottom spacer.
-    mockBodyData([{ row: ROWS[1]!, index: 1, key: "b" }], 0, 80);
+    const windowed = cardsInWindow(cards(), {
+      rows: [{ row: ROWS[1]!, index: 1, key: "b" }],
+      paddingTop: 0,
+      paddingBottom: 80,
+    });
     mount(
       {
         forceMobile: true,
         virtualize: true,
-        features: [virtualize()],
+        features: [windowed, virtualize()],
       },
       "infinite"
     );
@@ -476,10 +422,22 @@ describe("MUI coverage gaps", () => {
         <LoadingState rows={2} columns={3} loadingLabel="Loading…" />
       </ThemeProvider>
     );
-    expect(screen.getByText("Loading…")).toBeInTheDocument();
+    // One pixel, so the hidden label never widens the page.
+    expect(getComputedStyle(screen.getByText("Loading…"))).toMatchObject({
+      width: "1px",
+      height: "1px",
+      margin: "-1px",
+    });
     expect(
       container.querySelector('[data-adapttable-part="loading-table"]')
     ).not.toBeNull();
+    // One bar per column in the kit's own table: a header row and two rows.
+    expect(
+      container.querySelectorAll('[data-adapttable-part="loading"] tr')
+    ).toHaveLength(3);
+    expect(
+      container.querySelectorAll('[data-adapttable-part="loading"] tbody td')
+    ).toHaveLength(6);
     rerender(
       <ThemeProvider theme={theme}>
         <LoadingState rows={2} columns={3} />

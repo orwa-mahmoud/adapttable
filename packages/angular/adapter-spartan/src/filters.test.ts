@@ -128,14 +128,15 @@ const DEFS: FilterDef<Person>[] = [
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="shown()"
       [labels]="labels()"
+      [dir]="dir()"
     />
   `,
 })
 class Host {
+  readonly dir = input<"ltr" | "rtl">("ltr");
   readonly features = input([filters(DEFS)]);
   readonly mode = input<FiltersMode>("popover");
   readonly shown = computed(() =>
@@ -429,7 +430,7 @@ describe("the Spartan Angular filters", () => {
     trigger.querySelector<HTMLButtonElement>("button")!.click();
     await settle();
     expect(part("filter-header-cell")).not.toBeNull();
-    expectNamedPopover(part("filter-header-cell")!, "City");
+    expectNamedPopover(part("filter-header-cell")!, "Filters: City");
     await type(part("filter-select", field("City")), "Amman");
     expect(ids()).toEqual(["2"]);
     expect(trigger.querySelector("button")?.hasAttribute("data-active")).toBe(
@@ -483,6 +484,25 @@ describe("the Spartan Angular filters", () => {
     button!.click();
     await settle();
     expect(part("filters-popover")).toBeNull();
+  });
+
+  it("opens the drawer at the end of the reading direction", async () => {
+    const { fixture, part, openFilters, settle } = await mount(
+      [filters(DEFS)],
+      "drawer"
+    );
+    const side = () =>
+      part("filters-panel")?.closest<HTMLElement>(".cdk-global-overlay-wrapper")
+        ?.style.justifyContent;
+    await openFilters();
+    expect(side()).toBe("flex-end");
+    part<HTMLButtonElement>("filters-close")!.click();
+    await settle();
+    expect(part("filters-panel")).toBeNull();
+    fixture.componentRef.setInput("dir", "rtl");
+    await settle();
+    await openFilters();
+    expect(side()).toBe("flex-start");
   });
 
   it("ignores other keys in the drawer", async () => {

@@ -258,6 +258,17 @@
   background: var(--adapttable-surface);
 }
 
+/* A selected row card takes the accent on its own border. */
+.adapttable-card[data-selected] {
+  border-color: var(--adapttable-accent);
+  box-shadow: 0 0 0 1px var(--adapttable-accent);
+}
+
+/* An inline editor in a row card is a 44 px touch target. */
+[data-adapttable-part="card"] [data-adapttable-part="edit-cell-editor"] {
+  min-height: 44px;
+}
+
 .adapttable-separator {
   border: 0;
   border-top: 1px solid var(--adapttable-border);
@@ -750,7 +761,8 @@ button.adapttable-btn:has([data-slot="select-value"]) {
   min-width: 0;
   max-width: 100%;
   min-height: 2.25rem;
-  padding: 0.15rem 0.25rem 0.15rem 0.75rem;
+  padding-block: 0.15rem;
+  padding-inline: 0.75rem 0.25rem;
   border: 1px solid var(--adapttable-border);
   border-radius: var(--adapttable-radius);
   background: var(--adapttable-surface);

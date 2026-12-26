@@ -49,6 +49,19 @@ describe("context menu (unstyled)", () => {
     expect(menu()).toBeNull();
   });
 
+  it("opens at the pointer", () => {
+    table();
+    fireEvent.contextMenu(
+      document.querySelector('[data-adapttable-part="header-cell"]')!,
+      { clientX: 45, clientY: 60 }
+    );
+    expect(menu()).toHaveStyle({
+      position: "fixed",
+      left: "45px",
+      top: "60px",
+    });
+  });
+
   it("runs a built-in item and closes", () => {
     table();
     fireEvent.contextMenu(

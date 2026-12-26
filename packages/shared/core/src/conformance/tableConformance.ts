@@ -152,8 +152,10 @@ export interface ConformanceScenario {
   readonly onViewChange?: (query: {
     readonly page?: number;
     readonly limit?: number;
-    readonly sortBy?: string;
-    readonly sortDir?: string;
+    readonly sortLevels?: readonly {
+      readonly key: string;
+      readonly dir: string;
+    }[];
   }) => void;
   /**
    * Serve the table from a server source: the binding builds one with this
@@ -163,8 +165,10 @@ export interface ConformanceScenario {
     query: {
       readonly page?: number;
       readonly limit?: number;
-      readonly sortBy?: string;
-      readonly sortDir?: string;
+      readonly sortLevels?: readonly {
+        readonly key: string;
+        readonly dir: string;
+      }[];
     },
     info: { readonly signal: AbortSignal }
   ) => void;
@@ -232,6 +236,8 @@ export interface ConformanceHarness {
   /** Dispatch DOM events. */
   readonly fireEvent: {
     readonly click: (element: Element) => unknown;
+    /** Left out, the suite dispatches the event itself. */
+    readonly dblClick?: (element: Element) => unknown;
     readonly keyDown: (
       element: Element,
       init?: { readonly key?: string }
@@ -300,7 +306,7 @@ function statusRegion(root: HTMLElement): HTMLElement | null {
 
 /** Text with its whitespace collapsed, as a reader hears it. */
 function spoken(element: Element | null): string {
-  return element?.textContent?.replace(/\s+/g, " ").trim() ?? "";
+  return element?.textContent?.replaceAll(/\s+/g, " ").trim() ?? "";
 }
 
 /**
@@ -386,6 +392,10 @@ export function tableConformanceTests(
 ): readonly ConformanceTest[] {
   // Expectations use the supplied minimal protocol, not global runner matchers.
   const { expect, fireEvent, waitFor } = harness;
+  const doubleClick =
+    fireEvent.dblClick ??
+    ((element: Element) =>
+      element.dispatchEvent(new MouseEvent("dblclick", { bubbles: true })));
   let time = 0;
   const clock = {
     now: () => time,
@@ -711,6 +721,21 @@ export function tableConformanceTests(
     );
   });
 
+  it("opens a cell's editor from a double-click beside its value", () =>
+    withTable({ ...BASE, onCellEdit: () => undefined }, async (container) => {
+      const cell = parts(container, "cell").find((found) =>
+        found.querySelector('[data-adapttable-part="edit-cell-activate"]')
+      );
+      expect(cell ?? null).not.toBeNull();
+      if (!cell) return;
+      fireEvent.click(cell);
+      expect(part(container, "edit-cell-editor")).toBeNull();
+      doubleClick(cell);
+      await waitFor(() => {
+        expect(part(container, "edit-cell-editor")).not.toBeNull();
+      });
+    }));
+
   it("moves a row with the keyboard and tells the host where", () => {
     const moves: unknown[][] = [];
     return withTable(
@@ -841,8 +866,7 @@ export function tableConformanceTests(
   it("asks the server for the page and shows the host rows unsorted", () => {
     const queries: {
       query: {
-        sortBy?: string;
-        sortDir?: string;
+        sortLevels?: readonly { key: string; dir: string }[];
         page?: number;
         limit?: number;
       };
@@ -870,8 +894,9 @@ export function tableConformanceTests(
         if (!button) return;
         fireEvent.click(button);
         await waitFor(() => {
-          expect(queries.at(-1)?.query.sortBy).toBe("age");
-          expect(queries.at(-1)?.query.sortDir).toBe("asc");
+          expect(queries.at(-1)?.query.sortLevels).toEqual([
+            { key: "age", dir: "asc" },
+          ]);
         });
         expect(queries[0]?.signal.aborted).toBe(true);
         expect(rowIds(container)).toEqual(["r1", "r2"]);
@@ -880,7 +905,9 @@ export function tableConformanceTests(
   });
 
   it("tells a frontend table what changed and still sorts its rows", () => {
-    const queries: { sortBy?: string; sortDir?: string }[] = [];
+    const queries: {
+      sortLevels?: readonly { key: string; dir: string }[];
+    }[] = [];
     return withTable(
       {
         ...BASE,
@@ -896,8 +923,7 @@ export function tableConformanceTests(
         fireEvent.click(button);
         await waitFor(() => {
           expect(queries).toHaveLength(1);
-          expect(queries[0]?.sortBy).toBe("age");
-          expect(queries[0]?.sortDir).toBe("asc");
+          expect(queries[0]?.sortLevels).toEqual([{ key: "age", dir: "asc" }]);
         });
         expect(rowIds(container)).toEqual(["r2", "r1", "r3"]);
       }

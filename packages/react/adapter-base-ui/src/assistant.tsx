@@ -2,6 +2,7 @@
  * The assistant panel in Base UI — `@adapttable/base-ui/assistant`.
  */
 import {
+  assistantButtonStyle,
   createAdapterTableAssistantFeature,
   type TableAssistantBadgeProps,
   type TableAssistantButtonProps,
@@ -18,6 +19,7 @@ import { Drawer } from "@base-ui/react/drawer";
 import { Menu } from "@base-ui/react/menu";
 import { useRef } from "react";
 
+import { FLOATING_SHADOW } from "./components/floatingLook";
 import { usePortalContainer } from "./components/portalContainer";
 import { NativeSelect } from "./components/primitives";
 import { ensureBaseUiDrawerStyles } from "./injectStyles";
@@ -50,14 +52,11 @@ function AssistantButton({
   tooltip,
   variant = "secondary",
 }: Readonly<TableAssistantButtonProps>) {
-  const launcher = part === "assistant-launcher";
   if (iconOnly) {
     return (
       <IconButton
         type="button"
-        {...(launcher
-          ? { style: { width: 56, height: 56, borderRadius: "50%" } }
-          : {})}
+        style={assistantButtonStyle(part)}
         title={tooltip}
         aria-label={label}
         aria-expanded={expanded}
@@ -83,7 +82,7 @@ function AssistantButton({
       onClick={onClick}
     >
       {icon}
-      {iconOnly ? null : (children ?? label)}
+      {children ?? label}
     </Button>
   );
 }
@@ -249,7 +248,7 @@ function AssistantWindow({
       className={cx("adapttable-base-ui", className)}
       style={{
         ...style,
-        boxShadow: "var(--shadow-4, 0 10px 30px rgb(0 0 0 / 18%))",
+        boxShadow: FLOATING_SHADOW,
       }}
     >
       {children}
@@ -257,11 +256,6 @@ function AssistantWindow({
   );
 }
 
-/**
- * Ask this table a question, in Base UI.
- *
- * @public
- */
 /**
  * The dictation language chooser, in Base UI.
  *
@@ -271,24 +265,18 @@ function AssistantWindow({
  */
 function AssistantLanguageChip({
   label,
-  value,
-  options,
   part,
-  className,
   onChange,
-  disabled,
+  ...chooser
 }: Readonly<TableAssistantLanguageChipProps>) {
   return (
     <NativeSelect
       size="1"
       width="7.5rem"
-      className={className}
       aria-label={label}
       data-adapttable-part={part}
-      value={value}
-      disabled={disabled}
-      options={options}
       onValueChange={onChange}
+      {...chooser}
     />
   );
 }
@@ -351,17 +339,12 @@ function AssistantMenu({
             {items.map((item) => (
               <Menu.Item
                 key={item.id}
+                className="adapttable-select-item"
                 data-adapttable-part={item.part}
                 onClick={() => {
                   onSelect(item.id);
                 }}
-                style={{
-                  display: "flex",
-                  gap: 8,
-                  alignItems: "flex-start",
-                  width: "100%",
-                  padding: "6px 8px",
-                }}
+                style={{ gap: 8, alignItems: "flex-start", width: "100%" }}
               >
                 {item.icon}
                 <span>
@@ -381,6 +364,11 @@ function AssistantMenu({
   );
 }
 
+/**
+ * Ask this table a question, in Base UI.
+ *
+ * @public
+ */
 export function TableAssistant(props: Readonly<TableAssistantProps>) {
   return (
     <TableAssistantChrome

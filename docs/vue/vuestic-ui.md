@@ -27,6 +27,16 @@ import App from "./App.vue";
 createApp(App).use(createVuestic()).mount("#app");
 ```
 
+Vuestic UI draws its own icons, such as a select's arrow, from the Material
+Icons font. Load the font in the `<head>` of `index.html`:
+
+```html
+<link
+  href="https://fonts.googleapis.com/icon?family=Material+Icons"
+  rel="stylesheet"
+/>
+```
+
 ```vue
 <script setup lang="ts">
 import { DataTable, type ColumnInput } from "@adapttable/vuestic-ui";
@@ -91,3 +101,9 @@ part sits on its focusable combobox.
 
 The [Vue feature guide](./features.md#styled-adapter-feature-entries) lists the
 feature entries and preset composition.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/vuestic-ui/).
+
+<!-- kit-clips: vue/vuestic-ui -->

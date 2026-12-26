@@ -38,7 +38,6 @@ function harness(initial: QueryFilterGroup) {
       columns: [{ key: "name" }],
       rowKey: (value) => value.id,
       features,
-      urlSync: false,
     }));
   });
   if (!shell) throw new Error("Missing shell");
@@ -242,11 +241,15 @@ describe("filter chip tree snapshots", () => {
 
   it("uses opaque identity without reading, serializing or coercing custom operand properties", async () => {
     const inspect = vi.fn(() => {
-      throw new Error("Opaque operand must not be inspected");
+      throw new Error("Opaque operand must not be read");
     });
+    // An operand that refuses to be looked into still counts by identity.
+    const refuse = () => {
+      throw new Error("Opaque operand does not list its properties");
+    };
     const value = new Proxy(
       {},
-      { get: inspect, ownKeys: inspect, getOwnPropertyDescriptor: inspect }
+      { get: inspect, ownKeys: refuse, getOwnPropertyDescriptor: refuse }
     );
     const target: QueryCondition = {
       key: "name",

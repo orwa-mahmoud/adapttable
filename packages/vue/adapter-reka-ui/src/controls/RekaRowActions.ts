@@ -1,6 +1,10 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
+  isDangerColor,
+  returnMenuFocus,
+  rowActionAttrs,
   rowActionContent,
+  rowActionMenuContent,
   type RowActionsLayout,
   withProps,
 } from "@adapttable/vue/adapter";
@@ -19,6 +23,7 @@ import { rekaTarget } from "./target";
 
 interface ActionClassNames {
   readonly actionButton?: string;
+  readonly rowActionsList?: string;
   readonly rowActionsMenu?: string;
   readonly rowActionsTrigger?: string;
 }
@@ -32,14 +37,7 @@ export const RekaRowActions = /* @__PURE__ */ withProps(
     readonly classNames: ActionClassNames;
   }) {
     const actionAttrs = (action: RowActionControl<TRow>) =>
-      mergeProps(
-        {
-          key: action.key,
-          class: props.classNames.actionButton,
-          onClick: (event: MouseEvent) => event.stopPropagation(),
-        },
-        action.attrs
-      );
+      rowActionAttrs(action, props.classNames.actionButton);
     if (props.layout !== "menu" || props.controls.length === 0)
       return h(
         Fragment,
@@ -55,17 +53,25 @@ export const RekaRowActions = /* @__PURE__ */ withProps(
           as: "button",
           type: "button",
           class: "at-reka-menu-item",
+          "data-danger": isDangerColor(action.action.color) ? "" : undefined,
         }),
-        { default: () => action.label }
+        {
+          default: () =>
+            rowActionMenuContent(action, "at-reka-menu-item-label"),
+        }
       );
+    let root: Element | null = null;
     const content = () =>
       h(
         DropdownMenuContent,
         {
-          class: "at-reka-menu",
+          "data-adapttable-part": "row-actions-list",
+          class: ["at-reka-menu", props.classNames.rowActionsList],
           sideOffset: 5,
           collisionPadding: 8,
           align: "end",
+          onCloseAutoFocus: (event: Event) =>
+            returnMenuFocus(event, root?.querySelector("button")),
         },
         {
           default: () => props.controls.map(item),
@@ -96,6 +102,9 @@ export const RekaRowActions = /* @__PURE__ */ withProps(
       Primitive,
       {
         as: "div",
+        ref: (element: Element | null) => {
+          root = element;
+        },
         "data-adapttable-part": "row-actions-menu",
         class: props.classNames.rowActionsMenu,
         onPointerdown: (event: PointerEvent) => event.stopPropagation(),

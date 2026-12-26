@@ -1,5 +1,6 @@
 import {
   type DataTableClassNames,
+  isComposingKey,
   managedOverlayPanel,
   type SavedViewsMenuSlots,
   type SavedViewsPanelSlots,
@@ -8,6 +9,7 @@ import { QBadge, QCard, QCardSection } from "quasar";
 import { h } from "vue";
 
 import { QuasarColumnPanel } from "../columns/QuasarColumnPanel";
+import { quasarHint } from "../controls/hint";
 import QuasarButton from "../controls/QuasarButton.vue";
 import { QuasarViewInput } from "./QuasarViewInput";
 
@@ -32,6 +34,12 @@ export const quasarSavedViewsMenuSlots: SavedViewsMenuSlots = {
         attrs: { ...control.attrs, autofocus: true },
       },
     }),
+  Error: ({ attrs, text }) =>
+    h(
+      "div",
+      { ...attrs, class: ["text-caption text-negative", attrs.class] },
+      text
+    ),
   Panel: managedOverlayPanel((control) => h(QuasarColumnPanel, { control })),
 };
 
@@ -44,19 +52,7 @@ function caption(control: Row, names: DataTableClassNames) {
       style: control.layout.caption,
     },
     [
-      control.isEditing
-        ? control.name
-        : h(
-            QuasarButton,
-            {
-              attrs: {
-                title: control.applyLabel,
-                class: names.viewsItem,
-                onClick: control.onApply,
-              },
-            },
-            () => control.name
-          ),
+      control.isEditing ? control.name : applyButton(control, names),
       control.isDefault
         ? h(
             QBadge,
@@ -67,11 +63,29 @@ function caption(control: Row, names: DataTableClassNames) {
       control.readOnly
         ? h(
             QBadge,
-            { "data-adapttable-part": "saved-view-readonly", outline: true },
+            {
+              "data-adapttable-part": "saved-view-readonly",
+              outline: true,
+              textColor: "primary",
+            },
             () => control.readOnlyLabel
           )
         : null,
     ]
+  );
+}
+function applyButton(control: Row, names: DataTableClassNames) {
+  const hint = quasarHint({ text: control.applyLabel, name: control.viewName });
+  return h(
+    QuasarButton,
+    {
+      attrs: {
+        ...hint.attrs,
+        class: names.viewsItem,
+        onClick: control.onApply,
+      },
+    },
+    () => [control.name, hint.tooltip]
   );
 }
 function buttons(control: Row, names: DataTableClassNames) {
@@ -81,14 +95,19 @@ function buttons(control: Row, names: DataTableClassNames) {
       "data-adapttable-part": "saved-view-controls",
       style: control.layout.controls,
     },
-    control.controls.map((action) =>
-      h(
+    control.controls.map((action) => {
+      const hint = quasarHint({
+        text: action.label,
+        name: action.label,
+        disabled: !action.onPress,
+      });
+      return h(
         QuasarButton,
         {
           attrs: {
+            ...hint.attrs,
             key: action.key,
             class: names.viewsDelete,
-            title: action.label,
             "aria-label": action.label,
             "aria-pressed": action.pressed,
             disabled: !action.onPress,
@@ -96,9 +115,9 @@ function buttons(control: Row, names: DataTableClassNames) {
             style: control.layout.control,
           },
         },
-        () => action.icon
-      )
-    )
+        () => [action.icon, hint.tooltip]
+      );
+    })
   );
 }
 export function quasarSavedViewsPanelSlots(
@@ -153,7 +172,9 @@ export function quasarSavedViewsPanelSlots(
             class: names().viewsInput,
             "data-adapttable-part": "saved-view-rename-input",
             onKeydown: (event: KeyboardEvent) => {
-              if (event.isComposing) return;
+              // What stands around the field closes on the Escape after this one.
+              if (event.key === "Escape") event.stopPropagation();
+              if (isComposingKey(event)) return;
               if (event.key === "Enter") {
                 event.preventDefault();
                 event.stopPropagation();
@@ -161,7 +182,6 @@ export function quasarSavedViewsPanelSlots(
               }
               if (event.key === "Escape") {
                 event.preventDefault();
-                event.stopPropagation();
                 control.onCancel();
               }
             },

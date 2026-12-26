@@ -65,6 +65,7 @@ interface AggProps {
   readonly label: string;
   readonly value: AggregateName;
   readonly options: readonly AggregateName[];
+  readonly optionLabels: Readonly<Partial<Record<AggregateName, string>>>;
   readonly onChange: (next: AggregateName) => void;
 }
 
@@ -107,6 +108,28 @@ class AdaptPivotSurface {
       <ng-container [ngTemplateOutlet]="children" />
     }
   </fieldset>`,
+  styles: [
+    `
+      fieldset {
+        box-sizing: border-box;
+        block-size: 100%;
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0.25rem 0.75rem 0.75rem;
+        border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+        border-radius: 6px;
+      }
+      legend {
+        float: none;
+        inline-size: auto;
+        margin: 0;
+        padding-inline: 0.25rem;
+        border: 0;
+        font-size: 0.875rem;
+        font-weight: 600;
+      }
+    `,
+  ],
 })
 class AdaptPivotZone {
   /** The zone's caption and its fields. */
@@ -120,6 +143,7 @@ class AdaptPivotZone {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div
     nz-flex
+    nzWrap="wrap"
     nzGap="small"
     nzAlign="center"
     data-adapttable-part="pivot-field"
@@ -202,7 +226,10 @@ class AdaptPivotAdd {
     (ngModelChange)="props().onChange($event)"
   >
     @for (option of props().options; track option) {
-      <nz-option [nzValue]="option" [nzLabel]="option" />
+      <nz-option
+        [nzValue]="option"
+        [nzLabel]="props().optionLabels[option] ?? option"
+      />
     }
   </nz-select>`,
 })

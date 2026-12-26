@@ -4,12 +4,12 @@
 
 ```ts
 
-import { StaticTableFeature } from '@adapttable/react/adapter';
+import { StaticTableFeature } from '@adapttable/react';
 
 // @public
-export function findInTable(options?: {
+export const findInTable: (options?: {
     readonly button?: boolean;
-}): StaticTableFeature;
+}) => StaticTableFeature;
 
 // (No @packageDocumentation comment for this package)
 

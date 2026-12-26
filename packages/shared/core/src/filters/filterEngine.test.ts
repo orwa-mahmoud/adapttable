@@ -8,7 +8,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { ColumnMetadata } from "../contracts/columns";
-import { FILTER_ENGINE_IMPL } from "./filterEngine";
+import { FILTER_ENGINE_IMPL, FILTER_RULES } from "./filterEngine";
 
 interface Row {
   id: string;
@@ -134,5 +134,37 @@ describe("the engine's evaluation halves", () => {
       runtime.registry
     );
     expect(facets.team?.find((item) => item.value === "core")?.count).toBe(2);
+  });
+
+  it("filters and counts the same with the rules alone", () => {
+    const read = (rules: typeof FILTER_RULES) => {
+      const { defs, registry, filterFn, filterKey } = rules.buildRuntime<Row>({
+        columns: COLUMNS,
+        declaredFilters: [{ key: "city", type: "checklist" }],
+        locale: undefined,
+        data: ROWS,
+        loadedOptions: {},
+        filterTypes: undefined,
+        featureHost: undefined,
+        optionCache: new Map(),
+      });
+      const tree = {
+        combinator: "and" as const,
+        conditions: [{ key: "team", op: "eq", value: "core" }],
+      };
+      return {
+        filterKey,
+        kept: ROWS.filter((row) => filterFn(row, { city: ["Lyon"] })),
+        inTree: ROWS.filter((row) =>
+          rules.evaluateTree(tree, row, defs, registry)
+        ),
+        facets: rules.computeFacets(defs, ROWS, {}, () => true, registry),
+      };
+    };
+    const alone = read(FILTER_RULES);
+    expect(alone).toEqual(read(FILTER_ENGINE_IMPL));
+    expect(alone.kept).toEqual([ROWS[1]]);
+    expect(alone.inTree).toEqual([ROWS[0], ROWS[2]]);
+    expect(alone.facets.city).toHaveLength(2);
   });
 });

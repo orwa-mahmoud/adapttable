@@ -4,6 +4,7 @@
  * The mutation hook lives on this entry. A table that never imports it
  * never carries add / duplicate / delete.
  */
+
 import { ACTIONS_COLUMN_KEY, type RowAction } from "@adapttable/core";
 import {
   coreRowActions,
@@ -23,7 +24,7 @@ import {
   ROW_ACTIONS_LIVE,
 } from "./slotKeys";
 import { ROW_ACTIONS_STATE, type RowActionsState } from "./stateKeys";
-import type { TableFeature } from "./tableFeature";
+import type { NoCall, RowTypedFeature, TableFeature } from "./tableFeature";
 
 function LiveRowActions<TRow>({
   chrome,
@@ -64,6 +65,14 @@ function LiveRowActions<TRow>({
   );
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender<ChromeExtraDraw>(ROW_ACTIONS_LIVE, (props) => (
+    <LiveRowActions {...props} />
+  )),
+];
+
+/** The row is the table's own when the feature is written inside it. @public */
+export function rowActions<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Host row actions plus add / duplicate / delete when those handlers exist.
  *
@@ -90,13 +99,13 @@ function LiveRowActions<TRow>({
 export function rowActions<TRow>(
   actions?: readonly RowAction<TRow>[],
   handlers?: RowMutationHandlers<TRow>
+): TableFeature<TRow>;
+export function rowActions<TRow>(
+  actions?: readonly RowAction<TRow>[],
+  handlers?: RowMutationHandlers<TRow>
 ): TableFeature<TRow> {
   return {
     ...coreRowActions<TRow>(actions, handlers),
-    renders: [
-      slotRender<ChromeExtraDraw>(ROW_ACTIONS_LIVE, (props) => (
-        <LiveRowActions {...props} />
-      )),
-    ],
+    renders: DRAWS,
   };
 }

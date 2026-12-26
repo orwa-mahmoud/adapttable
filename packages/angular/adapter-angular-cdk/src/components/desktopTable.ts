@@ -9,9 +9,6 @@ import { A11yModule } from "@angular/cdk/a11y";
 import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 
-import { AdaptColumnHeaderRename } from "./columnHeaderRename";
-import { AdaptRowActions } from "./rowActionButtons";
-
 /**
  * The desktop table body. Layout, rows and part names come from
  * `AdaptDesktopStructure`; this kit fills the slots with its own elements.
@@ -24,10 +21,8 @@ import { AdaptRowActions } from "./rowActionButtons";
   imports: [
     A11yModule,
     AdaptAttrs,
-    AdaptColumnHeaderRename,
     AdaptHeaderTemplate,
     AdaptDesktopStructure,
-    AdaptRowActions,
     NgTemplateOutlet,
   ],
   templateUrl: "./desktopTable.html",

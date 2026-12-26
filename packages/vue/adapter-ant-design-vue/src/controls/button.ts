@@ -1,22 +1,20 @@
 import type { Attrs } from "@adapttable/vue";
-import { useElementRef } from "@adapttable/vue/adapter";
+import { isDangerColor, useControlRoot } from "@adapttable/vue/adapter";
 import { Button } from "ant-design-vue";
 import {
-  type ComponentPublicInstance,
   defineComponent,
   h,
   mergeProps,
-  type PropType,
-  shallowRef,
   type VNode,
   type VNodeChild,
 } from "vue";
 
-import { isElementRef } from "./ref";
-
-/** Ant Design Vue's button type: `primary` for the tone, `text` when quiet. */
+/** Ant Design Vue's button type: `primary` for the tone and
+ * the current page, `text` when quiet. */
 function buttonType(attrs: Attrs): "primary" | "text" | undefined {
-  if (attrs.tone === "primary") return "primary";
+  if (attrs.tone === "primary" || attrs["aria-current"] === "page") {
+    return "primary";
+  }
   return attrs.text === true ? "text" : undefined;
 }
 
@@ -28,14 +26,9 @@ const AntdButton = defineComponent(
     },
     { attrs }
   ) => {
-    const control = shallowRef<ComponentPublicInstance>();
-    useElementRef(
-      () => {
-        const target: unknown = control.value?.$el;
-        if (target == null) return null;
-        return target instanceof HTMLButtonElement ? target : null;
-      },
-      () => (isElementRef(props.attrs.ref) ? props.attrs.ref : undefined)
+    const control = useControlRoot(
+      () => props.attrs,
+      (target) => target instanceof HTMLButtonElement
     );
     return () => {
       const incoming = mergeProps(props.attrs, attrs);
@@ -56,6 +49,7 @@ const AntdButton = defineComponent(
           ...nativeAttrs,
           htmlType,
           type: buttonType(incoming),
+          danger: isDangerColor(String(incoming["data-color"])),
           ref: control,
         },
         { default: () => props.content }
@@ -64,13 +58,7 @@ const AntdButton = defineComponent(
   },
   {
     name: "AntdButton",
-    props: {
-      attrs: { type: Object as PropType<Attrs> },
-      content: {
-        type: [String, Number, Boolean, Array, Object] as PropType<VNodeChild>,
-        default: undefined,
-      },
-    },
+    props: ["attrs", "content"],
     inheritAttrs: false,
   }
 );

@@ -48,6 +48,7 @@ import { MatInputModule } from "@angular/material/input";
           ><select
             matNativeControl
             class="adapt-material-rows-per-page"
+            data-adapttable-part="rows-per-page"
             [attr.aria-label]="l.rowsPerPage"
             [adaptAttrs]="{ value: p.limit }"
             (change)="p.onLimitChange(+$any($event.target).value)"
@@ -72,7 +73,7 @@ import { MatInputModule } from "@angular/material/input";
           })
         }}</span>
       }
-      <div class="adapt-material-pager">
+      <div class="adapt-material-pager" data-adapttable-part="pager">
         <span>{{
           l.pageOf({
             page: p.page,
@@ -83,6 +84,7 @@ import { MatInputModule } from "@angular/material/input";
           mat-button
           type="button"
           class="adapt-material-page-prev"
+          data-adapttable-part="page-prev"
           [attr.aria-label]="l.previousPage"
           [disabled]="p.page <= 1"
           (click)="p.onPageChange(p.page - 1)"
@@ -91,14 +93,18 @@ import { MatInputModule } from "@angular/material/input";
         </button>
         @for (slot of slots(); track slot.key) {
           @if (slot.item === "ellipsis") {
-            <span class="adapt-material-page-ellipsis" aria-hidden="true"
+            <span
+              class="adapt-material-page-ellipsis"
+              data-adapttable-part="page-ellipsis"
+              aria-hidden="true"
               >…</span
             >
           } @else {
             <button
-              mat-button
+              [matButton]="slot.item === p.page ? 'tonal' : 'text'"
               type="button"
               class="adapt-material-page-number"
+              data-adapttable-part="page-number"
               [attr.aria-label]="l.goToPage(+slot.item)"
               [attr.aria-current]="slot.item === p.page ? 'page' : null"
               (click)="p.onPageChange(+slot.item)"
@@ -111,6 +117,7 @@ import { MatInputModule } from "@angular/material/input";
           mat-button
           type="button"
           class="adapt-material-page-next"
+          data-adapttable-part="page-next"
           [attr.aria-label]="l.nextPage"
           [disabled]="p.page >= p.totalPages"
           (click)="p.onPageChange(p.page + 1)"

@@ -3,10 +3,12 @@
  */
 import {
   AdaptCommandEmpty,
+  AdaptCommandField,
   AdaptCommandPaletteChrome,
   ADAPTTABLE_PALETTE_OPEN,
+  type CommandInputSlotProps,
+  type CommandItemSlotProps,
   type CommandPaletteInjectOptions,
-  commandPaletteInputValue,
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
   injectCommandPalette,
@@ -18,14 +20,11 @@ import {
 } from "@adapttable/spartan";
 import { NgTemplateOutlet } from "@angular/common";
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
-  type ElementRef,
   inject,
   input,
-  viewChild,
 } from "@angular/core";
 import {
   BrnDialog,
@@ -71,13 +70,14 @@ class AdaptCommandSurface {
 
 /** The search box. @internal */
 @Component({
-  imports: [HlmInput],
+  imports: [AdaptCommandField, HlmInput],
   selector: "adapt-command-input",
+  host: { "(keydown)": "keepInside($event)" },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <input
       adaptHlmInput
-      #box
+      [adaptCommandField]="props()"
       type="text"
       data-adapttable-part="command-input"
       role="combobox"
@@ -88,44 +88,18 @@ class AdaptCommandSurface {
       [attr.placeholder]="field().placeholder"
       [value]="field().value"
       style="font: inherit; width: 100%; padding: 0.5em; box-sizing: border-box"
-      (input)="changed($event)"
-      (keydown)="onKeyDown($event)"
     />
   `,
 })
 export class AdaptCommandInput {
   /** The combobox props the chrome computed. */
-  readonly props = input.required<{
-    readonly inputProps: {
-      readonly value: string;
-      readonly onChange: (next: string) => void;
-      readonly onKeyDown: (event: KeyboardEvent) => void;
-      readonly ref: (element: HTMLInputElement | null) => void;
-      readonly "aria-controls": string;
-      readonly "aria-activedescendant": string | undefined;
-      readonly "aria-label": string;
-      readonly placeholder: string;
-    };
-  }>();
-  private readonly box =
-    viewChild.required<ElementRef<HTMLInputElement>>("box");
+  readonly props = input.required<CommandInputSlotProps>();
   /** The input's own props. */
   protected readonly field = computed(() => this.props().inputProps);
 
-  constructor() {
-    afterNextRender(() => {
-      this.field().ref(this.box().nativeElement);
-    });
-  }
-
-  protected onKeyDown(event: KeyboardEvent): void {
-    this.field().onKeyDown(event);
+  /** A key the palette took goes no further than the search box. */
+  protected keepInside(event: KeyboardEvent): void {
     if (event.defaultPrevented) event.stopPropagation();
-  }
-
-  /** Report the typed value. */
-  protected changed(event: Event): void {
-    this.field().onChange(commandPaletteInputValue(event));
   }
 }
 
@@ -155,17 +129,7 @@ export class AdaptCommandInput {
 })
 export class AdaptCommandItem {
   /** The row's props. */
-  readonly props = input.required<{
-    readonly command: { readonly label: string; readonly disabled?: boolean };
-    readonly active: boolean;
-    readonly itemProps: {
-      readonly id: string;
-      readonly "aria-selected": boolean;
-      readonly "aria-disabled": boolean | undefined;
-      readonly onClick: () => void;
-      readonly onMouseEnter: () => void;
-    };
-  }>();
+  readonly props = input.required<CommandItemSlotProps>();
 }
 
 const SLOTS: CommandPaletteSlots = {
@@ -197,9 +161,8 @@ const SLOTS: CommandPaletteSlots = {
 export class AdaptCommandPaletteLive {
   /** The table's palette options. */
   readonly props = input.required<CommandPaletteInjectOptions>();
-  private readonly options = computed(() => this.props());
   /** The open state and the commands. */
-  readonly palette = injectCommandPalette(this.options);
+  readonly palette = injectCommandPalette(this.props);
   /** The kit's input, rows and empty line. */
   readonly slots = SLOTS;
 }

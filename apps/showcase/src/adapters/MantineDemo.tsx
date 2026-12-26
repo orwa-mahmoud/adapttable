@@ -2,6 +2,7 @@ import type { ColumnLayoutState } from "@adapttable/core";
 import { getDirection } from "@adapttable/i18n";
 import { DataTable } from "@adapttable/mantine";
 import { bulkActions as bulkActions_ } from "@adapttable/mantine/bulk-actions";
+import { cards } from "@adapttable/mantine/cards";
 import { cellNavigation as cellNavigation_ } from "@adapttable/mantine/cell-navigation";
 import { collapsibleColumnGroups as columnGroups_ } from "@adapttable/mantine/column-groups";
 import { columnMenu as columnMenu_ } from "@adapttable/mantine/column-menu";
@@ -29,14 +30,18 @@ import { nestedTable as nestedTable_ } from "@adapttable/mantine/nested-table";
 import { print as print_ } from "@adapttable/mantine/print";
 import { resizableColumns as resizableColumns_ } from "@adapttable/mantine/resizable-columns";
 import { rowActions as rowActions_ } from "@adapttable/mantine/row-actions";
+import { rowPinning } from "@adapttable/mantine/row-pinning";
 import { rowReorder as rowReorder_ } from "@adapttable/mantine/row-reorder";
 import { savedViews as savedViews_ } from "@adapttable/mantine/saved-views";
+import { search } from "@adapttable/mantine/search";
+import { selection as selection_ } from "@adapttable/mantine/selection";
 import { sidePanel as sidePanel_ } from "@adapttable/mantine/side-panel";
 import {
   selectionStats as selectionStats_,
   statusBar as statusBar_,
 } from "@adapttable/mantine/status-bar";
 import { tree as tree_ } from "@adapttable/mantine/tree";
+import { urlState } from "@adapttable/mantine/url-state";
 import type {
   ColumnDef,
   FeatureProps,
@@ -48,6 +53,9 @@ import { kitChromeFeatures } from "./chromeFeatures";
 
 /** This kit's factories, handed to the shared builder. */
 const KIT_CHROME = {
+  cards,
+  search,
+  urlState,
   cellNavigation: cellNavigation_,
   columnSelectionCheckbox: columnSelection_,
   densityChooser: densityChooser_,
@@ -65,6 +73,7 @@ const KIT_CHROME = {
   print: print_,
   resizableColumns: resizableColumns_,
   rowActions: rowActions_,
+  rowPinning,
   savedViews: savedViews_,
   undoRedoButtons: undoRedoButtons_,
   bulkActions: bulkActions_,
@@ -75,6 +84,7 @@ const KIT_CHROME = {
   filters: filters_,
   filterTypes: filterTypes_,
   findInTable: findInTable_,
+  selection: selection_,
   selectionStats: selectionStats_,
   sidePanel: sidePanel_,
   statusBar: statusBar_,
@@ -158,7 +168,7 @@ const nestedOrders = (row: Person) => ({
       data={demoOrders(row)}
       columns={DEMO_ORDER_COLUMNS}
       rowKey={(order) => order.id}
-      features={nestedInnerFeatures<DemoOrder>()}
+      features={[cards(), ...nestedInnerFeatures<DemoOrder>()]}
     />
   ),
 });
@@ -208,6 +218,7 @@ export function MantineDemo({
   columnMenu,
   filterControls,
   bulkActions,
+  rowSelection,
   statusBar,
   contextMenu,
   densityChooser,
@@ -273,6 +284,8 @@ export function MantineDemo({
   /** Bulk actions, which are what turn row selection on. Defaults to on
    *  unless the page is focused. */
   bulkActions?: boolean;
+  /** Row selection with no bulk bar. */
+  rowSelection?: boolean;
   statusBar?: boolean;
   contextMenu?: boolean;
   densityChooser?: boolean;
@@ -397,6 +410,7 @@ export function MantineDemo({
                   undoRedoButtons,
                   urlKey,
                   bulkActions,
+                  rowSelection,
                   bulkActionList: makeBulkActions(locale, demoRowHandlers),
                   collapsibleColumnGroups: columns.collapsibleColumnGroups,
                   columnMenu,

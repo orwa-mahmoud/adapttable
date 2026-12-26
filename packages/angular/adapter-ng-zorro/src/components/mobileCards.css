@@ -1,42 +1,122 @@
-/* The kit keeps its card and controls; the field body responds to its own width. */
-.adapt-ng-zorro-mobile .adapt-card-fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-  gap: 0.75rem;
-  margin-block: 0.75rem;
+/* A row card is NG-ZORRO's small card: the controls and the row's title in
+   its head, one field to a line in its body, the actions in its action bar. */
+.adapt-ng-zorro-mobile .adapt-ng-zorro-card {
   min-inline-size: 0;
 }
-.adapt-ng-zorro-mobile .adapt-card-fields > [data-adapttable-part="card-row"] {
+.adapt-ng-zorro-mobile .adapt-ng-zorro-card-selected {
+  border-color: var(--ant-primary-color, #1677ff);
+  box-shadow: inset 0 0 0 1px var(--ant-primary-color, #1677ff);
+}
+.adapt-ng-zorro-mobile .adapt-ng-zorro-card .ant-card-head-title {
+  overflow: visible;
+  white-space: normal;
+}
+.adapt-ng-zorro-mobile .adapt-ng-zorro-card-head {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.25rem;
+  align-items: center;
+  gap: 8px;
   min-inline-size: 0;
-  padding: 0.625rem;
-  border: 0;
-  border-radius: 0.375rem;
-  background: var(
-    --ant-color-fill-quaternary,
-    color-mix(in srgb, currentColor 4%, transparent)
-  );
-  overflow-wrap: anywhere;
 }
-.adapt-ng-zorro-mobile .adapt-card-fields > [data-card-identity] {
-  padding: 0;
-  background: transparent;
+.adapt-ng-zorro-mobile
+  .ant-card-head:has(> .ant-card-head-wrapper .adapt-ng-zorro-card-head:empty),
+.adapt-ng-zorro-mobile
+  .ant-card-actions:has(.adapt-ng-zorro-card-footer:empty) {
+  display: none;
+}
+.adapt-ng-zorro-mobile .adapt-ng-zorro-card-title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
   font-size: 1rem;
   font-weight: 600;
 }
-.adapt-ng-zorro-mobile .adapt-card-fields [data-adapttable-part="card-label"] {
-  flex: none;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  font-weight: 500;
+.adapt-ng-zorro-mobile
+  .adapt-ng-zorro-card-title
+  .ant-descriptions-item-content {
+  font: inherit;
+  color: inherit;
 }
-.adapt-ng-zorro-mobile .adapt-card-fields [data-adapttable-part="card-value"] {
+/* The detail toggle closes the head line. */
+.adapt-ng-zorro-mobile .adapt-ng-zorro-card-head adapt-expand-toggle > button {
+  order: 1;
+  margin-inline-start: auto;
+}
+.adapt-ng-zorro-mobile .adapt-ng-zorro-card .ant-card-actions > li {
+  margin: 0;
+  text-align: start;
+}
+.adapt-ng-zorro-mobile .adapt-ng-zorro-card .ant-card-actions > li > span {
   display: block;
-  flex: 1 1 auto;
-  inline-size: 100%;
+  cursor: auto;
+}
+.adapt-ng-zorro-mobile .adapt-ng-zorro-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  padding: 8px 12px;
+}
+.adapt-ng-zorro-mobile
+  .adapt-ng-zorro-card
+  [data-adapttable-part="card-detail"] {
+  margin-block-start: 12px;
+}
+
+/* Fields, in a card and in the summary: the label beside its value. */
+.adapt-ng-zorro-mobile .adapt-card-fields {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.adapt-ng-zorro-mobile [data-adapttable-part="card-row"] {
+  min-inline-size: 0;
+}
+.adapt-ng-zorro-mobile
+  [data-adapttable-part="card-row"]
+  + [data-adapttable-part="card-row"] {
+  margin-block-start: 8px;
+}
+.adapt-ng-zorro-mobile .adapt-card-fields > [data-adapttable-part="card-row"] {
+  margin-block-start: 0;
+}
+.adapt-ng-zorro-mobile
+  [data-adapttable-part="card-row"]
+  > .ant-descriptions-view
+  > table {
+  table-layout: fixed;
+  width: 100%;
+}
+.adapt-ng-zorro-mobile
+  [data-adapttable-part="card-row"]
+  .ant-descriptions-row
+  > td {
+  padding-block-end: 0;
+}
+.adapt-ng-zorro-mobile
+  [data-adapttable-part="card-row"]
+  .ant-descriptions-item-container {
+  display: grid;
+  grid-template-columns: minmax(6rem, 2fr) minmax(0, 3fr);
+  column-gap: 12px;
+  align-items: baseline;
+  min-inline-size: 0;
+}
+.adapt-ng-zorro-mobile
+  [data-adapttable-part="card-row"][data-card-identity]
+  .ant-descriptions-item-container {
+  grid-template-columns: minmax(0, 1fr);
+}
+.adapt-ng-zorro-mobile
+  [data-adapttable-part="card-row"][data-card-identity]
+  .ant-descriptions-item-label {
+  display: none;
+}
+.adapt-ng-zorro-mobile [data-adapttable-part="card-label"] {
+  color: color-mix(in srgb, currentColor 65%, transparent);
+  font-size: 12px;
+}
+.adapt-ng-zorro-mobile [data-adapttable-part="card-value"] {
+  display: block;
   min-inline-size: 0;
   margin: 0;
   text-align: start;
@@ -46,21 +126,25 @@
 .adapt-ng-zorro-mobile [data-adapttable-part="card-actions"] {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-block-start: 0.75rem;
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid
-    color-mix(in srgb, currentColor 15%, transparent);
+  gap: 8px;
+  margin-inline-start: auto;
 }
-.adapt-ng-zorro-mobile [data-adapttable-part="card"][data-selected] {
-  outline: 2px solid var(--ant-primary-color, #1677ff);
-  outline-offset: -2px;
+/* Compact density halves the gaps between fields. */
+[data-density="compact"] .adapt-ng-zorro-mobile .adapt-card-fields {
+  gap: 4px;
 }
-.adapt-ng-zorro-mobile
-  .adapt-card-fields
-  > nz-descriptions
-  > .ant-descriptions-view
-  > table {
-  table-layout: fixed;
-  width: 100%;
+[data-density="compact"]
+  .adapt-ng-zorro-mobile
+  [data-adapttable-part="card-row"] {
+  column-gap: 6px;
+}
+/* In a card the tree's chevron takes a whole fingertip, unless a class of the
+   host's sizes it. */
+:where(
+  .adapt-ng-zorro-mobile
+    [data-adapttable-part="card"]
+    [data-adapttable-part="tree-toggle"]
+) {
+  min-width: 44px;
+  min-height: 44px;
 }

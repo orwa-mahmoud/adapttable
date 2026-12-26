@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -155,17 +162,6 @@
       [data-theme="dark"] .at-fallback a {
         color: #a5b4fc;
       }
-      .at-fallback {
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-        overflow-wrap: anywhere;
-      }
-      .at-fallback pre {
-        box-sizing: border-box;
-        max-width: 100%;
-        min-width: 0;
-      }
     </style>
   </head>
   <body>
@@ -180,7 +176,7 @@
         <p>A framework-neutral @adapttable/core provides the data engine; @adapttable/vue connects it to Vue. Add features through explicit imports. The visible controls are Vuetify's VTable, VMenu, VDialog, VCard, VSelect, VCheckboxBtn and VBtn.</p>
         <p>That is the whole trade: one model to learn, and a table that belongs in a Vuetify app rather than sitting inside one.</p>
         <h2>Install</h2>
-        <pre><code>pnpm add @adapttable/vuetify @adapttable/vue @adapttable/core vuetify</code></pre>
+        <pre><code>pnpm add @adapttable/vuetify @adapttable/vue @adapttable/core vuetify@^4.2.4</code></pre>
         <h2>Every feature, on its own page</h2>
         <ul>
           <li><a href="/vue/demo/vuetify/filtering/">Filtering in Vuetify</a> — Ranges, selects, an AND/OR tree and chips — all in the URL.</li>
@@ -196,7 +192,7 @@
           <li><a href="/vue/demo/vuetify/export/">CSV export in Vuetify</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/vue/demo/vuetify/scale/">Row and column virtualization in Vuetify</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/vue/demo/vuetify/tree/">Tree data in Vuetify</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/vue/demo/vuetify/mobile-cards/">Mobile cards in Vuetify</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/vue/demo/vuetify/mobile-cards/">Mobile cards in Vuetify</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/vue/demo/vuetify/pivot/">Pivot tables in Vuetify</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/vue/demo/vuetify/saved-views/">Saved views in Vuetify</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/vue/demo/vuetify/formulas/">Spreadsheet formulas in Vuetify</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

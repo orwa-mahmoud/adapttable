@@ -5,6 +5,7 @@
  */
 import {
   type FeatureProviderProps,
+  TABLE_RUNTIME_RENDER,
   type TableFeature,
   type TableRuntimeView,
   useTableRuntime,
@@ -37,7 +38,11 @@ function publishedProbe<TRow extends ProbeRow>(
     });
     return children;
   }
-  return { id: "published-probe", provider: { Provider } };
+  return {
+    id: "published-probe",
+    provider: { Provider },
+    renders: [TABLE_RUNTIME_RENDER],
+  };
 }
 
 /** Whether a row object carries a `name` field worth declaring a column for. */
@@ -71,7 +76,6 @@ export function RealTable<TRow extends ProbeRow>({
         }
         rowKey={(row) => row.id}
         features={features}
-        urlSync={false}
       />
     </div>
   );

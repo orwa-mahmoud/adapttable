@@ -1,9 +1,10 @@
 import {
+  ASSISTANT_MENU_PROPS,
   assistantExampleIds,
   type TableAssistantMenuProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
-import { defineComponent, h, type PropType, shallowRef, watch } from "vue";
+import { defineComponent, h, shallowRef, watch } from "vue";
 
 import { HeadlessMenu, headlessMenuItem } from "../controls/menu";
 
@@ -35,7 +36,7 @@ export const HeadlessExamplesMenu = defineComponent(
     const generation = shallowRef(0);
     watch(
       [
-        active,
+        () => active.value,
         () => props.disabled,
         () => assistantExampleIds(props.items),
         () => props.onSelect,
@@ -74,29 +75,6 @@ export const HeadlessExamplesMenu = defineComponent(
   },
   {
     name: "HeadlessExamplesMenu",
-    props: {
-      label: { type: String as PropType<TableAssistantMenuProps["label"]> },
-      part: { type: String as PropType<TableAssistantMenuProps["part"]> },
-      className: {
-        type: String as PropType<TableAssistantMenuProps["className"]>,
-      },
-      icon: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          TableAssistantMenuProps["icon"]
-        >,
-        default: undefined,
-      },
-      disabled: {
-        type: Boolean as PropType<TableAssistantMenuProps["disabled"]>,
-        default: undefined,
-      },
-      items: { type: Array as PropType<TableAssistantMenuProps["items"]> },
-      onSelect: {
-        type: Function as PropType<TableAssistantMenuProps["onSelect"]>,
-      },
-      maxHeight: {
-        type: String as PropType<TableAssistantMenuProps["maxHeight"]>,
-      },
-    },
+    props: ASSISTANT_MENU_PROPS,
   }
 );

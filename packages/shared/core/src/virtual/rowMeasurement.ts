@@ -6,6 +6,74 @@
  */
 
 /**
+ * What {@link shownItemSize} asks of a virtualizer.
+ *
+ * @public
+ */
+export interface MeasuringVirtualizer<TElement, TKey> {
+  /** The index an element states. */
+  readonly indexFromElement: (element: TElement) => number;
+  /** The sizes measured so far, by key. */
+  readonly itemSizeCache: ReadonlyMap<TKey, number>;
+  /** Its key and estimate readers. */
+  readonly options: {
+    readonly getItemKey: (index: number) => TKey;
+    readonly estimateSize: (index: number) => number;
+  };
+}
+
+/**
+ * The size to record for a measured item. An item of a list that is not shown,
+ * as in a closed tab, measures nothing: taken as its size, every row would fit
+ * the window and be drawn. Such an item keeps the size it had, or its estimate.
+ *
+ * @param size - What the element measures.
+ * @param element - The measured element.
+ * @param virtualizer - The virtualizer that measures it.
+ * @returns `size`, or the size already in use while the list is not shown.
+ *
+ * @public
+ */
+export function shownItemSize<TElement extends Element, TKey>(
+  size: number,
+  element: TElement,
+  virtualizer: MeasuringVirtualizer<TElement, TKey>
+): number {
+  // An item the app hides in a list that is shown does take no room.
+  if (size > 0 || (element.parentElement?.offsetHeight ?? 0) > 0) return size;
+  const index = virtualizer.indexFromElement(element);
+  const { getItemKey, estimateSize } = virtualizer.options;
+  return (
+    virtualizer.itemSizeCache.get(getItemKey(index)) ?? estimateSize(index)
+  );
+}
+
+/** How many sizes of rows that left are kept, for the ones that come back. */
+const SPARE_SIZES = 5000;
+
+/**
+ * Drop the sizes a virtualizer keeps for rows its list no longer holds, once
+ * they outnumber the ones it does. The virtualizer keeps every size it ever
+ * measured, and a live feed brings new rows for as long as the page is open.
+ *
+ * @param sizes - The virtualizer's sizes, by key.
+ * @param count - How many items the list holds.
+ * @param keyAt - The key of the item at an index.
+ *
+ * @public
+ */
+export function trimItemSizes<TKey>(
+  sizes: Map<TKey, number>,
+  count: number,
+  keyAt: (index: number) => TKey
+): void {
+  if (sizes.size <= 2 * count + SPARE_SIZES) return;
+  const held = new Set<TKey>();
+  for (let index = 0; index < count; index++) held.add(keyAt(index));
+  for (const key of sizes.keys()) if (!held.has(key)) sizes.delete(key);
+}
+
+/**
  * Measures each windowed row together with its open detail panel.
  *
  * A `<tr>` cannot contain its detail panel, so one item is two elements;
@@ -81,7 +149,8 @@ export class RowPairMeasureController {
       this.#owners.delete(previous);
     }
     pair[half] = node;
-    this.#pairs.set(index, pair);
+    if (pair.row || pair.detail) this.#pairs.set(index, pair);
+    else this.#pairs.delete(index);
     if (node) {
       this.#owners.set(node, index);
       this.#observer?.observe(node);

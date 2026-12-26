@@ -89,7 +89,7 @@ it("keeps Vuetify compound-host ownership and native ARIA, events and refs", asy
   expect(target).toHaveBeenLastCalledWith(null);
 });
 
-it("releases replaced refs and resolves the documented controlRef to a focusable input", async () => {
+it("releases replaced refs and hands over the select's focusable input", async () => {
   const first = vi.fn();
   const second = vi.fn();
   const current = ref(first);

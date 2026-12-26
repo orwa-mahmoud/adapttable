@@ -1,11 +1,15 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
   type DataTableClassNames,
-  FULLSCREEN_MODEL,
+  eventHandlers,
+  isDangerColor,
+  rowActionAttrs,
   rowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
   scheduleTick,
-  useFeatureState,
+  useFullscreenContainer,
+  useMenuTrigger,
   withProps,
 } from "@adapttable/vue/adapter";
 import {
@@ -13,14 +17,12 @@ import {
   defineComponent,
   Fragment,
   h,
-  mergeProps,
   shallowRef,
   type VNode,
 } from "vue";
 import { VaDropdownContent } from "vuestic-ui";
 
 import { vuesticButton } from "./controls/button";
-import { eventHandlers } from "./controls/handlers";
 import { vuesticMenuItem, vuesticMenuList } from "./controls/menu";
 import { focusOnOpen, handleMenuKey } from "./controls/menuKeyboard";
 import { VuesticAnchoredPopover } from "./overlays/AnchoredPopover";
@@ -41,28 +43,14 @@ const actionProps = {
 
 const VuesticRowActionsPresentation = defineComponent(
   (props: VuesticRowActionsProps<unknown>) => {
-    const trigger = shallowRef<HTMLElement | null>(null);
-    const fullscreen = useFeatureState(FULLSCREEN_MODEL);
+    const { trigger, setTrigger, returnToTrigger } = useMenuTrigger();
+    const container = useFullscreenContainer();
     // The trigger is the table's own button, so its expanded state is
     // tracked here and written to it.
     const open = shallowRef(false);
     const focusMenu = focusOnOpen(scheduleTick);
-    const setTrigger = (element: HTMLElement | null) => {
-      trigger.value = element;
-    };
-    const returnToTrigger = () => {
-      if (trigger.value?.isConnected)
-        trigger.value.focus({ preventScroll: true });
-    };
     const attrs = (action: RowActionControl<unknown>) =>
-      mergeProps(
-        {
-          key: action.key,
-          class: props.classNames.actionButton,
-          onClick: (event: MouseEvent) => event.stopPropagation(),
-        },
-        action.attrs
-      );
+      rowActionAttrs(action, props.classNames.actionButton);
     const menuItem = (action: RowActionControl<unknown>) => {
       const { onClick, ...rest } = attrs(action);
       const handlers = eventHandlers<MouseEvent>(onClick);
@@ -70,13 +58,15 @@ const VuesticRowActionsPresentation = defineComponent(
         {
           ...rest,
           type: undefined,
+          "data-danger": isDangerColor(action.action.color) ? "" : undefined,
           onClick: (event: MouseEvent) => {
             open.value = false;
             returnToTrigger();
             for (const handler of handlers) handler(event);
           },
         },
-        action.label
+        action.label,
+        rowActionIconOnly(action) ? () => rowActionContent(action) : undefined
       );
     };
     const menuKeydown = (event: KeyboardEvent) => {
@@ -88,7 +78,11 @@ const VuesticRowActionsPresentation = defineComponent(
         returnToTrigger();
       }
     };
+    // The dropdown is drawn from the first opening on: a row whose menu was
+    // never opened holds its trigger only.
+    let opened = false;
     return () => {
+      opened ||= open.value;
       if (props.layout !== "menu" || props.controls.length === 0)
         return h(
           Fragment,
@@ -130,36 +124,40 @@ const VuesticRowActionsPresentation = defineComponent(
             },
             "⋮"
           ),
-          h(
-            VuesticAnchoredPopover,
-            {
-              open: open.value,
-              anchor: trigger.value,
-              container: fullscreen.value?.container ?? undefined,
-              placement: "bottom-end",
-              onOutside: () => {
-                open.value = false;
-              },
-            },
-            {
-              default: () =>
-                h(
-                  VaDropdownContent,
-                  { class: "adapttable-vuestic-ui-menu" },
-                  {
-                    default: () =>
-                      vuesticMenuList(
-                        {
-                          ref: focusMenu,
-                          "aria-label": props.label,
-                          onKeydown: menuKeydown,
-                        },
-                        props.controls.map(menuItem)
-                      ),
-                  }
-                ),
-            }
-          ),
+          opened
+            ? h(
+                VuesticAnchoredPopover,
+                {
+                  open: open.value,
+                  anchor: trigger.value,
+                  container: container(),
+                  placement: "bottom-end",
+                  onOutside: () => {
+                    open.value = false;
+                  },
+                },
+                {
+                  default: () =>
+                    h(
+                      VaDropdownContent,
+                      { class: "adapttable-vuestic-ui-menu" },
+                      {
+                        default: () =>
+                          vuesticMenuList(
+                            {
+                              ref: focusMenu,
+                              "data-adapttable-part": "row-actions-list",
+                              class: props.classNames.rowActionsList,
+                              "aria-label": props.label,
+                              onKeydown: menuKeydown,
+                            },
+                            props.controls.map(menuItem)
+                          ),
+                      }
+                    ),
+                }
+              )
+            : null,
         ]
       );
     };

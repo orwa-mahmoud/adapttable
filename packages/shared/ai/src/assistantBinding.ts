@@ -71,7 +71,7 @@ export interface AssistantBindingOptions extends Omit<
 
 /** The option when it was given, else the table's own, else nothing. */
 function given<T>(own: T | null | undefined, table: T | null | undefined) {
-  return own !== undefined ? (own ?? null) : (table ?? null);
+  return own === undefined ? (table ?? null) : own;
 }
 
 /**
@@ -403,9 +403,10 @@ export interface TableAssistantState {
   /** The last failure, cleared by the next successful turn. */
   readonly error: string | undefined;
   /**
-   * The machine code behind `error`, when a turn ended with work
-   * pending. A surface with labels turns it into a sentence for the reader;
-   * the message beside it is written for whoever is debugging the turn.
+   * The machine code behind `error`, when a turn ended with work pending,
+   * its request failed (`request-failed`) or its undo was refused
+   * (`undo-failed`). A surface with labels turns it into a sentence for the
+   * reader; the message beside it is written for whoever is debugging the turn.
    */
   readonly errorCode: string | undefined;
 }

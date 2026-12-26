@@ -3,8 +3,8 @@ import {
   type GroupingPanelSlots,
   toVueAttrs,
 } from "@adapttable/vue/adapter";
-import { NCard, NCheckbox, NFlex, NTag, NText } from "naive-ui";
-import { type ComputedRef, h } from "vue";
+import { NCard, NCheckbox, NFlex, NTag, NText, useThemeVars } from "naive-ui";
+import { computed, type ComputedRef, h } from "vue";
 
 import { naiveButton } from "../controls/button";
 import { naiveSelect } from "../controls/select";
@@ -25,9 +25,18 @@ function aggregationOption(
     { default: () => option.label }
   );
 }
+/**
+ * The panel's controls. Call it while the panel sets up: the drop targets
+ * take their colours from the Naive UI theme in force around the panel.
+ */
 export function naiveGroupingControls(
   names: ComputedRef<DataTableClassNames>
 ): GroupingPanelSlots {
+  const theme = useThemeVars();
+  const targetColors = computed(() => ({
+    "--adapttable-naive-primary": theme.value.primaryColor,
+    "--adapttable-naive-error": theme.value.errorColor,
+  }));
   return {
     Surface: ({ children, label, mobile, ...attrs }) =>
       h(
@@ -39,6 +48,7 @@ export function naiveGroupingControls(
             "adapttable-naive-ui-grouping-layout",
             names.value.groupingPanel,
           ],
+          style: targetColors.value,
           role: "group",
           "aria-label": label,
           "data-mobile": mobile ? "" : undefined,
@@ -77,13 +87,12 @@ export function naiveGroupingControls(
       removeLabel,
       ...attrs
     }) =>
+      // The tag is the chip. Its own close button takes no label, part or
+      // class, so the remove control stays a button of the kit inside it.
       h(
-        NFlex,
+        NTag,
         {
           ...attrs,
-          inline: true,
-          align: "center",
-          size: 4,
           class: names.value.groupingChip,
           "data-level": level,
         },
@@ -96,7 +105,8 @@ export function naiveGroupingControls(
                 class: names.value.groupingChipHandle,
                 "data-adapttable-part": "grouping-chip-handle",
               },
-              `${level}. ${label}`
+              `${level}. ${label}`,
+              { text: true }
             ),
             naiveButton(
               {
@@ -105,7 +115,8 @@ export function naiveGroupingControls(
                 "data-adapttable-part": "grouping-chip-remove",
                 onClick: onRemove,
               },
-              "×"
+              "×",
+              { text: true }
             ),
           ],
         }

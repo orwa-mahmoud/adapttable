@@ -7,21 +7,23 @@
  * cells host. The kit's public `AdaptDesktopTable` keeps the same inputs
  * and forwards them here.
  */
-import type { Attrs } from "@adapttable/angular";
+import type { Attrs, rowReorderModel } from "@adapttable/angular";
+import type { CssProperties } from "@adapttable/core";
 import { PIN_Z } from "@adapttable/core/binding";
-import { NgTemplateOutlet } from "@angular/common";
+import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
   afterEveryRender,
-  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   Directive,
   ElementRef,
   inject,
   type Injector,
   input,
+  signal,
   type TemplateRef,
-  viewChild,
+  ViewChild,
 } from "@angular/core";
 
 import { AdaptAttrs } from "../attrs";
@@ -32,14 +34,22 @@ import {
   AdaptHeaderActions,
 } from "../cell";
 import { AdaptExtraRowContent } from "../rows/extraRowContent";
+import type { RowReorderState } from "../rows/rowReorder";
 import { AdaptSlot } from "../slots";
-import { AdaptRowDetail } from "../tree/nestedTable";
 import { AdaptColumnSpacer } from "../virtual/columnSpacer";
 import { AdaptDesktopTableModel } from "./desktopTableModel";
 import { RAIL_ROOM_PROPERTY } from "./railRoom";
 import { type BodyRow } from "./tableSurfaceHost";
 
 type RailPart = "expand" | "reorder" | "selection";
+
+/** What `rowReorder()` brings for the rows drawn here. */
+type DesktopDrag<TRow> = ReturnType<
+  NonNullable<ReturnType<typeof rowReorderModel<TRow>>>
+>["desktop"];
+type DrawnRowReorder<TRow> = RowReorderState<TRow> & {
+  readonly desktop?: DesktopDrag<TRow>;
+};
 
 /** The row parts this structure writes, named once for its template. */
 const STRUCTURE_ROW_PARTS = {
@@ -52,10 +62,10 @@ const STRUCTURE_ROW_PARTS = {
 type MeasuredRail = RailPart | "actions";
 
 /** Writes the measured rail widths onto the table, without another render. */
-function publishRailLead(element: HTMLElement): void {
-  const row = element.closest("tr");
-  const table = element.closest("table");
-  if (!row || !table) return;
+function publishRailLead(
+  row: HTMLTableRowElement,
+  table: HTMLTableElement
+): void {
   const width = (part: MeasuredRail): number => {
     const rail = row.querySelector<HTMLElement>(
       `[data-adapttable-part="${part}-header"]`
@@ -84,40 +94,50 @@ function publishRailLead(element: HTMLElement): void {
  * the table's minimum width holds them all.
  * The width comes from layout, because kit padding changes the rail the
  * shared minimum describes. The result is a custom property on the table,
- * so measuring does not render the table again.
+ * so measuring does not render the table again. Rails are measured when one
+ * arrives, leaves or changes size: reading them on every render would force
+ * a layout each time.
  */
 @Directive({ selector: "[adaptRail]" })
 class AdaptRailProbe {
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  readonly adaptRail = input.required<MeasuredRail>();
-
   constructor() {
-    // A kit's attribute binding rewrites the table's style attribute. Publish
-    // again after every render so the custom properties survive that write.
+    const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    let row: HTMLTableRowElement | null = null;
+    let table: HTMLTableElement | null = null;
+    let observer: ResizeObserver | undefined;
+    let frame = 0;
+    const publish = (): void => {
+      if (row && table?.isConnected) publishRailLead(row, table);
+    };
     afterEveryRender(() => {
-      publishRailLead(this.host.nativeElement);
-    });
-    afterRenderEffect((onCleanup) => {
-      this.adaptRail();
-      const element = this.host.nativeElement;
+      if (table) {
+        // A kit that binds the table's whole style attribute drops the
+        // custom properties with it; noticing that reads no layout.
+        if (!table.style.getPropertyValue(RAIL_ROOM_PROPERTY)) publish();
+        return;
+      }
+      row = element.closest("tr");
+      table = element.closest("table");
+      publish();
       if (typeof ResizeObserver === "undefined") return;
       // Publishing writes layout custom properties on the table, which can
       // resize the observed rail. Doing that inside ResizeObserver delivery
       // makes the browser report a ResizeObserver loop, so coalesce the
       // publish into the next animation frame instead.
-      let frame = 0;
-      const observer = new ResizeObserver(() => {
+      observer = new ResizeObserver(() => {
         if (frame) return;
         frame = requestAnimationFrame(() => {
           frame = 0;
-          publishRailLead(element);
+          publish();
         });
       });
-      observer.observe(element);
-      onCleanup(() => {
-        observer.disconnect();
-        if (frame) cancelAnimationFrame(frame);
-      });
+      observer.observe(element, { box: "border-box" });
+    });
+    inject(DestroyRef).onDestroy(() => {
+      observer?.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+      // The rail has left its row by now, so the rest are measured alone.
+      publish();
     });
   }
 }
@@ -152,18 +172,12 @@ export interface AdaptDesktopSlots {
   readonly headerCell: TemplateRef<unknown>;
   /** One body cell. */
   readonly cell: TemplateRef<unknown>;
-  /** The selection checkbox, in the header and on a row. */
-  readonly checkbox: TemplateRef<unknown>;
   /** The sort control. Outlets the caption the structure built. */
   readonly sortButton: TemplateRef<unknown>;
   /** The column resize control. */
   readonly resizeHandle: TemplateRef<unknown>;
   /** Wraps the header caption, sortable or not. */
   readonly headerCaption: TemplateRef<unknown>;
-  /** The rename control. Outlets the caption. */
-  readonly headerRename: TemplateRef<unknown>;
-  /** The row's action controls. */
-  readonly rowActions: TemplateRef<unknown>;
 }
 
 /**
@@ -182,8 +196,9 @@ export interface AdaptDesktopSlots {
     AdaptHeader,
     AdaptHeaderActions,
     AdaptRailProbe,
-    AdaptRowDetail,
+    NgComponentOutlet,
     AdaptSlot,
+    NgComponentOutlet,
     NgTemplateOutlet,
   ],
   templateUrl: "./desktopStructure.html",
@@ -208,7 +223,24 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
    * Absent, a slot keeps the injector of the component that declared it.
    */
   readonly slotInjector = input<Injector | "outlet" | undefined>(undefined);
-  private readonly insideTable = viewChild<TemplateRef<unknown>>("insideTable");
+  /**
+   * Static: the template is the first node of this view. A signal query over
+   * the view is dirtied by every row and cell the window inserts, and its next
+   * read walks them all.
+   */
+  @ViewChild("insideTable", { static: true })
+  private readonly insideTable: TemplateRef<unknown> | undefined;
+  private readonly box = signal<HTMLElement | null>(null);
+  /** Reports the box the structure draws, without a query over the rows. */
+  protected readonly boxAttrs: Attrs = {
+    ref: (element: HTMLElement | null) => {
+      this.box.set(element);
+    },
+  };
+
+  override scrollElement(): HTMLElement | null {
+    return this.box();
+  }
 
   /**
    * The head, body and summary, for a kit that stamps them inside its own
@@ -216,7 +248,7 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
    * is moved out by the HTML parser and breaks hydration.
    */
   bodyTemplate(): TemplateRef<unknown> | undefined {
-    return this.insideTable();
+    return this.insideTable;
   }
   /**
    * The inline size of the expand, reorder and selection rails.
@@ -231,41 +263,41 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
     "padding: 8px 12px; text-align: center"
   );
 
-  /** Drag markers for one body row. A summary row does not accept a drop. */
-  protected dragHandlers(entry: BodyRow<TRow>, summary: boolean) {
-    if (summary) {
-      return {
-        dragging: null,
-        drop: null,
-        onDragOver: null,
-        onDrop: null,
-      };
-    }
-    const reorder = this.view().reorder?.();
-    if (!reorder) {
-      return {
-        dragging: null,
-        drop: null,
-        onDragOver: null,
-        onDrop: null,
-      };
-    }
-    const marker = reorder.rowAttrs(this.rowId(entry.row), entry.index);
-    const props = reorder.dropProps(
-      entry.index,
-      entry.row,
-      this.view().table.windowStart()
+  /** What a drag draws on a body row. A summary row takes no part in one. */
+  private drag(summary: boolean): DesktopDrag<TRow> | undefined {
+    const reorder: DrawnRowReorder<TRow> | undefined = summary
+      ? undefined
+      : this.view().reorder?.();
+    return reorder?.desktop;
+  }
+
+  /** One body row's attributes. While rows can be reordered they take a drop. */
+  protected bodyRowAttrs(entry: BodyRow<TRow>, summary: boolean): Attrs {
+    return (
+      this.drag(summary)?.rowAttrs(entry, () =>
+        this.view().table.windowStart()
+      ) ?? entry.rowAttrs
     );
-    return {
-      dragging: marker["data-dragging"] ?? null,
-      drop: marker["data-drop"] ?? null,
-      onDragOver: (event: DragEvent) => {
-        props.onDragOver(event);
-      },
-      onDrop: (event: DragEvent) => {
-        props.onDrop(event);
-      },
-    };
+  }
+
+  /** The drag's marks and paint on one body row. */
+  protected dragMarkers(
+    entry: BodyRow<TRow>,
+    summary: boolean
+  ):
+    | {
+        readonly dragging: string | null;
+        readonly drop: string | null;
+        readonly paint: CssProperties | undefined;
+        readonly cells: CssProperties | undefined;
+      }
+    | undefined {
+    return this.drag(summary)?.marks(this.rowId(entry.row), entry.index);
+  }
+
+  /** A cell's attributes with the drop edge; the same record without one. */
+  protected painted(attrs: Attrs, paint: CssProperties | undefined): Attrs {
+    return (paint && this.drag(false)?.painted(attrs, paint)) ?? attrs;
   }
 
   /** The context a kit's row template renders. */
@@ -277,41 +309,27 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
       readonly inert?: boolean;
       readonly dragging?: string | null;
       readonly drop?: string | null;
-      readonly onDragOver?: ((event: DragEvent) => void) | null;
-      readonly onDrop?: ((event: DragEvent) => void) | null;
+      readonly paint?: CssProperties;
     }
   ) {
+    const own = part ? { ...attrs, "data-adapttable-part": part } : attrs;
     return {
       content,
       part,
-      attrs: part ? { ...attrs, "data-adapttable-part": part } : attrs,
+      attrs: this.painted(own, wiring?.paint),
       inert: wiring?.inert === true,
       dragging: wiring?.dragging ?? null,
       drop: wiring?.drop ?? null,
-      onDragOver: wiring?.onDragOver ?? null,
-      onDrop: wiring?.onDrop ?? null,
+      // The attributes carry the drop handlers; these stay for a kit that
+      // binds them itself.
+      onDragOver: null,
+      onDrop: null,
     };
   }
 
-  /**
-   * A pinned cell's attributes, shifted past the leading rails. The pin
-   * offset counts data columns only; the rails sit in front of them.
-   */
+  /** A pinned cell's attributes, shifted past the leading rails. */
   protected shiftedPin(attrs: Attrs): Attrs {
-    const style = attrs.style;
-    if (typeof style !== "object" || style === null) return attrs;
-    const record = style as Record<string, unknown> & {
-      insetInlineStart?: unknown;
-    };
-    const inset = record.insetInlineStart;
-    if (typeof inset !== "number") return attrs;
-    return {
-      ...attrs,
-      style: {
-        ...record,
-        insetInlineStart: `calc(var(--at-start-lead, 0px) + ${String(inset)}px)`,
-      },
-    };
+    return this.view().table.layout().drawing?.pastRails?.(attrs) ?? attrs;
   }
 
   /** Where a leading rail sticks once a data column is pinned to the start. */

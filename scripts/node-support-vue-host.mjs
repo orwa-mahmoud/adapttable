@@ -179,14 +179,22 @@ assert.equal(host.hostH, h);
 for (const route of ${JSON.stringify(routes)}) {
   assert.ok(Object.keys(host.entries[route]).length > 0, route + " has no ${mode} exports");
 }
-for (const forceMobile of [false, true]) {
+const render = async (props) => {
   const app = createSSRApp({ render: () => h(host.entries[${JSON.stringify(name)}].DataTable, {
-    data: [{ id: "proof", name: "Packed Node consumer" }],
     columns: [{ key: "name", header: "Person" }],
-    rowKey: row => row.id, urlSync: false, forceMobile,
+    rowKey: row => row.id, ...props,
   }) });
+  // A library component that did not load is a warning to Vue, and a hole in the page.
+  app.config.warnHandler = (message) => { throw new Error(message); };
   ${name === "@adapttable/vuetify" ? "app.use(host.createVuetify({ ssr: true }));" : ""}
-  const html = await renderToString(app);
+  return renderToString(app);
+};
+await render({ data: [], isLoading: true });
+for (const forceMobile of [false, true]) {
+  const html = await render({
+    data: [{ id: "proof", name: "Packed Node consumer" }],
+    forceMobile,
+  });
   assert.ok(html.includes("Packed Node consumer"), "Missing packed row");
   assert.ok(html.includes("Person"), "Missing column header");
 }

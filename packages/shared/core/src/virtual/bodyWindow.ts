@@ -229,7 +229,7 @@ export function chromeRenderModel<
     props.extraRows
   );
   const cellsByRow =
-    spannedCells !== bodyCells ? new Map(spannedCells) : bodyCells;
+    spannedCells === bodyCells ? bodyCells : new Map(spannedCells);
   const extraCoveredSlots = extraRowCoveredSlots(
     props.extraRows,
     (beforeRowId) =>
@@ -267,7 +267,14 @@ export function chromeRenderModel<
   };
 }
 
-export { RowPairMeasureController } from "./rowMeasurement";
+export { estimateBodyItemSize } from "./itemSize";
+export {
+  type MeasuringVirtualizer,
+  RowPairMeasureController,
+  shownItemSize,
+  trimItemSizes,
+} from "./rowMeasurement";
+export { withSourceIndices } from "./sourceIndices";
 export { SummaryCellsCache } from "./summaryCells";
 export type { BodyChrome } from "./viewportState";
 export {
@@ -276,6 +283,7 @@ export {
   fetchNextBodyPage,
   hasLoadedChildren,
   pinnedScrollRows,
+  watchBoxEnd,
 } from "./viewportState";
 export {
   explicitWindowChoice,
@@ -292,6 +300,8 @@ export type {
   ColumnSpacerSide,
   ColumnViewport,
   ColumnWindowPlan,
+  VirtualizeFeature,
+  WindowableBody,
   WindowVirtualizer,
 } from "./windowMath";
 export { readColumnViewport } from "./windowMath";
@@ -304,7 +314,6 @@ export {
   documentOffsetTop,
   EndReachedLatch,
   entryKeys,
-  estimateBodyItemSize,
   isBodyEligible,
   keyedWindow,
   materializeWindowRows,
@@ -318,5 +327,4 @@ export {
   virtualizeIgnoredOnPage,
   virtualListElement,
   windowGroupedEntries,
-  withSourceIndices,
 } from "./windowMath";

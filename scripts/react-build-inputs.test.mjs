@@ -68,10 +68,6 @@ for (const name of packages)
       )
     );
     const bundler = readFileSync(join(root, "tsdown.config.ts"), "utf8");
-    assert.ok(
-      bundler.includes('"babel-plugin-react-compiler"'),
-      "the original JS transform must remain configured"
-    );
     const entries = [...bundler.matchAll(/"(src\/[^"]+\.tsx?)"/g)].map(
       (match) => join(root, match[1])
     );

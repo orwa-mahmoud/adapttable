@@ -4,6 +4,7 @@
 
 ```ts
 
+import { CardLineItem } from '@adapttable/core/binding';
 import { FeatureRender as FeatureRender_2 } from '@adapttable/core/binding';
 import { FeatureSlotKey } from '@adapttable/core/binding';
 import { KeyedVirtualization } from '@adapttable/core';
@@ -24,12 +25,15 @@ export const KEYED_WINDOW_RENDER: FeatureRender<KeyedWindowSlotProps>;
 
 // @public
 export interface KeyedWindow extends KeyedVirtualization {
+    printing?: boolean;
     scrollToIndex?: (index: number) => void;
 }
 
 // @public
 export type KeyedWindowSlotProps = KeyedWindowSlotProps_2<KeyedWindow, ReactNode> & {
     listRoot?: RefObject<Element | null>;
+    cards?: readonly CardLineItem[];
+    printBox?: () => HTMLElement | null;
 };
 
 // @public
@@ -44,6 +48,10 @@ function useKeyedVirtualization_2(options: {
     scrollMargin?: number;
     getScrollElement?: () => Element | null;
     onEndReached?: () => void;
+    gap?: number;
+    indexAttribute?: string;
+    itemCount?: number;
+    lastItemOf?: (index: number) => number;
 }): KeyedVirtualization;
 
 // @public
@@ -54,6 +62,7 @@ export interface UseTableVirtualizationOptions<TRow> {
     enabled?: boolean;
     estimateSize?: number | ((index: number) => number);
     expandable?: boolean;
+    gap?: number;
     getScrollElement?: () => Element | null;
     onEndReached?: () => void;
     overscan?: number;

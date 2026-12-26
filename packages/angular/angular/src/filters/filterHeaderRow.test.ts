@@ -310,6 +310,38 @@ describe("AdaptFilterHeaderChrome", () => {
     expect(host.extra()).toMatchObject({ team: ["new"], tags: ["new"] });
   });
 
+  it.each(["team", "tags"])(
+    "says under the %s control that its choices did not load",
+    async (key) => {
+      const warn = vi
+        .spyOn(console, "warn")
+        .mockImplementation(() => undefined);
+      const { fixture, element, host } = await mount();
+      const lines = () =>
+        [
+          ...element.querySelectorAll(
+            '[data-adapttable-part="filter-options-error"]'
+          ),
+        ].map(
+          (line) =>
+            `${line.closest("th")?.dataset.columnKey ?? ""}: ${line.textContent}`
+        );
+      expect(lines()).toEqual([]);
+      host.defs.set(
+        DEFS.map((def) =>
+          def.key === key
+            ? { ...def, options: () => Promise.reject(new Error("offline")) }
+            : def
+        )
+      );
+      await fixture.whenStable();
+      await vi.waitFor(() => {
+        expect(lines()).toEqual([`${key}: ${defaultLabels.errorMessage}`]);
+      });
+      warn.mockRestore();
+    }
+  );
+
   it("writes every compact header widget", async () => {
     const { element, labeled, typeInto, choose, fixture } = await mount();
     expect(row(element)?.getAttribute("aria-label")).toBe(
@@ -363,11 +395,12 @@ describe("AdaptFilterHeaderChrome", () => {
     const { labeled, typeInto, fixture } = await mount((host) => {
       host.extra.set({ ageOp: "between", ageMin: "10", ageMax: "40" });
     });
-    const bounds = labeled("Age") as HTMLInputElement[];
-    expect(bounds).toHaveLength(2);
-    typeInto(bounds[1], "50");
+    const lower = labeled("Age From")[0] as HTMLInputElement | undefined;
+    const upper = labeled("Age To")[0] as HTMLInputElement | undefined;
+    expect(lower?.value).toBe("10");
+    typeInto(upper, "50");
     await fixture.whenStable();
-    expect(bounds[1]?.value).toBe("50");
+    expect(upper?.value).toBe("50");
   });
 
   it("pads the row, sticks cells, and hides when disabled or empty", async () => {

@@ -6,7 +6,7 @@ import {
 import { defaultLabels, withFilterType } from "@adapttable/core/binding";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { filterHeaderTestSlots } from "../internal/chromeTestSlots";
 import {
@@ -163,7 +163,7 @@ describe("FilterHeaderChrome", () => {
   it("writes a multi-select from the compact menu", () => {
     render(<Harness />);
     const tagsTrigger = screen
-      .getAllByLabelText("Tags")
+      .getAllByLabelText(`Tags: ${defaultLabels.boolAny}`)
       .find((element) => element.tagName === "SUMMARY");
     if (!tagsTrigger) throw new Error("Tags filter trigger was not rendered");
     fireEvent.click(tagsTrigger);
@@ -193,14 +193,14 @@ describe("FilterHeaderChrome", () => {
     expect(age).toHaveValue(30);
   });
 
-  it("writes the upper bound of a between pair", () => {
+  it("names each bound of a between pair, and writes the upper one", () => {
     render(
       <Harness extra={{ ageOp: "between", ageMin: "10", ageMax: "40" }} />
     );
-    const bounds = screen.getAllByLabelText("Age");
-    expect(bounds).toHaveLength(2);
-    fireEvent.change(bounds[1]!, { target: { value: "50" } });
-    expect(bounds[1]).toHaveValue(50);
+    expect(screen.getByLabelText("Age From")).toHaveValue(10);
+    const upper = screen.getByLabelText("Age To");
+    fireEvent.change(upper, { target: { value: "50" } });
+    expect(upper).toHaveValue(50);
   });
 
   it("renders nothing when disabled or defs are empty", () => {
@@ -389,4 +389,35 @@ describe("FilterHeaderControlChrome", () => {
     );
     expect(screen.getByLabelText("Name")).toBeVisible();
   });
+
+  it.each(["select", "multiSelect"] as const)(
+    "says under a %s that its choices did not load",
+    async (type) => {
+      const warn = vi
+        .spyOn(console, "warn")
+        .mockImplementation(() => undefined);
+      render(
+        <FilterHeaderControlChrome
+          slots={filterHeaderTestSlots}
+          def={{
+            key: "team",
+            type,
+            label: "Team",
+            options: () => Promise.reject(new Error("offline")),
+          }}
+          source={{
+            extra: {},
+            setExtra: () => undefined,
+            setExtras: () => undefined,
+          }}
+          labels={defaultLabels}
+        />
+      );
+      expect(screen.queryByRole("status")).toBeNull();
+      const line = await screen.findByRole("status");
+      expect(line).toHaveTextContent(defaultLabels.errorMessage);
+      expect(line.dataset.adapttablePart).toBe("filter-options-error");
+      warn.mockRestore();
+    }
+  );
 });

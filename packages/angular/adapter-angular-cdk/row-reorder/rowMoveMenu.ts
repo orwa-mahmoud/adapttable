@@ -3,7 +3,9 @@
  * dialog when the move policy asks for one.
  */
 import {
-  restoreFocusSoon,
+  AdaptMenuKeys,
+  AdaptPanelFocus,
+  injectRowMoveMenuSession,
   type RowMoveMenuSlotProps,
 } from "@adapttable/angular/adapter";
 import { AdaptCdkPopover } from "@adapttable/angular-cdk";
@@ -39,7 +41,7 @@ const REORDER_BUTTON = {
  * @public
  */
 @Component({
-  imports: [AdaptCdkPopover, A11yModule],
+  imports: [AdaptMenuKeys, AdaptPanelFocus, AdaptCdkPopover, A11yModule],
   selector: "adapt-row-move-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
@@ -51,7 +53,7 @@ const REORDER_BUTTON = {
         #popover
         [trigger]="triggerTemplate"
         [content]="content"
-        (openChange)="openChanged($event)"
+        (openChange)="session.openChanged($event)"
       />
       <ng-template #triggerTemplate let-toggle let-open="open">
         <button
@@ -70,10 +72,12 @@ const REORDER_BUTTON = {
       </ng-template>
       <ng-template #content>
         <div
-          role="menu"
-          [attr.aria-label]="p.label"
+          [attr.role]="p.confirmation ? null : 'menu'"
+          [attr.aria-label]="p.confirmation ? null : p.label"
           data-adapttable-part="row-move-menu-content"
-          style="min-width: 12rem; padding: 0.5rem; border: 1px solid currentColor; border-radius: 0.375rem; background: Canvas; color: CanvasText"
+          adaptMenuKeys
+          adaptPanelFocus
+          style="min-width: 12rem; padding: 0.5rem; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 0.375rem; background: Canvas; color: CanvasText"
         >
           @if (p.confirmation; as confirmation) {
             <div
@@ -89,15 +93,16 @@ const REORDER_BUTTON = {
                 cdkMonitorElementFocus
                 data-adapttable-cdk-control
                 type="button"
-                (click)="finish(confirmation.onConfirm)"
+                (click)="session.finish(confirmation.onConfirm)"
               >
                 {{ confirmation.confirmLabel }}
               </button>
               <button
+                cdkFocusInitial
                 cdkMonitorElementFocus
                 data-adapttable-cdk-control
                 type="button"
-                (click)="finish(confirmation.onCancel)"
+                (click)="session.finish(confirmation.onCancel)"
               >
                 {{ confirmation.cancelLabel }}
               </button>
@@ -113,7 +118,7 @@ const REORDER_BUTTON = {
                 [attr.title]="item.disabledReason ?? null"
                 data-adapttable-part="row-move-menu-item"
                 style="display: block; width: 100%; min-height: 2.75rem; text-align: start"
-                (click)="item.onSelect()"
+                (click)="session.select(item.onSelect)"
               >
                 {{ item.label }}
               </button>
@@ -135,54 +140,25 @@ export class AdaptRowMoveMenu {
     listStyle: "none",
   };
 
-  private completing = false;
-
   private readonly popover = viewChild(AdaptCdkPopover);
   private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
+
+  /** One answer to a question, however the menu closes. */
+  protected readonly session = injectRowMoveMenuSession({
+    props: this.props,
+    close: () => {
+      this.popover()?.close();
+    },
+    trigger: () => this.trigger()?.nativeElement,
+    takesEscape: (event) =>
+      !event.defaultPrevented && this.popover()?.open() === true,
+  });
 
   constructor() {
     effect(() => {
       const confirmation = this.props().confirmation;
       const popover = this.popover();
       if (confirmation && popover) popover.open.set(true);
-    });
-    effect((onCleanup) => {
-      const confirmation = this.props().confirmation;
-      if (!confirmation) return;
-      const onKeyDown = (event: KeyboardEvent) => {
-        if (
-          event.key !== "Escape" ||
-          event.defaultPrevented ||
-          !this.popover()?.open()
-        )
-          return;
-        event.preventDefault();
-        this.finish(confirmation.onCancel);
-      };
-      document.addEventListener("keydown", onKeyDown);
-      onCleanup(() => {
-        document.removeEventListener("keydown", onKeyDown);
-      });
-    });
-  }
-
-  protected openChanged(open: boolean): void {
-    if (!open && !this.completing) this.props().confirmation?.onCancel();
-  }
-
-  protected finish(action: () => void): void {
-    const popover = this.popover();
-    if (this.completing || !popover?.open()) return;
-    this.completing = true;
-    try {
-      action();
-      popover.close();
-    } finally {
-      this.completing = false;
-    }
-    const trigger = this.trigger()?.nativeElement ?? null;
-    queueMicrotask(() => {
-      restoreFocusSoon(trigger);
     });
   }
 }

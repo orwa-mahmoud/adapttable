@@ -3,6 +3,7 @@
  * saves, then the host gets ONE patch. The rules live in `@adapttable/core`
  * (`createRowEditStore`); this hook subscribes to the store.
  */
+
 import {
   type EditableColumnLike,
   type FeatureHostState,

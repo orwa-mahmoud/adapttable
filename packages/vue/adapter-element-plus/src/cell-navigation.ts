@@ -15,12 +15,16 @@ import { h } from "vue";
 import { ElementColumnSelect } from "./navigation/ElementColumnSelect";
 import { ElementFillHandle } from "./navigation/ElementFillHandle";
 
+// Made once: a row is drawn again only when what draws it changes.
+const FILL_HANDLE_DRAW = /* @__PURE__ */ slotRender(
+  FILL_HANDLE_CONTROL,
+  (props) => h(ElementFillHandle, props)
+);
+
 export function cellNavigation<TRow = unknown>(
   options: CellNavigationOptions<TRow> = {}
 ): StaticTableFeature {
-  return extendFeature(bindingCellNavigation(options), [
-    slotRender(FILL_HANDLE_CONTROL, (props) => h(ElementFillHandle, props)),
-  ]);
+  return extendFeature(bindingCellNavigation(options), [FILL_HANDLE_DRAW]);
 }
 export function columnSelectionCheckbox(): StaticTableFeature {
   return extendFeature(bindingColumnSelectionCheckbox(), [

@@ -11,10 +11,12 @@ import NaiveFilterField from "../src/filters/NaiveFilterField.vue";
 import { NaiveFilterSurface } from "../src/filters/NaiveFilterSurface";
 import NaiveFilterTree from "../src/filters/NaiveFilterTree.vue";
 import { headerFilters } from "../src/header-filters";
+import { search } from "../src/search";
 import {
   choose,
   escape,
   find,
+  listOf,
   mount,
   part,
   type Row,
@@ -202,7 +204,11 @@ describe("Naive filter contributions", () => {
       const modal = mode === "drawer";
       const surfacePart = modal ? "filters-panel" : "filters-popover";
       const features = [
-        filters<Row>([{ key: "name", type: "text" }], { tree: true, mode }),
+        filters<Row>([{ key: "name", type: "text" }], {
+          tree: true,
+          fields: true,
+          mode,
+        }),
         headerFilters(),
       ];
       const view = mount(() =>
@@ -210,9 +216,8 @@ describe("Naive filter contributions", () => {
           data: rows,
           columns: [{ key: "name" }],
           rowKey: (row: Row) => row.id,
-          urlSync: false,
           dir: "rtl",
-          features,
+          features: [search(), features],
         })
       );
       const trigger = find(view.host, part("filters-button"));
@@ -288,6 +293,7 @@ describe("Naive filter contributions", () => {
             anchor: anchor.value,
             onClose: close,
             children: naiveSelect({
+              teleported: true,
               attrs: { "aria-label": "Status" },
               value: "a",
               options: [
@@ -311,6 +317,15 @@ describe("Naive filter contributions", () => {
       select.click();
       await tick();
       expect(select.getAttribute("aria-expanded")).toBe("true");
+      // The list is away from the panel, and a press in it is the field's own.
+      const list = listOf(select);
+      expect(dialog.contains(list)).toBe(false);
+      for (const type of ["mousedown", "mouseup"])
+        list.dispatchEvent(
+          new MouseEvent(type, { bubbles: true, cancelable: true })
+        );
+      await tick();
+      expect(close).not.toHaveBeenCalled();
       await escape(select);
       expect(select.getAttribute("aria-expanded")).toBe("false");
       expect(open.value).toBe(true);

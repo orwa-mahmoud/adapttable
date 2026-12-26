@@ -49,7 +49,6 @@ export function findInTableTests(
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="false"
           [features]="features"
         />
@@ -95,6 +94,57 @@ export function findInTableTests(
         fixture.detectChanges();
         await fixture.whenStable();
         expect(part("find-bar")).not.toBeNull();
+      });
+
+      it("keeps the caret in the find box until Enter walks to the match", async () => {
+        const fixture = await mount(true);
+        const settle = async () => {
+          fixture.detectChanges();
+          await fixture.whenStable();
+        };
+        const input = () =>
+          document.querySelector<HTMLInputElement>(
+            `${kitSelector("find-bar")} input`
+          )!;
+        const press = async (key: string) => {
+          input().dispatchEvent(
+            new KeyboardEvent("keydown", { key, bubbles: true })
+          );
+          await settle();
+        };
+        const cellOf = (text: string) =>
+          [...document.querySelectorAll<HTMLElement>("[data-grid-cell]")].find(
+            (cell) => cell.textContent?.includes(text)
+          );
+        const openWith = async (word: string) => {
+          part("find-button")!.click();
+          await settle();
+          input().focus();
+          // Each key goes to whatever holds focus, as it does for a person.
+          for (const letter of word) {
+            const target = document.activeElement;
+            if (target instanceof HTMLInputElement) {
+              target.value += letter;
+              target.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+            await settle();
+          }
+          expect(input().value).toBe(word);
+          expect(document.activeElement).toBe(input());
+        };
+
+        await openWith("web");
+        await press("Enter");
+        expect(document.activeElement).toBe(cellOf("Web"));
+
+        input().focus();
+        await press("Escape");
+        expect(part("find-bar")).toBeNull();
+        expect(document.activeElement).toBe(cellOf("Web"));
+
+        await openWith("grace");
+        await press("Escape");
+        expect(document.activeElement).toBe(cellOf("Grace"));
       });
 
       it("draws no find button unless the feature asks for one", async () => {

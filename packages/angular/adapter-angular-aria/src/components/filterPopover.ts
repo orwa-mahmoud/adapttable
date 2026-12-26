@@ -4,8 +4,11 @@
  * the button on Escape.
  */
 import {
+  AdaptComposingKeys,
+  AdaptPanelFocus,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
+  isComposingKey,
 } from "@adapttable/angular/adapter";
 import { Dir } from "@angular/cdk/bidi";
 import {
@@ -36,7 +39,14 @@ import {
 @Component({
   host: { class: "adapt-aria" },
   selector: "adapt-filter-popover",
-  imports: [NgTemplateOutlet, CdkConnectedOverlay, CdkOverlayOrigin, Dir],
+  imports: [
+    AdaptComposingKeys,
+    AdaptPanelFocus,
+    NgTemplateOutlet,
+    CdkConnectedOverlay,
+    CdkOverlayOrigin,
+    Dir,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -66,12 +76,16 @@ import {
       >
         <div
           #card
+          adaptComposingKeys
+          adaptPanelFocus
           [style.max-height.px]="availableHeight()"
           style="box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; width: 100%; max-width: calc(100vw - 16px)"
           class="adapt-aria adapt-aria-popup"
           data-adapttable-part="filters-popover"
           [attr.dir]="p.dir ?? 'ltr'"
           [attr.data-dir]="p.dir ?? 'ltr'"
+          role="dialog"
+          [attr.aria-label]="p.labels.filters"
           [style.max-width]="'calc(100vw - 16px)'"
           [style.overflow-y]="'hidden'"
         >
@@ -100,7 +114,11 @@ import {
           <footer
             style="flex: none; display: flex; justify-content: flex-end; padding-block-start: 12px"
           >
-            <button type="button" (click)="p.onClose()">
+            <button
+              data-adapttable-part="filters-done"
+              type="button"
+              (click)="done()"
+            >
               {{ p.labels.filtersDone }}
             </button>
           </footer>
@@ -197,9 +215,15 @@ export class AdaptFilterPopover {
   }
 
   protected key(event: KeyboardEvent): void {
-    if (event.key !== "Escape") return;
+    if (event.key !== "Escape" || isComposingKey(event)) return;
     event.preventDefault();
     this.props().onClose();
     this.anchor().nativeElement.querySelector("button")?.focus();
+  }
+
+  /** Done goes away with the card, so the focus goes back to the button. */
+  protected done(): void {
+    this.props().onClose();
+    this.anchor().nativeElement.querySelector<HTMLElement>("button")?.focus();
   }
 }

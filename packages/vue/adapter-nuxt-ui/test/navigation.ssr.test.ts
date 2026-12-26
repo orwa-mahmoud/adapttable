@@ -6,10 +6,12 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { columnSelectionCheckbox } from "../src/column-selection";
 import { findInTable } from "../src/find-in-table";
 import { selectionStats, statusBar } from "../src/status-bar";
+import { urlState } from "../src/url-state";
 import { virtualize } from "../src/virtualize";
 
 it.each([false, true])(
@@ -32,8 +34,9 @@ it.each([false, true])(
           rowKey: (row) => row.id,
           dir: "rtl",
           forceMobile: mobile,
-          urlAdapter,
           features: [
+            urlState({ adapter: urlAdapter }),
+            cards(),
             cellNavigation({ onRangeChange: changed }),
             columnSelectionCheckbox(),
             findInTable({ button: true }),
@@ -53,7 +56,7 @@ it.each([false, true])(
       expect(html).toContain('data-adapttable-part="status-item"');
       expect(html.match(/data-adapttable-part="status-bar"/g)).toHaveLength(1);
     } else {
-      expect(html).not.toContain('data-status="rows"');
+      expect(html).toContain('data-status="rows"');
       expect(html).toContain('data-adapttable-part="footer"');
     }
     // Navigation attaches browser focus handlers after hydration.

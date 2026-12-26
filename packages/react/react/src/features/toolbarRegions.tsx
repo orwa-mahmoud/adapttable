@@ -3,36 +3,41 @@
  * control's props from the finished view and the table's props, which the
  * composition publishes, so the toolbar names neither control.
  */
+
 import type { ReactNode } from "react";
 
+import { MobileTarget } from "../kit/mobileTarget";
 import type { KitRegionProps } from "../kit/rootRegion";
 import { useFeatureState } from "./featureState";
 import { FeatureSlot, slotRender } from "./providers";
 import { COLUMN_MENU, SAVED_VIEWS, TOOLBAR_EXTRAS } from "./slotKeys";
 import { TABLE_REGION_STATE } from "./stateKeys";
+import { QUERY_STRING_VIEW } from "./urlStateKey";
 
 /** The saved-views menu, on the table's own URL backend and namespace. */
 function SavedViewsRegion<TRow>({
   view,
   props,
 }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
+  const query = useFeatureState(QUERY_STRING_VIEW);
   const savedViews = props.savedViews;
   if (!savedViews) return null;
-  // Saved views capture the table's own URL params, so the menu defaults to
-  // the table's URL backend and namespace; an explicit option wins.
+  // Saved views capture the table's own query string, so the menu defaults to
+  // it and its key; an explicit option wins.
   return (
-    <FeatureSlot
-      slot={SAVED_VIEWS}
-      props={{
-        options: {
-          urlAdapter: view.urlAdapter,
-          urlKey: props.urlKey,
-          ...savedViews,
-        },
-        labels: view.labels,
-      }}
-    />
+    <MobileTarget.Provider value={view.chrome.isMobile}>
+      <FeatureSlot
+        slot={SAVED_VIEWS}
+        props={{
+          options: {
+            urlAdapter: query?.adapter,
+            urlKey: query?.key,
+            ...savedViews,
+          },
+          labels: view.labels,
+        }}
+      />
+    </MobileTarget.Provider>
   );
 }
 
@@ -41,7 +46,6 @@ function ColumnMenuRegion<TRow>({
   view,
   props,
 }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const { chrome, source } = view;
   return (
     <FeatureSlot
@@ -50,15 +54,14 @@ function ColumnMenuRegion<TRow>({
         allColumns: chrome.allColumns,
         onAutoSize: view.autoSizeColumns,
         onAutoSizeColumn: view.autoSizeColumn,
-        onSortColumn: (key, sortDir) => source.setSort(key, sortDir),
+        onSortColumn: (key, dir) => source.setSortLevels([{ key, dir }]),
         onFilterColumn: () => {
           view.setFiltersOpen(true);
         },
         onRenameColumn: props.onColumnRename
           ? chrome.columnLayout.setName
           : undefined,
-        sortBy: source.sortBy,
-        sortDir: source.sortDir,
+        sortLevels: source.sortLevels,
         layout: chrome.columnLayout,
         labels: view.labels,
         hasRowActions: view.hasRowActions,
@@ -72,14 +75,12 @@ function ColumnMenuRegion<TRow>({
 
 /** The saved-views menu's toolbar entry. */
 function SavedViewsEntry(): ReactNode {
-  "use no memo";
   const region = useFeatureState(TABLE_REGION_STATE);
   return region ? <SavedViewsRegion {...region} /> : null;
 }
 
 /** The column menu's toolbar entry; the menu is a desktop control. */
 function ColumnMenuEntry(): ReactNode {
-  "use no memo";
   const region = useFeatureState(TABLE_REGION_STATE);
   return region && !region.view.chrome.isMobile ? (
     <ColumnMenuRegion {...region} />

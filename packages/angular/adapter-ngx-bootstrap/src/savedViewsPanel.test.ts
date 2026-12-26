@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * The native saved-views panel: the parts, and the actions each row offers.
  */
@@ -83,7 +84,7 @@ function controls(root: ParentNode, key: string): HTMLButtonElement[] {
 
 describe("AdaptSavedViewsPanel", () => {
   it("draws the card, the rows and every part", () => {
-    const { root, host } = mount();
+    const { root, host, detect } = mount();
     expect(part(root, "saved-views-panel")?.className).toContain("views");
     expect(part(root, "saved-views-title")?.textContent).toBe("Saved views");
     expect(part(root, "saved-views-footer")?.textContent).toContain(
@@ -111,7 +112,14 @@ describe("AdaptSavedViewsPanel", () => {
       )
     ).toEqual(["rename", "moveUp", "moveDown", "default", "remove"]);
     const name = mine.querySelector("button");
-    expect(name?.getAttribute("title")).toBe("Apply view");
+    // The kit's tooltip says what a press on the name does. The two Bootstrap
+    // libraries open theirs on different pointer events.
+    name?.dispatchEvent(new MouseEvent("mouseenter"));
+    name?.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    detect();
+    expect(root.querySelector(".tooltip-inner")?.textContent?.trim()).toBe(
+      "Apply view"
+    );
     expect(name?.style.fontWeight).toBe("400");
     const teamName = rows[1]?.querySelector("button");
     expect(teamName?.style.fontWeight).toBe("600");

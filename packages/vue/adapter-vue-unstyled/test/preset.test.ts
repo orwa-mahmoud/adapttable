@@ -3,6 +3,7 @@ import { createSSRApp, h, shallowRef } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { standardFeatures } from "../src/preset";
 import { selection } from "../src/selection";
 import {
@@ -26,11 +27,13 @@ const base = {
     { key: "team", sortable: true },
   ],
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   searchable: false,
 };
-/** The column-layout family, then the other fixed members. */
+/** The phone cards, the search field, the address, the column-layout family, then the other fixed members. */
 const fixedIds = [
+  "cards",
+  "search",
+  "url-state",
   "column-menu",
   "resizable-columns",
   "fit-columns",
@@ -76,19 +79,16 @@ describe("standard native features", () => {
           forceMobile,
           density: density.value,
           "onUpdate:density": change,
-          features,
+          features: [cards(), features],
         })
       );
       await tick();
       expect(find(host, part("column-menu-button")).tagName).toBe("BUTTON");
       expect(find(host, part("density-toggle")).tagName).toBe("SELECT");
       expect(find(host, part("export-csv-button")).tagName).toBe("BUTTON");
-      if (forceMobile)
-        expect(host.querySelectorAll(part("status-bar"))).toHaveLength(1);
-      else {
-        expect(host.querySelector(part("status-bar"))).toBeNull();
+      expect(host.querySelectorAll(part("status-bar"))).toHaveLength(1);
+      if (!forceMobile)
         expect(host.querySelector(part("footer"))?.textContent).toContain("of");
-      }
       expect(host.querySelector(part("find-button"))).toBeNull();
       const select = find<HTMLSelectElement>(host, part("density-toggle"));
       await write(select, "compact", "change");

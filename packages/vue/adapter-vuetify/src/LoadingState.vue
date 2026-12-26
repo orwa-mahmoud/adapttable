@@ -8,6 +8,7 @@ const props = defineProps<{
   readonly rows: number;
   readonly columns: number;
   readonly mobile: boolean;
+  readonly underHeader?: boolean;
   readonly classNames: DataTableClassNames;
 }>();
 const rowCount = computed(() =>
@@ -20,14 +21,14 @@ const columnCount = computed(() => Math.max(1, props.columns));
   <div
     v-if="mobile"
     data-adapttable-part="loading-cards"
-    :class="classNames.loadingCards"
+    :class="['adapttable-vuetify-cards', classNames.loadingCards]"
     aria-hidden="true"
   >
     <VCard
       v-for="row in rowCount"
       :key="row"
       data-adapttable-part="loading-card"
-      :class="classNames.loadingCard"
+      :class="['adapttable-vuetify-card', classNames.loadingCard]"
       variant="outlined"
     >
       <VSkeletonLoader
@@ -43,7 +44,7 @@ const columnCount = computed(() => Math.max(1, props.columns));
     :class="classNames.loadingTable"
     aria-hidden="true"
   >
-    <thead>
+    <thead v-if="!underHeader">
       <tr
         data-adapttable-part="loading-header-row"
         :class="classNames.loadingHeaderRow"

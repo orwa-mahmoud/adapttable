@@ -18,6 +18,7 @@ export const naiveLoadingState: DataTableSurfaceSlots<unknown>["Loading"] = ({
   rows,
   columns,
   mobile,
+  underHeader,
   classNames: names,
 }) => {
   const count = Math.max(1, Math.floor(rows));
@@ -32,7 +33,7 @@ export const naiveLoadingState: DataTableSurfaceSlots<unknown>["Loading"] = ({
     return h(
       "div",
       {
-        class: names.loadingCards,
+        class: ["adapttable-naive-cards", names.loadingCards],
         "data-adapttable-part": "loading-cards",
         "aria-hidden": "true",
       },
@@ -45,7 +46,7 @@ export const naiveLoadingState: DataTableSurfaceSlots<unknown>["Loading"] = ({
             class: names.loadingCard,
             "data-adapttable-part": "loading-card",
           },
-          () => Array.from({ length: width }, line)
+          () => Array.from({ length: Math.min(4, width) }, line)
         )
       )
     );
@@ -98,7 +99,7 @@ export const naiveLoadingState: DataTableSurfaceSlots<unknown>["Loading"] = ({
       "aria-hidden": "true",
     },
     () => [
-      naiveElement(NThead, {}, () => header),
+      underHeader ? null : naiveElement(NThead, {}, () => header),
       naiveElement(NTbody, {}, () => placeholders),
     ]
   );

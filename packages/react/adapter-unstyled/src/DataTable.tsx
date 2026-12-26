@@ -1,5 +1,4 @@
 import {
-  type DataTableShellResult,
   FeatureProviders,
   type KitSkeletonShape,
   type KitTable,
@@ -18,10 +17,9 @@ import {
 } from "./components/classNamesContext";
 import { DesktopTable } from "./components/DesktopTable";
 import { ErrorState } from "./components/ErrorState";
-import { MobileCards } from "./components/MobileCards";
 import { footer } from "./components/PaginationFooter";
 import { PortalContainerProvider } from "./components/portalContainer";
-import { LoadingState } from "./components/TableSkeleton";
+import { LoadingLine, LoadingState } from "./components/TableSkeleton";
 import { Toolbar } from "./components/Toolbar";
 import { cx } from "./cx";
 import type { DataTableProps } from "./types";
@@ -62,6 +60,7 @@ function Frame({
   useMountStagger(rootRef, [rowCount, mobile], { enabled: animate });
   const classNames = useClassNames();
   const { className, ...root } = rootProps;
+  const loadMoreRef = loadMore?.ref;
   return (
     <PortalContainerProvider value={fullscreenContainer}>
       <div
@@ -98,7 +97,7 @@ function Frame({
         {main}
         {loadMore && (
           <div
-            ref={loadMore.ref}
+            ref={loadMoreRef}
             data-adapttable-part="load-more"
             className={classNames.loadMore}
           >
@@ -120,20 +119,6 @@ function Frame({
   );
 }
 
-/** The desktop table or the cards, with the table's class map. */
-function Body<TRow>({
-  view,
-  headerOffset,
-}: Readonly<{ view: DataTableShellResult<TRow>; headerOffset: number }>) {
-  // Redrawn with the table; the bodies below memoize their own rows.
-  "use no memo";
-  const classNames = useClassNames();
-  if (view.chrome.body === "mobile") {
-    return <MobileCards {...view.tableProps} classNames={classNames} />;
-  }
-  return <DesktopTable {...view.tableProps} stickyTop={headerOffset} />;
-}
-
 function Skeleton({
   rows,
   columns,
@@ -145,7 +130,6 @@ function Skeleton({
   labels: Required<TableLabels>;
   shape: KitSkeletonShape;
 }>) {
-  "use no memo";
   return (
     <LoadingState
       rows={rows}
@@ -166,7 +150,6 @@ function Empty({
   labels,
   onClear,
 }: Readonly<{ labels: Required<TableLabels>; onClear?: () => void }>) {
-  "use no memo";
   const classNames = useClassNames();
   return (
     <output data-adapttable-part="empty" className={classNames.empty}>
@@ -189,26 +172,28 @@ function Failure({
   state,
   labels,
 }: Readonly<{ state: TableErrorState; labels: Required<TableLabels> }>) {
-  "use no memo";
   return (
     <ErrorState
       error={state.error}
       labels={labels}
       onRetry={state.retry}
+      retrying={state.retrying}
       classNames={useClassNames()}
     />
   );
 }
 
 const kit: KitTable = {
+  windowsLongLists: true,
   Frame,
   toolbar: (props) => <Toolbar {...props} />,
   body: (view, headerOffset) => (
-    <Body view={view} headerOffset={headerOffset} />
+    <DesktopTable {...view.tableProps} stickyTop={headerOffset} />
   ),
   skeleton: (rows, columns, labels, shape) => (
     <Skeleton rows={rows} columns={columns} labels={labels} shape={shape} />
   ),
+  loadingLine: (width) => <LoadingLine width={width} />,
   empty: (labels, onClear) => <Empty labels={labels} onClear={onClear} />,
   error: (state, labels) => <Failure state={state} labels={labels} />,
   footer,

@@ -37,8 +37,13 @@ import {
   cursorTrailKey,
   effectiveQueryAggregates,
   EMPTY_CURSOR_TRAIL,
+  isEarlierAnswer,
+  isLostPage,
+  queryFacets,
   queryGroupBy,
-  recordCursor,
+  reachablePages,
+  type RecordedAnswer,
+  trailWith,
 } from "./serverRequest";
 import type { ServerSourceViewState } from "./serverSource";
 import { createSourceSignal } from "./sourceState";
@@ -104,8 +109,13 @@ export interface QuerySourceAnswer<TRow, TPage> {
 export interface QuerySourceFrame<TRow> {
   /** The rows to show. */
   readonly rows: readonly TRow[];
-  /** Rows in the whole result: the reported total, else the rows held. */
+  /**
+   * Rows in the whole result: the reported total, else the rows held. A
+   * paged cursor source that reports none reads 0 and sets `pageCount`.
+   */
   readonly total: number;
+  /** Pages the reader can reach, when a cursor source cannot count its rows. */
+  readonly pageCount?: number;
   /** Distinct-value counts from the last page that carried them. */
   readonly facets: FacetMap | undefined;
   /** Whether an appended page is on its way (never when paged). */
@@ -156,13 +166,14 @@ const defaultSelectPage: PageSelector<unknown, PaginatedResponse<unknown>> = (
 
 interface Projection<TRow> {
   readonly rows: readonly TRow[];
-  readonly total: number;
+  /** The total a page reported, if any did. */
+  readonly total: number | undefined;
   readonly facets: FacetMap | undefined;
 }
 
 const EMPTY_PROJECTION: Projection<never> = {
   rows: [],
-  total: 0,
+  total: undefined,
   facets: undefined,
 };
 
@@ -178,7 +189,7 @@ function project<TRow, TPage>(
     const projected = select(last);
     return {
       rows: projected.rows,
-      total: projected.total ?? projected.rows.length,
+      total: projected.total,
       facets: projected.facets,
     };
   }
@@ -193,8 +204,7 @@ function project<TRow, TPage>(
     if (projected.total !== undefined) total = projected.total;
     if (projected.facets) facets = projected.facets;
   }
-  // When the source reports no grand total, the rows held are the total.
-  return { rows, total: total ?? rows.length, facets };
+  return { rows, total, facets };
 }
 
 /**
@@ -216,7 +226,8 @@ export function createQuerySource<
   const aggregateOps = createResponseAggregateOps();
   let cursors: CursorTrail = EMPTY_CURSOR_TRAIL;
   let trailBase: string | undefined;
-  let recordedFor: string | undefined;
+  /** The answer whose token the last commit put on the trail. */
+  let recorded: RecordedAnswer | undefined;
 
   let config: QuerySourceConfig<TRow, TParams, TPage> | undefined;
   let view: ServerSourceViewState | undefined;
@@ -230,6 +241,7 @@ export function createQuerySource<
       }
     | undefined;
   let answer: QuerySourceAnswer<TRow, TPage> | undefined;
+  let uncounted = false;
   let projection:
     | {
         readonly data: InfiniteQueryLike<TPage>["data"];
@@ -262,8 +274,6 @@ export function createQuerySource<
       nextView.page,
       nextView.limit,
       nextView.search,
-      nextView.sortBy,
-      nextView.sortDir,
       nextView.sortLevels,
       nextView.groupBy,
       nextView.groupAggregateOverrides,
@@ -286,14 +296,17 @@ export function createQuerySource<
     const groupBy = queryGroupBy(nextView.groupBy);
     // baseParams are DEFAULTS: everything live is written after them, so a
     // static param can never beat the user's current state. Filter values
-    // travel under their own `filters` key, so a filter named `sortBy` can
+    // travel under their own `filters` key, so a filter named `sortLevels` can
     // never collide with a state param.
     const merged: Record<string, unknown> = { ...nextConfig.baseParams };
     merged.page = nextView.page;
     merged.limit = nextView.limit;
     merged.search = nextView.search || undefined;
-    merged.sortBy = nextView.sortBy;
-    merged.sortDir = nextView.sortDir;
+    // Sent only while sorted, so the params of an unsorted table, which key
+    // the query library's cache, hold nothing about it.
+    if (nextView.sortLevels.length > 0) {
+      merged.sortLevels = nextView.sortLevels;
+    }
     merged.groupBy = groupBy;
     merged.filters = nextView.extra;
     // Everything past the baseline is gated on what the source declared. The
@@ -307,7 +320,7 @@ export function createQuerySource<
           aggregates,
           expandedIds: nextConfig.expandedIds,
           filterTree: settledFilterTree(nextView.filterTree),
-          facets: nextConfig.facetKeys,
+          facets: queryFacets(nextConfig.facetKeys),
         },
         supports
       )
@@ -328,8 +341,6 @@ export function createQuerySource<
       trailKey: cursorTrailKey({
         limit: nextView.limit,
         search: nextView.search,
-        sortBy: nextView.sortBy,
-        sortDir: nextView.sortDir,
         sortLevels: nextView.sortLevels,
         groupBy: nextView.groupBy,
         groupAggregateOverrides: nextView.groupAggregateOverrides,
@@ -352,7 +363,7 @@ export function createQuerySource<
     nextAnswer: QuerySourceAnswer<TRow, TPage>
   ): QuerySourceFrame<TRow> {
     answer = nextAnswer;
-    const { config: settings, request: asked } = current();
+    const { config: settings, view: shown, request: asked } = current();
     const { query, selectorKey } = nextAnswer;
     const paged = settings.paginationMode === "paged";
     aggregateOps.remember(asked.opsKey, asked.requested);
@@ -377,12 +388,22 @@ export function createQuerySource<
       projection = held;
     }
     const { rows, total, facets } = held.result;
+    uncounted =
+      paged && settings.supports?.cursor === true && !(total && total > 0);
 
     // Append semantics exist only in infinite mode — paged navigation is
     // `setPage`, so the append flags read false rather than the library's.
     return {
       rows,
-      total,
+      // When the source reports no grand total, the rows held are the total.
+      total: uncounted ? 0 : (total ?? rows.length),
+      pageCount: uncounted
+        ? reachablePages(
+            trailWith(cursors, newAnswer(query, settings, shown.page)),
+            shown.page,
+            rows.length
+          )
+        : undefined,
       facets,
       isFetchingNextPage: paged ? false : query.isFetchingNextPage,
       hasNextPage: paged ? false : query.hasNextPage,
@@ -391,29 +412,30 @@ export function createQuerySource<
   }
 
   /**
-   * Record the token the CURRENT page handed back, read from the last page
-   * the query holds — the one the table is showing. Returns whether the
-   * trail moved.
+   * The answer on screen when it is a new one: for the query now asked, and
+   * not the page before, still held by a library told to keep it. The query's
+   * last page is the one the table shows. A page with no token was answered
+   * with the first one, so its answer counts once the table is back there.
    */
-  function recordToken(
+  function newAnswer(
     query: InfiniteQueryLike<TPage>,
     settings: QuerySourceConfig<TRow, TParams, TPage>,
-    page: number,
-    cursorMode: boolean
-  ): boolean {
+    page: number
+  ): RecordedAnswer | undefined {
     const lastPage = query.data?.pages.at(-1);
-    const token =
-      cursorMode && lastPage !== undefined
-        ? settings.nextCursor?.(lastPage)
-        : undefined;
-    const key = `${String(cursorMode)}:${String(token)}:${String(page)}`;
-    if (recordedFor === key) return false;
-    recordedFor = key;
-    if (token === undefined || token === null) return false;
-    const next = recordCursor(cursors, page, token);
-    if (next === cursors) return false;
-    cursors = next;
-    return true;
+    const trailKey = request?.trailKey;
+    if (
+      settings.supports?.cursor !== true ||
+      lastPage === undefined ||
+      trailKey === undefined ||
+      trailBase !== trailKey ||
+      (uncounted && isLostPage(cursors, page))
+    ) {
+      return undefined;
+    }
+    const token = settings.nextCursor?.(lastPage) ?? null;
+    const answered = { answer: lastPage, token, page, trailKey };
+    return isEarlierAnswer(recorded, answered) ? undefined : answered;
   }
 
   function commit(): void {
@@ -424,7 +446,12 @@ export function createQuerySource<
     const paged = config.paginationMode === "paged";
     let changed = false;
 
-    if (recordToken(query, config, page, cursorMode)) changed = true;
+    // "Next" sends the token this answer handed over, and "back" retraces it.
+    const answered = newAnswer(query, config, page);
+    if (answered) {
+      cursors = trailWith(cursors, answered);
+      recorded = answered;
+    }
 
     // A query that means something else must start over rather than page
     // into a position that no longer exists.
@@ -452,11 +479,14 @@ export function createQuerySource<
     }
 
     // Clamp an out-of-range page once the total is known and nothing is in
-    // flight.
-    if (paged && !query.isLoading && !query.isFetching) {
-      const last = clampedPage(page, limit, projection?.result.total ?? 0);
+    // flight. Cursor mode has no count to clamp against.
+    if (paged && !cursorMode && !query.isLoading && !query.isFetching) {
+      const { rows, total } = projection?.result ?? EMPTY_PROJECTION;
+      const last = clampedPage(page, limit, total ?? rows.length);
       if (last !== undefined) setPage(last);
     }
+
+    if (uncounted && isLostPage(cursors, page)) setPage(1);
 
     if (changed) notify();
   }

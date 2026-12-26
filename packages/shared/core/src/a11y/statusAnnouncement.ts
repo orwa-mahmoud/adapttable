@@ -21,7 +21,7 @@
  * string included, so silence clears the region and a repeated message is
  * heard again.
  */
-import type { SortDirection } from "../contracts/columns";
+import type { SortLevel } from "../contracts/query";
 import { computePagination } from "../pagination/paginationMath";
 import type { TableLabels } from "../types";
 
@@ -35,6 +35,8 @@ export interface TableStatusAnnouncementOptions {
   labels: Required<TableLabels>;
   /** Rows in the whole dataset. */
   total: number;
+  /** Pages the reader can reach, when the source cannot count its rows. */
+  pageCount?: number;
   /** Rows rendered right now, the page size when a source reports none. */
   shown: number;
   /** Current page, 1-based. */
@@ -43,12 +45,10 @@ export interface TableStatusAnnouncementOptions {
   limit: number;
   /** Whether the source pages at all — page position is noise if it does not. */
   paged: boolean;
-  /** Key of the sorted column, if any. */
-  sortBy?: string;
-  /** Direction of that sort. */
-  sortDir?: SortDirection;
-  /** Human name of the sorted column, for the sentence. */
-  sortColumnName?: string;
+  /** The columns the rows are sorted by, first level first; empty when unsorted. */
+  sortLevels?: readonly SortLevel[];
+  /** Human name of a column, for the sentence of each level. */
+  columnName?: (key: string) => string | undefined;
 }
 
 /**
@@ -57,27 +57,29 @@ export interface TableStatusAnnouncementOptions {
  * @public
  */
 export interface TableStatusSignature {
-  /** The sorted column and direction. */
+  /** Every sorted column with its direction, outermost first; `:` for none. */
   readonly sort: string;
   /** The row count and the rendered window's bounds. */
   readonly result: string;
 }
 
 /**
- * Build the sentence for a sort that just changed.
+ * Build the sentence for a sort that just changed: one phrase per level.
  *
  * @param options - See {@link TableStatusAnnouncementOptions}.
  * @returns The phrase.
  */
 function sortSentence(options: TableStatusAnnouncementOptions): string {
-  const { labels, sortBy, sortDir, sortColumnName } = options;
-  if (sortBy === undefined || sortDir === undefined) {
-    return labels.sortingCleared;
-  }
-  return labels.sortedBy({
-    column: sortColumnName ?? sortBy,
-    ascending: sortDir === "asc",
-  });
+  const { labels, sortLevels: levels = [], columnName } = options;
+  if (levels.length === 0) return labels.sortingCleared;
+  return levels
+    .map(({ key, dir }) =>
+      labels.sortedBy({
+        column: columnName?.(key) ?? key,
+        ascending: dir === "asc",
+      })
+    )
+    .join(". ");
 }
 
 /**
@@ -93,19 +95,23 @@ function resultSentence(
   bounds: { fromIndex: number; toIndex: number; totalPages: number }
 ): string {
   const { labels, total, paged } = options;
+  // Page position only earns a mention when there is more than one page to be
+  // on; otherwise it is a sentence that never changes.
+  const position =
+    paged && bounds.totalPages > 1
+      ? labels.pageOf({ page: options.page, total: bounds.totalPages })
+      : "";
   // Nothing to say: every adapter's empty state is itself a `role="status"`
   // region, so it announces its own arrival. Repeating its words here would
-  // make a screen reader read them twice.
-  if (total === 0) return "";
+  // make a screen reader read them twice. A source that cannot count its rows
+  // still has a page to name.
+  if (total === 0) return position;
   const rows = labels.showing({
     from: bounds.fromIndex,
     to: bounds.toIndex,
     total,
   });
-  // Page position only earns a mention when there is more than one page to be
-  // on; otherwise it is a sentence that never changes.
-  if (!paged || bounds.totalPages <= 1) return rows;
-  return `${labels.pageOf({ page: options.page, total: bounds.totalPages })}. ${rows}`;
+  return position ? `${position}. ${rows}` : rows;
 }
 
 /**
@@ -130,10 +136,17 @@ export function resolveTableStatus(
     page,
     limit: limit > 0 ? limit : Math.max(shown, 1),
     total,
+    pageCount: options.pageCount,
   });
   const signature: TableStatusSignature = {
-    sort: `${options.sortBy ?? ""}:${options.sortDir ?? ""}`,
-    result: `${total}:${bounds.fromIndex}:${bounds.toIndex}`,
+    sort:
+      (options.sortLevels ?? [])
+        .map(({ key, dir }) => `${key}:${dir}`)
+        .join(",") || ":",
+    result:
+      options.pageCount === undefined
+        ? `${total}:${bounds.fromIndex}:${bounds.toIndex}`
+        : `${page}/${bounds.totalPages}`,
   };
   // The first settle is the table arriving, not the table changing. Announcing
   // then would talk over whatever the user was reading when the page loaded.

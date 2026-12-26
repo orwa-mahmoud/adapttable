@@ -86,7 +86,7 @@ export function useFindInTable<TRow>(
   };
   const openBar = (): void => run(controller.openBar);
   const state = computed((): FindInTableState => {
-    const { open, query, index } = snapshot.value;
+    const { open, query, index, walk } = snapshot.value;
     const enabled = options.value.enabled !== false;
     const matches =
       enabled && open
@@ -105,6 +105,7 @@ export function useFindInTable<TRow>(
       matchKeys: matchKeySet(matches),
       index: safe,
       current: matches[safe] ?? null,
+      walk,
       setOpen: (next) => run(() => controller.setOpen(next)),
       setQuery: (next) => run(() => controller.setQuery(next)),
       next: () => run(() => controller.step(1, state.value.matches.length)),

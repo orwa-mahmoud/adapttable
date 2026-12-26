@@ -71,7 +71,6 @@ export function rowDetailTests(
             [data]="row.orders"
             [columns]="orderColumns"
             [rowKey]="orderKey"
-            [urlSync]="d.urlSync"
             [searchable]="d.searchable"
             [tableLabel]="d.tableLabel"
             [forceMobile]="false"
@@ -82,7 +81,6 @@ export function rowDetailTests(
             [data]="rows"
             [columns]="columns"
             [rowKey]="rowKey"
-            [urlSync]="false"
             [forceMobile]="mobile"
             paginationMode="infinite"
             [maxHeight]="400"
@@ -178,6 +176,32 @@ export function rowDetailTests(
         expect(parts("detail-cell").map((c) => c.textContent.trim())).toEqual([
           "About Grace",
         ]);
+      });
+
+      it("follows the open rows a host holds, and tells it of the next ones", async () => {
+        const open = signal<readonly string[]>(["2"]);
+        const told: string[][] = [];
+        build = (host) => [
+          rowDetail<Person>(host.detail(), {
+            expandedRowIds: open,
+            onExpandedRowIdsChange: (ids) => {
+              told.push(ids);
+            },
+          }),
+        ];
+        const { settle } = await mount();
+        const shown = () =>
+          [...document.querySelectorAll(".detail")].map(
+            (panel) => panel.textContent
+          );
+        expect(shown()).toEqual(["About Grace"]);
+        toggleIn(rowById("1")).click();
+        await settle();
+        expect(told).toEqual([["2", "1"]]);
+        expect(shown()).toEqual(["About Grace"]);
+        open.set(["1"]);
+        await settle();
+        expect(shown()).toEqual(["About Ada"]);
       });
 
       it("opens a card's panel on a phone", async () => {

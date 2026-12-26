@@ -11,6 +11,10 @@ import {
   AdaptDataTable,
   AdaptPaginationFooter,
 } from "@adapttable/angular-unstyled";
+import { cards } from "@adapttable/angular-unstyled/cards";
+import { columnLayout } from "@adapttable/angular-unstyled/column-layout";
+import { search } from "@adapttable/angular-unstyled/search";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 
 import type { HostInvoice } from "../hostControls";
@@ -45,10 +49,9 @@ import {
           [columns]="columns"
           [rowKey]="rowKey"
           [dir]="dir"
-          [defaultColumnLayout]="columnLayout"
+          [defaultColumnLayout]="layout"
           paginationMode="paged"
           [pager]="false"
-          [urlKey]="urlKey"
           [defaults]="defaults"
           [features]="features"
         />
@@ -66,11 +69,16 @@ export class AdaptHostPagerPage {
     { ...PAGER_BALANCE, accessor: (row) => PAGER_BALANCES.get(row.id) },
   ];
   readonly dir = pagerDirection(globalThis.location?.search ?? "");
-  readonly columnLayout = pagerColumnLayout(globalThis.location?.search ?? "");
+  readonly layout = pagerColumnLayout(globalThis.location?.search ?? "");
   readonly rowKey = (row: HostInvoice) => row.id;
-  readonly urlKey = PAGER_URL_KEY;
   readonly defaults = { limit: PAGER_PAGE_SIZE };
   readonly link = injectTableLink<HostInvoice>();
   readonly pagination = injectPagination(this.link);
-  readonly features = [this.link.feature];
+  readonly features = [
+    urlState({ key: PAGER_URL_KEY }),
+    search(),
+    cards(),
+    this.link.feature,
+    ...(this.layout ? [columnLayout()] : []),
+  ];
 }

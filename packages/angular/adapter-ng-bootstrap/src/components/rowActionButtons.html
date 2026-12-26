@@ -17,11 +17,14 @@
     #menu="ngbDropdown"
     data-adapttable-part="row-actions-menu"
     [class]="classNames().rowActionsMenu"
-    (pointerdown)="$event.stopPropagation()"
+    (focusin)="menuDrawn.set(true)"
+    (openChange)="menuDrawn.set(true)"
+    (pointerdown)="menuDrawn.set(true); $event.stopPropagation()"
   >
     <button
       type="button"
       ngbDropdownToggle
+      #trigger
       class="btn btn-outline-secondary btn-sm"
       data-adapttable-part="row-actions-trigger"
       [style.min-width.px]="minTargetSize()"
@@ -34,30 +37,48 @@
     >
       ⋮
     </button>
-    <div ngbDropdownMenu role="menu" [id]="menuId">
-      @for (item of items(); track item.action.key) {
-        <button
-          class="dropdown-item"
-          role="menuitem"
-          ngbDropdownItem
-          type="button"
-          data-adapttable-part="action-button"
-          [style.min-width.px]="minTargetSize()"
-          [style.min-height.px]="minTargetSize()"
-          [class]="classNames().actionButton"
-          [attr.aria-label]="item.action.label"
-          [attr.title]="item.reason ?? null"
-          [attr.data-color]="item.action.color ?? null"
-          [disabled]="item.disabled"
-          (click)="run($event, item.action)"
-        >
-          {{ item.action.label }}
-        </button>
+    <div
+      ngbDropdownMenu
+      role="menu"
+      [id]="menuId"
+      [class]="classNames().rowActionsList"
+    >
+      @if (menuDrawn()) {
+        @for (item of items(); track item.action.key) {
+          <button
+            class="dropdown-item"
+            role="menuitem"
+            ngbDropdownItem
+            type="button"
+            data-adapttable-part="action-button"
+            [style.min-width.px]="minTargetSize()"
+            [style.min-height.px]="minTargetSize()"
+            [class]="classNames().actionButton"
+            [attr.aria-label]="item.action.label"
+            [attr.title]="item.reason ?? null"
+            [attr.data-color]="item.action.color ?? null"
+            [style]="item.danger ? dangerItem : null"
+            [disabled]="item.disabled"
+            (click)="run($event, item.action)"
+          >
+            <span style="text-align: start">
+              @if (item.icon; as icon) {
+                <adapt-action-icon [icon]="icon" />
+              }
+              {{ item.action.label }}
+              @if (item.reason) {
+                <small style="display: block; white-space: normal">{{
+                  item.reason
+                }}</small>
+              }
+            </span>
+          </button>
+        }
       }
     </div>
   </div>
 } @else {
-  @for (item of items(); track item.action.key) {
+  <ng-template #button let-item>
     <button
       class="btn btn-outline-secondary btn-sm"
       type="button"
@@ -67,19 +88,34 @@
       [class]="classNames().actionButton"
       [attr.aria-label]="item.action.label"
       [attr.title]="item.reason ?? null"
+      [style.pointer-events]="item.reason && !hint() ? 'auto' : null"
       [attr.data-color]="item.action.color ?? null"
+      [style]="item.danger ? dangerButton : null"
       [disabled]="item.disabled"
       (click)="run($event, item.action)"
     >
-      @if (actionIcon(item.action); as icon) {
-        @if (icon.template; as template) {
-          <ng-container [ngTemplateOutlet]="template" />
-        } @else if (icon.component; as component) {
-          <ng-container [ngComponentOutlet]="component" />
-        }
+      @if (item.icon; as icon) {
+        <adapt-action-icon [icon]="icon" />
       } @else {
         {{ item.action.label }}
       }
     </button>
+  </ng-template>
+  @for (item of items(); track item.action.key) {
+    @if (item.reason && hint(); as component) {
+      <ng-container
+        [ngComponentOutlet]="component"
+        [ngComponentOutletInputs]="{
+          reason: item.reason,
+          button: button,
+          item: item,
+        }"
+      />
+    } @else {
+      <ng-container
+        [ngTemplateOutlet]="button"
+        [ngTemplateOutletContext]="{ $implicit: item }"
+      />
+    }
   }
 }

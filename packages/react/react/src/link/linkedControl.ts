@@ -6,6 +6,7 @@
  * which publishes again: the control a hook hands back changes only when
  * what it shows changes, so that loop ends after one round.
  */
+
 import {
   isRecord,
   type TableLink,

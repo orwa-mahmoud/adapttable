@@ -224,6 +224,25 @@ it("compiles every complete Vue guide example and its documented template fragme
   );
 });
 
+it("gives a callback written in a template the table's row, in every kit", () => {
+  const page = "InlineCallbacks.vue";
+  const fixture = readFileSync(
+    join(REPO_ROOT, "scripts/typing-fixtures", page),
+    "utf8"
+  );
+  const kits = vueKits();
+  assert.equal(kits.length, 13);
+  const result = compileExamples(
+    kits.map(({ name }) => ({
+      file: `${name.replace("@adapttable/", "")}-${page}`,
+      page,
+      source: fixture.replaceAll("@adapttable/vuetify", name),
+    }))
+  );
+  assert.equal(result.status, 0, result.context);
+  assert.equal(result.diagnostics.trim(), "", result.context);
+});
+
 it("keeps template setup on its own page and wraps raw template bodies", () => {
   const setup = '<script setup lang="ts">\nconst label = "Invoice";\n</script>';
   const first = `${setup}\n<template><p>{{ label }}</p></template>`;

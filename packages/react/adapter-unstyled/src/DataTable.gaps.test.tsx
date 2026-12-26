@@ -7,6 +7,8 @@ import { createMemoryAdapter, useFrontendData } from "@adapttable/react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { cardsInWindow } from "../../react/test/kit/cardsInWindow";
+import { cards } from "./cards";
 import { DataTable } from "./data-table.test-utils";
 import type { ColumnDef } from "./index";
 
@@ -242,7 +244,7 @@ describe("<DataTable> (unstyled) gaps", () => {
     fireEvent.change(screen.getByLabelText("Sort by"), {
       target: { value: "name" },
     });
-    expect(adapter.getSearch()).toContain("sortBy=name");
+    expect(adapter.getSearch()).toContain("sort=name%3A");
   });
 
   it("renders the filters button without a count when no filters are active", () => {
@@ -284,11 +286,19 @@ describe("<DataTable> (unstyled) gaps", () => {
   });
 
   it("virtualizes mobile cards when enabled", () => {
-    mockVirtualWindow(132, 0, [1]);
+    const windowed = cardsInWindow(cards(), {
+      rows: [{ row: ROWS[1], index: 1, key: "b" }],
+      paddingTop: 132,
+      paddingBottom: 0,
+    });
     renderHarness({
       isMobile: true,
       mode: "infinite",
-      override: { virtualize: true, estimateCardSize: 132 },
+      override: {
+        features: [windowed],
+        virtualize: true,
+        estimateCardSize: 132,
+      },
     });
     expect(screen.queryByText("Alice")).toBeNull();
     expect(screen.getByText("Bob")).toBeInTheDocument();

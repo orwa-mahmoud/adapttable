@@ -2,6 +2,7 @@
  * The composition's areas, each part built by the feature that draws it from
  * the finished view and the table's props.
  */
+
 import type { ReactNode } from "react";
 
 import type { GroupingPanelSlotProps } from "../grouping/GroupingPanelChrome";
@@ -14,6 +15,7 @@ import {
   SIDE_PANEL_REGION,
   STATUS_BAR_REGION,
 } from "../kit/rootRegion";
+import { useFeatureNotices } from "./featureNotices";
 import { useFeatureState } from "./featureState";
 import { FeatureSlot, slotRender } from "./providers";
 import {
@@ -61,7 +63,6 @@ function CommandPalette<TRow>({
   view,
   props,
 }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const { chrome } = view;
   const exportState = useFeatureState(EXPORT_STATE);
   const filterChips = useFeatureState(FILTER_CHIPS_STATE);
@@ -83,7 +84,6 @@ function CommandPalette<TRow>({
 }
 
 function GroupingPanel<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const state = view.tableProps.groupingPanel;
   if (!state) return null;
   const { chrome } = view;
@@ -103,7 +103,6 @@ function GroupingPanel<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
 }
 
 function SidePanel<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const sidePanel = props.sidePanel;
   if (sidePanel?.open == null) return null;
   return (
@@ -124,7 +123,6 @@ function SidePanel<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
 }
 
 function FilterDrawer<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const filterChips = useFeatureState(FILTER_CHIPS_STATE);
   if (!view.filtersNode || props.filtersMode !== "drawer") return null;
   const { chrome } = view;
@@ -147,19 +145,22 @@ function FilterDrawer<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
 }
 
 function StatusBar<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const { chrome, source, table } = view;
+  const { selection } = table;
+  const notices = useFeatureNotices(chrome, view.chromeProps);
   return (
     <FeatureSlot
       slot={STATUS_BAR}
       props={{
         enabled: props.statusBar === true,
-        notices: chrome.featureNotices,
+        notices,
         shown: source.rows.length,
         page: source.page,
         limit: source.limit,
         total: source.total,
-        selected: table.selection?.selectedCount ?? 0,
+        selected: selection?.allMatching
+          ? source.total
+          : (selection?.selectedCount ?? 0),
         stats: view.selectionStats,
         labels: view.labels,
         locale: props.locale,

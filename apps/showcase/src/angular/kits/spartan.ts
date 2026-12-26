@@ -11,9 +11,11 @@ import {
 /** Spartan components and feature factories for each Angular showcase body. */
 import { batchEditing } from "@adapttable/spartan/batch-editing";
 import { bulkActions } from "@adapttable/spartan/bulk-actions";
+import { cards } from "@adapttable/spartan/cards";
 import { cellNavigation } from "@adapttable/spartan/cell-navigation";
 import { cellSpan } from "@adapttable/spartan/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/spartan/column-groups";
+import { columnLayout } from "@adapttable/spartan/column-layout";
 import { columnMenu } from "@adapttable/spartan/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/spartan/column-selection";
 import { commandPalette } from "@adapttable/spartan/command-palette";
@@ -45,11 +47,13 @@ import {
   AdaptSavedViewsPanel,
   savedViews,
 } from "@adapttable/spartan/saved-views";
+import { search } from "@adapttable/spartan/search";
 import { selection } from "@adapttable/spartan/selection";
 import { selectionStats } from "@adapttable/spartan/selection-stats";
 import { sidePanel } from "@adapttable/spartan/side-panel";
 import { statusBar } from "@adapttable/spartan/status-bar";
 import { tree } from "@adapttable/spartan/tree";
+import { urlState } from "@adapttable/spartan/url-state";
 import { virtualize } from "@adapttable/spartan/virtualize";
 
 import type { ShowcaseKit } from "../showcaseKit";
@@ -71,10 +75,14 @@ export const kit = {
   connectionField: ShowcaseConnectionField,
   assistantSelect: AdaptAssistantLanguageChip,
   savedViewsPanel: AdaptSavedViewsPanel,
+  cards,
+  search,
+  urlState,
   bulkActions,
   cellNavigation,
   cellSpan,
   collapsibleColumnGroups,
+  columnLayout,
   columnMenu,
   columnSelectionCheckbox,
   densityChooser,

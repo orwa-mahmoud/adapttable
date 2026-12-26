@@ -115,7 +115,6 @@ describe("every bundled locale through native Angular controls", () => {
           set("data", LOCALE_ROWS);
           set("columns", LOCALE_COLUMNS);
           set("rowKey", (row: LocaleRow) => row.id);
-          set("urlSync", false);
           set("forceMobile", mobile);
           // Auto uses infinite scrolling on mobile; exercise the real pager in both layouts.
           set("paginationMode", "paged");
@@ -223,7 +222,7 @@ describe("every bundled locale through native Angular controls", () => {
             localePart(root, "row-edit-cancel")
           );
           const editor = screen.getByRole<HTMLInputElement>("textbox", {
-            name: labels.editCell,
+            name: `${labels.editCell}: Name`,
           });
           expect(editor).toBe(localePart(root, "edit-cell-editor"));
           fireEvent.input(editor, { target: { value: "Updated person" } });
@@ -284,7 +283,7 @@ describe("every bundled locale through native Angular controls", () => {
             await settleLocale(fixture);
             // Portalled dropdowns use the same deferred positioning/reveal
             // lifecycle as popovers. Wait for the actual accessible surface.
-            const menuPanel = await screen.findByRole("group", {
+            const menuPanel = await screen.findByRole("dialog", {
               name: labels.columns,
             });
             expect(menuPanel).toBe(localePart(root, "column-menu-panel"));
@@ -307,8 +306,8 @@ describe("every bundled locale through native Angular controls", () => {
             expect(
               menu
                 .getByRole("button", { name: `${labels.showColumn}: Team` })
-                .getAttribute("aria-pressed")
-            ).toBe("false");
+                .hasAttribute("aria-pressed")
+            ).toBe(false);
             menu
               .getByRole("button", { name: `${labels.showColumn}: Team` })
               .click();
@@ -316,8 +315,8 @@ describe("every bundled locale through native Angular controls", () => {
             expect(
               menu
                 .getByRole("button", { name: `${labels.hideColumn}: Team` })
-                .getAttribute("aria-pressed")
-            ).toBe("true");
+                .hasAttribute("aria-pressed")
+            ).toBe(false);
           } else {
             expect(screen.getByRole("combobox", { name: labels.sortBy })).toBe(
               localePart(root, "sort-select")

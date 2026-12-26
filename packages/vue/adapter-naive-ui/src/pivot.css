@@ -9,7 +9,7 @@
   min-inline-size: 0;
   margin: 0;
   padding: 8px 12px 12px;
-  border: 1px solid var(--n-border-color, rgb(224 224 230));
+  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
   border-radius: 4px;
 }
 .adapttable-naive-pivot fieldset > div {
@@ -17,4 +17,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+}
+/* A measure's aggregation sits on the line with its name. */
+.adapttable-naive-pivot
+  [data-adapttable-part="pivot-field"]
+  > :not(span, button) {
+  flex: 0 1 8rem;
+  inline-size: 8rem;
 }

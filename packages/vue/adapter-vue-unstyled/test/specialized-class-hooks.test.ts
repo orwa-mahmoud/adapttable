@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { h, shallowRef } from "vue";
 
 import { DataTable, type DataTableClassNames } from "../src";
+import { cards } from "../src/cards";
 import { resizableColumns } from "../src/columns";
 import { groupingPanel } from "../src/grouping-panel";
 import { rowDetail } from "../src/row-detail";
@@ -30,7 +31,6 @@ const base = {
   columns,
   rowKey: (row: Row) => row.id,
   searchable: false,
-  urlSync: false,
   forceMobile: false,
 };
 const groupingClasses = {
@@ -82,7 +82,7 @@ describe("native grouping semantic class hooks", () => {
           ...base,
           dir: "rtl",
           forceMobile: mobile,
-          features,
+          features: [cards(), features],
           classNames: names.value,
           labels: {
             groupingPanel: "Group these columns",
@@ -285,7 +285,7 @@ describe("native specialized structural class hooks", () => {
       h(DataTable<Row>, {
         ...base,
         forceMobile: mobile.value,
-        features,
+        features: [cards(), features],
         classNames: {
           cardFields: "fields-hook",
           cardDetail: "card-detail-hook",
@@ -428,7 +428,7 @@ describe("native specialized structural class hooks", () => {
           forceMobile: mobile,
           defaults: { limit: 120 },
           paginationMode: "infinite",
-          features,
+          features: [cards(), features],
           classNames: { virtualSpacer: "virtual-pad" },
         })
       );
@@ -436,8 +436,10 @@ describe("native specialized structural class hooks", () => {
       const spacers = host.querySelectorAll<HTMLElement>(
         part("virtual-spacer")
       );
-      expect(spacers).toHaveLength(2);
-      expect(host.querySelectorAll(".virtual-pad")).toHaveLength(2);
+      // A card list at its start has nothing above its window to stand in for.
+      const count = mobile ? 1 : 2;
+      expect(spacers).toHaveLength(count);
+      expect(host.querySelectorAll(".virtual-pad")).toHaveLength(count);
       for (const spacer of spacers) {
         expect(spacer.classList.contains("virtual-pad")).toBe(true);
         expect(spacer.tagName).toBe(mobile ? "DIV" : "TR");
@@ -447,7 +449,7 @@ describe("native specialized structural class hooks", () => {
             String(columns.length)
           );
       }
-      const bottom = spacers[1]!;
+      const bottom = spacers[count - 1]!;
       const padding = mobile ? bottom : find(bottom, "td");
       expect(Number.parseFloat(padding.style.height)).toBeGreaterThan(0);
       const visibleRows = host.querySelectorAll(

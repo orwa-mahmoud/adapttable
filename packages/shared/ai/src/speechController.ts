@@ -151,6 +151,8 @@ export function createSpeechInput(
   let recorder: { stop: () => void; state: string } | undefined;
   let stopTracks: (() => void) | undefined;
   let startedAt = 0;
+  /** Counts recordings, so a late answer reaches only the one it is for. */
+  let attempt = 0;
 
   const listeners = new Set<() => void>();
   let snapshot: SpeechState | undefined;
@@ -184,8 +186,11 @@ export function createSpeechInput(
     live.lang = language;
     live.continuous = true;
     live.interimResults = true;
+    // A stopped recognizer still reports its end, and by then the reader may
+    // be talking to the next one.
+    const current = (): boolean => !disposed && recognition === live;
     live.onresult = (event) => {
-      if (disposed) return;
+      if (!current()) return;
       let heard = "";
       for (
         let index = event.resultIndex;
@@ -201,7 +206,7 @@ export function createSpeechInput(
       publish();
     };
     live.onerror = (event) => {
-      if (disposed) return;
+      if (!current()) return;
       const code = event.error ?? "error";
       // A refusal is a thing to say out loud, not a control that does nothing.
       if (code === "not-allowed" || code === "service-not-allowed") {
@@ -211,7 +216,7 @@ export function createSpeechInput(
       fail("error", code);
     };
     live.onend = () => {
-      if (disposed) return;
+      if (!current()) return;
       recognition = undefined;
       if (status === "listening") {
         status = "idle";
@@ -235,7 +240,8 @@ export function createSpeechInput(
   const deliverClip = (
     blob: Blob,
     recordedType: string,
-    durationMs: number
+    durationMs: number,
+    recording: number
   ): void => {
     void toBase64(blob).then(
       (base64) => {
@@ -245,10 +251,12 @@ export function createSpeechInput(
           base64,
           durationMs,
         });
+        if (recording !== attempt) return;
         status = "idle";
         publish();
       },
       () => {
+        if (recording !== attempt) return;
         fail("error", "the recording could not be read");
       }
     );
@@ -259,6 +267,7 @@ export function createSpeechInput(
       fail("unsupported");
       return;
     }
+    const recording = ++attempt;
     status = "listening";
     error = undefined;
     publish();
@@ -278,37 +287,51 @@ export function createSpeechInput(
         mediaDevices: { getUserMedia: (c: unknown) => Promise<MediaStream> };
       };
     };
-    void scope.navigator.mediaDevices
-      .getUserMedia({ audio: true })
-      .then((stream) => {
-        if (disposed) {
+    const record = (stream: MediaStream): void => {
+      const live = new scope.MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      startedAt = Date.now();
+      live.ondataavailable = (event) => chunks.push(event.data);
+      live.onstop = () => {
+        stopTracks?.();
+        stopTracks = undefined;
+        recorder = undefined;
+        if (disposed) return;
+        const durationMs = Date.now() - startedAt;
+        const blob = new Blob(chunks, { type: live.mimeType });
+        status = "processing";
+        publish();
+        deliverClip(blob, live.mimeType, durationMs, recording);
+      };
+      live.start();
+      recorder = live;
+    };
+    void scope.navigator.mediaDevices.getUserMedia({ audio: true }).then(
+      (stream) => {
+        const release = (): void => {
           for (const track of stream.getTracks()) track.stop();
+        };
+        // Stopped while the browser was asking: nobody is talking any more.
+        if (disposed || recording !== attempt) {
+          release();
           return;
         }
-        const live = new scope.MediaRecorder(stream);
-        const chunks: Blob[] = [];
-        startedAt = Date.now();
-        stopTracks = () => {
-          for (const track of stream.getTracks()) track.stop();
-        };
-        live.ondataavailable = (event) => chunks.push(event.data);
-        live.onstop = () => {
-          stopTracks?.();
+        stopTracks = release;
+        try {
+          record(stream);
+        } catch {
+          // The microphone was granted, so this is no refusal: the browser
+          // cannot record it, and it must not stay open.
+          release();
           stopTracks = undefined;
-          recorder = undefined;
-          if (disposed) return;
-          const durationMs = Date.now() - startedAt;
-          const blob = new Blob(chunks, { type: live.mimeType });
-          status = "processing";
-          publish();
-          deliverClip(blob, live.mimeType, durationMs);
-        };
-        recorder = live;
-        live.start();
-      })
-      .catch(() => {
-        if (!disposed) fail("denied", "microphone access was refused");
-      });
+          fail("error", "the recording could not start");
+        }
+      },
+      () => {
+        if (disposed || recording !== attempt) return;
+        fail("denied", "microphone access was refused");
+      }
+    );
   };
 
   return {
@@ -348,7 +371,9 @@ export function createSpeechInput(
       if (disposed) return;
       recognition?.stop();
       if (recorder?.state === "recording") recorder.stop();
-      if (status === "listening" && mode === "browser") {
+      else if (status === "listening") {
+        // Browser mode, or a recording still waiting for the microphone.
+        attempt++;
         status = "idle";
         publish();
       }

@@ -12,6 +12,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { groupingPanel } from "../src/grouping-panel";
 import { PivotPanel } from "../src/pivot";
 import { rowDetail } from "../src/row-detail";
@@ -58,7 +59,6 @@ const base = {
   columns,
   rowKey: (row: Row) => row.id,
   searchable: false,
-  urlSync: false,
   forceMobile: false,
 };
 describe("native specialized controls", () => {
@@ -187,7 +187,7 @@ describe("native specialized controls", () => {
           h(DataTable<Row>, {
             ...base,
             forceMobile: mobile.value,
-            features: [rowReorder<Row>(changed)],
+            features: [cards(), rowReorder<Row>(changed)],
           }),
       })
     );
@@ -196,11 +196,21 @@ describe("native specialized controls", () => {
       root,
       '[data-adapttable-part="row-reorder-handle"]'
     );
-    for (const key of [" ", "ArrowDown", " "]) {
+    const press = async (key: string) => {
       grip.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
       await settle();
-    }
+    };
+    const row = (id: string) =>
+      node<HTMLElement>(root, `[data-row-id="${id}"]`).style;
+    await press(" ");
+    expect(Number(row("a").opacity)).toBeLessThan(1);
+    expect(row("b").opacity).toBe("");
+    await press("ArrowDown");
+    expect(row("b").boxShadow).toContain("inset");
+    await press(" ");
     expect(changed).toHaveBeenCalledWith(0, 1, rows[0]);
+    expect(row("a").opacity).toBe("");
+    expect(row("b").boxShadow).toBe("");
     expect(root.querySelector('[data-row-id="a"]')).not.toBeNull();
     mobile.value = true;
     await settle();
@@ -245,7 +255,6 @@ describe("native specialized controls", () => {
             features: [pinnedSummaryRows(model.pinnedRows ?? {})],
             forceMobile: false,
             searchable: false,
-            urlSync: false,
           }),
       })
     );

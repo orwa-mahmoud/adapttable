@@ -18,6 +18,7 @@ import {
   screen,
 } from "@testing-library/react";
 import { act } from "react";
+import { createPortal } from "react-dom";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -212,6 +213,10 @@ describe("RowEditCell", () => {
     const input = screen.getByLabelText("field");
     act(() => {
       fireEvent.change(input, { target: { value: "Ship it" } });
+    });
+    // Enter inside a composition picks a word; it does not save the row.
+    act(() => {
+      fireEvent.keyDown(input, { key: "Enter", isComposing: true });
     });
     expect(onRowEdit).not.toHaveBeenCalled();
     act(() => {
@@ -762,6 +767,43 @@ describe("BatchEditCell", () => {
     expect(result.current.draftFor(TASK, "1", "title")).toBe("Ship it now");
   });
 
+  it("lets a custom editor in a batch drop its row's changes, never send them", () => {
+    const { result, onBatchEdit } = mountBatch();
+    render(
+      <BatchEditCell
+        batch={result.current}
+        row={TASK}
+        rowId="1"
+        column={{
+          key: "title",
+          editable: true,
+          editor: {
+            type: "custom",
+            render: (ctrl: CustomCellEditorCtrl) => (
+              <>
+                <button type="button" onClick={ctrl.commit}>
+                  done
+                </button>
+                <button type="button" onClick={ctrl.cancel}>
+                  give up
+                </button>
+              </>
+            ),
+          },
+        }}
+        display="Ship"
+        editLabel="Edit cell"
+        renderEditor={editorFor}
+      />
+    );
+    // The batch goes out from its own bar, with every row's changes.
+    fireEvent.click(screen.getByRole("button", { name: "done" }));
+    expect(onBatchEdit).not.toHaveBeenCalled();
+    expect(result.current.draftFor(TASK, "1", "title")).toBe("Ship it");
+    fireEvent.click(screen.getByRole("button", { name: "give up" }));
+    expect(result.current.draftFor(TASK, "1", "title")).toBe("Ship");
+  });
+
   it("a custom editor in a batch gets the question too", () => {
     const { result } = mountBatch();
     const take = vi.fn();
@@ -924,5 +966,130 @@ describe("BatchEditBar", () => {
       <BatchEditBarChrome slots={batchEditTestSlots} batch={result.current} />
     );
     expect(part("batch-edit-count")).toHaveTextContent("2 unsaved rows");
+  });
+});
+
+/** The next frame, by which the focus has settled. */
+const nextFrame = () =>
+  act(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+      })
+  );
+
+describe("where the focus goes when the editing ends", () => {
+  function EditedRow() {
+    const rowEditing = useRowEditing<Task>({ enabled: true, columns: COLUMNS });
+    return (
+      <div data-row-id="1">
+        {rowEditing.isEditing("1") ? (
+          <RowEditCell
+            rowEditing={rowEditing}
+            column={COLUMNS[0]!}
+            display="Ship"
+            editLabel="Edit cell"
+            takesFocus
+            renderEditor={editorFor}
+          />
+        ) : (
+          "Ship"
+        )}
+        <RowEditActionsChrome
+          slots={rowEditTestSlots}
+          rowEditing={rowEditing}
+          row={TASK}
+          rowId="1"
+        />
+      </div>
+    );
+  }
+
+  it.each(["row-edit-cancel", "row-edit-save"])(
+    "stays in the row after %s",
+    async (name) => {
+      render(<EditedRow />);
+      fireEvent.click(part("row-edit-begin")!);
+      act(() => part(name)!.focus());
+      fireEvent.click(part(name)!);
+      await nextFrame();
+      expect(part("row-edit-begin")).toHaveFocus();
+    }
+  );
+
+  it("stays in the row when Escape in a field ends the edit", async () => {
+    render(<EditedRow />);
+    fireEvent.click(part("row-edit-begin")!);
+    const field = screen.getByLabelText("field");
+    act(() => field.focus());
+    fireEvent.keyDown(field, { key: "Escape" });
+    await nextFrame();
+    expect(part("row-edit-begin")).toHaveFocus();
+  });
+
+  it("stays in the row when the edit ends while a list drawn elsewhere has it", async () => {
+    let finish: (() => void) | undefined;
+    function Row() {
+      const rowEditing = useRowEditing<Task>({
+        enabled: true,
+        columns: COLUMNS,
+      });
+      finish = rowEditing.cancel;
+      return (
+        <div data-row-id="1">
+          {rowEditing.isEditing("1") ? (
+            <RowEditCell
+              rowEditing={rowEditing}
+              column={COLUMNS[0]!}
+              display="Ship"
+              editLabel="Edit cell"
+              takesFocus
+              renderEditor={() =>
+                createPortal(
+                  <div role="listbox" aria-label="Choices" tabIndex={0} />,
+                  document.body
+                )
+              }
+            />
+          ) : null}
+          <RowEditActionsChrome
+            slots={rowEditTestSlots}
+            rowEditing={rowEditing}
+            row={TASK}
+            rowId="1"
+          />
+        </div>
+      );
+    }
+    render(<Row />);
+    fireEvent.click(part("row-edit-begin")!);
+    act(() => screen.getByRole("listbox").focus());
+    act(() => finish?.());
+    await nextFrame();
+    expect(part("row-edit-begin")).toHaveFocus();
+  });
+
+  it("stays in the table when a batch is dropped", async () => {
+    function Batch() {
+      const batch = useBatchEditing<Task>({ enabled: true, columns: COLUMNS });
+      return (
+        <div data-adapttable-part="root">
+          <button
+            type="button"
+            onClick={() => batch.setDraft(TASK, "1", "title", "Ship it")}
+          >
+            Draft
+          </button>
+          <BatchEditBarChrome slots={batchEditTestSlots} batch={batch} />
+        </div>
+      );
+    }
+    render(<Batch />);
+    fireEvent.click(screen.getByRole("button", { name: "Draft" }));
+    act(() => part("batch-edit-cancel")!.focus());
+    fireEvent.click(part("batch-edit-cancel")!);
+    await nextFrame();
+    expect(part("batch-edit-bar")).toBeNull();
+    expect(screen.getByRole("button", { name: "Draft" })).toHaveFocus();
   });
 });

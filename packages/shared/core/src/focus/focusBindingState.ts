@@ -51,6 +51,11 @@ export interface GridFocusState {
   /** Select a rectangle programmatically — what a Select-all would call. */
   selectRange: (range: CellRange | null) => void;
   /**
+   * Make a cell the grid's position without moving the page's focus: the cell
+   * Tab lands on next.
+   */
+  trackFocus?: (cell: GridCell) => void;
+  /**
    * Props for a column header that selects its whole column on click, with
    * Ctrl/Cmd+click extending the current selection instead of replacing it.
    */

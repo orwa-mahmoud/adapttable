@@ -3,7 +3,8 @@ import type { TableSource } from "@adapttable/core";
 import { useLocalTableViewState } from "../url/useLocalTableViewState";
 import {
   type UseFrontendDataOptions,
-  useFrontendDataWith,
+  useFrontendPagination,
+  useFrontendTier,
 } from "./useFrontendData";
 
 /**
@@ -32,7 +33,7 @@ export type UseLocalFrontendDataOptions<TRow> = Omit<
 export function useLocalFrontendData<TRow>(
   options: UseLocalFrontendDataOptions<TRow>
 ): TableSource<TRow> {
-  // A pass-through: the compiler's cache would outweigh the call it saves.
-  "use no memo";
-  return useFrontendDataWith(options, useLocalTableViewState);
+  const resolvedMode = useFrontendPagination(options);
+  const state = useLocalTableViewState(options);
+  return useFrontendTier(options, state, resolvedMode);
 }

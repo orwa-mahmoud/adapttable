@@ -12,6 +12,7 @@ import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { CORE_V5_MOVES } from "../packages/shared/cli/src/migrateV5Moves.ts";
+import { REMOVED_IN_V6 } from "../packages/shared/cli/src/removedInV6.test-utils.ts";
 
 const CORE = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -50,7 +51,9 @@ for (const [entry, names] of Object.entries(CORE_V5_MOVES)) {
     async () => {
       const main = await loadEntry("@adapttable/core");
       const served = await loadEntry(entry);
-      const missing = names.filter((name) => !(name in served));
+      const missing = names.filter(
+        (name) => !(name in served) && !REMOVED_IN_V6.has(name)
+      );
       assert.deepEqual(
         missing,
         [],

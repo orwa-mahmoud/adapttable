@@ -1,25 +1,19 @@
-import {
-  type CellEditHandler,
-  type StaticTableFeature,
-  type TableEditingOptions,
-  type TableFeature,
-} from "@adapttable/vue";
+import type { StaticTableFeature } from "@adapttable/vue";
 import {
   batchEditBarSlotKey,
+  createKitBatchEditing,
+  createKitEditing,
+  createKitEditingFamily,
+  createKitRowEditing,
   editableCellSlotKey,
-  editingFamilyList,
   extendFeature,
   rowEditActionsSlotKey,
   slotRender,
   UNDO_REDO_CONTROL,
 } from "@adapttable/vue/adapter";
 import {
-  batchEditing as bindingBatchEditing,
   dirtyIndicators,
   editHistory,
-  editing as bindingEditing,
-  type EditingOptions,
-  rowEditing as bindingRowEditing,
   undoRedoButtons as bindingUndoRedoButtons,
 } from "@adapttable/vue/features";
 import { h } from "vue";
@@ -28,40 +22,31 @@ import NuxtBatchEditBar from "./editing/NuxtBatchEditBar.vue";
 import NuxtEditableCell from "./editing/NuxtEditableCell.vue";
 import { NuxtHistoryButtons } from "./editing/NuxtHistoryButtons";
 import NuxtRowEditActions from "./editing/NuxtRowEditActions.vue";
-function cellSlot<TRow>() {
-  return slotRender(editableCellSlotKey<TRow>(), (props) =>
-    h(NuxtEditableCell<TRow>, { ...props })
-  );
-}
-/** Nuxt editors keep draft, validation and host writes in the shared binding. */
-export function editing<TRow>(
-  onCellEdit: CellEditHandler<TRow>,
-  extras: EditingOptions<TRow> = {}
-): TableFeature<TRow> {
-  return extendFeature(bindingEditing(onCellEdit, extras), [cellSlot<TRow>()]);
-}
-export function rowEditing<TRow>(
-  onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>,
-  extras: EditingOptions<TRow> = {}
-): TableFeature<TRow> {
-  return extendFeature(bindingRowEditing(onRowEdit, extras), [
-    cellSlot<TRow>(),
-    slotRender(rowEditActionsSlotKey<TRow>(), (props) =>
-      h(NuxtRowEditActions<TRow>, { ...props })
-    ),
-  ]);
-}
-export function batchEditing<TRow>(
-  onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>,
-  extras: EditingOptions<TRow> = {}
-): TableFeature<TRow> {
-  return extendFeature(bindingBatchEditing(onBatchEdit, extras), [
-    cellSlot<TRow>(),
-    slotRender(batchEditBarSlotKey<TRow>(), (props) =>
-      h(NuxtBatchEditBar<TRow>, { ...props })
-    ),
-  ]);
-}
+
+// Made once: a row is drawn again only when what draws it changes.
+const CELL_DRAW = /* @__PURE__ */ slotRender(
+  /* @__PURE__ */ editableCellSlotKey<unknown>(),
+  (props) => h(NuxtEditableCell<unknown>, { ...props })
+);
+const ROW_ACTIONS_DRAW = /* @__PURE__ */ slotRender(
+  /* @__PURE__ */ rowEditActionsSlotKey<unknown>(),
+  (props) => h(NuxtRowEditActions<unknown>, { ...props })
+);
+/** Nuxt editors keep draft, validation and host writes in the shared binding. @public */
+export const editing = /* @__PURE__ */ createKitEditing(CELL_DRAW);
+/** Row editing with this kit's editors, Save and Cancel. @public */
+export const rowEditing = /* @__PURE__ */ createKitRowEditing(
+  CELL_DRAW,
+  ROW_ACTIONS_DRAW
+);
+/** Batch editing with this kit's editors and its bar. @public */
+export const batchEditing = /* @__PURE__ */ createKitBatchEditing(
+  CELL_DRAW,
+  /* @__PURE__ */ slotRender(
+    /* @__PURE__ */ batchEditBarSlotKey<unknown>(),
+    (props) => h(NuxtBatchEditBar<unknown>, { ...props })
+  )
+);
 export function undoRedoButtons(): StaticTableFeature {
   return extendFeature(bindingUndoRedoButtons(), [
     slotRender(UNDO_REDO_CONTROL, (props) =>
@@ -90,22 +75,7 @@ export { dirtyIndicators, editHistory };
  *
  * @public
  */
-export function editingFamily<TRow>(
-  onCellEdit: CellEditHandler<TRow>,
-  extras?: EditingOptions<TRow>
-): readonly TableFeature<TRow>[] {
-  return editingFamilyList<
-    TableFeature<TRow>,
-    CellEditHandler<TRow>,
-    EditingOptions<TRow> | undefined
-  >(
-    {
-      editing: (save, more) => editing(save, more),
-      dirtyIndicators,
-      editHistory: () => editHistory(),
-      undoRedoButtons,
-    },
-    onCellEdit,
-    extras
-  );
-}
+export const editingFamily = /* @__PURE__ */ createKitEditingFamily(
+  editing,
+  undoRedoButtons
+);

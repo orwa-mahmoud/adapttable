@@ -18,6 +18,7 @@
  * unavailable rather than omitted, because a model cannot tell an empty list
  * from a question nobody asked.
  */
+import type { SortLevel } from "@adapttable/core";
 import type { RowPinState } from "@adapttable/core/binding";
 
 import type { AgentPagination } from "./pagination";
@@ -101,14 +102,15 @@ export interface AgentContextView {
   readonly page: number;
   readonly limit: number;
   readonly search: string;
-  readonly sortBy?: string;
-  readonly sortDir?: "asc" | "desc";
+  /** The columns the rows are sorted by, first level first; absent when unsorted. */
+  readonly sortLevels?: readonly SortLevel[];
   /** Grouping keys, outermost first; absent when not grouped. */
   readonly groupBy?: readonly string[];
   /** Filter state, with excluded keys already removed. */
   readonly filters?: Readonly<Record<string, unknown>>;
   readonly pinnedColumns?: Readonly<Record<string, unknown>>;
-  readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
+  /** The pinned rows, as the ids held at each edge. */
+  readonly pinnedRows?: RowPinState;
   readonly hiddenColumns?: readonly string[];
   readonly columnOrder?: readonly string[];
   /** The view mode shown, when the table composes `views`. */
@@ -308,23 +310,8 @@ export function buildContract(
 
 /** What the table's view state looks like, with nothing forbidden in it. */
 export function buildView(
-  view: {
-    readonly revision: number;
-    readonly page?: number;
-    readonly limit?: number;
-    readonly search?: string;
-    readonly sortBy?: string;
-    readonly sortDir?: "asc" | "desc";
-    readonly groupBy?: readonly string[];
-    readonly filters?: Readonly<Record<string, unknown>>;
-    readonly pinnedColumns?: Readonly<Record<string, unknown>>;
-    readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
-    readonly hiddenColumns?: readonly string[];
-    readonly columnOrder?: readonly string[];
-    readonly viewMode?: string;
-    readonly activeRowId?: string;
-    readonly pagination?: AgentPagination;
-  },
+  view: Pick<AgentContextView, "revision"> &
+    Partial<Omit<AgentContextView, "revision" | "unknown">>,
   filters: readonly AgentFilter[]
 ): AgentContextView {
   // Absence is a fact, not a default. A host that publishes no page is not a
@@ -345,8 +332,7 @@ export function buildView(
     page: page ?? 1,
     limit: limit ?? 10,
     search: view.search ?? "",
-    ...(view.sortBy ? { sortBy: view.sortBy } : {}),
-    ...(view.sortDir ? { sortDir: view.sortDir } : {}),
+    ...(view.sortLevels?.length ? { sortLevels: view.sortLevels } : {}),
     ...(view.groupBy?.length ? { groupBy: view.groupBy } : {}),
     ...(state ? { filters: state } : {}),
     ...(view.pinnedColumns ? { pinnedColumns: view.pinnedColumns } : {}),

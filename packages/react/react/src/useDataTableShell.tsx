@@ -17,6 +17,7 @@ import {
 import {
   type ReactNode,
   type RefCallback,
+  type RefObject,
   useCallback,
   useEffect,
   useMemo,
@@ -24,11 +25,16 @@ import {
   useState,
 } from "react";
 
-import { useTableStatusAnnouncement } from "./a11y/useTableStatusAnnouncement";
+import { useTableStatus } from "./a11y/useTableStatusAnnouncement";
+import { drawnColumns } from "./chrome/drawnColumns";
 import { useChromeScrollReset } from "./chrome/scrollReset";
 import { useFilterTriggerToggle } from "./chrome/toolbarChrome";
 import { flattenColumns } from "./columns/flattenColumnTree";
 import { applyReactColumnNames } from "./columns/reactColumns";
+import {
+  useLayoutNames,
+  useLayoutNamesWarning,
+} from "./columns/useLayoutNames";
 import { useResolvedDensity } from "./features/densityStateKey";
 import {
   featureHostOf,
@@ -55,7 +61,6 @@ import type {
 import { shellTableProps } from "./shell/shellTableProps";
 import { shellToolbarProps } from "./shell/shellToolbarProps";
 import { useTableDataLean } from "./source/useTableDataLean";
-import { useResolvedAdapter } from "./url/adapter";
 import { useTableChrome } from "./useTableChrome";
 import type { ChromeBodyData } from "./virtual/chromeBodyShared";
 
@@ -68,6 +73,34 @@ export {
 } from "./shell/shellContract";
 export type { UrlStateAdapter } from "./url/adapter";
 export type { FacetMap, QuerySupport } from "@adapttable/core";
+
+/** Name the root after every commit: a table can swap it (loading to rows). */
+function useNamedRoot(root: RefObject<HTMLElement | null>): void {
+  useEffect(() => {
+    root.current?.setAttribute("data-adapttable-part", "root");
+  });
+}
+
+/** The box the rows scroll in, and the callback that takes and names it. */
+function useNamedScrollBox(): readonly [
+  RefObject<HTMLElement | null>,
+  RefCallback<HTMLElement>,
+] {
+  const scrollBoxElement = useRef<HTMLElement | null>(null);
+  // Name the scroll box here so tests and a mock that skips the body gate
+  // still have a ref that both windows can find. The gate composes the
+  // body's own scroll callback on top of this.
+  const nameScrollBox = useCallback<RefCallback<HTMLElement>>((node) => {
+    scrollBoxElement.current = node;
+    // Desktop kits attach this to an unnamed overflow box. The mobile card
+    // list already names itself `cards` — overwriting that would hide the
+    // list from window-offset measurement and from every cards query.
+    if (node && !node.dataset.adapttablePart) {
+      node.dataset.adapttablePart = "scroll-box";
+    }
+  }, []);
+  return [scrollBoxElement, nameScrollBox];
+}
 
 /**
  * The whole shared orchestration behind a batteries-included `<DataTable>`:
@@ -103,18 +136,8 @@ export function useDataTableShell<TRow>(
   const [tableStore] = useState(createTableStore);
   const { density, onDensityChange: requestDensityChange } =
     useResolvedDensity(props);
-  // ONE resolved URL backend for everything in this table: the tier hooks
-  // AND chrome that reads URL state (saved views) share this instance, so
-  // with `urlSync={false}` they share the same in-memory backend instead of
-  // the views hook silently falling back to the real address bar.
-  const urlAdapter = useResolvedAdapter(
-    props.urlSync === false ? undefined : props.urlAdapter,
-    props.urlSync !== false
-  );
-  const persistedColumnNames =
-    props.columnLayout !== undefined
-      ? props.columnLayout.names
-      : props.defaultColumnLayout?.names;
+  const persistedColumnNames = useLayoutNames(props);
+  useLayoutNamesWarning(props);
   const dataColumns = useMemo(
     () =>
       applyReactColumnNames(
@@ -132,12 +155,6 @@ export function useDataTableShell<TRow>(
     loading: props.loading,
     error: props.error,
     onViewChange: props.onViewChange,
-    urlAdapter,
-    // No `urlSync` here on purpose: the decision is already baked into WHICH
-    // adapter was resolved above (memory when off, the real one when on), and
-    // the tier hooks would otherwise apply it a second time — routing the
-    // active tier to a private store that saved views cannot see.
-    urlKey: props.urlKey,
     store: tableStore,
     columns: dataColumns,
     filters: props.filters,
@@ -168,19 +185,28 @@ export function useDataTableShell<TRow>(
     isDeclarativeFilters(props.filters) || props.filters === undefined
       ? autoForm
       : props.filters;
+  // One bound function per function of the app: the totals are worked out again
+  // only when the app hands over another one.
+  const summaryRow = useMemo(
+    () => bindFeatureHostFn(featureHost, props.summaryRow),
+    [featureHost, props.summaryRow]
+  );
+  const groupAggregates = useMemo(
+    () => bindFeatureHostFn(featureHost, props.groupAggregates),
+    [featureHost, props.groupAggregates]
+  );
   const chromeProps: DataTableShellChromeProps<TRow> = {
     ...props,
     density,
     onDensityChange: requestDensityChange,
-    urlAdapter,
     onCellEdit: props.onCellEdit,
     source,
     filters: filtersNode,
     filterDefs: runtime.defs,
     filterRegistry: runtime.registry,
     filterLabels: { ...runtime.filterLabels, ...props.filterLabels },
-    summaryRow: bindFeatureHostFn(featureHost, props.summaryRow),
-    groupAggregates: bindFeatureHostFn(featureHost, props.groupAggregates),
+    summaryRow,
+    groupAggregates,
   };
   rememberFeatureHost(chromeProps, featureHost);
   const chrome = useTableChrome<TRow>(chromeProps);
@@ -188,8 +214,8 @@ export function useDataTableShell<TRow>(
   const { labels } = table;
   const [filtersOpen, setFiltersOpen] = useState(false);
   const find = DISABLED_FIND;
-  const scrollBoxElement = useRef<HTMLElement | null>(null);
-  const columnWindow = disabledColumnWindow(chrome.columnLayout.visibleColumns);
+  const [scrollBoxElement, nameScrollBox] = useNamedScrollBox();
+  const columnWindow = disabledColumnWindow(drawnColumns(chrome));
   const gridFocus = disabledGridFocus();
   const stats = disabledSelectionStats();
   const filtersTrigger = useFilterTriggerToggle(filtersOpen, setFiltersOpen);
@@ -199,9 +225,7 @@ export function useDataTableShell<TRow>(
   useChromeScrollReset(rootRef, chromeProps);
   // Name the root the way the scroll box is named: the column menu sizes
   // columns by measuring cells, and it has to know which table is its own.
-  useEffect(() => {
-    rootRef.current?.setAttribute("data-adapttable-part", "root");
-  });
+  useNamedRoot(rootRef);
 
   /**
    * Size every rendered column to its content — the column menu's action.
@@ -214,19 +238,6 @@ export function useDataTableShell<TRow>(
   const autoSizeColumn = (_key: string) => {
     // Column sizing lives on the layout feature.
   };
-  // Name the scroll box here so tests and a mock that skips the body gate
-  // still have a ref that both windows can find. The gate composes the
-  // body's own scroll callback on top of this.
-  const nameScrollBox = useCallback<RefCallback<HTMLElement>>((node) => {
-    scrollBoxElement.current = node;
-    // Desktop kits attach this to an unnamed overflow box. The mobile card
-    // list already names itself `cards` — overwriting that would hide the
-    // list from window-offset measurement and from every cards query.
-    if (node && !node.dataset.adapttablePart) {
-      node.dataset.adapttablePart = "scroll-box";
-    }
-  }, []);
-
   // The injected actions column is first-class in column management: the layout
   // state treats its reserved key like any column key, so the Columns menu can
   // hide it (strip rowActions before the renderers) or end-pin it (the
@@ -240,6 +251,21 @@ export function useDataTableShell<TRow>(
     chrome.columnLayout.isHidden
   );
 
+  // What the table says out loud when sorting, filtering or paging rewrites the
+  // body. Derived from the SETTLED source rather than from the controls, which
+  // is what keeps a filter being typed from announcing once per keystroke.
+  const [statusAnnouncement, announce] = useTableStatus({
+    labels,
+    total: chrome.source.total,
+    pageCount: chrome.source.pageCount,
+    shown: chrome.source.rows.length,
+    page: chrome.source.page,
+    limit: chrome.source.limit,
+    paged: chrome.source.paginationMode === "paged",
+    sortLevels: chrome.source.sortLevels,
+    columnName: (key) => sortedColumnName(chrome.allColumns, key),
+  });
+
   // Body-dependent fields start inert. {@link finishDataTableShell} overlays
   // the window, pins, and load-more sentinel once a body path has run in-tree.
   const tableProps = shellTableProps<TRow>(
@@ -247,32 +273,14 @@ export function useDataTableShell<TRow>(
     chromeProps,
     chrome,
     columnWindow,
-    runtime,
     nameScrollBox,
-    rowReorder
+    rowReorder,
+    announce
   );
 
   // The kit-agnostic slice of the toolbar's props — the adapter spreads this
   // and adds its filters-mode wiring, saved-views / column menus, and colour.
   const toolbarProps = shellToolbarProps<TRow>(props, chrome, filtersNode);
-
-  // What the table says out loud when sorting, filtering or paging rewrites the
-  // body. Derived from the SETTLED source rather than from the controls, which
-  // is what keeps a filter being typed from announcing once per keystroke.
-  const statusAnnouncement = useTableStatusAnnouncement({
-    labels,
-    total: chrome.source.total,
-    shown: chrome.source.rows.length,
-    page: chrome.source.page,
-    limit: chrome.source.limit,
-    paged: chrome.source.paginationMode === "paged",
-    sortBy: chrome.source.sortBy,
-    sortDir: chrome.source.sortDir,
-    sortColumnName: sortedColumnName(
-      chrome.columnLayout.visibleColumns,
-      chrome.source.sortBy
-    ),
-  });
 
   const result: DataTableShellResult<TRow> = {
     /** The table's one store, which its feature components share. */
@@ -291,8 +299,6 @@ export function useDataTableShell<TRow>(
     // rendered set, so adapter footers and export buttons stay truthful.
     source: chrome.source,
     runtime,
-    /** The table's resolved URL backend — pass to saved-views UIs. */
-    urlAdapter,
     chrome,
     /**
      * Props the chrome was built with. The body gate reads these.
@@ -348,15 +354,32 @@ export function finishDataTableShell<TRow>(
   return finishShellBody(shell, body, composeScrollRefs);
 }
 
+/**
+ * The composed callback of each shell's own ref, kept while the body's stays
+ * the same: a new function would make React detach and attach the scroll box,
+ * and everything that measures it, on every render.
+ */
+const composedScrollRefs = new WeakMap<
+  RefCallback<HTMLElement>,
+  {
+    readonly second: RefCallback<HTMLElement>;
+    readonly ref: RefCallback<HTMLElement>;
+  }
+>();
+
 /** One scroll callback that names the box for the shell, then the body. */
 function composeScrollRefs(
   first: RefCallback<HTMLElement>,
   second: RefCallback<HTMLElement>
 ): RefCallback<HTMLElement> {
-  return (node) => {
+  const kept = composedScrollRefs.get(first);
+  if (kept?.second === second) return kept.ref;
+  const ref: RefCallback<HTMLElement> = (node) => {
     first(node);
     second(node);
   };
+  composedScrollRefs.set(first, { second, ref });
+  return ref;
 }
 
 export type { TableChrome } from "./chrome/tableChromeContract";

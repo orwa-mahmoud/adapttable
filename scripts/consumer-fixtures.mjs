@@ -11,6 +11,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { angularConsumerFixtures } from "./angular-consumer-fixtures.mjs";
+import { withCeilings } from "./bundle-ceilings.mjs";
 import { kitDir, KITS, packageNameAt } from "./kits.mjs";
 import { folderOf, workspacePackages } from "./packed-consumers.mjs";
 import { vueConsumerFixtures } from "./vue-consumer-fixtures.mjs";
@@ -20,16 +21,8 @@ const classification = JSON.parse(
   readFileSync(join(ROOT, "scripts/feature-classification.json"), "utf8")
 );
 
-/** Hard acceptance for a plain adapter `DataTable`. */
-/** Plain adapter `DataTable`, gzip. Ratcheted from 81 KiB on 2026-11-06. */
+/** The most a plain adapter `DataTable` may load first, in KiB of gzip. */
 export const PLAIN_ADAPTER_CEILING_KB = 80;
-
-/**
- * One language's labels, which a kit that follows its UI library's locale
- * loads on demand. The largest preset and its loader gzip to 6.8 KiB, so a
- * plain table's total may exceed its initial ceiling by this much.
- */
-export const LAZY_LOCALE_PRESET_KB = 8;
 
 /**
  * Item-1 packed adapter roots, the baseline the 35% reduction is judged
@@ -62,6 +55,8 @@ export const ADAPTERS = reactAdapters();
 export const ADAPTER_ABSENT = [
   "ROW_DND_MIME",
   "useVirtualizer",
+  // The windowed card list, part of the on-demand window.
+  "planCardLines",
   "GRID_CELL_ATTR",
   "buildExportTable",
   "useFilterTreeChips",
@@ -156,30 +151,12 @@ const UNRELATED_CORE_ENGINES = [
   "xlsxWriter",
 ];
 
-/**
- * Packed measurements of 2026-11-05 with ~15% headroom: `applyRowPatches`
- * 0.59 KiB, `columnAriaSort` 0.39 KiB, the engine with a lazy XLSX writer
- * 9.87 KiB initial and 13.44 KiB total, MUI grouping + aggregation 80.27 KiB.
- */
-const PRIMITIVE_CEILINGS = { applyRowPatches: 2, columnAriaSort: 1 };
-const XLSX_LAZY_CEILINGS = { initialKB: 12, totalKB: 16 };
-const GROUPING_AGGREGATION_CEILING_KB = 93;
-
-/**
- * Ceilings, in KiB of gzip. `initialKB` holds what loading the entries costs:
- * these React and core fixtures held exactly that scope before every emitted
- * file was counted. `totalKB` adds everything behind a dynamic import. On
- * 2026-11-05 every one of them except the lazy PDF case emitted a single file,
- * so its total ceiling is its initial ceiling.
- */
 const CORE_FIXTURES = [
   {
     name: "core · simple table",
     kind: "core",
     pkg: "core",
     entryFile: "engine.js",
-    initialKB: 20,
-    totalKB: 20,
     code: `export { createTableEngine } from "PKG";`,
     present: ["createTableEngine"],
     absent: [
@@ -199,9 +176,6 @@ const CORE_FIXTURES = [
     name: "react · local table",
     kind: "react",
     pkg: "react",
-    // 17.4 KiB on 2026-11-17, against 19.7 KiB for the URL-synced table.
-    initialKB: 20,
-    totalKB: 20,
     code: `export { useLocalFrontendData, useDataTable } from "PKG";`,
     present: [
       "useDataTable",
@@ -220,10 +194,6 @@ const CORE_FIXTURES = [
     name: "core · basic table",
     kind: "core",
     pkg: "core",
-    // 6.016 KiB on 2026-11-25 after the rekey log. The ceiling is that
-    // measurement plus the 15% headroom.
-    initialKB: 7,
-    totalKB: 7,
     code: `export { createBasicTableEngine } from "PKG";`,
     present: ["createBasicTableEngine"],
     absent: [
@@ -245,10 +215,7 @@ const CORE_FIXTURES = [
     kind: "core",
     pkg: "core",
     entryFile: "binding.js",
-    // 7.40 KiB gzip on 2026-11-06. Held at 9 KiB. Range, clipboard, fill
-    // and history stay out of this graph.
-    initialKB: 9,
-    totalKB: 9,
+    // Range, clipboard, fill and history stay out of this graph.
     code: `export { createGridNavigation } from "PKG";`,
     present: ["createGridNavigation"],
     absent: [
@@ -266,10 +233,7 @@ const CORE_FIXTURES = [
     pkg: "core",
     entryFile: "engine.js",
     alsoEntryFile: "pdf.js",
-    // The engine's own initial ceiling. The writer arrives through a dynamic
-    // import: 20.8 KiB total on 2026-11-05, held with ~15% headroom.
-    initialKB: 20,
-    totalKB: 24,
+    // The writer arrives through a dynamic import.
     code: `export { createTableEngine } from "PKG";\nexport const loadPdf = () => import("ALSO");`,
     present: ["createTableEngine", "pdfWriter"],
   },
@@ -279,8 +243,6 @@ const CORE_FIXTURES = [
     pkg: "core",
     entryFile: "engine.js",
     alsoEntryFile: "xlsx.js",
-    initialKB: XLSX_LAZY_CEILINGS.initialKB,
-    totalKB: XLSX_LAZY_CEILINGS.totalKB,
     code: `export { createTableEngine } from "PKG";\nexport const loadXlsx = () => import("ALSO");`,
     present: ["createTableEngine", "xlsxWriter"],
   },
@@ -290,16 +252,12 @@ const CORE_FIXTURES = [
     pkg: "core",
     typeOnly: true,
     // A type import erases: whatever the bundler emits for an empty module.
-    initialKB: 0.1,
-    totalKB: 0.1,
     code: `export type { TableSource } from "PKG";`,
   },
   {
     name: "core · one primitive",
     kind: "core",
     pkg: "core",
-    initialKB: PRIMITIVE_CEILINGS.applyRowPatches,
-    totalKB: PRIMITIVE_CEILINGS.applyRowPatches,
     code: `export { applyRowPatches } from "PKG";`,
     present: ["applyRowPatches"],
     absent: UNRELATED_CORE_ENGINES,
@@ -309,8 +267,6 @@ const CORE_FIXTURES = [
     kind: "core",
     pkg: "core",
     entryFile: "binding.js",
-    initialKB: PRIMITIVE_CEILINGS.columnAriaSort,
-    totalKB: PRIMITIVE_CEILINGS.columnAriaSort,
     code: `export { columnAriaSort } from "PKG";`,
     present: ["columnAriaSort"],
     absent: UNRELATED_CORE_ENGINES,
@@ -323,10 +279,7 @@ const CORE_FIXTURES = [
     // columns, sorting, filtering, paging and the table store. Binding
     // machinery, export, label resolution, aggregation and the grouping
     // engines live on their own entries. A table bundles only the names it
-    // imports, so this row tracks the surface, not a table's cost. Packed
-    // 2026-12-11: 24.0 KiB.
-    initialKB: 28,
-    totalKB: 28,
+    // imports, so this row tracks the surface, not a table's cost.
     code: `export * from "PKG";`,
     // The engines a named primitive must not carry are real identifiers of
     // the full graph, so their absence there is a finding, not a typo.
@@ -345,8 +298,6 @@ const CORE_FIXTURES = [
     kind: "core",
     pkg: "core",
     entryFile: "pivot.js",
-    initialKB: 5,
-    totalKB: 5,
     code: `export { pivot } from "PKG";`,
     present: ["columnTreeOf"],
   },
@@ -355,8 +306,6 @@ const CORE_FIXTURES = [
     kind: "core",
     pkg: "core",
     entryFile: "formula.js",
-    initialKB: 6,
-    totalKB: 6,
     code: `export { buildFormulaColumns } from "PKG";`,
     present: ["parseFormula"],
   },
@@ -365,8 +314,6 @@ const CORE_FIXTURES = [
     kind: "core",
     pkg: "core",
     entryFile: "stream.js",
-    initialKB: 5,
-    totalKB: 5,
     code: `export { openRowPatchStream, parseRowPatchFrame } from "PKG";`,
     absent: ["useState", "useRowPatchStream"],
     node: [
@@ -380,8 +327,6 @@ const CORE_FIXTURES = [
     kind: "core",
     pkg: "core",
     entryFile: "query.js",
-    initialKB: 1,
-    totalKB: 1,
     code: `export { parseFilterTree, deserializePivot, deserializeFormulaColumns } from "PKG";`,
     absent: [
       "useState",
@@ -402,11 +347,8 @@ const CORE_FIXTURES = [
     kind: "core",
     pkg: "core",
     entryFile: "engine.js",
-    // 10.46 KiB gzip on 2026-11-06 for both constructors. The full engine's
-    // row model still contains the incremental cache; this door does not
+    // Both constructors. The full engine's row model contains the incremental cache; this door does not
     // export it. Editing, writers and the formula parser stay out.
-    initialKB: 12,
-    totalKB: 12,
     code: `export { createTableEngine, createBasicTableEngine } from "PKG";`,
     present: ["createTableEngine", "createBasicTableEngine"],
     absent: [
@@ -423,9 +365,7 @@ const CORE_FIXTURES = [
     kind: "core",
     pkg: "core",
     entryFile: "grouping.js",
-    // 1.71 KiB gzip on 2026-11-06. The incremental cache stays out.
-    initialKB: 2,
-    totalKB: 2,
+    // The incremental cache stays out.
     code: `export { buildGroupedFlatModel } from "PKG";`,
     present: ["buildGroupedFlatModel"],
     absent: [
@@ -441,9 +381,6 @@ const CORE_FIXTURES = [
     kind: "core",
     pkg: "core",
     entryFile: "editing.js",
-    // 1.72 KiB gzip on 2026-11-06.
-    initialKB: 2,
-    totalKB: 2,
     code: `export { createCellEditSession, createEditHistory } from "PKG";`,
     present: ["createCellEditSession", "createEditHistory"],
     absent: [
@@ -459,9 +396,6 @@ const CORE_FIXTURES = [
     kind: "core",
     pkg: "core",
     entryFile: "selection.js",
-    // 187 bytes gzip on 2026-11-06.
-    initialKB: 1,
-    totalKB: 1,
     code: `export { createAllMatchingScope } from "PKG";`,
     present: ["createAllMatchingScope"],
     absent: [
@@ -479,8 +413,6 @@ const CORE_FIXTURES = [
     // Declared filters, filter-type checks, the typed filter tree and
     // grouping keys all run inside parseTableQuery, so a column-list caller
     // carries them too.
-    initialKB: 5,
-    totalKB: 5,
     code: `export { parseTableQuery } from "PKG";`,
     absent: ["useState", "columnTreeOf", "toCsv"],
     node: [
@@ -563,8 +495,6 @@ const REACT_FIXTURES = [
     name: "react · simple table",
     kind: "react",
     pkg: "react",
-    initialKB: 35,
-    totalKB: 35,
     code: `export { useFrontendData, useDataTable } from "PKG";`,
     present: ["useDataTable", "useFrontendData", "resolveTableLabels"],
     absent: [
@@ -588,8 +518,6 @@ const REACT_FIXTURES = [
     name: `react · ${name}`,
     kind: "react",
     pkg: "react",
-    initialKB: 35,
-    totalKB: 35,
     typescript: true,
     code: REACT_RENDERED_TABLE.replaceAll("HOOK", hook),
     present: ["useDataTable", hook, store],
@@ -607,10 +535,7 @@ const REACT_FIXTURES = [
     kind: "react",
     pkg: "react",
     entryFile: "features.js",
-    // The grouping feature carries the full evaluator. Measured 21.04 KiB on
-    // 2026-11-24; the ceiling is that figure plus the tool's 15% headroom.
-    initialKB: 25,
-    totalKB: 25,
+    // The grouping feature carries the full evaluator.
     code: `export { groupingPanel } from "PKG";`,
     present: ["groupingPanel"],
   },
@@ -619,8 +544,6 @@ const REACT_FIXTURES = [
     kind: "react",
     pkg: "react",
     entryFile: "pivot.js",
-    initialKB: 8,
-    totalKB: 8,
     code: `export { pivotTableModel } from "PKG";`,
   },
   {
@@ -628,42 +551,10 @@ const REACT_FIXTURES = [
     kind: "react",
     pkg: "react",
     entryFile: "stream.js",
-    initialKB: 6,
-    totalKB: 6,
     code: `export { useRowPatchStream } from "PKG";`,
     present: ["useRowPatchStream"],
   },
 ];
-
-/**
- * Plain React tables, 2026-11-24, plus the tool's 15% headroom.
- * `base-ui` would round to 81 KiB, which is past the 80 KiB cap, so it stays
- * on the cap. Total is the same rule on the whole transfer, including a
- * locale preset when the kit loaded one. React plain tables do not ship an
- * on-demand row window, so the total is not raised for one.
- */
-const REACT_PLAIN_CEILINGS = {
-  mantine: { initialKB: 73, totalKB: 73 },
-  mui: { initialKB: 73, totalKB: 73 },
-  chakra: { initialKB: 77, totalKB: 84 },
-  antd: { initialKB: 77, totalKB: 85 },
-  radix: { initialKB: 75, totalKB: 75 },
-  "base-ui": { initialKB: 80, totalKB: 81 },
-  unstyled: { initialKB: 73, totalKB: 73 },
-  shadcn: { initialKB: 78, totalKB: 78 },
-};
-
-/** `DataTable` plus `standardFeatures()`, same measurement and headroom. */
-const REACT_FULL_CEILINGS = {
-  mantine: { initialKB: 145, totalKB: 145 },
-  mui: { initialKB: 144, totalKB: 144 },
-  chakra: { initialKB: 147, totalKB: 154 },
-  antd: { initialKB: 147, totalKB: 154 },
-  radix: { initialKB: 146, totalKB: 146 },
-  "base-ui": { initialKB: 152, totalKB: 152 },
-  unstyled: { initialKB: 145, totalKB: 145 },
-  shadcn: { initialKB: 151, totalKB: 151 },
-};
 
 function adapterBaseFixtures() {
   return ADAPTERS.map(({ kit, pkg }) => ({
@@ -671,7 +562,6 @@ function adapterBaseFixtures() {
     kind: "adapter-base",
     kit,
     pkg,
-    ...REACT_PLAIN_CEILINGS[kit],
     item1BaselineKB: ITEM1_ADAPTER_BASELINE_KB[kit],
     code: `export { DataTable } from "PKG";`,
     // A kit that loads locales lazily carries every string in its English
@@ -698,8 +588,7 @@ function adapterBaseFixtures() {
 /**
  * A table served by a server source: the plain table plus the server tier
  * (`useServerData`, the request builder, and the engine behind a dynamic
- * import). Packed measurement of 2026-11-22 with ~15% headroom: 64.3 KiB
- * initial, 68.4 KiB total.
+ * import).
  */
 function serverTableFixture() {
   const { pkg } = adapterOf("unstyled");
@@ -708,8 +597,6 @@ function serverTableFixture() {
     kind: "adapter-server",
     kit: "unstyled",
     pkg,
-    initialKB: 74,
-    totalKB: 79,
     code: `export { DataTable, useServerData } from "PKG";`,
     present: ["useServerData", "createLazyServerSource", "serverQuery"],
   };
@@ -723,8 +610,6 @@ function presetFixtures() {
       kit,
       pkg,
       entryFile: "preset.js",
-      initialKB: 150,
-      totalKB: 150,
       code: `export { standardFeatures } from "PKG";`,
     },
     {
@@ -733,7 +618,6 @@ function presetFixtures() {
       kit,
       pkg,
       alsoEntryFile: "preset.js",
-      ...REACT_FULL_CEILINGS[kit],
       code: `export { DataTable } from "PKG";\nexport { standardFeatures } from "ALSO";`,
     },
   ]);
@@ -743,14 +627,11 @@ function featureDeltaFixtures() {
   const { pkg } = adapterOf(DELTA_KIT);
   return uniqueFeatureSubpaths().map((subpath) => {
     const marker = FEATURE_MARKERS[subpath];
-    const present = marker ? [marker] : [];
-    if (subpath === "editing") {
-      present.push(
-        "createCellEditSession",
-        "createEditValidationStore",
-        "createEditHistory"
-      );
-    }
+    // `editing()` alone brings no history: that comes with `editHistory()`.
+    const present =
+      subpath === "editing"
+        ? ["createCellEditSession", "createEditValidationStore"]
+        : [marker].filter(Boolean);
     if (subpath === "cell-navigation") {
       present.push(
         "extendCellRange",
@@ -767,13 +648,14 @@ function featureDeltaFixtures() {
       kit: DELTA_KIT,
       pkg,
       alsoEntryFile: `${subpath}.js`,
-      initialKB: 160,
-      totalKB: 160,
       code: namedImport
         ? `export { DataTable } from "PKG";\nexport { editing } from "ALSO";`
         : `export { DataTable } from "PKG";\nexport * from "ALSO";`,
       present,
-      absent: absentExcept(present),
+      absent: [
+        ...absentExcept(present),
+        ...(subpath === "editing" ? ["createEditHistory"] : []),
+      ],
     };
   });
 }
@@ -788,8 +670,6 @@ function declaredFilterFixtures() {
       kit: "unstyled",
       pkg,
       alsoEntryFile: "filters.js",
-      initialKB: 160,
-      totalKB: 160,
       code: `export { DataTable } from "PKG";\nexport { filters } from "ALSO";`,
       present: [
         FEATURE_MARKERS.filters,
@@ -804,8 +684,6 @@ function declaredFilterFixtures() {
       kit: "unstyled",
       pkg,
       alsoEntryFile: "filters.js",
-      initialKB: 160,
-      totalKB: 160,
       code: `export { DataTable } from "PKG";\nexport { filtersDeclared, textFilterWidget } from "ALSO";\nexport { textFilterSpecs } from "@adapttable/react/adapter";`,
       present: [
         FEATURE_MARKERS.filters,
@@ -833,8 +711,6 @@ function composedFiltersFixtures() {
     kit,
     pkg,
     alsoEntryFile: "filters.js",
-    initialKB: 160,
-    totalKB: 160,
     code: `export { DataTable } from "PKG";\nexport { filtersWith, textFilterWidget } from "ALSO";`,
     present: [FEATURE_MARKERS.filters, "useTextFilterWidget"],
     absent: [
@@ -854,8 +730,6 @@ function combinationFixtures() {
       kit: DELTA_KIT,
       pkg,
       alsoFiles: ["cell-navigation.js", "find-in-table.js", "editing.js"],
-      initialKB: 180,
-      totalKB: 180,
       code: `export { DataTable } from "PKG";\nexport * from "ALSO0";\nexport * from "ALSO1";\nexport * from "ALSO2";`,
       present: ["GRID_CELL_ATTR", "matchKeySet", "useTableEditHistory"],
       absent: absentExcept([
@@ -870,8 +744,6 @@ function combinationFixtures() {
       kit: DELTA_KIT,
       pkg,
       alsoFiles: ["filters.js", "grouping.js", "column-menu.js"],
-      initialKB: 180,
-      totalKB: 180,
       code: `export { DataTable } from "PKG";\nexport * from "ALSO0";\nexport * from "ALSO1";\nexport * from "ALSO2";`,
       present: [
         "useFilterTreeChips",
@@ -886,8 +758,6 @@ function combinationFixtures() {
       kit: DELTA_KIT,
       pkg,
       alsoFiles: ["export.js", "print.js"],
-      initialKB: 180,
-      totalKB: 180,
       code: `export { DataTable } from "PKG";\nexport * from "ALSO0";\nexport * from "ALSO1";`,
       present: ["buildExportTable"],
       absent: absentExcept(["buildExportTable"]),
@@ -898,8 +768,6 @@ function combinationFixtures() {
       kit: DELTA_KIT,
       pkg,
       alsoEntryFile: "grouping.js",
-      initialKB: GROUPING_AGGREGATION_CEILING_KB,
-      totalKB: GROUPING_AGGREGATION_CEILING_KB,
       code: `export { DataTable } from "PKG";\nexport { grouping } from "ALSO";\nexport { aggregate } from "@adapttable/react";`,
       present: ["groupedEntriesForStrategy", "aggregate"],
       absent: absentExcept(["groupedEntriesForStrategy"]),
@@ -918,8 +786,6 @@ function featuresBarrelFixture() {
     kind: "all-features",
     kit: DELTA_KIT,
     pkg,
-    initialKB: 220,
-    totalKB: 220,
     code: `export { DataTable } from "PKG";\nexport * from "@adapttable/react/features";`,
   };
 }
@@ -945,8 +811,6 @@ function nativeEntriesFixture() {
     kit: DELTA_KIT,
     pkg,
     alsoFiles: subpaths.map((subpath) => `${subpath}.js`),
-    initialKB: 210,
-    totalKB: 210,
     code: [
       `export { DataTable } from "PKG";`,
       ...subpaths.map(
@@ -957,9 +821,48 @@ function nativeEntriesFixture() {
   };
 }
 
+/**
+ * A table an agent can drive, and the kit's assistant panel beside a table.
+ * `tableAgent()` brings the neutral session, its commands and the filter
+ * catalog; the panel adds the conversation. React stays external.
+ */
+function agentFixtures() {
+  const { pkg } = adapterOf("unstyled");
+  return [
+    {
+      name: "ai-react · table agent",
+      kind: "agent",
+      pkg: "ai-react",
+      code: `export { tableAgent } from "PKG";`,
+      present: ["tableAgent"],
+      // The agent names operators with the filter strings alone.
+      absent: ["defaultLabels"],
+    },
+    {
+      name: "unstyled · + assistant",
+      kind: "agent",
+      kit: "unstyled",
+      pkg,
+      alsoEntryFile: "assistant.js",
+      code: `export { DataTable } from "PKG";\nexport * from "ALSO";`,
+    },
+    {
+      // A kit that follows its library's language: the table's strings and
+      // the assistant's are two files, and this table loads one of each.
+      name: "chakra · + assistant",
+      kind: "agent",
+      kit: "chakra",
+      pkg: adapterOf("chakra").pkg,
+      alsoEntryFile: "assistant.js",
+      code: `export { DataTable } from "PKG";\nexport * from "ALSO";`,
+    },
+  ];
+}
+
 const existingFixtures = [
   ...CORE_FIXTURES,
   ...REACT_FIXTURES,
+  ...agentFixtures(),
   ...adapterBaseFixtures(),
   serverTableFixture(),
   ...presetFixtures(),
@@ -973,7 +876,7 @@ const existingFixtures = [
 
 /**
  * The stable `--case` ID of a fixture name: `mui · + export` → `mui-plus-export`.
- * Names are already the keys published figures and comparables use.
+ * Names are already the keys published figures use.
  */
 export function caseId(name) {
   return name
@@ -997,15 +900,13 @@ function withCaseIds(fixtures) {
   });
 }
 
-export const FIXTURES = withCaseIds([
-  ...existingFixtures,
-  ...vueConsumerFixtures(
-    existingFixtures,
-    PLAIN_ADAPTER_CEILING_KB,
-    LAZY_LOCALE_PRESET_KB
-  ),
-  ...angularConsumerFixtures(),
-]);
+export const FIXTURES = withCeilings(
+  withCaseIds([
+    ...existingFixtures,
+    ...vueConsumerFixtures(),
+    ...angularConsumerFixtures(),
+  ])
+);
 
 /**
  * A consumer that deliberately imports a live hook into an adapter root.

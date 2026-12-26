@@ -1,4 +1,8 @@
-import { ADAPTTABLE_URL_ADAPTER, type ColumnDef } from "@adapttable/angular";
+import {
+  ADAPTTABLE_URL_ADAPTER,
+  type ColumnDef,
+  provideAdaptTableFeatures,
+} from "@adapttable/angular";
 import {
   AdaptViewCell,
   AdaptViewItem,
@@ -16,6 +20,7 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import {
+  afterEveryRender,
   Component,
   computed,
   input,
@@ -38,6 +43,7 @@ export function viewsTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
+  const { urlState } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     interface Row {
       id: string;
@@ -97,6 +103,7 @@ export function viewsTests(
             provide: ADAPTTABLE_URL_ADAPTER,
             useValue: createMemoryAdapter(search),
           },
+          provideAdaptTableFeatures(urlState()),
         ],
       });
       const fixture = TestBed.createComponent(Host);
@@ -186,6 +193,7 @@ export function viewsTests(
       ],
       template: `
         <ng-template #list let-view>
+          {{ note(view) }}
           @if (view.virtual; as virtual) {
             <div [adaptViewItems]="view">
               <div [style.height.px]="virtual.before"></div>
@@ -209,6 +217,9 @@ export function viewsTests(
           } @else {
             @if (view.empty) {
               <p data-empty-note>nothing here</p>
+            }
+            @if (view.noResults) {
+              <p data-no-results>no matches</p>
             }
             <div [adaptViewItems]="view">
               @for (row of view.rows; track row.id; let i = $index) {
@@ -240,6 +251,13 @@ export function viewsTests(
       `,
     })
     class Layout {
+      /** The view the layout was last drawn with. */
+      drawn: CustomLayoutView<Invoice> | undefined;
+      /** Keep the view for the test; it draws nothing. */
+      note(view: CustomLayoutView<Invoice>): string {
+        this.drawn = view;
+        return "";
+      }
       readonly limit = input<number | undefined>(undefined);
       readonly defaults = computed(() => {
         const limit = this.limit();
@@ -299,6 +317,12 @@ export function viewsTests(
       throw new Error("the table did not reach the expected state");
     }
 
+    /** How many items the view's first line holds. */
+    const itemsOnFirstLine = (root: ParentNode): number | undefined =>
+      root
+        .querySelector("[data-adapttable-part='view-line']")
+        ?.querySelectorAll("[data-adapttable-part='view-item']").length;
+
     async function layout(
       search: string,
       inputs: Partial<{
@@ -312,7 +336,10 @@ export function viewsTests(
     ) {
       const adapter = createMemoryAdapter(search);
       TestBed.configureTestingModule({
-        providers: [{ provide: ADAPTTABLE_URL_ADAPTER, useValue: adapter }],
+        providers: [
+          { provide: ADAPTTABLE_URL_ADAPTER, useValue: adapter },
+          provideAdaptTableFeatures(urlState()),
+        ],
       });
       const fixture = TestBed.createComponent(Layout);
       for (const [name, value] of Object.entries(inputs))
@@ -385,6 +412,16 @@ export function viewsTests(
         );
         await until(fixture, () => adapter.getSearch().includes("active=r6"));
         expect(host.modes.activeRowId()).toBe("r6");
+        expect(host.modes.mode()).toBe("list");
+        // The page's own control moves the active row as a press on it does.
+        host.modes.setActiveRow("r5");
+        await until(
+          fixture,
+          () => item(3).getAttribute("aria-current") === "true"
+        );
+        expect(item(2).getAttribute("aria-current")).not.toBe("true");
+        host.modes.setActiveRow("r6");
+        await until(fixture, () => host.modes.activeRowId() === "r6");
         expect(root.querySelector(kitSelector("toolbar"))).not.toBeNull();
         host.modes.setMode("table");
         await until(fixture, () => root.querySelector("thead") !== null);
@@ -425,12 +462,66 @@ export function viewsTests(
         expect(item(0).getAttribute("aria-current")).toBeNull();
       });
 
+      it("leaves keys pressed in a control inside an item to that control", async () => {
+        const { fixture, root, item } = await layout("view=list");
+        const inner = root.querySelector<HTMLButtonElement>("article button")!;
+        for (const name of ["Enter", " ", "ArrowDown"]) {
+          const event = new KeyboardEvent("keydown", {
+            key: name,
+            bubbles: true,
+            cancelable: true,
+          });
+          inner.focus();
+          inner.dispatchEvent(event);
+          expect(event.defaultPrevented).toBe(false);
+        }
+        await settle(fixture);
+        expect(document.activeElement).toBe(inner);
+        expect(item(0).getAttribute("aria-current")).toBeNull();
+        expect(item(0).getAttribute("data-selected")).toBeNull();
+      });
+
+      it("moves by the reading direction, and leaves other keys to the page", async () => {
+        const { root, item } = await layout("view=list");
+        const typed = new KeyboardEvent("keydown", {
+          key: "a",
+          bubbles: true,
+          cancelable: true,
+        });
+        item(0).focus();
+        item(0).dispatchEvent(typed);
+        expect(typed.defaultPrevented).toBe(false);
+        expect(document.activeElement).toBe(item(0));
+        root.querySelector(kitSelector("root"))!.setAttribute("dir", "rtl");
+        key(item(0), "ArrowLeft");
+        expect(document.activeElement).toBe(item(1));
+      });
+
       it("renders a cell exactly as the table cell does", async () => {
         const { fixture, root } = await layout("view=list");
         const amount = () =>
           root.querySelector("[data-amount='r2']")?.textContent?.trim();
         await until(fixture, () => amount() === "$30.00");
         expect(amount()).toBe("$30.00");
+      });
+
+      it("lets a layout's own control select a row, and names a column no cell has", async () => {
+        const { fixture, host, item } = await layout("view=list");
+        const row = INVOICES[1]!;
+        expect(host.drawn!.selection!.isSelected(row)).toBe(false);
+        host.drawn!.selection!.toggle(row);
+        await until(
+          fixture,
+          () => item(1).getAttribute("data-selected") === ""
+        );
+        expect(host.drawn!.selection!.isSelected(row)).toBe(true);
+
+        const warned = vi.spyOn(console, "warn").mockReturnValue(undefined);
+        expect(host.drawn!.cell(row, "vendor")).toBeUndefined();
+        expect(warned.mock.calls.flat().join(" ")).toMatch(
+          /cell\(row, "vendor"\) names no column.*customer.*amount/
+        );
+        warned.mockRestore();
       });
 
       it("draws every row with no window without virtualize(), or on a paged table with it", async () => {
@@ -452,15 +543,27 @@ export function viewsTests(
         expect(root.querySelector("[data-empty-note]")).not.toBeNull();
         expect(root.querySelector(kitSelector("empty"))).toBeNull();
       });
+
+      it("does not claim no results while a search shows rows", async () => {
+        const { root, item } = await layout("view=list&q=Customer 1");
+        expect(item(0).textContent).toContain("Customer 1");
+        expect(root.querySelector("[data-no-results]")).toBeNull();
+        TestBed.resetTestingModule();
+        const none = await layout("view=list&q=nobody");
+        expect(none.root.querySelector("[data-no-results]")).not.toBeNull();
+      });
     });
 
     /** jsdom has no layout: a 400px box, 40px lines, 304px items. */
-    function stubLayout(lineWidth: () => number): () => void {
+    function stubLayout(
+      lineWidth: () => number,
+      itemWidth: () => number = () => 304
+    ): (resized?: string) => void {
       vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
         function (this: Element) {
           const part = this.getAttribute("data-adapttable-part");
           const widths: Readonly<Record<string, number>> = {
-            "view-item": 304,
+            "view-item": itemWidth(),
             "view-line": lineWidth(),
           };
           const width = widths[part ?? ""] ?? 960;
@@ -528,24 +631,28 @@ export function viewsTests(
           observe(target: Element) {
             this.entry.targets.push(target);
           }
-          unobserve() {
-            return undefined;
+          unobserve(target: Element) {
+            this.entry.targets = this.entry.targets.filter(
+              (watched) => watched !== target
+            );
           }
           disconnect() {
-            return undefined;
+            this.entry.targets = [];
           }
         }
       );
       // Only the layout's own observer: the virtualizer's reads entries.
-      return () => {
+      return (resized = "view-items") => {
+        const isPart = (target: Element, name: string): boolean =>
+          target.isConnected &&
+          target.getAttribute("data-adapttable-part") === name;
         for (const { notify, targets } of observed) {
-          if (
-            targets.some(
-              (target) =>
-                target.getAttribute("data-adapttable-part") === "view-items"
-            )
-          )
-            notify();
+          const reports =
+            resized === "gone"
+              ? targets.some((target) => isPart(target, "view-items")) &&
+                targets.some((target) => !target.isConnected)
+              : targets.some((target) => isPart(target, resized));
+          if (reports) notify();
         }
       };
     }
@@ -593,6 +700,73 @@ export function viewsTests(
         ).toBeLessThan(200);
       });
 
+      it("scrolls to a row a layout asks for", async () => {
+        stubLayout(() => 960);
+        const { fixture, root, host } = await layout("view=list", {
+          rows: MANY,
+          paginationMode: "infinite",
+          maxHeight: 400,
+          windowed: true,
+          limit: 2000,
+        });
+        const asked = () =>
+          root.querySelector("[data-adapttable-item-index='1500']");
+        await until(fixture, () => viewPart(root, "view-line") !== null);
+        expect(asked()).toBeNull();
+        host.drawn!.virtual!.scrollToIndex(1500);
+        await until(fixture, () => asked() !== null);
+        expect(
+          root.querySelectorAll("[data-adapttable-part='view-item']").length
+        ).toBeLessThan(200);
+      });
+
+      it("prints every line, and goes back to its window after", async () => {
+        stubLayout(() => 960);
+        const { fixture, root } = await layout("view=list", {
+          rows: MANY.slice(0, 600),
+          paginationMode: "infinite",
+          maxHeight: 400,
+          windowed: true,
+          limit: 600,
+        });
+        const drawn = () =>
+          root.querySelectorAll("[data-adapttable-part='view-item']").length;
+        await until(fixture, () => drawn() > 0);
+        expect(drawn()).toBeLessThan(200);
+        globalThis.dispatchEvent(new Event("beforeprint"));
+        // `window.print()` reads the page as soon as its listeners return.
+        expect(drawn()).toBe(600);
+        globalThis.dispatchEvent(new Event("afterprint"));
+        await until(fixture, () => drawn() < 200);
+      });
+
+      it("measures its items again when the rows change, not on every render", async () => {
+        stubLayout(() => 960);
+        const { fixture, root } = await layout("view=list", {
+          rows: MANY.slice(0, 50),
+          itemsPerLine: undefined,
+          windowed: false,
+        });
+        await until(fixture, () => viewPart(root, "view-item") !== null);
+        const read = vi.mocked(Element.prototype.getBoundingClientRect);
+        const measured = () =>
+          read.mock.contexts.filter(
+            (element) =>
+              (element as Element).getAttribute("data-adapttable-part") ===
+              "view-item"
+          ).length;
+        read.mockClear();
+        const rendered = vi.fn();
+        TestBed.runInInjectionContext(() => afterEveryRender(rendered));
+        fixture.changeDetectorRef.markForCheck();
+        await fixture.whenStable();
+        expect(rendered).toHaveBeenCalled();
+        expect(measured()).toBe(0);
+        fixture.componentRef.setInput("rows", MANY.slice(0, 40));
+        await fixture.whenStable();
+        expect(measured()).toBeGreaterThan(0);
+      });
+
       it("loads the next page when the window reaches the last line", async () => {
         stubLayout(() => 960);
         const { fixture, root, host } = await layout("view=list", {
@@ -620,19 +794,86 @@ export function viewsTests(
           itemsPerLine: undefined,
           limit: 30,
         });
-        const firstLine = () =>
-          root
-            .querySelector("[data-adapttable-part='view-line']")
-            ?.querySelectorAll("[data-adapttable-part='view-item']").length;
-        await until(fixture, () => firstLine() === 3);
+        await until(fixture, () => itemsOnFirstLine(root) === 3);
         width = 640;
         resize();
-        await until(fixture, () => firstLine() === 2);
+        await until(fixture, () => itemsOnFirstLine(root) === 2);
         const indexes = [
           ...root.querySelectorAll("[data-adapttable-part='view-item']"),
         ].map((node) => node.getAttribute("data-adapttable-item-index"));
         expect(new Set(indexes).size).toBe(indexes.length);
         expect(indexes.slice(0, 4)).toEqual(["0", "1", "2", "3"]);
+      });
+
+      it("measures items per line again when the host resizes its items", async () => {
+        let width = 304;
+        const resize = stubLayout(
+          () => 960,
+          () => width
+        );
+        const { fixture, root } = await layout("view=list", {
+          rows: MANY,
+          paginationMode: "infinite",
+          maxHeight: 400,
+          windowed: true,
+          itemsPerLine: undefined,
+          limit: 30,
+        });
+        await until(fixture, () => itemsOnFirstLine(root) === 3);
+        width = 470;
+        resize("view-item");
+        await expect.poll(() => itemsOnFirstLine(root)).toBe(2);
+      });
+
+      it("lets Tab enter the list when the item it left is scrolled out of the window", async () => {
+        stubLayout(() => 960);
+        const { fixture, root } = await layout("view=list", {
+          rows: MANY,
+          paginationMode: "infinite",
+          maxHeight: 400,
+          windowed: true,
+          limit: 2000,
+        });
+        await until(fixture, () => viewPart(root, "view-item") !== null);
+        viewPart(root, "view-body")!.scrollTo({ top: 8000 });
+        await until(
+          fixture,
+          () =>
+            root.querySelector("[data-adapttable-item-index='0']") === null &&
+            viewPart(root, "view-item") !== null
+        );
+        expect(
+          root.querySelectorAll(
+            "[data-adapttable-part='view-item'][tabindex='0']"
+          )
+        ).toHaveLength(1);
+      });
+
+      it("measures the items a scroll has drawn when the host resizes them", async () => {
+        let width = 304;
+        const resize = stubLayout(
+          () => 960,
+          () => width
+        );
+        const { fixture, root } = await layout("view=list", {
+          rows: MANY,
+          paginationMode: "infinite",
+          maxHeight: 400,
+          windowed: true,
+          itemsPerLine: undefined,
+          limit: 2000,
+        });
+        await until(fixture, () => itemsOnFirstLine(root) === 3);
+        viewPart(root, "view-body")!.scrollTo({ top: 8000 });
+        await until(
+          fixture,
+          () => root.querySelector("[data-adapttable-item-index='0']") === null
+        );
+        // The browser reports the watched item that left the page.
+        resize("gone");
+        width = 470;
+        resize("view-item");
+        await expect.poll(() => itemsOnFirstLine(root)).toBe(2);
       });
     });
   });

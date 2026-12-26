@@ -13,6 +13,7 @@ or the [NG-ZORRO pivot demo](https://adapttable.orwamahmoud.com/angular/demo/ng-
 ```ts
 import { Component, computed } from "@angular/core";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { columnGroups } from "@adapttable/angular-unstyled/column-groups";
 import {
   AdaptPivotPanel,
@@ -33,7 +34,6 @@ import {
     />
     <adapt-data-table
       tableLabel="Sales pivot"
-      urlKey="sales-pivot-table"
       [data]="model().rows"
       [columns]="model().columns"
       [rowKey]="model().rowKey"
@@ -44,7 +44,7 @@ import {
 })
 export class SalesPivot {
   /** Spanning headers over the column axes. */
-  readonly features = [columnGroups()];
+  readonly features = [urlState({ key: "sales-pivot-table" }), columnGroups()];
   readonly rows = [
     { region: "North", quarter: "Q1", amount: 120 },
     { region: "North", quarter: "Q2", amount: 80 },
@@ -79,8 +79,7 @@ The initializer runs in an Angular injection context. `config` and `collapsed`
 are signals and must be called when rendering or calculating. Use
 `@adapttable/ng-zorro/pivot` with the NG-ZORRO root table for that kit's panel
 and row-header controls.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Configure pivot axes, measures and URL state
 
@@ -116,6 +115,7 @@ names and aggregate operations before constructing a database query.
 ```ts
 import { Component, computed, effect, signal } from "@angular/core";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { columnGroups } from "@adapttable/angular-unstyled/column-groups";
 import {
   AdaptPivotPanel,
@@ -149,7 +149,6 @@ import {
     @if (model(); as table) {
       <adapt-data-table
         tableLabel="Server sales pivot"
-        urlKey="server-sales-pivot-table"
         [data]="table.rows"
         [columns]="table.columns"
         [rowKey]="table.rowKey"
@@ -161,7 +160,10 @@ import {
 })
 export class ServerSalesPivot {
   /** Spanning headers over the column axes. */
-  readonly features = [columnGroups()];
+  readonly features = [
+    urlState({ key: "server-sales-pivot-table" }),
+    columnGroups(),
+  ];
   readonly fields: readonly PivotField[] = [
     { key: "region", label: "Region" },
     { key: "quarter", label: "Quarter" },

@@ -2,14 +2,14 @@ import {
   AdaptMobileCardsHost,
   AdaptMobileStructure,
 } from "@adapttable/angular/adapter";
+import { NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
 } from "@angular/core";
 
-import { SpartanSelection } from "../helm/controls";
-import { AdaptRowActions } from "./rowActionButtons";
+import { HLM_CARD } from "../helm/controls";
 
 /**
  * The phone card list. Layout comes from `AdaptMobileStructure`; this
@@ -19,7 +19,7 @@ import { AdaptRowActions } from "./rowActionButtons";
  */
 @Component({
   selector: "adapt-mobile-cards",
-  imports: [AdaptMobileStructure, AdaptRowActions, SpartanSelection],
+  imports: [AdaptMobileStructure, HLM_CARD, NgTemplateOutlet],
   templateUrl: "./mobileCards.html",
   styleUrl: "./mobileCards.css",
   encapsulation: ViewEncapsulation.None,

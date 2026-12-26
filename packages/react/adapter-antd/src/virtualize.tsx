@@ -11,6 +11,7 @@ import {
   type ChromeBodyDraw,
   type ChromeBodySlotProps,
   coreVirtualize,
+  FEATURE_NOTICES_RENDER,
   GROUPING_STATE,
   RowScrollContext,
   slotRender,
@@ -23,6 +24,7 @@ import { KEYED_WINDOW_RENDER } from "@adapttable/react/window";
 import { type ReactNode, useCallback } from "react";
 
 import { scrollAntdRow, useAntdRowScrollHandles } from "./antdRowScroll";
+import { ANTD_ROW_WINDOW_RENDER } from "./antdRowWindow";
 
 function AntdChromeBody<TRow>({
   chrome,
@@ -32,8 +34,8 @@ function AntdChromeBody<TRow>({
   const body = usePlainChromeBodyData(chrome, props);
   const rowScroll = useAntdRowScrollHandles();
   const getRowId = chrome.getRowId;
-  // antd's own virtual `<Table>` windows flat desktop rows; it pages from
-  // its scroller, and find scrolls that scroller to an off-window match.
+  // antd's own virtual `<Table>` windows flat desktop rows and pages from its
+  // scroller. Whichever window is live, a row outside it is scrolled to.
   const grouped = useFeatureState(GROUPING_STATE) !== undefined;
   const nativeVirtual =
     chrome.body === "desktop" && !grouped && !chrome.isPaged;
@@ -42,11 +44,20 @@ function AntdChromeBody<TRow>({
     [rowScroll, getRowId]
   );
   return (
-    <RowScrollContext.Provider value={nativeVirtual ? scrollToRow : null}>
+    <RowScrollContext.Provider value={scrollToRow}>
       {children(nativeVirtual ? { ...body, canLoadMore: false } : body)}
     </RowScrollContext.Provider>
   );
 }
+
+const DRAWS = [
+  /* @__PURE__ */ slotRender<ChromeBodyDraw>(CHROME_BODY, (slotProps) => (
+    <AntdChromeBody {...slotProps} />
+  )),
+  KEYED_WINDOW_RENDER,
+  ANTD_ROW_WINDOW_RENDER,
+  FEATURE_NOTICES_RENDER,
+];
 
 /**
  * Window the rows: antd's virtual table on the desktop, the keyed window for
@@ -59,11 +70,6 @@ export function virtualize(
 ): StaticTableFeature {
   return {
     ...coreVirtualize(options),
-    renders: [
-      slotRender<ChromeBodyDraw>(CHROME_BODY, (slotProps) => (
-        <AntdChromeBody {...slotProps} />
-      )),
-      KEYED_WINDOW_RENDER,
-    ],
+    renders: DRAWS,
   };
 }

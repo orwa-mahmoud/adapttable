@@ -1,14 +1,16 @@
-import type { Direction, TableLabels } from "@adapttable/react/adapter";
+import {
+  type Direction,
+  isComposingKey,
+  OVERLAY_LAYER,
+  type TableLabels,
+  useLatest,
+} from "@adapttable/react/adapter";
 import { type ReactNode, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
 import { cx } from "../cx";
 import type { DataTableClassNames } from "../types";
-import {
-  OVERLAY_Z,
-  placeOverlayBelowTrigger,
-  VIEWPORT_GUTTER,
-} from "./overlayPlacement";
+import { placeOverlayBelowTrigger, VIEWPORT_GUTTER } from "./overlayPlacement";
 import { usePortalContainer } from "./portalContainer";
 
 /**
@@ -61,8 +63,7 @@ export function FilterPopover({
   children,
 }: Readonly<FilterPopoverProps>) {
   const portalContainer = usePortalContainer();
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  const onCloseRef = useLatest(onClose);
   const rootRef = useRef<HTMLSpanElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -74,11 +75,22 @@ export function FilterPopover({
       if (!document.contains(target)) return;
       if (root.contains(target)) return;
       if (cardRef.current?.contains(target)) return;
-      if (cardRef.current?.contains(document.activeElement)) return;
+      // A native list closes with a click on the document while its select
+      // keeps the focus: that click is the choice, not a press outside.
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLSelectElement &&
+        cardRef.current?.contains(active)
+      ) {
+        return;
+      }
       onCloseRef.current();
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || isComposingKey(event)) return;
+      // A layer over the card has answered already.
+      if (event.defaultPrevented) return;
+      event.preventDefault();
       onCloseRef.current();
       rootRef.current?.querySelector("button")?.focus();
     };
@@ -88,6 +100,12 @@ export function FilterPopover({
       document.removeEventListener("click", onClick);
       document.removeEventListener("keydown", onKeyDown);
     };
+  }, [open, onCloseRef]);
+
+  // The card sits at the end of the page: without the focus, the next Tab
+  // would go on from the Filters button and miss it.
+  useEffect(() => {
+    if (open) cardRef.current?.focus({ preventScroll: true });
   }, [open]);
 
   useEffect(() => {
@@ -108,16 +126,20 @@ export function FilterPopover({
   const card = open ? (
     <div
       ref={cardRef}
+      role="dialog"
+      aria-label={labels.filters}
+      tabIndex={-1}
       data-adapttable-part="filters-popover"
       dir={dir}
       data-dir={dir}
       className={cx("adapttable-filters-popover", classNames.filtersPopover)}
       style={{
         position: "fixed",
-        zIndex: OVERLAY_Z,
+        zIndex: OVERLAY_LAYER.panel,
         width: 380,
         maxWidth: `calc(100vw - ${VIEWPORT_GUTTER * 2}px)`,
         overflowY: "auto",
+        outline: "none",
       }}
     >
       <header

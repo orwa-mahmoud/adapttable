@@ -120,6 +120,15 @@ Render.props = renderProps;
   min-inline-size: 2rem;
   min-block-size: 2rem;
 }
+@media (max-width: 767px) {
+  .adapttable-vue-unstyled-grouping-layout
+    [data-adapttable-part="grouping-chip-remove"],
+  .adapttable-vue-unstyled-grouping-layout
+    [data-adapttable-part="grouping-aggregation-remove"] {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
 .adapttable-vue-unstyled-grouping-layout
   [data-adapttable-part="grouping-chip"] {
   display: inline-flex;
@@ -180,15 +189,14 @@ Render.props = renderProps;
   box-sizing: border-box;
   min-block-size: 44px;
   padding: 0.5rem 0.75rem;
-  border: 1px dashed #b91c1c;
+  border: 1px dashed #dc2626;
   border-radius: 6px;
-  color: #b91c1c;
   font-size: 0.8125rem;
 }
 .adapttable-vue-unstyled-grouping-layout
   [data-adapttable-part="grouping-remove-zone"][data-active] {
-  background: color-mix(in srgb, #b91c1c 12%, transparent);
+  background: color-mix(in srgb, #dc2626 12%, transparent);
   border-style: solid;
-  outline: 2px solid #b91c1c;
+  outline: 2px solid #dc2626;
 }
 </style>

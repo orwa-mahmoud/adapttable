@@ -1,21 +1,22 @@
 /** Host-owned row updates, with resource ownership tied to the Vue scope. */
-import {
-  applyRowPatches,
-  type RowPatch,
-  type RowPatchStreamHandle,
-  type RowPatchStreamReconnect,
-  type RowPatchStreamStatus,
-  type StreamSocket,
+import type {
+  RowPatch,
+  RowPatchStreamHandle,
+  RowPatchStreamReconnect,
+  RowPatchStreamStatus,
+  StreamSocket,
 } from "@adapttable/core";
 import {
   CHANGED_CELL_FLASH_MS,
   type ChangedCellFlashState,
   createChangedCellFlashStore,
+  sameItems,
 } from "@adapttable/core/binding";
 import {
   openRowPatchStream,
   parseRowPatchFrame,
-  STREAMED_ROW_PATCHES,
+  type RowPatchUpdater,
+  rowPatchUpdater,
 } from "@adapttable/core/stream";
 import {
   computed,
@@ -39,6 +40,7 @@ export type {
   RowPatchStreamHandle,
   RowPatchStreamReconnect,
   RowPatchStreamStatus,
+  RowPatchUpdater,
   StreamSocket,
   StreamSocketEvent,
   UpdatePatch,
@@ -58,9 +60,7 @@ export interface UseRowPatchStreamOptions<TRow> {
   readonly protocols?: string | string[];
   readonly reconnect?: RowPatchStreamReconnect;
   readonly getRowId: (row: TRow) => string;
-  readonly onPatch: (
-    update: (rows: readonly TRow[]) => readonly TRow[]
-  ) => void;
+  readonly onPatch: (update: RowPatchUpdater<TRow>) => void;
   readonly parse?: (frame: string) => readonly RowPatch<TRow>[];
   readonly enabled?: boolean;
   readonly onPatches?: (patches: readonly RowPatch<TRow>[]) => void;
@@ -79,7 +79,8 @@ export function useRowPatchStream<TRow>(
   const status: ShallowRef<RowPatchStreamStatus> =
     shallowRef<RowPatchStreamStatus>("idle");
   const error: ShallowRef<Error | null> = shallowRef<Error | null>(null);
-  const closed = shallowRef(false);
+  // Closed by the host: it stays so until where or whether to connect changes.
+  let closed = false;
   let handle: RowPatchStreamHandle | undefined;
   let disposed = false;
   onScopeDispose(() => {
@@ -90,7 +91,6 @@ export function useRowPatchStream<TRow>(
   watch(
     [
       () => active.value,
-      () => closed.value,
       () => options.value.enabled ?? true,
       () => options.value.websocket,
       () => options.value.eventSource,
@@ -101,7 +101,10 @@ export function useRowPatchStream<TRow>(
       () => options.value.createWebSocket,
       () => options.value.createEventSource,
     ],
-    ([isActive, isClosed, enabled], _previous, onCleanup) => {
+    ([isActive, enabled, ...target], previous, onCleanup) => {
+      const [, wasEnabled, ...lastTarget] = previous;
+      if (enabled !== wasEnabled || !sameItems(target, lastTarget))
+        closed = false;
       let current = true;
       const connection: { handle?: RowPatchStreamHandle } = {};
       onCleanup(() => {
@@ -109,7 +112,9 @@ export function useRowPatchStream<TRow>(
         connection.handle?.close();
         if (handle === connection.handle) handle = undefined;
       });
-      if (!isActive || isClosed || !enabled || disposed) {
+      // Its last connection has reported that it closed.
+      if (closed && enabled) return;
+      if (!isActive || !enabled || disposed) {
         status.value = "idle";
         error.value = null;
         return;
@@ -124,18 +129,11 @@ export function useRowPatchStream<TRow>(
           }
         },
         onMessage: (frame) => {
-          if (!current || disposed || !active.value || closed.value) return;
+          if (!current || disposed || !active.value || closed) return;
           const latest = options.value;
           const patches = (latest.parse ?? parseRowPatchFrame<TRow>)(frame);
           if (!patches.length) return;
-          latest.onPatch((rows) =>
-            applyRowPatches(
-              rows,
-              patches,
-              latest.getRowId,
-              STREAMED_ROW_PATCHES
-            )
-          );
+          latest.onPatch(rowPatchUpdater(patches, latest.getRowId));
           if (current && !disposed) latest.onPatches?.(patches);
         },
       });
@@ -148,7 +146,11 @@ export function useRowPatchStream<TRow>(
     status: shallowReadonly(status),
     error: shallowReadonly(error),
     close: () => {
-      closed.value = true;
+      if (disposed) return;
+      closed = true;
+      handle?.close();
+      status.value = "closed";
+      error.value = null;
     },
   };
 }

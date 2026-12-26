@@ -12,8 +12,9 @@ then complete the application setup below.
 
 Peers: Vue `^3.5.18` and Nuxt UI `^4.11.3`. Nuxt UI 4 is MIT-licensed; the kit
 uses the public `@nuxt/ui` package and needs no Pro license or Nuxt server
-runtime. Node.js 22.12.0 or newer; on Node 22.12–22.18, npm applications add
-`unifont@0.7.4` as an exact dependency, as the package README explains.
+runtime. Nuxt UI 4.13 and newer need Node.js 22.19 or newer; on Node
+22.12–22.18 install `@nuxt/ui@~4.12.2 unifont@0.7.4` in place of
+`@nuxt/ui@^4.11.3`.
 
 ## Application setup
 
@@ -52,7 +53,17 @@ the application configuration when using Nuxt UI's default auto-imports.
 Keep these generated files out of source control.
 
 On a clean checkout, run Vite before type checking so the generated files
-exist: for example, `vite build && vue-tsc --noEmit -p tsconfig.app.json`.
+exist. A Vite `vue-ts` application type-checks first; turn its `build` script
+around in `package.json`:
+
+```json
+{
+  "scripts": {
+    "build": "vite build && vue-tsc -b"
+  }
+}
+```
+
 Running those commands in parallel can make the first type check fail.
 For full dependency declaration checking, see the
 [strict dependency compatibility notes](./getting-started.md#strict-dependency-type-checking).
@@ -63,24 +74,34 @@ import ui from "@nuxt/ui/vue-plugin";
 import { createApp } from "vue";
 import App from "./App.vue";
 import "./main.css";
-import "@adapttable/nuxt-ui/styles.css";
 
 createApp(App).use(ui).mount("#app");
 ```
+
+The kit's stylesheet names the Tailwind classes its components use, so it is
+imported in the CSS file that loads Tailwind, after Nuxt UI:
 
 ```css
 /* main.css */
 @import "tailwindcss";
 @import "@nuxt/ui";
+@import "@adapttable/nuxt-ui/styles.css";
 ```
 
-Wrap the application in `UApp`, give the mounting element `class="isolate"`, and
-install `@iconify-json/lucide` for Nuxt UI's default icons. Keep Nuxt UI's router
+Give the mounting element in `index.html` `class="isolate"`:
+
+```html
+<div id="app" class="isolate"></div>
+```
+
+Wrap the application in `UApp`. Nuxt UI's default icons come from
+`@iconify-json/lucide`, which the install command adds. Keep Nuxt UI's router
 integration when the application uses Vue Router. Nuxt applications use the
 official `@nuxt/ui` module instead of the Vue plugin.
 
 ```vue
 <script setup lang="ts">
+import UApp from "@nuxt/ui/components/App.vue";
 import { DataTable } from "@adapttable/nuxt-ui";
 import { densityChooser } from "@adapttable/nuxt-ui/density";
 
@@ -88,13 +109,14 @@ const people = [{ id: "ada", name: "Ada", team: "Core" }];
 </script>
 
 <template>
-  <DataTable
-    :data="people"
-    :columns="[{ key: 'name', sortable: true }, { key: 'team' }]"
-    :row-key="(person) => person.id"
-    :features="[densityChooser()]"
-    :url-sync="false"
-  />
+  <UApp>
+    <DataTable
+      :data="people"
+      :columns="[{ key: 'name', sortable: true }, { key: 'team' }]"
+      :row-key="(person) => person.id"
+      :features="[densityChooser()]"
+    />
+  </UApp>
 </template>
 ```
 
@@ -109,11 +131,12 @@ export default defineNuxtConfig({
   modules: ["@nuxt/ui"],
   build: { transpile: ["@adapttable/nuxt-ui"] },
   ui: { prose: true },
-  css: ["~/assets/css/main.css", "@adapttable/nuxt-ui/styles.css"],
+  css: ["~/assets/css/main.css"],
 });
 ```
 
-The application's `main.css` imports Tailwind and Nuxt UI as shown above. Wrap
+The application's `main.css` imports Tailwind, Nuxt UI and the kit's stylesheet
+as shown above. Wrap
 the application in `UApp`. Do not install the plain-Vue plugin in Nuxt.
 Without adapter transpilation, a production build can succeed but its server
 can fail on the first request with `ERR_UNKNOWN_FILE_EXTENSION` for a Nuxt UI
@@ -144,3 +167,9 @@ well as the build command's exit status.
 
 The [Vue feature guide](./features.md) covers feature composition. The package
 README lists every feature entry point and its Nuxt UI control.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/nuxt-ui/).
+
+<!-- kit-clips: vue/nuxt-ui -->

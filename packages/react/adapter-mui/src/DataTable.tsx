@@ -19,9 +19,8 @@ import {
 import { DesktopTable } from "./components/DesktopTable";
 import { ErrorState } from "./components/ErrorState";
 import { FullscreenPortals } from "./components/FullscreenPortals";
-import { MobileCards } from "./components/MobileCards";
 import { footer } from "./components/PaginationFooter";
-import { LoadingState } from "./components/TableSkeleton";
+import { loadingLine, LoadingState } from "./components/TableSkeleton";
 import { Toolbar } from "./components/Toolbar";
 import { useMuiLibrary } from "./libraryEnvironment";
 import type { DataTableProps } from "./types";
@@ -55,6 +54,7 @@ function Frame({
   animate,
 }: Readonly<KitTableFrameProps>) {
   useMountStagger(rootRef, [rowCount, mobile], { enabled: animate });
+  const loadMoreRef = loadMore?.ref;
   return (
     <FullscreenPortals container={fullscreenContainer}>
       <Paper ref={rootRef} {...rootProps} variant="outlined" sx={{ p: 1.5 }}>
@@ -72,18 +72,25 @@ function Frame({
           >
             {toolbar}
           </Box>
-          {refreshing && <LinearProgress aria-label={labels.loading} />}
+          {refreshing && (
+            <LinearProgress
+              aria-label={labels.loading}
+              data-adapttable-part="refresh-indicator"
+            />
+          )}
           {bars}
           {main}
           {loadMore && (
             <Box
-              ref={loadMore.ref}
+              ref={loadMoreRef}
+              data-adapttable-part="load-more"
               sx={{ display: "flex", justifyContent: "center", py: 1 }}
             >
               <Button
                 variant="outlined"
                 size="small"
                 disabled={loadMore.busy}
+                data-adapttable-part="load-more-button"
                 onClick={loadMore.onClick}
               >
                 {labels.loadMore}
@@ -99,6 +106,7 @@ function Frame({
 }
 
 const kit: KitTable = {
+  windowsLongLists: true,
   Frame,
   toolbar: (props) => <Toolbar {...props} />,
   body: (view, headerOffset, props) => {
@@ -108,11 +116,6 @@ const kit: KitTable = {
       size: view.density === "compact" ? "small" : "medium",
       stickyTop: headerOffset,
     } as const;
-    if (view.chrome.body === "mobile") {
-      return (
-        <MobileCards {...tableProps} cardClassName={props.classNames?.card} />
-      );
-    }
     return (
       <Box
         className={props.classNames?.table}
@@ -130,6 +133,7 @@ const kit: KitTable = {
       mobile={shape.mobile}
     />
   ),
+  loadingLine,
   empty: (labels, onClear) => (
     <Stack
       data-adapttable-part="empty"
@@ -141,14 +145,24 @@ const kit: KitTable = {
         {onClear ? labels.noResults : labels.noData}
       </Typography>
       {onClear && (
-        <Button variant="outlined" size="small" onClick={onClear}>
+        <Button
+          variant="outlined"
+          size="small"
+          data-adapttable-part="empty-clear"
+          onClick={onClear}
+        >
           {labels.clearAll}
         </Button>
       )}
     </Stack>
   ),
   error: (state, labels) => (
-    <ErrorState error={state.error} labels={labels} onRetry={state.retry} />
+    <ErrorState
+      error={state.error}
+      labels={labels}
+      onRetry={state.retry}
+      retrying={state.retrying}
+    />
   ),
   footer,
 };

@@ -3,53 +3,28 @@ import {
   FilterHeaderControlChrome,
   type FilterHeaderControlOptions,
   type FilterHeaderSlots,
-  FULLSCREEN_MODEL,
-  useFeatureState,
   useFilterHeaderControl,
-  useScopeActivity,
+  useHeaderFilterPopup,
+  usePopupLayer,
 } from "@adapttable/vue/adapter";
 import { ElPopover, ElSpace, type PopoverInstance } from "element-plus";
-import { computed, h, shallowRef } from "vue";
+import { h, shallowRef } from "vue";
 
 import { elementButton } from "../controls/button";
 import ElementCheckbox from "../controls/ElementCheckbox.vue";
 import ElementInput from "../controls/ElementInput.vue";
 import ElementSelect from "../controls/ElementSelect.vue";
+import { elementValueField } from "../controls/valueField";
 
 defineOptions({ name: "ElementFilterHeaderControl" });
 const { closeOnSelect = undefined, ...props } =
   defineProps<FilterHeaderControlOptions<TRow>>();
 const model = useFilterHeaderControl(() => ({ ...props, closeOnSelect }));
-const active = useScopeActivity();
-const fullscreen = useFeatureState(FULLSCREEN_MODEL);
 const popover = shallowRef<PopoverInstance>();
-const trigger = shallowRef<HTMLElement | null>(null);
-const inheritedDirection = shallowRef<"ltr" | "rtl">();
-const popupDirection = computed(() => props.dir ?? inheritedDirection.value);
-const setTrigger = (element: HTMLElement | null) => {
-  trigger.value = element;
-};
-const readInheritedDirection = () => {
-  if (props.dir !== undefined || !trigger.value) return;
-  const target = trigger.value;
-  const direction =
-    target.ownerDocument.defaultView?.getComputedStyle(target).direction;
-  inheritedDirection.value =
-    direction === "rtl" || direction === "ltr" ? direction : undefined;
-};
-const dismiss = (event: KeyboardEvent) => {
-  if (
-    event.key !== "Escape" ||
-    event.defaultPrevented ||
-    event.isComposing ||
-    trigger.value?.getAttribute("aria-expanded") !== "true"
-  )
-    return;
-  event.preventDefault();
-  event.stopPropagation();
-  popover.value?.hide();
-  if (active.value && trigger.value?.isConnected) trigger.value.focus();
-};
+const { setTrigger, direction, readDirection, dismiss } =
+  useHeaderFilterPopup<TRow>(props, {
+    hide: () => popover.value?.hide(),
+  });
 const renderChoices = (control: Parameters<FilterHeaderSlots["Multi"]>[0]) =>
   control.options.map((option) =>
     h(ElementCheckbox, {
@@ -60,6 +35,9 @@ const renderChoices = (control: Parameters<FilterHeaderSlots["Multi"]>[0]) =>
       onChange: (checked) => control.onToggle(option.value, checked),
     })
   );
+// A list or a calendar under a header cell mounts outside the scroll box, as the
+// checklist does, so a short table does not clip it.
+const layer = usePopupLayer();
 const controls: FilterHeaderSlots = {
   Search: (control) =>
     h(ElementInput, {
@@ -70,6 +48,7 @@ const controls: FilterHeaderSlots = {
       "aria-label": control.label,
       placeholder: control.placeholder,
       class: control.className,
+      inputClass: control.className,
       onChange: control.onChange,
     }),
   Select: (control) =>
@@ -81,15 +60,19 @@ const controls: FilterHeaderSlots = {
       "aria-label": control.label,
       class: control.className,
       onChange: control.onChange,
+      ...layer(),
     }),
   Range: (control) =>
-    h(ElementInput, {
-      value: control.value,
-      type: control.type,
-      dir: props.dir,
-      "aria-label": control.label,
-      onChange: control.onChange,
-    }),
+    elementValueField(
+      {
+        value: control.value,
+        type: control.type,
+        dir: props.dir,
+        "aria-label": control.label,
+        onChange: control.onChange,
+      },
+      layer()
+    ),
   Multi: (control) =>
     h(
       ElPopover,
@@ -102,11 +85,10 @@ const controls: FilterHeaderSlots = {
         persistent: false,
         hideAfter: 0,
         teleported: true,
-        appendTo: fullscreen.value?.container ?? "body",
-        placement:
-          popupDirection.value === "rtl" ? "bottom-end" : "bottom-start",
-        popperStyle: { direction: popupDirection.value },
-        onBeforeEnter: readInheritedDirection,
+        appendTo: layer().appendTo ?? "body",
+        placement: direction.value === "rtl" ? "bottom-end" : "bottom-start",
+        popperStyle: { direction: direction.value },
+        onBeforeEnter: readDirection,
         width: "auto",
       },
       {
@@ -129,7 +111,7 @@ const controls: FilterHeaderSlots = {
               direction: "vertical",
               alignment: "start",
               role: "group",
-              dir: popupDirection.value,
+              dir: direction.value,
               "data-adapttable-part": "filter-header-menu",
               class: control.menuClassName,
               "aria-label": control.label,

@@ -1,7 +1,9 @@
 import {
   type Direction,
+  isComposingKey,
   OVERLAY_MOTION,
   type TableLabels,
+  useLatest,
   useOverlayTransition,
 } from "@adapttable/react/adapter";
 import { type ReactNode, useEffect, useRef } from "react";
@@ -61,8 +63,7 @@ export function FilterPanel({
   const panelRef = useRef<HTMLDialogElement>(null);
   // Keep the latest onClose without re-running the open/close effect on every
   // parent render (which would restore focus prematurely).
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  const onCloseRef = useLatest(onClose);
 
   // While open: close on Escape, move focus into the panel, TRAP Tab
   // inside it (aria-modal promises focus cannot reach the background), and
@@ -75,13 +76,20 @@ export function FilterPanel({
     const trigger = document.activeElement as HTMLElement | null;
     panelRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      // A layer over the drawer has answered already.
+      if (event.defaultPrevented) return;
+      if (event.key === "Escape" && !isComposingKey(event)) {
+        event.preventDefault();
         onCloseRef.current();
         return;
       }
       if (event.key !== "Tab") return;
       const panel = panelRef.current;
       if (!panel) return;
+      // A modal opened over the drawer, such as the command palette, keeps the
+      // focus in itself.
+      const modal = document.activeElement?.closest('[aria-modal="true"]');
+      if (modal && modal !== panel) return;
       const focusables = panel.querySelectorAll<HTMLElement>(
         'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
       );
@@ -109,7 +117,7 @@ export function FilterPanel({
       document.removeEventListener("keydown", onKeyDown);
       trigger?.focus?.();
     };
-  }, [open, rendered]);
+  }, [open, rendered, onCloseRef]);
 
   if (!rendered) return null;
 

@@ -1,6 +1,7 @@
 /**
  * React column and header/footer render contracts.
  */
+
 import {
   type AggregateFormatContext,
   type CellEditor,

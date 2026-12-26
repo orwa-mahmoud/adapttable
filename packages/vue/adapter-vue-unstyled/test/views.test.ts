@@ -16,8 +16,11 @@ import {
 
 import { viewsTests } from "../../vue/test/kit/views";
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { filters } from "../src/filters";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
+import { urlState } from "../src/url-state";
 import { virtualize } from "../src/virtualize";
 
 interface Invoice {
@@ -149,8 +152,9 @@ describe("views: modes", () => {
         data: ROWS,
         columns: COLUMNS,
         rowKey: (row) => row.id,
-        urlAdapter: adapter,
         features: [
+          urlState({ adapter: adapter }),
+          cards(),
           filters([{ key: "status", type: "select", options: [] }]),
           selection(),
           views<Invoice>({ modes: [LIST_MODE] }),
@@ -230,8 +234,11 @@ describe("views: modes", () => {
           data: ROWS,
           columns: COLUMNS,
           rowKey: (row: Invoice) => row.id,
-          urlAdapter: memorySearch("view=cards"),
-          features: [views<Invoice>({ modes: [LIST_MODE] })],
+          features: [
+            urlState({ adapter: memorySearch("view=cards") }),
+            cards(),
+            views<Invoice>({ modes: [LIST_MODE] }),
+          ],
         })
     );
     await until(() => part("cards") !== null);
@@ -243,8 +250,11 @@ describe("views: modes", () => {
           data: ROWS,
           columns: COLUMNS,
           rowKey: (row: Invoice) => row.id,
-          urlAdapter: memorySearch("view=gallery"),
-          features: [views<Invoice>({ modes: [LIST_MODE] })],
+          features: [
+            urlState({ adapter: memorySearch("view=gallery") }),
+            cards(),
+            views<Invoice>({ modes: [LIST_MODE] }),
+          ],
         })
     );
     await until(() => document.querySelector("thead") !== null);
@@ -263,8 +273,8 @@ describe("views: a host layout", () => {
           data,
           columns: COLUMNS,
           rowKey: (row: Invoice) => row.id,
-          urlAdapter: adapter,
           features: [
+            urlState({ adapter: adapter }),
             views<Invoice>({
               defaultMode: "list",
               modes: [{ ...LIST_MODE, render }],
@@ -343,9 +353,9 @@ describe("views: a host layout", () => {
           data: ROWS,
           columns: COLUMNS,
           rowKey: (row: Invoice) => row.id,
-          urlAdapter: memorySearch(),
           paginationMode: "paged",
           features: [
+            urlState({ adapter: memorySearch() }),
             virtualize(),
             views<Invoice>({ defaultMode: "list", modes: [LIST_MODE] }),
           ],
@@ -518,11 +528,11 @@ describe("views: a windowed host layout", () => {
           data: MANY,
           columns: COLUMNS,
           rowKey: (row: Invoice) => row.id,
-          urlAdapter: memorySearch(),
           defaults: limit === undefined ? undefined : { limit },
           paginationMode: "infinite",
           maxHeight: 400,
           features: [
+            urlState({ adapter: memorySearch() }),
             virtualize(),
             views<Invoice>({
               defaultMode: "lines",
@@ -614,5 +624,10 @@ describe("views()", () => {
   });
 });
 
-for (const test of viewsTests({ name: "vue-unstyled", DataTable }))
+for (const test of viewsTests({
+  search,
+  cards,
+  name: "vue-unstyled",
+  DataTable,
+}))
   it(test.name, test.run);

@@ -19,6 +19,7 @@ import {
 import {
   type ReactElement,
   type ReactNode,
+  type RefObject,
   useLayoutEffect,
   useRef,
 } from "react";
@@ -26,6 +27,7 @@ import {
 import type { ColumnDef } from "../columnDef";
 import { BATCH_EDIT_CELL, ROW_EDIT_CELL } from "../features/editingStageKeys";
 import { FeatureSlot } from "../features/providers";
+import { outsideComposition } from "./composition";
 import {
   editableCellController,
   type EditableCellEditing,
@@ -157,7 +159,6 @@ export function CellConflictNotice({
   errorClassName,
   slots,
 }: Readonly<CellConflictNoticeProps>): ReactElement | null {
-  "use no memo";
   const Button = slots.Button;
   if (!ask || !labels) return null;
   const holdFocus = (event: { preventDefault: () => void }) => {
@@ -216,7 +217,6 @@ function ConflictNotice(
     slots: EditableCellSlots;
   }>
 ): ReactElement | null {
-  "use no memo";
   const { ctrl, errorId, errorClassName, slots } = props;
   return (
     <CellConflictNotice
@@ -265,17 +265,35 @@ export function multiDraftFromSelect(select: HTMLSelectElement): string {
 }
 
 /**
- * Opt out of the React Compiler: early returns swap trees of different memo sizes.
+ * Hand the focus back to the cell's button once the editor has closed.
+ *
+ * @returns The button's ref, and what asks for the focus to come back.
+ */
+function useFocusReturn(
+  mode: string
+): readonly [RefObject<HTMLButtonElement | null>, () => void] {
+  const activateRef = useRef<HTMLButtonElement>(null);
+  const wanted = useRef(false);
+  useLayoutEffect(() => {
+    if (!wanted.current || mode !== "activatable") return;
+    wanted.current = false;
+    activateRef.current?.focus();
+  });
+  // A plain function: this runs in every editable cell, and nothing keeps it.
+  const returnFocus = (): void => {
+    wanted.current = true;
+  };
+  return [activateRef, returnFocus];
+}
+
+/**
+ * One editable cell: the value with its edit button, or the open editor.
  *
  * @public
  */
 export function EditableCellGate<TRow>(
   props: EditableCellGateProps<TRow>
 ): ReactElement {
-  "use no memo";
-  const activateRef = useRef<HTMLButtonElement>(null);
-  const restoreFocusRef = useRef(false);
-
   const ctrl = editableCellController({
     editing: props.editing,
     row: props.row,
@@ -286,11 +304,7 @@ export function EditableCellGate<TRow>(
     rowKey: props.rowKey,
   });
 
-  useLayoutEffect(() => {
-    if (!restoreFocusRef.current || ctrl.mode !== "activatable") return;
-    restoreFocusRef.current = false;
-    activateRef.current?.focus();
-  });
+  const [activateRef, returnFocus] = useFocusReturn(ctrl.mode);
 
   // Which unit owns this cell — a batch, then an open row form, then the
   // cell's own controller.
@@ -350,19 +364,15 @@ export function EditableCellGate<TRow>(
   const errorId = editableCellErrorId(props.rowId, props.column.key);
 
   /** Hand the reader's keys to the table, and focus back to the cell after. */
-  const onEditorKeyDown = (event: {
-    key: string;
-    preventDefault: () => void;
-    shiftKey?: boolean;
-  }) => {
+  const onEditorKeyDown = outsideComposition<
+    Parameters<typeof ctrl.onEditorKeyDown>[0]
+  >((event) => {
     // Escape cancels, Enter commits — BOTH must hand keyboard focus
     // back to the activate button, or it falls to <body>. (Tab moves
     // to the next editable cell, which manages its own focus.)
-    if (editorKeyRestoresFocus(event.key)) {
-      restoreFocusRef.current = true;
-    }
+    if (editorKeyRestoresFocus(event.key)) returnFocus();
     ctrl.onEditorKeyDown(event);
-  };
+  });
 
   // The idle cell as the kit draws it, held under the editor for its size
   // alone: no ref, and no gesture reaches it.
@@ -390,11 +400,11 @@ export function EditableCellGate<TRow>(
       draft: ctrl.draft,
       setDraft: ctrl.setDraft,
       commit: () => {
-        restoreFocusRef.current = true;
+        returnFocus();
         ctrl.commit();
       },
       cancel: () => {
-        restoreFocusRef.current = true;
+        returnFocus();
         ctrl.cancel();
       },
       onKeyDown: onEditorKeyDown,

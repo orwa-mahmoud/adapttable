@@ -5,6 +5,10 @@ Keep live rows in a Vue ref and update that ref when a feed delivers patches.
 server-sent-events endpoint to the host-owned array. It does not make the table
 a database or a write transport.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
@@ -56,7 +60,8 @@ const { status, error } = stream;
 Use a real application endpoint in place of `/api/stock/events`. The default
 frame format is a JSON patch array, for example
 `[{"type":"update","id":"s1","changes":{"available":9}}]`. A custom `parse`
-function can adapt another protocol. Use your kit's `DataTable`; the stream
+function can adapt another protocol. `RowPatchUpdater` is the type of the
+`update` that `onPatch` receives. Use your kit's `DataTable`; the stream
 entry remains on the binding.
 
 ## Connection lifecycle
@@ -67,8 +72,10 @@ so the URL and `enabled` stay reactive. Changing the endpoint or transport
 closes the prior connection; replacing only a callback does not reconnect a
 healthy socket. Mounting opens the feed, KeepAlive suspension closes it,
 activation reconnects it, and unmounting closes it. The returned `status` and
-`error` are readonly refs. `close()` keeps the feed closed for the rest of that
-composable's lifetime; use `enabled: false` as the paused state you can resume.
+`error` are readonly refs. `close()` closes the feed and sets `status` to
+`"closed"`. It stays closed, through a KeepAlive suspension too, until the
+endpoint, the transport or `enabled` changes. Use `enabled: false`, whose status
+is `"idle"`, as the paused state you can resume.
 
 `reconnect` configures reconnection. Reopening a transport is not proof that
 missed data was replayed: the host protocol must decide how to resume, refetch
@@ -84,7 +91,7 @@ initial rows identical on server and client for hydration.
 `useChangedCellFlash(options?)` from `/stream` marks the cells a patch changed.
 It is off until `enabled: true`, lights nothing for a reader who prefers reduced
 motion, and holds each mark for `durationMs` (1200 ms by default). Feed `mark`
-the events from core's `rowPatchLog`, and pass `isFlashing` to the table's
+the events from `rowPatchLog` of `@adapttable/core` (`pnpm add @adapttable/core`), and pass `isFlashing` to the table's
 `isCellFlashing`; the changed desktop cells and card values carry `data-flash`,
 which your stylesheet animates. The unstyled kit needs your CSS for a visible
 tint. The result also offers `isRowFlashing(rowId)`,
@@ -119,13 +126,15 @@ useRowPatchStream<Stock>({
 
 ## Apply a patch without a stream
 
-`applyRowPatches`, `updateRow`, `insertRow`, `upsertRow` and `removeRow` are
-neutral helpers from `@adapttable/core`. Apply them to the ref's value for a
-save response, timer or an existing host socket. Updates preserve untouched row
-objects and no-op patches preserve the array reference. Stable keys retain
-selection and expansion identity; an update to a missing ID is a no-op, while an
-upsert can append a missing record. `applyRowPatchesWithLog` returns
-`{ rows, events }` for the flash.
+`applyRowPatches`, `updateRow`, `insertRow`, `upsertRow`, `removeRow` and
+`rekeyRow` are neutral helpers from `@adapttable/core`. Apply them to the ref's
+value for a save response, timer or an existing host socket. Updates preserve
+untouched row objects and no-op patches preserve the array reference. Stable
+keys retain selection and expansion identity; an update to a missing ID is a
+no-op, while an upsert can append a missing record. Give a row a new id with
+`rekeyRow`: its selection, pin, open detail, draft and undo history move with
+it, whether the rows are the table's `data` or those of a source you build.
+`applyRowPatchesWithLog` returns `{ rows, events }` for the flash.
 
 Keep connection status and failures available as text, not only animation.
 Pause/Resume should be reachable by touch and keyboard. For live updates that

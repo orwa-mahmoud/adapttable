@@ -4,6 +4,7 @@
  * falls back to `TableSource.allFilteredRows`. A server page that
  * omits both does not offer the widget.
  */
+
 import {
   type FilterDef,
   listFilterValues,
@@ -17,6 +18,8 @@ import {
   searchChecklistItems,
 } from "@adapttable/core/binding";
 import { useMemo, useState } from "react";
+
+import { useKept } from "../hooks/useKept";
 export type { ChecklistValue } from "@adapttable/core";
 export type { ChecklistFilterState } from "@adapttable/core/binding";
 export { collectChecklistValues } from "@adapttable/core/binding";
@@ -57,14 +60,19 @@ export function useChecklistFilter<TRow>(
     () => searchChecklistItems(items, query),
     [items, query]
   );
-  return {
+  const selected = useMemo(() => listFilterValues(raw), [raw]);
+  const actions = useMemo(
+    () => checklistActions(def, source, visible),
+    [def, source, visible]
+  );
+  return useKept({
     available,
     items,
     visible,
     query,
     setQuery,
-    selected: listFilterValues(raw),
+    selected,
     virtualize: visible.length >= CHECKLIST_VIRTUALIZE_AT,
-    ...checklistActions(def, source, visible),
-  };
+    ...actions,
+  });
 }

@@ -13,6 +13,7 @@ import type { QueryCondition, QueryFilterGroup } from "../contracts/query";
 import type { FilterStrings } from "../labelGroups/filterLabels";
 import type { TableLabels } from "../types";
 import { type FilterDef, filterLabel } from "./filterDefs";
+import { relativeTokenEditor } from "./filterFieldChoices";
 import {
   filterTypeDefaultOp,
   filterTypeOps,
@@ -37,14 +38,7 @@ import {
   NUMBER_OP_LABEL_KEYS,
   TEXT_OP_LABEL_KEYS,
 } from "./operators";
-import {
-  joinRelativeToken,
-  RELATIVE_PRESET_LABEL_KEYS,
-  RELATIVE_PRESETS,
-  type RelativePreset,
-  relativeTokenLabel,
-  splitRelativeToken,
-} from "./relativeDates";
+import { type RelativePreset, relativeTokenLabel } from "./relativeDates";
 
 /**
  * One option in a filter-tree choice control.
@@ -192,7 +186,7 @@ export type FilterTreeValueEditor =
 function inputTypeFor(
   widget: string | undefined,
   op: string
-): "text" | "number" | "date" {
+): Extract<FilterTreeValueEditor, { kind: "single" }>["type"] {
   if (op === "relative" || isListFilterOp(op)) return "text";
   if (widget === "numberRange") return "number";
   if (widget === "dateRange") return "date";
@@ -236,19 +230,7 @@ export function filterTreeValueEditor<TRow>(
   if (condition.op === "relative") {
     const token =
       typeof condition.value === "string" ? condition.value : "today";
-    const { preset, n } = splitRelativeToken(token);
-    return {
-      kind: "relative",
-      preset,
-      n,
-      counted: preset === "last" || preset === "next",
-      options: RELATIVE_PRESETS.map((item) => ({
-        value: item,
-        label: labels[RELATIVE_PRESET_LABEL_KEYS[item]],
-      })),
-      writePreset: (next) => joinRelativeToken(next as RelativePreset, n),
-      writeCount: (next) => joinRelativeToken(preset, Number(next) || 1),
-    };
+    return { kind: "relative", ...relativeTokenEditor(token, labels) };
   }
   const type = inputTypeFor(widget, condition.op);
   if (isBetweenFilterOp(condition.op)) {

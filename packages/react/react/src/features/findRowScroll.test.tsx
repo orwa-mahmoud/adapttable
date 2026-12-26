@@ -37,7 +37,6 @@ function mount(scrollToRow: ((row: Row) => void) | null) {
             enabled: true,
             rows: ROWS,
             columns,
-            urlSync: false,
             children: (state) => {
               find = state;
               return null;

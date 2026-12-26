@@ -3,6 +3,7 @@ import type { DataTableProps } from "@adapttable/vue/adapter";
 import { describe, expect, it, vi } from "vitest";
 import { h, nextTick, shallowRef } from "vue";
 
+import { cards } from "../src/cards";
 import { cellSpan } from "../src/cell-span";
 import DataTable from "../src/DataTable.vue";
 import { extraRows } from "../src/extra-rows";
@@ -34,7 +35,6 @@ function fixture(extra: Partial<DataTableProps<Row>>) {
     columns: [{ key: "team" }, { key: "amount" }],
     rowKey: (row) => row.id,
     searchable: false,
-    urlSync: false,
     forceMobile: false,
     ...extra,
   });
@@ -55,6 +55,7 @@ describe("BootstrapVue Next prepared row surfaces", () => {
       const view = fixture({
         forceMobile: mobile,
         features: [
+          cards(),
           rowPinning({ pinnedRowIds: state, onPinnedRowIdsChange: change }),
           rowActions<Row>([{ key: "open", label: "Open row", onClick: run }]),
         ],
@@ -104,6 +105,7 @@ describe("BootstrapVue Next prepared row surfaces", () => {
       const view = fixture({
         forceMobile: mobile,
         features: [
+          cards(),
           selection(),
           pinnedSummaryRows<Row>({ top: [summary] }),
           extraRows([
@@ -143,7 +145,7 @@ describe("BootstrapVue Next prepared row surfaces", () => {
       ).toHaveLength(3);
       if (mobile) {
         expect(total.classList.contains("card")).toBe(true);
-        expect(note.classList.contains("card")).toBe(true);
+        expect(note.getAttribute("role")).toBe("listitem");
         expect(total.getAttribute("role")).toBe("listitem");
       } else {
         expect(total.tagName).toBe("TR");
@@ -203,7 +205,11 @@ describe("BootstrapVue Next prepared row surfaces", () => {
       node<HTMLTableCellElement>(view.root, '[data-row-id="a"] td').rowSpan
     ).toBe(3);
     expect(node(view.root, '[data-row-id="b"]').children).toHaveLength(1);
-    view.props.value = { ...view.props.value, forceMobile: true };
+    view.props.value = {
+      ...view.props.value,
+      features: [cards(), ...(view.props.value.features ?? [])],
+      forceMobile: true,
+    };
     await tick();
     expect(node(view.root, '[data-row-id="b"]').textContent).toContain("Core");
     expect(view.root.querySelector("[rowspan]")).toBeNull();

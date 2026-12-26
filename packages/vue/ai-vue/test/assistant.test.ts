@@ -218,6 +218,37 @@ describe("useTableAssistant", () => {
     expect(resume).toHaveBeenCalledOnce();
     expect(host.result.messages.value.at(-1)?.text).toBe("Rejoined");
   });
+  it("hands named work to the host when unmounted during a turn", async () => {
+    const onDetach = vi.fn();
+    let settle: (reply: AssistantTransportReply) => void = (_reply) =>
+      undefined;
+    const host = setup({
+      onDetach,
+      transport: {
+        send: ({ onResumable }) => {
+          onResumable?.("job-1");
+          return new Promise<AssistantTransportReply>((resolve) => {
+            settle = resolve;
+          });
+        },
+      },
+    });
+    const turn = host.result.send("count everything");
+    await vi.waitFor(() =>
+      expect(host.result.resumable.value?.token).toBe("job-1")
+    );
+    host.dispose();
+    expect(onDetach).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ text: "count everything", token: "job-1" })
+    );
+    settle({ text: "Late reply" });
+    await turn;
+    expect(
+      host.result.messages.value.some(
+        (message) => message.text === "Late reply"
+      )
+    ).toBe(false);
+  });
   it("forwards conversation policy, clips, suggestions, questions and allowance revocation", async () => {
     const revoke = vi.fn();
     const sends: Parameters<AssistantTransport["send"]>[0][] = [];

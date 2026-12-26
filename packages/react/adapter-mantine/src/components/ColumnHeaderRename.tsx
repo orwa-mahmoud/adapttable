@@ -19,7 +19,6 @@ function IconButton({
   busy: _busy,
   ...rest
 }: Readonly<KitIconButtonProps>) {
-  "use no memo";
   return (
     <ActionIcon
       ref={elementRef}

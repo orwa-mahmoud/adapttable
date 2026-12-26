@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 
-import { createFilterOptionCache } from "../src/layout/filterOptionCache";
+import { createFilterOptionCache } from "../src/filters/filterOptionCache";
 it("keeps unchanged loaders, honors explicit defs and evicts removed column shorthands", () => {
   const cache = createFilterOptionCache<unknown>();
   const column = vi.fn(() => Promise.resolve([]));

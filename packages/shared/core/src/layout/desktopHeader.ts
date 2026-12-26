@@ -5,12 +5,15 @@
  * Resize-handle props are injected by the caller.
  */
 
+import type { ColumnKeyAnnouncer } from "../columns/columnAnnouncement";
 import { columnHeaderLabel } from "../columns/columnHeader";
 import type { PinOffset } from "../columns/columnLayoutModel";
+import type { ColumnResizeHandleOptions } from "../columns/columnResize";
 import type { ColumnMetadata } from "../contracts/columns";
 import type { FilterDef } from "../filters/filterDefs";
 import type { CssProperties } from "../style/cssProperties";
 import type { ColumnHeaderController } from "../types";
+import { sortLevelOf } from "./chromeModel";
 import { columnSelectLabel, filterDefForColumn } from "./leanAssembly";
 
 /* ── Header leaves ─────────────────────────────────────────────────── */
@@ -65,8 +68,6 @@ export interface DesktopHeaderLeafContext<
   /** The table's prop-getters and sort state. */
   readonly table: {
     readonly columns: readonly { readonly key: string }[];
-    readonly sortBy?: string;
-    readonly sortDir?: "asc" | "desc";
     readonly source: {
       readonly sortLevels: readonly { key: string; dir: "asc" | "desc" }[];
     };
@@ -106,29 +107,32 @@ export interface DesktopHeaderLeafContext<
   readonly columnResizeHandleProps: (
     key: string,
     setWidth: (key: string, width: number) => void,
-    label: string
+    label: string,
+    options?: ColumnResizeHandleOptions
   ) => unknown;
+  /** Says a width set with the arrow keys, when the binding has a live region. */
+  readonly announceResize?: Omit<ColumnKeyAnnouncer, "column">;
   /** Resolved labels. */
   readonly labels: { readonly selectColumn?: string };
 }
 
-/**
- * A header cell's sort direction: its place in a multi-sort chain, else the
- * single sort when it is the sorted column.
- *
- * @public
- */
-export function headerSortDir(
-  table: Pick<
-    DesktopHeaderLeafContext<unknown, LeafColumn>["table"],
-    "sortBy" | "sortDir" | "source"
+/** A column's resize handle, saying its new width where there is a way to. */
+function resizeHandle(
+  ctx: Pick<
+    DesktopHeaderLeafContext<unknown, LeafColumn>,
+    "announceResize" | "columnResizeHandleProps" | "resizeLabel"
   >,
-  key: string
-): "asc" | "desc" | undefined {
-  const chainDir = table.source.sortLevels.find(
-    (level) => level.key === key
-  )?.dir;
-  return chainDir ?? (table.sortBy === key ? table.sortDir : undefined);
+  key: string,
+  setWidth: (key: string, width: number) => void,
+  column: string
+): unknown {
+  const label = `${ctx.resizeLabel}: ${column}`;
+  const { announceResize } = ctx;
+  return announceResize
+    ? ctx.columnResizeHandleProps(key, setWidth, label, {
+        announce: { ...announceResize, column },
+      })
+    : ctx.columnResizeHandleProps(key, setWidth, label);
 }
 
 /**
@@ -183,7 +187,7 @@ export function desktopHeaderLeaf<
       ? {}
       : ctx.groupingPanel?.headerDragProps(column.key)),
   };
-  const sortDir = headerSortDir(table, column.key);
+  const sortDir = sortLevelOf(table.source.sortLevels, column.key)?.dir;
   const sortButtonProps = table.getSortButtonProps(column);
   const rawIndex = sortButtonProps["data-sort-index"];
   const sortIndex = typeof rawIndex === "number" ? rawIndex : undefined;
@@ -215,13 +219,8 @@ export function desktopHeaderLeaf<
         ? filterDefForColumn(ctx.filterDefs ?? [], column.key)
         : undefined,
     pinSide,
-    resizeHandleProps: setWidth
-      ? ctx.columnResizeHandleProps(
-          column.key,
-          setWidth,
-          `${ctx.resizeLabel}: ${columnName}`
-        )
-      : undefined,
+    resizeHandleProps:
+      setWidth && resizeHandle(ctx, column.key, setWidth, columnName),
     columnName,
     showColumnCheckbox: gridFocus?.columnCheckbox === true,
     columnCheckboxChecked: gridFocus?.isColumnSelected(focusIndex) ?? false,

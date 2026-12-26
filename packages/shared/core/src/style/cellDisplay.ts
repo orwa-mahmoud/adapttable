@@ -164,7 +164,7 @@ export function mergedCellStyle(
   };
   if (fill === "on") {
     style.background =
-      "var(--adapttable-cell-span-fill, color-mix(in srgb, currentColor 12%, transparent))";
+      "var(--adapttable-cell-span-fill, color-mix(in srgb, currentColor 4%, transparent))";
   }
   return style;
 }

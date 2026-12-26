@@ -8,6 +8,7 @@
  */
 import { describe, expect, it } from "vitest";
 
+import { gridRowAttributes } from "../focus/gridAria";
 import {
   bodyRowEntries,
   buildTreeEntries,
@@ -291,12 +292,26 @@ describe("bodyRowEntries", () => {
     );
     expect(body.map((entry) => entry.index)).toEqual([0, 1, 2, 3]);
     expect(body[1]?.treeEntry?.level).toBe(1);
+    // The part a window draws keeps its place among them all.
+    expect(
+      bodyRowEntries(rows, { entries: entries.slice(2) }, 2).map(
+        ({ key, index }) => [key, index]
+      )
+    ).toEqual(entries.slice(2).map(({ key }, offset) => [key, 2 + offset]));
   });
 });
 
 describe("treeTableAria", () => {
-  it("makes the table a treegrid that counts its header and every entry", () => {
-    expect(treeTableAria(4)).toEqual({ role: "treegrid", "aria-rowcount": 5 });
+  it("makes the table a treegrid that counts every entry, as rows are indexed", () => {
+    const entries = 4;
+    expect(treeTableAria(entries)).toEqual({
+      role: "treegrid",
+      "aria-rowcount": entries,
+    });
+    // The last entry reads "row 4 of 4".
+    expect(
+      gridRowAttributes({ enabled: true, windowed: false }, entries - 1)
+    ).toEqual({ "aria-rowindex": entries });
   });
 
   it("leaves a table whose rows are not a tree alone", () => {
@@ -327,4 +342,28 @@ describe("treeRowAria", () => {
   it("gives a row outside a tree nothing", () => {
     expect(treeRowAria(undefined)).toEqual({});
   });
+});
+
+it("reads a row whose parent is null as a root", () => {
+  interface Folder {
+    readonly id: string;
+    readonly name: string;
+    readonly parentId: string | null;
+  }
+  const folders: readonly Folder[] = [
+    { id: "src", name: "src", parentId: null },
+    { id: "index", name: "index.ts", parentId: "src" },
+    { id: "readme", name: "README.md", parentId: null },
+  ];
+  const entries = buildTreeEntries<Folder>({
+    rows: folders,
+    getRowId: (row) => row.id,
+    expandedIds: new Set(["src"]),
+    getParentId: (row) => row.parentId,
+  });
+  expect(entries.map((entry) => [entry.level, entry.row.name])).toEqual([
+    [0, "src"],
+    [1, "index.ts"],
+    [0, "README.md"],
+  ]);
 });

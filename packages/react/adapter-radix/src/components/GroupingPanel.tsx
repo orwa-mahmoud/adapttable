@@ -146,32 +146,31 @@ const slots: GroupingPanelSlots = {
           display: "inline-flex",
           alignItems: "center",
           minBlockSize: TOUCH_TARGET,
+          // The two buttons are the chip's height and its edges.
+          padding: 0,
           overflow: "hidden",
         }}
       >
-        <button
+        <IconButton
           type="button"
+          variant="ghost"
+          color="gray"
           data-adapttable-part="grouping-chip-handle"
           {...dragProps}
           {...keyboardProps}
           style={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
             minWidth: TOUCH_TARGET,
             minHeight: TOUCH_TARGET,
-            margin: 0,
+            // A ghost button adds its padding outside the size it is given and
+            // pulls itself outwards by it; the handle is the target alone.
             padding: 0,
-            border: 0,
-            borderRadius: 0,
-            background: "transparent",
-            color: "inherit",
+            margin: 0,
             cursor: "grab",
             touchAction: "none",
           }}
         >
           <GripIcon />
-        </button>
+        </IconButton>
         <Text
           as="span"
           size="2"
@@ -191,6 +190,8 @@ const slots: GroupingPanelSlots = {
           style={{
             minWidth: TOUCH_TARGET,
             minHeight: TOUCH_TARGET,
+            padding: 0,
+            margin: 0,
             borderRadius: 0,
           }}
         >
@@ -282,6 +283,7 @@ const slots: GroupingPanelSlots = {
           gap: "var(--space-1)",
           minBlockSize: TOUCH_TARGET,
           maxWidth: "100%",
+          paddingBlock: 0,
           paddingInline: "var(--space-3)",
         }}
         {...rest}

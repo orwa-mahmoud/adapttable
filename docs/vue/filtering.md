@@ -31,10 +31,14 @@ const features = [
 `filters<TRow>(defs?: readonly FilterDef<TRow>[], options?: FiltersOptions)`
 returns a row-typed feature. `FiltersOptions` accepts `mode: "popover" | "drawer"`,
 `tree: boolean` and `fields: boolean`. `fields: false` leaves only the AND/OR
-tree in the panel, opened on first paint. The popover is anchored with no backdrop; the drawer uses
-a native modal dialog. Escape closes an open surface and returns focus to its
+tree in the panel, opened on first paint. With `headerFilters()`, a desktop
+table does the same and leaves the fields to its headers; phone cards have no
+headers and keep them in the panel. `fields: true` keeps them there in both. The
+popover is anchored with no backdrop; the drawer uses a native modal dialog. Escape closes an open surface and returns focus to its
 trigger. Header filters are desktop-only; the toolbar filters remain available
-on mobile cards.
+on mobile cards. When no row matches a header filter, and while its rows load,
+the header, the open filter and the focus in it stay, with the empty state and
+its "Clear all", or the loading rows, below the header.
 
 `filterTypes(specs: readonly FilterTypeSpec[])` extends the filter registry.
 Custom filter types still need a supported widget kind or an adapter field
@@ -127,8 +131,8 @@ taking the same definitions and options as `filters`) and the six widgets:
 `textFilterWidget`, `booleanFilterWidget`, `selectFilterWidget`,
 `multiSelectFilterWidget`, `checklistFilterWidget` and `rangeFilterWidget`.
 A filter whose widget was not composed throws when its field draws, naming
-the filter and the widget to add. Measured 2026-11-18, a table with text
-filters only is 1.3–2.4 KiB (min+gzip) lighter than one with every widget.
+the filter and the widget to add. Measured 2026-12-26, a table with text
+filters only is 1.6–3.4 KiB (min+gzip) lighter than one with every widget.
 
 A widget is a `FilterWidget`: the `kinds` it draws and the component that
 draws them with `FilterFieldOptions` props. Adapter authors find a field's

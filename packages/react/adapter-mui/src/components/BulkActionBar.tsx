@@ -1,11 +1,14 @@
 /** The bulk action bar, decided by the binding and drawn with MUI. */
 import {
   createBulkBar,
+  isDangerColor,
   type KitBulkBarFrameProps,
   type KitBulkButtonProps,
   type KitBulkTextProps,
 } from "@adapttable/react/adapter";
 import { Button as MuiButton, Stack, Tooltip, Typography } from "@mui/material";
+
+import { START_ICON } from "./startIcon";
 
 const ROW = { alignItems: "center", flexWrap: "wrap" } as const;
 const BAR = { ...ROW, justifyContent: "space-between" } as const;
@@ -19,7 +22,6 @@ function Frame({
   error,
   ...rest
 }: Readonly<KitBulkBarFrameProps>) {
-  "use no memo";
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={BAR} {...rest}>
       <Stack
@@ -48,9 +50,16 @@ const TEXT_COLOR = {
   error: "error",
 } as const;
 
+/** The count is a live `output`, announced as the selection changes. */
 function Text({ kind, ...rest }: Readonly<KitBulkTextProps>) {
-  "use no memo";
-  return <Typography variant="body2" color={TEXT_COLOR[kind]} {...rest} />;
+  return (
+    <Typography
+      component={kind === "count" ? "output" : "p"}
+      variant="body2"
+      color={TEXT_COLOR[kind]}
+      {...rest}
+    />
+  );
 }
 
 function Button({
@@ -61,7 +70,6 @@ function Button({
   reason,
   ...rest
 }: Readonly<KitBulkButtonProps>) {
-  "use no memo";
   if (kind !== "action") {
     return <MuiButton size="small" variant="text" {...rest} />;
   }
@@ -71,8 +79,10 @@ function Button({
         <MuiButton
           size="small"
           variant="contained"
-          color={color as "primary" | undefined}
+          color={isDangerColor(color) ? "error" : (color as "primary")}
           startIcon={icon}
+          sx={START_ICON}
+          aria-description={reason}
           {...rest}
         />
       </span>

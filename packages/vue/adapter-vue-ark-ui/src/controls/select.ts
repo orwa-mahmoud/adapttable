@@ -19,7 +19,6 @@ import {
   defineComponent,
   h,
   mergeProps,
-  type PropType,
   shallowRef,
   watch,
 } from "vue";
@@ -123,6 +122,12 @@ function renderSelect(
         name: typeof name === "string" ? name : undefined,
         form: typeof form === "string" ? form : undefined,
         modelValue: [optionKey(control.value)],
+        // Ark finds its trigger by id, to place the list and to give the focus
+        // back; a field's trigger carries the id its label names.
+        ids:
+          typeof triggerAttrs.id === "string"
+            ? { trigger: triggerAttrs.id }
+            : undefined,
         open: state.open,
         positioning: POSITIONING,
         lazyMount: true,
@@ -197,9 +202,7 @@ const ArkSelect = defineComponent(
   },
   {
     name: "ArkSelect",
-    props: {
-      control: { type: Object as PropType<ArkSelectControl> },
-    },
+    props: ["control"],
     inheritAttrs: false,
   }
 );

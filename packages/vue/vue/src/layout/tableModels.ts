@@ -14,13 +14,14 @@ import {
 } from "@adapttable/core/binding";
 import { computed, type ComputedRef, type VNodeChild } from "vue";
 
-import { type Attrs, mergeVueAttrs, toVueAttrs } from "../attrs";
+import { type Attrs, keptAttrs, mergeVueAttrs, toVueAttrs } from "../attrs";
 import type { CellContext, ColumnDef, HeaderContext } from "../columnDef";
 import type {
   GroupRowModel,
   RowDetailModel,
   TreeCellModel,
 } from "../hierarchy/models";
+import { keptByRow } from "../rows/keptByRow";
 import type { SelectionCheckboxAttrs } from "../selection/checkboxControl";
 import type { RowSelection } from "../selection/selection";
 import type { TableRail, UseDataTableResult } from "../useDataTable";
@@ -49,6 +50,11 @@ export interface TableRowModel<TRow> {
   readonly row: TRow;
   readonly summary?: boolean;
   readonly reorder?: (mobile: boolean) => VNodeChild;
+  /**
+   * What the row draws on every cell of it, such as the line where a dragged
+   * row would drop: the cell's attributes with that added.
+   */
+  readonly drawCell?: (attrs: Attrs) => Attrs;
   readonly detail?: RowDetailModel;
   readonly expandCellAttrs?: Attrs;
   readonly actionControls?: readonly RowActionControl<TRow>[];
@@ -97,24 +103,59 @@ export interface MobileCardsModel<TRow> {
   readonly attrs: Attrs;
   readonly rows: readonly TableRowModel<TRow>[];
   readonly bodySlots?: readonly TableBodySlot<TRow>[];
+  /** One card on a line whatever the width: the list of a tree. */
+  readonly oneCardPerLine?: boolean;
 }
 /**
- * A row's cells, built the first time they are read and current after that.
+ * A value built the first time it is read and current after that.
  *
  * A row model is created for every row of the table, but a windowed body
  * renders only the rows on screen. Building each row's cells — a value and
  * attributes per column — on first read means a large dataset builds cells for
- * the rows that are drawn, not for every row. The cells are a computed, so a
+ * the rows that are drawn, not for every row. The value is a computed, so a
  * host accessor or layout change still reaches the rows that were read.
+ *
+ * @param build - Builds the value.
+ * @param track - The computed to hold it in; `keptAttrs` for attributes.
  */
-export function lazyCells<TRow>(
-  build: () => readonly TableCellModel<TRow>[]
-): () => readonly TableCellModel<TRow>[] {
-  let cells: ComputedRef<readonly TableCellModel<TRow>[]> | undefined;
+export function lazily<T>(
+  build: () => T,
+  track: (build: () => T) => ComputedRef<T> = computed
+): () => T {
+  let value: ComputedRef<T> | undefined;
   return () => {
-    cells ??= computed(build);
-    return cells.value;
+    value ??= track(build);
+    return value.value;
   };
+}
+
+/** Each table's columns' cell attributes, by the column they are for. */
+const COLUMN_CELL_ATTRS = new WeakMap<
+  object,
+  WeakMap<object, ComputedRef<Attrs>>
+>();
+
+/**
+ * A body cell's attributes for this column: one object for every cell of the
+ * column, replaced when a width, a pin or an alignment changes. A table of n
+ * rows converts a column's attributes once, not n times. Never write to it;
+ * `table.cellAttrs` builds an object of the caller's own.
+ */
+export function columnCellAttrs<TRow>(
+  table: Pick<UseDataTableResult<TRow>, "cellAttrs">,
+  column: ColumnDef<TRow>
+): Attrs {
+  let columns = COLUMN_CELL_ATTRS.get(table);
+  if (!columns) {
+    columns = new WeakMap();
+    COLUMN_CELL_ATTRS.set(table, columns);
+  }
+  let kept = columns.get(column);
+  if (!kept) {
+    kept = keptAttrs(() => table.cellAttrs(column));
+    columns.set(column, kept);
+  }
+  return kept.value;
 }
 
 /** One desktop row's cells: each column's value and cell attributes. */
@@ -123,110 +164,52 @@ function desktopCells<TRow>(
   row: TRow,
   index: number
 ): readonly TableCellModel<TRow>[] {
-  return table.columns.value.map((column) => ({
-    key: column.key,
-    attrs: {
-      ...table.cellAttrs(column),
-      "data-flash": table.isCellFlashing(row, column.key) ? "" : undefined,
-    },
-    context: {
-      row,
-      rowIndex: index,
-      column,
-      value: table.cellValue(column, row),
-    },
-  }));
-}
-
-/** A card's cells: the desktop row's, addressed by column key. */
-function cardCells<TRow>(
-  row: TableRowModel<TRow>
-): readonly TableCellModel<TRow>[] {
-  return row.cells.map((cell) => ({
-    ...cell,
-    attrs: {
-      "data-column-key": cell.key,
-      "data-flash": cell.attrs["data-flash"],
-    },
-  }));
-}
-/**
- * A desktop row's model, kept while its row object, position and selection
- * are unchanged: a change to other rows' data, or a recompute of the table
- * model, hands an unchanged row the same model, so it does not redraw. What
- * the row draws from the table's state (attributes, checkbox, cells) is read
- * when the row is drawn, so a kept model stays current.
- */
-/**
- * A computed whose value keeps the previous object while the next one has
- * the same entries: attributes are rebuilt as new objects on every read.
- */
-export function keptAttrs<T extends object | undefined>(
-  read: () => T
-): ComputedRef<T> {
-  return computed<T>((previous) => {
-    const next = read();
-    if (!previous || !next) return next;
-    return sameAttrs(
-      previous as Readonly<Record<string, unknown>>,
-      next as Readonly<Record<string, unknown>>
-    )
-      ? previous
-      : next;
+  return table.columns.value.map((column) => {
+    const shared = columnCellAttrs(table, column);
+    return {
+      key: column.key,
+      // Every cell of a column holds the column's own attributes object; a
+      // changed cell gets one of its own, with its mark.
+      attrs: table.isCellFlashing(row, column.key)
+        ? { ...shared, "data-flash": "" }
+        : shared,
+      context: {
+        row,
+        rowIndex: index,
+        column,
+        value: table.cellValue(column, row),
+      },
+    };
   });
 }
 
-/**
- * Whether two attribute objects draw the same: the same keys, each value the
- * same, and a `style` object compared by its entries, since styles are
- * rebuilt as new objects.
- */
-export function sameAttrs(
-  previous: Readonly<Record<string, unknown>>,
-  next: Readonly<Record<string, unknown>>
-): boolean {
-  const keys = Object.keys(next);
-  return (
-    keys.length === Object.keys(previous).length &&
-    keys.every((key) =>
-      key === "style"
-        ? sameEntries(previous[key], next[key])
-        : Object.is(previous[key], next[key])
-    )
-  );
+/** A row model whose attributes, checkbox and cells are read when it is drawn. */
+export function lazyRow<TRow>(
+  key: string,
+  row: TRow,
+  index: number,
+  attrs: ComputedRef<Attrs>,
+  checkboxAttrs: () => SelectionCheckboxAttrs | undefined,
+  cells: () => readonly TableCellModel<TRow>[]
+): TableRowModel<TRow> {
+  return {
+    key,
+    row,
+    index,
+    get attrs() {
+      return attrs.value;
+    },
+    get checkboxAttrs() {
+      return checkboxAttrs();
+    },
+    get cells() {
+      return cells();
+    },
+  };
 }
 
 /**
- * Whether two style values are the same: styles are plain data (objects,
- * arrays of them, strings, numbers), so they compare by their contents.
- */
-function sameEntries(previous: unknown, next: unknown): boolean {
-  if (Object.is(previous, next)) return true;
-  if (!isKeyable(previous) || !isKeyable(next)) return false;
-  if (Array.isArray(previous) || Array.isArray(next)) {
-    return (
-      Array.isArray(previous) &&
-      Array.isArray(next) &&
-      previous.length === next.length &&
-      previous.every((item, index) => sameEntries(item, next[index]))
-    );
-  }
-  const before = previous as Record<string, unknown>;
-  const after = next as Record<string, unknown>;
-  const keys = Object.keys(after);
-  return (
-    keys.length === Object.keys(before).length &&
-    keys.every((key) => sameEntries(before[key], after[key]))
-  );
-}
-
-/** Whether a value can key a weak map. */
-function isKeyable(value: unknown): value is object {
-  return typeof value === "object" && value !== null;
-}
-
-/**
- * A desktop row's model, kept while its row object and position are
+ * A desktop row's model, kept while its row object, id and position are
  * unchanged: a change to other rows' data, or a recompute of the table model,
  * hands an unchanged row the same model, so it does not redraw. What the row
  * draws from the table's state (attributes, checkbox, cells) is read when the
@@ -235,60 +218,51 @@ function isKeyable(value: unknown): value is object {
 function keptRowModels<TRow>(
   table: UseDataTableResult<TRow>,
   selection: () => RowSelection | undefined
-): (row: TRow, index: number) => TableRowModel<TRow> {
-  const kept = new WeakMap<
-    object,
-    { readonly index: number; readonly model: TableRowModel<TRow> }
-  >();
-  const build = (row: TRow, index: number): TableRowModel<TRow> => {
-    const key = table.rowKey(row);
-    const cells = lazyCells(() => desktopCells(table, row, index));
-    const attrs = keptAttrs(() => table.rowAttrs(row, index, {}));
-    const checkboxAttrs = keptAttrs(() => selection()?.rowCheckboxAttrs(key));
-    return {
-      key,
-      row,
-      index,
-      get attrs() {
-        return attrs.value;
-      },
-      get checkboxAttrs() {
-        return checkboxAttrs.value;
-      },
-      get cells() {
-        return cells();
-      },
-    };
-  };
-  return (row, index) => {
-    if (!isKeyable(row)) return build(row, index);
-    const previous = kept.get(row);
-    if (previous?.index === index) return previous.model;
-    const model = build(row, index);
-    kept.set(row, { index, model });
-    return model;
-  };
+): (row: TRow, index?: number) => TableRowModel<TRow> {
+  return keptByRow(
+    (row, index) => {
+      const key = table.rowKey(row);
+      const checkbox = keptAttrs(() => selection()?.rowCheckboxAttrs(key));
+      return lazyRow(
+        key,
+        row,
+        index,
+        keptAttrs(() => table.rowAttrs(row, index, {})),
+        () => checkbox.value,
+        lazily(() => desktopCells(table, row, index))
+      );
+    },
+    (row) => table.rowKey(row)
+  );
 }
 
 /**
  * A rail cell's attributes: the table's pin attributes for that rail under
  * the kit's own. Every kit draws its rails through this, so a pinned column
- * sits past them.
+ * sits past them. The reorder header is named here and draws no text.
  *
  * @param model - The desktop table model.
  * @param rail - Which rail.
  * @param header - Whether the cell is in the header.
  * @param attrs - The kit's attributes for the cell.
+ * @param row - The body row the cell is in, for what it draws on its cells.
  *
  * @public
  */
 export function railCellAttrs<TRow>(
-  model: Pick<DesktopTableModel<TRow>, "railAttrs">,
+  model: Pick<DesktopTableModel<TRow>, "railAttrs" | "reorderLabel">,
   rail: TableRail,
   header: boolean,
-  attrs: Attrs
+  attrs: Attrs,
+  row?: Pick<TableRowModel<TRow>, "drawCell">
 ): Record<string, unknown> {
-  return mergeVueAttrs(model.railAttrs?.(rail, header) ?? {}, attrs);
+  const props = mergeVueAttrs(
+    model.railAttrs?.(rail, header) ?? {},
+    header && rail === "reorder"
+      ? { "aria-label": model.reorderLabel, ...attrs }
+      : attrs
+  );
+  return row?.drawCell?.(props) ?? props;
 }
 
 export function useDesktopTableModel<TRow>(
@@ -303,9 +277,8 @@ export function useDesktopTableModel<TRow>(
     const expansion = expandLabel?.();
     const headers = table.columns.value.map((column) => {
       const source = table.source.value;
-      const sortLevel = sortLevelOf(source.sortLevels, column.key);
       const controller = columnHeaderControllerFor(column, {
-        sortDir: sortLevel?.dir,
+        sortDir: sortLevelOf(source.sortLevels, column.key)?.dir,
         sortIndex: sortIndexOf(source.sortLevels, column.key),
         toggleSort: (event) => table.toggleSort(column.key, event),
       });
@@ -353,32 +326,5 @@ export function useDesktopTableModel<TRow>(
       rows: table.rows.value.map((row, index) => rowModel(row, index)),
     };
   });
-}
-export function useMobileCardsModel<TRow>(
-  table: UseDataTableResult<TRow>,
-  desktop: ComputedRef<DesktopTableModel<TRow>>
-): ComputedRef<MobileCardsModel<TRow>> {
-  return computed(() => ({
-    attrs: {
-      ...table.tableAttrs(),
-      role: "list",
-      "aria-rowcount": undefined,
-      "aria-colcount": undefined,
-      "data-adapttable-part": "cards",
-    },
-    rows: desktop.value.rows.map((row) => {
-      const cells = lazyCells(() => cardCells(row));
-      return {
-        key: row.key,
-        row: row.row,
-        index: row.index,
-        checkboxAttrs: row.checkboxAttrs,
-        attrs: { ...table.cardAttrs(row.row, row.index, {}), role: "listitem" },
-        get cells() {
-          return cells();
-        },
-      };
-    }),
-  }));
 }
 export { renderCell, renderHeader } from "../columnDef";

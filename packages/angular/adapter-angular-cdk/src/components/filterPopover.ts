@@ -1,7 +1,9 @@
 /** CDK connected filter card, intentionally without a backdrop. */
 import {
+  AdaptPanelFocus,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
+  isComposingKey,
 } from "@adapttable/angular/adapter";
 import { A11yModule } from "@angular/cdk/a11y";
 import { BidiModule } from "@angular/cdk/bidi";
@@ -20,7 +22,13 @@ import {
 /** @internal */
 @Component({
   selector: "adapt-filter-popover",
-  imports: [A11yModule, BidiModule, OverlayModule, NgTemplateOutlet],
+  imports: [
+    AdaptPanelFocus,
+    A11yModule,
+    BidiModule,
+    OverlayModule,
+    NgTemplateOutlet,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -52,12 +60,15 @@ import {
       >
         <section
           #card
+          adaptPanelFocus
           [style.max-height.px]="availableHeight()"
           style="display: flex; flex-direction: column; overflow: hidden; width: 100%; max-width: calc(100vw - 16px)"
           data-adapttable-part="filters-popover"
           class="adapt-cdk-surface adapt-cdk-filter-card"
           [dir]="p.dir ?? 'ltr'"
           [attr.data-dir]="p.dir ?? 'ltr'"
+          role="dialog"
+          [attr.aria-label]="p.labels.filters"
         >
           <header
             data-adapttable-part="filters-header"
@@ -90,10 +101,11 @@ import {
             style="flex: none; display: flex; justify-content: flex-end; padding-block-start: 12px"
           >
             <button
+              data-adapttable-part="filters-done"
               cdkMonitorElementFocus
               data-adapttable-cdk-control
               type="button"
-              (click)="p.onClose()"
+              (click)="done()"
             >
               {{ p.labels.filtersDone }}
             </button>
@@ -187,9 +199,22 @@ export class AdaptFilterPopover {
   }
 
   protected keydown(event: KeyboardEvent): void {
-    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (
+      event.key !== "Escape" ||
+      event.defaultPrevented ||
+      isComposingKey(event)
+    )
+      return;
     event.preventDefault();
     event.stopPropagation();
+    this.props().onClose();
+    this.anchor()
+      .nativeElement.querySelector<HTMLElement>('button, [role="button"]')
+      ?.focus();
+  }
+
+  /** Done goes away with the card, so the focus goes back to the button. */
+  protected done(): void {
     this.props().onClose();
     this.anchor()
       .nativeElement.querySelector<HTMLElement>('button, [role="button"]')

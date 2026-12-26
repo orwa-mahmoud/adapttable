@@ -1,4 +1,11 @@
-import type { ColumnDef } from "@adapttable/angular";
+import {
+  ADAPTTABLE_URL_ADAPTER,
+  type ColumnDef,
+  createMemoryAdapter,
+  injectServerData,
+  type PaginationMode,
+  provideAdaptTableFeatures,
+} from "@adapttable/angular";
 import {
   injectPagination,
   injectTableLink,
@@ -7,9 +14,9 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import { Component, input } from "@angular/core";
+import { Component, computed, input, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 
 import { type AngularKitUnderTest } from "../kit";
 
@@ -25,6 +32,7 @@ export function pagerStandDownTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable } = kit;
+  const { urlState } = kit.features;
   const footer = kit.components?.AdaptPaginationFooter;
   return collectConformanceTests(({ describe, it }) => {
     interface Row {
@@ -58,7 +66,6 @@ export function pagerStandDownTests(
           paginationMode="paged"
           [pager]="pager()"
           [forceMobile]="false"
-          [urlSync]="false"
           [defaults]="{ page: 2, limit: 10 }"
         />
       `,
@@ -69,6 +76,72 @@ export function pagerStandDownTests(
       readonly rowKey = (row: Row) => row.id;
       readonly pager = input(true);
     }
+
+    /** The pages the host was asked for. */
+    const sent: number[] = [];
+    /** What the next host gives its source; no mode of its own by default. */
+    let own: { paginationMode?: PaginationMode } = {};
+
+    /** A table over a server source of the same rows, ten a page. */
+    @Component({
+      imports: [AdaptDataTable],
+      template: `
+        <adapt-data-table
+          [source]="source()"
+          [columns]="columns"
+          [rowKey]="rowKey"
+          [paginationMode]="mode()"
+          [forceMobile]="false"
+        />
+      `,
+    })
+    class ServedHost {
+      readonly columns = COLUMNS;
+      readonly rowKey = (row: Row) => row.id;
+      readonly mode = input<PaginationMode>();
+      readonly page = signal(1);
+      readonly source = injectServerData<Row>({
+        rows: computed(() =>
+          ROWS.slice((this.page() - 1) * 10, this.page() * 10)
+        ),
+        total: ROWS.length,
+        defaults: { limit: 10 },
+        ...own,
+        forceMobile: false,
+        onQueryChange: (query) => {
+          sent.push(query.page);
+          this.page.set(query.page);
+        },
+      });
+    }
+
+    function serve(
+      search: string,
+      mode?: PaginationMode,
+      ofSource: typeof own = {}
+    ) {
+      sent.length = 0;
+      own = ofSource;
+      TestBed.configureTestingModule({
+        providers: [
+          {
+            provide: ADAPTTABLE_URL_ADAPTER,
+            useValue: createMemoryAdapter(search),
+          },
+          provideAdaptTableFeatures(urlState()),
+        ],
+      });
+      const fixture = TestBed.createComponent(ServedHost);
+      fixture.componentRef.setInput("mode", mode);
+      document.body.append(fixture.nativeElement as HTMLElement);
+      fixture.detectChanges();
+      return fixture;
+    }
+
+    const loadMore = () =>
+      [...document.querySelectorAll<HTMLElement>("button")].find((button) =>
+        /load more/i.test(button.textContent ?? "")
+      );
 
     async function mount<T>(type: new () => T) {
       const fixture = TestBed.createComponent(type);
@@ -87,6 +160,58 @@ export function pagerStandDownTests(
         await fixture.whenStable();
         expect(tableFooters()).toHaveLength(0);
         expect(names()[0]).toBe("Name 10");
+        fixture.destroy();
+      });
+
+      it("pages a server source in the table's own mode", async () => {
+        const fixture = serve("", "infinite");
+        await vi.waitFor(() => {
+          fixture.detectChanges();
+          expect(loadMore()).toBeDefined();
+        });
+        expect(tableFooters()).toHaveLength(0);
+        loadMore()?.click();
+        await vi.waitFor(() => {
+          fixture.detectChanges();
+          expect(names()).toContain("Name 10");
+        });
+        expect(names()).toContain("Name 0");
+        fixture.destroy();
+      });
+
+      it("leaves a server source the mode it was given", async () => {
+        const fixture = serve("", "infinite", { paginationMode: "paged" });
+        await vi.waitFor(() => {
+          fixture.detectChanges();
+          expect(names()[0]).toBe("Name 0");
+        });
+        expect(tableFooters()).toHaveLength(1);
+        expect(loadMore()).toBeUndefined();
+        fixture.destroy();
+      });
+
+      it("starts load-more over a server source from the first page", async () => {
+        const asked = serve("page=3", "infinite");
+        await vi.waitFor(() => {
+          asked.detectChanges();
+          expect(names()[0]).toBe("Name 0");
+        });
+        expect(sent).toEqual([1]);
+        asked.destroy();
+      });
+
+      it("goes back to the first page when pages turn into load-more", async () => {
+        const fixture = serve("page=3");
+        await vi.waitFor(() => {
+          fixture.detectChanges();
+          expect(names()[0]).toBe("Name 20");
+        });
+        fixture.componentRef.setInput("mode", "infinite");
+        await vi.waitFor(() => {
+          fixture.detectChanges();
+          expect(names()[0]).toBe("Name 0");
+        });
+        expect(sent).toEqual([3, 1]);
         fixture.destroy();
       });
 
@@ -109,7 +234,6 @@ export function pagerStandDownTests(
               paginationMode="paged"
               [pager]="false"
               [forceMobile]="false"
-              [urlSync]="false"
               [defaults]="{ limit: 10 }"
               [features]="features"
             />

@@ -71,6 +71,13 @@ export function selectionStatsTests(
         expect(strip()?.textContent).toContain("Avg 20");
       });
 
+      it("adds no row checkboxes of its own", () => {
+        const { container } = table({ selectionStats: true });
+        expect(container.querySelectorAll("thead th")).toHaveLength(
+          COLS.length
+        );
+      });
+
       it("renders nothing without the prop", () => {
         table();
         selectBudgetColumn();
@@ -105,7 +112,7 @@ export function selectionStatsTests(
             data={ROWS}
             columns={COLS}
             rowKey={(r) => r.id}
-            urlSync={false}
+
             locale="en-US"
             features={[cellNavigation()]}
           />

@@ -58,7 +58,6 @@ function mountNativeParts(mode: "basic" | "grouped") {
         data: [{ id: "1", name: "Ada" }],
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         forceMobile: false,
         features: mode === "grouped" ? [columnGroups()] : [],
         classNames: { table: "peer-table", th: "peer-head", td: "peer-cell" },
@@ -161,7 +160,6 @@ describe("built native packages at the minimum Vue runtime", () => {
           data: rows,
           columns: columns.value,
           rowKey: (row: Row) => row.id,
-          urlSync: false,
           features,
         }),
     });
@@ -279,7 +277,6 @@ it("advances and reverses the packed native table for repeated clicks before rer
         rowKey: (row: Row) => row.id,
         defaults: { limit: 1 },
         paginationMode: "paged",
-        urlSync: false,
         forceMobile: false,
       }),
   });

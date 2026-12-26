@@ -4,6 +4,7 @@
  * Expansion, lazy children and the walked hierarchy live on this entry.
  * The hooks mount in-tree through `TREE_LIVE`.
  */
+
 import { buildTreeEntries, treeColumnKey } from "@adapttable/core";
 import {
   closeFailedTreeNode,
@@ -13,6 +14,7 @@ import {
 } from "@adapttable/core/binding";
 import { type ReactNode, useMemo } from "react";
 
+import { drawnColumns } from "../chrome/drawnColumns";
 import { useLazyChildren } from "../tree/useLazyChildren";
 import { useTreeExpansion } from "../tree/useTreeExpansion";
 import { hasLoadedChildren } from "../virtual/chromeBodyShared";
@@ -24,7 +26,7 @@ import {
   TREE_LIVE,
 } from "./slotKeys";
 import { TREE_STATE, type TreeState } from "./stateKeys";
-import type { TableFeature } from "./tableFeature";
+import type { NoCall, RowTypedFeature, TableFeature } from "./tableFeature";
 
 function LiveTree<TRow>({
   chrome,
@@ -34,6 +36,7 @@ function LiveTree<TRow>({
   const getRowId = chrome.getRowId;
   const treeExpansion = useTreeExpansion({
     expandedIds: props.expandedIds,
+    defaultExpandedIds: props.defaultExpandedIds,
     onExpandedIdsChange: props.onExpandedIdsChange,
   });
   const treeShaped =
@@ -94,6 +97,7 @@ function LiveTree<TRow>({
       props.hasChildren,
     ]
   );
+  const columns = drawnColumns(chrome);
   const tree = useMemo(() => {
     if (!treeEntries) return undefined;
     const getChildren = props.getChildren;
@@ -102,7 +106,9 @@ function LiveTree<TRow>({
       entries: treeEntries,
       allEntries: treeExportEntries,
       ...(getChildren ? { getChildren } : {}),
-      ...(getParentId ? { getParentId } : {}),
+      ...(getParentId
+        ? { getParentId: (row: TRow) => getParentId(row) ?? undefined }
+        : {}),
       expansion: {
         ...treeExpansion,
         toggle: (id: string) => {
@@ -114,10 +120,7 @@ function LiveTree<TRow>({
       },
       loadingIds: lazyChildren.loadingIds,
       failedIds: lazyChildren.failedIds,
-      columnKey: treeColumnKey(
-        chrome.columnLayout.visibleColumns,
-        props.treeColumn
-      ),
+      columnKey: treeColumnKey(columns, props.treeColumn),
     };
   }, [
     treeEntries,
@@ -127,7 +130,7 @@ function LiveTree<TRow>({
     props.getChildren,
     props.getParentId,
     props.treeColumn,
-    chrome.columnLayout.visibleColumns,
+    columns,
   ]);
 
   return (
@@ -141,27 +144,50 @@ function LiveTree<TRow>({
 }
 
 /**
+ * How the rows form a tree, and who holds the open branches.
+ *
+ * @public
+ */
+export interface TreeFeatureOptions<TRow> {
+  /** A row's children, for rows that hold them. */
+  getChildren?: (row: TRow) => readonly TRow[] | undefined;
+  /** The id of a row's parent, for a flat list; none for a top-level row. */
+  getParentId?: (row: TRow) => string | null | undefined;
+  /** Whether a row has children to load, before they are there. */
+  hasChildren?: (row: TRow) => boolean;
+  /** The key of the column that carries the indent and the chevron. */
+  treeColumn?: string;
+  /** Load a branch's children when it opens for the first time. */
+  onLoadChildren?: (row: TRow) => void | Promise<void>;
+  /** The open branches, for a host that holds them. */
+  expandedIds?: readonly string[];
+  /** The branches open at the start, when the table holds them. */
+  defaultExpandedIds?: readonly string[];
+  /** Told of the open branches after each change. */
+  onExpandedIdsChange?: (ids: string[]) => void;
+}
+
+const DRAWS = [
+  /* @__PURE__ */ slotRender<ChromeExtraDraw>(TREE_LIVE, (props) => (
+    <LiveTree {...props} />
+  )),
+];
+
+/** The row is the table's own when the feature is written inside it. @public */
+export function tree<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+/**
  * Render rows as an expandable tree.
  *
  * @public
  */
 export function tree<TRow>(
-  options: {
-    getChildren?: (row: TRow) => readonly TRow[] | undefined;
-    getParentId?: (row: TRow) => string | undefined;
-    hasChildren?: (row: TRow) => boolean;
-    treeColumn?: string;
-    onLoadChildren?: (row: TRow) => void | Promise<void>;
-    expandedIds?: readonly string[];
-    onExpandedIdsChange?: (ids: string[]) => void;
-  } = {}
+  options?: TreeFeatureOptions<TRow>
+): TableFeature<TRow>;
+export function tree<TRow>(
+  options?: TreeFeatureOptions<TRow>
 ): TableFeature<TRow> {
   return {
-    ...coreTree<TRow>(options),
-    renders: [
-      slotRender<ChromeExtraDraw>(TREE_LIVE, (props) => (
-        <LiveTree {...props} />
-      )),
-    ],
+    ...coreTree<TRow>({ ...options }),
+    renders: DRAWS,
   };
 }

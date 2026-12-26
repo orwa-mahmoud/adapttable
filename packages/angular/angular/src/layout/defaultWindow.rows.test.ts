@@ -2,6 +2,7 @@ import { Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { cards } from "../../../adapter-angular-unstyled/cards";
 import { AdaptDataTable } from "../../../adapter-angular-unstyled/src/dataTable";
 import { provideAdaptTableFeatures } from "../featureHost";
 
@@ -28,10 +29,10 @@ function mount(options: {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="forceMobile"
       [paginationMode]="paginationMode"
       [defaults]="defaults"
+      [features]="features"
     />`,
   })
   class Host {
@@ -41,6 +42,7 @@ function mount(options: {
     readonly forceMobile = options.forceMobile;
     readonly paginationMode = options.paginationMode;
     readonly defaults = { limit: options.count };
+    readonly features = [cards()];
   }
 
   const fixture = TestBed.createComponent(Host);
@@ -104,7 +106,7 @@ describe("default window row count", () => {
       ],
     });
     const fixture = mount({
-      count: 100,
+      count: 500,
       forceMobile: true,
       paginationMode: "infinite",
     });
@@ -113,7 +115,7 @@ describe("default window row count", () => {
       (fixture.nativeElement as HTMLElement).querySelectorAll(
         '[data-adapttable-part="card"]'
       )
-    ).toHaveLength(100);
+    ).toHaveLength(500);
     fixture.destroy();
   });
 });

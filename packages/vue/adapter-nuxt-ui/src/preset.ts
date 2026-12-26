@@ -1,14 +1,8 @@
 /** The standard Nuxt UI table, composed from the public individual features. */
-import type {
-  BulkAction,
-  FilterDef,
-  StaticTableFeature,
-  TableFeature,
-  UseSavedViewsOptions,
-} from "@adapttable/vue";
-import { standardFeatureList } from "@adapttable/vue/adapter";
+import { createKitStandardFeatures } from "@adapttable/vue/adapter";
 
 import { bulkActions } from "./bulk-actions";
+import { cards } from "./cards";
 import { columnMenu } from "./column-menu";
 import { densityChooser } from "./density";
 import { exportCsv } from "./export";
@@ -21,53 +15,31 @@ import { headerFilters } from "./header-filters";
 import { multiSort } from "./multi-sort";
 import { resizableColumns } from "./resizable-columns";
 import { savedViews } from "./saved-views";
+import { search } from "./search";
 import { statusBar } from "./status-bar";
-
-/** Only configured members join the useful zero-argument feature list. @public */
-export interface StandardFeatureOptions<TRow> {
-  /** Group rows by these column keys. */
-  readonly grouping?: string | readonly string[];
-  /** Host-owned actions offered for selected rows. */
-  readonly bulkActions?: readonly BulkAction[];
-  /** Typed declarative filter definitions. */
-  readonly filters?: readonly FilterDef<TRow>[];
-  /** Saved-view persistence and naming. */
-  readonly savedViews?: UseSavedViewsOptions;
-  /** Show Find in the toolbar; keyboard Find remains available without it. */
-  readonly findButton?: boolean;
-}
+import { urlState } from "./url-state";
 
 /** Compose Nuxt UI features; append a same-ID feature to replace its default. @public */
-export function standardFeatures(): StaticTableFeature[];
-export function standardFeatures<TRow>(
-  options?: StandardFeatureOptions<TRow>
-): TableFeature<TRow>[];
-export function standardFeatures<TRow>(
-  options: StandardFeatureOptions<TRow> = {}
-): TableFeature<TRow>[] {
-  return standardFeatureList<
-    TableFeature<TRow>,
-    BulkAction,
-    FilterDef<TRow>,
-    UseSavedViewsOptions
-  >(
-    {
-      columnMenu,
-      densityChooser,
-      exportCsv,
-      findInTable,
-      fitColumns,
-      fullscreen,
-      headerFilters,
-      multiSort,
-      resizableColumns,
-      statusBar,
-      grouping,
-      bulkActions,
-      filters,
-      savedViews,
-    },
-    options
-  );
-}
+export const standardFeatures = /* @__PURE__ */ createKitStandardFeatures(
+  () => ({
+    cards,
+    search,
+    urlState,
+    columnMenu,
+    densityChooser,
+    exportCsv,
+    findInTable,
+    fitColumns,
+    fullscreen,
+    headerFilters,
+    multiSort,
+    resizableColumns,
+    statusBar,
+    grouping,
+    bulkActions,
+    filters,
+    savedViews,
+  })
+);
 export type { FilterDef, UseSavedViewsOptions } from "@adapttable/vue";
+export type { StandardFeatureOptions } from "@adapttable/vue/adapter";

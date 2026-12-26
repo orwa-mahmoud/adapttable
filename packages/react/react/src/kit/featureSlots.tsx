@@ -3,7 +3,8 @@
  * display in its own render, so re-rendering a row for selection or
  * expansion leaves its data cells alone.
  */
-import type { ReactNode } from "react";
+
+import { type ReactNode, useMemo } from "react";
 
 import type { ColumnDef } from "../columnDef";
 import { FeatureSlot, useFeatureSlotFilled } from "../features/providers";
@@ -11,7 +12,7 @@ import {
   EDITABLE_CELL,
   type EditableCellSlotProps,
 } from "../features/slotKeys";
-import { paintNode } from "../paintText";
+import { paintColumn } from "../paintText";
 
 /**
  * The cell's own display content.
@@ -30,7 +31,24 @@ export function cellDisplay<TRow>(
   return column.Cell ? (
     <column.Cell row={row} rowIndex={rowIndex} />
   ) : (
-    paintNode(column.accessor?.(row))
+    paintColumn(column, row)
+  );
+}
+
+/**
+ * The cell's display, read again only for a new column object, a new row
+ * object or another position. A live update or an edit replaces the row
+ * object, so the new value shows at once; a selection, an expansion or a
+ * keystroke changes none of the three and reads nothing.
+ */
+function useCellDisplay<TRow>(
+  column: ColumnDef<TRow>,
+  row: TRow,
+  rowIndex: number
+): ReactNode {
+  return useMemo(
+    () => cellDisplay(column, row, rowIndex),
+    [column, row, rowIndex]
   );
 }
 
@@ -40,7 +58,7 @@ export function CellValue<TRow>({
   row,
   rowIndex,
 }: Readonly<Pick<EditableCellSlotProps<TRow>, "column" | "row" | "rowIndex">>) {
-  return <>{cellDisplay(column, row, rowIndex)}</>;
+  return <>{useCellDisplay(column, row, rowIndex)}</>;
 }
 
 /**
@@ -56,8 +74,8 @@ export function CellContent<TRow>(
   // Computed here, not in the row: the accessor call belongs to this cell's
   // own memo scope, so re-rendering a row for selection or expansion leaves
   // its data cells alone.
-  const display =
-    props.display ?? cellDisplay(props.column, props.row, props.rowIndex);
+  const own = useCellDisplay(props.column, props.row, props.rowIndex);
+  const display = props.display ?? own;
   if (!editable) return <>{display}</>;
   return (
     <FeatureSlot

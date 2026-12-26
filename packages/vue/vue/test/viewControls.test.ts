@@ -1,7 +1,8 @@
-import { createMemoryAdapter, type TableDensity } from "@adapttable/core";
+import { type SavedView, type TableDensity } from "@adapttable/core";
 import { resolveLabels } from "@adapttable/core/locale";
 import { describe, expect, it, vi } from "vitest";
 import {
+  computed,
   createApp,
   defineComponent,
   effectScope,
@@ -12,9 +13,19 @@ import {
 
 import { densityChooser } from "../src/features/density";
 import type { StaticTableFeature } from "../src/features/tableFeature";
-import { SavedViewsMenuChrome } from "../src/url/SavedViewsMenuChrome";
+import {
+  managedOverlayPanel,
+  type ManagedOverlayPanelProps,
+} from "../src/overlayPanel";
+import {
+  SavedViewsMenuChrome,
+  type SavedViewsMenuSlots,
+} from "../src/url/SavedViewsMenuChrome";
 import { SavedViewsPanelChrome } from "../src/url/SavedViewsPanelChrome";
-import { useSavedViews } from "../src/url/useSavedViews";
+import {
+  useSavedViews,
+  type UseSavedViewsResult,
+} from "../src/url/useSavedViews";
 import { useDataTableShell } from "../src/useDataTableShell";
 import {
   DensityChooserChrome,
@@ -61,7 +72,6 @@ const base = {
   data: [{ id: "one" }],
   columns,
   rowKey: (row: { id: string }) => row.id,
-  urlSync: false,
 };
 describe("Vue view-control feature composition", () => {
   it("requires dedicated controls, not any unrelated toolbar slot", () => {
@@ -74,10 +84,8 @@ describe("Vue view-control feature composition", () => {
     scope.stop();
   });
   it("shares the table-local backend for search, density and saved-view capture", () => {
-    const other = createMemoryAdapter("other.q=protected");
     const fixture = shellFixture({
       ...base,
-      urlAdapter: other,
       features: [
         nativeDensity(),
         nativeSavedViews({ storageKey: "views", storage: null }),
@@ -89,7 +97,7 @@ describe("Vue view-control feature composition", () => {
     const saved = fixture.shell.savedViews.value?.views.value[0];
     expect(saved?.search).toContain("q=Ada");
     expect(saved?.search).toContain("density=compact");
-    expect(other.getSearch()).toBe("other.q=protected");
+    expect(window.location.search).toBe("");
     fixture.shell.source.value.setSearch("Grace");
     fixture.shell.setDensity("comfortable");
     fixture.shell.savedViews.value?.apply("Compact");
@@ -193,9 +201,11 @@ describe("required Chrome controls", () => {
       slots: { Button },
     });
     expect(Button.mock.calls[0]?.[0]).toMatchObject({
-      attrs: { "aria-label": "Quitter", "aria-pressed": true },
+      attrs: { "aria-label": "Quitter", "data-active": true },
       label: "Quitter",
     });
+    // The name already says the state; a pressed one would contradict it.
+    expect(Button.mock.calls[0]?.[0]?.attrs).not.toHaveProperty("aria-pressed");
     expect(
       FullscreenButtonChrome({
         fullscreen: { ...fullscreen, supported: false },
@@ -256,11 +266,15 @@ describe("required Chrome controls", () => {
       "First",
       "Second",
     ]);
-    fixture.root
-      .querySelector<HTMLButtonElement>('[data-adapttable-part="views-delete"]')
-      ?.click();
+    const remove = fixture.root.querySelector<HTMLButtonElement>(
+      '[data-adapttable-part="views-delete"]'
+    );
+    remove?.focus();
+    remove?.click();
     await nextTick();
+    await new Promise(requestAnimationFrame);
     expect(state?.views.value.map((view) => view.name)).toEqual(["Second"]);
+    expect(document.activeElement?.textContent).toBe("Second");
     fixture.root
       .querySelector<HTMLButtonElement>('[data-adapttable-part="views-item"]')
       ?.click();
@@ -272,6 +286,171 @@ describe("required Chrome controls", () => {
     await nextTick();
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     fixture.stop();
+  });
+  it("clears a typed view name on Escape before the menu closes, and leaves a composed one alone", async () => {
+    let state: ReturnType<typeof useSavedViews> | undefined;
+    const fixture = mount(
+      () =>
+        h(SavedViewsMenuChrome, {
+          savedViews: state!,
+          labels: resolveLabels({}),
+          dir: "ltr",
+          slots: nativeMenuSlots,
+        }),
+      () => {
+        state = useSavedViews({ storageKey: "views", storage: null });
+      }
+    );
+    const part = <T extends HTMLElement>(name: string) =>
+      fixture.root.querySelector<T>(`[data-adapttable-part="${name}"]`)!;
+    const expanded = () => part("views-button").getAttribute("aria-expanded");
+    const escape = async (isComposing = false) => {
+      const event = new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        cancelable: true,
+        isComposing,
+      });
+      part("views-input").dispatchEvent(event);
+      await nextTick();
+      return event.defaultPrevented;
+    };
+    await nextTick();
+    part("views-button").click();
+    await nextTick();
+    const input = part<HTMLInputElement>("views-input");
+    // The first letters of a composed name have not reached the field yet.
+    expect(await escape(true)).toBe(false);
+    expect(expanded()).toBe("true");
+    input.value = "Draft";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await nextTick();
+    expect(await escape(true)).toBe(false);
+    expect(input.value).toBe("Draft");
+    expect(expanded()).toBe("true");
+    expect(await escape()).toBe(true);
+    expect(input.value).toBe("");
+    expect(expanded()).toBe("true");
+    await escape();
+    expect(expanded()).toBe("false");
+    expect(state?.views.value).toEqual([]);
+    fixture.stop();
+  });
+  /** The menu, open, over views the host holds. */
+  async function openMenu(
+    held: readonly SavedView[],
+    slots: SavedViewsMenuSlots = nativeMenuSlots
+  ) {
+    const views = shallowRef(held);
+    const error = shallowRef<unknown>();
+    const state = {
+      views: computed(() => views.value),
+      defaultView: computed(() => undefined),
+      error: computed(() => error.value),
+      save: vi.fn(),
+      apply: vi.fn(),
+      remove: vi.fn(),
+      rename: vi.fn(),
+      move: vi.fn(),
+      setDefault: vi.fn(),
+      reload: vi.fn(),
+    } satisfies UseSavedViewsResult;
+    const labels = resolveLabels({});
+    const fixture = mount(() =>
+      h(SavedViewsMenuChrome, { savedViews: state, labels, dir: "ltr", slots })
+    );
+    await nextTick();
+    const part = <T extends HTMLElement>(name: string) =>
+      fixture.root.querySelector<T>(`[data-adapttable-part="${name}"]`);
+    part("views-button")?.click();
+    await nextTick();
+    const type = async (text: string) => {
+      const input = part<HTMLInputElement>("views-input")!;
+      input.value = text;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await nextTick();
+      return input;
+    };
+    const expanded = () => part("views-button")?.getAttribute("aria-expanded");
+    return { ...fixture, state, error, labels, part, type, expanded };
+  }
+  it("neither deletes a view the reader may not change nor saves over it", async () => {
+    const menu = await openMenu([
+      { name: "Team", search: "", readOnly: true },
+      { name: "Mine", search: "" },
+    ]);
+    const [team, mine] = menu.root.querySelectorAll<HTMLButtonElement>(
+      '[data-adapttable-part="views-delete"]'
+    );
+    expect(team?.disabled).toBe(true);
+    expect(mine?.disabled).toBe(false);
+    const input = await menu.type(" Team ");
+    const save = menu.part<HTMLButtonElement>("views-save")!;
+    expect(save.disabled).toBe(true);
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    expect(menu.state.save).not.toHaveBeenCalled();
+    await menu.type(" Team 2 ");
+    expect(save.disabled).toBe(false);
+    save.click();
+    expect(menu.state.save).toHaveBeenCalledExactlyOnceWith("Team 2");
+    menu.stop();
+  });
+  it("says that a change was not kept, and keeps the name being typed", async () => {
+    const menu = await openMenu([]);
+    const input = await menu.type("Draft");
+    input.focus();
+    menu.error.value = new Error("quota");
+    await nextTick();
+    const line = menu.part("views-error");
+    expect(line?.getAttribute("role")).toBe("alert");
+    expect(line?.textContent).toBe(menu.labels.savedViewsError);
+    expect(menu.part("views-input")).toBe(input);
+    expect(input.value).toBe("Draft");
+    expect(document.activeElement).toBe(input);
+    menu.stop();
+  });
+  it("stays open for a press inside it, and leaves the focus where an applied view took it", async () => {
+    const menu = await openMenu([{ name: "Mine", search: "" }]);
+    menu
+      .part("views-input")
+      ?.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    await nextTick();
+    expect(menu.expanded()).toBe("true");
+    const page = document.createElement("button");
+    document.body.append(page);
+    menu.state.apply.mockImplementation(() => page.focus());
+    menu.part("views-item")?.click();
+    await nextTick();
+    expect(menu.state.apply).toHaveBeenCalledExactlyOnceWith("Mine");
+    expect(menu.expanded()).toBe("false");
+    expect(document.activeElement).toBe(page);
+    page.remove();
+    menu.stop();
+  });
+  it("opens and closes on its button, and lets a kit's own popup close it", async () => {
+    const panels: ManagedOverlayPanelProps[] = [];
+    const menu = await openMenu([], {
+      ...nativeMenuSlots,
+      Panel: managedOverlayPanel((props) => {
+        panels.push(props);
+        return h("div", props.attrs, [props.content]);
+      }),
+    });
+    expect(menu.expanded()).toBe("true");
+    panels.at(-1)?.onClose("outside");
+    await nextTick();
+    expect(menu.expanded()).toBe("false");
+    menu.part("views-button")?.click();
+    await nextTick();
+    expect(menu.expanded()).toBe("true");
+    // A popup that closes late speaks for the menu it belonged to.
+    panels[0]?.onClose("outside");
+    await nextTick();
+    expect(menu.expanded()).toBe("true");
+    menu.part("views-button")?.click();
+    await nextTick();
+    expect(menu.expanded()).toBe("false");
+    menu.stop();
   });
   it("uses neutral panel controls for rename/escape/read-only/default/move/remove", async () => {
     let state: ReturnType<typeof useSavedViews> | undefined;
@@ -297,11 +476,12 @@ describe("required Chrome controls", () => {
     state?.save("Second");
     await nextTick();
     const labels = resolveLabels({});
-    const action = (label: string, index = 0) =>
-      fixture.root.querySelectorAll<HTMLButtonElement>(
-        `button[aria-label="${label}"]`
-      )[index];
-    action(labels.renameView)?.click();
+    // Each button names its view, so two rows' buttons are told apart.
+    const action = (label: string, view: string) =>
+      fixture.root.querySelector<HTMLButtonElement>(
+        `button[aria-label="${label}: ${view}"]`
+      );
+    action(labels.renameView, "First")?.click();
     await nextTick();
     const input = fixture.root.querySelector<HTMLInputElement>("input")!;
     expect(document.activeElement).toBe(input);
@@ -312,7 +492,7 @@ describe("required Chrome controls", () => {
     );
     await nextTick();
     expect(state?.views.value[0]?.name).toBe("Renamed");
-    action(labels.renameView)?.click();
+    action(labels.renameView, "Renamed")?.click();
     await nextTick();
     fixture.root
       .querySelector<HTMLInputElement>("input")
@@ -321,15 +501,63 @@ describe("required Chrome controls", () => {
       );
     await nextTick();
     expect(fixture.root.querySelector("input")).toBeNull();
-    action(labels.setDefaultView)?.click();
+    action(labels.setDefaultView, "Renamed")?.click();
     await nextTick();
     expect(state?.defaultView.value?.name).toBe("Renamed");
-    action(labels.moveViewDown)?.click();
+    action(labels.moveViewDown, "Renamed")?.click();
     await nextTick();
     expect(state?.views.value[1]?.name).toBe("Renamed");
-    action(labels.deleteView)?.click();
+    action(labels.deleteView, "Renamed")?.click();
     await nextTick();
     expect(state?.views.value.length).toBe(1);
+    fixture.stop();
+  });
+  it("puts a name being typed away when its view is taken over or removed", async () => {
+    const views = shallowRef<readonly SavedView[]>([
+      { name: "Mine", search: "" },
+      { name: "Other", search: "" },
+    ]);
+    const rename = vi.fn();
+    const labels = resolveLabels({});
+    const fixture = mount(() =>
+      h(SavedViewsPanelChrome, {
+        views: views.value,
+        onApply: vi.fn(),
+        onRename: rename,
+        onMove: vi.fn(),
+        onSetDefault: vi.fn(),
+        onRemove: vi.fn(),
+        slots: nativePanelSlots,
+      })
+    );
+    await nextTick();
+    const field = () => fixture.root.querySelector("input");
+    const edit = async (view: string) => {
+      fixture.root
+        .querySelector<HTMLButtonElement>(
+          `button[aria-label="${labels.renameView}: ${view}"]`
+        )
+        ?.click();
+      await nextTick();
+    };
+    await edit("Mine");
+    expect(field()).not.toBeNull();
+    // A list that comes again with the view still in it keeps the field.
+    views.value = [...views.value];
+    await nextTick();
+    expect(field()).not.toBeNull();
+    views.value = [
+      { name: "Mine", search: "", readOnly: true },
+      { name: "Other", search: "" },
+    ];
+    await nextTick();
+    expect(field()).toBeNull();
+    await edit("Other");
+    expect(field()).not.toBeNull();
+    views.value = [{ name: "Mine", search: "", readOnly: true }];
+    await nextTick();
+    expect(field()).toBeNull();
+    expect(rename).not.toHaveBeenCalled();
     fixture.stop();
   });
 });

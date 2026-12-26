@@ -1,5 +1,8 @@
 /** Backdrop-free Material filter card, anchored and dismissed by CDK. */
-import type { FilterOverlaySlotProps } from "@adapttable/angular/adapter";
+import {
+  AdaptPanelFocus,
+  type FilterOverlaySlotProps,
+} from "@adapttable/angular/adapter";
 import { NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
@@ -14,7 +17,12 @@ import { AdaptMaterialPopover } from "./materialPopover";
 /** @internal */
 @Component({
   selector: "adapt-filter-popover",
-  imports: [NgTemplateOutlet, MatButtonModule, AdaptMaterialPopover],
+  imports: [
+    AdaptPanelFocus,
+    NgTemplateOutlet,
+    MatButtonModule,
+    AdaptMaterialPopover,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@let p = props();
     <span
@@ -36,9 +44,12 @@ import { AdaptMaterialPopover } from "./materialPopover";
       @if (p.open) {
         <div
           #card
+          adaptPanelFocus
           class="adapt-material-filters-popover"
           [attr.dir]="p.dir ?? 'ltr'"
           [attr.data-dir]="p.dir ?? 'ltr'"
+          role="dialog"
+          [attr.aria-label]="p.labels.filters"
           [style.width]="'100%'"
           [style.max-width]="'calc(100vw - 48px)'"
           style="display: flex; flex-direction: column; min-height: 0; max-height: calc(var(--adapt-material-popover-height, 560px) - 32px)"
@@ -51,6 +62,7 @@ import { AdaptMaterialPopover } from "./materialPopover";
               }}
             </h3>
             <button
+              data-adapttable-part="filters-clear"
               mat-button
               type="button"
               class="adapt-material-filters-clear"
@@ -70,7 +82,12 @@ import { AdaptMaterialPopover } from "./materialPopover";
             class="adapt-material-filters-footer"
             style="flex: none; padding-block-start: 8px"
           >
-            <button mat-flat-button type="button" (click)="p.onClose()">
+            <button
+              data-adapttable-part="filters-done"
+              mat-flat-button
+              type="button"
+              (click)="done(anchor)"
+            >
               {{ p.labels.filtersDone }}
             </button>
           </footer>
@@ -81,4 +98,10 @@ import { AdaptMaterialPopover } from "./materialPopover";
 export class AdaptFilterPopover {
   readonly props =
     input.required<FilterOverlaySlotProps<TemplateRef<unknown>>>();
+
+  /** Done goes away with the card, so the focus goes back to the button. */
+  protected done(anchor: HTMLElement): void {
+    this.props().onClose();
+    anchor.querySelector<HTMLElement>("button")?.focus();
+  }
 }

@@ -3,6 +3,7 @@
  * draws elsewhere in the table — a toolbar button reads its feature's key and
  * nothing the base names.
  */
+
 import type {
   ActiveFilterChip,
   EditHistoryState,
@@ -14,9 +15,13 @@ import type {
   TreeEntry,
   TreeShape,
 } from "@adapttable/core";
-import { featureStateKey } from "@adapttable/core/binding";
+import {
+  type desktopBodySlots,
+  featureStateKey,
+} from "@adapttable/core/binding";
 import type { ReactNode } from "react";
 
+import type { ColumnPins } from "../columns/columnPins";
 import type { EditableCellEditing } from "../editing/editableCellController";
 import type { ExportHandlerState } from "../export/useExportHandler";
 import type { GroupCollapseState } from "../grouping/useGroupCollapse";
@@ -113,6 +118,10 @@ export interface GroupingState<TRow = unknown> {
 /** The grouping, published by the grouping stage. */
 export const GROUPING_STATE = featureStateKey<GroupingState>("grouping");
 
+/** Lays out a body whose rows are grouped, published by the grouping stage. */
+export const GROUPED_BODY_STATE =
+  featureStateKey<typeof desktopBodySlots>("grouped-body");
+
 /**
  * The grouping panel's state for this render: its interactions with the
  * keys, columns and aggregations the table groups by. Published by the
@@ -160,6 +169,9 @@ export interface ColumnSizingState {
 /** The live column layout, published by the column-layout stage. */
 export const COLUMN_SIZING_STATE =
   featureStateKey<ColumnSizingState>("column-sizing");
+
+/** What pins columns, published by the column-layout stage. */
+export const COLUMN_PINS_STATE = featureStateKey<ColumnPins>("column-pins");
 
 /** The armed cell editing, published by the editing stage. */
 export const EDITING_STATE =

@@ -5,11 +5,7 @@
  * handed. No file bytes and no row walking live here.
  */
 
-import type {
-  ColumnMetadata,
-  ExtraFilters,
-  SortDirection,
-} from "../contracts/columns";
+import type { ColumnMetadata, ExtraFilters } from "../contracts/columns";
 import type { QueryFilterGroup, SortLevel } from "../contracts/query";
 import type { DisplayValue } from "../display";
 import type { CellRange } from "../focus/cellRange";
@@ -232,11 +228,7 @@ export interface ExportRequest<TRow> extends ExportInfo<TRow> {
 export interface ExportAllQuery {
   /** The committed free-text search term. */
   readonly search: string;
-  /** Active primary sort key, if any. */
-  readonly sortBy: string | undefined;
-  /** Direction for `sortBy`. */
-  readonly sortDir: SortDirection | undefined;
-  /** The complete multi-sort chain, in priority order. */
+  /** The columns the rows are sorted by, first level first; empty when unsorted. */
   readonly sortLevels: readonly SortLevel[];
   /** Active flat filter values. */
   readonly filters: ExtraFilters;
@@ -293,11 +285,7 @@ export interface ExportQuery {
   limit: number | undefined;
   /** The free-text search term, as typed. */
   search: string;
-  /** Column key currently sorted by, if any. */
-  sortBy: string | undefined;
-  /** Direction for `sortBy`. */
-  sortDir: SortDirection | undefined;
-  /** The complete multi-sort chain, in priority order. */
+  /** The columns the rows are sorted by, first level first; empty when unsorted. */
   sortLevels: readonly SortLevel[];
   /** The active filter values. */
   filters: ExtraFilters;
@@ -350,6 +338,12 @@ export interface ExportContext<TRow> {
   allColumns?: readonly ColumnMetadata<TRow>[];
   /** The highlighted cell rectangle, for `scope: "range"`. */
   range?: CellRange | null;
+  /**
+   * The columns on screen, which the rectangle's column addresses index. Set
+   * it when the table draws fewer columns than the export is given, as it does
+   * with a column hidden for one layout.
+   */
+  rangeColumns?: readonly ColumnMetadata<TRow>[];
   /**
    * Where the rendered window starts in the dataset — the offset that turns a
    * range's absolute row addresses back into rows the browser holds. Zero

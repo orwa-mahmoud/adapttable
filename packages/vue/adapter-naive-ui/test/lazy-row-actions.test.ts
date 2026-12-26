@@ -1,19 +1,19 @@
+import { rowActionsControlKey } from "@adapttable/vue/adapter";
 import { it } from "vitest";
 
 import { lazyRowActionsTests } from "../../vue/test/kit/lazyRowActions";
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import NaiveRowActions from "../src/NaiveRowActions.vue";
 import { rowActions } from "../src/row-actions";
 import { rowPinning } from "../src/row-pinning";
-import { ROW_ACTIONS_CONTROL } from "../src/rowActionsSlot";
 
 for (const test of lazyRowActionsTests({
-  name: "Naive UI",
-  packageName: "@adapttable/naive-ui",
+  cards,
   DataTable,
   rowActions,
   rowPinning,
-  controlKey: ROW_ACTIONS_CONTROL,
+  controlKey: rowActionsControlKey(),
   RowActions: NaiveRowActions,
 }))
   it(test.name, test.run);

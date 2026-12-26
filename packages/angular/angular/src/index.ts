@@ -34,15 +34,31 @@ export {
   type Renderer,
   resolveColumns,
 } from "./columnDef";
-export { type ColumnDrag, injectColumnDrag } from "./columns/columnDrag";
+export {
+  type ColumnDrag,
+  type ColumnDragOptions,
+  injectColumnDrag,
+} from "./columns/columnDrag";
 export {
   type ColumnLayout,
+  columnLayoutFor,
   type ColumnLayoutOptions,
 } from "./columns/columnLayout";
+export type { ColumnLayoutDrawing } from "./columns/columnLayoutDrawing";
+export {
+  type ColumnHeaderEntry,
+  groupedHeader,
+  type GroupHeaderEntry,
+  type HeaderEntry,
+} from "./columns/groupedHeader";
 export {
   type DataTable,
+  type DataTableLeanOptions,
   type DataTableOptions,
   injectDataTable,
+  injectDataTableLean,
+  type SearchField,
+  type SearchInput,
 } from "./dataTable";
 export {
   type DirtyCellsInjectOptions,
@@ -79,6 +95,7 @@ export {
   type TableEditHistoryProps,
 } from "./editing/editHistory";
 export { EDIT_HISTORY_IMPLEMENTATION } from "./editing/editHistoryImplementation";
+export type { EditHistoryWiring } from "./editing/editHistoryWiring";
 export {
   type BatchEditHandler,
   type BatchEditingInjectOptions,
@@ -91,6 +108,7 @@ export {
   type RowEditingInjectOptions,
 } from "./editing/editing";
 export { editingBundleFor } from "./editing/editingBundle";
+export { EDITING_VIEW_CODE, type EditingView } from "./editing/editingView";
 export {
   type CellSaveStateInjectOptions,
   injectCellSaveState,
@@ -105,6 +123,7 @@ export {
   injectExportCsv,
   injectExportHandler,
 } from "./export/exportHandler";
+export { tableExport, type TableExportInput } from "./export/tableExport";
 export {
   ADAPTTABLE_FEATURES,
   type AdaptTableFeature,
@@ -114,9 +133,9 @@ export {
   provideAdaptTableFeatures,
   type SlotComponent,
   tableFeaturesOf,
-  withFeatureImplementation,
 } from "./featureHost";
 export {
+  type CardsImplementation,
   type EditHistoryImplementation,
   FEATURE_IMPLEMENTATIONS,
   type FindInTableImplementation,
@@ -124,6 +143,7 @@ export {
   type GroupingPanelImplementation,
   type RowPinningImplementation,
   type RowReorderImplementation,
+  type SearchImplementation,
   type TreeImplementation,
   type VirtualizeImplementation,
 } from "./featureImplementations";
@@ -163,30 +183,47 @@ export {
   injectFindWindowScroll,
 } from "./find/findMarks";
 export { ADAPTTABLE_FIND_STATE } from "./find/findState";
+export type { FindWiring } from "./find/findWiring";
 export {
   type GridFocus,
   type GridFocusInjectOptions,
   injectGridFocus,
 } from "./focus/gridFocus";
 export {
+  statusStrip,
+  type StatusStripInput,
+  type StatusStripProps,
+} from "./focus/statusStrip";
+export {
   type GroupCollapseOptions,
   type GroupCollapseState,
   injectGroupCollapse,
 } from "./grouping/groupCollapse";
+export { GROUPED_LAYOUT, type GroupedLayout } from "./grouping/groupedLayout";
+export {
+  groupHeaders,
+  type GroupHeadersInput,
+  type GroupHeaderSlots,
+} from "./grouping/groupHeaders";
+export { groupingModel } from "./grouping/groupingModel";
+export { groupingPanelModel } from "./grouping/groupingPanelModel";
 export {
   type GroupPagingOptions,
   type GroupPagingState,
   injectGroupPaging,
 } from "./grouping/groupPaging";
 export { injectIsMobile, type IsMobileOptions } from "./hooks/isMobile";
-export { injectMediaQuery } from "./hooks/mediaQuery";
+export { injectMediaQuery, reusesServerRender } from "./hooks/mediaQuery";
 export {
   ADAPTTABLE_KIT_MOTION_OFF,
   injectPrefersReducedMotion,
 } from "./hooks/prefersReducedMotion";
 export type { InjectorOptions } from "./injectorOptions";
 export { type DataTableClassNames } from "./layout/dataTableClassNames";
-export { ensureAngularWindowMath as ensureWindowMath } from "./layout/installWindowMath";
+export {
+  FEATURE_NOTICES,
+  type FeatureNoticesImplementation,
+} from "./layout/featureNotices";
 export {
   SURFACE_EDITING,
   SURFACE_GRID,
@@ -237,6 +274,10 @@ export {
   type RowActionsRenderer,
 } from "./rows/rowActions";
 export {
+  rowActionsModel,
+  type RowActionsRuntime,
+} from "./rows/rowActionsModel";
+export {
   injectRowExpansion,
   type RowExpansionOptions,
   type RowExpansionState,
@@ -253,11 +294,14 @@ export {
   type RowPinningState,
   type RowPinSide,
 } from "./rows/rowPinning";
+export { rowPinningModel } from "./rows/rowPinningModel";
+export { rowReorderModel } from "./rows/rowReorderModel";
 export {
   injectSelection,
   type RowSelection,
   type SelectionInjectOptions,
 } from "./selection/selection";
+export { selectionModel } from "./selection/selectionModel";
 export {
   ADAPTTABLE_SLOT_TABLE,
   type SlotFills,
@@ -287,6 +331,10 @@ export {
   type TableDataResult,
 } from "./source/tableData";
 export {
+  injectTableDataLean,
+  type TableDataLeanOptions,
+} from "./source/tableDataLean";
+export {
   type ExternalStore,
   fromStore,
   type FromStoreOptions,
@@ -306,11 +354,13 @@ export {
   type NestedTableFor,
   type RowDetailContext,
 } from "./tree/nestedTableContracts";
+export type { TreeCellRequest, TreeDrawing } from "./tree/treeDrawing";
 export {
   injectTreeExpansion,
   type TreeExpansionOptions,
   type TreeExpansionState,
 } from "./tree/treeExpansion";
+export { treeModel } from "./tree/treeModel";
 export {
   type ColumnLayoutUrlState,
   type ColumnLayoutUrlStateOptions,
@@ -342,6 +392,7 @@ export {
 export {
   ADAPTTABLE_URL_ADAPTER,
   injectTableUrlState,
+  injectTableUrlStateFor,
   type TableUrlState,
   type TableUrlStateOptions,
   urlAdapterFor,
@@ -359,20 +410,24 @@ export {
   type ViewsRuntime,
   type ViewsStateInput,
 } from "./views/contracts";
+export type {
+  ResizableVirtualizer,
+  RowPairMeasurer,
+  RowPairMeasurerOptions,
+} from "./virtual/measureRowPair";
+export type {
+  KeyedVirtualizationOptions,
+  TableVirtualizationOptions,
+} from "./virtual/tableVirtualization";
+export { withFeatureImplementation } from "./withFeatureImplementation";
 export {
-  injectRowPairMeasurer,
-  type ResizableVirtualizer,
-  type RowPairMeasurer,
-  type RowPairMeasurerOptions,
-} from "./virtual/measureRowPairPublic";
-export {
+  ensureWindowMath,
   injectKeyedVirtualization,
   injectKeyedVirtualizer,
+  injectRowPairMeasurer,
   injectTableVirtualization,
   injectTableVirtualizer,
-  type KeyedVirtualizationOptions,
-  type TableVirtualizationOptions,
-} from "./virtual/tableVirtualization";
+} from "@adapttable/angular/window";
 export type { PrintOptions } from "@adapttable/core";
 export type { RowDetailOptions } from "@adapttable/core";
 export type { CellSpanOptions } from "@adapttable/core";
@@ -619,4 +674,5 @@ export {
   headerFilterFieldIsComplete,
   listFilterValues,
   SAVED_VIEW_VERSION,
+  serializeTableQuery,
 } from "@adapttable/core";

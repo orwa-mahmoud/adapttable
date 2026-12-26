@@ -17,7 +17,6 @@ const emit = defineEmits<{ "update:selectedIds": [value: string[]] }>();
 defineSlots<{ cell(context: CellContext<TRow>): unknown }>();
 const shell = useDataTableShell(() => ({
   ...props,
-  urlSync: false,
   features: [
     ...(props.features ?? []),
     selection({

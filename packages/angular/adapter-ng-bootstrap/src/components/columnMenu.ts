@@ -8,6 +8,7 @@ import {
   AdaptColumnMenuEdgeRowModel,
   AdaptColumnMenuModel,
   AdaptColumnMenuRowModel,
+  AdaptComposingKeys,
   AdaptIcon,
   AdaptLiveRegion,
   injectPopoverSpace,
@@ -73,7 +74,6 @@ import {
         type="button"
         data-ng-bootstrap-part="column-menu-visibility"
         [attr.data-active]="r.hidden ? null : ''"
-        [attr.aria-pressed]="!r.hidden"
         [attr.aria-label]="
           (r.hidden ? p.labels.showColumn : p.labels.hideColumn) + ': ' + r.name
         "
@@ -94,7 +94,6 @@ import {
         type="button"
         data-ng-bootstrap-part="column-menu-pin"
         [attr.data-active]="r.pinned !== undefined ? '' : null"
-        [attr.aria-pressed]="r.pinned !== undefined"
         [attr.aria-label]="pinLabel(r, p) + ': ' + r.name"
         [disabled]="!r.canPin"
         (click)="p.layout.setPinned(r.key, nextPin(r))"
@@ -115,10 +114,15 @@ import {
         <div data-adapttable-part="column-menu-submenu">
           @for (item of actions(); track item.id) {
             @if (asChoice(item); as choice) {
-              <label data-adapttable-part="column-menu-choice">
-                <span data-ng-bootstrap-part="column-menu-choice-label">{{
-                  choice.label
-                }}</span>
+              <label
+                data-adapttable-part="column-menu-choice"
+                style="display: flex; flex-direction: column"
+              >
+                <span
+                  class="form-label"
+                  data-ng-bootstrap-part="column-menu-choice-label"
+                  >{{ choice.label }}</span
+                >
                 <select
                   class="form-select form-select-sm"
                   data-ng-bootstrap-part="column-menu-choice-select"
@@ -128,7 +132,12 @@ import {
                   (change)="choice.onChange($any($event.target).value)"
                 >
                   @for (option of choice.options; track option.value) {
-                    <option [value]="option.value">{{ option.label }}</option>
+                    <option
+                      [value]="option.value"
+                      [selected]="option.value === choice.value"
+                    >
+                      {{ option.label }}
+                    </option>
                   }
                 </select>
               </label>
@@ -153,6 +162,7 @@ import {
               (submit)="$event.preventDefault(); rename.submit()"
             >
               <label
+                class="form-label"
                 data-adapttable-part="column-rename-label"
                 [attr.for]="rename.inputId"
                 >{{ p.labels.columnName }}</label
@@ -224,7 +234,6 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
         type="button"
         data-ng-bootstrap-part="column-menu-visibility"
         [attr.data-active]="hidden ? null : ''"
-        [attr.aria-pressed]="!hidden"
         [attr.aria-label]="(hidden ? showLabel() : hideLabel()) + ': ' + name()"
         (click)="layout().toggleVisible(columnKey())"
       >
@@ -242,7 +251,6 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
         type="button"
         data-ng-bootstrap-part="column-menu-pin"
         [attr.data-active]="pinned ? '' : null"
-        [attr.aria-pressed]="pinned"
         [attr.aria-label]="(pinned ? unpinLabel() : pinLabel()) + ': ' + name()"
         (click)="layout().setPinned(columnKey(), pinned ? undefined : side())"
       >
@@ -261,6 +269,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
 @Component({
   selector: "adapt-column-menu",
   imports: [
+    AdaptComposingKeys,
     AdaptColumnMenuRow,
     AdaptColumnMenuEdgeRow,
     NgbDropdown,
@@ -290,7 +299,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         ngbDropdownToggle
         type="button"
         data-adapttable-part="column-menu-button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
         [attr.data-active]="popover.open() ? '' : null"
@@ -304,7 +313,9 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         [style.box-sizing]="panelStyle()['box-sizing']"
       >
         @if (popover.open()) {
-          <fieldset
+          <div
+            role="dialog"
+            adaptComposingKeys
             #panel
             data-ng-bootstrap-part="column-menu-panel"
             [attr.aria-label]="p.labels.columns"
@@ -356,7 +367,10 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
               <adapt-column-menu-row [row]="row" [props]="p" [drag]="drag" />
             }
             @if (p.hasRowReorder || p.hasRowActions) {
-              <hr data-ng-bootstrap-part="column-menu-separator" />
+              <hr
+                class="dropdown-divider"
+                data-ng-bootstrap-part="column-menu-separator"
+              />
             }
             @if (p.hasRowReorder) {
               <adapt-column-menu-edge-row
@@ -398,7 +412,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
             >
               {{ p.labels.resetColumns }}
             </button>
-          </fieldset>
+          </div>
         }
       </div>
     </div>

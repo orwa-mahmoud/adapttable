@@ -4,14 +4,14 @@
 
 ```ts
 
+import { BatchEditingFactory } from '@adapttable/vue/adapter';
 import { BatchEditingState } from '@adapttable/vue';
 import { BatchRowEdit } from '@adapttable/vue';
 import { EditingOptions } from '@adapttable/vue/features';
-import { TableEditingOptions } from '@adapttable/vue';
-import { TableFeature } from '@adapttable/vue';
+import { RowTypedFactory } from '@adapttable/vue';
 
-// @public (undocumented)
-export function batchEditing<TRow>(onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>, extras?: EditingOptions<TRow>): TableFeature<TRow>;
+// @public
+export const batchEditing: RowTypedFactory<BatchEditingFactory>;
 
 export { BatchEditingState }
 

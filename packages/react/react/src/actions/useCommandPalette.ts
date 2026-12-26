@@ -7,6 +7,7 @@
  * ship. Here the omission would be quieter still: a palette whose shortcut
  * was never bound simply never appears, and nothing on screen is missing.
  */
+
 import {
   type Command,
   type FeatureHostState,
@@ -78,9 +79,8 @@ interface PaletteOpenState {
  * Where a composed palette keeps its open state, so the toolbar control and
  * the dialog read the same answer.
  */
-export const CommandPaletteOpenContext = createContext<PaletteOpenState | null>(
-  null
-);
+export const CommandPaletteOpenContext =
+  /* @__PURE__ */ createContext<PaletteOpenState | null>(null);
 
 /** A palette configured with nothing: uncontrolled, and reporting to no one. */
 const UNCONFIGURED: CommandPaletteControllerOptions = {};

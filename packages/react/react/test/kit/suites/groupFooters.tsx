@@ -3,7 +3,7 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import { type ColumnDef } from "@adapttable/react";
-import { fireEvent } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { expect } from "vitest";
 
 import type { ReactKitUnderTest } from "../kit";
@@ -61,7 +61,7 @@ export function groupFootersTests(
           ...document.querySelectorAll(
             '[data-adapttable-part="group-footer-row"]'
           ),
-        ].map((el) => el.textContent?.replace(/\s+/g, " ").trim() ?? "");
+        ].map((el) => el.textContent?.replaceAll(/\s+/g, " ").trim() ?? "");
 
       it("renders nothing without the prop", () => {
         table();
@@ -88,6 +88,34 @@ export function groupFootersTests(
         expect(
           footer.querySelector('[data-adapttable-part="group-select"]')
         ).toBeNull();
+      });
+
+      it("opens details and runs actions on rows only, never on a group's line", () => {
+        table({
+          groupFooters: true,
+          renderRowDetail: (row: Row) => `About ${row.id}`,
+          rowActions: [
+            { key: "archive", label: "Archive", onClick: () => undefined },
+          ],
+        });
+        const lines = document.querySelectorAll(
+          '[data-adapttable-part="group-row"], [data-adapttable-part="group-footer-row"]'
+        );
+        expect(lines).toHaveLength(4);
+        for (const line of lines) {
+          expect(
+            within(line as HTMLElement).queryByRole("button", {
+              name: "Expand row",
+            })
+          ).toBeNull();
+          expect(line.textContent).not.toContain("Archive");
+        }
+        expect(
+          screen.getAllByRole("button", { name: "Expand row" })
+        ).toHaveLength(ROWS.length);
+        expect(screen.getAllByRole("button", { name: /Archive/ })).toHaveLength(
+          ROWS.length
+        );
       });
 
       it("says nothing beneath a collapsed group, footer included", () => {

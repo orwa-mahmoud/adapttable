@@ -7,6 +7,7 @@
  * This module holds the shared open state in React context for kits whose
  * headers remount on writes, and wires the model to React.
  */
+
 import {
   bindHeaderFilterDismiss as bindNeutralDismiss,
   type FilterDef,
@@ -25,6 +26,7 @@ import {
   createContext,
   createElement,
   type ReactNode,
+  useCallback,
   useContext,
   useEffect,
   useId,
@@ -35,6 +37,8 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { useKept } from "../hooks/useKept";
+import { leaveEscapeToOpenList } from "../overlays/openList";
 import type { FilterFormSource } from "./filterForm";
 
 export {
@@ -59,7 +63,7 @@ export interface HeaderFilterSessionProps {
  * @public
  */
 export const HeaderFilterOpenContext =
-  createContext<HeaderFilterOpenHost | null>(null);
+  /* @__PURE__ */ createContext<HeaderFilterOpenHost | null>(null);
 
 /**
  * Hold header-filter open state above kit headers that remount on writes.
@@ -116,16 +120,89 @@ export function usePointerDismiss(
   const nestedSelector = options?.nestedSelector;
   useEffect(() => {
     if (!open) return undefined;
-    return watchOverlayDismiss(document, insideSelector, dismiss, {
-      contains: (node) => latest.current?.contains?.(node) === true,
-      nestedSelector,
-      afterEscape: () => latest.current?.afterEscape?.(),
-    });
+    const stopLeaving = leaveEscapeToOpenList();
+    const stopWatching = watchOverlayDismiss(
+      document,
+      insideSelector,
+      dismiss,
+      {
+        contains: (node) => latest.current?.contains?.(node) === true,
+        nestedSelector,
+        afterEscape: () => latest.current?.afterEscape?.(),
+      }
+    );
+    return () => {
+      stopLeaving();
+      stopWatching();
+    };
   }, [open, dismiss, insideSelector, nestedSelector]);
 }
 
 /**
+ * Whether the focus is this session's to hand on: inside it, in a dropdown it
+ * opened, or nowhere. Two copies of a header share one open state, and only
+ * the copy that holds the focus answers for it.
+ */
+function holdsFocus(sessionId: string, nestedSelector?: string): boolean {
+  const active = document.activeElement;
+  if (active === null || active === document.body) return true;
+  const own = `[${HEADER_FILTER_SESSION_ATTR}="${sessionId}"]`;
+  return (
+    active.closest(nestedSelector ? `${own},${nestedSelector}` : own) !== null
+  );
+}
+
+/**
+ * What follows an Escape in each open copy of a header, by the setter of the
+ * open state the copies share. One Escape closes them all, and the copy that
+ * hears it need not be the one that holds the focus.
+ */
+const openCopies = /* @__PURE__ */ new WeakMap<object, Set<() => void>>();
+
+/** The mounted sessions of each table, by the setter of its open state. */
+const tableSessions = /* @__PURE__ */ new WeakMap<object, Set<string>>();
+
+/**
+ * Close on a press in another table's header filter. To a table that shares
+ * one open state every session counts as inside, as each may be a copy of its
+ * own; only the ones it mounted are. Heard ahead of the pressed control, which
+ * may keep the press from the page.
+ */
+function useOtherTablesPress(
+  open: boolean,
+  dismiss: () => void,
+  shared: object | undefined,
+  id: string
+): void {
+  useEffect(() => {
+    if (shared === undefined) return undefined;
+    const own = tableSessions.get(shared) ?? new Set<string>();
+    tableSessions.set(shared, own.add(id));
+    return () => {
+      own.delete(id);
+    };
+  }, [shared, id]);
+  useEffect(() => {
+    if (!open || shared === undefined) return undefined;
+    const onPress = ({ target }: MouseEvent): void => {
+      if (!(target instanceof Element)) return;
+      const pressed = target
+        .closest(`[${HEADER_FILTER_SESSION_ATTR}]`)
+        ?.getAttribute(HEADER_FILTER_SESSION_ATTR);
+      if (pressed == null || tableSessions.get(shared)?.has(pressed)) return;
+      dismiss();
+    };
+    document.addEventListener("mousedown", onPress, true);
+    return () => {
+      document.removeEventListener("mousedown", onPress, true);
+    };
+  }, [open, dismiss, shared]);
+}
+
+/**
  * Open state + a source that honours {@link bindHeaderFilterDismiss}.
+ * `afterEscape` runs once an Escape has closed the overlay and the header is
+ * drawn without it, unless the focus sits elsewhere on the page.
  *
  * @public
  */
@@ -139,6 +216,7 @@ export function useHeaderFilterOverlay<TRow>(
   options?: {
     nestedSelector?: string;
     pointerDismiss?: boolean;
+    afterEscape?: () => void;
   }
 ): {
   open: boolean;
@@ -161,26 +239,58 @@ export function useHeaderFilterOverlay<TRow>(
     controller.getSnapshot
   );
   const open = isHeaderFilterOpen(host, persistKey, localOpen);
+  const sessionProps = useMemo(
+    () => ({ [HEADER_FILTER_SESSION_ATTR]: id }),
+    [id]
+  );
   const source = bindHeaderFilterDismiss(props.source, {
     def: props.def,
     closeOnSelect: props.closeOnSelect === true,
     dismiss: controller.dismiss,
     registry: props.registry,
   });
+  const escaped = useRef(false);
+  const nestedSelector = options?.nestedSelector;
+  const shared = host?.setOpenKey;
+  const noteEscape = useCallback(() => {
+    escaped.current = holdsFocus(id, nestedSelector);
+  }, [id, nestedSelector]);
+  useEffect(() => {
+    if (!open || shared === undefined) return undefined;
+    const copies = openCopies.get(shared) ?? new Set<() => void>();
+    openCopies.set(shared, copies.add(noteEscape));
+    return () => {
+      copies.delete(noteEscape);
+    };
+  }, [open, shared, noteEscape]);
+  const dismissible = open && options?.pointerDismiss !== false;
+  useOtherTablesPress(dismissible, controller.dismiss, shared, id);
   usePointerDismiss(
-    open && options?.pointerDismiss !== false,
+    dismissible,
     controller.dismiss,
     headerFilterInsideSelector({
       sessionId: id,
       sharedHost: host != null,
-      nestedSelector: options?.nestedSelector,
-    })
+      nestedSelector,
+    }),
+    {
+      afterEscape: () => {
+        const copies = shared && openCopies.get(shared);
+        for (const note of copies ?? [noteEscape]) note();
+      },
+    }
   );
-  return {
+  const afterEscape = options?.afterEscape;
+  useEffect(() => {
+    if (!escaped.current) return;
+    escaped.current = false;
+    afterEscape?.();
+  }, [open, resetKey, afterEscape]);
+  return useKept({
     open,
     setOpen: controller.setOpen,
     source,
-    sessionProps: { [HEADER_FILTER_SESSION_ATTR]: id },
+    sessionProps,
     resetKey,
-  };
+  });
 }

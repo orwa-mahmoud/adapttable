@@ -59,7 +59,6 @@ const item = (label: string) =>
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="features"
     />
@@ -337,7 +336,6 @@ describe("context menu (NG-ZORRO Angular)", () => {
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="false"
           [features]="features"
         />
@@ -384,7 +382,6 @@ describe("context menu (NG-ZORRO Angular)", () => {
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="false"
         />
       `,

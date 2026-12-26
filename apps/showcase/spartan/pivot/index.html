@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -154,17 +161,6 @@
       }
       [data-theme="dark"] .at-fallback a {
         color: #a5b4fc;
-      }
-      .at-fallback {
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-        overflow-wrap: anywhere;
-      }
-      .at-fallback pre {
-        box-sizing: border-box;
-        max-width: 100%;
-        min-width: 0;
       }
     </style>
   </head>
@@ -220,8 +216,7 @@ export class Spend {
   ));
 }</code></pre>
         <h2>Install</h2>
-        <pre><code># Follow the kit setup guide for compatible peers
-pnpm add @adapttable/spartan @adapttable/angular @spartan-ng/brain@1.5.0 @angular/cdk@^22 @angular/forms@^22 rxjs@^7.8.0 tailwindcss@^4 clsx@^2.1.1 tw-animate-css@^1</code></pre>
+        <pre><code>pnpm add @adapttable/spartan @adapttable/angular @spartan-ng/brain@^1.5.0 @angular/cdk@^22</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/angular/getting-started/">Getting started</a></p>
         <h2>The same feature in the other kits</h2>
         <ul>
@@ -249,7 +244,7 @@ pnpm add @adapttable/spartan @adapttable/angular @spartan-ng/brain@1.5.0 @angula
           <li><a href="/angular/demo/spartan/export/">CSV export in Spartan</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/angular/demo/spartan/scale/">Row and column virtualization in Spartan</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/angular/demo/spartan/tree/">Tree data in Spartan</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/angular/demo/spartan/mobile-cards/">Mobile cards in Spartan</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/angular/demo/spartan/mobile-cards/">Mobile cards in Spartan</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/angular/demo/spartan/saved-views/">Saved views in Spartan</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/angular/demo/spartan/formulas/">Spreadsheet formulas in Spartan</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>
           <li><a href="/angular/demo/spartan/rtl/">Right-to-left Spartan data table</a> — Arabic strings, a flipped axis, and a popover that opens from the right edge.</li>

@@ -1,4 +1,5 @@
 /** Hand one element to several refs. */
+
 import type { Ref, RefCallback } from "react";
 
 /** One step of the cache: the refs seen so far lead to the next step. */

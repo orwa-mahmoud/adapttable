@@ -1,6 +1,7 @@
 import { defineComponent, h, type VNode, type VNodeChild } from "vue";
 
-import type { TableRowModel } from "./tableModels";
+import { sameAttrs } from "../attrs";
+import type { DesktopTableModel, TableRowModel } from "./tableModels";
 
 /**
  * What drawing a row reads besides the row itself. A different object in any
@@ -15,16 +16,15 @@ export interface TableRowViewContext {
   readonly controls?: object;
   /** The class names the row is drawn with. */
   readonly classNames?: object;
+  /** Where a card sits in its list, when its place is not the next one. */
+  readonly place?: object;
 }
 
 const TableRowView = /*#__PURE__*/ defineComponent({
   name: "AdaptTableRow",
-  props: {
-    row: { type: Object, required: true },
-    model: { type: Object, required: true },
-    controls: { type: Object, default: undefined },
-    classNames: { type: Object, default: undefined },
-  },
+  // The props a change of which redraws the row; `tableRowView` is the only
+  // caller, so nothing is validated or defaulted at runtime.
+  props: ["row", "model", "controls", "classNames", "place"],
   setup(_props, { slots }) {
     // One root when the row draws one, so the markup is the row's own.
     return () => {
@@ -64,6 +64,12 @@ export function tableRowView<TRow>(
   );
 }
 
+const HOST_SLOTS = ["card", "cell", "header", "headerActions", "footer"];
+
+function keptHostSlots(controls: object): readonly unknown[] {
+  return HOST_SLOTS.map((name): unknown => Reflect.get(controls, name));
+}
+
 /**
  * The kit's controls as one object while the host slots they carry stay the
  * same, so the rows drawn with them keep their props.
@@ -73,6 +79,7 @@ export function tableRowView<TRow>(
  *
  * @param build - Builds the kit's controls.
  * @param hostSlots - The host slots `build` put in them, in a fixed order.
+ *   Left out, they are the card, cell, header, header actions and footer.
  * @returns Reads the controls: the kept object, or a new one when a host slot
  *   changed.
  *
@@ -80,7 +87,7 @@ export function tableRowView<TRow>(
  */
 export function keepTableControls<TControls extends object>(
   build: () => TControls,
-  hostSlots: (controls: TControls) => readonly unknown[]
+  hostSlots: (controls: TControls) => readonly unknown[] = keptHostSlots
 ): () => TControls {
   let kept: { controls: TControls; slots: readonly unknown[] } | undefined;
   return () => {
@@ -96,31 +103,39 @@ export function keepTableControls<TControls extends object>(
   };
 }
 
-/** The row context each owner last handed its rows. */
-const ROW_CONTEXTS = new WeakMap<object, Readonly<Record<string, unknown>>>();
+/** The row context each table last handed its rows, by its controls. */
+const ROW_CONTEXTS = /*#__PURE__*/ new WeakMap<
+  object,
+  Readonly<Record<string, unknown>>
+>();
 
 /**
- * What every row of a body reads from the body's model, kept as the same
- * object while each value is the same: a row redraws when what it reads
- * changes, not when the body's model is rebuilt around it.
+ * What a desktop row reads from the table model, as one object that stays the
+ * same while each value does. Hand it to {@link tableRowView} as the row's
+ * `model`, so a row redraws when what it reads changes, not each time the
+ * model is rebuilt for another row's data.
  *
- * @param owner - Whose rows these are; the table's kept controls.
- * @param values - The model's values the rows read.
- * @returns The context to hand the rows.
+ * @param controls - The table's kept controls.
+ * @param model - The desktop table model.
+ * @returns The context to hand every row of the body.
+ *
+ * @public
  */
-export function keptRowContext(
-  owner: object,
-  values: Readonly<Record<string, unknown>>
-): Readonly<Record<string, unknown>> {
-  const previous = ROW_CONTEXTS.get(owner);
-  if (
-    previous &&
-    Object.keys(values).length === Object.keys(previous).length &&
-    Object.entries(values).every(([key, value]) =>
-      Object.is(value, previous[key])
-    )
-  )
-    return previous;
-  ROW_CONTEXTS.set(owner, values);
-  return values;
+export function desktopRowContext<TRow>(
+  controls: object,
+  model: DesktopTableModel<TRow>
+): object {
+  const last = ROW_CONTEXTS.get(controls);
+  const next = {
+    actionsLabel: model.actionsLabel,
+    columnCount: model.columnCount,
+    expandLabel: model.expandLabel,
+    reorderLabel: model.reorderLabel,
+    selectable: model.headerCheckboxAttrs !== undefined,
+    spacerStart: model.columnSpacers?.start,
+    spacerEnd: model.columnSpacers?.end,
+  };
+  if (last && sameAttrs(last, next)) return last;
+  ROW_CONTEXTS.set(controls, next);
+  return next;
 }

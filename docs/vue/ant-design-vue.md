@@ -67,7 +67,6 @@ const features = [
     :columns="columns"
     :row-key="(row) => row.id"
     :features="features"
-    :url-sync="false"
   />
 </template>
 ```
@@ -107,3 +106,9 @@ table's own `labels` and `dir` drive its text and layout.
 
 The [Vue feature guide](./features.md) covers feature composition. The
 package README lists every feature entry point and its Ant Design Vue control.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/ant-design-vue/).
+
+<!-- kit-clips: vue/ant-design-vue -->

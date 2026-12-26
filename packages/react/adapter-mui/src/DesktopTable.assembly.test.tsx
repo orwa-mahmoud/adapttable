@@ -7,6 +7,7 @@ import {
   defaultLabels,
   DELETE_ROW_ACTION_KEY,
   DUPLICATE_ROW_ACTION_KEY,
+  ExpandChevron,
 } from "@adapttable/react/adapter";
 import { createTheme, ThemeProvider } from "@mui/material";
 import {
@@ -22,8 +23,7 @@ import { bulkActions as bulkActionsFeature } from "./bulk-actions";
 import { cellNavigation } from "./cell-navigation";
 import { columnSelectionCheckbox } from "./column-selection";
 import { ColumnHeaderRename } from "./components/ColumnHeaderRename";
-import { muiColor } from "./components/DesktopTable";
-import { ExpandChevron } from "./components/ExpandToggle";
+import { muiColor } from "./components/muiColor";
 import { DataTable } from "./data-table.test-utils";
 import { rowEditing } from "./editing";
 import { grouping } from "./grouping";
@@ -127,13 +127,13 @@ describe("muiColor / ExpandChevron", () => {
       <ThemeProvider theme={theme}>{node}</ThemeProvider>
     );
     const { rerender, container } = render(
-      wrap(<ExpandChevron expanded={false} dir="ltr" />)
+      wrap(<ExpandChevron open={false} dir="ltr" />)
     );
-    const el = () => container.firstElementChild as HTMLElement;
+    const el = () => container.querySelector("svg")!;
     expect(getComputedStyle(el()).transform).toBe("none");
-    rerender(wrap(<ExpandChevron expanded={false} dir="rtl" />));
+    rerender(wrap(<ExpandChevron open={false} dir="rtl" />));
     expect(getComputedStyle(el()).transform).toBe("rotate(180deg)");
-    rerender(wrap(<ExpandChevron expanded dir="rtl" />));
+    rerender(wrap(<ExpandChevron open dir="rtl" />));
     expect(getComputedStyle(el()).transform).toBe("rotate(90deg)");
   });
 });
@@ -271,6 +271,27 @@ describe("DesktopTable layered chrome", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Delete" })[0]!);
     expect(onDelete).toHaveBeenCalled();
     expect(screen.getAllByRole("button", { name: "Locked" })[0]).toBeDisabled();
+  });
+
+  it("states a blocked action's reason as text in the actions menu", async () => {
+    mount({
+      rowActionsLayout: "menu",
+      rowActions: [
+        { key: "edit", label: "Edit", onClick: vi.fn() },
+        {
+          key: "locked",
+          label: "Locked",
+          isDisabled: () => true,
+          disabledReason: () => "No access",
+          onClick: vi.fn(),
+        },
+      ],
+    });
+    fireEvent.click(screen.getAllByRole("button", { name: "Row actions" })[0]!);
+
+    const blocked = await screen.findByRole("menuitem", { name: /Locked/ });
+    expect(blocked).toHaveTextContent("No access");
+    expect(blocked).toHaveAttribute("aria-disabled", "true");
   });
 
   it("opens a row detail and groups with the leading chrome still present", () => {

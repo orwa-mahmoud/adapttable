@@ -47,6 +47,9 @@ import {
         outline: 2px solid currentColor;
         outline-offset: 2px;
       }
+      :host-context([data-adapttable-part="card"]) button {
+        min-block-size: 44px;
+      }
     `,
   ],
   imports: [NgTemplateOutlet],
@@ -119,6 +122,12 @@ class AdaptEditCellButton {
  */
 @Component({
   selector: "adapt-native-cell-editor",
+  styles: `
+    :host-context([data-adapttable-part="card"])
+      :is(select, input:not([type="checkbox"])) {
+      min-block-size: 44px;
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `

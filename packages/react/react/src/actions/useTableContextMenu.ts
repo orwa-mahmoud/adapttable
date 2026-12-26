@@ -13,12 +13,14 @@
  * element contains the headers, rows and cells. `menu` is everything the
  * chrome needs. There is no third thing to remember.
  */
+
 import {
   type ContextMenuActions,
   type ContextMenuItem,
   type ContextMenuTarget,
   type FeatureHostState,
   type RowAction,
+  type SortLevel,
   type TableLabels,
 } from "@adapttable/core";
 import {
@@ -26,7 +28,7 @@ import {
   contextMenuItems,
   isContextMenuArmed,
 } from "@adapttable/core/binding";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 
 import type { ColumnDef } from "../columnDef";
 import { useFeatureHost } from "../features/featureHostContext";
@@ -61,10 +63,8 @@ export interface TableContextMenuOptions<TRow> {
   rowFor: (rowId: string) => TRow | undefined;
   /** The handlers the built-in entries call. */
   actions: ContextMenuActions<TRow>;
-  /** Column key currently sorted by, if any. */
-  sortBy?: string;
-  /** Direction for `sortBy`. */
-  sortDir?: "asc" | "desc";
+  /** What the table is sorted by, the first level first. */
+  sortLevels?: readonly SortLevel[];
   /** Whether a column is pinned. */
   isPinned?: (columnKey: string) => boolean;
   /**
@@ -110,8 +110,7 @@ export function useTableContextMenu<TRow>(
     labels,
     rowFor,
     actions,
-    sortBy,
-    sortDir,
+    sortLevels,
     isPinned,
     rowPins,
   } = options;
@@ -129,28 +128,40 @@ export function useTableContextMenu<TRow>(
   );
 
   const extra = typeof contextMenu === "object" ? contextMenu.items : undefined;
+  // The menu keeps the row's id, not the row: a row that changed while the
+  // menu is open is handed over as it reads now, and one that is gone closes
+  // the menu.
+  const opened = open?.target;
+  const row =
+    opened && opened.kind !== "header" ? rowFor(opened.rowId) : undefined;
+  const target = useMemo<ContextMenuTarget<TRow> | undefined>(() => {
+    if (!opened || opened.kind === "header") return opened;
+    return row === undefined ? undefined : { ...opened, row };
+  }, [opened, row]);
+  const gone = opened !== undefined && target === undefined;
+  useEffect(() => {
+    if (gone) controller.close();
+  }, [gone, controller]);
   const items = useMemo(
     () =>
-      open
+      target
         ? contextMenuItems<TRow>({
-            target: open.target,
+            target,
             columns,
             labels,
             actions,
-            sortBy,
-            sortDir,
+            sortLevels,
             isPinned,
             rowPins,
             extra: composeContextMenuExtra(extra, pluginMenus),
           })
         : [],
     [
-      open,
+      target,
       columns,
       labels,
       actions,
-      sortBy,
-      sortDir,
+      sortLevels,
       isPinned,
       rowPins,
       extra,
@@ -158,7 +169,7 @@ export function useTableContextMenu<TRow>(
     ]
   );
 
-  const at = open?.at ?? null;
+  const at = target ? (open?.at ?? null) : null;
   return useMemo(
     () => ({ regionProps, items, at, close: controller.close }),
     [regionProps, items, at, controller]

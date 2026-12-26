@@ -10,9 +10,11 @@ import {
 } from "@adapttable/ngx-bootstrap/assistant";
 import { batchEditing } from "@adapttable/ngx-bootstrap/batch-editing";
 import { bulkActions } from "@adapttable/ngx-bootstrap/bulk-actions";
+import { cards } from "@adapttable/ngx-bootstrap/cards";
 import { cellNavigation } from "@adapttable/ngx-bootstrap/cell-navigation";
 import { cellSpan } from "@adapttable/ngx-bootstrap/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/ngx-bootstrap/column-groups";
+import { columnLayout } from "@adapttable/ngx-bootstrap/column-layout";
 import { columnMenu } from "@adapttable/ngx-bootstrap/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/ngx-bootstrap/column-selection";
 import { commandPalette } from "@adapttable/ngx-bootstrap/command-palette";
@@ -47,11 +49,13 @@ import {
   AdaptSavedViewsPanel,
   savedViews,
 } from "@adapttable/ngx-bootstrap/saved-views";
+import { search } from "@adapttable/ngx-bootstrap/search";
 import { selection } from "@adapttable/ngx-bootstrap/selection";
 import { selectionStats } from "@adapttable/ngx-bootstrap/selection-stats";
 import { sidePanel } from "@adapttable/ngx-bootstrap/side-panel";
 import { statusBar } from "@adapttable/ngx-bootstrap/status-bar";
 import { tree } from "@adapttable/ngx-bootstrap/tree";
+import { urlState } from "@adapttable/ngx-bootstrap/url-state";
 import { virtualize } from "@adapttable/ngx-bootstrap/virtualize";
 
 import type { ShowcaseKit } from "../showcaseKit";
@@ -73,10 +77,14 @@ export const kit = {
   connectionField: ShowcaseConnectionField,
   assistantSelect: AdaptAssistantLanguageChip,
   savedViewsPanel: AdaptSavedViewsPanel,
+  cards,
+  search,
+  urlState,
   bulkActions,
   cellNavigation,
   cellSpan,
   collapsibleColumnGroups,
+  columnLayout,
   columnMenu,
   columnSelectionCheckbox,
   densityChooser,

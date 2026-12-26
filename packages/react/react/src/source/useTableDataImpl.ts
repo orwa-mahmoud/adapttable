@@ -6,12 +6,12 @@ import {
   type FilterRuntime,
   type FilterTypeSpec,
   type PaginationMode,
-  type QueryFilterGroup,
   type SortableValue,
   type TableSource,
 } from "@adapttable/core";
 import {
   activeTierValue,
+  commitRowRekeys,
   createTableData,
   isDeclarativeFilters,
   type TableData,
@@ -21,8 +21,8 @@ import {
 } from "@adapttable/core/binding";
 import {
   type ReactNode,
-  useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -32,7 +32,8 @@ import {
 import type { ColumnDef } from "../columnDef";
 import { resolveColumns } from "../columns/resolveColumns";
 import type { UseTableUrlStateOptions } from "../url/useTableUrlState";
-import { useFrontendData } from "./useFrontendData";
+import { sourceRowsOf } from "./sourceRows";
+import type { UseFrontendDataOptions } from "./useFrontendData";
 import type { TableQuery } from "./useServerData";
 export type { UseServerDataOptions } from "./useServerData";
 export type { UseTableDataResult } from "@adapttable/core/binding";
@@ -73,7 +74,10 @@ export interface UseTableDataOptions<TRow> extends Pick<
   filterTypes?: readonly FilterTypeSpec[];
   /** Extra client-side predicate AND-ed with the declarative ones. */
   filterFn?: (row: TRow, extra: ExtraFilters) => boolean;
-  /** Frontend tier: pagination mode (defaults to `"auto"`). */
+  /**
+   * Pagination mode (defaults to `"auto"`). A server source that was given a
+   * mode of its own keeps it.
+   */
   paginationMode?: PaginationMode;
   /**
    * Resolve `paginationMode="auto"` as the mobile layout (infinite scroll).
@@ -138,13 +142,15 @@ function frontendTierInput<TRow>(input: {
   };
 }
 
+/**
+ * The table's data, over the rows hook its caller gives: `useFrontendData`
+ * keeps the view in the URL, `useTableRows` where the table keeps it.
+ */
 export function useTableDataWithEngine<TRow>(
   options: UseTableDataOptions<TRow>,
-  engine: FilterEngine | undefined
+  engine: FilterEngine | undefined,
+  useRows: (options: UseFrontendDataOptions<TRow>) => TableSource<TRow>
 ): UseTableDataResult<TRow> {
-  // The controller is mutable and must see every render's inputs; its pieces
-  // are memoized inside it, so the compiler's cache would only skip updates.
-  "use no memo";
   const {
     source,
     data,
@@ -193,15 +199,7 @@ export function useTableDataWithEngine<TRow>(
     () => resolveColumns(columns, locale),
     [columns, locale]
   );
-  // `plan()` builds a new tree predicate every render. The predicate's
-  // meaning is `filterKey`; a fresh closure would keep an idle tier refreshing.
-  const filterTreeRef = useRef(plan.filterTreeFn);
-  filterTreeRef.current = plan.filterTreeFn;
-  const applyFilterTree = useCallback((row: TRow, tree: QueryFilterGroup) => {
-    const apply = filterTreeRef.current;
-    return apply ? apply(row, tree) : false;
-  }, []);
-  const frontend = useFrontendData<TRow>({
+  const frontend = useRows({
     ...urlOptions,
     // Only the active tier keeps its view state in the table's store; the
     // idle one keeps its own.
@@ -211,7 +209,7 @@ export function useTableDataWithEngine<TRow>(
       urlSync: urlOptions.urlSync,
       data,
       runtime,
-      filterTreeFn: plan.filterTreeFn ? applyFilterTree : undefined,
+      filterTreeFn: plan.filterTreeFn,
       loading,
     }),
     columns: resolvedColumns,
@@ -225,7 +223,24 @@ export function useTableDataWithEngine<TRow>(
     getSortValue,
     error,
   });
+  // A source the app built has no way to this table's store: the rekeys its
+  // rows carry move the selection, pins and drafts from this table instead.
+  const givenRows = source && sourceRowsOf(source);
+  const committedRows = useRef<readonly TRow[] | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (store && givenRows)
+      commitRowRekeys(store, committedRows.current, givenRows);
+    committedRows.current = givenRows;
+  }, [store, givenRows]);
   const resolved = source ?? frontend;
+  // Before the source's first query leaves: a child's layout effects run
+  // ahead of the effect that sends it.
+  const requestMode = source?.requestPaginationMode;
+  const askedMode =
+    paginationMode === undefined ? undefined : frontend.paginationMode;
+  useLayoutEffect(() => {
+    requestMode?.(askedMode);
+  }, [requestMode, askedMode]);
   const sourced = controller.finish({ resolved, frontend });
   // Once React accepts the render: tell a frontend table's `onViewChange`
   // about a change.

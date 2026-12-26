@@ -27,6 +27,7 @@ import {
 import { renderDisplayValue } from "../displayValue";
 import { useFilterActionOwner } from "./filterActionOwner";
 import { useFilterOptions, useTextFilter } from "./filterModels";
+import { optionsErrorLine } from "./optionsError";
 import { useBooleanFilter } from "./useBooleanFilter";
 import { useRangeFilter } from "./useRangeFilter";
 
@@ -43,8 +44,18 @@ export interface FilterHeaderControlOptions<
 /** A compact header control projected from the shared filter models. */
 export type FilterHeaderControlModel =
   | { readonly kind: "text"; readonly props: FilterHeaderSearchProps }
-  | { readonly kind: "select"; readonly props: FilterHeaderSelectProps }
-  | { readonly kind: "multi"; readonly props: FilterHeaderMultiProps }
+  | {
+      readonly kind: "select";
+      readonly props: FilterHeaderSelectProps;
+      /** Says that the choices did not load, when they did not. */
+      readonly errorText?: string;
+    }
+  | {
+      readonly kind: "multi";
+      readonly props: FilterHeaderMultiProps;
+      /** Says that the choices did not load, when they did not. */
+      readonly errorText?: string;
+    }
   | {
       readonly kind: "range";
       readonly className?: string;
@@ -81,6 +92,10 @@ export function useFilterHeaderControl<TRow>(
     if (custom.value !== undefined)
       return { kind: "custom", content: custom.value };
     const common = { className: options.className };
+    const errorText =
+      choices.value.error === undefined
+        ? undefined
+        : options.labels.errorMessage;
     switch (headerFilterCellKind(options.def, registry)) {
       case "text": {
         const widget = text.value;
@@ -104,6 +119,7 @@ export function useFilterHeaderControl<TRow>(
         );
         return {
           kind: "select",
+          errorText,
           props: {
             ...common,
             label: model.label,
@@ -122,6 +138,7 @@ export function useFilterHeaderControl<TRow>(
         );
         return {
           kind: "multi",
+          errorText,
           props: {
             ...common,
             label: model.label,
@@ -155,15 +172,18 @@ export function useFilterHeaderControl<TRow>(
         return {
           kind: "range",
           ...common,
+          // Two bounds are two fields, so each says which one it is.
           lower: {
-            label: widget.label,
+            label: model.showUpper
+              ? `${widget.label} ${options.labels.from}`
+              : widget.label,
             type: widget.inputType,
             value: widget.a,
             onChange: model.writeLower,
           },
           upper: model.showUpper
             ? {
-                label: widget.label,
+                label: `${widget.label} ${options.labels.to}`,
                 type: widget.inputType,
                 value: widget.b,
                 onChange: model.writeUpper,
@@ -218,6 +238,12 @@ export function FilterHeaderControlChrome(props: {
         break;
     }
   }
+  // One root, which the attributes of the kit's control fall through to.
+  if (model && "errorText" in model && model.errorText !== undefined)
+    content = h("span", { style: { display: "grid", minWidth: 0 } }, [
+      content,
+      optionsErrorLine(model.errorText, {}),
+    ]);
   return content;
 }
 

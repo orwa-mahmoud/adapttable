@@ -1,12 +1,14 @@
-import type {
-  ApprovalReviewSlots,
-  TableAssistantSlots,
+import {
+  type ApprovalReviewSlots,
+  assistantButtonStyle,
+  type TableAssistantSlots,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
 import { shadcnActionButton } from "../actions/controls";
 import { Textarea } from "../components/textarea";
 import { shadcnSelect } from "../controls";
+import { withShadcnHint } from "../lib/hint";
 import { ShadcnExamplesMenu } from "./ExamplesMenu";
 import { assistantClass } from "./presentation";
 import { ShadcnAssistantSheet } from "./Sheet";
@@ -19,22 +21,29 @@ const buttonVariants = {
 
 export const shadcnAssistantControls: TableAssistantSlots = {
   Button: (props) =>
-    shadcnActionButton(
-      {
-        "data-adapttable-part": props.part,
-        "aria-label": props.label,
-        "aria-expanded": props.expanded,
-        title: props.tooltip,
-        class: props.className,
-        disabled: props.disabled,
-        variant: props.variant ? buttonVariants[props.variant] : "outline",
-        size: props.iconOnly ? "icon" : "default",
-        onClick: props.onClick,
-      },
-      [
-        props.icon,
-        props.iconOnly && props.icon ? null : (props.children ?? props.label),
-      ]
+    withShadcnHint(
+      { text: props.tooltip, name: props.label, disabled: props.disabled },
+      (hint) =>
+        shadcnActionButton(
+          {
+            ...hint,
+            "data-adapttable-part": props.part,
+            "aria-label": props.label,
+            "aria-expanded": props.expanded,
+            style: assistantButtonStyle(props.part),
+            class: props.className,
+            disabled: props.disabled,
+            variant: props.variant ? buttonVariants[props.variant] : "outline",
+            size: props.iconOnly ? "icon" : "default",
+            onClick: props.onClick,
+          },
+          [
+            props.icon,
+            props.iconOnly && props.icon
+              ? null
+              : (props.children ?? props.label),
+          ]
+        )
     ),
   Composer: (props) =>
     h(Textarea, {

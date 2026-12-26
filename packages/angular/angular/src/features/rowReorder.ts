@@ -5,7 +5,7 @@ import {
   type AdaptTableFeature,
   FEATURE_IMPLEMENTATIONS,
   type RowReorderImplementation,
-  withFeatureImplementation,
+  rowReorderModel,
 } from "@adapttable/angular";
 import {
   type RowReorderHandler,
@@ -15,17 +15,26 @@ import {
   createRowReorderController,
   isRowMovePending,
   ROW_LABELS,
+  rowReorderDropStyle,
   rowReorderRowAttributes,
   rowReorderRuntimeOptions,
 } from "@adapttable/core/binding";
 
+import { withFeatureCode } from "../featureCode";
 import type { RowReorderFeature } from "./rowReorderContracts";
 
 /** The reorder state machine and its row helpers, filed by `rowReorder`. */
 const ROW_REORDER_IMPLEMENTATION: RowReorderImplementation = {
   controller: createRowReorderController,
   runtimeOptions: rowReorderRuntimeOptions,
-  rowAttributes: rowReorderRowAttributes,
+  rowAttributes: (state, rowId, localIndex) => {
+    const marks = rowReorderRowAttributes(state, rowId, localIndex);
+    // Only the lifted row and the row under it are painted.
+    return marks["data-dragging"] === undefined &&
+      marks["data-drop"] === undefined
+      ? marks
+      : { ...marks, style: rowReorderDropStyle(marks) };
+  },
   isMovePending: isRowMovePending,
 };
 
@@ -51,14 +60,18 @@ export function rowReorder<TRow>(
   onRowReorder: RowReorderHandler<TRow>,
   options?: RowReorderOptions<TRow>
 ): AdaptTableFeature {
-  return withFeatureImplementation(
-    {
-      id: "row-reorder",
-      labels: ROW_LABELS,
-      onRowReorder,
-      options,
-    } satisfies RowReorderFeature<TRow>,
-    FEATURE_IMPLEMENTATIONS.rowReorder,
-    ROW_REORDER_IMPLEMENTATION
+  return withFeatureCode(
+    withFeatureCode(
+      {
+        id: "row-reorder",
+        labels: ROW_LABELS,
+        onRowReorder,
+        options,
+      } satisfies RowReorderFeature<TRow>,
+      FEATURE_IMPLEMENTATIONS.rowReorder,
+      ROW_REORDER_IMPLEMENTATION
+    ),
+    FEATURE_IMPLEMENTATIONS.rowReorderModel,
+    rowReorderModel
   );
 }

@@ -1,7 +1,10 @@
 import { DataTable } from "@adapttable/antd";
+import { cards } from "@adapttable/antd/cards";
 import { filters } from "@adapttable/antd/filters";
+import { search } from "@adapttable/antd/search";
 import {
   type ColumnDef,
+  serializeTableQuery,
   serverFilterKeys,
   type TableQuery,
   useServerData,
@@ -50,19 +53,9 @@ export function AntdServerExample() {
   async function load(query: TableQuery, signal: AbortSignal, key: string) {
     setLoading(true);
     try {
-      const qs = new URLSearchParams({
-        page: String(query.page),
-        limit: String(query.limit),
-        ...(query.search ? { q: query.search } : {}),
-        // Sorting is server-owned in this tier, so forward the requested
-        // column and direction for the API to apply.
-        ...(query.sortBy ? { sortBy: query.sortBy } : {}),
-        ...(query.sortDir ? { sortDir: query.sortDir } : {}),
-        ...(typeof query.filters.city === "string"
-          ? { city: query.filters.city }
-          : {}),
+      const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+        signal,
       });
-      const res = await fetch(`/api/people?${qs.toString()}`, { signal });
       const page = (await res.json()) as { items: Person[]; total: number };
       setRows(page.items);
       setTotal(page.total);
@@ -95,7 +88,7 @@ export function AntdServerExample() {
         columns={COLUMNS}
         rowKey={(r) => r.id}
         // Composes the Filters control that column `filter` declarations use.
-        features={[filters([])]}
+        features={[search(), cards(), filters([])]}
       />
     </ConfigProvider>
   );

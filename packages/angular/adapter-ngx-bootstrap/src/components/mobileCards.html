@@ -1,3 +1,4 @@
+<!-- Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one. -->
 <ng-template #spacer let-height="height" let-className="className">
   <li
     data-ngx-bootstrap-part="virtual-spacer"
@@ -8,51 +9,51 @@
   ></li>
 </ng-template>
 <ng-template
-  #checkbox
-  let-attrs="attrs"
-  let-label="label"
-  let-className="className"
-  let-rowId="rowId"
+  #card
+  let-content="content"
+  let-summaryList="summaryList"
+  let-controls="controls"
+  let-title="title"
+  let-body="body"
+  let-footer="footer"
+  let-detail="detail"
+  let-selected="selected"
 >
-  <label
-    style="
-      display: inline-flex;
-      min-width: 44px;
-      min-height: 44px;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    "
-  >
-    <input
-      [attr.aria-label]="label"
-      class="form-check-input"
-      data-ngx-bootstrap-part="checkbox"
-      [class]="className"
-      [adaptAttrs]="attrs"
-    />
-  </label>
-</ng-template>
-<ng-template
-  #rowActions
-  let-row="row"
-  let-actions="actions"
-  let-confirm="confirm"
-  let-labels="labels"
-  let-layout="layout"
-  let-render="render"
-  let-classNames="classNames"
->
-  <adapt-row-actions
-    [minTargetSize]="44"
-    [row]="row"
-    [actions]="actions"
-    [confirm]="confirm"
-    [labels]="labels"
-    [layout]="layout"
-    [render]="render"
-    [classNames]="classNames"
-  />
+  @if (summaryList) {
+    <div class="card adapt-ngx-bootstrap-card">
+      <div class="card-body">
+        <ng-container *ngTemplateOutlet="content" />
+      </div>
+    </div>
+  } @else {
+    <div
+      class="card adapt-ngx-bootstrap-card"
+      [class.border-primary]="selected"
+      [class.adapt-ngx-bootstrap-card-selected]="selected"
+    >
+      @if (controls || title) {
+        <div class="card-header adapt-ngx-bootstrap-card-header">
+          <ng-container *ngTemplateOutlet="controls" />
+          @if (title) {
+            <div class="card-title adapt-ngx-bootstrap-card-title">
+              <ng-container *ngTemplateOutlet="title" />
+            </div>
+          }
+        </div>
+      }
+      <div class="card-body">
+        <ng-container *ngTemplateOutlet="body" />
+      </div>
+      @if (footer) {
+        <div class="card-footer adapt-ngx-bootstrap-card-footer">
+          <ng-container *ngTemplateOutlet="footer" />
+        </div>
+      }
+      @if (detail) {
+        <ng-container *ngTemplateOutlet="detail" />
+      }
+    </div>
+  }
 </ng-template>
 <adapt-mobile-structure
   [view]="view()"
@@ -60,7 +61,6 @@
   [maxHeight]="maxHeight()"
   [slots]="{
     spacer: spacer,
-    checkbox: checkbox,
-    rowActions: rowActions,
+    card: card,
   }"
 />

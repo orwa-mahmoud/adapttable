@@ -4,6 +4,7 @@ import {
   filterViewKey,
   type FilterWidget,
   filterWidgetComponent,
+  funnelGlyph,
   useFeatureState,
 } from "@adapttable/vue/adapter";
 import { ElIcon, ElTag } from "element-plus";
@@ -39,17 +40,11 @@ function useElementFiltersPanel(props: {
               "aria-hidden": "true",
             },
             {
-              default: () =>
-                h("svg", { viewBox: "0 0 24 24", focusable: "false" }, [
-                  h("path", {
-                    d: "M3 4h18l-7 8v7l-4 2v-9z",
-                    fill: "none",
-                    stroke: "currentColor",
-                  }),
-                ]),
+              default: () => funnelGlyph({ focusable: "false" }, {}),
             }
           ),
-          control.label,
+          // A span beside the icon takes Element Plus's own spacing.
+          h("span", control.label),
           control.count
             ? h(
                 ElTag,

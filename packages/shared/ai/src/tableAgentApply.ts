@@ -3,6 +3,7 @@
  * selection and filters, built from the runtime and laid under the host's own
  * callbacks.
  */
+import { conditionToExtra } from "@adapttable/core";
 import {
   type TableRuntime,
   type TableRuntimeView,
@@ -13,10 +14,13 @@ import type { RowAddressScope } from "./keys";
 import { readRowsFromNeutral, resolveRowFromNeutral } from "./liveTable";
 import {
   aggregationInputs,
+  cellHides,
   cellRecord,
   columnsForRuntime,
   findRow,
+  selectionIdsOf,
   type TableAgentRuntimeOptions,
+  unselectableRowKey,
 } from "./tableAgentObservation";
 import type {
   AgentApply,
@@ -45,10 +49,11 @@ function liveReadRows(
   const hidden = columns.filter((column) => !column.readable).map((c) => c.id);
   const limit = Math.max(0, Math.min(query.limit, readMax));
   const sliced = rows.slice(query.offset, query.offset + limit);
+  const hides = cellHides(runtime);
   return {
     rows: sliced.map((row) => ({
       rowKey: getRowId(row),
-      cells: cellRecord(row, columns, query.columns),
+      cells: cellRecord(row, columns, query.columns, hides),
     })),
     offset: query.offset,
     limit,
@@ -131,7 +136,13 @@ function liveSetSelection(
   ids: readonly string[] | undefined
 ): void {
   extra?.setSelection?.(ids);
-  if (!extra?.setSelection) runtime.view()?.selection?.replace(ids);
+  if (extra?.setSelection) return;
+  const view = runtime.view();
+  const missing = ids && unselectableRowKey(view, ids);
+  if (missing !== undefined) {
+    throw new Error(`row "${missing}" is not in the current view`);
+  }
+  view?.selection?.replace(ids && selectionIdsOf(view, ids));
 }
 
 function rowScope(ref: RowRef): RowAddressScope {
@@ -194,7 +205,7 @@ export function applyLiveFilters(
 }
 
 function requireQuery<
-  K extends "setPage" | "setLimit" | "setSearch" | "setSort",
+  K extends "setPage" | "setLimit" | "setSearch" | "setSortLevels",
 >(
   view: () => TableRuntimeView | undefined,
   name: K
@@ -228,6 +239,13 @@ export function applyFromRuntime(
   return {
     readRows: pickReadRows(runtime, extra, columns, readMax),
     resolveRow: pickResolveRow(runtime, extra),
+    conditionToExtra: (condition) => {
+      const { filterDefs, filterRegistry } = view() ?? {};
+      const def = filterDefs?.find((item) => item.key === condition.key);
+      return def && filterRegistry
+        ? conditionToExtra(def, condition, filterRegistry)
+        : undefined;
+    },
     setPage: (page) => {
       requireQuery(view, "setPage")(page);
     },
@@ -237,8 +255,8 @@ export function applyFromRuntime(
     setSearch: (search) => {
       requireQuery(view, "setSearch")(search);
     },
-    setSort: (key, dir) => {
-      requireQuery(view, "setSort")(key, dir);
+    setSortLevels: (levels) => {
+      requireQuery(view, "setSortLevels")(levels);
     },
     setGroupBy: (keys) => {
       const grouping = view()?.groupingState;

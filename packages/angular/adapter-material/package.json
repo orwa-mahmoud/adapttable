@@ -49,6 +49,10 @@
       "types": "./dist/types/adapttable-angular-material-bulk-actions.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-material-bulk-actions.mjs"
     },
+    "./cards": {
+      "types": "./dist/types/adapttable-angular-material-cards.d.ts",
+      "default": "./dist/fesm2022/adapttable-angular-material-cards.mjs"
+    },
     "./cell-navigation": {
       "types": "./dist/types/adapttable-angular-material-cell-navigation.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-material-cell-navigation.mjs"
@@ -112,6 +116,10 @@
     "./fit-columns": {
       "types": "./dist/types/adapttable-angular-material-fit-columns.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-material-fit-columns.mjs"
+    },
+    "./search": {
+      "types": "./dist/types/adapttable-angular-material-search.d.ts",
+      "default": "./dist/fesm2022/adapttable-angular-material-search.mjs"
     },
     "./selection": {
       "types": "./dist/types/adapttable-angular-material-selection.d.ts",
@@ -201,6 +209,10 @@
       "types": "./dist/types/adapttable-angular-material-tree.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-material-tree.mjs"
     },
+    "./url-state": {
+      "types": "./dist/types/adapttable-angular-material-url-state.d.ts",
+      "default": "./dist/fesm2022/adapttable-angular-material-url-state.mjs"
+    },
     "./virtualize": {
       "types": "./dist/types/adapttable-angular-material-virtualize.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-material-virtualize.mjs"
@@ -213,7 +225,7 @@
     "./styles.css": "./styles.css"
   },
   "scripts": {
-    "build": "ng-packagr -p ng-package.json -c tsconfig.build.json && node -e \"require('node:fs').rmSync('dist/package.json')\"",
+    "build": "ng-packagr -p ng-package.json -c tsconfig.build.json && node -e \"require('node:fs').rmSync('dist/package.json')\" && node ../../../scripts/kit-declarations.mjs",
     "test": "vitest run && vitest run -c vitest.ssr.config.ts",
     "test:coverage": "vitest run --coverage && vitest run -c vitest.ssr.config.ts",
     "lint": "eslint .",

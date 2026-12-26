@@ -57,8 +57,8 @@ than under its disclosure control.
 
 ## Holding the open set
 
-Uncontrolled by default — the table remembers which nodes are open. Pass
-`expandedIds` to own it, and `onExpandedIdsChange` to hear about clicks:
+Uncontrolled by default — the table remembers which nodes are open, starting
+from `defaultExpandedIds`. Pass `expandedIds` to own it, and `onExpandedIdsChange` to hear about clicks:
 
 ```tsx
 const [expandedIds, setExpandedIds] = useState<string[]>(["src"]);
@@ -88,7 +88,8 @@ with `getParentId` and the table assembles the hierarchy itself:
 />
 ```
 
-Rows whose parent is not in the data are roots — so a filtered page still
+A root row returns `null` or `undefined`. Rows whose parent is not in the data
+are roots too — so a filtered page still
 renders rather than vanishing into a parent that never arrived.
 
 ## Children fetched when a branch is opened
@@ -115,9 +116,10 @@ browser has not fetched, and what to do when one is opened:
 ```
 
 `hasChildren` is what draws a chevron on a node with nothing under it yet.
-`onLoadChildren` fires once per node — the second click while a request is out
-does not ask again — and resolves when the children are in the data the table
-reads; the table re-walks the hierarchy itself and needs nothing back.
+`onLoadChildren` fires when a node without loaded children opens. It does not
+fire again while the request is out, nor after one that found no children, until
+a refresh replaces that row. It resolves when the children are in the data the
+table reads; the table re-walks the hierarchy itself and needs nothing back.
 
 The node **opens immediately** and shows it is working: its chevron carries
 `data-loading` and `aria-busy` until the rows land, so nobody is left clicking a
@@ -215,9 +217,7 @@ The child rows keep their own type — the closure holds it, so nothing is erase
 at a prop boundary — and the row gets the same expand chevron `rowDetail()`
 gives it.
 
-`defaults` carries what a table inside a row cannot do without: `urlSync: false`
-(two tables writing `?page=` fight over one URL, and the loser silently resets
-while the reader is using it), `searchable: false` (a second search box inside a
+`defaults` carries what a table inside a row cannot do without: `searchable: false` (a second search box inside a
 row reads as chrome, not as a feature — pass `searchable` after the spread to
 keep it), the parent's `density` and `labels`, and `tableLabel` (the `label` you
 gave, "Row details" when omitted). Spread them first and override anything
@@ -282,13 +282,12 @@ your own body:
 - `bodyRowEntries(rows, tree)` → `BodyRowEntry<TRow>[]` — the rows a body
   renders: the tree's visible entries when a tree is armed, the windowed rows
   otherwise. One `.map` either way.
-- `TreeCell` (on the antd, Base UI, Chakra, Mantine, MUI, Radix and unstyled
-  adapters, props `TreeCellProps<TRow>`) — wraps the
+- `TreeCell` (on every React kit, props `TreeCellProps<TRow>`) — wraps the
   tree column's cell in its chevron and its indent, and passes every
   other column through untouched. The indent goes on the wrapper around the
   content, so a name moves with its depth rather than sitting at the same margin
   as its parent's. Layout is `TreeCellChrome` on `@adapttable/react/adapter`.
-- `TreeToggle` (on the same adapters, props `TreeToggleProps<TRow>`) — the
+- `TreeToggle` (on every React kit, props `TreeToggleProps<TRow>`) — the
   chevron itself: `aria-expanded`, a localized accessible name, and an
   equal-width spacer on a leaf. Layout is `TreeToggleChrome`.
 

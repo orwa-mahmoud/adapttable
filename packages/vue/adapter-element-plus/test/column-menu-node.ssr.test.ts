@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import { columnMenu } from "../src/column-menu";
 import DataTable from "../src/DataTable.vue";
 interface Row {
@@ -21,11 +22,10 @@ describe("Element Plus Columns Node SSR", () => {
           data: [{ id: "a", name: "Ada" }],
           columns: [{ key: "name", header: "Name", renameable: true }],
           rowKey: (row) => row.id,
-          urlSync: false,
           searchable: false,
           forceMobile: mobile,
           dir: "rtl",
-          features: [columnMenu({ onRename: renamed })],
+          features: [cards(), columnMenu({ onRename: renamed })],
         })
       );
       app.provide(ID_INJECTION_KEY, { prefix: 9700, current: 0 });

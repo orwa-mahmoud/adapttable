@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   createMemoryAdapter,
@@ -26,10 +26,34 @@ describe("useResolvedAdapter", () => {
     expect(explicit.getSearch()).toBe("");
   });
 
-  it("uses the explicit adapter while enabled", () => {
-    const explicit = createMemoryAdapter("");
+  it("reads and writes the explicit adapter while enabled", () => {
+    const explicit = createMemoryAdapter("q=ada");
     const { result } = renderHook(() => useResolvedAdapter(explicit, true));
-    expect(result.current).toBe(explicit);
+    expect(result.current.getSearch()).toBe("q=ada");
+    result.current.setSearch("q=bea");
+    expect(explicit.getSearch()).toBe("q=bea");
+  });
+
+  it("hands back one adapter that follows the newest explicit one", () => {
+    const { result, rerender } = renderHook(
+      ({ explicit }) => useResolvedAdapter(explicit, true),
+      { initialProps: { explicit: createMemoryAdapter("q=ada") } }
+    );
+    const first = result.current;
+    const heard = vi.fn();
+    const stop = first.subscribe(heard);
+
+    const next = createMemoryAdapter("q=bea");
+    rerender({ explicit: next });
+    expect(result.current).toBe(first);
+    expect(first.getSearch()).toBe("q=bea");
+    expect(heard).toHaveBeenCalledTimes(1);
+
+    next.setSearch("q=cleo");
+    expect(heard).toHaveBeenCalledTimes(2);
+    stop();
+    next.setSearch("q=dora");
+    expect(heard).toHaveBeenCalledTimes(2);
   });
 
   it("uses the shared history adapter in a browser with no explicit adapter", () => {

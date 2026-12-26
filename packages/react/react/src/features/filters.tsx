@@ -5,12 +5,14 @@
  * imports it never walks the tree. The hook mounts in-tree through
  * `FILTER_CHIPS_LIVE`.
  */
-import { type FilterDef } from "@adapttable/core";
+
+import type { FilterDef } from "@adapttable/core";
 import {
   coreFilters,
   FILTER_ENGINE_IMPL,
   type FilterEngine,
   type FilterPanelOptions,
+  selectionResetKey,
 } from "@adapttable/core/binding";
 import { type ComponentType, type ReactNode, useMemo } from "react";
 
@@ -20,6 +22,7 @@ import {
 } from "../filters/useActiveFilterChips";
 import { useExtraChips } from "../filters/useExtraChips";
 import { useFilterTreeChips } from "../filters/useFilterTreeChips";
+import { useScrollToTableTop } from "../hooks/useScrollToTableTop";
 import { FILTER_DRAWER_RENDER } from "./areaRegions";
 import { FILTER_CHIPS_BAR_RENDER } from "./barRegions";
 import { FILTER_ENGINE } from "./filterEngineKey";
@@ -34,7 +37,12 @@ import {
   FILTER_CHIPS_LIVE,
 } from "./slotKeys";
 import { FILTER_CHIPS_STATE, type FilterChipsState } from "./stateKeys";
-import type { StaticTableFeature, TableFeature } from "./tableFeature";
+import type {
+  NoCall,
+  RowTypedFeature,
+  StaticTableFeature,
+  TableFeature,
+} from "./tableFeature";
 
 /** One provider per engine, so a feature built twice keeps one component. */
 const ENGINE_PROVIDERS = /* @__PURE__ */ new WeakMap<
@@ -92,6 +100,23 @@ function LiveFilterChips<TRow>({
       ),
     };
   }, [extraChips, hostChips, treeChips, props.activeFilterCount]);
+  // The shell above scrolls for the search, the sort and the page. The filters
+  // are read here by value: another choice in the same filter changes the rows
+  // and not the count, and a source may hand the same values over anew.
+  useScrollToTableTop({
+    ref: chrome.rootRef,
+    deps: [
+      state.activeFilterCount,
+      selectionResetKey({
+        search: "",
+        extra: chrome.source.extra,
+        filterTree: chrome.source.filterTree,
+      }),
+    ],
+    enabled: props.scrollToTopOnChange,
+    offset: props.stickyTop,
+    gap: props.scrollTopGap,
+  });
   return (
     <FeatureStateScope stateKey={FILTER_CHIPS_STATE} value={state}>
       {children(chrome)}
@@ -112,6 +137,8 @@ export function filters(
   form: ReactNode,
   options?: FilterPanelOptions
 ): StaticTableFeature;
+/** The row is the table's own when the feature is written inside it. @public */
+export function filters<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Declarative filters with custom definitions.
  *
@@ -137,6 +164,14 @@ export function filters<TRow>(
   return filtersOn(FILTER_ENGINE_IMPL)(defs, options);
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender<ChromeExtraDraw>(FILTER_CHIPS_LIVE, (props) => (
+    <LiveFilterChips {...props} />
+  )),
+  FILTER_CHIPS_BAR_RENDER,
+  FILTER_DRAWER_RENDER,
+];
+
 /**
  * The filters feature on a given engine — the full one, or one holding only
  * the types a kit's widgets carry (`filterEngineForWidgets`).
@@ -160,12 +195,6 @@ export function filtersOn(
   ) => ({
     ...coreFilters<TRow, ReactNode>(defs, options),
     provider: { Provider },
-    renders: [
-      slotRender<ChromeExtraDraw>(FILTER_CHIPS_LIVE, (props) => (
-        <LiveFilterChips {...props} />
-      )),
-      FILTER_CHIPS_BAR_RENDER,
-      FILTER_DRAWER_RENDER,
-    ],
+    renders: DRAWS,
   });
 }

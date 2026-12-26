@@ -21,6 +21,7 @@ import {
 import type { FilterFormSource } from "../filters/filterFormModel";
 import { hasActiveHeaderFilter } from "../filters/headerFilterCells";
 import { deriveSortByOptions } from "../sort/sortByOptions";
+import { singleSort } from "../sort/sortLevels";
 import type { SortByOption } from "../types";
 import { devWarn } from "../utils/devWarn";
 import type { ViewsContribution } from "../views/viewModes";
@@ -189,16 +190,16 @@ export function sortControlOf<TRow>(
       clear: () => notMounted("sortControlOf"),
     };
   }
-  const value = query.sortBy;
-  const direction = value === undefined ? undefined : query.sortDir;
+  const sorted = singleSort(query.sortLevels ?? []);
+  const value = sorted?.key;
+  const direction = sorted?.dir;
   return {
     ready: true,
     options: deriveSortByOptions(view.columns ?? []),
     value,
     direction,
     set: (key, next = "asc") => {
-      if (key === undefined) query.setSort(undefined);
-      else query.setSort(key, next);
+      query.setSortLevels(key === undefined ? [] : [{ key, dir: next }]);
     },
     toggleDirection: () => {
       if (value === undefined) {
@@ -207,9 +208,11 @@ export function sortControlOf<TRow>(
         );
         return;
       }
-      query.setSort(value, direction === "desc" ? "asc" : "desc");
+      query.setSortLevels([
+        { key: value, dir: direction === "desc" ? "asc" : "desc" },
+      ]);
     },
-    clear: () => query.setSort(undefined),
+    clear: () => query.setSortLevels([]),
   };
 }
 
@@ -309,10 +312,12 @@ export function paginationControlOf<TRow>(
     };
   }
   const { limit, total } = query;
-  const totalPages =
+  // The last page to go to; `undefined` for a table that knows neither.
+  const lastPage =
     total === undefined
-      ? Math.max(query.page, 1)
+      ? query.pageCount
       : Math.max(Math.ceil(total / Math.max(limit, 1)), 1);
+  const totalPages = Math.max(lastPage ?? query.page, 1);
   const page = Math.min(Math.max(query.page, 1), totalPages);
   const first = (page - 1) * limit;
   const counted = total ?? first + view.rows.length;
@@ -331,7 +336,7 @@ export function paginationControlOf<TRow>(
     onPageChange: (next) => {
       const wanted = Math.max(Math.trunc(next), 1);
       query.setPage(
-        total === undefined ? wanted : Math.min(wanted, totalPages)
+        lastPage === undefined ? wanted : Math.min(wanted, totalPages)
       );
     },
     onLimitChange: (next) => query.setLimit(next),

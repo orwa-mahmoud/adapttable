@@ -51,7 +51,12 @@ import {
   readKitFromUrl,
   Segmented,
 } from "./kitDemos";
-import { kitPivotPanel, KitProvider, kitSavedViewsPanel } from "./kitProviders";
+import {
+  kitClassNames,
+  kitPivotPanel,
+  KitProvider,
+  kitSavedViewsPanel,
+} from "./kitProviders";
 import { LabCellFlash } from "./labCellFlash";
 import { PivotTableView } from "./PivotTableView";
 import { SectionHead } from "./sections";
@@ -128,6 +133,7 @@ function LabPivotPanel({
         config={config}
         onChange={onChange}
         labels={getLabels("en")}
+        classNames={kitClassNames(kit)}
       />
     </Suspense>
   );
@@ -150,6 +156,7 @@ function LabSavedViewsPanel({ kit }: Readonly<{ kit: string }>) {
         onSetDefault={views.setDefault}
         onRemove={views.remove}
         labels={getLabels("en")}
+        classNames={kitClassNames(kit)}
       />
     </Suspense>
   );

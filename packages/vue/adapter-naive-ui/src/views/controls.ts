@@ -1,5 +1,6 @@
 import {
   managedOverlayPanel,
+  savedViewNameKeys,
   type SavedViewsMenuSlots,
   type SavedViewsPanelSlots,
 } from "@adapttable/vue/adapter";
@@ -9,6 +10,7 @@ import { h } from "vue";
 import { NaiveManagedPopover } from "../columns/NaiveManagedPopover";
 import { naiveButton } from "../controls/button";
 import { naiveInput } from "../controls/input";
+import { naiveTooltip } from "../controls/tooltip";
 import type { DataTableClassNames } from "../types";
 
 type Row = Parameters<SavedViewsPanelSlots["Row"]>[0];
@@ -22,13 +24,15 @@ function caption(props: Row, names: DataTableClassNames) {
     [
       props.isEditing
         ? props.name
-        : naiveButton(
-            {
-              title: props.applyLabel,
-              class: names.viewsItem,
-              onClick: props.onApply,
-            },
-            props.name
+        : naiveTooltip(props.applyLabel, () =>
+            naiveButton(
+              {
+                "aria-description": props.applyLabel,
+                class: names.viewsItem,
+                onClick: props.onApply,
+              },
+              props.name
+            )
           ),
       props.isDefault
         ? h(
@@ -55,18 +59,24 @@ function controls(props: Row, names: DataTableClassNames) {
       style: props.layout.controls,
     },
     props.controls.map((control) =>
-      naiveButton(
-        {
-          key: control.key,
-          class: names.viewsDelete,
-          title: control.label,
-          "aria-label": control.label,
-          "aria-pressed": control.pressed,
-          disabled: !control.onPress,
-          onClick: control.onPress,
-          style: props.layout.control,
-        },
-        control.icon
+      naiveTooltip(
+        control.label,
+        () =>
+          naiveButton(
+            {
+              class: names.viewsDelete,
+              // A disabled button takes no pointer, so its hint stays the
+              // native one.
+              title: control.onPress ? undefined : control.label,
+              "aria-label": control.label,
+              "aria-pressed": control.pressed,
+              disabled: !control.onPress,
+              onClick: control.onPress,
+              style: props.layout.control,
+            },
+            control.icon
+          ),
+        { key: control.key, disabled: !control.onPress }
       )
     )
   );
@@ -75,6 +85,8 @@ export const naiveSavedViewsMenuSlots: SavedViewsMenuSlots = {
   Trigger: ({ attrs, label }) => naiveButton(attrs, label),
   Button: ({ attrs, label }) => naiveButton(attrs, label),
   Input: naiveInput,
+  Error: ({ attrs, text }) =>
+    h(NText, { ...attrs, tag: "div", type: "error" }, { default: () => text }),
   Panel: managedOverlayPanel((control) => h(NaiveManagedPopover, { control })),
 };
 export function naiveSavedViewsPanelSlots(
@@ -125,17 +137,7 @@ export function naiveSavedViewsPanelSlots(
           ref: props.ref,
           class: names().viewsInput,
           "aria-label": props.label,
-          onKeydown: (event: KeyboardEvent) => {
-            if (event.isComposing) return;
-            if (event.key === "Enter") {
-              event.preventDefault();
-              props.onCommit();
-            }
-            if (event.key === "Escape") {
-              event.preventDefault();
-              props.onCancel();
-            }
-          },
+          onKeydown: savedViewNameKeys(props),
         },
       }),
     Empty: ({ message }) => h(NText, { depth: 3 }, { default: () => message }),

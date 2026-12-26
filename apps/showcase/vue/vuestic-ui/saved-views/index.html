@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -155,17 +162,6 @@
       [data-theme="dark"] .at-fallback a {
         color: #a5b4fc;
       }
-      .at-fallback {
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-        overflow-wrap: anywhere;
-      }
-      .at-fallback pre {
-        box-sizing: border-box;
-        max-width: 100%;
-        min-width: 0;
-      }
     </style>
   </head>
   <body>
@@ -184,6 +180,7 @@ import type { ColumnDef } from &quot;@adapttable/vue&quot;;
 import { DataTable } from &quot;@adapttable/vuestic-ui&quot;;
 import { filters } from &quot;@adapttable/vuestic-ui/filters&quot;;
 import { savedViews } from &quot;@adapttable/vuestic-ui/saved-views&quot;;
+import { urlState } from &quot;@adapttable/vuestic-ui/url-state&quot;;
 
 defineProps&lt;{ rows: readonly Person[] }&gt;();
 
@@ -195,6 +192,7 @@ const columns: ColumnDef&lt;Person&gt;[] = [
 const rowKey = (row: Person) =&gt; row.id;
 const features = [
   filters&lt;Person&gt;([]),
+  urlState({ key: &quot;people&quot; }),
   savedViews({ storageKey: &quot;people-views&quot;, urlKey: &quot;people&quot; }),
 ];
 &lt;/script&gt;
@@ -204,12 +202,11 @@ const features = [
     :data=&quot;rows&quot;
     :columns=&quot;columns&quot;
     :row-key=&quot;rowKey&quot;
-    url-key=&quot;people&quot;
     :features=&quot;features&quot;
   /&gt;
 &lt;/template&gt;</code></pre>
         <h2>Install</h2>
-        <pre><code>pnpm add @adapttable/vuestic-ui @adapttable/vue @adapttable/core vuestic-ui</code></pre>
+        <pre><code>pnpm add @adapttable/vuestic-ui @adapttable/vue @adapttable/core vuestic-ui@^1.10.3 --allow-build=vue-demi</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/vue/getting-started/">Getting started</a></p>
         <h2>The same feature in the other kits</h2>
         <ul>
@@ -241,7 +238,7 @@ const features = [
           <li><a href="/vue/demo/vuestic-ui/export/">CSV export in Vuestic UI</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/vue/demo/vuestic-ui/scale/">Row and column virtualization in Vuestic UI</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/vue/demo/vuestic-ui/tree/">Tree data in Vuestic UI</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/vue/demo/vuestic-ui/mobile-cards/">Mobile cards in Vuestic UI</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/vue/demo/vuestic-ui/mobile-cards/">Mobile cards in Vuestic UI</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/vue/demo/vuestic-ui/pivot/">Pivot tables in Vuestic UI</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/vue/demo/vuestic-ui/formulas/">Spreadsheet formulas in Vuestic UI</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>
           <li><a href="/vue/demo/vuestic-ui/rtl/">Right-to-left Vuestic UI data table</a> — Arabic strings, a flipped axis, and a popover that opens from the right edge.</li>
@@ -250,7 +247,7 @@ const features = [
           <li><a href="/vue/demo/vuestic-ui/ai/">AI table assistant in Vuestic UI Vue</a> — Local sort, questions and approved edits with real table outcomes.</li>
         </ul>
         <p>
-          Reference: <a href="https://adapttable.orwamahmoud.com/vue/saved-views/">saved-views</a>, <a href="https://adapttable.orwamahmoud.com/vue/getting-started/?unavailable=url-state">url-state</a>. More of this kit:
+          Reference: <a href="https://adapttable.orwamahmoud.com/vue/saved-views/">saved-views</a>, <a href="https://adapttable.orwamahmoud.com/vue/url-state/">url-state</a>. More of this kit:
           <a href="/vue/demo/vuestic-ui/">AdaptTable for Vuestic UI</a>, or
           <a href="/vue/demo/?kit=vuestic-ui">the live demo</a>.
         </p>

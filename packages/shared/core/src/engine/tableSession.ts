@@ -3,11 +3,7 @@
  * subscriptions. A {@link RowModel} evaluates the rows.
  */
 import { DEFAULT_LIMIT } from "../constants";
-import type {
-  ColumnMetadata,
-  ExtraFilters,
-  SortDirection,
-} from "../contracts/columns";
+import type { ColumnMetadata, ExtraFilters } from "../contracts/columns";
 import type { TableRevisionAxis, TableRevisions } from "../contracts/lifecycle";
 import { NO_GROUP_KEYS, parseGroupBy } from "../grouping/groupKeys";
 import type {
@@ -16,6 +12,7 @@ import type {
 } from "../rows/incremental";
 import { attachIncrementalView } from "../rows/incrementalView";
 import { rowPatchLog, rowPatchLogStartsAt } from "../rows/patch";
+import { NO_SORT, sameSortLevels } from "../sort/sortLevels";
 import { sourceCapabilities } from "../source/capabilities";
 import { sameItems } from "../utils/sameItems";
 import { cellValueReader } from "./cellValue";
@@ -72,8 +69,7 @@ function observableAxes<TRow>(
     a.page !== b.page ||
     a.limit !== b.limit ||
     a.search !== b.search ||
-    a.sortBy !== b.sortBy ||
-    a.sortDir !== b.sortDir ||
+    !sameSortLevels(a.sortLevels, b.sortLevels) ||
     a.groupBy !== b.groupBy ||
     a.paginationMode !== b.paginationMode ||
     a.locale !== b.locale ||
@@ -111,8 +107,6 @@ interface EngineView<TRow> {
   page: number;
   limit: number;
   search: string;
-  sortBy: string | undefined;
-  sortDir: SortDirection | undefined;
   extra: ExtraFilters;
   groupBy: readonly string[];
   selectedIds: readonly string[];
@@ -159,18 +153,28 @@ const CALLBACK_KEYS = [
   "getSortValue",
 ] as const satisfies readonly (keyof TableCallbackRefresh<never>)[];
 
+/**
+ * `patch` with the sort the view holds when it asks for the same one: a list
+ * written inline is a new one on every render.
+ */
+function withHeldSort<TRow>(
+  patch: TableEngineConfigPatch<TRow>,
+  held: EngineView<TRow>["sortLevels"]
+): TableEngineConfigPatch<TRow> {
+  return "sortLevels" in patch && sameSortLevels(patch.sortLevels, held)
+    ? { ...patch, sortLevels: held }
+    : patch;
+}
+
 const EMPTY_EXTRA: ExtraFilters = {};
 let tableSeq = 0;
 
 /**
- * Configure keys that map straight onto the view. `locale`, `sortBy` and
- * `sortDir` belong here too — they need no normalizing, only the `in` test
- * so that passing `undefined` clears them.
+ * Configure keys that map straight onto the view: they need no normalizing,
+ * only the `in` test so that passing `undefined` clears them.
  */
 const PASS_THROUGH_KEYS = [
   "locale",
-  "sortBy",
-  "sortDir",
   "filterFn",
   "getSearchText",
   "filterTree",
@@ -353,8 +357,6 @@ export function createTableSession<TRow>(
     page: defaults.page ?? 1,
     limit: defaults.limit ?? DEFAULT_LIMIT,
     search: defaults.search ?? "",
-    sortBy: defaults.sortBy,
-    sortDir: defaults.sortBy ? (defaults.sortDir ?? "asc") : undefined,
     extra: defaults.extra ?? EMPTY_EXTRA,
     groupBy: normalizeGroupBy(defaults.groupBy),
     selectedIds: [],
@@ -364,6 +366,10 @@ export function createTableSession<TRow>(
     paginationMode: options.paginationMode ?? "paged",
     getRowId: options.rowKey,
     filterFn: options.filterFn,
+    filterTree: defaults.filterTree,
+    filterTreeFn: options.filterTreeFn,
+    sortLevels: defaults.sortLevels,
+    getSortValue: options.getSortValue,
     getSearchText,
   };
 
@@ -375,8 +381,6 @@ export function createTableSession<TRow>(
       extra: view.extra,
       columns: view.columns,
       locale: view.locale,
-      sortBy: view.sortBy,
-      sortDir: view.sortDir,
       search: view.search,
       groupBy: view.groupBy,
       filterTree: view.filterTree,
@@ -458,7 +462,11 @@ export function createTableSession<TRow>(
 
   /** Re-derive from nothing. */
   function rebuild(draft: Draft<TRow>): void {
-    draft.derived = draft.model.create(draft.view.data, configOf(draft.view));
+    draft.derived = draft.model.create(
+      draft.view.data,
+      configOf(draft.view),
+      draft.derived
+    );
   }
 
   /**
@@ -631,8 +639,7 @@ export function createTableSession<TRow>(
       lastPage: lastPageOf(state),
       limit: state.view.limit,
       search: state.view.search,
-      sortBy: state.view.sortBy,
-      sortDir: state.view.sortDir,
+      sortLevels: state.view.sortLevels ?? NO_SORT,
       extra: state.view.extra,
       groupBy: state.view.groupBy,
       selectedIds: state.view.selectedIds,
@@ -718,10 +725,11 @@ export function createTableSession<TRow>(
    */
   function applyConfigurePatch(
     draft: Draft<TRow>,
-    patch: TableEngineConfigPatch<TRow>,
+    given: TableEngineConfigPatch<TRow>,
     derive = true
   ): readonly TableRevisionAxis[] {
     const current = draft.view;
+    const patch = withHeldSort(given, current.sortLevels);
     const next: EngineView<TRow> = { ...current };
     const changed = new Set<ViewChangeKind>();
     const cleared: (keyof IncrementalViewConfig<TRow>)[] = [];
@@ -758,6 +766,7 @@ export function createTableSession<TRow>(
     if (patch.getRowId) assign("getRowId", patch.getRowId);
     if (patch.paginationMode) assign("paginationMode", patch.paginationMode);
 
+    adoptRowKey(draft, next, changed);
     if (changed.size === 0) return [];
     draft.view = next;
     if (!derive) return axesForChange(changed);
@@ -823,6 +832,23 @@ export function createTableSession<TRow>(
     );
   }
 
+  /**
+   * Adopt a row key that names every row as the last one did, so that a page
+   * turn keeps its rows: an inline key is a new function on every render. A
+   * changed query builds the rows again whatever their key.
+   */
+  function adoptRowKey(
+    draft: Draft<TRow>,
+    { data, getRowId }: EngineView<TRow>,
+    changed: Set<ViewChangeKind>
+  ): void {
+    if (!changed.has("identity") || changed.has("view")) return;
+    const before = draft.view.getRowId;
+    if (data.some((row) => before(row) !== getRowId(row))) return;
+    adoptCallbacks(draft, { getRowId });
+    changed.delete("identity");
+  }
+
   /** A view write that re-derives, from a dispatch. */
   function viewWrite(
     next: (view: EngineView<TRow>) => EngineView<TRow>
@@ -862,12 +888,11 @@ export function createTableSession<TRow>(
       assertLive();
       dropCandidate();
       switch (operation.type) {
-        case "setSort":
+        case "setSortLevels":
           writeCommitted(
             viewWrite((view) => ({
               ...view,
-              sortBy: operation.key,
-              sortDir: operation.key ? (operation.dir ?? "asc") : undefined,
+              sortLevels: operation.levels,
               page: 1,
             }))
           );

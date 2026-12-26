@@ -2,9 +2,6 @@
 import {
   createDesktopTable,
   edgePinStyle,
-  groupedHeaderAlign,
-  groupedHeaderCellStyle,
-  type KitCheckboxProps,
   type KitDesktopCellProps,
   type KitDesktopHeaderCellProps,
   type KitDesktopPaint,
@@ -13,19 +10,8 @@ import {
   PIN_Z,
   pinnedCellStyle,
 } from "@adapttable/react/adapter";
-import {
-  Badge,
-  Checkbox as MantineCheckbox,
-  Group,
-  Table,
-} from "@mantine/core";
-import type {
-  ComponentProps,
-  CSSProperties,
-  ReactElement,
-  ReactNode,
-  RefObject,
-} from "react";
+import { Badge, Group, Table } from "@mantine/core";
+import type { CSSProperties, ReactElement, ReactNode, RefObject } from "react";
 
 import { type Density, DENSITY_SPACING } from "../density";
 import { ChevronDownIcon, ChevronUpIcon, SelectorIcon } from "../icons";
@@ -35,9 +21,9 @@ import {
   PIN_HOVER_CSS,
   PINNED_BODY_PAINT,
   SELECTED_CELL_STYLE,
+  SELECTED_ROW_STYLE,
   SURFACE,
 } from "../surface";
-import { RowActionButtons } from "./RowActionButtons";
 
 /**
  * Sticky style for a leading rail cell pinned `inset` px past the
@@ -73,8 +59,11 @@ function railPinStyle(
  * row's hover tint carried onto it, and a hairline under each row and the
  * header while the header sticks.
  */
-function usePaint(stickyHeader: boolean): KitDesktopPaint {
+function paintFor(stickyHeader: boolean): KitDesktopPaint {
   const rowSeparator = `inset 0 -1px 0 ${HAIRLINE}`;
+  // What a cell with no pin of its own takes under a sticking header: one
+  // object for every such cell.
+  const separated: CSSProperties = { boxShadow: rowSeparator };
   const headerHairline: CSSProperties = stickyHeader
     ? { boxShadow: `0 1px 0 ${HAIRLINE}` }
     : {};
@@ -89,7 +78,7 @@ function usePaint(stickyHeader: boolean): KitDesktopPaint {
         ? { ...style, background: PINNED_BODY_PAINT }
         : undefined;
     if (!stickyHeader) return painted;
-    if (!painted) return { boxShadow: rowSeparator };
+    if (!painted) return separated;
     return {
       ...painted,
       boxShadow: painted.boxShadow
@@ -119,10 +108,9 @@ function usePaint(stickyHeader: boolean): KitDesktopPaint {
     // A group cell keeps its child rule (a background image), so it takes
     // only the colour. A collapsed group spans to the bottom of the header,
     // where the header's own hairline belongs.
-    group: (cell) => ({
-      textAlign: groupedHeaderAlign(cell.cell.align),
+    group: (cell, shared) => ({
       fontWeight: 600,
-      ...groupedHeaderCellStyle(cell, HAIRLINE),
+      ...shared(cell, HAIRLINE),
       backgroundColor: SURFACE,
       ...(cell.rowSpan > 1 ? headerHairline : undefined),
     }),
@@ -130,19 +118,34 @@ function usePaint(stickyHeader: boolean): KitDesktopPaint {
   };
 }
 
+/** The plain and the sticky-header paint: one for every row of every table. */
+const PAINTS = [
+  /* @__PURE__ */ paintFor(false),
+  /* @__PURE__ */ paintFor(true),
+] as const;
+
+const usePaint = (stickyHeader: boolean): KitDesktopPaint =>
+  PAINTS[stickyHeader ? 1 : 0];
+
+/** A table row: a selected one takes Mantine's light primary. */
 export function Row({
   kind: _kind,
-  selected: _selected,
+  selected,
   elementRef,
+  style,
   ...rest
 }: Readonly<KitDesktopRowProps>) {
-  "use no memo";
-  return <Table.Tr ref={elementRef} {...rest} />;
+  return (
+    <Table.Tr
+      ref={elementRef}
+      style={selected ? { ...SELECTED_ROW_STYLE, ...style } : style}
+      {...rest}
+    />
+  );
 }
 
 /** A body or summary cell: rails centre, actions end, totals read semibold. */
 export function Cell({ kind, ...rest }: Readonly<KitDesktopCellProps>) {
-  "use no memo";
   if (kind === "lead") return <Table.Td ta="center" {...rest} />;
   if (kind === "actions") return <Table.Td ta="end" {...rest} />;
   if (kind === "summary") return <Table.Td fw={600} c="dimmed" {...rest} />;
@@ -155,7 +158,6 @@ function HeaderCell({
   railWidth,
   ...rest
 }: Readonly<KitDesktopHeaderCellProps>) {
-  "use no memo";
   if (kind === "lead") return <Table.Th w={railWidth} ta="center" {...rest} />;
   if (kind === "actions") return <Table.Th ta="end" w={railWidth} {...rest} />;
   return <Table.Th {...rest} />;
@@ -164,28 +166,7 @@ function HeaderCell({
 function Foot(
   props: Readonly<{ "data-adapttable-part": string; children: ReactNode }>
 ) {
-  "use no memo";
   return <Table.Tfoot {...props} />;
-}
-
-export function Checkbox({
-  checked,
-  onCheckedChange,
-  indeterminate,
-  "aria-label": label,
-  label: _label,
-  ...rest
-}: Readonly<KitCheckboxProps>) {
-  "use no memo";
-  return (
-    <MantineCheckbox
-      {...rest}
-      aria-label={label}
-      checked={checked}
-      indeterminate={indeterminate}
-      onChange={(event) => onCheckedChange(event.currentTarget.checked)}
-    />
-  );
 }
 
 function SortIcon({
@@ -217,7 +198,6 @@ function SortLabel({
   buttonProps,
   children,
 }: Readonly<KitSortLabelProps>) {
-  "use no memo";
   return (
     <Group
       component="button"
@@ -225,6 +205,7 @@ function SortLabel({
       wrap="nowrap"
       display="inline-flex"
       title={title}
+      data-adapttable-part="sort-button"
       style={{
         ...SORT_BUTTON,
         color: active ? "var(--mantine-primary-color-filled)" : "inherit",
@@ -234,7 +215,12 @@ function SortLabel({
       <span>{children}</span>
       <SortIcon active={active} dir={dir} />
       {typeof index === "number" && (
-        <Badge component="span" size="xs" variant="light">
+        <Badge
+          component="span"
+          data-adapttable-part="sort-index"
+          size="xs"
+          variant="light"
+        >
           {index}
         </Badge>
       )}
@@ -243,34 +229,14 @@ function SortLabel({
 }
 
 /**
- * Stable element types. An inline host is a new component every render,
- * which remounts the table and retriggers scroll measurement.
+ * The kit's own table elements. Each forwards its ref, so the scroll box,
+ * head and header-row refs attach on React 18 and 19 alike.
  */
-function MantineTableHost(props: ComponentProps<typeof Table>) {
-  "use no memo";
-  return <Table {...props} />;
-}
-
-function MantineHeadHost(props: ComponentProps<typeof Table.Thead>) {
-  "use no memo";
-  return <Table.Thead {...props} />;
-}
-
-function MantineBodyHost(props: ComponentProps<typeof Table.Tbody>) {
-  "use no memo";
-  return <Table.Tbody {...props} />;
-}
-
-function MantineRowHost(props: ComponentProps<typeof Table.Tr>) {
-  "use no memo";
-  return <Table.Tr {...props} />;
-}
-
 const HOSTS = {
-  Table: MantineTableHost,
-  Head: MantineHeadHost,
-  Body: MantineBodyHost,
-  Row: MantineRowHost,
+  Table,
+  Head: Table.Thead,
+  Body: Table.Tbody,
+  Row: Table.Tr,
 };
 
 function gridFrame(scrollBox: ReactNode, role: unknown): ReactElement {
@@ -295,9 +261,7 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
   Cell,
   HeaderCell,
   Foot,
-  Checkbox,
   SortLabel,
-  RowActions: RowActionButtons,
   usePaint,
   useChrome: (
     { bodyRef, className, density = "comfortable", stickyHeader = false },

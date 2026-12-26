@@ -3,33 +3,23 @@ import {
   FilterHeaderChrome as FilterHeaderRowChrome,
   type FilterHeaderRowProps,
   type FilterHeaderRowSlots,
+  HEADER_ROW_PROP_DEFAULTS,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
 import ElementFilterHeaderControl from "./ElementFilterHeaderControl.vue";
 
 defineOptions({ name: "ElementFilterHeaderRow" });
-const {
-  enabled = undefined,
-  expandable = undefined,
-  showReorder = undefined,
-  selection = undefined,
-  showActions = undefined,
-  stickyAttr = undefined,
-  ...props
-} = defineProps<FilterHeaderRowProps<TRow>>();
+const props = withDefaults(
+  defineProps<FilterHeaderRowProps<TRow>>(),
+  HEADER_ROW_PROP_DEFAULTS
+);
 const controls: FilterHeaderRowSlots<TRow> = {
   Control: (control) => h(ElementFilterHeaderControl<TRow>, { ...control }),
 };
 const Render = () =>
   FilterHeaderRowChrome({
     ...props,
-    enabled,
-    expandable,
-    showReorder,
-    selection,
-    showActions,
-    stickyAttr,
     controls,
   });
 const renderProps: string[] = [];

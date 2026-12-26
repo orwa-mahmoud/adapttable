@@ -24,18 +24,17 @@ const requireFrom = createRequire(
 );
 
 /**
- * The six tables. Ceilings are KiB, `Math.ceil(measured * 1.15)` from the
- * split esbuild run. Initial is the entry and its static chunks. Dynamic
- * chunks, including locale alternatives, are only in the total.
+ * The six tables. Initial is the entry and its static chunks. Dynamic chunks,
+ * every language alternative included, are only in the total.
  */
-export const ESBUILD_CEILINGS = {
-  "unstyled · table": { initialKB: 84, totalKB: 236 },
-  "unstyled · table + preset": { initialKB: 158, totalKB: 310 },
-  "vue-unstyled · table": { initialKB: 71, totalKB: 223 },
-  "vue-unstyled · table + preset": { initialKB: 143, totalKB: 295 },
-  "angular · angular-unstyled table": { initialKB: 113, totalKB: 265 },
-  "angular · unstyled + preset": { initialKB: 174, totalKB: 326 },
-};
+export const ESBUILD_CASES = new Set([
+  "unstyled · table",
+  "unstyled · table + preset",
+  "vue-unstyled · table",
+  "vue-unstyled · table + preset",
+  "angular · angular-unstyled table",
+  "angular · unstyled + preset",
+]);
 
 /**
  * Text Rolldown deletes and esbuild keeps, because it sits in a module the

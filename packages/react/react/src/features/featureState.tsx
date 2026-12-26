@@ -3,6 +3,7 @@
  * above it. The context lives on its own so a source can read one key without
  * pulling the provider tree.
  */
+
 import type { FeatureStateKey } from "@adapttable/core/binding";
 import { createContext, type ReactNode, useContext, useMemo } from "react";
 
@@ -54,4 +55,27 @@ export function useFeatureState<T>(
   stateKey: FeatureStateKey<T>
 ): T | undefined {
   return useContext(FeatureStateContext).get(stateKey.id) as T | undefined;
+}
+
+/** Every feature state published above, to hand to a copy of this module. */
+export function useFeatureStates(): ReadonlyMap<string, unknown> {
+  return useContext(FeatureStateContext);
+}
+
+/**
+ * Publish states read with {@link useFeatureStates}. The row window ships as a
+ * file of its own, with a context of its own, and reads them from here.
+ */
+export function FeatureStates({
+  states,
+  children,
+}: {
+  readonly states: ReadonlyMap<string, unknown>;
+  readonly children: ReactNode;
+}): ReactNode {
+  return (
+    <FeatureStateContext.Provider value={states}>
+      {children}
+    </FeatureStateContext.Provider>
+  );
 }

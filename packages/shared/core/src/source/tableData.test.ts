@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { ExtraFilters } from "../contracts/columns";
 import { createBasicTableEngine } from "../engine/basicTableEngine";
 import { LiveFeatureHost } from "../features/liveFeatureHost";
 import type { FilterDef, FilterRuntime } from "../filters/filterDefs";
 import { FILTER_ENGINE_IMPL, type FilterEngine } from "../filters/filterEngine";
 import type { FilterTypeRegistry } from "../filters/filterRegistry";
+import { createTableFilters } from "../filters/tableFilters";
 import { resetDevWarnings } from "../utils/devWarn";
 import type { TableQueryListener } from "./dataTier";
 import {
@@ -54,6 +56,7 @@ function engineStub(): FilterEngine & {
     [];
   return {
     loads,
+    createTableFilters,
     buildRuntime: vi.fn((input) => {
       const runtime: FilterRuntime<Row> = {
         defs: [
@@ -84,6 +87,7 @@ function engineStub(): FilterEngine & {
 /** A structural third-party engine that predates optional runtime keys. */
 function firstRowEngine(): FilterEngine {
   return {
+    createTableFilters,
     buildRuntime({ data }) {
       return {
         defs: [],
@@ -223,6 +227,45 @@ describe("createTableData", () => {
     expect(replacement.filterKey).toBe(predicate.filterKey);
   });
 
+  it("reads no row for filters nobody set", () => {
+    const team = vi.fn((row: Row) => row.team);
+    const table = createTableData<Row>();
+    const plan = table.plan(
+      config({
+        engine: FILTER_ENGINE_IMPL,
+        declaredFilters: [{ key: "team", type: "text", getValue: team }],
+      })
+    );
+    const source = createFrontendSourceWith<Row>(createBasicTableEngine);
+    const view = {
+      page: 1,
+      limit: 10,
+      search: "",
+      sortLevels: [],
+      groupBy: [],
+      extra: {},
+      filterTree: undefined,
+    };
+    const show = (extra: ExtraFilters) =>
+      source.update(
+        { ...plan, data: ROWS, columns: COLUMNS, paginationMode: "paged" },
+        { ...view, extra }
+      ).rows;
+    expect(show({})).toEqual(ROWS);
+    expect(team).not.toHaveBeenCalled();
+    expect(show({ team: "x" })).toEqual([ROWS[0]]);
+    expect(team).toHaveBeenCalledTimes(ROWS.length);
+  });
+
+  it("keeps one filter tree predicate while the filters stand", () => {
+    const table = createTableData<Row>();
+    const declaredFilters: FilterDef<Row>[] = [{ key: "team", type: "text" }];
+    const same = config({ engine: FILTER_ENGINE_IMPL, declaredFilters });
+    const first = table.plan(same).filterTreeFn;
+    expect(first).toBeDefined();
+    expect(table.plan(same).filterTreeFn).toBe(first);
+  });
+
   it("changes the filter key for declared predicates and registry extensions, and restores it when restored", () => {
     const table = createTableData<Row>();
     const original: FilterDef<Row>[] = [
@@ -355,6 +398,30 @@ describe("createTableData", () => {
     expect(table.plan(config({ engine })).filterKey).toBe(first.filterKey);
   });
 
+  it("keeps a loaded option list, and asks for it once, when every update brings a new engine", async () => {
+    const options = vi.fn(() => Promise.resolve([{ value: "o", label: "O" }]));
+    const declaredFilters: FilterDef<Row>[] = [
+      { key: "owner", type: "select", options },
+    ];
+    const table = createTableData<Row>();
+    const update = () =>
+      table.plan(
+        config({ engine: { ...FILTER_ENGINE_IMPL }, declaredFilters })
+      );
+    const told = vi.fn();
+    table.subscribe(told);
+    update();
+    table.loadOptions();
+    await vi.waitFor(() => {
+      expect(told).toHaveBeenCalledTimes(1);
+    });
+    expect(update().runtime.defs[0]?.options).toEqual([
+      { value: "o", label: "O" },
+    ]);
+    table.loadOptions();
+    expect(options).toHaveBeenCalledTimes(1);
+  });
+
   it("computes facets from the searched rows when nothing answered them", () => {
     const engine = engineStub();
     const table = createTableData<Row>();
@@ -383,6 +450,43 @@ describe("createTableData", () => {
     expect(table.finish({ resolved: rowless, frontend: rowless })).toBe(
       rowless
     );
+  });
+
+  it("keeps the facet counts through a page turn, a sort and a loading flag", () => {
+    const engine = engineStub();
+    const table = createTableData<Row>();
+    table.plan(config({ engine }));
+    const extra = {};
+    const first = sourceOf({ extra });
+    const { facets } = table.finish({ resolved: first, frontend: first });
+    const moved = sourceOf({
+      extra,
+      page: 2,
+      sortLevels: [{ key: "team", dir: "asc" }],
+      isFetching: true,
+    });
+    const next = table.finish({ resolved: moved, frontend: moved });
+    expect(next.facets).toBe(facets);
+    expect(next.page).toBe(2);
+    expect(engine.computeFacets).toHaveBeenCalledTimes(1);
+  });
+
+  it("counts again when the searched rows, the filters or the tree change", () => {
+    const engine = engineStub();
+    const table = createTableData<Row>();
+    table.plan(config({ engine }));
+    const extra = {};
+    const changes: Partial<TableSource<Row>>[] = [
+      { extra },
+      { extra, allSearchedRows: [ROWS[0]!] },
+      { extra: { team: ["x"] } },
+      { extra, filterTree: { combinator: "and", conditions: [] } },
+    ];
+    changes.forEach((change, index) => {
+      const resolved = sourceOf(change);
+      table.finish({ resolved, frontend: resolved });
+      expect(engine.computeFacets).toHaveBeenCalledTimes(index + 1);
+    });
   });
 
   it("loads each filter's own options once and re-plans with them", async () => {
@@ -500,8 +604,6 @@ describe("tier activation", () => {
     page: 1,
     limit: 10,
     search: "n",
-    sortBy: undefined,
-    sortDir: undefined,
     sortLevels: [],
     groupBy: [],
     extra: {},

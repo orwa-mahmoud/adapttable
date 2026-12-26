@@ -96,7 +96,9 @@ export class AdaptShowcaseTable<TRow> implements OnInit {
   readonly tableLabel = input<string>();
   readonly dir = input<Direction>();
   readonly labels = input<TableLabels>();
+  /** Keep the view in the address bar. */
   readonly urlSync = input(true);
+  /** This table's names there. */
   readonly urlKey = input<string>();
   readonly defaults = input<
     Partial<TableQueryParams> & { extra?: ExtraFilters }
@@ -113,7 +115,6 @@ export class AdaptShowcaseTable<TRow> implements OnInit {
     const mode = this.filtersMode();
     const fields = this.filterFields();
     const policy = this.editConflictPolicy();
-    const flashing = this.isCellFlashing();
     const rest = this.features().map((feature) => {
       const editing =
         feature.id === "editing" ||
@@ -125,7 +126,6 @@ export class AdaptShowcaseTable<TRow> implements OnInit {
       } else if (editing) {
         extra = {
           ...(policy === undefined ? {} : { editConflictPolicy: policy }),
-          ...(flashing === undefined ? {} : { isCellFlashing: flashing }),
         };
       }
       if (!extra || Object.keys(extra).length === 0) return feature;
@@ -135,7 +135,13 @@ export class AdaptShowcaseTable<TRow> implements OnInit {
         apply: (input: object) => ({ ...apply?.(input), ...extra }),
       };
     });
-    return this.selectable() ? [this.kit.selection(), ...rest] : rest;
+    return [
+      this.kit.search(),
+      this.kit.cards(),
+      ...(this.urlSync() ? [this.kit.urlState({ key: this.urlKey() })] : []),
+      ...(this.selectable() ? [this.kit.selection()] : []),
+      ...rest,
+    ];
   });
   readonly onRowClick = input<(row: TRow) => void>();
   readonly density = input<TableDensity>();
@@ -158,6 +164,7 @@ export class AdaptShowcaseTable<TRow> implements OnInit {
           : []),
         inputBinding("data", this.data),
         inputBinding("source", this.source),
+        inputBinding("isCellFlashing", this.isCellFlashing),
         inputBinding("onViewChange", this.onViewChange),
         inputBinding("loading", this.loading),
         inputBinding("error", this.error),
@@ -167,8 +174,6 @@ export class AdaptShowcaseTable<TRow> implements OnInit {
         inputBinding("tableLabel", this.tableLabel),
         inputBinding("dir", this.dir),
         inputBinding("labels", this.labels),
-        inputBinding("urlSync", this.urlSync),
-        inputBinding("urlKey", this.urlKey),
         inputBinding("defaults", this.defaults),
         inputBinding("paginationMode", this.paginationMode),
         inputBinding("maxHeight", this.maxHeight),

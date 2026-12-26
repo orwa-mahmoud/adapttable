@@ -9,6 +9,8 @@ defineOptions({ inheritAttrs: false });
 const props = defineProps<{
   control: QuasarCheckboxControl;
   className?: string;
+  /** Quasar's compact box, for a place beside text such as a heading. */
+  dense?: boolean;
 }>();
 const checkbox = shallowRef<InstanceType<typeof QCheckbox> | null>(null);
 const attrs = computed(() =>
@@ -40,6 +42,7 @@ function update(value: unknown): void {
     ref="checkbox"
     v-bind="attrs"
     :class="className"
+    :dense="dense"
     :model-value="control.indeterminate ? null : control.checked"
     :label="control.label"
     @update:model-value="update"

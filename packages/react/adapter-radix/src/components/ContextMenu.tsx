@@ -85,7 +85,7 @@ export function ContextMenu(
   // The menu opens where the table is, fullscreen included.
   const outer = usePortalContainer();
   return (
-    <PortalContainerProvider value={props.container ?? outer}>
+    <PortalContainerProvider value={outer ?? props.container}>
       <ContextMenuChrome {...props} slots={slots} />
     </PortalContainerProvider>
   );

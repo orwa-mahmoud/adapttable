@@ -1,7 +1,10 @@
 /** ng-bootstrap's anchored, backdrop-free filter overlay. */
 import {
+  AdaptComposingKeys,
+  AdaptPanelFocus,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
+  isComposingKey,
 } from "@adapttable/angular/adapter";
 import { NgTemplateOutlet } from "@angular/common";
 import {
@@ -20,7 +23,7 @@ import { NgbPopover } from "@ng-bootstrap/ng-bootstrap/popover";
 /** The kit owns placement, outside-click dismissal and Escape handling. */
 @Component({
   selector: "adapt-filter-popover",
-  imports: [NgTemplateOutlet, NgbPopover],
+  imports: [AdaptComposingKeys, AdaptPanelFocus, NgTemplateOutlet, NgbPopover],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -47,11 +50,15 @@ import { NgbPopover } from "@ng-bootstrap/ng-bootstrap/popover";
     </span>
     <ng-template #content>
       <div
+        adaptComposingKeys
+        adaptPanelFocus
         data-ng-bootstrap-part="filters-popover"
         [style.max-height.px]="availableHeight()"
         style="display: flex; flex-direction: column; overflow: hidden; width: 340px; max-width: calc(100vw - 32px)"
         [attr.dir]="p.dir ?? 'ltr'"
         [attr.data-dir]="p.dir ?? 'ltr'"
+        role="dialog"
+        [attr.aria-label]="p.labels.filters"
       >
         <header data-ng-bootstrap-part="filters-header">
           <h3 data-ng-bootstrap-part="filters-title">
@@ -61,6 +68,7 @@ import { NgbPopover } from "@ng-bootstrap/ng-bootstrap/popover";
             }}
           </h3>
           <button
+            data-adapttable-part="filters-clear"
             class="btn btn-outline-secondary btn-sm"
             type="button"
             data-ng-bootstrap-part="filters-clear"
@@ -80,9 +88,10 @@ import { NgbPopover } from "@ng-bootstrap/ng-bootstrap/popover";
           style="flex: none; display: flex; justify-content: flex-end; padding-block-start: 12px"
         >
           <button
+            data-adapttable-part="filters-done"
             class="btn btn-primary btn-sm"
             type="button"
-            (click)="p.onClose()"
+            (click)="done()"
           >
             {{ p.labels.filtersDone }}
           </button>
@@ -132,14 +141,14 @@ export class AdaptFilterPopover {
         if (
           event.key === "Escape" &&
           !event.defaultPrevented &&
-          !event.isComposing
+          !isComposingKey(event)
         ) {
           this.restoreFocus = true;
           overlay.close();
         }
       };
       const recordEscape = (event: KeyboardEvent): void => {
-        if (!event.isComposing) this.restoreFocus = event.key === "Escape";
+        if (!isComposingKey(event)) this.restoreFocus = event.key === "Escape";
       };
       const pointerdown = () => {
         this.restoreFocus = false;
@@ -172,5 +181,11 @@ export class AdaptFilterPopover {
       queueMicrotask(() => anchor.querySelector("button")?.focus());
     }
     this.restoreFocus = false;
+  }
+
+  /** Done goes away with the card, so the focus goes back to the button. */
+  protected done(): void {
+    this.restoreFocus = true;
+    this.props().onClose();
   }
 }

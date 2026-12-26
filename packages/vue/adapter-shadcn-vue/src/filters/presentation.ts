@@ -12,7 +12,7 @@ const defaults: DataTableClassNames = {
   filtersFooter:
     "mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4",
   chips: "m-0 flex list-none flex-wrap items-center gap-2 p-0",
-  chip: "flex min-w-0 items-center gap-1 rounded-md bg-secondary ps-2 text-sm",
+  chip: "flex min-w-0 items-center",
 
   filterField: "grid min-w-0 gap-2",
   filterLabel: "text-sm font-medium",
@@ -22,6 +22,7 @@ const defaults: DataTableClassNames = {
   filterOperator: "min-h-11 sm:min-h-9",
   filterCheckboxGroup: "grid gap-1",
   filterOptionsLoading: "text-sm text-muted-foreground",
+  filterOptionsError: "text-sm text-destructive",
   filterChecklist: "grid min-w-0 gap-3",
   filterChecklistSearch: "min-h-11 sm:min-h-9",
   filterChecklistActions: "flex flex-wrap gap-2",

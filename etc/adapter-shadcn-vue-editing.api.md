@@ -5,21 +5,26 @@
 ```ts
 
 import { BatchEditBarProps } from '@adapttable/vue/adapter';
+import { BatchEditingFactory } from '@adapttable/vue/adapter';
 import { BatchEditingState } from '@adapttable/vue';
 import { BatchRowEdit } from '@adapttable/vue';
 import { CellEditHandler } from '@adapttable/vue';
 import { dirtyIndicators } from '@adapttable/vue/features';
 import { editHistory } from '@adapttable/vue/features';
+import { EditingFactory } from '@adapttable/vue/adapter';
+import { EditingFamilyFactory } from '@adapttable/vue/adapter';
 import { EditingOptions } from '@adapttable/vue/features';
 import { RendererElement } from 'vue';
 import { RendererNode } from 'vue';
 import { RowEditActionsProps } from '@adapttable/vue/adapter';
 import { RowEditIcons } from '@adapttable/vue/adapter';
+import { RowEditingFactory } from '@adapttable/vue/adapter';
 import { RowEditingState } from '@adapttable/vue';
+import { RowTypedFactory } from '@adapttable/vue';
+import { RowTypedListFactory } from '@adapttable/vue/adapter';
 import { SetupContext } from 'vue';
 import { StaticTableFeature } from '@adapttable/vue';
 import { TableEditingOptions } from '@adapttable/vue';
-import { TableFeature } from '@adapttable/vue';
 import { VNode } from 'vue';
 import { VueEditableCellProps } from '@adapttable/vue/adapter';
 
@@ -27,11 +32,11 @@ import { VueEditableCellProps } from '@adapttable/vue/adapter';
 export const BatchEditBar: (<TRow>(props: BatchEditBarProps<TRow>, context: Pick<SetupContext, "attrs">) => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>) & {
-    props: ("labels" | "className" | "buttonClassName" | "batch" | "contested")[];
+    props: (keyof BatchEditBarProps<unknown>)[];
 };
 
-// @public (undocumented)
-export function batchEditing<TRow>(onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>, extras?: EditingOptions<TRow>): TableFeature<TRow>;
+// @public
+export const batchEditing: RowTypedFactory<BatchEditingFactory>;
 
 export { BatchEditingState }
 
@@ -45,16 +50,16 @@ export { dirtyIndicators }
 export const EditableCell: (<TRow>(props: VueEditableCellProps<TRow>, context: Pick<SetupContext, "attrs">) => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>) & {
-    props: ["editing", "row", "column", "rowId", "rowIndex", "rows", "columns", "rowKey", "editLabel", "undoLabel", "display"];
+    props: (keyof VueEditableCellProps<unknown>)[];
 };
 
 export { editHistory }
 
 // @public
-export function editing<TRow>(onCellEdit: CellEditHandler<TRow>, extras?: EditingOptions<TRow>): TableFeature<TRow>;
+export const editing: RowTypedFactory<EditingFactory>;
 
 // @public
-export function editingFamily<TRow>(onCellEdit: CellEditHandler<TRow>, extras?: EditingOptions<TRow>): readonly TableFeature<TRow>[];
+export const editingFamily: RowTypedListFactory<EditingFamilyFactory>;
 
 export { EditingOptions }
 
@@ -62,13 +67,13 @@ export { EditingOptions }
 export const RowEditActions: (<TRow>(props: RowEditActionsProps<TRow>, context: Pick<SetupContext, "attrs">) => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>) & {
-    props: ["rowEditing", "row", "rowId", "labels", "className", "buttonClassName", "icons", "conflict", "showBegin"];
+    props: (keyof RowEditActionsProps<unknown>)[];
 };
 
 export { RowEditIcons }
 
-// @public (undocumented)
-export function rowEditing<TRow>(onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>, extras?: EditingOptions<TRow>): TableFeature<TRow>;
+// @public
+export const rowEditing: RowTypedFactory<RowEditingFactory>;
 
 export { RowEditingState }
 

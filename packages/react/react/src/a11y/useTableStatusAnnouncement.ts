@@ -8,7 +8,9 @@
  * moves, and hands the result to the table's one status region.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+
+import { useLatest } from "../hooks/useLatest";
 
 export type { SortDirection } from "@adapttable/core";
 
@@ -18,30 +20,30 @@ import {
   type TableStatusSignature,
 } from "@adapttable/core/binding";
 
+import { useChangedState } from "../hooks/useChangedState";
+
 export {
   resolveTableStatus,
   type TableStatusAnnouncementOptions,
 } from "@adapttable/core/binding";
 
 /**
- * Track the table's row set and sort, and return what to announce.
- *
- * @param options - See `TableStatusAnnouncementOptions`.
- * @returns The current announcement — `""` until something changes.
- *
- * @public
+ * The table's one status region: what it says, and a stable way for a feature
+ * to say something there itself. The next settled change of the rows replaces
+ * what a feature said.
  */
-export function useTableStatusAnnouncement(
+export function useTableStatus(
   options: TableStatusAnnouncementOptions
-): string {
-  const [announcement, setAnnouncement] = useState("");
+): readonly [announcement: string, announce: (message: string) => void] {
+  const [announcement, setAnnouncement] = useChangedState("");
   const previous = useRef<TableStatusSignature | undefined>(undefined);
-  const latest = useRef(options);
-  latest.current = options;
+  const latest = useLatest(options);
   // `shown` is in here because it decides the bounds whenever the source
   // reports no limit — leave it out and the message moves while the effect
   // never runs.
-  const { sortBy, sortDir, total, page, limit, shown } = options;
+  const { sortLevels, total, pageCount, page, limit, shown } = options;
+  // By value: a source may hand the same levels over in a new list.
+  const levels = sortLevels?.map(({ key, dir }) => `${key}:${dir}`).join(",");
   useEffect(() => {
     const { announcement: next, signature } = resolveTableStatus(
       latest.current,
@@ -54,6 +56,20 @@ export function useTableStatusAnnouncement(
     // silent settle would never alter the DOM text, and `aria-live` fires on
     // nothing.
     setAnnouncement(next);
-  }, [sortBy, sortDir, total, page, limit, shown]);
-  return announcement;
+  }, [levels, total, pageCount, page, limit, shown, setAnnouncement, latest]);
+  return [announcement, setAnnouncement];
+}
+
+/**
+ * Track the table's row set and sort, and return what to announce.
+ *
+ * @param options - See `TableStatusAnnouncementOptions`.
+ * @returns The current announcement — `""` until something changes.
+ *
+ * @public
+ */
+export function useTableStatusAnnouncement(
+  options: TableStatusAnnouncementOptions
+): string {
+  return useTableStatus(options)[0];
 }

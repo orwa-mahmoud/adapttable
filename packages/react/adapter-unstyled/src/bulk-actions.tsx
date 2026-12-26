@@ -1,32 +1,14 @@
-import {
-  BULK_BAR,
-  extendFeature,
-  slotRender,
-  type StaticTableFeature,
-} from "@adapttable/react/adapter";
-import {
-  type BulkAction,
-  bulkActions as core,
-} from "@adapttable/react/features";
+import { createAdapterBulkActionsFeature } from "@adapttable/react/adapter";
 
 import { BulkBar } from "./components/BulkActionBar";
-
-function BulkSlot(props: Parameters<typeof BulkBar>[0]) {
-  return <BulkBar {...props} />;
-}
+import { Checkbox } from "./components/RowCheckbox";
 
 /**
- * Actions that run against the selected rows, drawn with native controls bar.
- *
- * Concatenate onto the core live render — replacing `renders` would drop
- * `SELECTION_LIVE`.
+ * Actions that run against the selected rows, with native checkboxes and bar.
  *
  * @public
  */
-export function bulkActions(
-  actions: readonly BulkAction[]
-): StaticTableFeature {
-  return extendFeature(core(actions), [
-    slotRender(BULK_BAR, (props) => <BulkSlot {...props} />),
-  ]);
-}
+export const bulkActions = /* @__PURE__ */ createAdapterBulkActionsFeature({
+  Checkbox,
+  BulkBar,
+});

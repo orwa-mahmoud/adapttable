@@ -1,24 +1,17 @@
 import {
   type ContextMenuSurfaceProps,
+  isComposingKey,
   scheduleTick,
-  useScopeActivity,
+  useContextMenuSession,
 } from "@adapttable/vue/adapter";
 import { Dropdown, Menu } from "ant-design-vue";
-import {
-  defineComponent,
-  h,
-  onScopeDispose,
-  type PropType,
-  shallowRef,
-  type VNodeChild,
-  watch,
-} from "vue";
+import { defineComponent, h, type VNodeChild } from "vue";
 
 import { focusOnOpen, handleMenuKey } from "../controls/menuKeyboard";
 
 /**
  * The public dropdown API synchronizes the primitive with the binding's open
- * session. The pointer position is a real, empty positioning host the dropdown
+ * session. The pointer position is a real, one pixel wide positioning host the dropdown
  * anchors to, so Ant Design Vue aligns, flips and closes the menu itself.
  */
 export const AntdContextSurface = defineComponent(
@@ -27,46 +20,16 @@ export const AntdContextSurface = defineComponent(
       readonly dir?: "ltr" | "rtl";
     }
   ) => {
-    const active = useScopeActivity();
-    let live = true;
-    let generation = 0;
-    onScopeDispose(() => {
-      live = false;
-      generation++;
-    });
-    const open = shallowRef(true);
-    let latest: () => boolean = () => false;
-    const focusMenu = focusOnOpen(scheduleTick, () => latest());
-    watch(
-      [active, () => props.at],
-      () => {
-        generation++;
-        open.value = true;
-      },
-      { flush: "sync", immediate: true }
-    );
+    const session = useContextMenuSession(props);
+    const focusMenu = focusOnOpen(scheduleTick, session.isLatest);
     return () => {
-      if (!active.value) return null;
-      const at = props.at;
-      const ticket = generation;
-      const onClose = props.onClose;
-      const isCurrent = () =>
-        live &&
-        active.value &&
-        ticket === generation &&
-        props.at === at &&
-        props.onClose === onClose;
-      latest = isCurrent;
-      const close = () => {
-        if (!isCurrent()) return;
-        onClose();
-        // A rejected controlled close keeps the same session open.
-        open.value = true;
-      };
+      const ticket = session.draw();
+      if (!ticket) return null;
+      const { at, isCurrent, close } = ticket;
       return h(
         Dropdown,
         {
-          open: open.value,
+          open: session.open.value,
           trigger: ["contextmenu"],
           placement: "bottomLeft",
           destroyPopupOnHide: true,
@@ -89,10 +52,12 @@ export const AntdContextSurface = defineComponent(
               "data-adapttable-part": "context-menu-anchor",
               style: {
                 position: "fixed",
-                insetInlineStart: `${at.x}px`,
-                insetBlockStart: `${at.y}px`,
-                inlineSize: 0,
-                blockSize: 0,
+                // Pointer coordinates count from the viewport's left edge.
+                left: `${at.x}px`,
+                top: `${at.y}px`,
+                // The dropdown skips an anchor that has no size.
+                width: "1px",
+                height: "1px",
                 pointerEvents: "none",
               },
             }),
@@ -114,7 +79,7 @@ export const AntdContextSurface = defineComponent(
                     !isCurrent() ||
                     event.key !== "Escape" ||
                     event.defaultPrevented ||
-                    event.isComposing ||
+                    isComposingKey(event) ||
                     // A submenu keeps the Escape that closes itself.
                     (target instanceof Element &&
                       target.closest('[role="menu"]') !== menu)
@@ -133,64 +98,15 @@ export const AntdContextSurface = defineComponent(
   },
   {
     name: "AntdContextSurface",
-    props: {
-      at: {
-        type: Object as PropType<
-          (ContextMenuSurfaceProps<VNodeChild> & {
-            readonly dir?: "ltr" | "rtl";
-          })["at"]
-        >,
-      },
-      anchorRef: {
-        type: Object as PropType<
-          (ContextMenuSurfaceProps<VNodeChild> & {
-            readonly dir?: "ltr" | "rtl";
-          })["anchorRef"]
-        >,
-      },
-      label: {
-        type: String as PropType<
-          (ContextMenuSurfaceProps<VNodeChild> & {
-            readonly dir?: "ltr" | "rtl";
-          })["label"]
-        >,
-      },
-      onClose: {
-        type: Function as PropType<
-          (ContextMenuSurfaceProps<VNodeChild> & {
-            readonly dir?: "ltr" | "rtl";
-          })["onClose"]
-        >,
-      },
-      container: {
-        type: Object as PropType<
-          (ContextMenuSurfaceProps<VNodeChild> & {
-            readonly dir?: "ltr" | "rtl";
-          })["container"]
-        >,
-      },
-      children: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          (ContextMenuSurfaceProps<VNodeChild> & {
-            readonly dir?: "ltr" | "rtl";
-          })["children"]
-        >,
-        default: undefined,
-      },
-      className: {
-        type: String as PropType<
-          (ContextMenuSurfaceProps<VNodeChild> & {
-            readonly dir?: "ltr" | "rtl";
-          })["className"]
-        >,
-      },
-      dir: {
-        type: String as PropType<
-          (ContextMenuSurfaceProps<VNodeChild> & {
-            readonly dir?: "ltr" | "rtl";
-          })["dir"]
-        >,
-      },
-    },
+    props: [
+      "at",
+      "anchorRef",
+      "label",
+      "onClose",
+      "container",
+      "children",
+      "className",
+      "dir",
+    ],
   }
 );

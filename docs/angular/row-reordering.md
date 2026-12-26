@@ -6,8 +6,7 @@ own rows.
 
 ```ts
 import { Component, signal } from "@angular/core";
-import { applyRowReorder } from "@adapttable/core";
-import type { ColumnDef } from "@adapttable/angular";
+import { applyRowReorder, type ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
 import { rowReorder } from "@adapttable/angular-unstyled/row-reorder";
 
@@ -26,7 +25,6 @@ interface Task {
       [rowKey]="rowKey"
       [features]="features"
       [searchable]="false"
-      [urlSync]="false"
     />
   `,
 })
@@ -49,14 +47,13 @@ export class OrderedTasks {
 This example has a flat, unfiltered, unsorted list, so the source order and
 host array order agree. `applyRowReorder` returns a copy. For NG-ZORRO, use
 its root and `/row-reorder` imports; the neutral host helper stays in core.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Index and write contracts
 
 The callback receives `(from, to, row)`. For flat rows of a table given
-`data`, `from` and `to` are indices in that array, whatever search, filters or
-sort hide or move, so `applyRowReorder(rows, from, to)` moves the dragged row.
+`data`, `from` and `to` are indices in that array, whatever search or filters
+hide, so `applyRowReorder(rows, from, to)` moves the dragged row.
 For a table given a `source`, they are indices in the source and include its
 page/window offset. They are never DOM row positions. For grouped and tree
 rows, same-scope reorder uses positions within the sibling group or parent.

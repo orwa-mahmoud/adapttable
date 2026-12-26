@@ -4,6 +4,7 @@ import { createApp, h, nextTick } from "vue";
 import { DataTable, type DataTableProps } from "../src";
 import { filters } from "../src/filters";
 import { grouping } from "../src/grouping";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 interface Row {
   id: string;
@@ -17,8 +18,8 @@ const data: Row[] = [
 const defaults: DataTableProps<Row> = {
   data,
   columns: [{ key: "name", sortable: true }, { key: "team" }],
+  features: [search()],
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: false,
   searchDebounceMs: 0,
 };
@@ -54,7 +55,7 @@ async function flush() {
 
 describe("Reka feature fills", () => {
   it("renders group rows using the shared lazy group slot and real selection controls", async () => {
-    const host = mount({ features: [selection(), grouping("team")] });
+    const host = mount({ features: [search(), selection(), grouping("team")] });
     await flush();
     expect(host.textContent).toContain("Engineering");
     const toggle = target<HTMLButtonElement>(host, part("group-toggle"));
@@ -69,7 +70,10 @@ describe("Reka feature fills", () => {
 
   it("renders a non-modal Reka filter portal and restores the real trigger on Escape", async () => {
     const host = mount({
-      features: [filters<Row>([{ key: "name", type: "text", label: "Name" }])],
+      features: [
+        search(),
+        filters<Row>([{ key: "name", type: "text", label: "Name" }]),
+      ],
     });
     const trigger = target<HTMLButtonElement>(host, part("filters-button"));
     trigger.focus();
@@ -96,6 +100,7 @@ describe("Reka feature fills", () => {
   it("uses a real Dialog overlay for the drawer and closes with its Done control", async () => {
     const host = mount({
       features: [
+        search(),
         filters<Row>([{ key: "name", type: "text", label: "Name" }], {
           mode: "drawer",
         }),

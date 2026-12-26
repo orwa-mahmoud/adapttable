@@ -1,5 +1,6 @@
 import {
   type DataTableClassNames,
+  savedViewNameKeys,
   type SavedViewsMenuSlots,
   type SavedViewsPanelSlots,
 } from "@adapttable/vue/adapter";
@@ -7,6 +8,7 @@ import { h } from "vue";
 
 import { useManagedPanel } from "../columns/ManagedPanel";
 import { shadcnInput } from "../controls";
+import { withShadcnHint } from "../lib/hint";
 import { shadcnAction } from "../tableControls";
 
 export function useShadcnSavedMenuSlots(): SavedViewsMenuSlots {
@@ -14,6 +16,12 @@ export function useShadcnSavedMenuSlots(): SavedViewsMenuSlots {
     Trigger: ({ attrs, label }) => shadcnAction(attrs, label),
     Button: ({ attrs, label }) => shadcnAction(attrs, label),
     Input: shadcnInput,
+    Error: ({ attrs, text }) =>
+      h(
+        "div",
+        { ...attrs, class: ["text-xs text-destructive", attrs.class] },
+        text
+      ),
     Panel: useManagedPanel(),
   };
 }
@@ -68,13 +76,17 @@ export function shadcnSavedPanelSlots(
             [
               control.isEditing
                 ? control.name
-                : shadcnAction(
-                    {
-                      title: control.applyLabel,
-                      class: names().viewsItem,
-                      onClick: control.onApply,
-                    },
-                    control.name
+                : withShadcnHint(
+                    { text: control.applyLabel, name: control.viewName },
+                    (hint) =>
+                      shadcnAction(
+                        {
+                          ...hint,
+                          class: names().viewsItem,
+                          onClick: control.onApply,
+                        },
+                        control.name
+                      )
                   ),
               control.isDefault
                 ? h(
@@ -99,18 +111,26 @@ export function shadcnSavedPanelSlots(
               style: control.layout.controls,
             },
             control.controls.map((action) =>
-              shadcnAction(
+              withShadcnHint(
                 {
                   key: action.key,
-                  class: names().viewsDelete,
-                  title: action.label,
-                  "aria-label": action.label,
-                  "aria-pressed": action.pressed,
+                  text: action.label,
+                  name: action.label,
                   disabled: !action.onPress,
-                  onClick: action.onPress,
-                  style: control.layout.control,
                 },
-                action.icon
+                (hint) =>
+                  shadcnAction(
+                    {
+                      ...hint,
+                      class: names().viewsDelete,
+                      "aria-label": action.label,
+                      "aria-pressed": action.pressed,
+                      disabled: !action.onPress,
+                      onClick: action.onPress,
+                      style: control.layout.control,
+                    },
+                    action.icon
+                  )
               )
             )
           ),
@@ -124,17 +144,7 @@ export function shadcnSavedPanelSlots(
           ref: control.ref,
           class: names().viewsInput,
           "aria-label": control.label,
-          onKeydown: (event: KeyboardEvent) => {
-            if (event.isComposing) return;
-            if (event.key === "Enter") {
-              event.preventDefault();
-              control.onCommit();
-            }
-            if (event.key === "Escape") {
-              event.preventDefault();
-              control.onCancel();
-            }
-          },
+          onKeydown: savedViewNameKeys(control),
         },
       }),
     Empty: ({ message }) => h("p", message),

@@ -1,7 +1,11 @@
 /**
  * The unstyled status bar: row counts, a selected row, and the figures.
  */
-import type { ColumnDef, SelectionStats } from "@adapttable/angular";
+import {
+  type ColumnDef,
+  provideAdaptTableFeatures,
+  type SelectionStats,
+} from "@adapttable/angular";
 import { selection } from "@adapttable/angular-unstyled/selection";
 import { statusBar } from "@adapttable/angular-unstyled/status-bar";
 import { Component, computed, input, signal } from "@angular/core";
@@ -50,7 +54,6 @@ const part = (name: string) =>
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="features()"
     />
@@ -108,6 +111,14 @@ describe("statusBar", () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(part("status-bar")?.textContent).toContain("1 selected");
+  });
+
+  it("shows the row count when the application provides it", async () => {
+    TestBed.configureTestingModule({
+      providers: [provideAdaptTableFeatures(statusBar())],
+    });
+    await mount(false);
+    expect(part("status-item")?.getAttribute("data-status")).toBe("rows");
   });
 });
 

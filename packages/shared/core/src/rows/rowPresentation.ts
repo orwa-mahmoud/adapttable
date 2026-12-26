@@ -8,6 +8,7 @@ import {
   type RowPinSide,
   type RowPinState,
 } from "./rowPinModel";
+import { rowPositions } from "./rowPositions";
 import type { RowHeight, RowStyle } from "./rowStyle";
 
 /**
@@ -52,34 +53,6 @@ export function rowStyleSignature(style: CssProperties | undefined): string {
   return JSON.stringify(style);
 }
 
-/** Each row array's first position for every key, for the key function read with. */
-const firstPositions = /* @__PURE__ */ new WeakMap<
-  readonly unknown[],
-  {
-    readonly getRowId: (row: never) => string;
-    readonly byKey: ReadonlyMap<string, number>;
-  }
->();
-
-/**
- * Where each key first appears in `rows`, built once per array and key
- * function, so every extra row of a render reads it instead of scanning.
- */
-function firstPositionsByKey<TRow>(
-  rows: readonly TRow[],
-  getRowId: (row: TRow) => string
-): ReadonlyMap<string, number> {
-  const cached = firstPositions.get(rows);
-  if (cached?.getRowId === getRowId) return cached.byKey;
-  const byKey = new Map<string, number>();
-  rows.forEach((row, index) => {
-    const key = getRowId(row);
-    if (!byKey.has(key)) byKey.set(key, index);
-  });
-  firstPositions.set(rows, { getRowId, byKey });
-  return byKey;
-}
-
 /**
  * The host row's background fill for an injected extra row.
  *
@@ -94,7 +67,7 @@ export function extraHostFillStyle<TRow>(
 ): CssProperties | undefined {
   const extra = extraRows?.find((item) => item.key === extraKey);
   if (!extra?.beforeRowId) return undefined;
-  const index = firstPositionsByKey(rows, getRowId).get(extra.beforeRowId);
+  const index = rowPositions(rows, getRowId).find(extra.beforeRowId);
   if (index === undefined) return undefined;
   const visual = resolveRowStyle(rowStyle, undefined, rows[index]!, index);
   if (!visual) return undefined;
@@ -125,6 +98,15 @@ export function bodyCellsHaveRowSpan(
   return false;
 }
 
+/** The digest of each cell list that rows share; only a frozen one is shared. */
+const sharedSignatures = /* @__PURE__ */ new WeakMap<object, string>();
+
+function spanText<TRow>(cells: readonly BodyCell<TRow>[]): string {
+  return cells
+    .map((cell) => `${cell.column.key}:${cell.colSpan}x${cell.rowSpan}`)
+    .join(",");
+}
+
 /**
  * Memo digest so a virtualized row repaints when its spans change.
  *
@@ -134,9 +116,13 @@ export function rowSpanSignature<TRow>(
   cells: readonly BodyCell<TRow>[] | undefined
 ): string {
   if (!cells || cells.length === 0) return "";
-  return cells
-    .map((cell) => `${cell.column.key}:${cell.colSpan}x${cell.rowSpan}`)
-    .join(",");
+  const kept = sharedSignatures.get(cells);
+  if (kept !== undefined) return kept;
+  const text = spanText(cells);
+  // Rows without spans share one frozen list, so its text is built once. A
+  // table with spans gives each row a list of its own.
+  if (Object.isFrozen(cells)) sharedSignatures.set(cells, text);
+  return text;
 }
 
 /**
@@ -225,24 +211,19 @@ export function partitionPinnedRows<TRow>(
 ): { top: TRow[]; scroll: TRow[]; bottom: TRow[] } {
   const topSet = new Set(state.top);
   const bottomSet = new Set(state.bottom);
-  const byId = new Map<string, TRow>();
-  for (const row of rows) byId.set(getRowId(row), row);
-  const top: TRow[] = [];
-  for (const id of state.top) {
-    const row = byId.get(id);
-    if (row !== undefined) top.push(row);
-  }
-  const bottom: TRow[] = [];
-  for (const id of state.bottom) {
-    const row = byId.get(id);
-    if (row !== undefined) bottom.push(row);
-  }
+  const pinned = new Map<string, TRow>();
   const scroll: TRow[] = [];
   for (const row of rows) {
     const id = getRowId(row);
     if (!topSet.has(id) && !bottomSet.has(id)) scroll.push(row);
+    else if (!pinned.has(id)) pinned.set(id, row);
   }
-  return { top, scroll, bottom };
+  const held = (ids: readonly string[]): TRow[] =>
+    ids.flatMap((id) => {
+      const row = pinned.get(id);
+      return row === undefined ? [] : [row];
+    });
+  return { top: held(state.top), scroll, bottom: held(state.bottom) };
 }
 
 /**

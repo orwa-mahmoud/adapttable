@@ -5,13 +5,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   resolveVirtualRows,
   rowSourceIndex,
-  useKeyedVirtualization,
-  useTableVirtualization,
   virtualColumnSpan,
   windowGroupedEntries,
 } from "./useTableVirtualization";
+// The hooks as both public entries ship them.
+import {
+  useKeyedVirtualization,
+  useTableVirtualization,
+} from "./windowForwards";
 
 vi.mock("@tanstack/react-virtual", () => ({
+  measureElement: vi.fn(),
   useWindowVirtualizer: vi.fn(),
   useVirtualizer: vi.fn(),
 }));
@@ -40,12 +44,14 @@ describe("useTableVirtualization", () => {
     vi.mocked(useWindowVirtualizer).mockReturnValue({
       getVirtualItems: () => [],
       getTotalSize: () => 0,
+      itemSizeCache: new Map(),
       measureElement: vi.fn(),
       options: { scrollMargin: 0 },
     } as unknown as ReturnType<typeof useWindowVirtualizer>);
     vi.mocked(useVirtualizer).mockReturnValue({
       getVirtualItems: () => [],
       getTotalSize: () => 0,
+      itemSizeCache: new Map(),
       measureElement: vi.fn(),
       options: {},
     } as unknown as ReturnType<typeof useVirtualizer>);
@@ -136,6 +142,7 @@ describe("useTableVirtualization", () => {
         { index: 2, key: "v-2", start: 80, end: 120 },
       ],
       getTotalSize: () => 240,
+      itemSizeCache: new Map(),
       measureElement,
       options: { scrollMargin: 10 },
     } as unknown as ReturnType<typeof useWindowVirtualizer>);
@@ -175,6 +182,7 @@ describe("useTableVirtualization", () => {
     vi.mocked(useWindowVirtualizer).mockReturnValue({
       getVirtualItems: () => [],
       getTotalSize: () => 0,
+      itemSizeCache: new Map(),
       measureElement: vi.fn(),
       options: { scrollMargin: 0 },
     } as unknown as ReturnType<typeof useWindowVirtualizer>);
@@ -197,6 +205,7 @@ describe("useTableVirtualization", () => {
     vi.mocked(useWindowVirtualizer).mockReturnValue({
       getVirtualItems: () => [],
       getTotalSize: () => 800,
+      itemSizeCache: new Map(),
       measureElement: vi.fn(),
       options: { scrollMargin: 0 },
     } as unknown as ReturnType<typeof useWindowVirtualizer>);
@@ -219,6 +228,7 @@ describe("useTableVirtualization", () => {
     vi.mocked(useWindowVirtualizer).mockReturnValue({
       getVirtualItems: () => [{ index: 4, key: "v-4", start: 160, end: 200 }],
       getTotalSize: () => 200,
+      itemSizeCache: new Map(),
       measureElement: vi.fn(),
       options: { scrollMargin: 0 },
     } as unknown as ReturnType<typeof useWindowVirtualizer>);
@@ -241,6 +251,7 @@ describe("useTableVirtualization", () => {
     vi.mocked(useWindowVirtualizer).mockReturnValue({
       getVirtualItems: () => [{ index: 4, key: "v-4", start: 160, end: 200 }],
       getTotalSize: () => 200,
+      itemSizeCache: new Map(),
       measureElement: vi.fn(),
       options: { scrollMargin: 0 },
     } as unknown as ReturnType<typeof useWindowVirtualizer>);
@@ -295,6 +306,7 @@ describe("useTableVirtualization", () => {
         { index: 99, key: "v-99", start: 40, end: 80 },
       ],
       getTotalSize: () => 80,
+      itemSizeCache: new Map(),
       measureElement: vi.fn(),
       options: { scrollMargin: 0 },
     } as unknown as ReturnType<typeof useWindowVirtualizer>);
@@ -311,6 +323,7 @@ describe("useTableVirtualization", () => {
     vi.mocked(useWindowVirtualizer).mockReturnValue({
       getVirtualItems: () => [{ index: 1, key: "v-1", start: 40, end: 80 }],
       getTotalSize: () => 200,
+      itemSizeCache: new Map(),
       measureElement: vi.fn(),
       // No scrollMargin on options → the `?? 0` fallback is used.
       options: {},
@@ -353,6 +366,7 @@ describe("element-mode virtualization (maxHeight scroll boxes)", () => {
     vi.mocked(useVirtualizer).mockReturnValue({
       getVirtualItems: () => items,
       getTotalSize: () => 280,
+      itemSizeCache: new Map(),
       measureElement,
       options: {},
     } as unknown as ReturnType<typeof useVirtualizer>);
@@ -392,12 +406,14 @@ describe("useKeyedVirtualization", () => {
     vi.mocked(useWindowVirtualizer).mockReturnValue({
       getVirtualItems: () => [],
       getTotalSize: () => 0,
+      itemSizeCache: new Map(),
       measureElement: vi.fn(),
       options: { scrollMargin: 0 },
     } as unknown as ReturnType<typeof useWindowVirtualizer>);
     vi.mocked(useVirtualizer).mockReturnValue({
       getVirtualItems: () => [],
       getTotalSize: () => 0,
+      itemSizeCache: new Map(),
       measureElement: vi.fn(),
       options: {},
     } as unknown as ReturnType<typeof useVirtualizer>);
@@ -431,6 +447,7 @@ describe("useKeyedVirtualization", () => {
         { index: 2, key: "r-2", start: 80, end: 120 },
       ],
       getTotalSize: () => 240,
+      itemSizeCache: new Map(),
       measureElement,
       options: { scrollMargin: 10 },
     } as unknown as ReturnType<typeof useWindowVirtualizer>);
@@ -461,6 +478,7 @@ describe("useKeyedVirtualization", () => {
     vi.mocked(useWindowVirtualizer).mockReturnValue({
       getVirtualItems: () => [{ index: 4, key: "r-3", start: 160, end: 200 }],
       getTotalSize: () => 200,
+      itemSizeCache: new Map(),
       measureElement: vi.fn(),
       options: { scrollMargin: 0 },
     } as unknown as ReturnType<typeof useWindowVirtualizer>);
@@ -478,6 +496,7 @@ describe("useKeyedVirtualization", () => {
     vi.mocked(useWindowVirtualizer).mockReturnValue({
       getVirtualItems: () => [{ index: 4, key: "r-3", start: 160, end: 200 }],
       getTotalSize: () => 200,
+      itemSizeCache: new Map(),
       measureElement: vi.fn(),
       options: { scrollMargin: 0 },
     } as unknown as ReturnType<typeof useWindowVirtualizer>);
@@ -490,6 +509,7 @@ describe("useKeyedVirtualization", () => {
               { index: 4, key: "r-3", start: 160, end: 200 },
             ],
             getTotalSize: () => 200,
+            itemSizeCache: new Map(),
             measureElement: vi.fn(),
             options: { scrollMargin: 0 },
           } as unknown as ReturnType<typeof useWindowVirtualizer>);
@@ -499,6 +519,7 @@ describe("useKeyedVirtualization", () => {
               { index: 1, key: "r-1", start: 40, end: 80 },
             ],
             getTotalSize: () => 200,
+            itemSizeCache: new Map(),
             measureElement: vi.fn(),
             options: { scrollMargin: 0 },
           } as unknown as ReturnType<typeof useWindowVirtualizer>);
@@ -513,6 +534,76 @@ describe("useKeyedVirtualization", () => {
     expect(onEndReached).toHaveBeenCalledTimes(2);
   });
 
+  it("counts the end in items when a key stands for a line of cards", () => {
+    // Five cards at three to a line are two lines, and so are six: the line
+    // count does not move when a page only fills the last line.
+    const onEndReached = vi.fn();
+    const lines = ["3:a", "3:d"];
+    vi.mocked(useWindowVirtualizer).mockReturnValue({
+      getVirtualItems: () => [{ index: 1, key: "3:d", start: 144, end: 276 }],
+      getTotalSize: () => 276,
+      itemSizeCache: new Map(),
+      measureElement: vi.fn(),
+      options: { scrollMargin: 0 },
+    } as unknown as ReturnType<typeof useWindowVirtualizer>);
+
+    const { rerender } = renderHook(
+      ({ items }: { items: number }) =>
+        useKeyedVirtualization({
+          keys: lines,
+          enabled: true,
+          onEndReached,
+          itemCount: items,
+          lastItemOf: (line) => Math.min((line + 1) * 3, items) - 1,
+        }),
+      { initialProps: { items: 5 } }
+    );
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+    rerender({ items: 5 });
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+    rerender({ items: 6 });
+    expect(onEndReached).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not reach the end while the last line is out of view", () => {
+    const onEndReached = vi.fn();
+    vi.mocked(useWindowVirtualizer).mockReturnValue({
+      getVirtualItems: () => [{ index: 0, key: "3:a", start: 0, end: 132 }],
+      getTotalSize: () => 276,
+      itemSizeCache: new Map(),
+      measureElement: vi.fn(),
+      options: { scrollMargin: 0 },
+    } as unknown as ReturnType<typeof useWindowVirtualizer>);
+    renderHook(() =>
+      useKeyedVirtualization({
+        keys: ["3:a", "3:d"],
+        enabled: true,
+        onEndReached,
+        itemCount: 5,
+        lastItemOf: (line) => Math.min((line + 1) * 3, 5) - 1,
+      })
+    );
+    expect(onEndReached).not.toHaveBeenCalled();
+  });
+
+  it("tells the virtualizer the list's gap and where a line states its index", () => {
+    renderHook(() =>
+      useKeyedVirtualization({
+        keys,
+        enabled: true,
+        gap: 12,
+        indexAttribute: "data-card-line",
+      })
+    );
+    expect(vi.mocked(useWindowVirtualizer).mock.calls.at(-1)![0]).toMatchObject(
+      { gap: 12, indexAttribute: "data-card-line" }
+    );
+    renderHook(() => useKeyedVirtualization({ keys, enabled: true }));
+    expect(vi.mocked(useWindowVirtualizer).mock.calls.at(-1)![0]).toMatchObject(
+      { gap: 0, indexAttribute: "data-index" }
+    );
+  });
+
   it("uses the element virtualizer when getScrollElement is provided", () => {
     const box = document.createElement("div");
     const measureElement = vi.fn();
@@ -522,6 +613,7 @@ describe("useKeyedVirtualization", () => {
         { index: 1, key: "r-1", start: 56, end: 112 },
       ],
       getTotalSize: () => 280,
+      itemSizeCache: new Map(),
       measureElement,
       options: {},
     } as unknown as ReturnType<typeof useVirtualizer>);

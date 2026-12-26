@@ -1,15 +1,25 @@
 <script setup lang="ts">
 import { DataTable } from "@adapttable/vue-ark-ui";
+import { cards } from "@adapttable/vue-ark-ui/cards";
 import { columnMenu } from "@adapttable/vue-ark-ui/column-menu";
 import { densityChooser } from "@adapttable/vue-ark-ui/density";
 import { fullscreen } from "@adapttable/vue-ark-ui/fullscreen";
+import { search } from "@adapttable/vue-ark-ui/search";
 import { selection } from "@adapttable/vue-ark-ui/selection";
+import { urlState } from "@adapttable/vue-ark-ui/url-state";
 import { ark } from "@ark-ui/vue/factory";
 import { h } from "vue";
 
 import type { Order } from "../workspace/data";
 import KitShowcase from "./KitShowcase.vue";
-const features = [columnMenu(), densityChooser(), fullscreen()];
+const features = [
+  urlState({ key: "kit-ark-ui-orders" }),
+  search(),
+  cards(),
+  columnMenu(),
+  densityChooser(),
+  fullscreen(),
+];
 function renderStatus(row: Order, label: string) {
   return h(
     ark.span,

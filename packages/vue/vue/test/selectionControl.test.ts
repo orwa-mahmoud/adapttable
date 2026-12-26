@@ -9,10 +9,11 @@ import {
 } from "vue";
 
 import type { Attrs } from "../src/attrs";
+import { cards } from "../src/features/cards";
 import { selection } from "../src/features/headlessFactories";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type SelectionCheckboxProps,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
@@ -66,9 +67,9 @@ function mount(options: FixtureOptions = {}) {
           data,
           columns: [{ key: "name", sortable: true }],
           rowKey: (row) => row.id,
-          urlSync: false,
           forceMobile: options.mobile ?? false,
           features: [
+            cards(),
             selection({
               selectedIds,
               defaultSelectedIds: options.defaultSelectedIds,
@@ -190,6 +191,17 @@ describe("semantic selection control projection", () => {
     expect(view.updates).toEqual([]);
   });
 
+  it("keeps all-matching when the host hands the same ids in a new list", async () => {
+    const view = mount({ controlled: ["a", "b"] });
+    const selection = view.shell.selection.value!;
+    selection.selectAllMatching();
+    view.selectedIds.value = ["a", "b"];
+    await nextTick();
+    expect(selection.allMatching.value).toBe(true);
+    view.selectedIds.value = ["a"];
+    expect(selection.state.value.allMatching).toBe(false);
+  });
+
   it("keeps selection through paging and sorting, and avoids empty query-reset callbacks", async () => {
     const view = mount();
     view.shell.source.value.setSearch("a");
@@ -197,7 +209,7 @@ describe("semantic selection control projection", () => {
     expect(view.updates).toEqual([]);
     view.shell.selection.value!.toggle("a");
     view.shell.selection.value!.selectAllMatching();
-    view.shell.source.value.setSort("name", "desc");
+    view.shell.source.value.setSortLevels([{ key: "name", dir: "desc" }]);
     view.shell.source.value.setPage(2);
     await nextTick();
     expect(view.updates).toEqual([["a"]]);

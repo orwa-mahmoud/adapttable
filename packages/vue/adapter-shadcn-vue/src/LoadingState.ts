@@ -56,26 +56,28 @@ export const ShadcnLoadingState = /* @__PURE__ */ withProps(
         "aria-hidden": true,
       },
       [
-        h("thead", [
-          h(
-            "tr",
-            {
-              class: names.loadingHeaderRow,
-              "data-adapttable-part": "loading-header-row",
-            },
-            columns.map((column) =>
+        props.underHeader
+          ? null
+          : h("thead", [
               h(
-                "th",
+                "tr",
                 {
-                  key: column,
-                  class: names.loadingHeaderCell,
-                  "data-adapttable-part": "loading-header-cell",
+                  class: names.loadingHeaderRow,
+                  "data-adapttable-part": "loading-header-row",
                 },
-                [line(column)]
-              )
-            )
-          ),
-        ]),
+                columns.map((column) =>
+                  h(
+                    "th",
+                    {
+                      key: column,
+                      class: names.loadingHeaderCell,
+                      "data-adapttable-part": "loading-header-cell",
+                    },
+                    [line(column)]
+                  )
+                )
+              ),
+            ]),
         h(
           "tbody",
           rows.map((row) =>
@@ -103,5 +105,5 @@ export const ShadcnLoadingState = /* @__PURE__ */ withProps(
       ]
     );
   },
-  ["rows", "columns", "mobile", "classNames"]
+  ["rows", "columns", "mobile", "underHeader", "classNames"]
 );

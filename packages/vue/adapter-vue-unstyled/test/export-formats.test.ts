@@ -2,16 +2,24 @@ import {
   type ComposedFeature,
   type ExportAllControls,
   type ExportPayload,
+  type ExportTable,
   useServerData,
 } from "@adapttable/vue";
+import { buildFormulaColumns } from "@adapttable/vue/formula";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, effectScope, h, KeepAlive, shallowRef } from "vue";
 
+import {
+  drawnText,
+  latinTestFont,
+} from "../../../shared/core/src/export/testPdf";
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
+import { cellNavigation } from "../src/cell-navigation";
 import { commandPalette } from "../src/command-palette";
 import { exportCsv } from "../src/export";
 import { exportCsv as legacyExportCsv } from "../src/export-csv";
-import { exportPdf } from "../src/export-pdf";
+import { exportPdf, pdfWriter } from "../src/export-pdf";
 import { exportXlsx } from "../src/export-xlsx";
 import { standardFeatures } from "../src/preset";
 import { selection } from "../src/selection";
@@ -33,7 +41,6 @@ const base = {
   data: rows,
   columns: [{ key: "name", sortable: true }],
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   searchable: false,
 };
 function required<T>(value: T | undefined): T {
@@ -44,6 +51,96 @@ function required<T>(value: T | undefined): T {
 describe("public native export entries", () => {
   it("preserves CSV entry identity", () => {
     expect(exportCsv).toBe(legacyExportCsv);
+  });
+});
+
+describe("columns hidden for one layout", () => {
+  // The phone-only column comes first, so a rectangle read against the wrong
+  // list is off by one.
+  const columns = [
+    { key: "id", header: "Code", hideOnDesktop: true },
+    { key: "name", header: "Name" },
+    { key: "team", header: "Team", hideOnMobile: true },
+  ];
+  const data = [
+    { id: "a", name: "Ada", team: "Core" },
+    { id: "g", name: "Grace", team: "Web" },
+  ];
+  type Person = (typeof data)[number];
+
+  /** Mounts the table and answers with what its export button writes. */
+  async function mountPeople(
+    forceMobile: boolean,
+    scope: "page" | "range",
+    extra: readonly ComposedFeature<Person>[] = []
+  ) {
+    const tables: ExportTable[] = [];
+    const saved = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => undefined);
+    const features = [
+      ...extra,
+      exportCsv<Person>({
+        scope,
+        writer: {
+          extension: "csv",
+          build: ({ table }) => {
+            tables.push(table);
+            return { text: "", parts: [""], mimeType: "text/plain" };
+          },
+        },
+      }),
+    ];
+    const { host } = mountNative(() =>
+      h(DataTable<Person>, {
+        data,
+        columns,
+        rowKey: (row: Person) => row.id,
+        forceMobile,
+        features: [cards(), features],
+      })
+    );
+    await tick();
+    return {
+      host,
+      file: async () => {
+        await click(host, "export-csv-button");
+        await vi.waitFor(() => {
+          expect(tables).toHaveLength(1);
+        });
+        saved.mockRestore();
+        return required(tables[0]);
+      },
+    };
+  }
+
+  it.each([true, false])(
+    "writes every column to the file, on a phone: %s",
+    async (forceMobile) => {
+      const table = await (await mountPeople(forceMobile, "page")).file();
+      expect(table.headers).toEqual(["Code", "Name", "Team"]);
+      expect(table.rows[0]).toEqual(["a", "Ada", "Core"]);
+    }
+  );
+
+  it("reads a range against the columns on screen", async () => {
+    const { host, file } = await mountPeople(false, "range", [
+      cellNavigation(),
+    ]);
+    const first = find(host, '[data-grid-cell="0:0"]');
+    first.focus();
+    await tick();
+    first.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "ArrowDown",
+        shiftKey: true,
+        bubbles: true,
+      })
+    );
+    await tick();
+    const table = await file();
+    expect(table.headers).toEqual(["Name"]);
+    expect(table.rows).toEqual([["Ada"], ["Grace"]]);
   });
 });
 
@@ -383,4 +480,122 @@ describe.each([
     expect(host.querySelector(part("export-csv-button"))).toBeNull();
     expect(host.querySelector("a[download]")).toBeNull();
   });
+});
+
+it("gives the file and a cell renderer the value of a key column", async () => {
+  interface Person {
+    readonly id: string;
+    readonly age: number;
+    readonly active: boolean;
+  }
+  const people: readonly Person[] = [
+    { id: "a", age: 36, active: true },
+    { id: "b", age: 45, active: false },
+  ];
+  vi.stubGlobal(
+    "URL",
+    class extends URL {
+      static override readonly createObjectURL = () => "blob:typed";
+      static override readonly revokeObjectURL = vi.fn();
+    }
+  );
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+    () => undefined
+  );
+  const tables: ExportTable[] = [];
+  try {
+    const { host } = mountNative(() =>
+      h(DataTable<Person>, {
+        data: people,
+        columns: [
+          { key: "age" },
+          { key: "active", cell: ({ value }) => (value ? "on" : "off") },
+        ],
+        rowKey: (row: Person) => row.id,
+        searchable: false,
+        forceMobile: false,
+        features: [
+          exportCsv<Person>({
+            writer: {
+              extension: "csv",
+              build: ({ table }) => {
+                tables.push(table);
+                return {
+                  text: "export",
+                  parts: ["export"],
+                  mimeType: "text/plain",
+                };
+              },
+            },
+          }),
+        ],
+      })
+    );
+    await tick();
+    expect(
+      [...host.querySelectorAll("tbody td")].map((cell) =>
+        cell.textContent?.trim()
+      )
+    ).toEqual(["36", "on", "45", "off"]);
+    await click(host, "export-csv-button");
+    await vi.waitFor(() => {
+      expect(tables).toHaveLength(1);
+    });
+    expect(tables[0]?.rows).toEqual([
+      [36, true],
+      [45, false],
+    ]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it("names a formula column in words and writes numbers forwards in a right-to-left PDF", async () => {
+  vi.stubGlobal(
+    "URL",
+    class extends URL {
+      static override readonly createObjectURL = () => "blob:rtl";
+      static override readonly revokeObjectURL = vi.fn();
+    }
+  );
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+    () => undefined
+  );
+  const files: ExportPayload[] = [];
+  const people = [{ id: "1", name: "Person 3", price: 505.25 }];
+  type Person = (typeof people)[number];
+  try {
+    const { host } = mountNative(() =>
+      h(DataTable<Person>, {
+        data: people,
+        columns: [
+          { key: "name" },
+          ...buildFormulaColumns<Person>([
+            { key: "unitTotal", formula: "=price * 2" },
+          ]).columns,
+        ],
+        rowKey: (row: Person) => row.id,
+        searchable: false,
+        forceMobile: false,
+        features: [
+          exportCsv<Person>({
+            writer: pdfWriter({ font: latinTestFont(), direction: "rtl" }),
+            onAfterExport: ({ file }) => {
+              files.push(file);
+            },
+          }),
+        ],
+      })
+    );
+    await tick();
+    expect(host.querySelector("thead")?.textContent).toContain("Unit Total");
+    await click(host, "export-csv-button");
+    await vi.waitFor(() => {
+      expect(files).toHaveLength(1);
+    });
+    for (const text of ["Unit Total", "Person 3", "1010.5"])
+      expect(drawnText(files[0]?.parts[0], text)).toBe(text);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

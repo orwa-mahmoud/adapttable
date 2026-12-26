@@ -14,7 +14,6 @@ import {
   type ComponentPublicInstance,
   defineComponent,
   h,
-  type PropType,
   shallowRef,
   watch,
 } from "vue";
@@ -83,7 +82,11 @@ export const ArkMoveMenu = defineComponent(
     ) => {
       cancelTarget.value = target ? arkElement(target) : null;
     };
+    // The confirmation is drawn from the first move that asks on, and stays:
+    // it returns focus as it closes. A row nobody moved holds no dialog.
+    let asked = false;
     return () => {
+      asked ||= props.confirmation !== undefined;
       const ticket = generation;
       const current = () => active.value && ticket === generation;
       const confirmation = props.confirmation;
@@ -168,34 +171,32 @@ export const ArkMoveMenu = defineComponent(
           },
           { default: menuChildren }
         ),
-        h(
-          DialogRoot,
-          {
-            ...OVERLAY_PRESENCE,
-            role: "alertdialog",
-            open: active.value && confirmation !== undefined,
-            // An alert dialog opens on its least destructive answer.
-            initialFocusEl: () => cancelTarget.value,
-            // An answered confirmation returns focus to the menu that asked.
-            finalFocusEl: () =>
-              current() && trigger.value?.isConnected ? trigger.value : null,
-            onOpenChange: (details: { readonly open: boolean }) => {
-              if (!details.open) cancel();
-            },
-          },
-          { default: confirmLayer }
-        ),
+        asked
+          ? h(
+              DialogRoot,
+              {
+                ...OVERLAY_PRESENCE,
+                role: "alertdialog",
+                open: active.value && confirmation !== undefined,
+                // An alert dialog opens on its least destructive answer.
+                initialFocusEl: () => cancelTarget.value,
+                // An answered confirmation returns focus to the menu that asked.
+                finalFocusEl: () =>
+                  current() && trigger.value?.isConnected
+                    ? trigger.value
+                    : null,
+                onOpenChange: (details: { readonly open: boolean }) => {
+                  if (!details.open) cancel();
+                },
+              },
+              { default: confirmLayer }
+            )
+          : null,
       ]);
     };
   },
   {
     name: "ArkMoveMenu",
-    props: {
-      label: { type: String as PropType<RowMoveMenuSlotProps["label"]> },
-      items: { type: Array as PropType<RowMoveMenuSlotProps["items"]> },
-      confirmation: {
-        type: Object as PropType<RowMoveMenuSlotProps["confirmation"]>,
-      },
-    },
+    props: ["label", "items", "confirmation"],
   }
 );

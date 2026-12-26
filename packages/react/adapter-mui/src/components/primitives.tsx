@@ -6,7 +6,6 @@
 import {
   type KitButtonProps,
   type KitCheckboxProps,
-  type KitDataAttributes,
   type KitDividerProps,
   type KitIconButtonProps,
   type KitMenuProps,
@@ -16,7 +15,7 @@ import {
   type KitTextInputProps,
   type KitTextProps,
   type KitTone,
-  restoreFocusSoon,
+  returnFocus,
 } from "@adapttable/react/adapter";
 import {
   Button as MuiButton,
@@ -25,14 +24,17 @@ import {
   Divider as MuiDivider,
   FormControlLabel,
   IconButton as MuiIconButton,
+  ListItemText,
   Menu as MuiMenu,
   MenuItem,
-  type PaperProps,
   Popover as MuiPopover,
   TextField,
   Typography,
 } from "@mui/material";
-import { useId, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+
+import { paperWith } from "./paperWith";
 
 function iconColor(tone: KitTone | undefined): "default" | "primary" | "error" {
   if (tone === "danger") return "error";
@@ -51,8 +53,6 @@ export function Button({
   disabled,
   ...rest
 }: Readonly<KitButtonProps>) {
-  // A pass-through: the compiler's cache would outweigh the element it saves.
-  "use no memo";
   return (
     <MuiButton
       ref={elementRef}
@@ -81,8 +81,6 @@ export function IconButton({
   tone,
   ...rest
 }: Readonly<KitIconButtonProps>) {
-  // A pass-through: the compiler's cache would outweigh the element it saves.
-  "use no memo";
   return (
     <MuiIconButton
       ref={elementRef}
@@ -123,8 +121,6 @@ export function TextInput({
   onBlur,
   ...data
 }: Readonly<KitTextInputProps>) {
-  // A pass-through: the compiler's cache would outweigh the element it saves.
-  "use no memo";
   return (
     <TextField
       id={id}
@@ -162,8 +158,6 @@ export function Select({
   style,
   ...data
 }: Readonly<KitSelectProps>) {
-  // A pass-through: the compiler's cache would outweigh the element it saves.
-  "use no memo";
   return (
     <TextField
       select
@@ -207,8 +201,6 @@ export function Checkbox({
   style,
   ...data
 }: Readonly<KitCheckboxProps>) {
-  // A pass-through: the compiler's cache would outweigh the element it saves.
-  "use no memo";
   const box = (
     <MuiCheckbox
       size="small"
@@ -233,26 +225,27 @@ export function Checkbox({
   );
 }
 
-/** Under the trigger, start edges aligned, free to reach the window edge. */
-const BOTTOM_START = {
-  anchorOrigin: { vertical: "bottom", horizontal: "left" },
-  transformOrigin: { vertical: "top", horizontal: "left" },
-  marginThreshold: 0,
-} as const;
+/** Under the trigger, one edge aligned, free to reach the window edge. */
+const below = (horizontal: "left" | "right") =>
+  ({
+    anchorOrigin: { vertical: "bottom", horizontal },
+    transformOrigin: { vertical: "top", horizontal },
+    marginThreshold: 0,
+  }) as const;
+const BELOW = {
+  left: /* @__PURE__ */ below("left"),
+  right: /* @__PURE__ */ below("right"),
+};
+
+/** The trigger's edge a panel lines up with, so that it opens over the page. */
+function edgeToAlign(trigger: HTMLElement): "left" | "right" {
+  const { left, right } = trigger.getBoundingClientRect();
+  const page = trigger.ownerDocument.documentElement.clientWidth;
+  return left + right > page ? "right" : "left";
+}
+
 const POPOVER_PAPER = { px: 1, py: 0.5 } as const;
 const MENU_PAPER = { minWidth: "12rem", p: 1 } as const;
-
-/** Paper props carrying the structure's part name. */
-function paperWith(
-  part: string | undefined,
-  props: PaperProps
-): PaperProps & KitDataAttributes {
-  const paper: PaperProps & KitDataAttributes = {
-    ...props,
-    "data-adapttable-part": part,
-  };
-  return paper;
-}
 
 /** A floating panel anchored to its trigger. @public */
 export function Popover({
@@ -273,6 +266,12 @@ export function Popover({
   const [own, setOwn] = useState(false);
   const id = useId();
   const shown = open ?? own;
+  // MUI's popover never flips, so a trigger past the middle of the page opens
+  // its panel towards the middle.
+  const [edge, setEdge] = useState<"left" | "right">("left");
+  useLayoutEffect(() => {
+    if (shown && anchorRef.current) setEdge(edgeToAlign(anchorRef.current));
+  }, [shown]);
   const set = (next: boolean) => {
     setOwn(next);
     onOpenChange?.(next);
@@ -291,7 +290,7 @@ export function Popover({
         open={shown}
         anchorEl={() => anchorRef.current}
         onClose={() => set(false)}
-        {...(placement ? BOTTOM_START : undefined)}
+        {...(placement ? BELOW[edge] : undefined)}
         slotProps={{
           paper: paperWith(part, {
             className,
@@ -328,7 +327,7 @@ export function Menu({
     suppressOpenRef.current = true;
     setAnchor(null);
     window.setTimeout(() => {
-      restoreFocusSoon(triggerRef.current);
+      returnFocus(triggerRef);
       window.setTimeout(() => {
         suppressOpenRef.current = false;
       }, 500);
@@ -359,14 +358,22 @@ export function Menu({
           <MenuItem
             key={item.id}
             disabled={item.disabled}
-            title={item.disabledReason}
             data-adapttable-part={itemPart}
             onClick={() => {
+              // An open menu holds on to the focus. Closed first, it leaves it
+              // to whatever the choice opens.
+              flushSync(close);
               item.onSelect();
-              close();
             }}
           >
-            {item.label}
+            {item.disabledReason ? (
+              <ListItemText
+                primary={item.label}
+                secondary={item.disabledReason}
+              />
+            ) : (
+              item.label
+            )}
           </MenuItem>
         ))}
       </MuiMenu>
@@ -394,8 +401,6 @@ export function Text({
   color: _color,
   ...rest
 }: Readonly<KitTextProps>) {
-  // A pass-through: the compiler's cache would outweigh the element it saves.
-  "use no memo";
   return (
     <Typography
       variant={TEXT_VARIANT[variant]}
@@ -408,8 +413,6 @@ export function Text({
 
 /** A rule between groups. @public */
 export function Divider({ style, ...data }: Readonly<KitDividerProps>) {
-  // A pass-through: the compiler's cache would outweigh the element it saves.
-  "use no memo";
   return <MuiDivider style={style} {...data} />;
 }
 

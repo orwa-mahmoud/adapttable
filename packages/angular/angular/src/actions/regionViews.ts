@@ -8,18 +8,19 @@ import {
   type ColumnDef,
   type DataTable,
   type GridFocus,
-  withFeatureImplementation,
 } from "@adapttable/angular";
 import type {
   CellRange,
   ContextMenuTarget,
   Direction,
   RowAction,
+  SortLevel,
   TableLabels,
 } from "@adapttable/core";
 import { copyContextMenuSelection } from "@adapttable/core/binding";
 import { computed, type Signal } from "@angular/core";
 
+import { withFeatureCode } from "../featureCode";
 import type { FiltersView } from "../filters/tableFilters";
 import type { CommandPaletteInjectOptions } from "./commandPalette";
 import { COMMAND_PALETTE_VIEW, CONTEXT_MENU_VIEW } from "./regionViewKeys";
@@ -34,6 +35,8 @@ export interface ContextMenuViewInput<TRow> {
     | undefined;
   readonly grid: GridFocus<TRow> | undefined;
   readonly filters: FiltersView | undefined;
+  /** The rows as drawn: a tree's child row is not among the source's. */
+  readonly rows: Signal<readonly TRow[]>;
   readonly rowKey: (row: TRow) => string;
   readonly onCellCut: Signal<((range: CellRange) => void) | undefined>;
 }
@@ -68,20 +71,25 @@ export function contextMenuView<TRow>(
     contextMenu: input.contextMenu,
     columns: table.columns,
     labels: table.labels,
-    rowFor: (rowId) =>
-      table.source().rows.find((row) => input.rowKey(row) === rowId),
-    sortBy: table.sortBy,
-    sortDir: table.sortDir,
+    rowFor: (rowId) => input.rows().find((row) => input.rowKey(row) === rowId),
+    sortLevels: table.sortLevels,
     isPinned: (columnKey) =>
       table.layout().state.pinned[columnKey] !== undefined,
     rowPins: computed(() => input.pinning?.()?.actions ?? []),
     featureHost: table.featureHost,
     gridNavigation: grid !== undefined,
     onSort: (columnKey, direction) => {
-      table.source().setSort(columnKey, direction);
+      table.source().setSortLevels([{ key: columnKey, dir: direction }]);
     },
     onHide: (columnKey) => {
       table.layout().toggleVisible(columnKey);
+    },
+    onTogglePin: (columnKey) => {
+      const layout = table.layout();
+      layout.setPinned(
+        columnKey,
+        layout.state.pinned[columnKey] === undefined ? "start" : undefined
+      );
     },
     onFilter: filters ? () => filters.show() : undefined,
     onCopy: (target) => menuCopy(grid, target),
@@ -99,14 +107,14 @@ function contextMenuOptionsFor<TRow>(options: {
   readonly columns: Signal<readonly ColumnDef<TRow>[]>;
   readonly labels: Signal<TableLabels>;
   readonly rowFor: (rowId: string) => TRow | undefined;
-  readonly sortBy: Signal<string | undefined>;
-  readonly sortDir: Signal<"asc" | "desc" | undefined>;
+  readonly sortLevels: Signal<readonly SortLevel[]>;
   readonly isPinned: (columnKey: string) => boolean;
   readonly rowPins: Signal<readonly RowAction<TRow>[]>;
   readonly featureHost: TableContextMenuOptions<TRow>["featureHost"];
   readonly gridNavigation: boolean;
   readonly onSort: (columnKey: string, direction: "asc" | "desc") => void;
   readonly onHide: (columnKey: string) => void;
+  readonly onTogglePin: (columnKey: string) => void;
   readonly onFilter: (() => void) | undefined;
   readonly onCopy: (target: ContextMenuTarget<TRow>) => void;
   readonly cut: Signal<boolean>;
@@ -122,10 +130,10 @@ function contextMenuOptionsFor<TRow>(options: {
       onCut: options.cut() ? options.onCut : undefined,
       onSort: options.onSort,
       onHide: options.onHide,
+      onTogglePin: options.onTogglePin,
       onFilter: options.onFilter,
     },
-    sortBy: options.sortBy(),
-    sortDir: options.sortDir(),
+    sortLevels: options.sortLevels(),
     isPinned: options.isPinned,
     rowPins: options.rowPins(),
     featureHost: options.featureHost,
@@ -191,11 +199,7 @@ export function commandPaletteView(
 export function withCommandPaletteView(
   feature: AdaptTableFeature
 ): AdaptTableFeature {
-  return withFeatureImplementation(
-    feature,
-    COMMAND_PALETTE_VIEW,
-    commandPaletteView
-  );
+  return withFeatureCode(feature, COMMAND_PALETTE_VIEW, commandPaletteView);
 }
 
 /**
@@ -211,5 +215,5 @@ export function withCommandPaletteView(
 export function withContextMenuView(
   feature: AdaptTableFeature
 ): AdaptTableFeature {
-  return withFeatureImplementation(feature, CONTEXT_MENU_VIEW, contextMenuView);
+  return withFeatureCode(feature, CONTEXT_MENU_VIEW, contextMenuView);
 }

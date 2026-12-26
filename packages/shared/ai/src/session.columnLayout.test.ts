@@ -325,6 +325,25 @@ describe("view.setColumnOrder", () => {
     ]);
   });
 
+  it("refuses an index past the last column, and says the range", async () => {
+    const moveColumn = vi.fn();
+    const session = createAgentSession({
+      observe: observation,
+      apply: { moveColumn },
+    });
+    const result = await session.execute(
+      "view.setColumnOrder",
+      { key: "salary", index: 2 },
+      1,
+      "o6"
+    );
+
+    expect(result.ok).toBe(false);
+    expect(result.error?.code).toBe("invalid-arguments");
+    expect(result.error?.message).toMatch(/index 2 is out of range; use 0–1/);
+    expect(moveColumn).not.toHaveBeenCalled();
+  });
+
   it("refuses an order that skips a column", async () => {
     const setColumnOrder = vi.fn();
     const session = createAgentSession({
@@ -341,6 +360,26 @@ describe("view.setColumnOrder", () => {
     expect(result.ok).toBe(false);
     expect(result.error?.message).toMatch(/every column/);
     expect(setColumnOrder).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["nothing", {}],
+    ["a column with no index", { key: "salary" }],
+    ["an index with no column", { index: 0 }],
+  ])("refuses %s, and says what the move takes", async (_name, args) => {
+    const setColumnOrder = vi.fn();
+    const moveColumn = vi.fn();
+    const session = createAgentSession({
+      observe: observation,
+      apply: { setColumnOrder, moveColumn },
+    });
+    const result = await session.execute("view.setColumnOrder", args, 1, "o5");
+
+    expect(result.ok).toBe(false);
+    expect(result.error?.code).toBe("invalid-arguments");
+    expect(result.error?.message).toMatch(/\{ key, index \} or \{ order \}/);
+    expect(setColumnOrder).not.toHaveBeenCalled();
+    expect(moveColumn).not.toHaveBeenCalled();
   });
 
   it("falls back to rewriting the order when only setColumnOrder is wired", async () => {

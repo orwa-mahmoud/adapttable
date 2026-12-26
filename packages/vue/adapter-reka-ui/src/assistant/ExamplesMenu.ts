@@ -1,7 +1,7 @@
 import {
-  assistantExampleIds,
+  ASSISTANT_MENU_PROPS,
   type TableAssistantMenuProps,
-  useScopeActivity,
+  useShortcutsMenu,
 } from "@adapttable/vue/adapter";
 import {
   DropdownMenuContent,
@@ -10,32 +10,15 @@ import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
 } from "reka-ui";
-import { defineComponent, h, type PropType, shallowRef, watch } from "vue";
+import { defineComponent, h } from "vue";
 
 import { rekaPortal } from "../controls/portal";
 
 export const RekaExamplesMenu = defineComponent(
   (props: TableAssistantMenuProps) => {
-    const active = useScopeActivity();
-    const open = shallowRef(false);
-    let generation = 0;
-    watch(
-      [
-        active,
-        () => props.disabled,
-        () => assistantExampleIds(props.items),
-        () => props.onSelect,
-      ],
-      () => {
-        generation++;
-        open.value = false;
-      },
-      { flush: "sync" }
-    );
+    const { open, draw } = useShortcutsMenu(props);
     return () => {
-      const ticket = generation;
-      const current = () =>
-        active.value && !props.disabled && ticket === generation;
+      const current = draw() ?? (() => false);
       const items = props.items.map((item) =>
         h(
           DropdownMenuItem,
@@ -68,7 +51,7 @@ export const RekaExamplesMenu = defineComponent(
             sideOffset: 5,
             style: { maxBlockSize: props.maxHeight, overflowY: "auto" },
             onCloseAutoFocus: (event: Event) => {
-              if (!active.value) event.preventDefault();
+              if (!draw()) event.preventDefault();
             },
           },
           { default: () => items }
@@ -77,7 +60,7 @@ export const RekaExamplesMenu = defineComponent(
       return h(
         DropdownMenuRoot,
         {
-          open: active.value && open.value,
+          open: open.value,
           "onUpdate:open": (value: boolean) => {
             if (current()) open.value = value;
           },
@@ -103,29 +86,6 @@ export const RekaExamplesMenu = defineComponent(
   },
   {
     name: "RekaExamplesMenu",
-    props: {
-      label: { type: String as PropType<TableAssistantMenuProps["label"]> },
-      part: { type: String as PropType<TableAssistantMenuProps["part"]> },
-      className: {
-        type: String as PropType<TableAssistantMenuProps["className"]>,
-      },
-      icon: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          TableAssistantMenuProps["icon"]
-        >,
-        default: undefined,
-      },
-      disabled: {
-        type: Boolean as PropType<TableAssistantMenuProps["disabled"]>,
-        default: undefined,
-      },
-      items: { type: Array as PropType<TableAssistantMenuProps["items"]> },
-      onSelect: {
-        type: Function as PropType<TableAssistantMenuProps["onSelect"]>,
-      },
-      maxHeight: {
-        type: String as PropType<TableAssistantMenuProps["maxHeight"]>,
-      },
-    },
+    props: ASSISTANT_MENU_PROPS,
   }
 );

@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { DataTable } from "@adapttable/element-plus";
+import { cards } from "@adapttable/element-plus/cards";
 import { columnMenu } from "@adapttable/element-plus/column-menu";
 import { densityChooser } from "@adapttable/element-plus/density";
 import { fullscreen } from "@adapttable/element-plus/fullscreen";
+import { search } from "@adapttable/element-plus/search";
 import { selection } from "@adapttable/element-plus/selection";
+import { urlState } from "@adapttable/element-plus/url-state";
 import { ElButton, ElConfigProvider, ElTag } from "element-plus";
 import ar from "element-plus/es/locale/lang/ar.mjs";
 import en from "element-plus/es/locale/lang/en.mjs";
@@ -11,7 +14,14 @@ import { h } from "vue";
 
 import type { Order } from "../workspace/data";
 import KitShowcase from "./KitShowcase.vue";
-const features = [columnMenu(), densityChooser(), fullscreen()];
+const features = [
+  urlState({ key: "kit-element-plus-orders" }),
+  search(),
+  cards(),
+  columnMenu(),
+  densityChooser(),
+  fullscreen(),
+];
 const statusType = {
   Review: "warning",
   Ready: "success",

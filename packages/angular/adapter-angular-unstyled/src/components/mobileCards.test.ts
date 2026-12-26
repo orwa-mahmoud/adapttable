@@ -152,7 +152,6 @@ class Detail {
       [tableLabel]="tableLabel()"
       [labels]="labels()"
       [dir]="dir()"
-      [urlSync]="false"
       [forceMobile]="mobile()"
       [maxHeight]="maxHeight()"
       [features]="shownFeatures()"
@@ -249,6 +248,68 @@ function part(name: string, root: ParentNode = document): HTMLElement {
 afterEach(() => {
   document.body.replaceChildren();
   vi.unstubAllGlobals();
+});
+
+describe("card structure", () => {
+  it("puts the title on the controls' line and the fields below it", async () => {
+    await mount();
+    const card = part("card");
+    const header = card.querySelector(".adapt-unstyled-card-header");
+    const title = header?.querySelector(".adapt-unstyled-card-title");
+    expect(title?.textContent?.trim()).toBe("Ada");
+    expect(title?.querySelector("[data-card-identity]")).not.toBeNull();
+    expect(header?.querySelector('input[type="checkbox"]')).not.toBeNull();
+    const body = card.querySelector(".adapt-unstyled-card-body");
+    expect(
+      parts("card-label", body ?? undefined).map((label) =>
+        label.textContent?.trim()
+      )
+    ).toEqual(["Budget"]);
+    expect(body?.textContent).not.toContain("Ada");
+  });
+
+  it("draws a card's foot and detail only once the row has something for them", async () => {
+    const { fixture, settle } = await mount({ selectable: false });
+    const foot = () =>
+      part("card").querySelector(".adapt-unstyled-card-footer");
+    expect(foot()).toBeNull();
+    expect(parts("card-detail")).toHaveLength(0);
+
+    fixture.componentRef.setInput("features", [
+      rowActions<Person>([
+        { key: "edit", label: "Edit", onClick: () => undefined },
+      ]),
+      rowDetail<Person>(Detail),
+    ]);
+    await settle();
+    expect(parts("action-button", foot()!)).toHaveLength(1);
+    expect(parts("card-detail")).toHaveLength(0);
+
+    part("expand-button").click();
+    await settle();
+    expect(part("card-detail").textContent).toContain("Details for Ada");
+
+    fixture.componentRef.setInput("features", []);
+    await settle();
+    expect(foot()).toBeNull();
+    expect(parts("card-detail")).toHaveLength(0);
+  });
+});
+
+describe("card list layout", () => {
+  it("is a grid until the host's own list class lays it out", async () => {
+    const { host, settle } = await mount({ maxHeight: 280 });
+    const list = part("cards");
+    expect(list.style.display).toBe("grid");
+    host.classes.set({ cards: "my-list" });
+    await settle();
+    expect(part("cards")).toBe(list);
+    expect(list.classList.contains("my-list")).toBe(true);
+    expect(list.style.display).toBe("");
+    expect(list.style.gridTemplateColumns).toBe("");
+    // The scroll box stays the table's.
+    expect(list.style.maxHeight).toBe("280px");
+  });
 });
 
 describe("mobile card reach", () => {

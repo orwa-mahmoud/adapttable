@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * The filter tree's native controls: select, input, button and disclosure.
  * Native is this kit's kit.

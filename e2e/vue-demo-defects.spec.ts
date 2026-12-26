@@ -34,7 +34,7 @@ for (const kit of builtAdapters("vue")) {
     expect(compact).toBeLessThan(comfortable - 3);
   });
 
-  test(`${kit.key}: the status bar stays in the card and skips the footer count`, async ({
+  test(`${kit.key}: the status bar stays in the card and shows the row range`, async ({
     page,
   }) => {
     // The live demo mounts no status bar, like React's; the lab page does.
@@ -52,7 +52,7 @@ for (const kit of builtAdapters("vue")) {
     else await checkbox.check();
     const bar = root.locator('[data-adapttable-part="status-bar"]');
     await expect(bar).toBeVisible();
-    await expect(bar).not.toContainText("Showing");
+    await expect(bar).toContainText("Showing");
     const rootBox = await root.boundingBox();
     const barBox = await bar.boundingBox();
     expect(rootBox).toBeTruthy();

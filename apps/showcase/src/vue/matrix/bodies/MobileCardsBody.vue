@@ -35,6 +35,7 @@ import {
   rowKey,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 
@@ -150,8 +151,7 @@ function activate(row: Person): void {
     </div>
     <div class="mx-demo__body">
       <div :class="{ 'phone-frame': forceMobile === true }">
-        <component
-          :is="kit.DataTable"
+        <KitTable
           v-bind="TABLE_PRESENTATION"
           table-label="People"
           :url-sync="false"
@@ -183,7 +183,7 @@ function activate(row: Person): void {
               </div>
             </div>
           </template>
-        </component>
+        </KitTable>
       </div>
     </div>
     <p class="hint" role="status" data-demo-log>{{ log }}</p>

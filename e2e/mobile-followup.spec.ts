@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { builtAdapters, pathOf } from "../apps/showcase/matrix.mjs";
+import { MOBILE_BOUNDED_HEIGHT } from "../apps/showcase/src/shared/mobileScenario";
 
 for (const framework of ["react", "angular", "vue"] as const) {
   for (const kit of builtAdapters(framework)) {
@@ -242,7 +243,10 @@ for (const framework of ["react", "angular", "vue"] as const) {
               : '[data-adapttable-part="cards"]'
           )
           .first();
-        await expect(region).toHaveCSS("max-height", "240px");
+        await expect(region).toHaveCSS(
+          "max-height",
+          `${String(MOBILE_BOUNDED_HEIGHT)}px`
+        );
         await expect(region).toHaveAttribute("tabindex", "0");
         await expect
           .poll(() =>

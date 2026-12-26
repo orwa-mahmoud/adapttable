@@ -1,4 +1,9 @@
-import { scheduleTick } from "@adapttable/vue/adapter";
+import {
+  firstTabbable,
+  isComposingKey,
+  scheduleTick,
+  trapTab,
+} from "@adapttable/vue/adapter";
 import {
   defineComponent,
   h,
@@ -12,8 +17,6 @@ import {
   watch,
 } from "vue";
 import { VaModal } from "vuestic-ui";
-
-import { firstTabbable, trapTab } from "../controls/focusTrap";
 
 export type DialogDismissReason = "escape" | "outside";
 
@@ -141,7 +144,7 @@ export const VuesticDialog = defineComponent(
       if (event.key !== "Escape") return;
       // A nested overlay or an IME composition owns its own Escape, so the
       // dialog keeps those inside itself.
-      if (event.defaultPrevented || event.isComposing) {
+      if (event.defaultPrevented || isComposingKey(event)) {
         event.stopPropagation();
         return;
       }

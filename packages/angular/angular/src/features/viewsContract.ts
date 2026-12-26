@@ -2,7 +2,12 @@
  * What a host's custom layout receives from a `views` table.
  */
 import type { ColumnDef } from "@adapttable/angular";
-import type { RowCallback, TableLabels } from "@adapttable/core";
+import type { RowCallback } from "@adapttable/core";
+import type {
+  CoreCustomLayoutItemProps,
+  CoreCustomLayoutView,
+  CoreCustomLayoutVirtual,
+} from "@adapttable/core/binding";
 import type { TemplateRef } from "@angular/core";
 
 /**
@@ -25,33 +30,11 @@ export interface CustomLayoutContainerProps {
  *
  * @public
  */
-export interface CustomLayoutItemProps {
+export interface CustomLayoutItemProps extends CoreCustomLayoutItemProps {
   /** Roving focus: 0 on the item the keyboard lands on, -1 elsewhere. */
   readonly tabindex: 0 | -1;
-  readonly role: "listitem";
-  readonly "data-adapttable-part": "view-item";
-  readonly "data-adapttable-item-index": number;
-  /** `"true"` on the active row's item. */
-  readonly "aria-current": "true" | undefined;
-  /** Present on a selected row's item, when selection is composed. */
-  readonly "data-selected": "" | undefined;
   readonly onKeyDown: (event: KeyboardEvent) => void;
   readonly onClick: (event: MouseEvent) => void;
-  readonly onFocus: () => void;
-}
-
-/**
- * One line of a windowed custom layout.
- *
- * @public
- */
-export interface CustomLayoutLine<TRow> {
-  /** Stable: the first row's id on the line. */
-  readonly key: string;
-  /** The line's index. */
-  readonly index: number;
-  /** The line's items with their absolute indexes; the last may be short. */
-  readonly items: readonly { readonly row: TRow; readonly index: number }[];
 }
 
 /**
@@ -61,23 +44,15 @@ export interface CustomLayoutLine<TRow> {
  *
  * @public
  */
-export interface CustomLayoutVirtual<TRow> {
-  /** The lines in the window, overscan included, in order. */
-  readonly lines: readonly CustomLayoutLine<TRow>[];
-  /** Empty space to draw before the first line, in px. */
-  readonly before: number;
-  /** Empty space to draw after the last line, in px. */
-  readonly after: number;
-  /** Items on one line. */
-  readonly perLine: number;
+export interface CustomLayoutVirtual<
+  TRow,
+> extends CoreCustomLayoutVirtual<TRow> {
   /** What the `adaptViewLine` directive applies to a line's element. */
   readonly lineProps: (line: { readonly index: number }) => {
     readonly ref: (element: Element | null) => void;
     readonly "data-index": number;
     readonly "data-adapttable-part": "view-line";
   };
-  /** Bring an item into the window. */
-  readonly scrollToIndex: (index: number) => void;
 }
 
 /**
@@ -100,36 +75,11 @@ export interface CustomLayoutCell<TRow> {
  *
  * @public
  */
-export interface CustomLayoutView<TRow> {
-  /** The rows to draw: after search, filters, sort and paging. */
-  readonly rows: readonly TRow[];
-  readonly rowId: RowCallback<[row: TRow], string>;
-  /** What the `adaptViewItems` directive applies to the items' container. */
-  readonly containerProps: CustomLayoutContainerProps;
-  /** What the `adaptViewItem` directive applies to one item. */
-  readonly itemProps: RowCallback<
-    [row: TRow, index: number],
-    CustomLayoutItemProps
-  >;
-  /** Present only when the table composes selection. */
-  readonly selection:
-    | {
-        readonly isSelected: RowCallback<[row: TRow], boolean>;
-        readonly toggle: RowCallback<[row: TRow], void>;
-      }
-    | undefined;
-  readonly activeRowId: string | undefined;
-  readonly setActiveRow: (id: string | undefined) => void;
-  /** The first page is still loading. */
-  readonly loading: boolean;
-  /** Nothing is loading and there are no rows. */
-  readonly empty: boolean;
-  /** The rows are empty because search or filters hid them. */
-  readonly noResults: boolean;
-  readonly clearSearchAndFilters: () => void;
-  readonly labels: Required<TableLabels>;
-  /** Whether the viewport is a phone's, before the `cards` mode applies. */
-  readonly phone: boolean;
+export interface CustomLayoutView<TRow> extends CoreCustomLayoutView<
+  TRow,
+  CustomLayoutContainerProps,
+  CustomLayoutItemProps
+> {
   /** The column's cell for `row`, for `adapt-view-cell`; undefined names no column. */
   readonly cell: RowCallback<
     [row: TRow, key: string],

@@ -16,7 +16,9 @@ import {
   views,
 } from "@adapttable/vue/features";
 import { DataTable } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
 import { filters } from "@adapttable/vue-unstyled/filters";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { virtualize } from "@adapttable/vue-unstyled/virtualize";
 import { computed } from "vue";
 
@@ -51,6 +53,8 @@ const search = useSearch(link);
 const modes = useViews(link);
 
 const features = [
+  urlState(),
+  cards(),
   filters<HostInvoice>([
     {
       key: "status",

@@ -4,6 +4,7 @@ import {
   filterViewKey,
   type FilterWidget,
   filterWidgetComponent,
+  funnelGlyph,
   mergeVueAttrs,
   useDataTableClassNames,
   useFeatureState,
@@ -37,19 +38,12 @@ function useQuasarFiltersPanel(props: {
             QIcon,
             {
               "data-adapttable-part": "filters-icon",
-              class: names.value.filtersIcon,
+              class: ["q-mr-xs", names.value.filtersIcon],
               "aria-hidden": "true",
               size: "18px",
             },
             {
-              default: () =>
-                h("svg", { viewBox: "0 0 24 24", focusable: "false" }, [
-                  h("path", {
-                    d: "M3 4h18l-7 8v7l-4 2v-9z",
-                    fill: "none",
-                    stroke: "currentColor",
-                  }),
-                ]),
+              default: () => funnelGlyph({ focusable: "false" }, {}),
             }
           ),
           trigger.label,
@@ -85,7 +79,12 @@ function useQuasarFiltersPanel(props: {
         ...field,
       }),
     Popover: (surface) => h(QuasarFilterSurface, { ...surface, modal: false }),
-    Drawer: (surface) => h(QuasarFilterSurface, { ...surface, modal: true }),
+    Drawer: (surface) =>
+      h(QuasarFilterSurface, {
+        ...surface,
+        modal: true,
+        backdropClassName: names.value.filtersBackdrop,
+      }),
   };
   return () =>
     model.value

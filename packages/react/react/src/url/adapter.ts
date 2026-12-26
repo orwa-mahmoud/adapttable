@@ -8,8 +8,9 @@
  * `@adapttable/core`. This module adds the hook that resolves one per
  * piece of URL state.
  */
+
 import { createMemoryAdapter, type UrlStateAdapter } from "@adapttable/core";
-import { useRef } from "react";
+import { useEffect, useState } from "react";
 
 export type { UrlStateAdapter } from "@adapttable/core";
 export {
@@ -18,14 +19,68 @@ export {
   getHistoryAdapter,
 } from "@adapttable/core";
 
-import { resolveUrlAdapter } from "@adapttable/core/binding";
+import {
+  forwardUrlAdapter,
+  givenUrlAdapter,
+  resolveUrlAdapter,
+} from "@adapttable/core/binding";
 
 export { resetHistoryAdapter } from "@adapttable/core/binding";
+
+/** One adapter for a hook's lifetime, forwarding to the newest one given. */
+interface LastingAdapter extends UrlStateAdapter {
+  /** Read and write through this adapter from now on. */
+  use: (adapter: UrlStateAdapter) => void;
+  /** Hear the current adapter; returns the release. */
+  follow: () => () => void;
+}
+
+function createLastingAdapter(first: UrlStateAdapter): LastingAdapter {
+  let current = first;
+  let heard = first.getSearch();
+  const listeners = new Set<() => void>();
+  const lasting: LastingAdapter = {
+    getSearch: () => current.getSearch(),
+    setSearch: (search, options) => {
+      current.setSearch(search, options);
+    },
+    subscribe(onChange) {
+      // Each subscription is its own, though two may pass one function.
+      const listener = () => {
+        onChange();
+      };
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    use(adapter) {
+      current = adapter;
+      forwardUrlAdapter(lasting, adapter);
+    },
+    follow() {
+      const tell = () => {
+        heard = current.getSearch();
+        for (const listener of [...listeners]) listener();
+      };
+      // A router's adapter says nothing itself: a new one is the news, and a
+      // part of the table that kept its props hears it from this call.
+      if (current.getSearch() !== heard) tell();
+      return current.subscribe(tell);
+    },
+  };
+  forwardUrlAdapter(lasting, first);
+  return lasting;
+}
 
 /**
  * Resolve which `UrlStateAdapter` a URL-synced hook should use: an
  * explicit `adapter` wins; otherwise the shared history adapter in the
  * browser, or a stable per-hook memory adapter when disabled or under SSR.
+ *
+ * A router integration builds a new adapter for each address. The hook hands
+ * back one adapter that forwards to the newest, so state kept beside the
+ * address (an infinite list's loaded pages) outlives a navigation.
  *
  * @param adapter - Optional explicit adapter (router integration).
  * @param enabled - When false, always use the local memory adapter.
@@ -38,7 +93,14 @@ export function useResolvedAdapter(
   enabled: boolean
 ): UrlStateAdapter {
   // A per-hook memory adapter, created once, used when disabled or SSR.
-  const memoryRef = useRef<UrlStateAdapter | null>(null);
-  memoryRef.current ??= createMemoryAdapter();
-  return resolveUrlAdapter(adapter, enabled, memoryRef.current);
+  const [memory] = useState(() => createMemoryAdapter());
+  const resolved = resolveUrlAdapter(adapter, enabled, memory);
+  // An adapter another hook of the table already resolved lasts by itself.
+  const rebuilt =
+    enabled && adapter !== undefined && givenUrlAdapter(adapter) === adapter;
+  const [lasting] = useState(() => createLastingAdapter(resolved));
+  if (rebuilt) lasting.use(resolved);
+  const given = rebuilt ? resolved : undefined;
+  useEffect(() => (given ? lasting.follow() : undefined), [lasting, given]);
+  return rebuilt ? lasting : resolved;
 }

@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import {
-  scheduleTick,
-  useElementRef,
-  useScopeActivity,
+  type KitCheckboxProps,
+  useControlledCheckbox,
 } from "@adapttable/vue/adapter";
 import { BFormCheckbox } from "bootstrap-vue-next";
 import {
@@ -22,15 +21,7 @@ const {
   labelVisible = false,
   inputRef = undefined,
   ...props
-} = defineProps<{
-  checked: boolean;
-  indeterminate?: boolean;
-  disabled?: boolean;
-  readonly?: boolean;
-  label: string;
-  labelVisible?: boolean;
-  inputRef?: (element: HTMLInputElement | null) => void;
-}>();
+} = defineProps<KitCheckboxProps>();
 const emit = defineEmits<{ change: [checked: boolean] }>();
 const attrs = useAttrs();
 /**
@@ -47,8 +38,6 @@ const fieldAttrs = () => ({
   "aria-checked": indeterminate ? "mixed" : undefined,
 });
 const fieldClass = () => normalizeClass(attrs.class);
-const active = useScopeActivity();
-let ownerGeneration = 0;
 const control = shallowRef<ComponentPublicInstance>();
 const input = computed((): HTMLInputElement | null => {
   const host: unknown = control.value?.$el;
@@ -64,53 +53,20 @@ const input = computed((): HTMLInputElement | null => {
     );
   return field;
 });
-useElementRef(
-  () => input.value,
-  () => inputRef
-);
-function reconcile(
-  field = input.value,
-  owner = inputRef,
-  generation = ownerGeneration
-): void {
-  // A replacement control or activity session owns its own reconciliation.
-  scheduleTick(() => {
-    if (
-      !field ||
-      !active.value ||
-      generation !== ownerGeneration ||
-      input.value !== field ||
-      inputRef !== owner ||
-      !field.isConnected
-    )
-      return;
-    field.checked = props.checked;
-    field.indeterminate = indeterminate;
-  });
-}
-watch(
-  [active, input, () => inputRef],
-  () => {
-    ownerGeneration += 1;
-    if (active.value) reconcile();
-  },
-  { flush: "sync" }
+const { reconcile, requestChange } = useControlledCheckbox(
+  input,
+  () => ({
+    checked: props.checked,
+    indeterminate,
+    disabled,
+    readonly,
+    inputRef,
+  }),
+  (checked) => emit("change", checked)
 );
 // A native checkbox toggles itself on activation, so the native properties
 // follow the controlled values here.
-watch([() => props.checked, () => indeterminate], () => {
-  if (active.value) reconcile();
-});
-function requestChange(value: unknown): void {
-  if (!active.value || disabled || readonly || typeof value !== "boolean")
-    return;
-  const field = input.value;
-  const owner = inputRef;
-  const generation = ownerGeneration;
-  emit("change", value);
-  // Let native activation finish before reconciling the controlled state.
-  reconcile(field, owner, generation);
-}
+watch([() => props.checked, () => indeterminate], reconcile);
 /**
  * BootstrapVue Next clears its mixed state on a change unless a listener owns
  * it. The host owns it here: listening keeps the kit from repainting the

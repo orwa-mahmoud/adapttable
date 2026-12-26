@@ -17,11 +17,13 @@ import {
   commandListView,
   type CommandPaletteSurfaceProps as NeutralCommandPaletteSurfaceProps,
   createCommandList,
+  isComposingKey,
   resolveFeatureLabels,
   runCommand,
   tabTrapTarget,
 } from "@adapttable/core/binding";
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -38,6 +40,7 @@ import {
 
 import { AdaptAttrs } from "../attrs";
 import { AdaptControl } from "../control";
+import { AdaptComposingKeys } from "../focus/composingKeys";
 import { onBrowser } from "../hooks/platform";
 
 const ACTION_GROUPS = [ACTION_LABELS] as const;
@@ -87,7 +90,7 @@ function focusablesIn(root: HTMLElement | undefined): HTMLElement[] {
 @Component({
   selector: "adapt-command-palette-chrome",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdaptAttrs, AdaptControl],
+  imports: [AdaptAttrs, AdaptComposingKeys, AdaptControl],
   host: { style: "display: contents" },
   templateUrl: "./commandPaletteChrome.html",
 })
@@ -110,7 +113,8 @@ export class AdaptCommandPaletteChrome {
   /** The kit's input, row and empty line. */
   readonly slots = input.required<CommandPaletteSlots>();
 
-  private readonly browser = onBrowser(inject(Injector));
+  private readonly injector = inject(Injector);
+  private readonly browser = onBrowser(this.injector);
   private readonly list = createCommandList();
   private readonly snapshot = fromStore(this.list);
   private readonly surface = viewChild<ElementRef<HTMLElement>>("surface");
@@ -234,17 +238,34 @@ export class AdaptCommandPaletteChrome {
 
   /** Only the search box drives the highlighted command. */
   private onKeyDown(event: KeyboardEvent): void {
-    if (event.defaultPrevented || event.isComposing) return;
+    if (event.defaultPrevented || isComposingKey(event)) return;
     const action = commandListKeyAction(event.key, this.view());
     if (!action || action.kind === "close") return;
     event.preventDefault();
     if (action.kind === "run") this.run(action.command);
-    else this.list.setActive(action.to);
+    else {
+      this.list.setActive(action.to);
+      this.showActive();
+    }
+  }
+
+  /** Scroll the highlighted command into view once it is drawn. */
+  private showActive(): void {
+    afterNextRender(
+      {
+        read: () => {
+          this.surface()
+            ?.nativeElement.querySelector<HTMLElement>('[aria-selected="true"]')
+            ?.scrollIntoView?.({ block: "nearest" });
+        },
+      },
+      { injector: this.injector }
+    );
   }
 
   /** Escape and the Tab trap also work from a focused command button. */
   protected onSurfaceKeyDown(event: KeyboardEvent): void {
-    if (event.defaultPrevented || event.isComposing) return;
+    if (event.defaultPrevented || isComposingKey(event)) return;
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();

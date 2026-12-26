@@ -6,6 +6,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { grouping } from "../src/grouping";
 import { NuxtRowMoveMenu } from "../src/reorder/NuxtRowMoveMenu";
 import { rowReorder } from "../src/row-reorder";
@@ -24,10 +25,10 @@ it.each([false, true])(
             ],
             columns: [{ key: "id" }, { key: "team" }],
             rowKey: (row) => row.id,
-            urlSync: false,
             forceMobile,
             dir: "rtl",
             features: [
+              cards(),
               grouping("team"),
               rowReorder(moved, { movePolicy: "confirm", onGroupMove: moved }),
             ],

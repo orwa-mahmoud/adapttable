@@ -19,11 +19,12 @@ export interface BodyRowEntry<TRow> {
 }
 
 function treeBodyEntries<TRow>(
-  entries: readonly TreeEntry<TRow>[]
+  entries: readonly TreeEntry<TRow>[],
+  firstEntry: number
 ): BodyRowEntry<TRow>[] {
-  return entries.map((entry, index) => ({
+  return entries.map((entry, offset) => ({
     row: entry.row,
-    index,
+    index: firstEntry + offset,
     key: entry.key,
     treeEntry: entry,
   }));
@@ -31,6 +32,11 @@ function treeBodyEntries<TRow>(
 
 /**
  * The rows a body renders in order. Flat entries are copied into a new list.
+ *
+ * @param rows - The flat entries, for a body that is not a tree.
+ * @param tree - The tree, whose entries may be the part a window draws.
+ * @param firstEntry - The place of the tree's first entry given, among all of
+ *   its open ones.
  *
  * @public
  */
@@ -41,9 +47,10 @@ export function bodyRowEntries<TRow>(
     key: string;
     sourceIndex?: number;
   }[],
-  tree?: { entries: readonly TreeEntry<TRow>[] }
+  tree?: { entries: readonly TreeEntry<TRow>[] },
+  firstEntry = 0
 ): BodyRowEntry<TRow>[] {
-  if (tree) return treeBodyEntries(tree.entries);
+  if (tree) return treeBodyEntries(tree.entries, firstEntry);
   return rows.map(({ row, index, sourceIndex, key }) => ({
     row,
     index,
@@ -55,7 +62,8 @@ export function bodyRowEntries<TRow>(
 /** Read prepared entries directly, or resolve a tree's visible entries. */
 export function preparedBodyEntries<TRow>(
   rows: readonly BodyRowEntry<TRow>[],
-  tree?: { entries: readonly TreeEntry<TRow>[] }
+  tree?: { entries: readonly TreeEntry<TRow>[] },
+  firstEntry = 0
 ): readonly BodyRowEntry<TRow>[] {
-  return tree ? treeBodyEntries(tree.entries) : rows;
+  return tree ? treeBodyEntries(tree.entries, firstEntry) : rows;
 }

@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Batch editing — `@adapttable/ngx-bootstrap/batch-editing`.
  *
@@ -14,7 +15,10 @@ import {
   ROW_EDIT_ACTIONS,
   slotRender,
 } from "@adapttable/angular/adapter";
-import { batchEditing as coreAngularBatchEditing } from "@adapttable/angular/features";
+import {
+  batchEditing as coreAngularBatchEditing,
+  type EditingOptions,
+} from "@adapttable/angular/features";
 import { AdaptEditableCell } from "@adapttable/ngx-bootstrap";
 import { AdaptRowEditActions } from "@adapttable/ngx-bootstrap/editing";
 
@@ -24,13 +28,14 @@ import { AdaptBatchEditBar } from "./batchEditBar";
  * Collect edits and save them in one batch.
  *
  * @param onBatchEdit - Called with every pending row at once.
- * @param extras - Optional lifecycle observers merged into the patch.
+ * @param extras - The editing options: validation, lifecycle observers and
+ *   the dirty-edit observer.
  *
  * @public
  */
 export function batchEditing<TRow>(
   onBatchEdit: BatchEditHandler<TRow>,
-  extras: Record<string, unknown> = {}
+  extras: EditingOptions<TRow> = {}
 ): AdaptTableFeature {
   return extendFeature(coreAngularBatchEditing(onBatchEdit, extras), [
     slotRender(EDITABLE_CELL, () => AdaptEditableCell),

@@ -7,10 +7,10 @@ export default mergeConfig(sharedConfig, {
     setupFiles: ["./vitest.setup.ts"],
     coverage: {
       thresholds: {
-        statements: 97,
+        statements: 98,
         branches: 93,
-        functions: 98,
-        lines: 98,
+        functions: 99,
+        lines: 99,
       },
     },
   },

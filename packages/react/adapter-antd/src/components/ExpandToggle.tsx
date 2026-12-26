@@ -1,8 +1,7 @@
-import type { TableLabels } from "@adapttable/react/adapter";
+import { ExpandChevron, type TableLabels } from "@adapttable/react/adapter";
 import { Button } from "antd";
 import type { MouseEventHandler } from "react";
 
-import { ChevronRightIcon } from "../icons";
 import { useMobileTarget } from "./mobileTarget";
 
 /**
@@ -30,18 +29,7 @@ export function ExpandToggle({
       aria-expanded={expanded}
       aria-label={expanded ? labels.collapseRow : labels.expandRow}
       onClick={onClick}
-      icon={
-        <span
-          aria-hidden="true"
-          style={{
-            display: "inline-flex",
-            transition: "transform 0.2s",
-            transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
-          }}
-        >
-          <ChevronRightIcon size={14} />
-        </span>
-      }
+      icon={<ExpandChevron open={expanded} />}
     />
   );
 }

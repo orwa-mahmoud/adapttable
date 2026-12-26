@@ -1,33 +1,24 @@
-import { type StaticTableFeature, type TableFeature } from "@adapttable/vue";
 import {
   extendFeature,
   GroupRowChrome,
   slotRender,
+  touchTarget,
 } from "@adapttable/vue/adapter";
 import {
   grouping as bindingGrouping,
   type GroupingExtras,
-  type StaticGroupingExtras,
 } from "@adapttable/vue/features";
 import { h, type MaybeRefOrGetter } from "vue";
 
 import { nativeCheckbox } from "./nativeCheckbox";
 import { NATIVE_GROUP_ROW } from "./nativeHierarchyControlSlots";
 
-/** Native group paint is loaded only with the grouping contribution. */
-export function grouping(
-  groupBy: MaybeRefOrGetter<string | readonly string[]>,
-  extras?: StaticGroupingExtras
-): StaticTableFeature;
-export function grouping<TRow>(
+/** Native group paint is loaded only with the grouping contribution. @public */
+export const grouping = (<TRow>(
   groupBy: MaybeRefOrGetter<string | readonly string[]>,
   extras?: GroupingExtras<TRow>
-): TableFeature<TRow>;
-export function grouping<TRow>(
-  groupBy: MaybeRefOrGetter<string | readonly string[]>,
-  extras: GroupingExtras<TRow> = {}
-): TableFeature<TRow> {
-  return extendFeature(bindingGrouping<TRow>(groupBy, extras), [
+) =>
+  extendFeature(bindingGrouping<TRow>(groupBy, extras), [
     slotRender(NATIVE_GROUP_ROW, (props) =>
       GroupRowChrome({
         ...props,
@@ -40,12 +31,14 @@ export function grouping<TRow>(
                 : h("span", { "aria-hidden": "true" }, icon),
             ]);
           },
-          Checkbox: ({ attrs }) => nativeCheckbox(attrs),
+          Checkbox: ({ attrs }) =>
+            props.mobile
+              ? touchTarget(nativeCheckbox(attrs))
+              : nativeCheckbox(attrs),
         },
       })
     ),
-  ]);
-}
+  ])) as typeof bindingGrouping;
 export type {
   GroupCollapseOptions,
   GroupNode,

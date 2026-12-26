@@ -1,3 +1,4 @@
+import type { SortLevel } from "@adapttable/core";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -26,10 +27,14 @@ const PAGE_ONLY = {
 /** The live table the tests drive, and what the host wired to it. */
 function liveTable(): {
   session: AgentSession;
-  state: { page: number; sortBy?: string; revision: number };
+  state: { page: number; sortLevels?: readonly SortLevel[]; revision: number };
   inputs: () => { view: Record<string, unknown> };
 } {
-  const state: { page: number; sortBy?: string; revision: number } = {
+  const state: {
+    page: number;
+    sortLevels?: readonly SortLevel[];
+    revision: number;
+  } = {
     page: 1,
     revision: 1,
   };
@@ -70,8 +75,8 @@ function liveTable(): {
         state.page = page;
         state.revision += 1;
       },
-      setSort: (key) => {
-        state.sortBy = key;
+      setSortLevels: (levels) => {
+        state.sortLevels = levels;
         state.revision += 1;
       },
     },
@@ -84,7 +89,7 @@ function liveTable(): {
         page: state.page,
         limit: 25,
         search: "",
-        ...(state.sortBy ? { sortBy: state.sortBy, sortDir: "desc" } : {}),
+        ...(state.sortLevels ? { sortLevels: state.sortLevels } : {}),
       },
     }),
   };
@@ -167,7 +172,7 @@ describe("what a run is given", () => {
       table.session.catalog().map((entry) => aguiToolName(TABLE_ID, entry.key))
     );
     const sort = input?.tools.find(
-      (tool) => tool.name === aguiToolName(TABLE_ID, "view.setSort")
+      (tool) => tool.name === aguiToolName(TABLE_ID, "view.setSortLevels")
     );
     expect(sort?.description).toBe("Change or clear the sort.");
     expect(sort?.parameters).toMatchObject({ type: "object" });
@@ -204,7 +209,11 @@ describe("what a run is given", () => {
     const script = recorded([
       (input) => [
         started(input),
-        ...calls("c1", "view.setSort", '{"key":"total","dir":"desc"}'),
+        ...calls(
+          "c1",
+          "view.setSortLevels",
+          '{"levels":[{"key":"total","dir":"desc"}]}'
+        ),
         finished(input),
       ],
       (input) => [started(input), finished(input)],
@@ -230,8 +239,11 @@ describe("what a run is given", () => {
     expect(script.inputs[1]?.state).toBeUndefined();
     expect(script.inputs[1]?.stateDelta).toEqual([
       { op: "replace", path: "/revision", value: 2 },
-      { op: "add", path: "/sortBy", value: "total" },
-      { op: "add", path: "/sortDir", value: "desc" },
+      {
+        op: "add",
+        path: "/sortLevels",
+        value: [{ key: "total", dir: "desc" }],
+      },
     ]);
   });
 
@@ -1181,25 +1193,38 @@ describe("a question the backend asked through AG-UI", () => {
 
 describe("the state patch a shared view travels as", () => {
   it("removes a key the next state dropped", () => {
-    expect(statePatch({ page: 2, sortBy: "team" }, { page: 2 })).toEqual([
-      { op: "remove", path: "/sortBy" },
-    ]);
+    expect(
+      statePatch(
+        { page: 2, sortLevels: [{ key: "team", dir: "asc" }] },
+        { page: 2 }
+      )
+    ).toEqual([{ op: "remove", path: "/sortLevels" }]);
   });
 
   it("treats a key set to nothing as a key that is gone", () => {
     expect(
-      statePatch({ page: 2, sortBy: "team" }, { page: 2, sortBy: undefined })
-    ).toEqual([{ op: "remove", path: "/sortBy" }]);
+      statePatch(
+        { page: 2, sortLevels: [{ key: "team", dir: "asc" }] },
+        { page: 2, sortLevels: undefined }
+      )
+    ).toEqual([{ op: "remove", path: "/sortLevels" }]);
   });
 
   it("adds a key the previous state did not have", () => {
-    expect(statePatch({ page: 2 }, { page: 2, sortBy: "team" })).toEqual([
-      { op: "add", path: "/sortBy", value: "team" },
+    expect(
+      statePatch(
+        { page: 2 },
+        { page: 2, sortLevels: [{ key: "team", dir: "asc" }] }
+      )
+    ).toEqual([
+      { op: "add", path: "/sortLevels", value: [{ key: "team", dir: "asc" }] },
     ]);
   });
 
   it("says nothing about a key that arrived as nothing", () => {
-    expect(statePatch({ page: 2 }, { page: 2, sortBy: undefined })).toEqual([]);
+    expect(statePatch({ page: 2 }, { page: 2, sortLevels: undefined })).toEqual(
+      []
+    );
   });
 
   it("escapes a key that would otherwise read as a path", () => {
@@ -1411,7 +1436,11 @@ describe("what a call is bound to", () => {
       (input) => [
         started(input),
         ...calls("c1", "view.setPage", '{"page":2}'),
-        ...calls("c2", "view.setSort", '{"key":"total","dir":"asc"}'),
+        ...calls(
+          "c2",
+          "view.setSortLevels",
+          '{"levels":[{"key":"total","dir":"asc"}]}'
+        ),
         ...says("Paged and sorted."),
         finished(input),
       ],
@@ -1426,7 +1455,7 @@ describe("what a call is bound to", () => {
 
     expect(reply.results?.map((result) => result.ok)).toEqual([true, true]);
     expect(table.state.page).toBe(2);
-    expect(table.state.sortBy).toBe("total");
+    expect(table.state.sortLevels).toEqual([{ key: "total", dir: "asc" }]);
   });
 
   it("does not absorb a foreign edit after a successful call in the same run", async () => {
@@ -1449,7 +1478,11 @@ describe("what a call is bound to", () => {
       (input) => [
         started(input),
         ...calls("c1", "view.setPage", '{"page":2}'),
-        ...calls("c2", "view.setSort", '{"key":"total","dir":"asc"}'),
+        ...calls(
+          "c2",
+          "view.setSortLevels",
+          '{"levels":[{"key":"total","dir":"asc"}]}'
+        ),
         finished(input),
       ],
     ]);
@@ -1464,6 +1497,156 @@ describe("what a call is bound to", () => {
     expect(reply.results?.[0]).toMatchObject({ ok: true, revision: 2 });
     expect(reply.results?.[1]?.error?.code).toBe("revision-mismatch");
     expect(table.state.page).toBe(4);
-    expect(table.state.sortBy).toBeUndefined();
+    expect(table.state.sortLevels).toBeUndefined();
+  });
+});
+
+describe("what the reader is asked, from a payload that says less", () => {
+  /** Stop one run for the reader, and hand back what they were asked. */
+  async function asked(interrupt: {
+    reason: string;
+    payload?: unknown;
+  }): Promise<{ subject?: ApprovalSubject; question?: unknown }> {
+    const table = liveTable();
+    const seen: { subject?: ApprovalSubject; question?: unknown } = {};
+    const transport = aguiTransport({
+      connection: recorded([
+        (input) => [
+          started(input),
+          finished(input, { interrupt: { interruptId: "i1", ...interrupt } }),
+        ],
+        (input) => [started(input), finished(input)],
+      ]).connection,
+      onApprove: (subject) => {
+        seen.subject = subject;
+        return Promise.resolve(true);
+      },
+      askUser: (question) => {
+        seen.question = question;
+        return Promise.resolve({ text: "ok" });
+      },
+    });
+    await transport.send({
+      session: table.session,
+      text: "go",
+      conversation: [],
+    });
+    return seen;
+  }
+
+  it("shows a deleted row as the row alone, with no invented values", async () => {
+    const { subject } = await asked({
+      reason: "confirmation",
+      payload: { proposals: [{ rowKey: "r1" }, { rowKey: "r2", after: null }] },
+    });
+    expect(subject?.kind === "rows" && subject.proposals).toEqual([
+      { rowKey: "r1" },
+      { rowKey: "r2", after: null },
+    ]);
+    // Row by row only when the backend said the rows stand alone.
+    expect(subject?.kind === "rows" && subject.perItem).toBe(false);
+  });
+
+  it("asks about the capability when no row can be addressed", async () => {
+    const { subject } = await asked({
+      reason: "confirmation",
+      payload: {
+        capability: "orders.archive",
+        title: "Archive the orders",
+        proposals: [{ column: "total" }],
+      },
+    });
+    expect(subject).toMatchObject({
+      kind: "operation",
+      capability: "orders.archive",
+      title: "Archive the orders",
+    });
+  });
+
+  it.each(["confirmation", "input_required"])(
+    "refuses a %s that carries nothing at all",
+    async (reason) => {
+      await expect(asked({ reason })).rejects.toMatchObject({
+        code: "malformed-interrupt",
+      });
+    }
+  );
+});
+
+describe("a tool the backend ran itself", () => {
+  it("passes its result to the host and claims nothing for the table", async () => {
+    const table = liveTable();
+    const events: AgUiEvent[] = [];
+    const transport = aguiTransport({
+      connection: recorded([
+        (input) => [
+          started(input),
+          { type: "TOOL_CALL_RESULT", toolCallId: "b1", content: "42" },
+          ...says("There are 42."),
+          finished(input),
+        ],
+      ]).connection,
+      onEvent: (event) => events.push(event),
+    });
+    const reply = await transport.send({
+      session: table.session,
+      text: "how many",
+      conversation: [],
+    });
+    expect(reply.text).toBe("There are 42.");
+    expect(reply.results).toEqual([]);
+    expect(events).toContainEqual({
+      type: "TOOL_CALL_RESULT",
+      toolCallId: "b1",
+      content: "42",
+    });
+  });
+
+  it("sends the whole view again after the transport was released", async () => {
+    const close = vi.fn();
+    const table = liveTable();
+    const script = recorded([(input) => [started(input), finished(input)]]);
+    const transport = aguiTransport({
+      connection: { ...script.connection, close },
+      contextInputs: table.inputs,
+    });
+    const turn = { session: table.session, text: "hi", conversation: [] };
+    await transport.send(turn);
+    transport.disconnect?.();
+    await transport.send(turn);
+    expect(close).toHaveBeenCalledOnce();
+    expect(script.inputs[1]?.state).toMatchObject({ page: 1 });
+    expect(script.inputs[1]?.stateDelta).toBeUndefined();
+  });
+
+  it("puts a question to the panel when the host has no channel of its own", async () => {
+    const table = liveTable();
+    const script = recorded([
+      (input) => [
+        started(input),
+        finished(input, {
+          interrupt: {
+            interruptId: "i1",
+            reason: "input_required",
+            payload: { question: "Which quarter?" },
+          },
+        }),
+      ],
+      (input) => [started(input), ...says("Q3 it is."), finished(input)],
+    ]);
+    const askUser = vi.fn(() => Promise.resolve({ text: "Q3" }));
+    const reply = await aguiTransport({ connection: script.connection }).send({
+      session: table.session,
+      text: "summarise",
+      conversation: [],
+      askUser,
+    });
+    expect(askUser).toHaveBeenCalledWith(
+      expect.objectContaining({ question: "Which quarter?" })
+    );
+    expect(script.inputs[1]?.resume).toEqual([
+      { interruptId: "i1", status: "answered", payload: { text: "Q3" } },
+    ]);
+    expect(reply.text).toBe("Q3 it is.");
   });
 });

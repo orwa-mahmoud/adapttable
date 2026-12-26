@@ -11,14 +11,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   AlertIcon,
-  CancelRowIcon,
   ChevronDownIcon,
-  ChevronRightIcon,
   ChevronUpIcon,
   CloseIcon,
   DeleteRowIcon,
   DuplicateRowIcon,
-  EditRowIcon,
   FiltersIcon,
   iconForRowAction,
   iconForRowEditPart,
@@ -27,7 +24,6 @@ import {
   PinBottomIcon,
   PinTopIcon,
   RefreshIcon,
-  SaveRowIcon,
   SearchIcon,
   SelectorIcon,
   UnpinRowIcon,
@@ -47,7 +43,6 @@ const GLYPHS: readonly [
   ["SearchIcon", SearchIcon],
   ["ChevronUpIcon", ChevronUpIcon],
   ["ChevronDownIcon", ChevronDownIcon],
-  ["ChevronRightIcon", ChevronRightIcon],
   ["SelectorIcon", SelectorIcon],
   ["CloseIcon", CloseIcon],
   ["FiltersIcon", FiltersIcon],
@@ -60,9 +55,6 @@ const GLYPHS: readonly [
   ["PinBottomIcon", PinBottomIcon],
   ["UnpinRowIcon", UnpinRowIcon],
   ["MoreVerticalIcon", MoreVerticalIcon],
-  ["EditRowIcon", EditRowIcon],
-  ["SaveRowIcon", SaveRowIcon],
-  ["CancelRowIcon", CancelRowIcon],
 ];
 
 describe("icons", () => {
@@ -106,6 +98,15 @@ describe("icons", () => {
       expect(svg, name).toHaveClass("icon-cls");
       expect(svg, name).toHaveStyle({ color: "rgb(255, 0, 0)" });
     }
+  });
+
+  it("points the pin to the bottom down, and the one to the top up", () => {
+    const transformOf = (key: string) => {
+      const { container } = render(<>{iconForRowAction({ key })}</>);
+      return container.querySelector("svg")!.style.transform;
+    };
+    expect(transformOf(PIN_BOTTOM_ACTION_KEY)).toBe("rotate(180deg)");
+    expect(transformOf(PIN_TOP_ACTION_KEY)).toBe("");
   });
 
   it("keeps a host icon and maps built-in keys to this kit's glyphs", () => {

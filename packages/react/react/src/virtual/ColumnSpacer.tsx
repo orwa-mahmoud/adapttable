@@ -6,6 +6,7 @@
  * because it is scaffolding, not data — a screen reader walking the row would
  * otherwise meet two blank cells whose only job is width.
  */
+
 import type { ColumnSpacerSide } from "@adapttable/core/binding";
 import type { ReactElement } from "react";
 

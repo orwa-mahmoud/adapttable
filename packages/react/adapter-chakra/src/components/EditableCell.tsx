@@ -7,11 +7,15 @@ import {
   type KitCellInputProps,
   multiDraftFromSelect,
   readMultiDraft,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import { Input as ChakraInput } from "@chakra-ui/react";
 
 import { editableCellSlots } from "./kitControls";
 import { Checkbox as ChakraCheckbox, NativeSelect } from "./primitives";
+
+/** Chakra's 44 px field in a card, where it is a touch target. */
+const useFieldSize = (): "sm" | "lg" => (useMobileTarget() ? "lg" : "sm");
 
 function Checkbox({
   ctrl,
@@ -21,7 +25,6 @@ function Checkbox({
   onCheckedChange,
   onKeyDown,
 }: Readonly<KitCellCheckboxProps>) {
-  "use no memo";
   return (
     <ChakraCheckbox
       size="sm"
@@ -37,7 +40,6 @@ function Checkbox({
 }
 
 function Options({ ctrl }: Readonly<Pick<KitCellEditorProps, "ctrl">>) {
-  "use no memo";
   return ctrl.selectOptions.map((option) => (
     <option key={option.value} value={option.value}>
       {option.label}
@@ -51,11 +53,10 @@ function MultiSelect({
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
   return (
     <NativeSelect
       multiple
-      size="sm"
+      size={useFieldSize()}
       w="100%"
       aria-label={label}
       data-adapttable-part="edit-cell-editor"
@@ -77,10 +78,9 @@ function Select({
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
   return (
     <NativeSelect
-      size="sm"
+      size={useFieldSize()}
       w="100%"
       aria-label={label}
       data-adapttable-part="edit-cell-editor"
@@ -103,14 +103,14 @@ function Input({
   type,
   onKeyDown,
 }: Readonly<KitCellInputProps>) {
-  "use no memo";
+  const { focusRef } = ctrl;
   return (
     <ChakraInput
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       aria-label={label}
-      size="sm"
+      size={useFieldSize()}
       type={type}
       value={ctrl.draft}
       onChange={(event) => ctrl.setDraft(event.target.value)}

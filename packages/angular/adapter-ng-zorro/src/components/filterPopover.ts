@@ -1,5 +1,7 @@
 /** The lightweight, anchored NG-ZORRO filter popover, without a backdrop. */
 import {
+  AdaptComposingKeys,
+  AdaptPanelFocus,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
 } from "@adapttable/angular/adapter";
@@ -31,7 +33,14 @@ import {
 /** @internal */
 @Component({
   selector: "adapt-filter-popover",
-  imports: [NgTemplateOutlet, NzButtonModule, NzCardModule, NzPopoverModule],
+  imports: [
+    AdaptComposingKeys,
+    AdaptPanelFocus,
+    NgTemplateOutlet,
+    NzButtonModule,
+    NzCardModule,
+    NzPopoverModule,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -60,8 +69,12 @@ import {
       @if (p.open) {
         <section
           #card
+          adaptComposingKeys
+          adaptPanelFocus
           [dir]="p.dir ?? 'ltr'"
           [attr.data-dir]="p.dir ?? 'ltr'"
+          role="dialog"
+          [attr.aria-label]="p.labels.filters"
           [style.max-height.px]="availableHeight()"
           style="display: flex; flex-direction: column; width: 340px; max-width: calc(100vw - 64px); max-height: min(560px, 70dvh)"
         >
@@ -75,6 +88,7 @@ import {
               }}
             </h3>
             <button
+              data-adapttable-part="filters-clear"
               nz-button
               nzType="link"
               nzSize="small"
@@ -94,10 +108,11 @@ import {
             style="display: flex; flex: none; justify-content: flex-end; padding-block-start: 12px"
           >
             <button
+              data-adapttable-part="filters-done"
               nz-button
               nzType="primary"
               type="button"
-              (click)="p.onClose()"
+              (click)="done()"
             >
               {{ p.labels.filtersDone }}
             </button>
@@ -191,5 +206,13 @@ export class AdaptFilterPopover {
         document.removeEventListener("keydown", onKey);
       });
     });
+  }
+
+  /** Done goes away with the card, so the focus goes back to the button. */
+  protected done(): void {
+    this.props().onClose();
+    this.anchor()
+      .nativeElement.querySelector<HTMLElement>('button, [role="button"]')
+      ?.focus();
   }
 }

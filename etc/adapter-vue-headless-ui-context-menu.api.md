@@ -4,13 +4,13 @@
 
 ```ts
 
+import { ContextMenuFactory } from '@adapttable/vue/adapter';
 import { ContextMenuItem } from '@adapttable/vue';
 import { ContextMenuOptions } from '@adapttable/vue/features';
 import { ContextMenuTarget } from '@adapttable/vue';
-import { TableFeature } from '@adapttable/vue';
 
-// @public (undocumented)
-export function contextMenu<TRow>(options?: boolean | ContextMenuOptions<TRow>): TableFeature<TRow>;
+// @public
+export const contextMenu: ContextMenuFactory;
 
 export { ContextMenuItem }
 

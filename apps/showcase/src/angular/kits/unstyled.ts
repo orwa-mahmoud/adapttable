@@ -8,9 +8,11 @@ import {
 } from "@adapttable/angular-unstyled/assistant";
 import { batchEditing } from "@adapttable/angular-unstyled/batch-editing";
 import { bulkActions } from "@adapttable/angular-unstyled/bulk-actions";
+import { cards } from "@adapttable/angular-unstyled/cards";
 import { cellNavigation } from "@adapttable/angular-unstyled/cell-navigation";
 import { cellSpan } from "@adapttable/angular-unstyled/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/angular-unstyled/column-groups";
+import { columnLayout } from "@adapttable/angular-unstyled/column-layout";
 import { columnMenu } from "@adapttable/angular-unstyled/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/angular-unstyled/column-selection";
 import { commandPalette } from "@adapttable/angular-unstyled/command-palette";
@@ -45,11 +47,13 @@ import {
   AdaptSavedViewsPanel,
   savedViews,
 } from "@adapttable/angular-unstyled/saved-views";
+import { search } from "@adapttable/angular-unstyled/search";
 import { selection } from "@adapttable/angular-unstyled/selection";
 import { selectionStats } from "@adapttable/angular-unstyled/selection-stats";
 import { sidePanel } from "@adapttable/angular-unstyled/side-panel";
 import { statusBar } from "@adapttable/angular-unstyled/status-bar";
 import { tree } from "@adapttable/angular-unstyled/tree";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { virtualize } from "@adapttable/angular-unstyled/virtualize";
 
 import type { ShowcaseKit } from "../showcaseKit";
@@ -71,10 +75,14 @@ export const kit = {
   connectionField: ShowcaseConnectionField,
   assistantSelect: AdaptAssistantLanguageChip,
   savedViewsPanel: AdaptSavedViewsPanel,
+  cards,
+  search,
+  urlState,
   bulkActions,
   cellNavigation,
   cellSpan,
   collapsibleColumnGroups,
+  columnLayout,
   columnMenu,
   columnSelectionCheckbox,
   densityChooser,

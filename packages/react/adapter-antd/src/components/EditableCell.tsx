@@ -10,27 +10,49 @@ import {
 } from "@adapttable/react/adapter";
 import {
   Checkbox as AntCheckbox,
+  type CheckboxRef,
   Input as AntInput,
+  type InputRef,
+  type RefSelectProps,
   Select as AntSelect,
 } from "antd";
+import type { CSSProperties } from "react";
 
 import { editableCellSlots } from "./kitControls";
+import { useMobileTarget } from "./mobileTarget";
+import { useSteadyRef } from "./useSteadyRef";
 
 const FULL_WIDTH = { width: "100%" } as const;
+
+/**
+ * antd's large field in a card, held to a 44 px touch target there; the
+ * kit's small field in the table.
+ */
+function useFieldSize(style?: CSSProperties) {
+  const target = useMobileTarget();
+  return target
+    ? ({
+        size: "large",
+        style: { ...style, minHeight: target.minHeight },
+      } as const)
+    : ({ size: "small", style } as const);
+}
 
 const statusOf = (error: unknown) =>
   error === undefined ? undefined : "error";
 
 function Checkbox({
+  ctrl,
   label,
   aria,
   checked,
   onCheckedChange,
   onKeyDown,
 }: Readonly<KitCellCheckboxProps>) {
-  "use no memo";
+  const field = useSteadyRef<CheckboxRef>(ctrl.focusRef);
   return (
     <AntCheckbox
+      ref={field}
       data-adapttable-part="edit-cell-editor"
       aria-label={label}
       checked={checked}
@@ -54,17 +76,16 @@ function MultiSelect({
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
+  const field = useSteadyRef<RefSelectProps>(ctrl.focusRef);
   return (
     <AntSelect
       mode="multiple"
       status={statusOf(ctrl.error)}
-      ref={ctrl.focusRef}
+      ref={field}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       aria-label={label}
-      size="small"
-      style={FULL_WIDTH}
+      {...useFieldSize(FULL_WIDTH)}
       options={optionsOf(ctrl)}
       value={readMultiDraft(ctrl.draft)}
       onChange={(values: string[]) => ctrl.setDraft(formatMultiDraft(values))}
@@ -80,16 +101,15 @@ function Select({
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
+  const field = useSteadyRef<RefSelectProps>(ctrl.focusRef);
   return (
     <AntSelect
       status={statusOf(ctrl.error)}
-      ref={ctrl.focusRef}
+      ref={field}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       aria-label={label}
-      size="small"
-      style={FULL_WIDTH}
+      {...useFieldSize(FULL_WIDTH)}
       options={optionsOf(ctrl)}
       value={ctrl.draft}
       onChange={(value: string) => ctrl.setDraft(value)}
@@ -106,15 +126,15 @@ function Input({
   type,
   onKeyDown,
 }: Readonly<KitCellInputProps>) {
-  "use no memo";
+  const field = useSteadyRef<InputRef>(ctrl.focusRef);
   return (
     <AntInput
       status={statusOf(ctrl.error)}
-      ref={ctrl.focusRef}
+      ref={field}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       aria-label={label}
-      size="small"
+      {...useFieldSize()}
       type={type}
       value={ctrl.draft}
       onChange={(event) => ctrl.setDraft(event.target.value)}

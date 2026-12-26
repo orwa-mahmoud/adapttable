@@ -51,6 +51,7 @@ export type {
   UpdatePatch,
   UpsertPatch,
 } from "@adapttable/core";
+export type { RowPatchUpdater } from "@adapttable/core/stream";
 export {
   isStreamLive,
   isStreamSettled,

@@ -36,7 +36,7 @@ test("keeps nested select keyboard dismissal inside the header filter", async ({
     .first();
   await trigger.focus();
   await trigger.press("Enter");
-  const panel = page.locator(part("filters-popover"));
+  const panel = page.locator(part("filter-header-cell"));
   const operator = panel.locator(
     `${part("filter-operator")} input:not([type=hidden])`
   );

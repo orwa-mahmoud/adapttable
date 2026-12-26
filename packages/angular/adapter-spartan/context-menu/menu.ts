@@ -4,29 +4,22 @@
 import {
   AdaptContextMenuChrome,
   AdaptControl,
-  ADAPTTABLE_CONTEXT_MENU,
+  AdaptMenuKeys,
+  AdaptPanelFocus,
+  closeOnEscape,
+  type ContextMenuItemSlotProps,
   type ContextMenuSlots,
-  injectTableContextMenu,
+  type ContextMenuSurfaceSlotProps,
+  injectLiveContextMenu,
   type TableContextMenuOptions,
 } from "@adapttable/angular/adapter";
 import {
   ɵHlmButton as HlmButton,
   ɵHlmPopoverLabel as HlmPopoverLabel,
 } from "@adapttable/spartan";
-import {
-  afterRenderEffect,
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  type ElementRef,
-  inject,
-  input,
-  viewChild,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { BrnPopover, BrnPopoverContent } from "@spartan-ng/brain/popover";
-
-const SEPARATOR_PROPS = {};
+import { BrnSeparator } from "@spartan-ng/brain/separator";
 
 /** One entry. */
 @Component({
@@ -51,25 +44,20 @@ const SEPARATOR_PROPS = {};
 })
 export class AdaptContextMenuItem {
   /** The entry and the action that closes the menu first. */
-  readonly props = input.required<{
-    readonly item: {
-      readonly label: string;
-      readonly disabled?: boolean;
-      readonly danger?: boolean;
-    };
-    readonly onSelect: () => void;
-  }>();
+  readonly props = input.required<ContextMenuItemSlotProps>();
 }
 
 /** The divider between groups of entries. */
 @Component({
   selector: "adapt-context-menu-separator",
+  imports: [BrnSeparator],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <hr
+    <div
+      brnSeparator
+      class="at-spartan-separator"
       data-adapttable-part="context-menu-separator"
-      style="border: 0; border-top: 1px solid currentColor"
-    />
+    ></div>
   `,
 })
 export class AdaptContextMenuSeparator {
@@ -81,12 +69,20 @@ export class AdaptContextMenuSeparator {
 @Component({
   selector: "adapt-context-menu-surface",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdaptControl, BrnPopover, BrnPopoverContent, HlmPopoverLabel],
+  imports: [
+    AdaptMenuKeys,
+    AdaptPanelFocus,
+    AdaptControl,
+    BrnPopover,
+    BrnPopoverContent,
+    HlmPopoverLabel,
+  ],
   template: `
     <div
       brnPopover
       [adaptHlmPopoverLabel]="props().label"
       state="open"
+      align="start"
       [attachTo]="props().at"
       (stateChanged)="$event === 'closed' && props().onClose()"
     >
@@ -94,20 +90,21 @@ export class AdaptContextMenuSeparator {
         <div
           class="at-spartan-surface at-spartan-popover"
           data-adapttable-kit="spartan"
-          #menu
           role="menu"
           tabindex="-1"
           data-adapttable-part="context-menu"
           [attr.aria-label]="props().label"
           [class]="props().className"
           [style.min-width.px]="180"
-          (keydown)="onKey($event)"
+          adaptMenuKeys
+          adaptPanelFocus
+          (keydown.escape)="escape($event, props().onClose)"
         >
           @for (row of props().rows; track row.item.key) {
             @if (row.item.separatorBefore === true) {
               <ng-container
                 [adaptControl]="props().Separator"
-                [adaptControlProps]="separatorProps"
+                [adaptControlProps]="row"
               />
             }
             <ng-container
@@ -121,65 +118,15 @@ export class AdaptContextMenuSeparator {
 })
 export class AdaptContextMenuSurface {
   /** The chrome's surface props. */
-  readonly props = input.required<{
-    readonly at: { readonly x: number; readonly y: number };
-    readonly label: string;
-    readonly onClose: () => void;
-    readonly className?: string;
-    readonly rows: readonly {
-      readonly item: {
-        readonly key: string;
-        readonly separatorBefore?: boolean;
-      };
-      readonly onSelect: () => void;
-    }[];
-    readonly Item: ContextMenuSlots["Item"];
-    readonly Separator: ContextMenuSlots["Separator"];
-  }>();
-  private readonly menu = viewChild<ElementRef<HTMLElement>>("menu");
-  /** The divider takes no fields. */
-  protected readonly separatorProps = SEPARATOR_PROPS;
+  readonly props = input.required<ContextMenuSurfaceSlotProps>();
 
-  constructor() {
-    afterRenderEffect(() => {
-      this.entries()[0]?.focus();
-    });
-  }
-
-  /** Arrows walk the entries. Escape closes. */
-  protected onKey(event: KeyboardEvent): void {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      this.props().onClose();
-      return;
-    }
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-    event.preventDefault();
-    const items = this.entries();
-    if (items.length === 0) return;
-    const at = items.indexOf(document.activeElement as HTMLElement);
-    const step = event.key === "ArrowDown" ? 1 : -1;
-    items[(at + step + items.length) % items.length]?.focus();
-  }
-
-  private entries(): HTMLElement[] {
-    return [
-      ...(this.menu()?.nativeElement.querySelectorAll<HTMLElement>(
-        '[role="menuitem"]'
-      ) ?? []),
-    ];
-  }
+  /** Escape closes the menu and goes no further. */
+  protected readonly escape = closeOnEscape;
 }
 
-const SLOTS: ContextMenuSlots = {
-  Surface: AdaptContextMenuSurface,
-  Item: AdaptContextMenuItem,
-  Separator: AdaptContextMenuSeparator,
-};
-
 /**
- * The live menu: it follows `injectTableContextMenu`, publishes the
- * region handlers, and draws the chrome.
+ * The live menu: `injectLiveContextMenu` hands the table its region
+ * handlers, and the chrome draws what is open.
  */
 @Component({
   selector: "adapt-context-menu-live",
@@ -198,19 +145,12 @@ const SLOTS: ContextMenuSlots = {
 export class AdaptContextMenuLive<TRow> {
   /** The table's menu options. */
   readonly props = input.required<TableContextMenuOptions<TRow>>();
-  private readonly options = computed(() => this.props());
   /** The open state, the entries and the region handlers. */
-  readonly menu = injectTableContextMenu(this.options);
+  readonly menu = injectLiveContextMenu(this.props);
   /** The kit's surface, entries and divider. */
-  readonly slots = SLOTS;
-  private readonly region = inject(ADAPTTABLE_CONTEXT_MENU, { optional: true });
-
-  constructor() {
-    effect((onCleanup) => {
-      this.region?.set(this.menu().region);
-      onCleanup(() => {
-        this.region?.set(null);
-      });
-    });
-  }
+  readonly slots: ContextMenuSlots = {
+    Surface: AdaptContextMenuSurface,
+    Item: AdaptContextMenuItem,
+    Separator: AdaptContextMenuSeparator,
+  };
 }

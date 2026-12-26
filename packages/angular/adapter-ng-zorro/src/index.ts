@@ -42,6 +42,7 @@ export {
 } from "./components/fillHandle";
 export { AdaptFilterDrawer, AdaptFiltersForm } from "./components/filterPanel";
 export { AdaptFilterPopover } from "./components/filterPopover";
+export { AdaptFiltersControl } from "./components/filtersControl";
 export {
   AdaptGroupHeaderCard,
   AdaptGroupHeaderRow,
@@ -60,8 +61,12 @@ export {
 export { AdaptPaginationFooter } from "./components/paginationFooter";
 export { AdaptPivotPanel } from "./components/pivotPanel";
 export { AdaptPivotRowHeader } from "./components/pivotRowHeader";
+export { AdaptRowActions } from "./components/rowActionButtons";
 export { AdaptSavedViewsMenu } from "./components/savedViewsMenu";
 export { AdaptSavedViewsPanel } from "./components/savedViewsPanel";
+export { AdaptSearchField } from "./components/searchField";
+export { AdaptSelectionCheckbox } from "./components/selectionCheckbox";
+export { AdaptSortChoice } from "./components/sortChoice";
 export { AdaptTableRegion } from "./components/tableRegion";
 export { AdaptTableSkeleton } from "./components/tableSkeleton";
 export {

@@ -31,7 +31,6 @@ function cached(extra: Partial<DataTableProps<Row>>) {
               data,
               columns: [{ key: "name" }],
               rowKey: (row) => row.id,
-              urlSync: false,
               searchable: false,
               forceMobile: false,
               ...extra,
@@ -96,6 +95,8 @@ describe("Ant Design Vue cached widget lifetime", () => {
       await tick();
       expect(input.getAttribute("aria-expanded")).toBe("true");
       const stale = option(panel, "Grace");
+      // Outside the panel, whose scrolling body would cut it off.
+      expect(panel.contains(stale)).toBe(false);
       view.active.value = false;
       await tick();
       await vi.waitFor(() =>

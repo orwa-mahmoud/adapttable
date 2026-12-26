@@ -12,9 +12,11 @@
  * module names the React fill for it (`…Draw`), which a fill names when it
  * fills the slot, and each table asks with its own rows' props.
  */
+
 import type { CellEdit } from "@adapttable/core";
 import {
   BULK_BAR as NEUTRAL_BULK_BAR,
+  type CardLineItem,
   type CellNavLiveSlotProps as NeutralCellNavLiveSlotProps,
   type ChromeBodySlotProps as NeutralChromeBodySlotProps,
   type ChromeExtraSlotProps as NeutralChromeExtraSlotProps,
@@ -90,7 +92,6 @@ import type {
 import type { SelectionState } from "../selection/useSelection";
 import type { DataTableShellResult } from "../shell/shellContract";
 import type { TreeCellProps } from "../tree/TreeCell";
-import type { UrlStateAdapter } from "../url/adapter";
 import type { UseSavedViewsOptions } from "../url/useSavedViews";
 import type { ChromeBodyData } from "../virtual/chromeBodyShared";
 import type { KeyedVirtualization } from "../virtual/useTableVirtualization";
@@ -266,6 +267,11 @@ export const VIEW_BODY = NEUTRAL_VIEW_BODY as RowSlotKey<ViewBodyDraw>;
 export interface KeyedWindow extends KeyedVirtualization {
   /** Scroll the window so the entry at `index` is rendered. */
   scrollToIndex?: (index: number) => void;
+  /**
+   * The page is being printed, for a kit that gave `printBox`: draw every
+   * entry, with no spacer.
+   */
+  printing?: boolean;
 }
 
 /**
@@ -289,6 +295,18 @@ export type KeyedWindowSlotProps = NeutralKeyedWindowSlotProps<
    * the rows on screen.
    */
   listRoot?: RefObject<Element | null>;
+  /**
+   * The list's entries, when it is a card list: the window then counts the
+   * lines its grid draws, read from the `cards` part inside `listRoot`.
+   * `keys` are not read; the window's indexes, its measure callback and its
+   * scroll all speak in these entries.
+   */
+  cards?: readonly CardLineItem[];
+  /**
+   * The box the table's rows scroll in, if they have one, for a kit that draws
+   * its own body. With it the window follows the page's printing.
+   */
+  printBox?: () => HTMLElement | null;
 };
 
 /**
@@ -433,11 +451,7 @@ export type FullscreenLiveSlotProps = NeutralFullscreenLiveSlotProps<
  */
 export type ChromeExtraSlotProps<TRow = never> = NeutralChromeExtraSlotProps<
   TableChrome<TRow>,
-  ComposedTableProps<TRow> & {
-    urlAdapter?: UrlStateAdapter;
-    urlSync?: boolean;
-    urlKey?: string;
-  },
+  ComposedTableProps<TRow>,
   ReactNode
 >;
 

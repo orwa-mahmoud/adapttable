@@ -54,7 +54,6 @@ function Select({
   style: _style,
   ...rest
 }: Readonly<KitSelectProps>) {
-  "use no memo";
   const classOf = usePartClass();
   const parts = choiceParts[rootPart];
   return (

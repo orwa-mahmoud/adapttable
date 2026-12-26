@@ -232,6 +232,55 @@ describe("watchOverlayDismiss", () => {
     stop();
   });
 
+  it("marks the Escape it answers as handled", () => {
+    const { overlay } = mount();
+    const stop = watchOverlayDismiss(document, selector, vi.fn());
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    overlay.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(true);
+    stop();
+  });
+
+  it("closes the overlay opened last, one Escape at a time", () => {
+    mount();
+    const first = vi.fn();
+    const last = vi.fn();
+    const stopFirst = watchOverlayDismiss(document, selector, first);
+    const stopLast = watchOverlayDismiss(document, selector, last);
+    const press = () =>
+      document.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", cancelable: true })
+      );
+    press();
+    expect(last).toHaveBeenCalledTimes(1);
+    expect(first).not.toHaveBeenCalled();
+    stopLast();
+    press();
+    expect(first).toHaveBeenCalledTimes(1);
+    stopFirst();
+  });
+
+  it("tells only the overlay it closed, also when two count the same as inside", () => {
+    mount();
+    const stays = vi.fn();
+    const closed = vi.fn();
+    const stopFirst = watchOverlayDismiss(document, selector, vi.fn(), {
+      afterEscape: stays,
+    });
+    // The second one stops watching as it closes.
+    const stopLast = watchOverlayDismiss(document, selector, () => stopLast(), {
+      afterEscape: closed,
+    });
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect(stays).not.toHaveBeenCalled();
+    stopFirst();
+  });
+
   it("treats what contains says is inside as inside", async () => {
     const { outside } = mount();
     const dismiss = vi.fn();

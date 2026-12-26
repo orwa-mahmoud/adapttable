@@ -29,6 +29,11 @@ export function choosePackageManager(files: readonly string[]): PackageManager {
   return "npm";
 }
 
+/** A package as a shell takes it: a range like `>=8 <10` needs quotes. */
+function shellWord(spec: string): string {
+  return /[\s<>|*]/.test(spec) ? `"${spec}"` : spec;
+}
+
 /**
  * Build the install command for a manager + package list.
  *
@@ -41,7 +46,7 @@ export function installCommand(
   pm: PackageManager,
   packages: readonly string[]
 ): string {
-  const list = packages.join(" ");
+  const list = packages.map(shellWord).join(" ");
   switch (pm) {
     case "pnpm":
       return `pnpm add ${list}`;

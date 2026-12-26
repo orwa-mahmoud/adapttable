@@ -7,7 +7,10 @@
  * for one frame on every load, and under SSR (no `ResizeObserver`) it would
  * stay there.
  */
-import { type RefObject, useEffect, useState } from "react";
+
+import { type RefObject, useEffect } from "react";
+
+import { useChangedState } from "../hooks/useChangedState";
 
 /**
  * Track the content width of an element.
@@ -20,7 +23,7 @@ export function useElementWidth(
   ref: RefObject<HTMLElement | null>,
   enabled = true
 ): number | undefined {
-  const [width, setWidth] = useState<number | undefined>(undefined);
+  const [width, setWidth] = useChangedState<number | undefined>(undefined);
 
   useEffect(() => {
     if (!enabled) {
@@ -38,7 +41,7 @@ export function useElementWidth(
     return () => {
       observer.disconnect();
     };
-  }, [enabled, ref]);
+  }, [enabled, ref, setWidth]);
 
   return enabled ? width : undefined;
 }

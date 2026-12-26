@@ -7,6 +7,7 @@
  * carry them without a per-kit copy. The shapes are `@adapttable/core`'s, so
  * every binding draws the same glyph.
  */
+
 import {
   ASSISTANT_ACTIONS_ICON,
   ASSISTANT_AVATAR_ICON,
@@ -25,13 +26,16 @@ import type { ReactElement } from "react";
 
 import { IconSvg } from "../iconSvg";
 
+/** A face fills its mark, over any size a kit gives the icons of a button. */
+const FILL = { inlineSize: "100%", blockSize: "100%" };
+
 /**
  * The assistant's face, for a host that has not supplied one.
  *
  * @internal
  */
 export function AssistantAvatar(): ReactElement {
-  return <IconSvg icon={ASSISTANT_AVATAR_ICON} />;
+  return <IconSvg icon={ASSISTANT_AVATAR_ICON} style={FILL} />;
 }
 
 /**
@@ -40,7 +44,7 @@ export function AssistantAvatar(): ReactElement {
  * @internal
  */
 export function PersonAvatar(): ReactElement {
-  return <IconSvg icon={PERSON_AVATAR_ICON} />;
+  return <IconSvg icon={PERSON_AVATAR_ICON} style={FILL} />;
 }
 
 /** Settings. @internal */

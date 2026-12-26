@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { REORDER_COLUMN_KEY } from "../columns/columnMenuModel";
 import type { ColumnMetadata } from "../contracts/columns";
+import type { SortLevel } from "../contracts/query";
 import type { GroupingPanelInteractions } from "../grouping/groupingPanelModel";
 import { groupingPanelState } from "../grouping/groupingPanelState";
 import { defaultLabels } from "../labels";
@@ -15,6 +16,7 @@ import {
   applyFeatureNoticesAttribute,
   cardSetSize,
   chromeBodyRegion,
+  chromeEmptyUnderHeader,
   chromeEmptyVariant,
   chromeFeatureNotices,
   type ChromeFeatureNoticesInput,
@@ -94,6 +96,32 @@ describe("chromeEmptyVariant", () => {
   });
 });
 
+describe("chromeEmptyUnderHeader", () => {
+  const filtered = {
+    body: "empty",
+    emptyVariant: "noResults",
+    headerFilters: true,
+    isMobile: false,
+  } as const;
+
+  it("keeps the header when a filter in it matched nothing", () => {
+    expect(chromeEmptyUnderHeader(filtered)).toBe(true);
+  });
+
+  it("leaves every other table as its body region says", () => {
+    expect(chromeEmptyUnderHeader({ ...filtered, headerFilters: false })).toBe(
+      false
+    );
+    expect(
+      chromeEmptyUnderHeader({ ...filtered, emptyVariant: "noData" })
+    ).toBe(false);
+    expect(chromeEmptyUnderHeader({ ...filtered, isMobile: true })).toBe(false);
+    for (const body of ["skeleton", "mobile", "desktop"] as const) {
+      expect(chromeEmptyUnderHeader({ ...filtered, body })).toBe(false);
+    }
+  });
+});
+
 describe("chromeIsRefreshing", () => {
   it("is true only for a background fetch", () => {
     expect(
@@ -143,6 +171,10 @@ describe("chromeShowFooter", () => {
     expect(chromeShowFooter({ ...base, total: 12 })).toBe(true);
     expect(chromeShowFooter({ ...base, isLoading: true })).toBe(true);
     expect(chromeShowFooter({ ...base, isFetching: true })).toBe(true);
+  });
+
+  it("shows for a source that pages without a count", () => {
+    expect(chromeShowFooter({ ...base, pageCount: 1 })).toBe(true);
   });
 
   it("hides with nothing to count, on error, or when not paged", () => {
@@ -452,30 +484,42 @@ describe("scrollResetKeys", () => {
       scrollResetKeys(
         {
           search: "ada",
-          sortBy: "name",
-          sortDir: "desc",
+          sortLevels: [{ key: "name", dir: "desc" }],
           paginationMode: "paged",
           page: 3,
         },
         2
       )
-    ).toEqual(["ada", "name", "desc", 3, 2]);
+    ).toEqual(["ada", expect.any(String), 3, 2]);
     expect(
       scrollResetKeys(
         {
           search: "",
-          sortBy: undefined,
-          sortDir: undefined,
+          sortLevels: [],
           paginationMode: "infinite",
           page: 7,
         },
         0
       )
-    ).toEqual(["", "", "", 1, 0]);
+    ).toEqual(["", expect.any(String), 1, 0]);
+  });
+
+  it("changes with any level of the sort, and not with a new list of the same", () => {
+    const keys = (...levels: SortLevel[]) =>
+      scrollResetKeys(
+        { search: "", sortLevels: levels, paginationMode: "paged", page: 1 },
+        0
+      );
+    const name: SortLevel = { key: "name", dir: "asc" };
+    const age: SortLevel = { key: "age", dir: "asc" };
+    expect(keys({ ...name }, age)).toEqual(keys(name, { ...age }));
+    expect(keys(name)).not.toEqual(keys());
+    expect(keys(name, age)).not.toEqual(keys(name));
+    expect(keys(name, { ...age, dir: "desc" })).not.toEqual(keys(name, age));
   });
 
   it("reads an infinite list as its first page, so turning page one into cards does not scroll", () => {
-    const view = { search: "", sortBy: undefined, sortDir: undefined };
+    const view = { search: "", sortLevels: [] };
     expect(
       scrollResetKeys({ ...view, paginationMode: "infinite", page: 4 }, 0)
     ).toEqual(

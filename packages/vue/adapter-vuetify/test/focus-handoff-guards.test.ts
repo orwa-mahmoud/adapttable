@@ -1,6 +1,5 @@
+import { finishOverlayFocus } from "@adapttable/vue/adapter";
 import { nextTick } from "vue";
-
-import { finishOverlayFocus } from "../src/actions/focusHandoff";
 
 afterEach(() => document.body.replaceChildren());
 

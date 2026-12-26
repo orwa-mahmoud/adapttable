@@ -38,6 +38,7 @@ import {
   type TableUrlState,
   type TableUrlStateOptions,
 } from "../url/tableUrlState";
+import { withSourceData } from "./sourceData";
 import { injectSourceMode } from "./sourceMode";
 
 /**
@@ -68,7 +69,7 @@ export interface FrontendDataOptions<TRow> extends Omit<
   /** Active locale for `i18n` column paths. */
   readonly locale?: MaybeSignalOptional<string>;
   /** Pagination mode. Defaults to `"auto"` (mobile → infinite). */
-  readonly paginationMode?: MaybeSignal<PaginationMode>;
+  readonly paginationMode?: MaybeSignalOptional<PaginationMode>;
   /** A loading flag to show, when the rows come from a request. */
   readonly isLoading?: MaybeSignalOptional<boolean>;
   /** A fetching flag to show, when the rows come from a request. */
@@ -187,10 +188,11 @@ export function frontendDataWith<TRow>(
     { injector }
   );
 
+  const { state: viewState, ...changes } = url;
   return computed(() => {
     const current = frame();
-    const state = url.state();
-    return {
+    const state = viewState();
+    const table: TableSource<TRow> = {
       rows: current.rows,
       allFilteredRows: current.allFilteredRows,
       allSearchedRows: current.allSearchedRows,
@@ -209,27 +211,14 @@ export function frontendDataWith<TRow>(
       limit: state.limit,
       defaultLimit: state.defaultLimit,
       search: state.search,
-      sortBy: state.sortBy,
-      sortDir: state.sortDir,
       sortLevels: state.sortLevels,
       groupBy: state.groupBy,
       groupAggregateOverrides: state.groupAggregateOverrides,
       extra: state.extra,
       filterTree: state.filterTree,
-      setPage: url.setPage,
-      setLimit: url.setLimit,
-      setSort: url.setSort,
-      setGroupBy: url.setGroupBy,
-      initializeGroupBy: url.initializeGroupBy,
-      setGroupAggregateOverrides: url.setGroupAggregateOverrides,
-      toggleSortLevel: url.toggleSortLevel,
-      setSearch: url.setSearch,
-      setExtra: url.setExtra,
-      setExtras: url.setExtras,
-      setFilterTree: url.setFilterTree,
-      clearExtras: url.clearExtras,
-      clearAll: url.clearAll,
+      ...changes,
       tableEngine: source.engine,
     };
+    return withSourceData(table, readMaybe(options.data));
   });
 }

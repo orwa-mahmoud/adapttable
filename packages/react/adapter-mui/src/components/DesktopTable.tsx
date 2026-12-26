@@ -1,8 +1,6 @@
 /** The desktop `<table>`, drawn by the binding with MUI's table elements. */
 import {
   createDesktopTable,
-  groupedHeaderCellStyle,
-  type KitCheckboxProps,
   type KitDesktopCellProps,
   type KitDesktopHeaderCellProps,
   type KitDesktopPaint,
@@ -11,10 +9,12 @@ import {
   PIN_Z,
   pinnedEdgeCellStyle,
   type SharedTableRenderProps,
+  tintedSurface,
+  useEventCallback,
 } from "@adapttable/react/adapter";
 import {
   Box,
-  Checkbox as MuiCheckbox,
+  type SxProps,
   Table,
   TableBody,
   TableCell,
@@ -22,24 +22,10 @@ import {
   TableHead,
   TableRow,
   TableSortLabel,
+  type Theme,
   useTheme,
 } from "@mui/material";
-import {
-  type ComponentProps,
-  type CSSProperties,
-  type ReactNode,
-  useCallback,
-  useRef,
-} from "react";
-
-import { RowActionButtons } from "./RowActionButtons";
-
-/** Map a destructive colour token to MUI's `"error"` palette, else default. */
-export function muiColor(color: string | undefined): "default" | "error" {
-  return color === "danger" || color === "red" || color === "error"
-    ? "error"
-    : "default";
-}
+import { type CSSProperties, type ReactNode } from "react";
 
 export interface SharedProps<TRow> extends SharedTableRenderProps<TRow> {
   /** The kit's size token for the table. */
@@ -67,18 +53,7 @@ export interface SharedProps<TRow> extends SharedTableRenderProps<TRow> {
 export function useStableToggle(
   target: { toggle: (id: string) => void } | null | undefined
 ): (id: string) => void {
-  const ref = useRef(target);
-  ref.current = target;
-  return useCallback((id: string) => ref.current?.toggle(id), []);
-}
-
-/**
- * A pinned body cell: the paper surface, with the row's hover or selected tint
- * laid over it through `--adapttable-pin-tint`, so the cell lights up with the
- * rest of its row.
- */
-function pinnedBodyPaint(paper: string): string {
-  return `linear-gradient(var(--adapttable-pin-tint, transparent), var(--adapttable-pin-tint, transparent)), ${paper}`;
+  return useEventCallback((id: string) => target?.toggle(id));
 }
 
 const RESIZE_HANDLE: CSSProperties = {
@@ -101,14 +76,35 @@ const RESIZE_HANDLE: CSSProperties = {
 function usePaint(stickyHeader: boolean): KitDesktopPaint {
   const theme = useTheme();
   const palette = (theme.vars ?? theme).palette;
+  let kept = paints.get(palette);
+  if (!kept) {
+    kept = [paintFor(palette, false), paintFor(palette, true)];
+    paints.set(palette, kept);
+  }
+  return kept[stickyHeader ? 1 : 0];
+}
+
+/**
+ * The plain and the sticky-header paint of each palette: every row and the
+ * header of every table under one theme share them, and a new theme brings a
+ * new palette object.
+ */
+const paints = new WeakMap<
+  object,
+  readonly [KitDesktopPaint, KitDesktopPaint]
+>();
+
+function paintFor(
+  palette: Pick<Theme["palette"], "background" | "action" | "divider">,
+  stickyHeader: boolean
+): KitDesktopPaint {
   const paper = palette.background.paper;
-  const pinBg = pinnedBodyPaint(paper);
+  const pinBg = tintedSurface(paper);
+  const onPaper: CSSProperties = { background: pinBg };
   return {
-    // The rails always sit on paper; a pinned one also sticks.
+    // The rails always sit on tinted paper; a pinned one also sticks.
     rail: (side, pinned, inset) =>
-      pinnedEdgeCellStyle(side, pinned, PIN_Z.body, pinBg, inset) ?? {
-        backgroundColor: paper,
-      },
+      pinnedEdgeCellStyle(side, pinned, PIN_Z.body, pinBg, inset) ?? onPaper,
     cell: (pin) => (pin ? { ...pin, background: pinBg } : undefined),
     selectedCell: { backgroundColor: palette.action.selected },
     headRail: (side, pinned, inset, pin) => ({
@@ -138,9 +134,9 @@ function usePaint(stickyHeader: boolean): KitDesktopPaint {
       ...leaf.style,
       ...leaf.size,
     }),
-    group: (cell) => ({
+    group: (cell, shared) => ({
       fontWeight: 600,
-      ...groupedHeaderCellStyle(cell, palette.divider),
+      ...shared(cell, palette.divider),
     }),
     resizeHandle: () => RESIZE_HANDLE,
   };
@@ -153,24 +149,41 @@ export function Row({
   selected,
   ...rest
 }: Readonly<KitDesktopRowProps>) {
-  "use no memo";
-  const palette = useTheme().palette;
+  const theme = useTheme();
+  const palette = (theme.vars ?? theme).palette;
   if (kind !== "body") return <TableRow ref={elementRef} {...rest} />;
+  let sx = rowTints.get(palette);
+  if (!sx) {
+    const { action, primary } = palette;
+    const tint = (opacity: string) =>
+      `color-mix(in srgb, ${primary.main} calc((${opacity}) * 100%), transparent)`;
+    const selectedOpacity = String(action.selectedOpacity);
+    sx = {
+      "&:hover > td": { "--adapttable-pin-tint": action.hover },
+      "&.Mui-selected > td": {
+        "--adapttable-pin-tint": tint(selectedOpacity),
+      },
+      "&.Mui-selected:hover > td": {
+        "--adapttable-pin-tint": tint(
+          `${selectedOpacity} + ${action.hoverOpacity}`
+        ),
+      },
+    };
+    rowTints.set(palette, sx);
+  }
   return (
     <TableRow
       ref={elementRef}
       hover
       selected={selected === true}
-      sx={{
-        "&.Mui-selected > td": {
-          "--adapttable-pin-tint": palette.action.selected,
-        },
-        "&:hover > td": { "--adapttable-pin-tint": palette.action.hover },
-      }}
+      sx={sx}
       {...rest}
     />
   );
 }
+
+/** Each palette's tint rules for a body row, MUI's own row colours, one object for every row. */
+const rowTints = new WeakMap<object, SxProps<Theme>>();
 
 /** A table cell: the rails take MUI's checkbox padding, actions end-align. */
 function tableCell(
@@ -187,7 +200,6 @@ function tableCell(
 
 /** A body or summary cell. */
 export function Cell({ kind, ...rest }: Readonly<KitDesktopCellProps>) {
-  "use no memo";
   return tableCell(kind, rest);
 }
 
@@ -197,40 +209,13 @@ function HeaderCell({
   railWidth: _railWidth,
   ...rest
 }: Readonly<KitDesktopHeaderCellProps>) {
-  "use no memo";
   return tableCell(kind, rest);
 }
 
 function Foot(
   props: Readonly<{ "data-adapttable-part": string; children: ReactNode }>
 ) {
-  "use no memo";
   return <TableFooter {...props} />;
-}
-
-/** The selection checkbox at MUI's table size. */
-export function Checkbox({
-  checked,
-  onCheckedChange,
-  indeterminate,
-  "aria-label": label,
-  label: _label,
-  disabled,
-  className,
-  ...data
-}: Readonly<KitCheckboxProps>) {
-  "use no memo";
-  return (
-    <MuiCheckbox
-      {...data}
-      className={className}
-      disabled={disabled}
-      slotProps={{ input: { "aria-label": label } }}
-      checked={checked}
-      indeterminate={indeterminate}
-      onChange={(_, next) => onCheckedChange(next)}
-    />
-  );
 }
 
 function SortLabel({
@@ -241,7 +226,6 @@ function SortLabel({
   buttonProps,
   children,
 }: Readonly<KitSortLabelProps>) {
-  "use no memo";
   return (
     <TableSortLabel
       {...buttonProps}
@@ -250,10 +234,15 @@ function SortLabel({
       active={active}
       direction={dir === "desc" ? "desc" : "asc"}
       title={title}
+      data-adapttable-part="sort-button"
     >
       {children}
       {index !== undefined && (
-        <Box component="span" sx={{ fontSize: 10, ml: 0.5 }}>
+        <Box
+          component="span"
+          data-adapttable-part="sort-index"
+          sx={{ fontSize: 10, marginInlineStart: 0.5 }}
+        >
           {index}
         </Box>
       )}
@@ -262,40 +251,15 @@ function SortLabel({
 }
 
 /**
- * Stable element types. An inline host is a new component every render,
- * which remounts the table and retriggers scroll measurement.
+ * The kit's own table elements. Each forwards its ref, so the scroll box,
+ * head and header-row refs attach on React 18 and 19 alike.
  */
-function MuiScrollHost(props: ComponentProps<typeof Box>) {
-  "use no memo";
-  return <Box {...props} />;
-}
-
-function MuiTableHost(props: ComponentProps<typeof Table>) {
-  "use no memo";
-  return <Table {...props} />;
-}
-
-function MuiHeadHost(props: ComponentProps<typeof TableHead>) {
-  "use no memo";
-  return <TableHead {...props} />;
-}
-
-function MuiBodyHost(props: ComponentProps<typeof TableBody>) {
-  "use no memo";
-  return <TableBody {...props} />;
-}
-
-function MuiRowHost(props: ComponentProps<typeof TableRow>) {
-  "use no memo";
-  return <TableRow {...props} />;
-}
-
 const HOSTS = {
-  ScrollBox: MuiScrollHost,
-  Table: MuiTableHost,
-  Head: MuiHeadHost,
-  Body: MuiBodyHost,
-  Row: MuiRowHost,
+  ScrollBox: Box,
+  Table,
+  Head: TableHead,
+  Body: TableBody,
+  Row: TableRow,
 };
 
 /** Desktop MUI table. */
@@ -307,9 +271,7 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
   Cell,
   HeaderCell,
   Foot,
-  Checkbox,
   SortLabel,
-  RowActions: RowActionButtons,
   usePaint,
   useChrome: ({ size }, { tableProps, gridProps, tableStyle }) => {
     const minWidth =

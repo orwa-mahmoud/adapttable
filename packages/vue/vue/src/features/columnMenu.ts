@@ -6,6 +6,7 @@ import {
 import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
 import { computed, watch } from "vue";
 
+import { layoutFeature } from "../columns/columnLayoutModel";
 import {
   COLUMN_HEADER_RENAME,
   COLUMN_MENU,
@@ -13,6 +14,7 @@ import {
   type ColumnMenuSlotProps,
 } from "../columns/columnMenuContracts";
 import { filterViewKey, rowActionsModelKey } from "../layout/modelChannels";
+import { groupingPanelModelKey } from "../specialized/contracts";
 import { toolbarEntry } from "./toolbarEntries";
 
 /** What the column menu draws from, before the toolbar's presentation. */
@@ -28,6 +30,7 @@ function useColumnMenuMount<TRow>(context: FeatureMountContext<TRow>): void {
   const { table } = context;
   const filterPanel = context.state.get(filterViewKey<TRow>());
   const rowActions = context.state.get(rowActionsModelKey<TRow>());
+  const grouping = context.state.get(groupingPanelModelKey<TRow>());
   const model = computed(() => {
     const openPanel = filterPanel.value?.openPanel;
     return {
@@ -40,12 +43,14 @@ function useColumnMenuMount<TRow>(context: FeatureMountContext<TRow>): void {
       onAutoSizeColumn: (key: string) =>
         table.autoSizeColumn(context.root.value, key),
       onSortColumn: (key: string, dir: "asc" | "desc") =>
-        context.source.value.setSort(key, dir),
-      onRenameColumn: (key: string, name: string) =>
-        table.layout.value.setName(key, name),
+        context.source.value.setSortLevels([{ key, dir }]),
+      onRenameColumn: table.canRenameColumns.value
+        ? (key: string, name: string) => table.layout.value.setName(key, name)
+        : undefined,
       onFilterColumn: openPanel ? () => openPanel() : undefined,
-      sortBy: table.sortBy.value,
-      sortDir: table.sortDir.value,
+      onAnnounce: table.announce,
+      groupingPanel: grouping.value?.state,
+      sortLevels: table.sortLevels.value,
     };
   });
   watch(
@@ -61,7 +66,7 @@ function useColumnMenuMount<TRow>(context: FeatureMountContext<TRow>): void {
 /** Opt in to the kit's column manager and direct header rename controls. */
 export function columnMenu(options?: ColumnMenuOptions): StaticTableFeature {
   return {
-    ...coreColumnMenu(options),
+    ...layoutFeature(coreColumnMenu(options)),
     mount: useColumnMenuMount,
     renders: [
       toolbarEntry((entry) => {

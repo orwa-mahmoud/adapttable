@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import {
+  isComposingKey,
+  type KitCheckboxProps,
   scheduleTick,
   useElementRef,
   useScopeActivity,
@@ -26,15 +28,7 @@ const {
   labelVisible = false,
   inputRef = undefined,
   ...props
-} = defineProps<{
-  checked: boolean;
-  indeterminate?: boolean;
-  disabled?: boolean;
-  readonly?: boolean;
-  label: string;
-  labelVisible?: boolean;
-  inputRef?: (element: HTMLInputElement | null) => void;
-}>();
+} = defineProps<KitCheckboxProps>();
 const emit = defineEmits<{ change: [checked: boolean] }>();
 const attrs = useAttrs();
 const active = useScopeActivity();
@@ -83,17 +77,22 @@ const clicked = (event: MouseEvent) => {
 };
 const keyed = (event: KeyboardEvent) => {
   if (event.key !== " " && event.key !== "Enter") return;
-  if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey)
+  if (isComposingKey(event) || event.altKey || event.ctrlKey || event.metaKey)
     return;
   event.preventDefault();
   event.stopPropagation();
   requestChange();
 };
+// The kit's input is a checkbox already. `type` stays its own: an attribute
+// this hook wrote is taken back when the box leaves, and an input without a
+// type is a text field for as long as a leaving row is still on screen.
 useNativeAttrs(
   () => input.value,
   () =>
     Object.fromEntries(
-      Object.entries(split.value.control).filter(([name]) => !isHostAttr(name))
+      Object.entries(split.value.control).filter(
+        ([name]) => name !== "type" && !isHostAttr(name)
+      )
     )
 );
 /**
@@ -103,12 +102,13 @@ useNativeAttrs(
  */
 function reconcile(field = input.value): void {
   if (!field) return;
-  field.checked = props.checked;
-  field.indeterminate = indeterminate;
-  field.setAttribute(
-    "aria-checked",
-    indeterminate ? "mixed" : String(props.checked)
-  );
+  // Only what differs is written: this runs after every update of the box.
+  if (field.checked !== props.checked) field.checked = props.checked;
+  if (field.indeterminate !== indeterminate)
+    field.indeterminate = indeterminate;
+  const spoken = indeterminate ? "mixed" : String(props.checked);
+  if (field.getAttribute("aria-checked") !== spoken)
+    field.setAttribute("aria-checked", spoken);
 }
 onMounted(() => reconcile());
 onUpdated(() => reconcile());

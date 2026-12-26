@@ -6,7 +6,12 @@
  * conflict check for their unit and the cell they draw, and fill these slots
  * with them, so a table that composes only cell editing carries neither.
  */
-import type { EditableColumnLike, EditConflictState } from "@adapttable/core";
+
+import type {
+  DirtyCellState,
+  EditableColumnLike,
+  EditConflictState,
+} from "@adapttable/core";
 import { featureSlotKey } from "@adapttable/core/binding";
 import type { ReactNode } from "react";
 
@@ -34,6 +39,8 @@ export interface EditUnitStageProps<TUnit> {
   readonly lifecycle: EditLifecycle<unknown>;
   /** The shared conflict state. */
   readonly conflict: EditConflictState<unknown>;
+  /** The shared dirty marks, which a save sets and settles. */
+  readonly dirty: Pick<DirtyCellState, "mark" | "confirm">;
   /** The rows edits apply to (leaf rows when grouped). */
   readonly rows: readonly unknown[];
   /** Renders the rest of the stage with the unit's state. */

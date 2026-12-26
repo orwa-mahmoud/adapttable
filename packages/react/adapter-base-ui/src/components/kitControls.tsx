@@ -20,14 +20,17 @@ import {
   createTreeToggle,
   type EditableCellSlots,
   type FilterHeaderControlProps,
-  filterLabel,
   hasActiveHeaderFilter,
-  restoreFocusSoon,
+  headerFilterLabel,
+  returnFocus,
   type RowMoveMenuSlotProps,
+  useLatest,
+  useMobileTarget,
+  useOpenForQuestion,
 } from "@adapttable/react/adapter";
 import { Menu } from "@base-ui/react/menu";
 import { Popover as BasePopover } from "@base-ui/react/popover";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 
 import { FiltersIcon, iconForRowEditPart } from "../icons";
 import { Button as UiButton, IconButton as UiIconButton, Text } from "../ui";
@@ -156,7 +159,7 @@ export function FilterHeaderTrigger<TRow>(
             type="button"
             size="1"
             variant={active ? "soft" : "ghost"}
-            aria-label={filterLabel(props.def)}
+            aria-label={headerFilterLabel(props.def, props.labels)}
             data-adapttable-part="filter-header-trigger"
             data-active={active ? "" : undefined}
           >
@@ -165,12 +168,18 @@ export function FilterHeaderTrigger<TRow>(
         }
       />
       <BasePopover.Portal container={portalContainer}>
-        <BasePopover.Positioner side="bottom" align="start" sideOffset={4}>
+        <BasePopover.Positioner
+          className="adapttable-popup-positioner"
+          side="bottom"
+          align="start"
+          sideOffset={4}
+        >
           <BasePopover.Popup
             {...sessionProps}
-            aria-label={filterLabel(props.def)}
+            aria-label={headerFilterLabel(props.def, props.labels)}
+            className="adapttable-popup"
             data-adapttable-part="filter-header-cell"
-            style={{ minWidth: "20rem", padding: 8 }}
+            style={{ minWidth: "min(20rem, calc(100vw - 1rem))" }}
           >
             <AutoFilterForm
               defs={[props.def]}
@@ -221,20 +230,18 @@ function RowMoveMenu({
   items,
   confirmation,
 }: Readonly<RowMoveMenuSlotProps>) {
+  const targetStyle = useMobileTarget();
   const portalContainer = usePortalContainer();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useOpenForQuestion(confirmation);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const confirmationRef = useRef(confirmation);
-  confirmationRef.current = confirmation;
-  useEffect(() => {
-    if (confirmation) setOpen(true);
-  }, [confirmation]);
+  const confirmationRef = useLatest(confirmation);
 
-  const restoreTriggerFocus = () => {
-    queueMicrotask(() => restoreFocusSoon(triggerRef.current));
-  };
-  const close = () => {
+  const restoreTriggerFocus = () => returnFocus(triggerRef);
+  // Base UI gives the focus back as the menu goes, unless it has moved on. A
+  // question that comes of the choice keeps the menu open.
+  const leaveWith = (action: () => void) => {
     setOpen(false);
+    action();
     restoreTriggerFocus();
   };
 
@@ -242,11 +249,13 @@ function RowMoveMenu({
     <span data-adapttable-part="row-move-menu">
       <Menu.Root
         open={open}
-        onOpenChange={rowMoveMenuOpenChange({
-          setOpen,
-          confirming: () => confirmationRef.current,
-          restoreTriggerFocus,
-        })}
+        onOpenChange={(...change) =>
+          rowMoveMenuOpenChange({
+            setOpen,
+            confirming: () => confirmationRef.current,
+            restoreTriggerFocus,
+          })(...change)
+        }
       >
         <Menu.Trigger
           render={
@@ -255,6 +264,7 @@ function RowMoveMenu({
               type="button"
               size="1"
               variant="ghost"
+              style={targetStyle}
               aria-label={label}
               data-adapttable-part="row-move-menu-trigger"
               onClick={(event) => event.stopPropagation()}
@@ -264,10 +274,15 @@ function RowMoveMenu({
           }
         />
         <Menu.Portal container={portalContainer}>
-          <Menu.Positioner side="bottom" align="start" sideOffset={4}>
+          <Menu.Positioner
+            className="adapttable-popup-positioner"
+            side="bottom"
+            align="start"
+            sideOffset={4}
+          >
             <Menu.Popup
+              className="adapttable-popup"
               aria-label={label}
-              finalFocus={triggerRef}
               data-adapttable-part="row-move-menu-content"
               style={{
                 display: "flex",
@@ -275,9 +290,6 @@ function RowMoveMenu({
                 gap: 4,
                 minWidth: "12rem",
                 padding: 8,
-                background: "var(--at-surface, #fff)",
-                border: "1px solid var(--at-border, #d0d7de)",
-                borderRadius: 8,
               }}
               onClick={(event) => event.stopPropagation()}
             >
@@ -304,8 +316,7 @@ function RowMoveMenu({
                       onPointerDown={(event) => event.stopPropagation()}
                       onClick={(event) => {
                         event.stopPropagation();
-                        confirmation.onCancel();
-                        close();
+                        leaveWith(confirmation.onCancel);
                       }}
                     >
                       {confirmation.cancelLabel}
@@ -317,8 +328,7 @@ function RowMoveMenu({
                       onPointerDown={(event) => event.stopPropagation()}
                       onClick={(event) => {
                         event.stopPropagation();
-                        confirmation.onConfirm();
-                        close();
+                        leaveWith(confirmation.onConfirm);
                       }}
                     >
                       {confirmation.confirmLabel}
@@ -333,17 +343,12 @@ function RowMoveMenu({
                     closeOnClick={false}
                     title={item.disabledReason}
                     data-adapttable-part="row-move-menu-item"
-                    style={{
-                      height: "auto",
-                      justifyContent: "flex-start",
-                      textAlign: "start",
-                      whiteSpace: "normal",
-                    }}
-                    onClick={() => {
-                      item.onSelect();
-                      setTimeout(() => {
-                        if (!confirmationRef.current) close();
-                      }, 0);
+                    className="adapttable-select-item"
+                    onClick={(event) => {
+                      // Base UI would focus the entry again, and take the
+                      // focus from what the move opened.
+                      event.preventBaseUIHandler();
+                      leaveWith(item.onSelect);
                     }}
                   >
                     <span

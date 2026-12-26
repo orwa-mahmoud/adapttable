@@ -132,7 +132,6 @@ function fixture(kind: (typeof surfaces)[number]["kind"], cached = false) {
         data: rows,
         columns: [{ key: "team", groupable: true }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         features,
         assistant:

@@ -33,7 +33,6 @@ const attrs = computed(() => {
           ({ ...field.props, ...attrs } as HTMLAttributes)['aria-labelledby']
         "
         :class="className"
-        autofocus
       />
     </template>
   </VField>

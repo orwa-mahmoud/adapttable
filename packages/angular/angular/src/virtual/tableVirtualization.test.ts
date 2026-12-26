@@ -127,13 +127,15 @@ afterEach(() => {
 class BoxHost {
   readonly enabled = signal(true);
   readonly estimate = signal(40);
+  readonly rows = signal(ROWS.slice(0, 20));
+  readonly overscan = signal(0);
   readonly onEndReached = vi.fn();
   readonly vz = injectTableVirtualizer({
-    rows: signal(ROWS.slice(0, 20)),
+    rows: this.rows,
     rowKey: (row: Row) => row.id,
     enabled: this.enabled,
     estimateSize: this.estimate,
-    overscan: 0,
+    overscan: this.overscan,
     getScrollElement: () => document.querySelector(".box"),
     onEndReached: () => {
       this.onEndReached();
@@ -239,6 +241,15 @@ describe("injectTableVirtualizer in a scroll box", () => {
     expect(window.paddingBottom).toBe(15 * 40);
   });
 
+  it("starts from where the box is already scrolled", async () => {
+    layout.row = () => 40;
+    layout.scrollTop = 400;
+    const { host } = await mount(BoxHost);
+    expect(layout.scrollTop).toBe(400);
+    expect(rendered()).toEqual(["10", "11", "12", "13", "14"]);
+    expect(host.vz.virtualization().paddingTop).toBe(400);
+  });
+
   it("moves the window as the box scrolls, and says once when the end is in view", async () => {
     layout.row = () => 40;
     const { fixture, host } = await mount(BoxHost);
@@ -264,6 +275,22 @@ describe("injectTableVirtualizer in a scroll box", () => {
     expect(window.paddingTop + 100 + 3 * 40 + window.paddingBottom).toBe(
       100 + 19 * 40
     );
+  });
+
+  it("places the rows by their own heights once a sort moved them", async () => {
+    layout.row = (index) => (index === 0 ? 100 : 40);
+    const { fixture, host } = await mount(BoxHost);
+    // Every row has been drawn, and so measured, before the sort.
+    host.overscan.set(20);
+    await fixture.whenStable();
+    expect(rendered()).toHaveLength(20);
+    host.overscan.set(0);
+    await fixture.whenStable();
+    expect(rendered()).toEqual(["0", "1", "2", "3"]);
+    layout.row = (index) => (index === 19 ? 100 : 40);
+    host.rows.update((rows) => [...rows].reverse());
+    await fixture.whenStable();
+    expect(rendered()).toEqual(["19", "18", "17", "16", "15"]);
   });
 
   it("renders every row with no spacers while windowing is off", async () => {

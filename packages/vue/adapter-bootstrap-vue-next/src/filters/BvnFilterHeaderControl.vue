@@ -3,12 +3,12 @@ import {
   FilterHeaderControlChrome,
   type FilterHeaderControlOptions,
   type FilterHeaderSlots,
-  FULLSCREEN_MODEL,
-  useFeatureState,
   useFilterHeaderControl,
-  useScopeActivity,
+  useFullscreenContainer,
+  useHeaderFilterPopup,
+  useOutsideDismiss,
 } from "@adapttable/vue/adapter";
-import { computed, Fragment, h, shallowRef, watch } from "vue";
+import { Fragment, h, shallowRef, watch } from "vue";
 
 import { bvnButton } from "../controls/button";
 import BvnCheckbox from "../controls/BvnCheckbox.vue";
@@ -18,22 +18,14 @@ import {
   BvnAnchoredPopover,
   presentPopoverContent,
 } from "../overlays/AnchoredPopover";
-import { useOutsideDismiss } from "../overlays/outsideDismiss";
 
 defineOptions({ name: "BvnFilterHeaderControl" });
 const { closeOnSelect = undefined, ...props } =
   defineProps<FilterHeaderControlOptions<TRow>>();
 const model = useFilterHeaderControl(() => ({ ...props, closeOnSelect }));
-const active = useScopeActivity();
-const fullscreen = useFeatureState(FULLSCREEN_MODEL);
-const open = shallowRef(false);
-// A different definition is a different control, so its popup starts closed.
-watch(
-  () => `${props.def.key}:${props.def.type}`,
-  () => {
-    open.value = false;
-  }
-);
+const container = useFullscreenContainer();
+const { active, open, trigger, setTrigger, direction, readDirection, dismiss } =
+  useHeaderFilterPopup<TRow>(props);
 // A cached table that leaves the page takes its open popup with it.
 watch(
   active,
@@ -42,34 +34,7 @@ watch(
   },
   { flush: "sync" }
 );
-const trigger = shallowRef<HTMLElement | null>(null);
 const menu = shallowRef<HTMLElement | null>(null);
-const inheritedDirection = shallowRef<"ltr" | "rtl">();
-const popupDirection = computed(() => props.dir ?? inheritedDirection.value);
-const setTrigger = (element: HTMLElement | null) => {
-  trigger.value = element;
-};
-const readInheritedDirection = () => {
-  if (props.dir !== undefined || !trigger.value) return;
-  const target = trigger.value;
-  const direction =
-    target.ownerDocument.defaultView?.getComputedStyle(target).direction;
-  inheritedDirection.value =
-    direction === "rtl" || direction === "ltr" ? direction : undefined;
-};
-const dismiss = (event: KeyboardEvent) => {
-  if (
-    event.key !== "Escape" ||
-    event.defaultPrevented ||
-    event.isComposing ||
-    trigger.value?.getAttribute("aria-expanded") !== "true"
-  )
-    return;
-  event.preventDefault();
-  event.stopPropagation();
-  open.value = false;
-  if (active.value && trigger.value?.isConnected) trigger.value.focus();
-};
 // The popover binds no trigger of its own, so a press elsewhere closes it.
 useOutsideDismiss(
   () => active.value && open.value,
@@ -83,7 +48,7 @@ const setMenu = (element: unknown) => {
   menu.value = element instanceof HTMLElement ? element : null;
   if (!menu.value) return;
   presentPopoverContent(menu.value);
-  readInheritedDirection();
+  readDirection();
 };
 const renderChoices = (control: Parameters<FilterHeaderSlots["Multi"]>[0]) =>
   control.options.map((option) =>
@@ -148,11 +113,10 @@ const controls: FilterHeaderSlots = {
         {
           open: active.value && open.value,
           anchor: trigger.value,
-          container: fullscreen.value?.container ?? undefined,
-          placement:
-            popupDirection.value === "rtl" ? "bottom-end" : "bottom-start",
-          overlayStyle: { direction: popupDirection.value },
-          afterOpen: readInheritedDirection,
+          container: container(),
+          placement: direction.value === "rtl" ? "bottom-end" : "bottom-start",
+          overlayStyle: { direction: direction.value },
+          afterOpen: readDirection,
         },
         {
           default: () =>
@@ -161,7 +125,7 @@ const controls: FilterHeaderSlots = {
               {
                 role: "dialog",
                 ref: setMenu,
-                dir: popupDirection.value,
+                dir: direction.value,
                 "data-adapttable-part": "filter-header-menu",
                 class: ["vstack gap-1 p-2", control.menuClassName],
                 "aria-label": control.label,

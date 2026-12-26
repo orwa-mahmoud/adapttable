@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { injectTableAssistant } from "./assistant";
 import { TABLE_AGENT_STATE } from "./tableAgent";
-import { mountRuntime, testAgent, waitFor } from "./tableAgent.fixture";
+import { mountRuntime, testAgent, waitFor } from "./tableAgent.test-utils";
 
 const scopes = new Set<ReturnType<typeof Injector.create>>();
 afterEach(() => {
@@ -125,7 +125,7 @@ describe("agent state publications inside Angular", () => {
           search: "",
           setPage: vi.fn(),
           setLimit: vi.fn(),
-          setSort: vi.fn(),
+          setSortLevels: vi.fn(),
           setSearch: vi.fn(),
         },
       },

@@ -1,6 +1,8 @@
 import {
   type SelectionCheckboxControl,
+  type SelectionCheckboxDrawProps,
   selectionCheckboxInputAttrs,
+  touchTarget,
 } from "@adapttable/vue/adapter";
 import { h, normalizeClass, type VNode } from "vue";
 
@@ -19,4 +21,10 @@ export function nuxtSelection(control: SelectionCheckboxControl): VNode {
     },
     className: normalizeClass(className),
   });
+}
+
+/** The checkbox of a row, a card and the header; a card's takes a fingertip. */
+export function nuxtRowCheckbox(props: SelectionCheckboxDrawProps): VNode {
+  const box = nuxtSelection(props);
+  return props.mobile ? touchTarget(box) : box;
 }

@@ -1,25 +1,19 @@
-import {
-  type CellEditHandler,
-  type StaticTableFeature,
-  type TableEditingOptions,
-  type TableFeature,
-} from "@adapttable/vue";
+import type { StaticTableFeature } from "@adapttable/vue";
 import {
   batchEditBarSlotKey,
+  createKitBatchEditing,
+  createKitEditing,
+  createKitEditingFamily,
+  createKitRowEditing,
   editableCellSlotKey,
-  editingFamilyList,
   extendFeature,
   rowEditActionsSlotKey,
   slotRender,
   UNDO_REDO_CONTROL,
 } from "@adapttable/vue/adapter";
 import {
-  batchEditing as bindingBatchEditing,
   dirtyIndicators,
   editHistory,
-  editing as bindingEditing,
-  type EditingOptions,
-  rowEditing as bindingRowEditing,
   undoRedoButtons as bindingUndoRedoButtons,
 } from "@adapttable/vue/features";
 import { h } from "vue";
@@ -31,45 +25,33 @@ import {
 } from "./editing/AntdEditingActions";
 import { AntdHistoryButtons } from "./editing/AntdHistoryButtons";
 
-function cellSlot<TRow>() {
-  return slotRender(editableCellSlotKey<TRow>(), (props) =>
-    h(AntdEditableCell<TRow>, { ...props })
-  );
-}
+// Made once: a row is drawn again only when what draws it changes.
+const CELL_DRAW = /* @__PURE__ */ slotRender(
+  /* @__PURE__ */ editableCellSlotKey<unknown>(),
+  (props) => h(AntdEditableCell<unknown>, { ...props })
+);
+const ROW_ACTIONS_DRAW = /* @__PURE__ */ slotRender(
+  /* @__PURE__ */ rowEditActionsSlotKey<unknown>(),
+  (props) => h(AntdRowEditActions<unknown>, { ...props })
+);
 
-/** Element controls keep all validation, save and host-write transitions in the binding. */
-export function editing<TRow>(
-  onCellEdit: CellEditHandler<TRow>,
-  extras: EditingOptions<TRow> = {}
-): TableFeature<TRow> {
-  return extendFeature(bindingEditing(onCellEdit, extras), [cellSlot<TRow>()]);
-}
+/** Element controls keep all validation, save and host-write transitions in the binding. @public */
+export const editing = /* @__PURE__ */ createKitEditing(CELL_DRAW);
 
-/** Edit a row as one gesture with explicit Ant Design Vue Save and Cancel controls. */
-export function rowEditing<TRow>(
-  onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>,
-  extras: EditingOptions<TRow> = {}
-): TableFeature<TRow> {
-  return extendFeature(bindingRowEditing(onRowEdit, extras), [
-    cellSlot<TRow>(),
-    slotRender(rowEditActionsSlotKey<TRow>(), (props) =>
-      h(AntdRowEditActions<TRow>, { ...props })
-    ),
-  ]);
-}
+/** Edit a row as one gesture with explicit Ant Design Vue Save and Cancel controls. @public */
+export const rowEditing = /* @__PURE__ */ createKitRowEditing(
+  CELL_DRAW,
+  ROW_ACTIONS_DRAW
+);
 
-/** Stage edits across rows; host writes happen only on the batch Save action. */
-export function batchEditing<TRow>(
-  onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>,
-  extras: EditingOptions<TRow> = {}
-): TableFeature<TRow> {
-  return extendFeature(bindingBatchEditing(onBatchEdit, extras), [
-    cellSlot<TRow>(),
-    slotRender(batchEditBarSlotKey<TRow>(), (props) =>
-      h(AntdBatchEditBar<TRow>, { ...props })
-    ),
-  ]);
-}
+/** Stage edits across rows; host writes happen only on the batch Save action. @public */
+export const batchEditing = /* @__PURE__ */ createKitBatchEditing(
+  CELL_DRAW,
+  /* @__PURE__ */ slotRender(
+    /* @__PURE__ */ batchEditBarSlotKey<unknown>(),
+    (props) => h(AntdBatchEditBar<unknown>, { ...props })
+  )
+);
 
 export { AntdEditableCell } from "./editing/AntdEditableCell";
 export {
@@ -103,22 +85,7 @@ export function undoRedoButtons(): StaticTableFeature {
  *
  * @public
  */
-export function editingFamily<TRow>(
-  onCellEdit: CellEditHandler<TRow>,
-  extras?: EditingOptions<TRow>
-): readonly TableFeature<TRow>[] {
-  return editingFamilyList<
-    TableFeature<TRow>,
-    CellEditHandler<TRow>,
-    EditingOptions<TRow> | undefined
-  >(
-    {
-      editing: (save, more) => editing(save, more),
-      dirtyIndicators,
-      editHistory: () => editHistory(),
-      undoRedoButtons,
-    },
-    onCellEdit,
-    extras
-  );
-}
+export const editingFamily = /* @__PURE__ */ createKitEditingFamily(
+  editing,
+  undoRedoButtons
+);

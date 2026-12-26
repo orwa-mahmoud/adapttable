@@ -1,26 +1,24 @@
 import type { StaticTableFeature } from "@adapttable/vue";
 import {
-  type ActionPresentation,
   COMMAND_PALETTE_CONTROL,
-  CommandPaletteChrome,
-  type CommandPaletteModel,
-  type CommandPaletteSlots,
+  createKitCommandPalette,
   extendFeature,
   managedCommandPaletteSurface,
   slotRender,
   toVueAttrs,
 } from "@adapttable/vue/adapter";
 import { commandPalette as bindingCommandPalette } from "@adapttable/vue/features";
-import { defineComponent, h, type PropType } from "vue";
+import { h } from "vue";
 import { VListItem } from "vuetify/components/VList";
 
 import VuetifyCommandInput from "./actions/VuetifyCommandInput.vue";
 import { VuetifyCommandSurface } from "./actions/VuetifyCommandSurface";
 import { vuetifyButton } from "./controls";
 
-export const CommandPalette = defineComponent(
-  (props: ActionPresentation & { readonly model: CommandPaletteModel }) => {
-    const slots: CommandPaletteSlots = {
+export const CommandPalette = /* @__PURE__ */ createKitCommandPalette(
+  "VuetifyCommandPalette",
+  {
+    useSlots: (props) => ({
       Surface: managedCommandPaletteSurface((control) =>
         h(VuetifyCommandSurface, {
           control,
@@ -55,67 +53,8 @@ export const CommandPalette = defineComponent(
           },
           message
         ),
-    };
-    return () => [
-      props.model.button
-        ? vuetifyButton(
-            {
-              "data-adapttable-part": "command-palette-button",
-              "aria-haspopup": "dialog",
-              "aria-expanded": props.model.open,
-              class: props.classNames?.commandPaletteButton,
-              onClick: props.model.show,
-            },
-            props.labels.commandPalette
-          )
-        : null,
-      h(CommandPaletteChrome, {
-        commands: props.model.commands,
-        open: props.model.open,
-        onClose: props.model.close,
-        labels: props.labels,
-        className: props.classNames?.commandPalette,
-        slots,
-      }),
-    ];
-  },
-  {
-    name: "VuetifyCommandPalette",
-    props: {
-      model: {
-        type: Object as PropType<
-          (ActionPresentation & {
-            readonly model: CommandPaletteModel;
-          })["model"]
-        >,
-      },
-      labels: {
-        type: Object as PropType<
-          (ActionPresentation & {
-            readonly model: CommandPaletteModel;
-          })["labels"]
-        >,
-      },
-      dir: {
-        type: String as PropType<
-          (ActionPresentation & { readonly model: CommandPaletteModel })["dir"]
-        >,
-      },
-      classNames: {
-        type: Object as PropType<
-          (ActionPresentation & {
-            readonly model: CommandPaletteModel;
-          })["classNames"]
-        >,
-      },
-      container: {
-        type: Object as PropType<
-          (ActionPresentation & {
-            readonly model: CommandPaletteModel;
-          })["container"]
-        >,
-      },
-    },
+    }),
+    button: vuetifyButton,
   }
 );
 export function commandPalette(

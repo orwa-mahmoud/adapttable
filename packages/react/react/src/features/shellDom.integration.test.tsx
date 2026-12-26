@@ -78,7 +78,6 @@ function mount(features: readonly TableFeature<Row>[]) {
     data: ROWS,
     columns,
     rowKey: (r: Row) => r.id,
-    urlSync: false,
     forceMobile: false,
   });
   let latest: DataTableShellResult<Row> | undefined;
@@ -219,7 +218,6 @@ describe("find without cell navigation", () => {
               enabled: false,
               rows: ROWS,
               columns,
-              urlSync: false,
               root,
               children: (find) => {
                 seen.push(find.open);
@@ -246,7 +244,7 @@ describe("find without cell navigation", () => {
 });
 
 describe("find with cell navigation", () => {
-  it("leaves the scrolling to the grid, which moves focus to the match", () => {
+  it("scrolls to a typed match itself and leaves a step to the grid", () => {
     const scrollIntoView = vi.fn();
     Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
       configurable: true,
@@ -259,8 +257,18 @@ describe("find with cell navigation", () => {
         view().find.setQuery("Lima");
       });
 
-      expect(view().gridFocus.active).toEqual({ row: 1, col: 1 });
+      const lima = { row: 1, col: 1 };
       expect(cell("b-city")).toHaveAttribute("data-cell-match-current", "");
+      expect(scrollIntoView.mock.instances).toEqual([cell("b-city")]);
+      expect(view().gridFocus.active).toEqual(lima);
+      expect(document.activeElement).toBe(document.body);
+      expect(view().gridFocus.range).toEqual({ anchor: lima, head: lima });
+
+      scrollIntoView.mockClear();
+      act(() => {
+        view().find.next();
+      });
+      expect(document.activeElement).toBe(cell("b-city"));
       expect(scrollIntoView).not.toHaveBeenCalledWith({
         block: "nearest",
         inline: "nearest",

@@ -6,6 +6,7 @@
  * choice between a strip of buttons and a menu. A kit hands over how one
  * action looks, the strip around them, the menu and its icons.
  */
+
 import {
   type ConfirmHandler,
   type RowAction,
@@ -150,7 +151,12 @@ export function createRowActionButtons(
           minTargetSize={minTargetSize}
           items={items.map(({ action, ...item }) => ({
             ...item,
-            onSelect: () => runRowAction(action, row, confirm, labels.cancel),
+            // A kit's menu item may be an element that is clicked while
+            // disabled, which a native button is not.
+            onSelect: () => {
+              if (item.disabled) return;
+              runRowAction(action, row, confirm, labels.cancel);
+            },
           }))}
         />
       );

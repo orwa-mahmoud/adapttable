@@ -5,7 +5,11 @@ import {
   type FilterTypeRegistry,
   type FilterWidgetKind,
   filterWidgetKind,
+  joinRelativeToken,
   listFilterValues,
+  RELATIVE_PRESET_LABEL_KEYS,
+  RELATIVE_PRESETS,
+  splitRelativeToken,
   type TableLabels,
 } from "@adapttable/core";
 import { filterOpLabel } from "@adapttable/core/binding";
@@ -25,6 +29,7 @@ import {
   useFilterOptions,
   useTextFilter,
 } from "./filterModels";
+import { optionsErrorLine } from "./optionsError";
 import { useBooleanFilter } from "./useBooleanFilter";
 import { useRangeFilter } from "./useRangeFilter";
 export interface FilterInputProps {
@@ -75,6 +80,8 @@ export interface FilterFieldModel {
   readonly checkboxGroupAttrs?: Readonly<Record<string, unknown>>;
   readonly loading: boolean;
   readonly error?: unknown;
+  /** What the field says while `error` is set, in the table's language. */
+  readonly errorText?: string;
 }
 export interface FilterFieldOptions<TRow> {
   readonly id?: string;
@@ -108,7 +115,9 @@ export interface FilterFieldDraft<TRow> {
     key: string,
     value: string,
     type: FilterInputProps["type"],
-    onChange: FilterInputProps["onChange"]
+    onChange: FilterInputProps["onChange"],
+    caption?: string,
+    placeholder?: string
   ) => void;
   /** Lay the field out as a labelled checkbox group. */
   readonly checkboxGroup: () => void;
@@ -170,8 +179,13 @@ function useTextFieldPart<TRow>(
       labels.operator
     );
     if (widget.needsValue)
-      draft.input("value", widget.value, "text", (value) =>
-        widget.write(widget.op, value)
+      draft.input(
+        "value",
+        widget.value,
+        "text",
+        (value) => widget.write(widget.op, value),
+        undefined,
+        draft.options.def.placeholder
       );
   };
 }
@@ -211,12 +225,53 @@ function useRangeFieldPart<TRow>(
       },
       labels.operator
     );
+    if (widget.op === "relative") {
+      const { preset, n } = splitRelativeToken(widget.a);
+      const write = (next: typeof preset, count: number): void =>
+        widget.write(widget.op, joinRelativeToken(next, count), "");
+      draft.select(
+        "a",
+        preset,
+        RELATIVE_PRESETS.map((value) => ({
+          value,
+          label: labels[RELATIVE_PRESET_LABEL_KEYS[value]],
+        })),
+        (value) => {
+          const next = RELATIVE_PRESETS.find((item) => item === value);
+          if (next) write(next, n);
+        },
+        labels.opRelative
+      );
+      if (preset === "last" || preset === "next")
+        draft.input(
+          "count",
+          String(n),
+          "number",
+          (value) => write(preset, Number(value)),
+          labels.value
+        );
+      return;
+    }
+    const bound = (
+      key: "a" | "b",
+      caption: string,
+      onChange: FilterInputProps["onChange"]
+    ): void =>
+      draft.input(
+        key,
+        widget[key],
+        widget.inputType,
+        onChange,
+        caption,
+        // A date box keeps its own hint: the order its day is typed in.
+        widget.inputType === "date" ? undefined : caption
+      );
     if (widget.op !== undefined && widget.arity !== "none")
-      draft.input("a", widget.a, widget.inputType, (value) =>
+      bound("a", widget.arity === "two" ? labels.from : labels.value, (value) =>
         widget.write(widget.op, value, widget.b)
       );
     if (widget.arity === "two")
-      draft.input("b", widget.b, widget.inputType, (value) =>
+      bound("b", labels.to, (value) =>
         widget.write(widget.op, widget.a, value)
       );
   };
@@ -270,7 +325,7 @@ export const selectFieldPart: FilterFieldPart = {
       draft.select(
         "value",
         String(source.extra[def.key] ?? ""),
-        [{ value: "", label: labels.boolAny }, ...state.value.options],
+        [{ value: "", label: labels.filterAll }, ...state.value.options],
         (value) => source.setExtra(def.key, value || undefined)
       );
     };
@@ -418,15 +473,19 @@ export function useFilterFieldWith<TRow>(
           },
         });
       },
-      input(key, value, type, onChange) {
+      input(key, value, type, onChange, caption = label, placeholder) {
         controls.push({
           kind: "input",
           key,
           props: {
-            label,
+            label: caption,
             value,
             type,
-            attrs: attrs("filter-input", key),
+            attrs: {
+              ...attrs("filter-input", key),
+              "aria-label": caption,
+              placeholder,
+            },
             onChange,
           },
         });
@@ -458,7 +517,15 @@ export function useFilterFieldWith<TRow>(
         error = state.error;
       },
     });
-    return { id, label, controls, checkboxGroupAttrs, loading, error };
+    return {
+      id,
+      label,
+      controls,
+      checkboxGroupAttrs,
+      loading,
+      error,
+      errorText: error === undefined ? undefined : options.labels.errorMessage,
+    };
   });
 }
 export interface FilterFieldClassNames {
@@ -467,6 +534,7 @@ export interface FilterFieldClassNames {
   readonly filterControl?: string;
   readonly filterCheckboxGroup?: string;
   readonly filterOptionsLoading?: string;
+  readonly filterOptionsError?: string;
 }
 export function FilterFieldChrome(props: {
   readonly classNames?: FilterFieldClassNames;
@@ -524,6 +592,11 @@ export function FilterFieldChrome(props: {
     {
       "data-adapttable-part": "filter-field",
       class: [props.className, props.classNames?.filterField],
+      // A field of several boxes names them as a group: a box alone says only
+      // which part of the filter it holds.
+      ...(model.controls.length > 1 && !model.checkboxGroupAttrs
+        ? { role: "group", "aria-labelledby": model.id }
+        : {}),
       "aria-busy": model.loading || undefined,
       style: {
         display: "grid",
@@ -559,6 +632,11 @@ export function FilterFieldChrome(props: {
             checkboxFields
           )
         : fields,
+      model.errorText === undefined
+        ? null
+        : optionsErrorLine(model.errorText, {
+            class: props.classNames?.filterOptionsError,
+          }),
     ]
   );
 }

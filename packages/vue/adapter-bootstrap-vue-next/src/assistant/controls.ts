@@ -1,6 +1,7 @@
-import type {
-  ApprovalReviewSlots,
-  TableAssistantSlots,
+import {
+  type ApprovalReviewSlots,
+  assistantButtonStyle,
+  type TableAssistantSlots,
 } from "@adapttable/vue/adapter";
 import { BBadge } from "bootstrap-vue-next";
 import { h } from "vue";
@@ -8,6 +9,7 @@ import { h } from "vue";
 import { bvnButton } from "../controls/button";
 import BvnInput from "../controls/BvnInput.vue";
 import BvnSelect from "../controls/BvnSelect.vue";
+import { withBvnHint } from "../controls/hint";
 import { BvnCard } from "../presentation/BvnCard";
 import { BvnExamplesMenu } from "./ExamplesMenu";
 import { BvnAssistantSheet } from "./Sheet";
@@ -22,21 +24,28 @@ const BADGE_VARIANT = {
 
 export const bvnAssistantControls: TableAssistantSlots = {
   Button: (props) =>
-    bvnButton(
-      {
-        type: "button",
-        "data-adapttable-part": props.part,
-        "aria-label": props.label,
-        "aria-expanded": props.expanded,
-        title: props.tooltip,
-        class: props.className,
-        disabled: props.disabled,
-        onClick: props.onClick,
-      },
-      [
-        props.icon,
-        props.iconOnly && props.icon ? null : (props.children ?? props.label),
-      ]
+    withBvnHint(
+      { text: props.tooltip, name: props.label, disabled: props.disabled },
+      (hint) =>
+        bvnButton(
+          {
+            ...hint,
+            type: "button",
+            "data-adapttable-part": props.part,
+            "aria-label": props.label,
+            "aria-expanded": props.expanded,
+            style: assistantButtonStyle(props.part),
+            class: props.className,
+            disabled: props.disabled,
+            onClick: props.onClick,
+          },
+          [
+            props.icon,
+            props.iconOnly && props.icon
+              ? null
+              : (props.children ?? props.label),
+          ]
+        )
     ),
   Composer: (props) =>
     h(BvnInput, {

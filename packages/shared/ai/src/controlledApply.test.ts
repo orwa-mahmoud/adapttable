@@ -611,9 +611,16 @@ describe("controlled apply lane", () => {
     );
     expect(returned).toBe(receipt);
     expect(call.revision).toBe(2);
-    submit(call, "hideColumn", ["a", true]);
-    await h.deliver(0);
-    await call.drain();
+    const hidden = submit(call, "hideColumn", ["a", true]);
+    // The table delivers the host call first; only then is the next one made.
+    expect(h.invokes).toHaveLength(0);
+    h.delivery(0).capture();
+    h.delivery(0).gate.resolve();
+    await started(h);
+    h.publish(0);
+    h.delivery(1).capture();
+    h.delivery(1).gate.resolve();
+    await hidden;
     expect(call.revision).toBe(3);
   });
 
@@ -678,6 +685,117 @@ describe("controlled apply lane", () => {
     }
     expect(await result).toMatchObject({ code: "apply-failed" });
     expect(reserve).not.toHaveBeenCalled();
+  });
+});
+
+describe("what a lane refuses", () => {
+  it("refuses a change the table cannot plan, before touching its setter", async () => {
+    const h = harness();
+    const { call } = h.begin();
+    await expect(
+      submit(call, "moveColumn", ["a", "first"])
+    ).rejects.toMatchObject({
+      code: "invalid-arguments",
+      message: "column index must be a number",
+    });
+    expect(h.invokes).toEqual([]);
+  });
+
+  it("refuses a framework that runs one change twice", async () => {
+    const h = harness();
+    h.inputs.flush = (run) => {
+      run();
+      run();
+    };
+    const { call } = h.begin();
+    await expect(submit(call, "hideColumn", ["a", true])).rejects.toMatchObject(
+      { code: "apply-failed" }
+    );
+    expect(h.invokes).toHaveLength(1);
+  });
+
+  it("refuses a call admitted before a change whose outcome nobody saw", async () => {
+    const h = harness();
+    const abort = new AbortController();
+    const first = h.begin(abort.signal);
+    const second = h.begin();
+    const cancelled = submit(first.call, "hideColumn", ["a", true]).catch(
+      (error) => error
+    );
+    abort.abort();
+    expect((await cancelled).code).toBe("cancelled");
+    // The host was asked and never answered, so what the table holds now is
+    // not what the second call was admitted against.
+    await expect(
+      submit(second.call, "hideColumn", ["b", true])
+    ).rejects.toMatchObject({
+      code: "revision-mismatch",
+      message: expect.stringContaining("read the table again") as string,
+    });
+    expect(h.invokes).toHaveLength(1);
+  });
+
+  it("holds a second host mutation until the first has settled", async () => {
+    const h = harness();
+    const { call } = h.begin();
+    const gate = deferred<void>();
+    const first = Promise.resolve(
+      call.trackHostCall(
+        () => gate.promise,
+        () => undefined
+      )
+    ).catch((error) => error);
+    const run = vi.fn();
+    expect(() => call.trackHostCall(run, () => undefined)).toThrow(
+      /wait for earlier mutations/
+    );
+    expect(run).not.toHaveBeenCalled();
+    gate.resolve();
+    await first;
+  });
+
+  it("lets go of the lane when a host mutation throws", async () => {
+    const h = harness();
+    const first = h.begin();
+    expect(() =>
+      first.call.trackHostCall(
+        () => {
+          throw new Error("host refused");
+        },
+        () => undefined
+      )
+    ).toThrow("host refused");
+    const next = submit(h.begin().call, "hideColumn", ["a", true]);
+    await h.deliver(0);
+    await expect(next).resolves.toBeUndefined();
+  });
+
+  it("cancels what is still pending when the call ends", async () => {
+    const h = harness();
+    const { call } = h.begin();
+    const pending = submit(call, "hideColumn", ["a", true]).catch(
+      (error) => error
+    );
+    call.close();
+    expect(await pending).toMatchObject({
+      code: "cancelled",
+      message: "the capability ended with pending controlled requests",
+    });
+    expect(() => call.assertActive()).toThrow();
+  });
+
+  it("says a finished call and a replaced session apart", () => {
+    const h = harness();
+    const ended = h.begin();
+    ended.call.close();
+    expect(() => ended.call.assertActive()).toThrow(
+      /capability is no longer active/
+    );
+    const live = h.begin();
+    h.dispose();
+    expect(() => live.call.assertActive()).toThrow(
+      /session is no longer active/
+    );
   });
 });
 
@@ -940,5 +1058,171 @@ describe("controlled session results and reservations", () => {
     await hostCall;
     await Promise.resolve();
     expect(h.view).toHaveBeenCalledTimes(reads);
+  });
+});
+
+describe("host calls that answer before the table delivers their change", () => {
+  /** A host call that answers at once; `h.foreign()` stands for its change. */
+  function hostCalls(execute: AgentCapabilityDefinition["execute"]) {
+    const h = harness();
+    const host = vi.fn((): void => undefined);
+    const session = h.session([custom(execute)], { runExport: host });
+    const run = (signal?: AbortSignal) =>
+      session.execute("custom.controlled", {}, 1, "host", signal);
+    return { ...h, host, run };
+  }
+  const delivered = (
+    h: Pick<ReturnType<typeof harness>, "deliveries">,
+    n = 1
+  ) => vi.waitFor(() => expect(h.deliveries).toHaveLength(n));
+
+  it("reports the revision its change was delivered at, not one somebody else made since", async () => {
+    const h = hostCalls(({ apply }) => {
+      apply.runExport?.("csv");
+      return { done: true };
+    });
+    const running = h.run();
+    await delivered(h);
+    h.delivery(0).capture(h.foreign);
+    h.foreign();
+    h.delivery(0).gate.resolve();
+    expect(await running).toMatchObject({ ok: true, revision: 2 });
+    expect(h.revision()).toBe(3);
+  });
+
+  it.each(["after", "before"] as const)(
+    "makes the next change of the same capability %s the delivery is read",
+    async (order) => {
+      const resume = deferred<void>();
+      const h = hostCalls(async ({ apply }) => {
+        apply.runExport?.("first");
+        await resume.promise;
+        apply.runExport?.("second");
+        return { done: true };
+      });
+      const running = h.run();
+      await delivered(h);
+      if (order === "after") h.delivery(0).capture(h.foreign);
+      else h.foreign();
+      resume.resolve();
+      await delivered(h, 2);
+      h.delivery(0).gate.resolve();
+      h.delivery(1).capture(h.foreign);
+      h.delivery(1).gate.resolve();
+      expect(await running).toMatchObject({ ok: true, revision: 3 });
+      expect(h.host.mock.calls).toEqual([["first"], ["second"]]);
+    }
+  );
+
+  it("refuses the next change once somebody else changed the delivered view", async () => {
+    const resume = deferred<void>();
+    const h = hostCalls(async ({ apply }) => {
+      apply.runExport?.("first");
+      await resume.promise;
+      apply.runExport?.("second");
+      return { done: true };
+    });
+    const running = h.run();
+    await delivered(h);
+    h.delivery(0).capture(h.foreign);
+    h.foreign();
+    resume.resolve();
+    expect(await running).toMatchObject({
+      ok: false,
+      revision: 2,
+      error: { code: "revision-mismatch" },
+    });
+    expect(h.host).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([true, false])(
+    "counts a controlled request after a host call apart from it (changing: %s)",
+    async (hidden) => {
+      const h = hostCalls(({ apply }) => {
+        apply.runExport?.("csv");
+        apply.hideColumn?.("a", hidden);
+        return { done: true };
+      });
+      const running = h.run();
+      await delivered(h);
+      expect(h.invokes).toHaveLength(0);
+      h.delivery(0).capture(h.foreign);
+      h.delivery(0).gate.resolve();
+      await started(h);
+      h.publish(0);
+      h.delivery(1).capture();
+      h.delivery(1).gate.resolve();
+      expect(await running).toMatchObject({
+        ok: true,
+        revision: hidden ? 3 : 2,
+      });
+    }
+  );
+
+  it.each(["cancelled", "retired"] as const)(
+    "a call %s while it waits says the change was made and never makes it again",
+    async (kind) => {
+      const abort = new AbortController();
+      const h = hostCalls(({ apply }) => {
+        apply.runExport?.("csv");
+        return { done: true };
+      });
+      const running = h.run(abort.signal);
+      await delivered(h);
+      const reads = h.view.mock.calls.length;
+      if (kind === "cancelled") abort.abort();
+      else {
+        h.dispose();
+        h.retirement.abort();
+      }
+      // The delivery never completes: only the wait ends.
+      const result = await running;
+      expect(result).toMatchObject({ ok: true, revision: 1 });
+      const reconcile = vi.fn();
+      h.delivery(0).capture(reconcile);
+      expect(reconcile).not.toHaveBeenCalled();
+      expect(h.view).toHaveBeenCalledTimes(reads);
+      expect(await h.run()).toEqual(result);
+      expect(h.host).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  it.each(["rejects", "throws"] as const)(
+    "keeps the change as made and reports the full error when the delivery %s",
+    async (kind) => {
+      const warn = vi
+        .spyOn(console, "warn")
+        .mockImplementation(() => undefined);
+      cleanups.push(() => warn.mockRestore());
+      const h = hostCalls(({ apply }) => {
+        apply.runExport?.("csv");
+        return { done: true };
+      });
+      const problem = new Error("render failed");
+      if (kind === "throws")
+        h.inputs.settle = () => {
+          throw problem;
+        };
+      const running = h.run();
+      if (kind === "rejects") {
+        await delivered(h);
+        h.delivery(0).gate.reject(problem);
+      }
+      expect(await running).toMatchObject({ ok: true, revision: 1 });
+      expect(warn).toHaveBeenCalledExactlyOnceWith(expect.any(String), problem);
+    }
+  );
+
+  it("whenApplied waits until the change can be read", async () => {
+    const h = hostCalls(async ({ apply, whenApplied, observe }) => {
+      apply.runExport?.("csv");
+      await whenApplied?.();
+      return { revision: observe().viewRevision };
+    });
+    const running = h.run();
+    await delivered(h);
+    h.delivery(0).capture(h.foreign);
+    h.delivery(0).gate.resolve();
+    expect(await running).toMatchObject({ ok: true, result: { revision: 2 } });
   });
 });

@@ -16,7 +16,9 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { densityChooser } from "../src/density";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 interface Row {
   id: string;
@@ -35,8 +37,8 @@ const columns: readonly ColumnDef<Row>[] = [
 const base: DataTableProps<Row> = {
   data,
   columns,
+  features: [search()],
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: false,
 };
 const cleanup: (() => void)[] = [];
@@ -68,8 +70,9 @@ describe("shadcn-vue table surface", () => {
       h(
         DataTable<Row>,
         {
-          features: [selection()],
           ...base,
+          features: [search(), selection()],
+
           id: "people",
           classNames: {
             root: "host-root",
@@ -145,6 +148,7 @@ describe("shadcn-vue table surface", () => {
       h(DataTable<Row>, {
         ...base,
         features: [
+          search(),
           selection({
             selectedIds: selected,
             onSelectionChange: update,
@@ -215,8 +219,9 @@ describe("shadcn-vue table surface", () => {
   it("renders real RTL cards, semantic field pairs, selections and sort control", async () => {
     const root = mount(() =>
       h(DataTable<Row>, {
-        features: [selection()],
         ...base,
+        features: [search(), cards(), selection()],
+
         forceMobile: true,
         dir: "rtl",
       })
@@ -224,10 +229,10 @@ describe("shadcn-vue table surface", () => {
     await nextTick();
     expect(node<HTMLElement>(root, part("root")).dir).toBe("rtl");
     expect(root.querySelector("table")).toBeNull();
-    const cards = root.querySelectorAll("article[data-slot=card]");
-    expect(cards).toHaveLength(3);
-    expect(cards[0]?.querySelectorAll("dt")).toHaveLength(2);
-    expect(cards[0]?.querySelectorAll("dd")).toHaveLength(2);
+    const drawn = root.querySelectorAll("article[data-slot=card]");
+    expect(drawn).toHaveLength(3);
+    expect(drawn[0]?.querySelectorAll("dt")).toHaveLength(2);
+    expect(drawn[0]?.querySelectorAll("dd")).toHaveLength(2);
     const select = node<HTMLSelectElement>(root, part("sort-select"));
     expect(select.dataset.slot).toBe("native-select");
     expect(select.closest("label")).toBeNull();
@@ -247,7 +252,7 @@ describe("shadcn-vue table surface", () => {
       h(DataTable<Row>, {
         ...base,
         density: density.value,
-        features: [densityChooser()],
+        features: [search(), densityChooser()],
         "onUpdate:density": update,
       })
     );
@@ -274,6 +279,7 @@ describe("shadcn-vue table surface", () => {
       const props = shallowRef<DataTableProps<Row>>({
         ...base,
         data: [],
+        features: [search(), cards()],
         forceMobile,
         isLoading: true,
         skeletonRows: 2,
@@ -287,7 +293,12 @@ describe("shadcn-vue table surface", () => {
           part(forceMobile ? "loading-card" : "loading-row")
         )
       ).toHaveLength(2);
-      props.value = { ...base, forceMobile, isFetching: true };
+      props.value = {
+        ...base,
+        features: [search(), cards()],
+        forceMobile,
+        isFetching: true,
+      };
       await nextTick();
       expect(root.querySelector(part("loading"))).toBeNull();
       expect(root.textContent).toContain("Ada");

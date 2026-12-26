@@ -8,7 +8,15 @@ import {
   type SavedViewsControllerOptions,
   type SavedViewsState,
 } from "@adapttable/angular";
-import type { SavedViewsSlotProps } from "@adapttable/angular/adapter";
+import {
+  AdaptComposingKeys,
+  AdaptFieldEscape,
+  AdaptPanelFocus,
+  isComposingKey,
+  keepFocusNear,
+  savedViewsErrorText,
+  type SavedViewsSlotProps,
+} from "@adapttable/angular/adapter";
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -25,11 +33,14 @@ import {
 import {
   BsDropdownDirective,
   BsDropdownMenuDirective,
-  BsDropdownToggleDirective,
 } from "ngx-bootstrap/dropdown";
 
-import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
-import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
+import {
+  AdaptDialogToggle,
+  injectBootstrapOverlayContainer,
+} from "./bootstrapOverlay";
+import { directionOf, followBootstrapPane } from "./bootstrapPopoverGeometry";
+import { keepRemovedContentInside } from "./removedContent";
 
 /**
  * The saved-views toolbar control.
@@ -39,11 +50,22 @@ import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
 @Component({
   selector: "adapt-saved-views-menu",
   imports: [
+    AdaptComposingKeys,
+    AdaptDialogToggle,
+    AdaptFieldEscape,
+    AdaptPanelFocus,
     BsDropdownDirective,
     BsDropdownMenuDirective,
-    BsDropdownToggleDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: `
+    @media (max-width: 767px) {
+      button[data-adapttable-part="views-delete"] {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `
     @let l = props().labels;
     <div
@@ -61,9 +83,9 @@ import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
       <button
         class="btn btn-outline-secondary btn-sm"
         #trigger
-        dropdownToggle
+        adaptDialogToggle
         type="button"
-        aria-haspopup="true"
+        data-adapttable-part="views-button"
         data-ngx-bootstrap-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
@@ -83,15 +105,27 @@ import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
       >
         @if (popover.open()) {
           <div
+            adaptComposingKeys
             #panel
+            role="dialog"
+            [attr.aria-label]="l.savedViews"
+            adaptPanelFocus
+            (click)="keepRemovedContentInside($event)"
+            data-adapttable-part="views-panel"
             data-ngx-bootstrap-part="views-panel"
             [style]="panelStyle"
           >
             @for (view of views()?.views() ?? []; track view.name) {
-              <div data-ngx-bootstrap-part="views-row" [style]="rowStyle">
+              <div
+                data-adapttable-part="views-row"
+                data-ngx-bootstrap-part="views-row"
+                [style]="rowStyle"
+              >
                 <button
                   class="btn btn-outline-secondary btn-sm"
                   type="button"
+                  data-adapttable-part="views-item"
+                  style="flex: 1 1 auto; min-width: 0; justify-content: flex-start; text-align: start"
                   data-ngx-bootstrap-part="views-item"
                   (click)="apply(view.name)"
                 >
@@ -100,29 +134,54 @@ import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
                 <button
                   class="btn btn-outline-secondary btn-sm"
                   type="button"
+                  data-adapttable-part="views-delete"
                   data-ngx-bootstrap-part="views-delete"
                   [attr.aria-label]="l.deleteView + ': ' + view.name"
-                  (click)="views()?.remove(view.name)"
+                  [disabled]="view.readOnly === true"
+                  (click)="remove(view.name)"
                 >
                   ×
                 </button>
               </div>
             }
-            <hr data-ngx-bootstrap-part="views-divider" />
-            <div data-ngx-bootstrap-part="views-save-row" [style]="rowStyle">
+            <hr
+              class="dropdown-divider"
+              data-adapttable-part="views-divider"
+              data-ngx-bootstrap-part="views-divider"
+            />
+            @if (errorText(); as text) {
+              <p
+                role="alert"
+                data-adapttable-part="views-error"
+                style="margin: 0; color: var(--bs-danger, #dc3545)"
+              >
+                {{ text }}
+              </p>
+            }
+            <div
+              data-adapttable-part="views-save-row"
+              data-ngx-bootstrap-part="views-save-row"
+              [style]="rowStyle"
+            >
               <input
                 #nameInput
                 class="form-control form-control-sm"
+                data-adapttable-part="views-input"
                 data-ngx-bootstrap-part="views-input"
                 [attr.aria-label]="l.viewName"
                 [attr.placeholder]="l.viewName"
                 [value]="name()"
                 (input)="name.set($any($event.target).value)"
+                [adaptFieldEscape]="name() !== ''"
+                (fieldEscape)="name.set('')"
+                (keydown.enter)="saveOnEnter($event)"
               />
               <button
                 class="btn btn-outline-secondary btn-sm"
                 type="button"
+                data-adapttable-part="views-save"
                 data-ngx-bootstrap-part="views-save"
+                style="flex: none; white-space: nowrap"
                 [disabled]="trimmed() === ''"
                 (click)="save()"
               >
@@ -158,12 +217,19 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected readonly trimmed = computed(() => this.name().trim());
   /** The views, once the props say where they are kept. */
   protected readonly views = signal<SavedViewsState | undefined>(undefined);
+  /** Said in the menu while the last change to the views was not kept. */
+  protected readonly errorText = computed(() =>
+    savedViewsErrorText(this.views()?.error(), this.props().labels)
+  );
 
   private readonly injector = inject(Injector);
   private readonly nameInput =
     viewChild<ElementRef<HTMLInputElement>>("nameInput");
   private readonly panel = viewChild<ElementRef<HTMLElement>>("panel");
+  private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
   protected readonly menuOpen = signal(false);
+  protected readonly keepRemovedContentInside: (event: MouseEvent) => void =
+    keepRemovedContentInside;
   private readonly dropdown = viewChild(BsDropdownDirective);
   protected readonly popover = {
     open: this.menuOpen.asReadonly(),
@@ -175,21 +241,9 @@ export class AdaptSavedViewsMenu implements OnInit {
     afterRenderEffect((cleanup) => {
       const pane =
         this.panel()?.nativeElement.closest<HTMLElement>(".dropdown-menu");
-      if (!this.menuOpen() || !pane) return;
-      const viewport = pane.ownerDocument.defaultView;
-      const fit = () => fitBootstrapPopoverHorizontally(pane);
-      fit();
-      const resize =
-        typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
-      resize?.observe(pane);
-      viewport?.addEventListener("resize", fit);
-      viewport?.addEventListener("scroll", fit, true);
-      cleanup(() => {
-        resize?.disconnect();
-        viewport?.removeEventListener("resize", fit);
-        viewport?.removeEventListener("scroll", fit, true);
-        pane.style.translate = "";
-      });
+      const anchor = this.trigger()?.nativeElement;
+      if (!this.menuOpen() || !pane || !anchor) return;
+      cleanup(followBootstrapPane(pane, { anchor, dir: directionOf(anchor) }));
     });
   }
 
@@ -205,6 +259,20 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected apply(name: string): void {
     this.views()?.apply(name);
     this.popover.close();
+    // The pressed view goes away with the panel.
+    this.trigger()?.nativeElement.focus();
+  }
+
+  protected remove(name: string): void {
+    keepFocusNear("views-panel", this.injector);
+    this.views()?.remove(name);
+  }
+
+  /** Enter saves, except where it picks a word in an input method. */
+  protected saveOnEnter(event: Event): void {
+    if (isComposingKey(event)) return;
+    event.preventDefault();
+    if (this.trimmed() !== "") this.save();
   }
 
   protected save(): void {

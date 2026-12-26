@@ -28,7 +28,6 @@ it("hydrates the genuine trigger and preserves semantic identity across reopen",
           columns,
           rowKey: (row) => row.id,
           forceMobile: false,
-          urlSync: false,
           features: [columnMenu()],
         }),
     }).use(ui);

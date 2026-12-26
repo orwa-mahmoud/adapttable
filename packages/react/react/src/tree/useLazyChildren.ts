@@ -9,6 +9,8 @@ import {
   type LazyChildrenState,
 } from "@adapttable/core/binding";
 import { useEffect, useState, useSyncExternalStore } from "react";
+
+import { useKept } from "../hooks/useKept";
 export type { LazyChildrenState } from "@adapttable/core/binding";
 
 /**
@@ -56,9 +58,9 @@ export function useLazyChildren<TRow>(
   );
   useEffect(() => controller.connect(), [controller]);
 
-  return {
+  return useKept({
     loadingIds,
     failedIds,
     loadIfNeeded: controller.loadIfNeeded,
-  };
+  });
 }

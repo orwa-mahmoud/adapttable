@@ -626,7 +626,6 @@ export function AiDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
               labels={labels}
               dir={rtl ? "rtl" : "ltr"}
               rowKey={(row: StaffRow) => row.id}
-              urlSync={false}
               {...(toggles.paging
                 ? {
                     defaults: { limit: STAFF_PAGE_LIMIT },

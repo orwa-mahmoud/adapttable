@@ -12,6 +12,7 @@ import {
 import { headlessSelect } from "../src/controls/select";
 import { singleHandlers } from "../src/controls/target";
 import { filters } from "../src/filters";
+import { search } from "../src/search";
 
 interface Row {
   id: string;
@@ -20,8 +21,8 @@ interface Row {
 const defaults: DataTableProps<Row> = {
   data: [{ id: "a", name: "Ada" }],
   columns: [{ key: "name" }],
+  features: [search()],
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: false,
   searchDebounceMs: 0,
 };
@@ -167,7 +168,7 @@ describe("Headless UI contracts", () => {
         h("input", { id: "elsewhere" }),
         h(DataTable<Row>, {
           ...defaults,
-          features: [filters<Row>([{ key: "name", type: "text" }])],
+          features: [search(), filters<Row>([{ key: "name", type: "text" }])],
         }),
       ])
     );

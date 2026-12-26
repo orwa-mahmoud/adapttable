@@ -1,8 +1,13 @@
-import type { Direction, TableLabels } from "@adapttable/react/adapter";
+import {
+  type Direction,
+  OVERLAY_LAYER,
+  type TableLabels,
+} from "@adapttable/react/adapter";
 import { Button, Flex, Popover, Text } from "@radix-ui/themes";
 import type { ReactNode } from "react";
 
 import type { RadixAccentColor } from "../types";
+import { keepOnComposingEscape } from "./composingEscape";
 import { usePortalContainer } from "./portalContainer";
 
 /** Props for {@link FilterPopover}. */
@@ -54,6 +59,7 @@ export function FilterPopover({
     >
       <Popover.Trigger>{children}</Popover.Trigger>
       <Popover.Content
+        onEscapeKeyDown={keepOnComposingEscape}
         container={portalContainer}
         data-testid="adapttable-filter-popover"
         aria-label={labels.filters}
@@ -80,7 +86,7 @@ export function FilterPopover({
         // it measured under the trigger; take the smaller of that and our own
         // cap, minus a little breathing room at the bottom.
         maxHeight="min(70vh, 560px, calc(var(--radix-popper-available-height) - 8px))"
-        style={{ overflowY: "auto", zIndex: 10050 }}
+        style={{ overflowY: "auto", zIndex: OVERLAY_LAYER.panel }}
       >
         <Flex direction="column" gap="3">
           <Flex justify="between" align="center">

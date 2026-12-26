@@ -372,6 +372,7 @@ export interface CellSaveState<TRow> {
         attempted: unknown;
         previousValue?: unknown;
         result: unknown;
+        onSaved?: (rowId: string) => void;
     }) => Promise<boolean>;
 }
 
@@ -397,6 +398,7 @@ export interface CellSaveStore<TRow> {
         attempted: unknown;
         previousValue?: unknown;
         result: unknown;
+        onSaved?: (rowId: string) => void;
     }) => Promise<boolean>;
 }
 
@@ -464,8 +466,7 @@ export interface ColumnMenuActionContext<TRow = unknown> {
     onBeginRename?: () => void;
     onFilterColumn?: (key: string) => void;
     onSortColumn?: (key: string, dir: "asc" | "desc") => void;
-    sortBy?: string;
-    sortDir?: "asc" | "desc";
+    sortLevels?: readonly SortLevel[];
 }
 
 // @public
@@ -1014,19 +1015,20 @@ export interface EditHistoryController<TRow> {
     readonly getSnapshot: () => EditHistorySnapshot;
     readonly record: (edits: readonly CellEdit<TRow>[]) => void;
     readonly redo: () => number;
+    readonly rekey: (moves: RowRekeyMoves<TRow>) => void;
     readonly subscribe: (listener: () => void) => () => void;
     readonly undo: () => number;
 }
 
 // @public
 export interface EditHistoryControllerOptions<TRow> {
-    readonly columns: readonly {
-        readonly key: string;
+    readonly columns: readonly (Pick<EditableColumnLike<TRow>, "key" | "editable" | "editor" | "parseValue"> & {
         readonly editValue?: (row: TRow) => unknown;
         readonly sortValue?: (row: TRow) => unknown;
-    }[];
+    })[];
     readonly depth?: number;
     readonly enabled: boolean;
+    readonly getRowId?: (row: TRow) => string;
     readonly onCellEdit?: CellEditHandler<TRow>;
 }
 
@@ -1055,7 +1057,9 @@ export interface EditHistorySnapshot {
 // @public
 export interface EditHistoryStack<TRow> {
     readonly clear: () => void;
+    readonly entries: () => readonly EditHistoryEntry<TRow>[];
     readonly getSnapshot: () => EditHistorySnapshot;
+    readonly giveBack: (entry: EditHistoryEntry<TRow>) => void;
     readonly record: (entry: EditHistoryEntry<TRow>, depth: number) => void;
     readonly redo: () => EditHistoryEntry<TRow> | undefined;
     readonly subscribe: (listener: () => void) => () => void;
@@ -1420,6 +1424,9 @@ export interface GroupingChipKeyboardProps<TKeyboardEvent = KeyboardEvent> {
 
 // @public
 export interface GroupingDragEventLike {
+    readonly clientX?: number;
+    // (undocumented)
+    readonly clientY?: number;
     readonly currentTarget: EventTarget | null;
     readonly dataTransfer: DataTransfer | null;
     readonly defaultPrevented: boolean;
@@ -1570,8 +1577,6 @@ export interface IncrementalViewConfig<TRow> {
     paging?: GroupPaging;
     rowPageSize?: number;
     search?: string;
-    sortBy?: string;
-    sortDir?: SortDirection;
     sortLevels?: readonly SortLevel[];
     summaryRow?: (rows: readonly TRow[]) => Partial<Record<string, DisplayValue>>;
 }
@@ -1642,6 +1647,9 @@ export function normalizeEditorOptions(options: readonly CellEditorOption[] | re
 export function observeEdit<TRow>(handler: EditEventHandler<TRow> | undefined, event: EditEvent<TRow>): void;
 
 // @public
+export type PaginationMode = "infinite" | "paged" | "auto";
+
+// @public
 export function parseCellEditValue(editor: CellEditor, draft: string): unknown;
 
 // @public
@@ -1688,11 +1696,7 @@ export interface QueryGroupRow<TRow = unknown> {
 }
 
 // @public
-export function readCellValue<TRow>(row: TRow, column: {
-    readonly key: string;
-    readonly editValue?: (row: TRow) => unknown;
-    readonly sortValue?: (row: TRow) => unknown;
-}): unknown;
+export function readCellValue<TRow>(row: TRow, column: EditHistoryControllerOptions<TRow>["columns"][number]): unknown;
 
 // @public
 export function readMultiDraft(draft: string): string[];
@@ -1949,6 +1953,7 @@ export function rowHasValidationError(snapshot: EditValidationSnapshot, rowId: s
 // @public
 export interface RowRekeyMoves<TRow = unknown> {
     readonly ids: ReadonlyMap<string, string>;
+    readonly removed?: ReadonlySet<string>;
     readonly rows: ReadonlyMap<string, TRow>;
 }
 
@@ -2177,11 +2182,20 @@ export interface TableLabels {
     collapseGroup?: string;
     collapseRow?: string;
     columnActions?: string;
+    columnMoved?: (change: {
+        column: string;
+        position: number;
+        total: number;
+    }) => string;
     columnName?: string;
     columnNameRequired?: string;
     columnRenamed?: (info: {
         previous: string;
         name: string;
+    }) => string;
+    columnResized?: (change: {
+        column: string;
+        width: number;
     }) => string;
     columns?: string;
     commandEmpty?: string;
@@ -2204,8 +2218,10 @@ export interface TableLabels {
     editCell?: string;
     editConflict?: string;
     editNothingToUndo?: string;
+    editRedoFailed?: string;
     editRedone?: (cells: number) => string;
     editRow?: string;
+    editUndoFailed?: string;
     editUndone?: (cells: number) => string;
     enterFullscreen?: string;
     errorMessage?: string;
@@ -2407,6 +2423,7 @@ export interface TableLabels {
     saveAll?: string;
     saveColumnName?: string;
     savedViews?: string;
+    savedViewsError?: string;
     saveRow?: string;
     saveView?: string;
     search?: string;
@@ -2456,9 +2473,8 @@ export interface TableLabels {
 
 // @public
 export type TableOperation = {
-    readonly type: "setSort";
-    readonly key?: string;
-    readonly dir?: SortDirection;
+    readonly type: "setSortLevels";
+    readonly levels: readonly SortLevel[];
 } | {
     readonly type: "setSearch";
     readonly search: string;
@@ -2506,8 +2522,7 @@ export interface TableSnapshot<TRow = unknown> {
     readonly revisions: TableRevisions;
     readonly search: string;
     readonly selectedIds: readonly string[];
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
+    readonly sortLevels: readonly SortLevel[];
     readonly total: number;
 }
 
@@ -2534,13 +2549,13 @@ export interface TableSource<TRow> extends TableStateMutators {
     readonly isLoading: boolean;
     readonly limit: number;
     readonly page: number;
+    readonly pageCount?: number;
     readonly paginationMode: ResolvedPaginationMode;
     readonly queryAggregates?: readonly QueryAggregate[];
     refetch?: () => Promise<unknown> | void;
+    requestPaginationMode?: (mode: PaginationMode | undefined) => void;
     readonly rows: readonly TRow[];
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly tableEngine?: TableEngine<TRow>;
     readonly total: number;
 }
@@ -2568,7 +2583,7 @@ export interface TableStateMutators {
     setLimit: (next: number) => void;
     setPage: (next: number) => void;
     setSearch: (next: string) => void;
-    setSort: (key: string | undefined, dir?: SortDirection) => void;
+    setSortLevels: (levels: readonly SortLevel[]) => void;
     sortLevels: readonly SortLevel[];
     toggleSortLevel: (key: string) => void;
 }

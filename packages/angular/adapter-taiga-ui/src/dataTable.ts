@@ -3,18 +3,18 @@ import {
   AdaptAttrs,
   AdaptDataTableShell,
   AdaptGridFocusAnnouncer,
-  AdaptIcon,
   AdaptSlot,
   AdaptTableStatusAnnouncer,
   type KitEnvironment,
   provideAdaptTableState,
 } from "@adapttable/angular/adapter";
-import { NgTemplateOutlet } from "@angular/common";
+import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
   inject,
   signal,
+  type Type,
   ViewEncapsulation,
 } from "@angular/core";
 import { TUI_ANIMATIONS_SPEED, TUI_REDUCED_MOTION } from "@taiga-ui/core";
@@ -22,7 +22,6 @@ import { TUI_LANGUAGE } from "@taiga-ui/i18n";
 
 import { AdaptDesktopTable } from "./components/desktopTable";
 import { AdaptErrorState } from "./components/errorState";
-import { AdaptMobileCards } from "./components/mobileCards";
 import { AdaptPaginationFooter } from "./components/paginationFooter";
 import { AdaptTableRegion } from "./components/tableRegion";
 import { AdaptTableSkeleton } from "./components/tableSkeleton";
@@ -43,13 +42,12 @@ export type {
   imports: [
     AdaptTaigaRoot,
     ...TAIGA_CONTROLS,
+    NgComponentOutlet,
     NgTemplateOutlet,
     AdaptAttrs,
     AdaptDesktopTable,
-    AdaptIcon,
     AdaptErrorState,
     AdaptGridFocusAnnouncer,
-    AdaptMobileCards,
     AdaptPaginationFooter,
     AdaptSlot,
     AdaptTableRegion,
@@ -77,6 +75,10 @@ export type {
 export class AdaptDataTable<TRow> extends AdaptDataTableShell<TRow> {
   private readonly language = inject(TUI_LANGUAGE);
 
+  protected override loadRefreshBar(): Promise<Type<unknown>> {
+    return import("./components/refreshBar").then((mod) => mod.AdaptRefreshBar);
+  }
+
   /**
    * Taiga's `TUI_LANGUAGE`. The default English pack stays unset. Arabic
    * and Hebrew do not imply a direction: Taiga follows the page `dir`.
@@ -85,5 +87,10 @@ export class AdaptDataTable<TRow> extends AdaptDataTableShell<TRow> {
    */
   protected override kitEnvironment(): KitEnvironment {
     return taigaLibrary(this.language().name);
+  }
+
+  /** Taiga draws its popups in the root element that is fullscreen. */
+  protected override fullscreenElement(root: HTMLElement): HTMLElement {
+    return root.closest<HTMLElement>("tui-root") ?? root;
   }
 }

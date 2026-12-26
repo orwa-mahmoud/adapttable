@@ -4,14 +4,15 @@
 
 ```ts
 
-import { collapsibleColumnGroups } from '@adapttable/vue/features';
 import { ColumnResizeHandleOptions } from '@adapttable/vue/adapter';
 import { ColumnResizeHandleProps } from '@adapttable/vue/adapter';
 import { fitColumns } from '@adapttable/vue/features';
 import { multiSort } from '@adapttable/vue/features';
 import { resizableColumns } from '@adapttable/vue/features';
+import { StaticTableFeature } from '@adapttable/vue';
 
-export { collapsibleColumnGroups }
+// @public
+export const collapsibleColumnGroups: () => StaticTableFeature;
 
 export { ColumnResizeHandleOptions }
 

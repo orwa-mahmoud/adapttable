@@ -153,7 +153,6 @@ class Detail {
       [tableLabel]="tableLabel()"
       [labels]="labels()"
       [dir]="dir()"
-      [urlSync]="false"
       [forceMobile]="mobile()"
       [maxHeight]="maxHeight()"
       [features]="shownFeatures()"
@@ -250,6 +249,33 @@ function part(name: string, root: ParentNode = document): HTMLElement {
 afterEach(() => {
   document.body.replaceChildren();
   vi.unstubAllGlobals();
+});
+
+describe("Material card", () => {
+  it("places the title, the fields and the selection in Material's card", async () => {
+    const { settle } = await mount();
+    const card = part("card");
+    const surface = card.querySelector("mat-card");
+    expect(surface?.getAttribute("appearance")).toBe("outlined");
+    const title = surface?.querySelector("mat-card-title");
+    expect(title?.textContent?.trim()).toBe("Ada");
+    expect(title?.querySelector("[data-card-identity]")).not.toBeNull();
+    const body = surface?.querySelector("mat-card-content");
+    expect(
+      parts("card-label", body ?? undefined).map((label) =>
+        label.textContent?.trim()
+      )
+    ).toEqual(["Budget"]);
+    expect(body?.textContent).not.toContain("Ada");
+
+    expect(surface?.classList).not.toContain("adapt-material-card-selected");
+    card.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
+    await settle();
+    expect(card.hasAttribute("data-selected")).toBe(true);
+    expect(card.querySelector("mat-card")?.classList).toContain(
+      "adapt-material-card-selected"
+    );
+  });
 });
 
 describe("mobile card reach", () => {

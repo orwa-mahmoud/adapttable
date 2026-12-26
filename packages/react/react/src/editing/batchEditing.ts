@@ -4,6 +4,7 @@
  * `@adapttable/core` (`createBatchEditStore`); this hook subscribes to the
  * store.
  */
+
 import {
   type BatchEditingState,
   type BatchRowEdit as CoreBatchRowEdit,

@@ -105,11 +105,25 @@ plain CSS, Tailwind, and shadcn tokens all work. The main parts are below;
 
 ### Saved views
 
-| Part                         | Element                                        |
-| ---------------------------- | ---------------------------------------------- |
-| `viewsButton` / `viewsPanel` | The menu trigger and dropdown panel.           |
-| `viewsItem` / `viewsDelete`  | One view's apply button and its delete button. |
-| `viewsInput` / `viewsSave`   | The view-name input and the save button.       |
+| Part                         | Element                                         |
+| ---------------------------- | ----------------------------------------------- |
+| `viewsButton` / `viewsPanel` | The menu trigger and dropdown panel.            |
+| `viewsItem` / `viewsDelete`  | One view's apply button and its delete button.  |
+| `viewsInput` / `viewsSave`   | The view-name input and the save button.        |
+| `viewsBadge`                 | The "read-only" or "default" mark in the panel. |
+| `viewsError`                 | The line saying a change was not kept.          |
+
+### Pivot panel
+
+`PivotPanel` from `@adapttable/unstyled` and `@adapttable/shadcn` takes the
+same `classNames` map.
+
+| Part                           | Element                                          |
+| ------------------------------ | ------------------------------------------------ |
+| `pivotPanel`                   | The panel.                                       |
+| `pivotZone` / `pivotZoneLabel` | One zone (rows, columns, measures) and its name. |
+| `pivotField` / `pivotButton`   | One placed field and its move or remove button.  |
+| `pivotSelect`                  | The "add field" and aggregation selects.         |
 
 ### Selection & bulk actions
 
@@ -125,12 +139,14 @@ plain CSS, Tailwind, and shadcn tokens all work. The main parts are below;
 | -------------------------------------- | -------------------------------------------------------------------------------------------- |
 | `table` / `thead` / `tbody`            | The `<table>` and its sections.                                                              |
 | `headerRow` / `headerCell`             | The header `<tr>` and one `<th>`.                                                            |
-| `groupRow` / `groupCell`               | The grouped-header row and one spanning cell.                                                |
+| `headerGroupRow` / `headerGroupCell`   | The spanning header row above the column headers and one of its cells.                       |
+| `groupRow` / `groupCell`               | A group's header row in the body and its spanning cell.                                      |
 | `headerCaptionControl`                 | A header's caption: its sort button or its plain label.                                      |
 | `sortButton` / `sortIndex`             | A sortable header's button and its multi-sort badge.                                         |
 | `row` / `cell`                         | One body `<tr>` and one `<td>`.                                                              |
 | `actionsCell` / `actionButton`         | The trailing actions cell and one action button.                                             |
 | `rowActionsTrigger` / `rowActionsMenu` | The 3-dot control and its menu (`rowActionsLayout="menu"`). Menu items reuse `actionButton`. |
+| `rowActionsList`                       | The floating list inside that menu, one action above the other.                              |
 
 ### Row expansion
 
@@ -174,19 +190,19 @@ as the configuration strip; when it is dormant these parts are never mounted.
 | `grouping-remove-zone`           | Desktop drop target shown while dragging a grouping chip to remove it.          |
 | `grouping-announcer`             | Polite live region for add, move, remove, and aggregation-change feedback.      |
 
-| Part                | Element                                                               |
-| ------------------- | --------------------------------------------------------------------- |
-| `group-row`         | Desktop group header `<tr>` (or antd's grouped row wrapper).          |
-| `group-cell`        | The spanning `<td>` / `<th>` inside a group header (most kits).       |
-| `group-footer-row`  | The row closing a group when `groupFooters` is set.                   |
-| `group-footer-cell` | The spanning cell inside a group footer.                              |
-| `group-footer-card` | Group footer block in the mobile card list.                           |
-| `group-card`        | Group header block in the mobile card list.                           |
-| `group-toggle`      | Expand / collapse chevron (`aria-expanded`, `expandGroup` labels).    |
-| `group-label`       | The group's display label (bucket value).                             |
-| `group-count`       | Leaf count beside the label (`labels.groupCount`).                    |
-| `group-select`      | Tri-state checkbox over the group's leaf rows (when selection is on). |
-| `group-aggregate`   | One per-group aggregate cell (`data-column` = column key).            |
+| Part                | Element                                                                    |
+| ------------------- | -------------------------------------------------------------------------- |
+| `group-row`         | Desktop group header `<tr>` (or antd's grouped row wrapper).               |
+| `group-cell`        | The spanning `<td>` / `<th>` inside a group header (most kits).            |
+| `group-footer-row`  | The row closing a group when `groupFooters` is set.                        |
+| `group-footer-cell` | The spanning cell inside a group footer.                                   |
+| `group-footer-card` | Group footer block in the mobile card list.                                |
+| `group-card`        | Group header block in the mobile card list.                                |
+| `group-toggle`      | Expand / collapse chevron (`aria-expanded`), named "Collapse group: Asia". |
+| `group-label`       | The group's display label (bucket value).                                  |
+| `group-count`       | Leaf count beside the label (`labels.groupCount`).                         |
+| `group-select`      | Tri-state checkbox over the group's leaf rows (when selection is on).      |
+| `group-aggregate`   | One per-group aggregate cell (`data-column` = column key).                 |
 
 ### Mobile cards & summary
 
@@ -344,7 +360,7 @@ the built-in buttons. `toolbarSlots` fills the two ends:
 ```
 
 The order is: `start` · Search · (mobile sort select) · `toolbar` ·
-Filters · Saved views · Columns · Density · Export · Fullscreen · Print ·
+Filters · Saved views · Columns · Density · Export · Find · Fullscreen · Print ·
 Undo/Redo · Add · `end` · Rows per page, in every kit.
 
 `undoRedoButtons()` adds Undo and Redo to that row. They render only when
@@ -385,11 +401,12 @@ grouping/tree rows, grouping the source cannot perform, `exportCsv()` with
 `FeatureNotice` items (`FeatureNoticeKind` is the union). They live on
 `StatusBarChromeProps.notices` and `TableChrome.featureNotices`, and they
 render in the status strip whenever `statusBar()` or `selectionStats()` is
-composed — row and selected counts need `statusBar()`. The table's root
-element always carries the active kinds in `data-adapttable-notices`.
+composed — row and selected counts need `statusBar()`. The root element of a
+table that composes one of those features carries the active kinds in
+`data-adapttable-notices`.
 
 `print(onPrint, { button: true })` adds a Print button beside the view controls. It needs two
-things, not one: the handler, and `true` as the second argument to draw the
+things, not one: the handler, and `{ button: true }` as the second argument to draw the
 button. Either alone draws nothing — a button that opens no dialog would be worse than
 no button, and a handler on its own is the palette's Print command. The caption is `labels.print`, the same string the command
 uses.
@@ -478,15 +495,18 @@ import { standardFeatures } from "@adapttable/mantine/preset";
 
 `standardFeatures()` includes `densityChooser()` — the toggle works with no
 `density` or `onDensityChange` from the host. The feature owns uncontrolled
-state and starts at `"comfortable"`. To control density yourself, pass `density`
+state, starts at `defaultDensity` (`"comfortable"` unless you set it) and keeps
+the choice in the URL beside sort and filters when the table composes `urlState()`. To control density yourself, pass `density`
 as the source of truth and `onDensityChange` to observe requests:
 
 ```tsx
+import { useState } from "react";
+import { DataTable } from "@adapttable/mantine";
 import { densityChooser } from "@adapttable/mantine/density";
 import { fullscreen } from "@adapttable/mantine/fullscreen";
-import type { Density } from "@adapttable/mantine/density";
+import type { TableDensity } from "@adapttable/react";
 
-const [density, setDensity] = useState<Density>("comfortable");
+const [density, setDensity] = useState<TableDensity>("comfortable");
 
 <DataTable
   density={density}
@@ -496,8 +516,8 @@ const [density, setDensity] = useState<Density>("comfortable");
 />;
 ```
 
-Pairing controlled density with `useDensityUrlState` keeps the choice in the
-URL beside sort and filters, so a reload and a shared link both reproduce it:
+Pairing controlled density with `useDensityUrlState` keeps that choice in the
+URL too, so a reload and a shared link both reproduce it:
 
 ```tsx
 import { densityChooser } from "@adapttable/mantine/density";
@@ -546,7 +566,7 @@ import { printTable } from "@adapttable/core/pdf";
 ```
 
 Cmd/Ctrl+K opens a palette listing the built-in commands the composed
-features provide (Print, Export, Clear filters), followed by any `commands`
+features provide (Print, Export, Clear all), followed by any `commands`
 you register. Type
 to filter, arrows to move, Enter to run, Escape to close.
 
@@ -571,11 +591,12 @@ import { commandPalette } from "@adapttable/mantine/command-palette";
 Shortcuts are data, not a key handler, because remapping is not a
 preference — your app may already own Cmd/Ctrl+K. `mod` means Cmd on a Mac
 and Ctrl elsewhere, so one chord is right on both. `shortcuts: []` binds no
-key, and the palette then stays closed. See
+key; the palette then opens from its toolbar control (`button: true`) or from
+`open`. See
 [command palette and context menu](./command-palette.md).
 
 `printTable` opens a browser dialog, so printing is the host's call to make.
-Compose `print(onPrint)` and it becomes a command; pass `true` as the second
+Compose `print(onPrint)` and it becomes a command; pass `{ button: true }` as the second
 argument to also draw the toolbar button; leave it out and it is not offered.
 
 ## Context menus
@@ -692,7 +713,7 @@ it with `SidePanelLayout` / `SidePanelLayoutProps`, all from
 
 `"comfortable"` (default) is the roomy layout; `"compact"` tightens row
 height and padding. With `densityChooser()` composed and no controlled
-`density` prop, the feature owns the choice and defaults to `"comfortable"`.
+`density` prop, the feature owns the choice and starts at `defaultDensity`.
 Each adapter maps density to its kit's table size — MUI `"comfortable"` →
 `medium` / `"compact"` → `small`, antd → `middle` / `small`, Radix `"2"` /
 `"1"`, Base UI `"2"` / `"1"` — and Chakra, antd, Radix and Base UI take an
@@ -894,7 +915,7 @@ as `file`; a binary format leaves `csv` empty and carries its bytes in
 `file.parts`.
 
 Headless helpers remain available: `rowsToCsv`, `downloadCsv`, and
-`downloadTableCsv` from `@adapttable/core`.
+`downloadTableCsv` from `@adapttable/core/export`.
 
 ### Exporting from your backend
 
@@ -1021,6 +1042,7 @@ follows Unstyled) paint from one shared plan on
 ```ts
 import {
   createDesktopRow,
+  createDesktopTable,
   DESKTOP_ACTIONS_WIDTH,
   DESKTOP_EXPANSION_WIDTH,
   DESKTOP_SELECTION_WIDTH,
@@ -1036,10 +1058,11 @@ columns — defaults `DESKTOP_SELECTION_WIDTH`, `DESKTOP_EXPANSION_WIDTH`,
 leaves (`DesktopHeaderLeaf`), pin state (`DesktopTablePin`), and body
 slots (`DesktopBodySlot` — rows as `DesktopRowSlot`, groups as
 `DesktopGroupSlot` / `DesktopGroupEntry`, extras as `DesktopExtraSlot`,
-virtual pads as `DesktopVirtualPadSlot`). `createDesktopRow` is the
-memoized row the kits mount; `DesktopRowWiring` is the per-row bundle it
-receives. Layout changes land once in the plan; each kit still owns
-pixels.
+virtual pads as `DesktopVirtualPadSlot`). `createDesktopTable(kit)` builds
+the table those kits mount from that plan and the kit's own elements.
+`createDesktopRow` is the memoized row under it, for a table that needs a
+different structure; `DesktopRowWiring` is the per-row bundle it receives.
+Layout changes land once in the plan; each kit still owns pixels.
 
 `tableRenderModel` and `getRowProps` stay first-class — this helper is
 add-only.

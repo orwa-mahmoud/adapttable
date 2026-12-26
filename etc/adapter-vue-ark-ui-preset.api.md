@@ -4,33 +4,17 @@
 
 ```ts
 
-import { BulkAction } from '@adapttable/vue';
 import { FilterDef } from '@adapttable/vue';
-import { StaticTableFeature } from '@adapttable/vue';
-import { TableFeature } from '@adapttable/vue';
+import { StandardFeatureOptions } from '@adapttable/vue/adapter';
+import { StandardFeaturesFactory } from '@adapttable/vue/adapter';
 import { UseSavedViewsOptions } from '@adapttable/vue';
 
 export { FilterDef }
 
-// @public (undocumented)
-export interface StandardFeatureOptions<TRow> {
-    // (undocumented)
-    readonly bulkActions?: readonly BulkAction[];
-    // (undocumented)
-    readonly filters?: readonly FilterDef<TRow>[];
-    // (undocumented)
-    readonly findButton?: boolean;
-    // (undocumented)
-    readonly grouping?: string | readonly string[];
-    // (undocumented)
-    readonly savedViews?: UseSavedViewsOptions;
-}
+export { StandardFeatureOptions }
 
-// @public (undocumented)
-export function standardFeatures(): StaticTableFeature[];
-
-// @public (undocumented)
-export function standardFeatures<TRow>(options?: StandardFeatureOptions<TRow>): TableFeature<TRow>[];
+// @public
+export const standardFeatures: StandardFeaturesFactory;
 
 export { UseSavedViewsOptions }
 

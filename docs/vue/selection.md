@@ -7,8 +7,8 @@ Selection uses stable IDs from `rowKey`. Compose `selection()` from the kit's `/
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { selection } from "@adapttable/vue-unstyled/selection";
 
 interface Person {
@@ -37,8 +37,10 @@ function changeSelection(ids: string[]) {
     :columns="columns"
     :row-key="rowKey"
     table-label="People"
-    url-key="people"
-    :features="[selection({ selectedIds, onSelectionChange: changeSelection })]"
+    :features="[
+      urlState({ key: 'people' }),
+      selection({ selectedIds, onSelectionChange: changeSelection }),
+    ]"
   />
 </template>
 ```

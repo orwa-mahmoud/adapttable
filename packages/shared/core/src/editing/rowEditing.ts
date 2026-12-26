@@ -17,14 +17,14 @@ import type { RowRekeyMoves } from "../state/rowRekeys";
 import type { TableStore } from "../state/tableStore";
 import {
   type EditableColumnLike,
-  parseCellEditValue,
+  parseColumnDraft,
   readEditableCellValue,
-  resolveCellEditor,
 } from "./cellEditing";
 import {
   createEditCommitLifecycle,
   type EditCommitSnapshot,
   type EditCommitValidationOptions,
+  savesAlike,
   validateEditCommit,
 } from "./editCommitLifecycle";
 import type { EditEventHandler } from "./editContracts";
@@ -221,26 +221,6 @@ function editableColumns<TRow>(
 }
 
 /**
- * A draft parsed back into the stored value's type: the column's own
- * `parseValue`, else its editor's parse.
- *
- * @public
- */
-export function parseColumnDraft<TRow>(
-  column: EditableColumnLike<TRow>,
-  draft: string,
-  row: TRow,
-  featureHost?: FeatureHostState
-): unknown {
-  return column.parseValue
-    ? column.parseValue(draft, row)
-    : parseCellEditValue(
-        resolveCellEditor(column, featureHost) ?? "text",
-        draft
-      );
-}
-
-/**
  * Create the row-form store.
  *
  * @typeParam TRow - The row type.
@@ -332,15 +312,7 @@ export function createRowEditStore<TRow>(
     subscribe: state.subscribe,
     configure(next) {
       if (disposed) return;
-      if (
-        next.enabled !== current.enabled ||
-        next.columns !== current.columns ||
-        next.onRowEdit !== current.onRowEdit ||
-        next.validateRow !== current.validateRow ||
-        next.applyEdit !== current.applyEdit ||
-        next.featureHost !== current.featureHost
-      )
-        commit.invalidate();
+      if (!savesAlike(next, current, "onRowEdit")) commit.invalidate();
       current = next;
     },
     dispose() {

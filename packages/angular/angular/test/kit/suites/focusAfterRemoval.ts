@@ -1,0 +1,330 @@
+import { type AdaptTableFeature, type ColumnDef } from "@adapttable/angular";
+import {
+  collectConformanceTests,
+  type ConformanceTest,
+} from "@adapttable/core/conformance";
+import { Component, input } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
+import { expect, vi } from "vitest";
+
+import type { AngularKitUnderTest } from "../kit";
+
+/**
+ * The shared `focusAfterRemoval.test.ts` suite: where the keyboard goes when
+ * the control it pressed is gone, in every Angular kit.
+ *
+ * @param kit - The kit under test.
+ * @returns The tests, for the kit's runner to register.
+ */
+export function focusAfterRemovalTests(
+  kit: AngularKitUnderTest
+): readonly ConformanceTest[] {
+  const { Table: AdaptDataTable, kitSelector } = kit;
+  const {
+    batchEditing,
+    bulkActions,
+    columnMenu,
+    filters,
+    findInTable,
+    groupingPanel,
+    rowActions,
+    rowEditing,
+    savedViews,
+    selection,
+  } = kit.features;
+  return collectConformanceTests(({ describe, it, afterEach }) => {
+    interface Row {
+      id: string;
+      name: string;
+      team: string;
+    }
+    const ROWS: Row[] = [
+      { id: "1", name: "Ada", team: "Core" },
+      { id: "2", name: "Bea", team: "Core" },
+    ];
+    const COLUMNS: ColumnDef<Row>[] = [
+      { key: "name", header: "Name", groupable: true },
+      { key: "team", header: "Team", groupable: true, editable: true },
+    ];
+
+    @Component({
+      imports: [AdaptDataTable],
+      template: `
+        <adapt-data-table
+          [data]="data"
+          [columns]="columns"
+          [rowKey]="rowKey"
+          [forceMobile]="false"
+          [defaults]="defaults()"
+          [features]="features()"
+        />
+      `,
+    })
+    class Host {
+      readonly features = input<readonly AdaptTableFeature[]>([]);
+      readonly defaults = input<{ extra?: Record<string, string> }>({});
+      readonly data = ROWS;
+      readonly columns = COLUMNS;
+      readonly rowKey = (row: Row) => row.id;
+    }
+
+    const all = (name: string, root: ParentNode = document) => [
+      ...root.querySelectorAll<HTMLElement>(kitSelector(name)),
+    ];
+    const first = (name: string) => all(name)[0]!;
+    const buttons = (root: ParentNode) => [
+      ...root.querySelectorAll<HTMLElement>("button"),
+    ];
+    const inTheTable = () =>
+      document.activeElement !== document.body &&
+      first("root").contains(document.activeElement);
+
+    async function mount(
+      features: readonly AdaptTableFeature[],
+      extra?: Record<string, string>
+    ) {
+      const fixture = TestBed.createComponent(Host);
+      fixture.componentRef.setInput("features", features);
+      if (extra) fixture.componentRef.setInput("defaults", { extra });
+      document.body.append(fixture.nativeElement as HTMLElement);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      return async (control: HTMLElement) => {
+        // ngx-bootstrap draws a panel hidden until it is placed.
+        await vi.waitFor(() => {
+          expect(getComputedStyle(control).visibility).not.toBe("hidden");
+        });
+        control.focus();
+        expect(document.activeElement).toBe(control);
+        control.click();
+        await fixture.whenStable();
+      };
+    }
+
+    afterEach(() => {
+      document.body.replaceChildren();
+    });
+
+    describe(`focus after a control is gone (${kit.name} Angular)`, () => {
+      it("stays among the filter chips, then in the table", async () => {
+        const press = await mount(
+          [
+            filters([
+              { key: "name", type: "text", label: "Name" },
+              { key: "team", type: "text", label: "Team" },
+            ]),
+          ],
+          { name: "a", team: "Core" }
+        );
+        const removes = () => buttons(first("chips"));
+        await press(removes()[0]!);
+        await vi.waitFor(() => {
+          expect(first("chips").contains(document.activeElement)).toBe(true);
+        });
+        await press(removes().at(-1)!);
+        await vi.waitFor(() => {
+          expect(all("chips")).toHaveLength(0);
+          expect(inTheTable()).toBe(true);
+        });
+      });
+
+      it("stays in the table when the selection bar clears itself", async () => {
+        const press = await mount([
+          selection({ defaultSelectedIds: ["1"] }),
+          bulkActions([
+            { key: "archive", label: "Archive", onClick: () => undefined },
+          ]),
+        ]);
+        const clear = buttons(first("bulk-bar")).find((button) =>
+          button.textContent?.includes("Clear all")
+        );
+        await press(clear!);
+        await vi.waitFor(() => {
+          expect(all("bulk-bar")).toHaveLength(0);
+          expect(inTheTable()).toBe(true);
+        });
+      });
+
+      it("stays in the table when a batch of edits is dropped", async () => {
+        const press = await mount([batchEditing(() => undefined)]);
+        const editor = first("edit-cell-editor") as HTMLInputElement;
+        editor.value = "Web";
+        editor.dispatchEvent(new Event("input"));
+        await vi.waitFor(() => {
+          expect(all("batch-edit-cancel")).toHaveLength(1);
+        });
+        await press(first("batch-edit-cancel"));
+        await vi.waitFor(() => {
+          expect(all("batch-edit-bar")).toHaveLength(0);
+          expect(inTheTable()).toBe(true);
+        });
+      });
+
+      it.each(["row-edit-save", "row-edit-cancel", "Escape"])(
+        "goes back to the row's Edit button when its edit ends (%s)",
+        async (end) => {
+          const press = await mount([rowEditing<Row>(() => undefined)]);
+          await press(all("row-edit-begin")[1]!);
+          await vi.waitFor(() => {
+            expect(all("edit-cell-editor").length).toBeGreaterThan(0);
+          });
+          if (end === "Escape") {
+            const editor = first("edit-cell-editor");
+            editor.focus();
+            editor.dispatchEvent(
+              new KeyboardEvent("keydown", {
+                key: end,
+                bubbles: true,
+                cancelable: true,
+              })
+            );
+          } else {
+            await press(first(end));
+          }
+          await vi.waitFor(() => {
+            expect(all("edit-cell-editor")).toHaveLength(0);
+            expect(document.activeElement).toBe(all("row-edit-begin")[1]);
+          });
+        }
+      );
+
+      it("stays in the strip when a grouping is taken away", async () => {
+        const press = await mount([groupingPanel(["team", "name"])]);
+        await press(all("grouping-chip-remove")[0]!);
+        await vi.waitFor(() => {
+          expect(all("grouping-chip-remove")).toHaveLength(1);
+          expect(first("grouping-panel").contains(document.activeElement)).toBe(
+            true
+          );
+        });
+      });
+
+      it("stays on the column when one of its actions closes the list", async () => {
+        const press = await mount([columnMenu()]);
+        await press(first("column-menu-button"));
+        const item = all("column-menu-item")[0]!;
+        await press(all("column-menu-more", item)[0]!);
+        const action = all("column-menu-action", item).find(
+          (entry) =>
+            !entry.matches(":disabled") &&
+            !entry.textContent?.includes("Rename")
+        );
+        await press(action!);
+        await vi.waitFor(() => {
+          expect(all("column-menu-submenu")).toHaveLength(0);
+          expect(item.contains(document.activeElement)).toBe(true);
+        });
+      });
+
+      it("stays in the panel when a view is deleted", async () => {
+        const held = new Map([
+          [
+            "views",
+            JSON.stringify([
+              { name: "Mine", search: "" },
+              { name: "Team", search: "" },
+            ]),
+          ],
+        ]);
+        const press = await mount([
+          savedViews({
+            storageKey: "views",
+            storage: {
+              getItem: (key: string) => held.get(key) ?? null,
+              setItem: (key: string, value: string) => {
+                held.set(key, value);
+              },
+              removeItem: (key: string) => {
+                held.delete(key);
+              },
+            },
+          }),
+        ]);
+        await press(first("views-button"));
+        const panel = first("views-panel");
+        const remove = buttons(panel).find((button) =>
+          button.getAttribute("aria-label")?.endsWith(": Mine")
+        );
+        await press(remove!);
+        await vi.waitFor(() => {
+          expect(panel.textContent).not.toContain("Mine");
+          expect(panel.contains(document.activeElement)).toBe(true);
+        });
+      });
+
+      it("goes back to the Saved views button when a view is applied", async () => {
+        const held = JSON.stringify([{ name: "Mine", search: "" }]);
+        const press = await mount([
+          savedViews({
+            storageKey: "views",
+            storage: {
+              getItem: () => held,
+              setItem: () => undefined,
+              removeItem: () => undefined,
+            },
+          }),
+        ]);
+        const opener = first("views-button");
+        await press(opener);
+        await press(first("views-item"));
+        await vi.waitFor(() => {
+          expect(opener.getAttribute("aria-expanded")).toBe("false");
+          expect(document.activeElement).toBe(opener);
+        });
+      });
+
+      it("goes back to the Filters button from Done", async () => {
+        const press = await mount([
+          filters([{ key: "name", type: "text", label: "Name" }]),
+        ]);
+        const opener = first("filters-button");
+        await press(opener);
+        const done = () =>
+          document.querySelector<HTMLElement>(
+            '[data-adapttable-part="filters-done"]'
+          );
+        await vi.waitFor(() => {
+          expect(done()).not.toBeNull();
+        });
+        await press(done()!);
+        await vi.waitFor(() => {
+          expect(done()).toBeNull();
+          expect(document.activeElement).toBe(opener);
+        });
+      });
+
+      it("goes back to where find was opened from", async () => {
+        const press = await mount([findInTable({ button: true })]);
+        const opener = first("find-button");
+        await press(opener);
+        await vi.waitFor(() => {
+          expect(first("find-bar").contains(document.activeElement)).toBe(true);
+        });
+        await press(first("find-close"));
+        await vi.waitFor(() => {
+          expect(all("find-bar")).toHaveLength(0);
+          expect(document.activeElement).toBe(opener);
+        });
+      });
+
+      it("goes back to the row menu's button once an action runs", async () => {
+        const onClick = vi.fn();
+        const press = await mount([
+          rowActions<Row>([{ key: "open", label: "Open", onClick }], {
+            layout: "menu",
+          }),
+        ]);
+        const trigger = first("row-actions-trigger");
+        await press(trigger);
+        await vi.waitFor(() => {
+          expect(all("action-button").length).toBeGreaterThan(0);
+        });
+        await press(first("action-button"));
+        expect(onClick).toHaveBeenCalledOnce();
+        await vi.waitFor(() => {
+          expect(document.activeElement).toBe(trigger);
+        });
+      });
+    });
+  });
+}

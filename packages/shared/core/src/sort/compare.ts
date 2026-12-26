@@ -22,6 +22,16 @@ function sortsLast(value: SortableValue): boolean {
  * @public
  */
 export function compareValues(a: SortableValue, b: SortableValue): number {
+  // Two texts first: they are what most sorts compare.
+  if (typeof a === "string" && typeof b === "string") {
+    return a === b ? 0 : a.localeCompare(b);
+  }
+  // Then two numbers. A NaN, or one infinity twice, has no difference and is
+  // settled below.
+  if (typeof a === "number" && typeof b === "number") {
+    const apart = a - b;
+    if (!Number.isNaN(apart)) return apart;
+  }
   // All unorderable values are EQUAL to each other (null vs undefined vs
   // NaN), keeping the comparator symmetric — `a === b` alone would let a
   // NaN pair fall through to the one-sided branches below.
@@ -32,13 +42,7 @@ export function compareValues(a: SortableValue, b: SortableValue): number {
     return aLast ? 1 : -1;
   }
   if (a === b) return 0;
-  const rank = typeRank(a) - typeRank(b);
-  if (rank !== 0) return rank;
-  if (typeof a === "number" && typeof b === "number") return a - b;
-  if (typeof a === "boolean" && typeof b === "boolean") {
-    return Number(a) - Number(b);
-  }
-  return String(a).localeCompare(String(b));
+  return typeRank(a) - typeRank(b) || String(a).localeCompare(String(b));
 }
 
 /** Where an orderable value's type sits when two values' types differ. */
@@ -63,19 +67,11 @@ export function compareSortEntries(
   b: { value: SortableValue; index: number },
   direction: SortDirection
 ): number {
-  const aLast = sortsLast(a.value);
-  const bLast = sortsLast(b.value);
-  if (aLast || bLast) {
-    if (aLast && bLast) return a.index - b.index;
-    return aLast ? 1 : -1;
-  }
-  const cmp = compareValues(a.value, b.value);
-  if (cmp === 0) return a.index - b.index;
-  return direction === "asc" ? cmp : -cmp;
+  return compareSortLevel(a.value, b.value, direction) ?? a.index - b.index;
 }
 
 /**
- * Compare one multi-sort level. `undefined` means a tie — including two
+ * Compare one sort level. `undefined` means a tie — including two
  * unorderable values — so the caller falls through to the next level.
  *
  * @param a - The first key.
@@ -90,6 +86,5 @@ export function compareSortLevel(
 ): number | undefined {
   const cmp = compareValues(a, b);
   if (cmp === 0) return undefined;
-  if (sortsLast(a) || sortsLast(b)) return cmp;
-  return direction === "asc" ? cmp : -cmp;
+  return direction === "asc" || sortsLast(a) || sortsLast(b) ? cmp : -cmp;
 }

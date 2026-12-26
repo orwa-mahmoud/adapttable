@@ -5,13 +5,32 @@ import {
   featureStateKey,
 } from "@adapttable/core/binding";
 
+import type { RowPartInput } from "../layout/modelChannels";
+import type { TableRowModel } from "../layout/tableModels";
 import type { GroupingPanelProps } from "./groupingPanel";
 import type { RowReorderControlProps, VueRowReorderModel } from "./rowReorder";
 import type { BodyWindowModel } from "./virtualize";
-export function rowReorderModelKey<TRow>(): FeatureStateKey<
+/**
+ * Where the reorder model is read. A feature publishes it through
+ * `rowReorderModelKey`, which brings what draws the rows with it.
+ */
+export function rowReorderStateKey<TRow>(): FeatureStateKey<
   VueRowReorderModel<TRow>
 > {
   return featureStateKey("vue-row-reorder-model");
+}
+/** How rows draw while they can be reordered. */
+export interface RowReordering<TRow> {
+  /** `row`, drawn for the row model `source`, with its marks and its handle. */
+  readonly decorate: (
+    source: TableRowModel<TRow>,
+    row: TableRowModel<TRow>
+  ) => TableRowModel<TRow>;
+}
+export function rowReorderingKey<TRow>(): FeatureStateKey<
+  (input: RowPartInput<TRow>) => RowReordering<TRow>
+> {
+  return featureStateKey("vue-row-reordering");
 }
 export function rowReorderControlKey<TRow>(): FeatureSlotKey<
   RowReorderControlProps<TRow>

@@ -14,7 +14,7 @@ import {
   type TemplateRef,
 } from "@angular/core";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import type {
   TableAssistantNode,
@@ -304,6 +304,30 @@ describe("AdaptTableAssistantChrome", () => {
     expect(host.open()).toBe(false);
     expect(document.activeElement).toBe(part("assistant-launcher"));
   });
+  it("gives the composer the focus a kit's focus trap took, whatever the turn does meanwhile", async () => {
+    const fixture = await mounted({ open: false });
+    const host = fixture.componentInstance;
+    host.extras.set({});
+    host.open.set(false);
+    await settle(fixture);
+    const frames = new Map<number, FrameRequestCallback>();
+    let next = 0;
+    vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) => {
+      frames.set(++next, run);
+      return next;
+    });
+    vi.stubGlobal("cancelAnimationFrame", (id: number) => {
+      frames.delete(id);
+    });
+    host.open.set(true);
+    fixture.detectChanges();
+    part("assistant-input")?.blur();
+    host.view.set({ ...EMPTY, draft: "Sort by" });
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(document.body);
+    for (const run of [...frames.values()]) run(0);
+    expect(document.activeElement).toBe(part("assistant-input"));
+  });
   it("restores focus after a modal releases inert and then stops observing", async () => {
     const fixture = await mounted();
     const owner = fixture.nativeElement as HTMLElement;
@@ -399,6 +423,26 @@ describe("AdaptTableAssistantChrome", () => {
       expectNativeList("assistant-messages", []);
     }
   );
+  it.each([
+    ["ltr", ""],
+    ["rtl", "scaleX(-1)"],
+  ])(
+    "points a receipt's arrow from the old value to the new one in %s",
+    async (dir, transform) => {
+      const fixture = TestBed.createComponent(LegacyMessagesHost);
+      const element = fixture.nativeElement as HTMLElement;
+      element.dir = dir;
+      document.body.append(element);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(
+        part("assistant-receipt-change")!.querySelector<HTMLElement>(
+          '[aria-hidden="true"]'
+        )!.style.transform
+      ).toBe(transform);
+      fixture.destroy();
+    }
+  );
   it("preserves custom selectors as semantic list-item hosts without orphaned native items", async () => {
     const fixture = TestBed.createComponent(LegacyMessagesHost);
     document.body.append(fixture.nativeElement);
@@ -434,6 +478,18 @@ describe("AdaptTableAssistantChrome", () => {
       fixture.destroy();
     }
   });
+  it("holds the hidden speaker names inside the conversation's own scroll", async () => {
+    await mounted(
+      {},
+      { messages: [{ id: "one", role: "assistant", text: "Hello" }] }
+    );
+    const speaker = part("assistant-message-speaker")!;
+    expect(speaker.style.position).toBe("absolute");
+    // What is absolute scrolls with the nearest positioned ancestor.
+    let holder = speaker.parentElement;
+    while (holder && !holder.style.position) holder = holder.parentElement;
+    expect(part("assistant-conversation")!.contains(holder)).toBe(true);
+  });
   it("leaves Escape to an approval dialog open above the panel", async () => {
     const approval: AgentApprovalPending = {
       decisions: ["pending"],
@@ -446,7 +502,12 @@ describe("AdaptTableAssistantChrome", () => {
       { approval },
       { busy: true, status: "awaiting-approval" }
     );
-    expect(part("assistant-approval-modal")).not.toBeNull();
+    const modal = part("assistant-approval-modal")!;
+    // Drawn after the panel, it stands above one of the same level.
+    expect(
+      part("assistant-surface")!.compareDocumentPosition(modal) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     part("assistant-input")?.dispatchEvent(
       new KeyboardEvent("keydown", {
         key: "Escape",
@@ -457,6 +518,27 @@ describe("AdaptTableAssistantChrome", () => {
     await settle(fixture);
     expect(fixture.componentInstance.open()).toBe(true);
   });
+  it.each([{ isComposing: true }, { keyCode: 229 }])(
+    "leaves an input method the Escape that ends its word (%o)",
+    async (composing) => {
+      const fixture = await mounted();
+      const heard = vi.fn();
+      document.addEventListener("keydown", heard);
+      part("assistant-input")?.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+          cancelable: true,
+          ...composing,
+        })
+      );
+      document.removeEventListener("keydown", heard);
+      await settle(fixture);
+      expect(fixture.componentInstance.open()).toBe(true);
+      // A kit's own dialog around the conversation hears nothing either.
+      expect(heard).not.toHaveBeenCalled();
+    }
+  );
   it("preserves nested-overlay Escape and non-Escape keys", async () => {
     const fixture = await mounted();
     const target = part("assistant-input");
@@ -645,6 +727,10 @@ describe("AdaptTableAssistantChrome", () => {
     expect(part("assistant-input")?.getAttribute("placeholder")).toBe(
       "Type an answer"
     );
+    expect(part("assistant-input")?.getAttribute("aria-label")).toBe(
+      "Your answer"
+    );
+    expect(part("assistant-send")?.getAttribute("aria-label")).toBe("Answer");
     click("assistant-question-option");
     expect(answer).toHaveBeenCalledWith({ optionId: "first" });
     click("assistant-send");
@@ -721,6 +807,8 @@ describe("AdaptTableAssistantChrome", () => {
     await settle(fixture);
     expect(part("assistant-error")?.textContent?.trim()).toBe("Partly done");
     expect(part("assistant-error")?.getAttribute("role")).toBe("alert");
+    // A long address in it breaks inside the panel.
+    expect(part("assistant-error")?.style.overflowWrap).toBe("anywhere");
     fixture.componentInstance.view.update((view) => ({
       ...view,
       errorCode: "other",
@@ -940,6 +1028,71 @@ describe("AdaptTableAssistantChrome", () => {
     await settle(fixture);
     expect(part("assistant-receipts-group")).toBeNull();
   });
+  it("points a receipt's arrow from the old value to the new one, as the page reads", async () => {
+    const fixture = await mounted(
+      { greeting: "" },
+      {
+        messages: [
+          {
+            id: "a",
+            role: "assistant",
+            text: "Done",
+            receipts: [
+              {
+                idempotencyKey: "one",
+                status: "executed",
+                subject: { kind: "edit", before: "A", after: "B" },
+              },
+            ],
+          },
+        ],
+      }
+    );
+    const arrow = async () => {
+      click("assistant-receipts-toggle-button");
+      await settle(fixture);
+      const drawn = part("assistant-receipt-before")!.nextElementSibling;
+      return (drawn as HTMLElement).style.transform;
+    };
+    expect(await arrow()).toBe("");
+    click("assistant-receipts-toggle-button");
+    document.body.dir = "rtl";
+    onTestFinished(() => {
+      document.body.removeAttribute("dir");
+    });
+    await settle(fixture);
+    expect(await arrow()).toBe("scaleX(-1)");
+  });
+
+  it.each([
+    ["filled in", "", "185"],
+    ["cleared", "170", ""],
+  ])("shows the change of a cell that was %s", async (_how, before, after) => {
+    const fixture = await mounted(
+      { greeting: "" },
+      {
+        messages: [
+          {
+            id: "a",
+            role: "assistant",
+            text: "Done",
+            receipts: [
+              {
+                idempotencyKey: "one",
+                status: "executed",
+                subject: { kind: "edit", before, after },
+              },
+            ],
+          },
+        ],
+      }
+    );
+    click("assistant-receipts-toggle-button");
+    await settle(fixture);
+    expect(part("assistant-receipt-before")?.textContent).toBe(before);
+    expect(part("assistant-receipt-after")?.textContent).toBe(after);
+  });
+
   it("offers a blocked lone undo when receipts are hidden and revokes allowances", async () => {
     const revokeAlwaysAllow = vi.fn();
     const fixture = await mounted(
@@ -1000,7 +1153,11 @@ describe("AdaptTableAssistantChrome", () => {
     }));
     await settle(fixture);
     expect(conversation.scrollTop).toBe(400);
-    expect(part("assistant-jump-latest")).not.toBeNull();
+    const jump = part("assistant-jump-latest")!;
+    // Centred over the conversation, whichever way the text runs.
+    expect(
+      jump.closest<HTMLElement>('[style*="absolute"]')?.style.marginInline
+    ).toBe("auto");
     click("assistant-jump-latest");
     await settle(fixture);
     expect(conversation.scrollTop).toBe(1000);
@@ -1042,6 +1199,10 @@ describe("AdaptTableAssistantChrome", () => {
       presentation: "widget",
     };
     const fixture = await mounted({ approval });
+    // A long review scrolls by itself, and the message box stays in reach.
+    const review = part("assistant-approval")!;
+    expect(review.style.overflowY).toBe("auto");
+    expect(review.style.maxBlockSize).toBe("70%");
     expect(part("agent-approval-approve")?.getAttribute("data-variant")).toBe(
       "primary"
     );
@@ -1145,6 +1306,14 @@ describe("AdaptTableAssistantChrome", () => {
     });
     await settle(fixture);
     expect(part("assistant-approval-modal")).not.toBeNull();
+    // It is drawn outside the panel, so it is told the direction.
+    expect(part("assistant-approval-modal")?.hasAttribute("dir")).toBe(false);
+    fixture.componentInstance.extras.set({
+      approval: { ...approval, presentation: "modal" },
+      dir: "rtl",
+    });
+    await settle(fixture);
+    expect(part("assistant-approval-modal")?.getAttribute("dir")).toBe("rtl");
     expect(part("assistant-approval")).toBeNull();
     expect(part("assistant-approval-elsewhere")).not.toBeNull();
     fixture.componentInstance.open.set(false);
@@ -1152,7 +1321,10 @@ describe("AdaptTableAssistantChrome", () => {
     expect(part("assistant-launcher")?.getAttribute("aria-label")).toContain(
       "waiting"
     );
-    expect(part("assistant-launcher-waiting")).not.toBeNull();
+    // Placed against the mark it sits on, not against the page.
+    const dot = part("assistant-launcher-waiting")!;
+    expect(dot.style.position).toBe("absolute");
+    expect(dot.parentElement?.style.position).toBe("relative");
     fixture.componentInstance.extras.set({});
     await settle(fixture);
     expect(part("assistant-approval-modal")).toBeNull();

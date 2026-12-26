@@ -1,3 +1,4 @@
+import { tintedSurface } from "@adapttable/react/adapter";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -87,7 +88,7 @@ describe("row pinning (base-ui)", () => {
       '[data-adapttable-part="actions-cell"]'
     )!;
     expect(pinnedActions.style.background).toBe(
-      "var(--adapttable-surface, #ffffff)"
+      tintedSurface("var(--adapttable-surface, #ffffff)")
     );
     const scrollingActions = part("tbody")!.querySelector<HTMLElement>(
       'tr:not([data-row-pin]) [data-adapttable-part="actions-cell"]'

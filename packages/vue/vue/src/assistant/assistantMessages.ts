@@ -15,6 +15,7 @@ import {
   assistantUndoReason,
   assistantUndoTurnLabel,
   assistantVoicePlaceholder,
+  isRtlElement,
   PERSON_AVATAR_ICON,
   resolveFeatureLabels,
   type TableAssistantMessageView,
@@ -32,11 +33,21 @@ import {
   watch,
 } from "vue";
 
+import { coreIcon } from "../layout/coreIcon";
 import { useAssistantActionOwnership } from "./assistantActionOwnership";
-import { assistantIcon } from "./assistantIcon";
 import type { TableAssistantAvatars, TableAssistantSlots } from "./contracts";
 
 const ASSISTANT_GROUPS = [ASSISTANT_LABELS] as const;
+
+/** Text for a screen reader alone. */
+const SPOKEN_ONLY = {
+  position: "absolute",
+  width: "1px",
+  height: "1px",
+  overflow: "hidden",
+  clipPath: "inset(50%)",
+  whiteSpace: "nowrap",
+} as const;
 
 export function speakerMark(
   face: VNodeChild,
@@ -50,8 +61,10 @@ export function speakerMark(
       ? h("span", { "data-adapttable-part": "assistant-initials" }, initials)
       : undefined;
   }
-  content ??= assistantIcon(
-    role === "user" ? PERSON_AVATAR_ICON : ASSISTANT_AVATAR_ICON
+  content ??= coreIcon(
+    role === "user" ? PERSON_AVATAR_ICON : ASSISTANT_AVATAR_ICON,
+    // Over any size a kit gives the icons of a button.
+    { inlineSize: "100%", blockSize: "100%" }
   );
   return h(
     "span",
@@ -91,6 +104,8 @@ interface ReceiptProps {
   readonly labels?: TableLabels;
   readonly slots: TableAssistantSlots;
   readonly onUndo?: () => void;
+  /** Whether the card reads right to left, which turns its arrow round. */
+  readonly rtl?: boolean;
 }
 export const AssistantReceipt = /*#__PURE__*/ defineComponent(
   (props: ReceiptProps) => {
@@ -135,7 +150,7 @@ export const AssistantReceipt = /*#__PURE__*/ defineComponent(
                 "data-kind": receipt.subject?.kind,
                 style: { display: "inline-flex", color: glyph.ink },
               },
-              [assistantIcon(glyph.icon)]
+              [coreIcon(glyph.icon)]
             ),
             h("strong", assistantReceiptHeadline(receipt, copy)),
             detail
@@ -157,20 +172,34 @@ export const AssistantReceipt = /*#__PURE__*/ defineComponent(
                   "span",
                   {
                     "data-adapttable-part": "assistant-receipt-change",
-                    "aria-label": change,
+                    style: { position: "relative" },
                   },
                   [
-                    h(
-                      "s",
-                      { "data-adapttable-part": "assistant-receipt-before" },
-                      before
-                    ),
-                    " → ",
-                    h(
-                      "strong",
-                      { "data-adapttable-part": "assistant-receipt-after" },
-                      after
-                    ),
+                    h("span", { "aria-hidden": "true" }, [
+                      h(
+                        "s",
+                        { "data-adapttable-part": "assistant-receipt-before" },
+                        before
+                      ),
+                      " ",
+                      h(
+                        "span",
+                        {
+                          style: {
+                            display: "inline-block",
+                            transform: props.rtl ? "scaleX(-1)" : undefined,
+                          },
+                        },
+                        "→"
+                      ),
+                      " ",
+                      h(
+                        "strong",
+                        { "data-adapttable-part": "assistant-receipt-after" },
+                        after
+                      ),
+                    ]),
+                    h("span", { style: SPOKEN_ONLY }, change),
                   ]
                 )
               : null,
@@ -250,6 +279,7 @@ export const AssistantReceipt = /*#__PURE__*/ defineComponent(
       labels: { type: Object as PropType<ReceiptProps["labels"]> },
       slots: { type: Object as PropType<ReceiptProps["slots"]> },
       onUndo: { type: Function as PropType<ReceiptProps["onUndo"]> },
+      rtl: { type: Boolean },
     },
   }
 );
@@ -297,6 +327,7 @@ interface ReceiptGroupState {
   readonly card: ShallowRef<HTMLElement | null>;
   readonly headingId: ReturnType<typeof useId>;
   readonly tailInset: number | undefined;
+  readonly rtl: boolean;
   readonly undo: TableAssistantUndoView | undefined;
   readonly wholeUndo: (part: string, label: string) => VNodeChild;
   readonly blocked: () => VNodeChild;
@@ -368,6 +399,7 @@ function receiptGroup(
             receipt,
             labels: copy,
             slots: props.slots,
+            rtl: state.rtl,
             onUndo:
               receipt.undoable && props.onUndoAction
                 ? state.undoReceipt(receipt)
@@ -384,7 +416,10 @@ function messagePresentation(mine: boolean) {
     markColumn: mine ? "2" : "1",
     textColumn: mine ? "1" : "2",
     alignment: mine ? "end" : "start",
-    radius: mine ? "1.1em 1.1em 0.35em 1.1em" : "1.1em 1.1em 1.1em 0.35em",
+    // The corner beside the speaker's mark, on either side of the page.
+    corner: mine
+      ? { borderEndEndRadius: "0.35em" }
+      : { borderEndStartRadius: "0.35em" },
     background: mine
       ? "color-mix(in srgb, currentColor 10%, transparent)"
       : "color-mix(in srgb, var(--adapttable-assistant-accent, currentColor) 14%, transparent)",
@@ -399,6 +434,14 @@ export const AssistantMessage = /*#__PURE__*/ defineComponent(
     const toggle = shallowRef<HTMLElement | null>(null);
     const card = shallowRef<HTMLElement | null>(null);
     const tailInset = shallowRef<number>();
+    const rtl = shallowRef(false);
+    watch(
+      [card, () => props.labels],
+      ([current]) => {
+        rtl.value = isRtlElement(current);
+      },
+      { flush: "post" }
+    );
     watch(
       [
         () => props.message,
@@ -553,7 +596,8 @@ export const AssistantMessage = /*#__PURE__*/ defineComponent(
                 justifySelf: presentation.alignment,
                 maxInlineSize: "100%",
                 padding: "0.6em 0.8em",
-                borderRadius: presentation.radius,
+                borderRadius: "1.1em",
+                ...presentation.corner,
                 background: presentation.background,
                 minWidth: 0,
                 margin: 0,
@@ -578,7 +622,7 @@ export const AssistantMessage = /*#__PURE__*/ defineComponent(
                           props.slots.Button({
                             label: assistantActionsName(receipts.length, copy),
                             part: "assistant-receipts-toggle-button",
-                            icon: assistantIcon(ASSISTANT_ACTIONS_ICON),
+                            icon: coreIcon(ASSISTANT_ACTIONS_ICON),
                             iconOnly: true,
                             variant: "subtle",
                             expanded: expanded.value,
@@ -602,6 +646,7 @@ export const AssistantMessage = /*#__PURE__*/ defineComponent(
                 card,
                 headingId,
                 tailInset: tailInset.value,
+                rtl: rtl.value,
                 undo,
                 wholeUndo,
                 blocked,

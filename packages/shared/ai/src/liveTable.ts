@@ -5,9 +5,11 @@ import {
   type ColumnMetadata,
   type NeutralTable,
   revisionToken,
+  type SortLevel,
   type TableRevisions,
   type TableRowScope,
 } from "@adapttable/core";
+import { showsNothing } from "@adapttable/core/binding";
 
 import { type SharedApproval, sharedApproval } from "./approvalConfig";
 import type { CommitPolicy, RowAddressScope, WritePolicy } from "./keys";
@@ -160,16 +162,18 @@ function projectedColumns(
   return ids.filter((id) => asked.has(id));
 }
 
-function cellsForRow<TRow>(
+/**
+ * How one read takes a column's cell: `null` where the column leaves it empty,
+ * unless `formatValue` or `exportValue` states what it holds.
+ */
+function cellReader<TRow>(
   table: NeutralTable<TRow>,
-  row: TRow,
-  projected: readonly string[]
-): Record<string, unknown> {
-  const cells: Record<string, unknown> = {};
-  for (const id of projected) {
-    cells[id] = transportCellValue(table.cellValue(row, id));
-  }
-  return cells;
+  id: string
+): (row: TRow) => unknown {
+  const read = (row: TRow) => transportCellValue(table.cellValue(row, id));
+  const column = table.columns.find((candidate) => candidate.key === id);
+  if (!column || column.formatValue || column.exportValue) return read;
+  return (row) => (showsNothing(column, row) ? null : read(row));
 }
 
 function assertScopeAvailable<TRow>(
@@ -197,11 +201,13 @@ export function readRowsFromNeutral<TRow>(
   const hidden = columns.filter((column) => !column.readable).map((c) => c.id);
   const limit = boundLimit(query.limit, readMax);
   const sliced = rows.slice(query.offset, query.offset + limit);
-  const projected = projectedColumns(readable, query.columns);
+  const readers = projectedColumns(readable, query.columns).map(
+    (id) => [id, cellReader(table, id)] as const
+  );
   return {
     rows: sliced.map((row) => ({
       rowKey: table.rowKey(row),
-      cells: cellsForRow(table, row, projected),
+      cells: Object.fromEntries(readers.map(([id, read]) => [id, read(row)])),
     })),
     offset: query.offset,
     limit,
@@ -333,8 +339,8 @@ export interface NeutralQueryOverlay {
   readonly page?: number;
   readonly limit?: number;
   readonly search?: string;
-  readonly sortBy?: string;
-  readonly sortDir?: "asc" | "desc";
+  /** The columns the rows are sorted by, first level first; absent when unsorted. */
+  readonly sortLevels?: readonly SortLevel[];
   /**
    * Pin state the host chrome owns.
    *
@@ -376,7 +382,8 @@ export function observationFromNeutral<TRow>(
     commit: options.commit ?? "stage",
     hasPagination: ops.setPage === true || options.apply?.setPage !== undefined,
     hasSearch: ops.setSearch === true || options.apply?.setSearch !== undefined,
-    hasSort: ops.setSort === true || options.apply?.setSort !== undefined,
+    hasSort:
+      ops.setSortLevels === true || options.apply?.setSortLevels !== undefined,
     hasFilters:
       ops.setFilters === true || options.apply?.setFilters !== undefined,
     hasExport: options.apply?.runExport !== undefined,
@@ -409,8 +416,7 @@ export function observationFromNeutral<TRow>(
     page,
     limit,
     search: query?.search ?? "",
-    sortBy: query?.sortBy,
-    sortDir: query?.sortDir,
+    ...(query?.sortLevels?.length ? { sortLevels: query.sortLevels } : {}),
     pageMax: pageMaxFromNeutral(table, limit, page, query?.pageSizeOptions),
     pagination: paginationFromNeutral(table, page, limit, {
       ...(query?.pageSizeOptions

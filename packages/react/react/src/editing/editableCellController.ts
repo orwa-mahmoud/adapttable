@@ -5,6 +5,7 @@
  * (`editableCellController`); this file binds it to React's column type and
  * the bundle the chrome hands every cell.
  */
+
 import {
   type EditableCellController,
   type EditingBundle,

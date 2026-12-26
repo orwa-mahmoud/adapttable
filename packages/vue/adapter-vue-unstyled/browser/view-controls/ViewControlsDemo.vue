@@ -16,6 +16,8 @@ import {
 import { densityChooser } from "@adapttable/vue-unstyled/density";
 import { fullscreen } from "@adapttable/vue-unstyled/fullscreen";
 import { savedViews } from "@adapttable/vue-unstyled/saved-views";
+import { search } from "@adapttable/vue-unstyled/search";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { computed, shallowRef } from "vue";
 
 const enabled = shallowRef(true);
@@ -52,6 +54,8 @@ const applyColumnPreset = (): void =>
   });
 const labels = computed(() => getLabels(rtl.value ? "ar" : "en"));
 const features = computed(() => [
+  urlState({ key: "view-controls" }),
+  search(),
   collapsibleColumnGroups(),
   ...(enabled.value
     ? [
@@ -118,11 +122,9 @@ const rowKey = (row: { id: string }): string => row.id;
       :features="features"
       :density="controlled ? density : undefined"
       :column-layout="columnLayout"
-      collapsible-column-groups
       :searchable="searchable"
       :labels="labels"
       :dir="rtl ? 'rtl' : 'ltr'"
-      url-key="view-controls"
       :search-debounce-ms="0"
       @update:density="onDensity"
       @update:column-layout="onColumnLayout"
@@ -132,8 +134,12 @@ const rowKey = (row: { id: string }): string => row.id;
       :data="rows"
       :columns="columns"
       :row-key="rowKey"
-      :features="[columnGroups(), densityChooser()]"
-      url-key="independent"
+      :features="[
+        urlState({ key: 'independent' }),
+        search(),
+        columnGroups(),
+        densityChooser(),
+      ]"
     />
   </main>
 </template>

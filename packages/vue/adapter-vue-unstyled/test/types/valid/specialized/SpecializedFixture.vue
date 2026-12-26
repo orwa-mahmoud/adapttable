@@ -10,6 +10,7 @@ import {
 } from "@adapttable/vue/pivot";
 import { sparklineColumn } from "@adapttable/vue/sparkline";
 import { type ColumnDef, DataTable } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
 import { groupingPanel } from "@adapttable/vue-unstyled/grouping-panel";
 import { pinnedSummaryRows } from "@adapttable/vue-unstyled/pinned-summary-rows";
 import { PivotPanel } from "@adapttable/vue-unstyled/pivot";
@@ -76,6 +77,7 @@ const reorder = rowReorder<Sale>((from, to) => {
 const features = computed(() =>
   enabled.value
     ? [
+        cards(),
         virtualize({
           maxHeight: 360,
           virtualOverscan: 3,
@@ -130,7 +132,6 @@ const rowKey = (row: Sale) => row.id;
       :force-mobile="mobile"
       :labels="labels"
       :dir="rtl ? 'rtl' : 'ltr'"
-      :url-sync="false"
       table-label="Virtual sales"
     />
     <h2>Pivot configuration</h2>
@@ -147,10 +148,9 @@ const rowKey = (row: Sale) => row.id;
       :data="pivotModel.rows"
       :columns="pivotModel.columns"
       :row-key="pivotModel.rowKey"
-      :features="[pinnedSummaryRows(pivotModel.pinnedRows ?? {})]"
+      :features="[cards(), pinnedSummaryRows(pivotModel.pinnedRows ?? {})]"
       :labels="labels"
       :dir="rtl ? 'rtl' : 'ltr'"
-      :url-sync="false"
       :searchable="false"
       table-label="Pivot sales"
     />

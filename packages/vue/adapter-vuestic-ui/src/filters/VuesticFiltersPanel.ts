@@ -4,6 +4,7 @@ import {
   filterViewKey,
   type FilterWidget,
   filterWidgetComponent,
+  funnelGlyph,
   useFeatureState,
 } from "@adapttable/vue/adapter";
 import { defineComponent, h, type PropType } from "vue";
@@ -36,23 +37,16 @@ function useVuesticFiltersPanel(props: {
             {
               "data-adapttable-part": "filters-icon",
               class: names.value.filtersIcon,
+              style: { marginInlineEnd: "0.375rem" },
               "aria-hidden": "true",
             },
-            h(
-              "svg",
+            funnelGlyph(
               {
-                viewBox: "0 0 24 24",
                 width: "1em",
                 height: "1em",
                 focusable: "false",
               },
-              [
-                h("path", {
-                  d: "M3 4h18l-7 8v7l-4 2v-9z",
-                  fill: "none",
-                  stroke: "currentColor",
-                }),
-              ]
+              {}
             )
           ),
           control.label,

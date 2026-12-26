@@ -2,6 +2,7 @@
  * The context menu's root region: builds the menu's inputs from the finished
  * view and wraps the table's root with whatever fills the menu slot.
  */
+
 import type { ReactNode } from "react";
 
 import { ContextMenuLiveGate } from "../adapterFeatures/featureRoot";
@@ -9,6 +10,7 @@ import { contextMenuCopyTarget } from "../focus/contextMenuCopy";
 import { type RootRegionProps, TABLE_ROOT_REGION } from "../kit/rootRegion";
 import type { RowPinningState } from "../rows/rowPinning";
 import type { DataTableShellResult } from "../useDataTableShell";
+import { useDrawnSource } from "./drawnRows";
 import { useFeatureState } from "./featureState";
 import { slotRender } from "./providers";
 import type { ContextMenuLiveSlotProps } from "./slotKeys";
@@ -18,9 +20,12 @@ import { ROW_PINNING_STATE } from "./stateKeys";
 function contextMenuOptions<TRow>(
   view: DataTableShellResult<TRow>,
   props: RootRegionProps<TRow>["props"],
+  drawn: readonly TRow[],
   rowPinning: RowPinningState<unknown> | undefined
 ): Omit<ContextMenuLiveSlotProps<unknown>, "children"> {
   const { chrome, gridFocus, source } = view;
+  const { columnLayout } = chrome;
+  const isPinned = (key: string) => columnLayout.pinOffset(key) !== undefined;
   const copy = (
     target: Parameters<typeof contextMenuCopyTarget>[1],
     cut?: true
@@ -34,8 +39,9 @@ function contextMenuOptions<TRow>(
     contextMenu: props.contextMenu,
     columns: chrome.allColumns,
     labels: view.labels,
+    // The id a drawn row carries, which `selection({ getId })` can change.
     rowFor: (rowId: string) =>
-      source.rows.find((row) => props.rowKey(row) === rowId),
+      drawn.find((row) => chrome.getRowId(row) === rowId),
     actions: {
       onCopy: (target) => {
         copy(target);
@@ -49,17 +55,20 @@ function contextMenuOptions<TRow>(
             }
           : undefined,
       onSort: (key: string, dir: "asc" | "desc") => {
-        source.setSort(key, dir);
+        source.setSortLevels([{ key, dir }]);
       },
       onHide: (key: string) => {
-        chrome.columnLayout.toggleVisible(key);
+        columnLayout.toggleVisible(key);
+      },
+      onTogglePin: (key: string) => {
+        columnLayout.setPinned(key, isPinned(key) ? undefined : "start");
       },
       onFilter: () => {
         view.setFiltersOpen(true);
       },
     },
-    sortBy: source.sortBy,
-    sortDir: source.sortDir,
+    sortLevels: source.sortLevels,
+    isPinned,
     rowPins: rowPinning?.actions,
     featureHost: view.featureHost,
     container: view.fullscreen.container,
@@ -72,10 +81,12 @@ function ContextMenuRegion<TRow>({
   props,
   children,
 }: Readonly<RootRegionProps<TRow>>): ReactNode {
-  "use no memo";
   const rowPinning = useFeatureState(ROW_PINNING_STATE);
+  const drawn = useDrawnSource(view).rows;
   return (
-    <ContextMenuLiveGate props={contextMenuOptions(view, props, rowPinning)}>
+    <ContextMenuLiveGate
+      props={contextMenuOptions(view, props, drawn, rowPinning)}
+    >
       {children}
     </ContextMenuLiveGate>
   );

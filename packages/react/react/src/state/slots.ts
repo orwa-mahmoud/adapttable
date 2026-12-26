@@ -1,6 +1,7 @@
 /**
  * The React face of the neutral slot helpers.
  */
+
 import type { ReactNode } from "react";
 
 /**

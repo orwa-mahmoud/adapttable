@@ -1,10 +1,8 @@
 /** Test queries for kit-owned widgets whose internal parts belong to NG-ZORRO. */
 const KIT_SELECTORS: Readonly<Record<string, string>> = {
   checkbox: 'adapt-selection-checkbox:not([part]) input[type="checkbox"]',
-  "sort-button":
-    '[data-adapttable-part="header-cell"] button[aria-label]:not([data-adapttable-part])',
   "sort-index": "button[data-sort-index] > span:nth-of-type(2)",
-  "sort-select": '[data-adapttable-part="toolbar"] > span > nz-select',
+  "sort-select": "adapt-sort-choice > span > nz-select",
   "rows-per-page": "adapt-pagination-footer nz-select",
   pager: "adapt-pagination-footer > div > div[nz-flex]",
   "page-prev": "nz-pagination .ant-pagination-prev button",
@@ -37,11 +35,11 @@ const KIT_SELECTORS: Readonly<Record<string, string>> = {
   "filters-done": ".ant-drawer-footer > footer > button:last-child",
   "column-menu": "adapt-column-menu > div",
   "column-menu-panel":
-    '.ant-popover-inner-content > fieldset:has([data-adapttable-part="column-menu-search"])',
+    '.ant-popover-inner-content > div:has([data-adapttable-part="column-menu-search"])',
   "column-menu-header":
-    ".ant-popover-inner-content > fieldset > div:first-child",
+    '.ant-popover-inner-content > div:has([data-adapttable-part="column-menu-search"]) > div:first-child',
   "column-menu-title":
-    ".ant-popover-inner-content > fieldset > div:first-child > span",
+    '.ant-popover-inner-content > div:has([data-adapttable-part="column-menu-search"]) > div:first-child > span',
   "column-menu-grip":
     'adapt-column-menu-row > [data-adapttable-part="column-menu-item"] > button:first-of-type',
   "column-menu-visibility":
@@ -53,11 +51,12 @@ const KIT_SELECTORS: Readonly<Record<string, string>> = {
     '[data-adapttable-part="column-menu-choice"] > span',
   "column-menu-choice-select":
     '[data-adapttable-part="column-menu-choice"] > nz-select',
-  "column-menu-separator": ".ant-popover-inner-content > fieldset > nz-divider",
+  "column-menu-separator":
+    '.ant-popover-inner-content > div:has([data-adapttable-part="column-menu-search"]) > nz-divider',
   "column-menu-auto-size":
-    ".ant-popover-inner-content > fieldset > button:nth-last-of-type(2)",
+    '.ant-popover-inner-content > div:has([data-adapttable-part="column-menu-search"]) > button:nth-last-of-type(2)',
   "column-menu-reset":
-    ".ant-popover-inner-content > fieldset > button:last-of-type",
+    '.ant-popover-inner-content > div:has([data-adapttable-part="column-menu-search"]) > button:last-of-type',
   "views-menu": "adapt-saved-views-menu > div",
   "views-button": "adapt-saved-views-menu > div > button",
   "views-panel":

@@ -1,7 +1,22 @@
 /** Removable chips for the active filters. */
 import type { ActiveFilterChip } from "@adapttable/react";
-import type { TableLabels } from "@adapttable/react/adapter";
+import { POINTER_TARGET, type TableLabels } from "@adapttable/react/adapter";
 import { Button, Tag, Wrap, WrapItem } from "@chakra-ui/react";
+import type { CSSProperties } from "react";
+
+import { useMobileTarget } from "./mobileTarget";
+
+/** Half a phone chip: several lines keep their corners clear of the text. */
+const CHIP_RADIUS = "22px";
+
+/**
+ * A 24 px target centred on the tag's own icon: the margins take back what it
+ * adds, so the tag keeps its size.
+ */
+const REMOVE: CSSProperties = {
+  marginBlock: -2,
+  marginInline: "-6px -4px",
+};
 
 /** Removable Chakra tag chips. */
 export function Chips({
@@ -13,6 +28,7 @@ export function Chips({
   onClearAll: () => void;
   labels: Required<TableLabels>;
 }>) {
+  const touchTarget = useMobileTarget();
   if (chips.length === 0) return null;
   return (
     <Wrap
@@ -23,12 +39,17 @@ export function Chips({
     >
       {chips.map((chip) => (
         <WrapItem key={chip.key} as="li" data-adapttable-part="chip">
-          <Tag.Root size="md" borderRadius="full">
-            <Tag.Label>{chip.label}</Tag.Label>
-            <Tag.EndElement>
+          <Tag.Root size="md" borderRadius={CHIP_RADIUS}>
+            {/* A long value wraps instead of being cut to one line. */}
+            <Tag.Label display="block" overflowWrap="anywhere">
+              {chip.label}
+            </Tag.Label>
+            <Tag.EndElement boxSize="auto">
               <Tag.CloseTrigger
                 data-adapttable-part="chip-remove"
                 aria-label={labels.removeFilter(chip.label)}
+                style={{ ...POINTER_TARGET, ...REMOVE, ...touchTarget }}
+                _icon={{ boxSize: "var(--tag-element-size)" }}
                 onClick={chip.onRemove}
               />
             </Tag.EndElement>
@@ -40,6 +61,7 @@ export function Chips({
           data-adapttable-part="chip-remove"
           size="xs"
           variant="plain"
+          style={touchTarget}
           onClick={onClearAll}
         >
           {labels.clearAll}

@@ -7,9 +7,7 @@
  * changes, and publishes what the controller holds as feature state.
  */
 import {
-  type AgentSession,
   type TableAgentBridge as NeutralBridge,
-  type TableAgentController,
   type TableAgentControllerOptions,
 } from "@adapttable/ai";
 import {
@@ -25,6 +23,8 @@ import {
   type FeatureProviderProps,
   FeatureStateScope,
   type StaticTableFeature,
+  TABLE_RUNTIME_RENDER,
+  useLatest,
   useTableRuntime,
 } from "@adapttable/react/adapter";
 import {
@@ -33,11 +33,13 @@ import {
   useDebugValue,
   useEffect,
   useLayoutEffect,
-  useRef,
+  useReducer,
   useState,
   useSyncExternalStore,
 } from "react";
 import { flushSync } from "react-dom";
+
+import { publishedSession } from "./publishedSession";
 
 export type { SharedApproval, TableAgentColumnPatch } from "@adapttable/ai";
 
@@ -73,33 +75,23 @@ function TableAgentProvider({
 }: Readonly<FeatureProviderProps>): ReactNode {
   const options = (feature as TableAgentFeature).options;
   const runtime = useTableRuntime();
-  const optionsRef = useRef(options);
-  optionsRef.current = options;
-  const runtimeRef = useRef(runtime);
-  runtimeRef.current = runtime;
+  const optionsRef = useLatest(options);
+  const runtimeRef = useLatest(runtime);
   // A concrete provider update, rather than an empty `flushSync`, makes React
   // finish controlled-state work already queued by the reader before the
   // session takes its admission snapshot.
-  const [admissionTick, setAdmissionTick] = useState(0);
-  const flushAdmission = useRef<() => void>(() => undefined);
-  flushAdmission.current = () => {
-    flushSync(() => {
-      setAdmissionTick(admissionTick + 1);
-    });
-  };
+  const [, countAdmission] = useReducer((tick: number) => tick + 1, 0);
 
   // Built once and never during a render that is thrown away twice: the
   // controller opens nothing until `sync`, which only an effect calls.
-  const controllerRef = useRef<TableAgentController | null>(null);
-  controllerRef.current ??= createTableAgentController({
-    options: optionsRef,
-    runtime: runtimeRef,
-    flushAdmission: () => {
-      flushAdmission.current();
-    },
-    flush: flushSync,
-  });
-  const controller = controllerRef.current;
+  const [controller] = useState(() =>
+    createTableAgentController({
+      options: optionsRef,
+      runtime: runtimeRef,
+      flushAdmission: () => flushSync(countAdmission),
+      flush: flushSync,
+    })
+  );
 
   // The table as a store: subscribe where there is one to subscribe to, and
   // read the stamp on every render either way. React re-reads the stamp after
@@ -108,11 +100,19 @@ function TableAgentProvider({
   // re-rendering is the point, because that republishes the manifest.
   const neutralTable = runtime.view()?.neutralTable;
   // The controller subscribes to the table current at the call, so a
-  // replaced table is a new subscription.
+  // replaced table is a new subscription. The table's columns and selection
+  // move outside its engine and draw nothing here, so its commits count too.
   const subscribeToTable = useCallback(
-    (onStoreChange: () => void) =>
-      neutralTable ? controller.subscribeTable(onStoreChange) : () => undefined,
-    [controller, neutralTable]
+    (onStoreChange: () => void) => {
+      const stopTable =
+        neutralTable && controller.subscribeTable(onStoreChange);
+      const stopCommits = runtime.subscribe?.(onStoreChange);
+      return () => {
+        stopTable?.();
+        stopCommits?.();
+      };
+    },
+    [controller, neutralTable, runtime]
   );
   const stamp = useSyncExternalStore(
     subscribeToTable,
@@ -147,14 +147,7 @@ function TableAgentProvider({
   // while its children render, after this provider has, so a surface below
   // learns what the session now offers only by re-rendering with it — and it
   // re-renders because the value it holds is a different one.
-  const session = state.session;
-  const published: AgentSession = {
-    catalog: () => session.catalog(),
-    describe: (key) => session.describe(key),
-    execute: (key, args, expectedRevision, idempotencyKey, signal) =>
-      session.execute(key, args, expectedRevision, idempotencyKey, signal),
-    manifest: () => session.manifest(),
-  };
+  const published = publishedSession(state.session);
 
   return (
     <FeatureStateScope stateKey={TABLE_AGENT_STATE} value={published}>
@@ -189,6 +182,7 @@ export function tableAgent(options: TableAgentOptions): StaticTableFeature {
     id: "table-agent",
     options,
     provider: { Provider: TableAgentProvider },
+    renders: [TABLE_RUNTIME_RENDER],
   };
   return feature;
 }

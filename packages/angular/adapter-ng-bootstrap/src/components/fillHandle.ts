@@ -8,7 +8,7 @@ import {
 } from "@adapttable/angular/adapter";
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
-/** The unstyled kit's visible drag handle. @public */
+/** The ng-bootstrap kit's visible drag handle. @public */
 @Component({
   selector: "adapt-fill-handle-control",
   imports: [AdaptAttrs],
@@ -37,7 +37,7 @@ export class AdaptFillHandleControl {
 
 const SLOTS: FillHandleSlots = { Handle: AdaptFillHandleControl };
 
-/** The selected cell's fill handle, drawn by the unstyled kit. @public */
+/** The selected cell's fill handle, drawn by the ng-bootstrap kit. @public */
 @Component({
   selector: "adapt-fill-handle",
   imports: [AdaptFillHandleChrome],

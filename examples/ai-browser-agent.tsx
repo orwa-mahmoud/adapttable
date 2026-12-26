@@ -12,7 +12,7 @@ import {
   toJsonTools,
 } from "@adapttable/ai/json";
 import { tableAgent } from "@adapttable/ai-react";
-import { type ReactNode, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useMemo, useRef, useState } from "react";
 
 const TABLE_ID = "employees";
 
@@ -50,8 +50,8 @@ function observation(patch: Partial<AgentObservation> = {}): AgentObservation {
     source: SOURCE,
     writePolicy: "allow",
     hasPagination: true,
-    hasSearch: true,
-    hasSort: true,
+    hasSearch: false,
+    hasSort: false,
     hasFilters: false,
     hasExport: false,
     hasEdit: true,
@@ -78,33 +78,50 @@ export const browserAgentFeature = tableAgent({
 export function AiBrowserAgentExample(): ReactNode {
   const commitRef = useRef<"stage" | "immediate">("stage");
   const filtersRef = useRef(false);
-  const proposals = useRef<unknown[]>([]);
+  const pageRef = useRef(1);
   const [filterOn, setFilterOn] = useState(false);
   const [log, setLog] = useState<string[]>([]);
+  const write = useCallback(
+    (line: string) => setLog((lines) => [...lines, line]),
+    []
+  );
 
   const session = useMemo(
     () =>
       createAgentSession({
         observe: () =>
           observation({
+            // The button is the reader's word. A table that asks first passes
+            // `onApprove`, and leaves `approval` as it is.
+            approval: "never",
+            commit: commitRef.current,
+            page: pageRef.current,
             hasFilters: filtersRef.current,
             featureIds: filtersRef.current
               ? ["editing", "filters"]
               : ["editing"],
           }),
         apply: {
+          setPage: (page) => {
+            pageRef.current = page;
+          },
+          resolveRow: (ref) => {
+            if ("rowKey" in ref)
+              return { rowKey: ref.rowKey, scope: "visible" };
+            throw new Error("this example addresses rows by key");
+          },
+          stageCells: (edits) => {
+            write(`staged ${JSON.stringify(edits)}`);
+          },
           editCells: (edits) => {
-            const record = { commit: commitRef.current, edits };
-            proposals.current = [...proposals.current, record];
-            return record;
+            write(`saved ${JSON.stringify(edits)}`);
           },
         },
       }),
-    []
+    [write]
   );
 
   const tools = toJsonTools(session);
-  const write = (line: string) => setLog((rows) => [...rows, line]);
 
   const runSalary = async (commit: "stage" | "immediate") => {
     commitRef.current = commit;

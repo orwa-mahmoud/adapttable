@@ -21,6 +21,20 @@ export const GIT_CANDIDATES =
       ]
     : ["/opt/homebrew/bin/git", "/usr/local/bin/git", "/usr/bin/git"];
 
+/**
+ * The environment without what a git hook adds to say which repository it
+ * runs for. In a linked worktree that is an absolute path, and a test that
+ * makes a repository of its own would commit to the real one.
+ *
+ * @param {NodeJS.ProcessEnv} env
+ * @returns {NodeJS.ProcessEnv}
+ */
+export function outsideGitHook(env = process.env) {
+  return Object.fromEntries(
+    Object.entries(env).filter(([name]) => !name.startsWith("GIT_"))
+  );
+}
+
 /** @type {string | undefined} */
 let resolved;
 

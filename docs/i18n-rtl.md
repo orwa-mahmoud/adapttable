@@ -9,7 +9,12 @@ stack (i18next, react-intl, …) or the ready presets in `@adapttable/i18n`.
 ## Complete example
 
 `labels` translates the chrome, `dir` flips the layout, and `locale` makes
-per-column `i18n` data paths resolve — three independent props, one line each:
+per-column `i18n` data paths resolve — three independent props, one line each.
+The presets are a package of their own:
+
+```bash
+pnpm add @adapttable/i18n
+```
 
 ```tsx
 import { DataTable } from "@adapttable/mantine";
@@ -119,9 +124,20 @@ Helpers from `@adapttable/i18n`:
 - `primarySubtag(locale)` — `"ar-EG"` → `"ar"`
 - `hasLocale(locale)` — whether a preset exists for the tag
 - `loadLabels(locale)` — fetches one preset on demand and resolves to
-  `undefined` for a language without one. Kits that follow their UI
-  library's locale use it, so a plain table carries no label data until a
-  language is needed
+  `undefined` for a language without one
+
+Two entries of their own load a language in halves, each resolving to
+`undefined` for a language without a preset:
+
+- `loadTableLabels(locale)` from `@adapttable/i18n/table-labels` — that
+  language without the assistant's strings (`TableLocaleLabels`)
+- `loadAssistantLabels(locale)` from `@adapttable/i18n/assistant-labels` —
+  the strings the assistant and its proposals draw (`AssistantLocaleLabels`)
+
+Kits that follow their UI library's locale load the first for every table and
+the second only when the table composes the assistant or the approval strip,
+both in one step. A plain table carries no label data until a language is
+needed, and never the assistant's.
 
 The root entry holds no label data. Two explicit paths load presets
 synchronously:

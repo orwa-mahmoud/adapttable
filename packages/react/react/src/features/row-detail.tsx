@@ -4,8 +4,13 @@
  * The expansion hook and the nested-table renderer live on this entry.
  * Both {@link rowDetail} and {@link nestedTable} fill `EXPANSION_LIVE`.
  */
+
 import type { RowDetailOptions } from "@adapttable/core";
-import { coreNestedTable, coreRowDetail } from "@adapttable/core/binding";
+import {
+  type CoreFeature,
+  coreNestedTable,
+  coreRowDetail,
+} from "@adapttable/core/binding";
 import { type ReactNode, useMemo } from "react";
 
 import { useRowExpansion } from "../rows/useRowExpansion";
@@ -18,14 +23,17 @@ import {
   EXPANSION_LIVE,
 } from "./slotKeys";
 import { ROW_DETAIL_STATE, type RowDetailState } from "./stateKeys";
-import type { TableFeature } from "./tableFeature";
+import type { NoCall, RowTypedFeature, TableFeature } from "./tableFeature";
 
 function LiveExpansion<TRow>({
   chrome,
   props,
   children,
 }: Readonly<ChromeExtraSlotProps<TRow>>): ReactNode {
-  const expansionState = useRowExpansion(props.defaultExpandedRowIds);
+  const expansionState = useRowExpansion(props.defaultExpandedRowIds, {
+    expandedRowIds: props.expandedRowIds,
+    onExpandedRowIdsChange: props.onExpandedRowIdsChange,
+  });
   const { nestedTable, density, labels: hostLabels } = props;
   const hostRenderRowDetail = props.renderRowDetail;
   const renderRowDetail = useMemo(
@@ -54,10 +62,41 @@ function LiveExpansion<TRow>({
   );
 }
 
+/**
+ * What `rowDetail` and `nestedTable` take: which panels start open, and the
+ * pair for an app that holds the open rows.
+ *
+ * @public
+ */
+export interface RowDetailFeatureOptions extends RowDetailOptions {
+  /** The open rows, for an app that holds them. */
+  readonly expandedRowIds?: readonly string[];
+  /** Told of the open rows after each change. */
+  readonly onExpandedRowIdsChange?: (ids: string[]) => void;
+}
+
+/** A detail feature that also carries who holds the open rows. */
+function withOpenRows<TRow>(
+  feature: CoreFeature<TRow>,
+  options: RowDetailFeatureOptions | undefined
+): TableFeature<TRow> {
+  return {
+    ...feature,
+    apply: (input) => ({
+      ...feature.apply?.(input),
+      expandedRowIds: options?.expandedRowIds,
+      onExpandedRowIdsChange: options?.onExpandedRowIdsChange,
+    }),
+    renders: [expansionRender],
+  };
+}
+
 const expansionRender = slotRender<ChromeExtraDraw>(EXPANSION_LIVE, (props) => (
   <LiveExpansion {...props} />
 ));
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function rowDetail<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Render a panel under an expanded row.
  *
@@ -65,14 +104,17 @@ const expansionRender = slotRender<ChromeExtraDraw>(EXPANSION_LIVE, (props) => (
  */
 export function rowDetail<TRow>(
   renderRowDetail: (row: TRow) => unknown,
-  options?: RowDetailOptions
+  options?: RowDetailFeatureOptions
+): TableFeature<TRow>;
+export function rowDetail<TRow>(
+  renderRowDetail: (row: TRow) => unknown,
+  options?: RowDetailFeatureOptions
 ): TableFeature<TRow> {
-  return {
-    ...coreRowDetail<TRow>(renderRowDetail, options),
-    renders: [expansionRender],
-  };
+  return withOpenRows(coreRowDetail<TRow>(renderRowDetail, options), options);
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function nestedTable<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Render a whole table inside a row's detail panel.
  *
@@ -80,10 +122,11 @@ export function rowDetail<TRow>(
  */
 export function nestedTable<TRow>(
   nested: NestedTableFor<TRow>,
-  options?: RowDetailOptions
+  options?: RowDetailFeatureOptions
+): TableFeature<TRow>;
+export function nestedTable<TRow>(
+  nested: NestedTableFor<TRow>,
+  options?: RowDetailFeatureOptions
 ): TableFeature<TRow> {
-  return {
-    ...coreNestedTable<TRow>(nested, options),
-    renders: [expansionRender],
-  };
+  return withOpenRows(coreNestedTable<TRow>(nested, options), options);
 }

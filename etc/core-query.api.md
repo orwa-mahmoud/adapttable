@@ -119,8 +119,7 @@ export interface ColumnMenuActionContext<TRow = unknown> {
     onBeginRename?: () => void;
     onFilterColumn?: (key: string) => void;
     onSortColumn?: (key: string, dir: "asc" | "desc") => void;
-    sortBy?: string;
-    sortDir?: "asc" | "desc";
+    sortLevels?: readonly SortLevel[];
 }
 
 // @public
@@ -575,6 +574,9 @@ export interface GroupingChipKeyboardProps<TKeyboardEvent = KeyboardEvent> {
 
 // @public
 export interface GroupingDragEventLike {
+    readonly clientX?: number;
+    // (undocumented)
+    readonly clientY?: number;
     readonly currentTarget: EventTarget | null;
     readonly dataTransfer: DataTransfer | null;
     readonly defaultPrevented: boolean;
@@ -716,8 +718,6 @@ export interface IncrementalViewConfig<TRow> {
     paging?: GroupPaging;
     rowPageSize?: number;
     search?: string;
-    sortBy?: string;
-    sortDir?: SortDirection;
     sortLevels?: readonly SortLevel[];
     summaryRow?: (rows: readonly TRow[]) => Partial<Record<string, DisplayValue>>;
 }
@@ -744,6 +744,12 @@ export const MAX_LIMIT = 500;
 export const NUMBER_OPS: readonly ["eq", "neq", "gt", "gte", "lt", "lte", "between", "in", "notIn"];
 
 // @public
+export type PaginationMode = "infinite" | "paged" | "auto";
+
+// @public
+export const PARAM_CURSOR = "cursor";
+
+// @public
 export const PARAM_GROUP_AGGREGATES = "groupAgg";
 
 // @public
@@ -764,10 +770,10 @@ export const PARAM_SEARCH = "q";
 // @public
 export const PARAM_SORT = "sort";
 
-// @public (undocumented)
+// @public
 export const PARAM_SORT_BY = "sortBy";
 
-// @public (undocumented)
+// @public
 export const PARAM_SORT_DIR = "sortDir";
 
 // @public
@@ -830,6 +836,16 @@ export interface QueryCondition {
     key: string;
     op: string;
     value?: unknown;
+}
+
+// @public
+export interface QueryExtensions {
+    aggregates?: readonly QueryAggregate[];
+    cursor?: string;
+    expandedIds?: readonly string[];
+    facets?: readonly string[];
+    filterTree?: QueryFilterGroup;
+    groupBy?: readonly string[];
 }
 
 // @public
@@ -896,6 +912,11 @@ export function serializePivot(config: PivotConfig): string;
 
 // @public
 export function serializePivotState(state: PivotUrlState): string;
+
+// @public
+export function serializeTableQuery(query: Readonly<Partial<TableQuery>>, options?: {
+    readonly urlKey?: string;
+}): string;
 
 // @public
 export function settledFilterTree(tree: QueryFilterGroup | undefined): QueryFilterGroup | undefined;
@@ -1063,11 +1084,20 @@ export interface TableLabels {
     collapseGroup?: string;
     collapseRow?: string;
     columnActions?: string;
+    columnMoved?: (change: {
+        column: string;
+        position: number;
+        total: number;
+    }) => string;
     columnName?: string;
     columnNameRequired?: string;
     columnRenamed?: (info: {
         previous: string;
         name: string;
+    }) => string;
+    columnResized?: (change: {
+        column: string;
+        width: number;
     }) => string;
     columns?: string;
     commandEmpty?: string;
@@ -1090,8 +1120,10 @@ export interface TableLabels {
     editCell?: string;
     editConflict?: string;
     editNothingToUndo?: string;
+    editRedoFailed?: string;
     editRedone?: (cells: number) => string;
     editRow?: string;
+    editUndoFailed?: string;
     editUndone?: (cells: number) => string;
     enterFullscreen?: string;
     errorMessage?: string;
@@ -1293,6 +1325,7 @@ export interface TableLabels {
     saveAll?: string;
     saveColumnName?: string;
     savedViews?: string;
+    savedViewsError?: string;
     saveRow?: string;
     saveView?: string;
     search?: string;
@@ -1342,9 +1375,8 @@ export interface TableLabels {
 
 // @public
 export type TableOperation = {
-    readonly type: "setSort";
-    readonly key?: string;
-    readonly dir?: SortDirection;
+    readonly type: "setSortLevels";
+    readonly levels: readonly SortLevel[];
 } | {
     readonly type: "setSearch";
     readonly search: string;
@@ -1364,6 +1396,15 @@ export type TableOperation = {
     readonly type: "setSelection";
     readonly ids?: readonly string[];
 };
+
+// @public
+export interface TableQuery extends QueryExtensions {
+    filters: ExtraFilters;
+    limit: number;
+    page: number;
+    search: string;
+    sortLevels: readonly SortLevel[];
+}
 
 // @public
 export type TableRevisionAxis = keyof TableRevisions;
@@ -1392,8 +1433,7 @@ export interface TableSnapshot<TRow = unknown> {
     readonly revisions: TableRevisions;
     readonly search: string;
     readonly selectedIds: readonly string[];
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
+    readonly sortLevels: readonly SortLevel[];
     readonly total: number;
 }
 
@@ -1420,13 +1460,13 @@ export interface TableSource<TRow> extends TableStateMutators {
     readonly isLoading: boolean;
     readonly limit: number;
     readonly page: number;
+    readonly pageCount?: number;
     readonly paginationMode: ResolvedPaginationMode;
     readonly queryAggregates?: readonly QueryAggregate[];
     refetch?: () => Promise<unknown> | void;
+    requestPaginationMode?: (mode: PaginationMode | undefined) => void;
     readonly rows: readonly TRow[];
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly tableEngine?: TableEngine<TRow>;
     readonly total: number;
 }
@@ -1454,7 +1494,7 @@ export interface TableStateMutators {
     setLimit: (next: number) => void;
     setPage: (next: number) => void;
     setSearch: (next: string) => void;
-    setSort: (key: string | undefined, dir?: SortDirection) => void;
+    setSortLevels: (levels: readonly SortLevel[]) => void;
     sortLevels: readonly SortLevel[];
     toggleSortLevel: (key: string) => void;
 }

@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Native group header, footer and "show more" rows for the desktop table,
  * and the same three as cards on phones — the kit fills for
@@ -91,25 +92,15 @@ export class AdaptGroupMore {
             type="button"
             data-adapttable-part="group-toggle"
             [attr.aria-expanded]="view.expanded()"
-            [attr.aria-label]="
-              view.expanded() ? p.labels.collapseGroup : p.labels.expandGroup
-            "
+            [attr.aria-label]="toggleName()"
             (click)="p.onToggleCollapse(group.key)"
           >
             <span aria-hidden="true" class="group-chevron">
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection; as selection) {
-            <input
-              class="form-check-input"
-              type="checkbox"
-              data-adapttable-part="group-select"
-              [attr.aria-label]="p.labels.selectAll"
-              [checked]="view.selectState() === 'all'"
-              [indeterminate]="view.selectState() === 'some'"
-              (change)="selection.toggleGroupLeaves(group.leafIds)"
-            />
+          @if (p.selection) {
+            <input class="form-check-input" [adaptAttrs]="selectionAttrs()" />
           }
         } @else {
           <adapt-group-toggle-spacer />
@@ -176,7 +167,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
 @Component({
   selector: "adapt-group-header-card",
   styles: GROUP_CHEVRON_STYLE,
-  imports: [AdaptGroupMoreButtonChrome, AdaptIcon],
+  imports: [AdaptAttrs, AdaptGroupMoreButtonChrome, AdaptIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
@@ -193,28 +184,23 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
             type="button"
             data-adapttable-part="group-toggle"
             [attr.aria-expanded]="view.expanded()"
-            [attr.aria-label]="
-              view.expanded() ? p.labels.collapseGroup : p.labels.expandGroup
-            "
+            [attr.aria-label]="toggleName()"
             (click)="p.onToggleCollapse(group.key)"
           >
             <span aria-hidden="true" class="group-chevron">
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection; as selection) {
-            <input
-              class="form-check-input"
-              type="checkbox"
-              data-adapttable-part="group-select"
-              [attr.aria-label]="p.labels.selectAll"
-              [checked]="view.selectState() === 'all'"
-              [indeterminate]="view.selectState() === 'some'"
-              (change)="selection.toggleGroupLeaves(group.leafIds)"
-            />
+          @if (p.selection) {
+            <label class="adapt-fingertip">
+              <input class="form-check-input" [adaptAttrs]="selectionAttrs()"
+            /></label>
           }
         }
-        <span [attr.data-adapttable-part]="view.parts().label">
+        <span
+          [attr.data-adapttable-part]="view.parts().label"
+          style="min-width: 0; overflow-wrap: anywhere"
+        >
           @if (view.more(); as more) {
             <adapt-group-more-button-chrome
               [scope]="more.scope"

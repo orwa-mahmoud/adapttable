@@ -18,7 +18,9 @@ Applications checking dependency declarations should read the
 ## Application setup
 
 Install and register the Vuetify plugin in the host application, and import
-Vuetify's base styles and the kit's stylesheet once:
+Vuetify's base styles and the kit's stylesheet once. `vuetify/framework`
+registers no components, so each component an application draws itself, such
+as `VApp` below, is imported where it is used:
 
 ```ts
 import { createApp } from "vue";
@@ -37,6 +39,7 @@ createApp(App).use(vuetify).mount("#app");
 
 ```vue
 <script setup lang="ts">
+import { VApp } from "vuetify/components/VApp";
 import { DataTable, type ColumnDef } from "@adapttable/vuetify";
 
 interface Person {
@@ -63,7 +66,6 @@ const columns: readonly ColumnDef<Person>[] = [
       :data="people"
       :columns="columns"
       :row-key="(person) => person.id"
-      :url-sync="false"
     />
   </VApp>
 </template>
@@ -91,3 +93,9 @@ const columns: readonly ColumnDef<Person>[] = [
 
 The [Vue feature guide](./features.md) covers feature composition. The package
 README lists every feature entry point and its Vuetify control.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/vuetify/).
+
+<!-- kit-clips: vue/vuetify -->

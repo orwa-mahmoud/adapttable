@@ -5,9 +5,27 @@ import {
   type CommandPaletteItemProps,
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
+  OVERLAY_LAYER,
 } from "@adapttable/react/adapter";
+import { Dialog } from "@base-ui/react/dialog";
+import type { CSSProperties } from "react";
 
-import { Button } from "../ui";
+import { ensureBaseUiDrawerStyles } from "../injectStyles";
+import { Button, cx, TextField } from "../ui";
+import { usePortalContainer } from "./portalContainer";
+
+/** Near the top of the window, where a palette is looked for. */
+const VIEWPORT: CSSProperties = {
+  position: "fixed",
+  inset: 0,
+  display: "flex",
+  alignItems: "flex-start",
+  justifyContent: "center",
+  padding: "12vh 1rem 1rem",
+};
+
+/** The shortcut opens the palette over an open card too: its scrim covers it. */
+const BACKDROP: CSSProperties = { zIndex: OVERLAY_LAYER.panel };
 
 /**
  * The kit's own dialog, holding core's combobox.
@@ -18,47 +36,53 @@ import { Button } from "../ui";
  * this way means the palette looks like the rest of the app and behaves the
  * same in all nine kits.
  */
-function Surface({ label, children, className }: CommandPaletteSurfaceProps) {
+function Surface({
+  label,
+  onClose,
+  children,
+  className,
+}: Readonly<CommandPaletteSurfaceProps>) {
+  ensureBaseUiDrawerStyles();
+  const portalContainer = usePortalContainer();
   return (
-    <div
-      // No part name: four kits paint this with their own Dialog's
-      // backdrop and could not tag it, so it is not contract.
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(0,0,0,0.35)",
-        display: "flex",
-        alignItems: "flex-start",
-        justifyContent: "center",
-        paddingTop: "12vh",
-        zIndex: 1000,
+    <Dialog.Root
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
       }}
-      // A scrim, not a control: the dialog inside owns every interaction and
-      // Escape closes from there. It carries no role at all — `presentation`
-      // is ignored on an element with focusable descendants, so declaring it
-      // over a dialog says something ARIA will not honour.
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={label}
-        className={className}
-        data-adapttable-part="command-palette"
-        style={{ minWidth: 360, maxWidth: 520, width: "100%" }}
-      >
-        {children}
-      </div>
-    </div>
+      <Dialog.Portal container={portalContainer}>
+        <Dialog.Backdrop
+          className="adapttable-drawer-backdrop"
+          style={BACKDROP}
+        />
+        <Dialog.Viewport
+          className="adapttable-popup-positioner"
+          style={VIEWPORT}
+        >
+          <Dialog.Popup
+            aria-label={label}
+            // Core hands the focus back before a command runs; Base UI would
+            // do it a moment after, over what the command focused.
+            finalFocus={false}
+            className={cx("adapttable-popup", className)}
+            data-adapttable-part="command-palette"
+            style={{ maxWidth: 520, width: "100%", padding: "0.75rem" }}
+          >
+            {children}
+          </Dialog.Popup>
+        </Dialog.Viewport>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 
 function Input_({ inputProps }: CommandPaletteInputProps) {
-  const { onChange, ref, ...rest } = inputProps;
+  const { onChange, ...rest } = inputProps;
   return (
-    <input
+    <TextField.Root
       {...rest}
-      ref={ref}
-      style={{ width: "100%", padding: 8 }}
+      style={{ width: "100%" }}
       onChange={(event) => {
         onChange(event.target.value);
       }}
@@ -73,6 +97,7 @@ function Item({ command, active, itemProps }: CommandPaletteItemProps) {
       variant={active ? "soft" : "ghost"}
       size="2"
       disabled={command.disabled}
+      style={{ width: "100%", justifyContent: "flex-start" }}
     >
       {command.label}
     </Button>

@@ -6,6 +6,7 @@ import {
 import { computed, shallowRef } from "vue";
 
 import QuasarCheckbox from "../controls/QuasarCheckbox.vue";
+import { QuasarDateField } from "../controls/QuasarDateField";
 import QuasarInput from "../controls/QuasarInput.vue";
 import QuasarMultiSelect from "../controls/QuasarMultiSelect.vue";
 import QuasarSelect from "../controls/QuasarSelect.vue";
@@ -28,6 +29,9 @@ const attrs = computed(() => ({
     popup.value = false;
   },
 }));
+function setPopup(open: boolean): void {
+  popup.value = open;
+}
 const checkboxAttrs = computed(() => {
   const rest: Record<string, unknown> = { ...attrs.value };
   delete rest.onBlur;
@@ -82,6 +86,18 @@ const checkboxAttrs = computed(() => {
       onChange,
       focusRef: editorRef,
     }"
+  />
+  <QuasarDateField
+    v-else-if="inputType === 'date'"
+    :control="{
+      attrs,
+      label,
+      value: controller.draft,
+      type: inputType,
+      onChange,
+      focusRef: editorRef,
+    }"
+    :on-popup="setPopup"
   />
   <QuasarInput
     v-else

@@ -12,6 +12,7 @@ import { Fragment, h, type VNodeChild } from "vue";
 import { useClassNames } from "../classNamesContext";
 import { vuetifyButton } from "../controls";
 import VuetifyCheckbox from "../controls/VuetifyCheckbox.vue";
+import { VuetifyDateField } from "../controls/VuetifyDateField";
 import VuetifyInput from "../controls/VuetifyInput.vue";
 import VuetifyEditorSelect from "./VuetifyEditorSelect.vue";
 
@@ -68,9 +69,17 @@ const controls: EditableCellChromeSlots<TRow> = {
         checked: control.controller.draft === "true",
         onChange: (value: boolean) => control.onChange(String(value)),
       });
+    const type = editorInputType(editor ?? null);
+    if (type === "date")
+      return h(VuetifyDateField, {
+        attrs,
+        value: control.controller.draft,
+        onChange: control.onChange,
+        editor: { onBlur: control.onBlur, onKeyDown: control.onKeyDown },
+      });
     return h(VuetifyInput, {
       attrs: nativeAttrs,
-      type: editorInputType(editor ?? null),
+      type,
       value: control.controller.draft,
       onChange: control.onChange,
     });

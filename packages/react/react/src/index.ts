@@ -38,6 +38,9 @@ export type {
   FeatureApplyInput,
   FeatureMountContext,
   FeaturePatch,
+  NoCall,
+  RowTypedFactory,
+  RowTypedFeature,
   StaticFeatureHost,
   StaticFeatureMountContext,
   StaticTableFeature,
@@ -141,6 +144,7 @@ export {
   serverFilterKeys,
   type ServerFilterKeysInput,
 } from "@adapttable/core";
+export { serializeTableQuery } from "@adapttable/core";
 /* ── URL state ─────────────────────────────────────────────────────── */
 
 export {
@@ -422,6 +426,7 @@ export type { CellSpanOptions } from "@adapttable/core";
 export { URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
 
 /* ── The core vocabulary every binding main entry serves ── */
+export type { TableCore, TableCoreOptions } from "./useDataTable/useTableCore";
 export type {
   ActionConfirm,
   AgentApprovalDecision,

@@ -66,6 +66,8 @@ const controls: FilterTreeSlots<VNodeChild> = {
     field(control, () =>
       naiveSelect({
         ...control,
+        // The panel scrolls, and would cut the list off at its edge.
+        teleported: true,
         attrs: {
           "data-adapttable-part": control.part,
           "aria-label": control.label,

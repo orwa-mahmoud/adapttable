@@ -15,7 +15,7 @@ libraries.
 | URL-synced state (shareable links)             |     ✗     |          ✗           |         ✗         |       ✗        |           **✓**           |
 | Filter drawer + removable chips                |     ✗     |          ✗           |         ✗         |    partial     |      **✓ built-in**       |
 | Infinite scroll **and** paged (auto by device) |     ✓     |      ✓ (manual)      |      partial      |    ✓ (paid)    |   **✓ auto by device**    |
-| Optional row/card virtualization               |     ✓     |      ✓ (manual)      |         ✗         |    ✓ (paid)    |   **✓ built-in opt-in**   |
+| Row/card virtualization                        |     ✓     |      ✓ (manual)      |         ✗         |    ✓ (paid)    |  **✓ on for long lists**  |
 | i18n + **RTL / Arabic** first-class            |  partial  |          ✗           |         ✗         |    partial     |           **✓**           |
 | Dark mode                                      |     ✓     |         n/a          |         ✓         |       ✓        |      **✓ seamless**       |
 | MIT / free                                     | open-core |          ✓           |         ✓         |   open-core    |           **✓**           |
@@ -28,8 +28,8 @@ libraries.
 
 <sub>Comparison as of August 2026, based on each project's public documentation; capabilities evolve, so verify against the latest docs. "Open-core" means a free, MIT/community edition plus paid Enterprise/Pro tiers (AG Grid Enterprise; MUI X DataGrid Pro/Premium); the advanced server-side data and infinite-loading features sit in those paid tiers. Verified against their own docs in August 2026: AG Grid puts pivoting, cell-range selection, the fill handle, tree data, clipboard operations and Excel export in Enterprise; MUI X puts pivoting, cell selection, the fill handle, clipboard paste and Excel export in Premium. AdaptTable ships all of them under MIT, with the prerequisites stated: cell-range selection, the fill handle and range copy all need `cellNavigation()`, and paste and fill write through editable columns and the composed `editing()` handler — the channel inline editing uses — unless `cellNavigation({ onPaste, onFill })` take the batch whole; cut reports its range to `onCut`. Pivoting is a separate engine plus its own panel rather than a one-line toggle. AG Grid and MUI X remain the more integrated spreadsheet-style products. Spotted something outdated or wrong? Please open an issue — we will correct it promptly.</sub>
 
-A plain AdaptTable adapter `DataTable` is 64–72 KiB min+gzip (packed fixtures
-measured 2026-12-08 with React and the kit external). Competitor
+A plain AdaptTable adapter `DataTable` is 44–50 KiB min+gzip (packed fixtures
+measured 2026-12-26 with React and the kit external). Competitor
 bundle sizes are not listed here — they depend on which paid modules you
 licence and are not produced by this repo's fixtures. Method and the rest of
 the grid: [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable).
@@ -43,8 +43,8 @@ philosophy. The difference is what you ship: with TanStack you build every
 cell, header, filter, and pagination control yourself. AdaptTable gives you
 native, batteries-included UI for Mantine, MUI, Chakra, Ant Design, Radix, Base UI, and
 shadcn/ui out of the box — and still exposes a headless core with prop-getters
-when you want to drop down. Pick TanStack for non-React or total-control
-builds; pick AdaptTable when you want the UI done for your kit without losing
+when you want to drop down. Pick TanStack for total-control builds, or for a framework other than
+React, Vue and Angular; pick AdaptTable when you want the UI done for your kit without losing
 the escape hatch.
 
 → [Migrate from TanStack Table](./migrate-from-tanstack-table.md).

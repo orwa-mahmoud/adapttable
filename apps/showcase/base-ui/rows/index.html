@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -172,6 +179,7 @@
         <pre><code>import { DataTable } from &quot;@adapttable/base-ui&quot;;
 import { cellSpan } from &quot;@adapttable/base-ui/cell-span&quot;;
 import { rowPinning } from &quot;@adapttable/base-ui/row-pinning&quot;;
+import { urlState } from &quot;@adapttable/base-ui/url-state&quot;;
 
 export function People({ rows, columns, setPinned, spanTeam }) {
   return (
@@ -183,6 +191,7 @@ export function People({ rows, columns, setPinned, spanTeam }) {
       features={[
         rowPinning({ onPinnedRowIdsChange: setPinned }),
         cellSpan(spanTeam),
+        urlState({ key: &quot;people&quot; }),
       ]}
     /&gt;
   );
@@ -215,7 +224,7 @@ export function People({ rows, columns, setPinned, spanTeam }) {
           <li><a href="/react/demo/base-ui/export/">Export and print in Base UI</a> — Browser files or cancellable server jobs — CSV, XLSX and PDF.</li>
           <li><a href="/react/demo/base-ui/scale/">Row and column virtualization in Base UI</a> — 100k rows, 40 columns, virtualized rows and columns, sticky chrome.</li>
           <li><a href="/react/demo/base-ui/tree/">Tree data in Base UI</a> — Nesting, chevrons, URL expansion, and host-owned tree moves.</li>
-          <li><a href="/react/demo/base-ui/mobile-cards/">Mobile cards in Base UI</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/react/demo/base-ui/mobile-cards/">Mobile cards in Base UI</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/react/demo/base-ui/pivot/">Pivot tables in Base UI</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/react/demo/base-ui/saved-views/">Saved views in Base UI</a> — Name an arrangement, share it as a link, manage the list in place.</li>
           <li><a href="/react/demo/base-ui/formulas/">Spreadsheet formulas in Base UI</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

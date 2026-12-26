@@ -36,8 +36,11 @@ describe("createBasicTableEngine", () => {
     };
     const basic = createBasicTableEngine(options);
     const full = createTableEngine(options);
-    basic.configure({ sortBy: "name", sortDir: "desc", search: "a" });
-    full.configure({ sortBy: "name", sortDir: "desc", search: "a" });
+    basic.configure({
+      sortLevels: [{ key: "name", dir: "desc" }],
+      search: "a",
+    });
+    full.configure({ sortLevels: [{ key: "name", dir: "desc" }], search: "a" });
 
     expect(ids(basic.rows("full"))).toEqual(ids(full.rows("full")));
     expect(ids(basic.rows("full"))).toEqual(["1"]);

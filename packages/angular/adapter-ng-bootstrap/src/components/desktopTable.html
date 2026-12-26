@@ -52,8 +52,6 @@
   let-inert="inert"
   let-dragging="dragging"
   let-drop="drop"
-  let-onDragOver="onDragOver"
-  let-onDrop="onDrop"
 >
   @if (part === "virtual-spacer") {
     <tr
@@ -69,8 +67,6 @@
       [attr.inert]="inert ? '' : null"
       [attr.data-dragging]="dragging"
       [attr.data-drop]="drop"
-      (dragover)="onDragOver?.($event)"
-      (drop)="onDrop?.($event)"
     >
       <ng-container *ngTemplateOutlet="content" />
     </tr>
@@ -104,14 +100,6 @@
     <ng-container *ngTemplateOutlet="content" />
   </td>
 </ng-template>
-<ng-template #checkbox let-attrs="attrs" let-label="label">
-  <input
-    [attr.aria-label]="label"
-    class="form-check-input"
-    data-ng-bootstrap-part="checkbox"
-    [adaptAttrs]="attrs"
-  />
-</ng-template>
 <ng-template
   #sortButton
   let-attrs="attrs"
@@ -123,11 +111,16 @@
   <button
     class="btn btn-outline-secondary btn-sm"
     data-ng-bootstrap-part="sort-button"
+    data-adapttable-part="sort-button"
     [adaptAttrs]="attrs"
   >
     <span [adaptHeader]="column"></span>
     @if (sortIndex) {
-      <span data-ng-bootstrap-part="sort-index">{{ sortIndex }}</span>
+      <span
+        data-ng-bootstrap-part="sort-index"
+        data-adapttable-part="sort-index"
+        >{{ sortIndex }}</span
+      >
     }
     @if (active) {
       <span aria-hidden="true">{{ descending ? "▼" : "▲" }}</span>
@@ -142,43 +135,6 @@
     <ng-container *ngTemplateOutlet="content" />
   </span>
 </ng-template>
-<ng-template
-  #headerRename
-  let-column="column"
-  let-name="name"
-  let-onRename="onRename"
-  let-labels="labels"
-  let-content="content"
->
-  <adapt-column-header-rename
-    [columnKey]="column.key"
-    [name]="name"
-    [onRename]="onRename"
-    [labels]="labels"
-  >
-    <ng-container *ngTemplateOutlet="content" />
-  </adapt-column-header-rename>
-</ng-template>
-<ng-template
-  #rowActions
-  let-row="row"
-  let-actions="actions"
-  let-confirm="confirm"
-  let-labels="labels"
-  let-layout="layout"
-  let-render="render"
-  let-classNames="classNames"
->
-  <adapt-row-actions
-    [row]="row"
-    [actions]="actions"
-    [confirm]="confirm"
-    [labels]="labels"
-    [layout]="layout"
-    [render]="render"
-    [classNames]="classNames"
-  />
-</ng-template>
 <adapt-desktop-structure
   [view]="view()"
   [rowKey]="rowKey()"
@@ -192,11 +148,8 @@
     row: row,
     headerCell: headerCell,
     cell: cell,
-    checkbox: checkbox,
     sortButton: sortButton,
     resizeHandle: resizeHandle,
     headerCaption: headerCaption,
-    headerRename: headerRename,
-    rowActions: rowActions,
   }"
 />

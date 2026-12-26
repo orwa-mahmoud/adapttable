@@ -27,7 +27,6 @@ interface Person {
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features"
-      [urlSync]="false"
     />
   `,
 })
@@ -62,18 +61,20 @@ with its root table. Both example kits are published on npm; see [installation](
 ## Hierarchy and expansion
 
 For a flat dataset, provide `getParentId: row => row.parentId`; a root
-returns `undefined`. Do not use a row's current array index as its ID.
+returns `null` or `undefined`. Do not use a row's current array index as its ID.
 The tree walks rows supplied by the source: it cannot reconstruct parents
 or children that the server has not supplied. Design server pagination and
 filtering to return the hierarchy your application intends to show.
 
 `treeColumn` defaults to the first shown column. Only that cell gets the
 indent and disclosure; leaves use an equal-width spacer. Without
-`expandedIds`, the tree starts folded and keeps its open set internally;
+`expandedIds`, the tree keeps its open set internally. It starts folded, or with
+the nodes in `defaultExpandedIds` open:
+`tree({ getChildren, defaultExpandedIds: ["ada"] })`.
 `onExpandedIdsChange` can observe changes without taking control.
 
 `TreeFeatureOptions.expandedIds` accepts `MaybeSignal<readonly string[]>`:
-an array or an Angular signal of IDs. Both kit shells follow the signal
+an array or an Angular signal of IDs. Every kit shell follows the signal
 passed to `tree()` after mounting. Pass the signal itself, as above, rather
 than the snapshot returned by `this.expandedIds()`. The change callback
 requests the next IDs; the host accepts them with `signal.set`. Updating

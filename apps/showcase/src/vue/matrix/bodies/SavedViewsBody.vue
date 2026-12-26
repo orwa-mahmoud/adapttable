@@ -22,6 +22,7 @@ import {
   SHOWCASE_PRESENTATION,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { useShowcaseKit } from "../showcaseKit";
 
 const kit = useShowcaseKit();
@@ -72,8 +73,7 @@ const footer = computed(() => {
         />
       </div>
       <div>
-        <component
-          :is="kit.DataTable"
+        <KitTable
           v-bind="TABLE_PRESENTATION"
           table-label="People"
           :url-key="SAVED_VIEWS_URL_KEY"

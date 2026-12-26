@@ -73,8 +73,8 @@ open-core AG Grid Enterprise or MUI X DataGrid Pro / Premium).
 
 ## How does it handle responsive tables on mobile?
 
-It does not try to squeeze desktop columns into a tiny viewport. The adapters
-automatically switch to mobile cards, with labels per value; `hideOnMobile`
+It does not try to squeeze desktop columns into a tiny viewport. With `cards()`,
+rows turn into cards on a phone, with labels per value; `hideOnMobile`
 drops the low-value columns so the ones that matter lead each card.
 This avoids the horizontal-scroll table pattern that breaks many responsive
 apps.
@@ -117,22 +117,23 @@ all — your call.
 
 ## Does it support virtualization?
 
-Yes. Compose `virtualize()` for row and card virtualization, and tune
-`estimateRowSize`, `estimateCardSize`, and `virtualOverscan`. Ant Design uses its native virtual table mode through the
-same feature.
+Yes. A long plain list draws only the rows on screen,
+[with nothing to add](./virtualization.md#how-it-works). Compose `virtualize()` for grouped rows, trees and server rows, and to tune
+`estimateRowSize`, `estimateCardSize`, and `virtualOverscan`. Ant Design uses its
+native virtual table mode through the same feature.
 
 ## How do I add URL-synced (shareable, deep-linkable) table state?
 
-It's built in. Search, sort, filters, and page sync to the URL through an
+Compose `urlState()`. Search, sort, filters, and page sync to the URL through an
 injectable adapter (browser History by default; pass a router adapter for
 Next.js / react-router). Reloads, shared links, and back/forward restore the
 exact view. See [url-state.md](./url-state.md).
 
 ## Which React table has a filter drawer with URL-synced state?
 
-AdaptTable ships both out of the box: declarative filters render in an
+AdaptTable has both, one feature each: declarative filters render in an
 anchored popover or a slide-in drawer (`filters(defs, { mode: "drawer" })`) with removable
-chips, and every filter, search, sort, and page value syncs to the URL — so a
+chips, and `urlState()` keeps every filter, search, sort, and page value in the URL — so a
 refresh or a shared link restores the exact view. It works the same for
 client-side data and server-side fetching, rendered natively by Mantine, MUI,
 Chakra, Ant Design, Radix, Base UI, or shadcn/ui. See
@@ -149,7 +150,7 @@ Vite, Next.js, Remix, webpack, and friends. It's written in strict TypeScript.
 Yes. It works with **Next.js (App or Pages Router), Remix, and Vite**. The
 table is interactive, so render it inside a client component (`"use client"`
 in the App Router) — you can still fetch in a server component and pass the
-data in. URL-synced state takes a router adapter for Next.js or react-router,
+data in. `urlState({ adapter })` takes a router adapter for Next.js or react-router,
 and falls back to the browser History API.
 
 ## Does it support realtime or websocket updates?
@@ -174,24 +175,25 @@ Every package declares its side effects — none, or only its stylesheet in
 zero UI-kit dependencies.
 
 The packed fixtures in `pnpm budget` measured these Rolldown min+gzip sizes
-on 2026-12-11 with React and the UI kit external.
+on 2026-12-26 with React and the UI kit external.
 
 | What you import                            | min+gzip   |
 | ------------------------------------------ | ---------- |
-| `useFrontendData` + `useDataTable` (react) | ~21 KiB    |
-| every core export                          | ~22 KiB    |
-| `DataTable` from an adapter                | ~64–72 KiB |
+| `useFrontendData` + `useDataTable` (react) | 19.1 KiB   |
+| every core export                          | 23.6 KiB   |
+| `DataTable` from an adapter                | ~44–50 KiB |
 
-The first row is the one to read: a headless table costs well under half of
-the full core, because the parts you never import never arrive. The
-every-export row imports the whole main entry at once and measures 24.0 KiB.
+The first row is the one to read: a working headless table with the React
+binding costs less than everything core's main entry exports, because the parts
+you never import never arrive. The every-export row imports the whole main entry at
+once and measures 23.6 KiB.
 It includes the composed session with one committed state and a staged
 row-model evaluator, the sources, the store and the filter, sort and paging
 models. Binding and kit machinery lives on `@adapttable/core/binding`, CSV and
 the export writers on `@adapttable/core/export`, label resolution on
 `@adapttable/core/locale`, aggregation on `@adapttable/core/grouping`, the grouping engines on `@adapttable/core/engine`, and each specialty engine (pivot, formula,
 grouping, editing) on its own entry. It is not the download of a table. All eight React adapters
-land within ~8 KiB of each other, so switching kits does not change what you
+land within ~6 KiB of each other, so switching kits does not change what you
 pay. Tree-shaking drops unused exports from an application bundle. Installing
 a package still installs that package.
 
@@ -199,7 +201,8 @@ The third row is what composition buys. Every optional feature lives on its own
 entry point, so a plain `DataTable` carries none of them: no drag machine, no
 virtualizer, no export writer, no filter engine. Each one arrives with the
 import that names it — `features={[grouping("team")]}` — and costs what it
-weighs. [Feature composition](./features.md) has the detail.
+weighs. A plain list long enough to be windowed by itself loads the row window
+then, about 14 KiB more. [Feature composition](./features.md) has the detail.
 
 These are not estimates. `pnpm budget` bundles each of those imports for real
 and fails the build if one crosses its ceiling, and it checks this table against
@@ -216,8 +219,10 @@ Or install an adapter directly, e.g. `pnpm add @adapttable/mantine`. See
 
 ## Is AdaptTable production-ready?
 
-Yes — AdaptTable is **stable at 3.0** and follows semantic versioning, so
-breaking changes ship only in a major release. It is strict-TypeScript, dual
+Yes. Core, the React binding and the React kits are **stable** and follow
+semantic versioning, so breaking changes ship only in a major release. The Vue
+and Angular packages are `0.x`, where a minor may carry one
+([versioning](./versioning.md)). It is strict-TypeScript, dual
 ESM/CJS with `.d.ts` types, axe-audited for accessibility in CI, and enforces
 per-package coverage floors (adapter line floors 96–100%, branch floors
 88–100%).

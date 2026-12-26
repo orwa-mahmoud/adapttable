@@ -33,11 +33,13 @@ import {
   useTableUrlStateFor,
   type UseTableUrlStateOptions,
 } from "../url/useTableUrlState";
+import { viewActions } from "../url/viewStateProjection";
 import {
   type SourceViewportOptions,
   useSourceMode,
   useSourceSnapshot,
 } from "./sourceLifecycle";
+import { SOURCE_ROWS } from "./sourceRows";
 
 /** Inputs for the frontend source. Callback functions are never getters. @public */
 export interface UseFrontendDataOptions<TRow>
@@ -103,11 +105,22 @@ export function useFrontendDataWith<TRow>(
 ): FrontendDataState<TRow> {
   const options = computed(() => toValue(input));
   const mode = useSourceMode(options);
-  const { state, ...actions } = useViewState(options, mode);
   const active = useScopeActivity();
   const factoryOf = (): FrontendEngineFactory<TRow> =>
     options.value.createEngine ?? createBasicTableEngine;
   const source = createFrontendSourceWith(factoryOf());
+  const commit = (): void => {
+    if (active.value && source.engineFactory === factoryOf()) source.commit();
+  };
+  const { state, ...storeActions } = useViewState(options, mode);
+  // Each action publishes the engine it changed before it returns: the
+  // engine's rows and revisions are read right after an action, while the
+  // scope's own commit waits for the next flush. That one then finds nothing
+  // left to publish, so a change is told once.
+  const actions = viewActions((name, args) => {
+    Reflect.apply(storeActions[name], storeActions, args);
+    commit();
+  });
   const fetchNextPage = (): void => {
     if (!active.value) return;
     const current = snapshot.value;
@@ -128,96 +141,92 @@ export function useFrontendDataWith<TRow>(
     },
     { flush: "sync" }
   );
-  const snapshot = useSourceSnapshot(
-    (): TableSource<TRow> => {
-      const value = options.value;
-      const view = state.value;
-      const data = toValue(value.data);
-      const columns = toValue(value.columns);
-      const filterKey = toValue(value.filterKey);
-      const locale = toValue(value.locale);
-      const factory = factoryOf();
-      const isLoading = toValue(value.isLoading) ?? false;
-      const isFetching = toValue(value.isFetching) ?? false;
-      const error = toValue(value.error) ?? null;
-      const nextRefetch = value.refetch ? refetch : undefined;
-      const frame = cachedSnapshot(
-        held,
-        [
-          data,
-          columns,
-          value.getRowId,
-          value.getSearchText,
-          value.getSortValue,
-          value.filterFn,
-          value.filterTreeFn,
-          filterKey,
-          locale,
-          mode.value,
-          factory,
-        ],
-        sourceViewKey(view),
-        () => {
-          // Synchronous so grouping, which reads this snapshot, sees the
-          // evaluator it asked for. The snapshot publishes only from the
-          // live scope.
-          if (source.engineFactory !== factory) source.replaceEngine(factory);
-          const frame = source.update(
-            {
-              data,
-              columns,
-              getRowId: value.getRowId,
-              getSearchText: value.getSearchText,
-              getSortValue: value.getSortValue,
-              filterFn: value.filterFn,
-              filterTreeFn: value.filterTreeFn,
-              filterKey,
-              locale,
-              paginationMode: mode.value,
-            },
-            view
-          );
-          return {
-            ...view,
-            ...actions,
-            rows: frame.rows,
-            allFilteredRows: frame.allFilteredRows,
-            allSearchedRows: frame.allSearchedRows,
-            total: frame.total,
-            page: frame.page,
-            hasNextPage: frame.hasNextPage,
-            fetchNextPage,
-            isLoading,
-            isFetching,
-            isFetchingNextPage: false,
-            error,
-            refetch: nextRefetch,
+  const snapshot = useSourceSnapshot((): TableSource<TRow> => {
+    const value = options.value;
+    const view = state.value;
+    const data = toValue(value.data);
+    const columns = toValue(value.columns);
+    const filterKey = toValue(value.filterKey);
+    const locale = toValue(value.locale);
+    const factory = factoryOf();
+    const isLoading = toValue(value.isLoading) ?? false;
+    const isFetching = toValue(value.isFetching) ?? false;
+    const error = toValue(value.error) ?? null;
+    const nextRefetch = value.refetch ? refetch : undefined;
+    const frame = cachedSnapshot(
+      held,
+      [
+        data,
+        columns,
+        value.getRowId,
+        value.getSearchText,
+        value.getSortValue,
+        value.filterFn,
+        value.filterTreeFn,
+        filterKey,
+        locale,
+        mode.value,
+        factory,
+      ],
+      sourceViewKey(view),
+      () => {
+        // Synchronous so grouping, which reads this snapshot, sees the
+        // evaluator it asked for. The snapshot publishes only from the
+        // live scope.
+        if (source.engineFactory !== factory) source.replaceEngine(factory);
+        const frame = source.update(
+          {
+            data,
+            columns,
+            getRowId: value.getRowId,
+            getSearchText: value.getSearchText,
+            getSortValue: value.getSortValue,
+            filterFn: value.filterFn,
+            filterTreeFn: value.filterTreeFn,
+            filterKey,
+            locale,
             paginationMode: mode.value,
-            tableEngine: source.engine,
-          };
-        }
-      );
-      if (
-        frame.isLoading === isLoading &&
-        frame.isFetching === isFetching &&
-        frame.error === error &&
-        frame.refetch === nextRefetch
-      ) {
-        return frame;
+          },
+          view
+        );
+        return {
+          ...view,
+          ...actions,
+          [SOURCE_ROWS]: data,
+          rows: frame.rows,
+          allFilteredRows: frame.allFilteredRows,
+          allSearchedRows: frame.allSearchedRows,
+          total: frame.total,
+          page: frame.page,
+          hasNextPage: frame.hasNextPage,
+          fetchNextPage,
+          isLoading,
+          isFetching,
+          isFetchingNextPage: false,
+          error,
+          refetch: nextRefetch,
+          paginationMode: mode.value,
+          tableEngine: source.engine,
+        };
       }
-      const published = {
-        ...frame,
-        isLoading,
-        isFetching,
-        error,
-        refetch: nextRefetch,
-      };
-      if (held.current) held.current = { ...held.current, snapshot: published };
-      return published;
-    },
-    () => {
-      if (active.value && source.engineFactory === factoryOf()) source.commit();
+    );
+    if (
+      frame.isLoading === isLoading &&
+      frame.isFetching === isFetching &&
+      frame.error === error &&
+      frame.refetch === nextRefetch
+    ) {
+      return frame;
     }
-  );
+    const published = {
+      ...frame,
+      isLoading,
+      isFetching,
+      error,
+      refetch: nextRefetch,
+    };
+    if (held.current) held.current = { ...held.current, snapshot: published };
+    return published;
+  }, commit);
   return snapshot;
 }

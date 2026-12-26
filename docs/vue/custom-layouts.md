@@ -13,6 +13,10 @@ chips, the pager and selection keep working, and your layout receives rows
 that are already searched, filtered, sorted and paged. A table that does not
 compose `views` never loads it.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```vue
 <script setup lang="ts">
 import {

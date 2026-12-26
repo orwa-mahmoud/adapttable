@@ -43,6 +43,8 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { sessionBehind } from "./publishedSession";
+
 // The hook's own options and state name these, so the entry that publishes
 // the hook publishes them too — a consumer typing a variable from it should
 // not have to reach into another entry point for the pieces.
@@ -104,19 +106,18 @@ export function useTableAssistant(
   // Created once, inert until the mount effect connects it. Constructing a
   // store during render must not open a connection — a render can be thrown
   // away, and Strict Mode throws the first one away on purpose.
-  const storeRef = useRef<ReturnType<typeof createTableAssistant> | null>(null);
   const mountRef = useRef<{ superseded: boolean } | null>(null);
-  const table = { approval, alwaysAllow, viewState, progress };
-  storeRef.current ??= createTableAssistant(
-    tableAssistantInputs(options, table)
+  const inputs = tableAssistantInputs(
+    { ...options, session: sessionBehind(options.session) },
+    { approval, alwaysAllow, viewState, progress }
   );
-  const store = storeRef.current;
+  const [store] = useState(() => createTableAssistant(inputs));
 
   // Live inputs, every render. The store decides what a change means: a new
   // session resets the conversation, a new transport key reconnects, and an
   // updated catalog or a newly arrived approval does neither.
   useEffect(() => {
-    store.update(tableAssistantInputs(options, table));
+    store.update(inputs);
   });
 
   useEffect(() => {

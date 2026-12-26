@@ -8,6 +8,7 @@ Filters popover or drawer with the simple fields.
 import { Component } from "@angular/core";
 import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { filters } from "@adapttable/angular-unstyled/filters";
 
 interface Person {
@@ -25,7 +26,6 @@ interface Person {
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features"
-      urlKey="budget"
     />
   `,
 })
@@ -39,7 +39,7 @@ export class TeamBudget {
     { key: "budget", filter: "numberRange" },
   ];
   readonly rowKey = (row: Person) => row.id;
-  readonly features = [filters<Person>()];
+  readonly features = [urlState({ key: "budget" }), filters<Person>()];
 }
 ```
 
@@ -54,7 +54,7 @@ condition names a filter `key`, an `op` supported by its registered type and,
 when needed, a `value`. Groups can contain other groups:
 
 ```ts
-import type { QueryFilterGroup } from "@adapttable/core";
+import type { QueryFilterGroup } from "@adapttable/angular";
 
 const rule: QueryFilterGroup = {
   combinator: "and",

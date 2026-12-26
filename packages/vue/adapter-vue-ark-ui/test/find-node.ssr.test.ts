@@ -4,8 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { findInTable } from "../src/find-in-table";
+import { urlState } from "../src/url-state";
 interface Row {
   id: string;
   name: string;
@@ -27,11 +29,14 @@ describe("Ark UI find Node SSR", () => {
           data: [{ id: "a", name: "Ada" }],
           columns: [{ key: "name" }],
           rowKey: (row) => row.id,
-          urlAdapter: adapter,
           forceMobile: mobile,
           searchable: false,
           dir: "rtl",
-          features: [findInTable({ button: true })],
+          features: [
+            urlState({ adapter: adapter }),
+            cards(),
+            findInTable({ button: true }),
+          ],
         })
       );
       const html = await renderToString(app);

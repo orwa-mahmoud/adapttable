@@ -4,23 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
-    <meta name="description" content="Export a ng-bootstrap Angular data table to CSV from one toolbar button — the rows as they are sorted and filtered on screen." />
+    <meta name="description" content="Export an ng-bootstrap Angular data table to CSV from one toolbar button — the rows as they are sorted and filtered on screen." />
     <link rel="canonical" href="https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/export/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AdaptTable" />
     <meta property="og:title" content="ng-bootstrap Angular table export to CSV — AdaptTable" />
-    <meta property="og:description" content="Export a ng-bootstrap Angular data table to CSV from one toolbar button — the rows as they are sorted and filtered on screen." />
+    <meta property="og:description" content="Export an ng-bootstrap Angular data table to CSV from one toolbar button — the rows as they are sorted and filtered on screen." />
     <meta property="og:url" content="https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/export/" />
     <meta property="og:image" content="https://adapttable.orwamahmoud.com/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="ng-bootstrap Angular table export to CSV — AdaptTable" />
-    <meta name="twitter:description" content="Export a ng-bootstrap Angular data table to CSV from one toolbar button — the rows as they are sorted and filtered on screen." />
+    <meta name="twitter:description" content="Export an ng-bootstrap Angular data table to CSV from one toolbar button — the rows as they are sorted and filtered on screen." />
     <meta name="twitter:image" content="https://adapttable.orwamahmoud.com/og.png" />
     <script type="application/ld+json">
-      {"@context":"https://schema.org","@type":"SoftwareApplication","name":"AdaptTable","description":"Export a ng-bootstrap Angular data table to CSV from one toolbar button — the rows as they are sorted and filtered on screen.","url":"https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/export/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","license":"https://opensource.org/license/mit","programmingLanguage":"TypeScript","codeRepository":"https://github.com/orwa-mahmoud/adapttable","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+      {"@context":"https://schema.org","@type":"SoftwareApplication","name":"AdaptTable","description":"Export an ng-bootstrap Angular data table to CSV from one toolbar button — the rows as they are sorted and filtered on screen.","url":"https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/export/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","license":"https://opensource.org/license/mit","programmingLanguage":"TypeScript","codeRepository":"https://github.com/orwa-mahmoud/adapttable","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
     </script>
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AdaptTable","item":"https://adapttable.orwamahmoud.com/"},{"@type":"ListItem","position":2,"name":"Angular demos","item":"https://adapttable.orwamahmoud.com/angular/demo/"},{"@type":"ListItem","position":3,"name":"ng-bootstrap","item":"https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/"},{"@type":"ListItem","position":4,"name":"ng-bootstrap Angular table export to CSV","item":"https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/export/"}]}
@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -155,17 +162,6 @@
       [data-theme="dark"] .at-fallback a {
         color: #a5b4fc;
       }
-      .at-fallback {
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-        overflow-wrap: anywhere;
-      }
-      .at-fallback pre {
-        box-sizing: border-box;
-        max-width: 100%;
-        min-width: 0;
-      }
     </style>
   </head>
   <body>
@@ -209,8 +205,8 @@ export class People {
   readonly features = [exportCsv()];
 }</code></pre>
         <h2>Install</h2>
-        <pre><code># Follow the kit setup guide for compatible peers
-pnpm add @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap@21.0.0 @popperjs/core@2.11.8 @angular/forms@^22 @angular/localize@^22 rxjs@^7.4.0</code></pre>
+        <pre><code>pnpm ng add @angular/localize
+pnpm add @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap@^21.0.0 @popperjs/core@^2.11.8</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/angular/getting-started/">Getting started</a></p>
         <h2>The same feature in the other kits</h2>
         <ul>
@@ -237,7 +233,7 @@ pnpm add @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap
           <li><a href="/angular/demo/ng-bootstrap/nested-tables/">Nested tables in ng-bootstrap</a> — A real table under a row — same engine, own columns, own keys.</li>
           <li><a href="/angular/demo/ng-bootstrap/scale/">Row and column virtualization in ng-bootstrap</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/angular/demo/ng-bootstrap/tree/">Tree data in ng-bootstrap</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/angular/demo/ng-bootstrap/mobile-cards/">Mobile cards in ng-bootstrap</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/angular/demo/ng-bootstrap/mobile-cards/">Mobile cards in ng-bootstrap</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/angular/demo/ng-bootstrap/pivot/">Pivot tables in ng-bootstrap</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/angular/demo/ng-bootstrap/saved-views/">Saved views in ng-bootstrap</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/angular/demo/ng-bootstrap/formulas/">Spreadsheet formulas in ng-bootstrap</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

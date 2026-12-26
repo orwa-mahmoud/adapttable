@@ -267,13 +267,13 @@ export class DueRange {
 
 - **URL state.** Values write the same parameters as the built-in controls:
   `f_<key>` for a filter (`From`/`To` or `Min`/`Max` suffixes for ranges),
-  `sortBy` and `sortDir`, and `q` ([URL state](./url-state.md)).
+  `sort`, and `q` ([URL state](./url-state.md)).
 - **Chips.** An active external filter keeps its chip; removing the chip
   clears your control.
 - **Saved views** capture and restore external filters, the sort and the
   search ([saved views](./saved-views.md)).
 - **The assistant.** An external filter keeps its catalog entry. When the
-  agent calls `view.setFilters`, `view.setSort` or `view.setSearch`, your
+  agent calls `view.setFilters`, `view.setSortLevels` or `view.setSearch`, your
   controls show the new values ([agent capabilities](./agent-capabilities.md)).
 
 An `external` filter leaves the Filters popover and drawer, the AND/OR

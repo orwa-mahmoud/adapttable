@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ColumnModel } from "../contracts/columns";
 import { clipboardRangeText, writeClipboardText } from "./clipboardRange";
+import { pasteRangeEdits } from "./pasteRange";
 
 interface Row {
   name: string;
@@ -146,6 +147,42 @@ describe("clipboardRangeText", () => {
       columns,
     });
     expect(text).toBe("1240");
+  });
+
+  it("copies a date as the day it shows and several choices as a list", () => {
+    interface Task {
+      readonly due: Date;
+      readonly tags: readonly string[];
+    }
+    const text = clipboardRangeText<Task>({
+      range: range([0, 0], [0, 1]),
+      rows: [{ due: new Date(2026, 0, 2), tags: ["New", "Hot"] }],
+      columns: [
+        { key: "due", header: "Due" },
+        { key: "tags", header: "Tags" },
+      ],
+    });
+    expect(text).toBe("2026-01-02\tNew, Hot");
+  });
+
+  it("copies the time of a date that has one, which a paste reads back", () => {
+    const rows = [{ start: new Date(2026, 0, 2, 9, 30) }];
+    const columns = [
+      { key: "start", editable: true, editor: "datetime" as const },
+    ];
+    const text = clipboardRangeText({
+      range: range([0, 0], [0, 0]),
+      rows,
+      columns,
+    });
+    expect(text).toBe("2026-01-02 09:30");
+    const [edit] = pasteRangeEdits({
+      text,
+      range: range([0, 0], [0, 0]),
+      rows,
+      columns,
+    });
+    expect(edit?.value).toBe("2026-01-02T09:30");
   });
 
   it("copies an empty field when exportValue is not a primitive", () => {

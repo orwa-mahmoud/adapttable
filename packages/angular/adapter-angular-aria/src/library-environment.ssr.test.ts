@@ -29,12 +29,7 @@ const COLUMNS: ColumnDef<City>[] = [
   imports: [AdaptDataTable, Dir],
   template: `
     <div dir="rtl">
-      <adapt-data-table
-        [data]="cities"
-        [columns]="columns"
-        [rowKey]="rowKey"
-        [urlSync]="false"
-      />
+      <adapt-data-table [data]="cities" [columns]="columns" [rowKey]="rowKey" />
     </div>
   `,
 })

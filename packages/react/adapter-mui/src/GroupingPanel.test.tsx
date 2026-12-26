@@ -4,10 +4,12 @@ import {
   type GroupingPanelState,
   resolveLabels,
 } from "@adapttable/react/adapter";
+import { createTheme } from "@mui/material";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
+import { expectPressArea } from "../../react/test/kit/pressArea";
 import { GroupingPanel } from "./components/GroupingPanel";
 import { DataTable } from "./DataTable";
 import { groupingPanel } from "./grouping-panel";
@@ -134,6 +136,24 @@ const chips = () =>
   );
 
 describe("GroupingPanel", () => {
+  it("removes an aggregation from a 24 px press area", () => {
+    render(<Harness initial={["region"]} mobile={false} />);
+    expectPressArea(
+      document.querySelector(
+        '[data-adapttable-part="grouping-aggregation-remove"]'
+      )
+    );
+  });
+
+  it("removes an aggregation from a 44 px button on a phone", () => {
+    render(<Harness initial={["region"]} mobile={true} />);
+    expect(
+      document.querySelector(
+        '[data-adapttable-part="grouping-aggregation-remove"]'
+      )
+    ).toHaveStyle({ minWidth: "44px", minHeight: "44px" });
+  });
+
   it("renders the shared parts with MUI controls", () => {
     render(<Harness initial={["region"]} />);
 
@@ -251,6 +271,34 @@ describe("GroupingPanel", () => {
       })
     ).toHaveAttribute("data-drop-active", "true");
   });
+
+  it("lights only the target under the chip", () => {
+    const { rerender } = render(
+      <Harness
+        initial={["region", "team"]}
+        drag={{ key: "team", source: "chip", overIndex: 0 }}
+      />
+    );
+    const zones = document.querySelectorAll(
+      '[data-adapttable-part="grouping-drop-zone"]'
+    );
+    const remove = screen.getByRole("region", {
+      name: "Drop here to remove grouping",
+    });
+    const { action, error } = createTheme().palette;
+    const lit = { backgroundColor: action.selected };
+    expect(zones[0]).toHaveStyle(lit);
+    expect(zones[1]).not.toHaveStyle(lit);
+    expect(remove).not.toHaveStyle({ backgroundColor: error.main });
+    rerender(
+      <Harness
+        initial={["region", "team"]}
+        drag={{ key: "team", source: "chip", overRemove: true }}
+      />
+    );
+    expect(zones[0]).not.toHaveStyle(lit);
+    expect(remove).toHaveStyle({ backgroundColor: error.main });
+  });
 });
 
 describe("grouping-panel feature", () => {
@@ -260,7 +308,7 @@ describe("grouping-panel feature", () => {
         data={[{ region: "EMEA", team: "Core", amount: 12 }]}
         columns={columns}
         rowKey={(row) => row.team}
-        urlSync={false}
+
         features={[groupingPanel(["team"])]}
       />
     );

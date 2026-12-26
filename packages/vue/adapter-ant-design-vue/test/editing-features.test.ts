@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp, h, nextTick, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import {
   batchEditing,
   dirtyIndicators,
@@ -50,10 +51,9 @@ function table(
         data: rows,
         columns,
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: mobile,
         searchable: false,
-        features,
+        features: [cards(), features],
         dir: "rtl",
       }),
   });
@@ -101,6 +101,11 @@ async function activate(root: HTMLElement) {
     `${part("edit-cell-editor")} input, input${part("edit-cell-editor")}`
   );
 }
+/** Opens a date editor and waits for the kit's picker in it. */
+async function activateDate(root: HTMLElement) {
+  await activate(root);
+  return vi.waitFor(() => target<HTMLInputElement>(root, ".ant-picker input"));
+}
 async function input(element: HTMLInputElement, value: string) {
   element.value = value;
   element.dispatchEvent(new Event("input", { bubbles: true }));
@@ -133,7 +138,6 @@ describe("Ant Design Vue editing feature", () => {
   it.each([
     ["text", "text"],
     ["number", "number"],
-    ["date", "date"],
     ["datetime", "datetime-local"],
     ["time", "time"],
   ] as const)("uses the binding's %s input type", async (editor, type) => {
@@ -142,6 +146,16 @@ describe("Ant Design Vue editing feature", () => {
       [{ key: "name", editable: true, editor }]
     );
     expect((await activate(root)).getAttribute("type")).toBe(type);
+  });
+  it("edits a calendar day in Ant Design Vue's date picker", async () => {
+    const root = table(
+      [editing<Row>(vi.fn())],
+      [{ key: "name", editable: true, editor: "date" }]
+    );
+    const editor = await activateDate(root);
+    expect(editor.closest(".ant-picker")).not.toBeNull();
+    expect(editor.getAttribute("type")).toBeNull();
+    expect(document.activeElement).toBe(editor);
   });
   it("keeps validation on the native input and preserves a rejected save for rollback", async () => {
     const save = vi.fn();
@@ -207,8 +221,9 @@ describe("Ant Design Vue editing feature", () => {
     expect(editor.tagName).toBe("INPUT");
     key(editor, "ArrowDown");
     await settle();
-    const popup = target(root, '[role="listbox"]');
-    expect(popup).toBeDefined();
+    const popup = target(document, '[role="listbox"]');
+    // Outside the table, so neither its scroll box nor a pinned cell clips it.
+    expect(root.contains(popup)).toBe(false);
     key(editor, "Escape");
     await settle();
     expect(editor.getAttribute("aria-expanded")).not.toBe("true");
@@ -238,7 +253,7 @@ describe("Ant Design Vue editing feature", () => {
     key(editor, "ArrowDown");
     await settle();
     const option = Array.from(
-      root.querySelectorAll<HTMLElement>(".ant-select-item-option")
+      document.querySelectorAll<HTMLElement>(".ant-select-item-option")
     ).find((node) => node.textContent?.includes("Grace"));
     expect(option).toBeDefined();
     option?.click();
@@ -249,7 +264,7 @@ describe("Ant Design Vue editing feature", () => {
     await settle();
     expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "name", "Grace");
   });
-  it("focuses the actual boolean checkbox and commits only after focus leaves", async () => {
+  it("focuses the actual boolean checkbox, saves its tick at once and keeps focus in the table", async () => {
     const save = vi.fn();
     const root = table(
       [editing<Row>(save)],
@@ -260,13 +275,14 @@ describe("Ant Design Vue editing feature", () => {
     expect(document.activeElement).toBe(editor);
     editor.click();
     await settle();
-    expect(save).not.toHaveBeenCalled();
+    expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "active", false);
+    expect(root.contains(document.activeElement)).toBe(true);
     const outside = document.createElement("button");
     document.body.append(outside);
     outside.focus();
     await settle();
     outside.remove();
-    expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "active", false);
+    expect(save).toHaveBeenCalledTimes(1);
   });
   it.each([
     ["row", false],
@@ -330,7 +346,6 @@ describe("Ant Design Vue editing feature", () => {
           data: data.value,
           columns: [{ key: "name", editable: true }],
           rowKey: (row) => row.id,
-          urlSync: false,
           forceMobile: false,
           searchable: false,
           features,

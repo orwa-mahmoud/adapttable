@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -167,9 +174,9 @@
         <h1>AdaptTable for MUI</h1>
         <p>A Material data table, drawn by MUI's own components.</p>
         <p>A framework-neutral @adapttable/core provides the data engine; @adapttable/react connects it to React. Add features through explicit imports. The visible controls are MUI's Paper, Table, Popover, Drawer, Card, Checkbox and TextField.</p>
-        <p>That is the whole trade: one model to learn, and a table that belongs in a MUI app rather than sitting inside one.</p>
+        <p>That is the whole trade: one model to learn, and a table that belongs in an MUI app rather than sitting inside one.</p>
         <h2>Install</h2>
-        <pre><code>pnpm add @adapttable/mui @adapttable/core @mui/material</code></pre>
+        <pre><code>pnpm add @adapttable/mui @adapttable/core @mui/material @emotion/react @emotion/styled</code></pre>
         <h2>Every feature, on its own page</h2>
         <ul>
           <li><a href="/react/demo/mui/filtering/">Filtering in MUI</a> — Operators, an AND/OR tree, chips, and find in the same URL.</li>
@@ -185,7 +192,7 @@
           <li><a href="/react/demo/mui/export/">Export and print in MUI</a> — Browser files or cancellable server jobs — CSV, XLSX and PDF.</li>
           <li><a href="/react/demo/mui/scale/">Row and column virtualization in MUI</a> — 100k rows, 40 columns, virtualized rows and columns, sticky chrome.</li>
           <li><a href="/react/demo/mui/tree/">Tree data in MUI</a> — Nesting, chevrons, URL expansion, and host-owned tree moves.</li>
-          <li><a href="/react/demo/mui/mobile-cards/">Mobile cards in MUI</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/react/demo/mui/mobile-cards/">Mobile cards in MUI</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/react/demo/mui/pivot/">Pivot tables in MUI</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/react/demo/mui/saved-views/">Saved views in MUI</a> — Name an arrangement, share it as a link, manage the list in place.</li>
           <li><a href="/react/demo/mui/formulas/">Spreadsheet formulas in MUI</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

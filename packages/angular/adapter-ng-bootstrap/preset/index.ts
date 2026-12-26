@@ -19,6 +19,7 @@ import type {
 } from "@adapttable/angular";
 import { standardFeatureList } from "@adapttable/angular/adapter";
 import { bulkActions } from "@adapttable/ng-bootstrap/bulk-actions";
+import { cards } from "@adapttable/ng-bootstrap/cards";
 import { columnMenu } from "@adapttable/ng-bootstrap/column-menu";
 import { densityChooser } from "@adapttable/ng-bootstrap/density";
 import { exportCsv } from "@adapttable/ng-bootstrap/export";
@@ -31,7 +32,12 @@ import { headerFilters } from "@adapttable/ng-bootstrap/header-filters";
 import { multiSort } from "@adapttable/ng-bootstrap/multi-sort";
 import { resizableColumns } from "@adapttable/ng-bootstrap/resizable-columns";
 import { savedViews } from "@adapttable/ng-bootstrap/saved-views";
+import { search } from "@adapttable/ng-bootstrap/search";
 import { statusBar } from "@adapttable/ng-bootstrap/status-bar";
+import {
+  urlState,
+  type UrlStateFeatureOptions,
+} from "@adapttable/ng-bootstrap/url-state";
 
 /**
  * Options for the standard preset's configured members.
@@ -47,6 +53,11 @@ export interface StandardFeatureOptions<TRow> {
   readonly filters?: readonly FilterDef<TRow>[];
   /** Saved-view persistence and naming. */
   readonly savedViews?: SavedViewsControllerOptions;
+  /**
+   * The namespace and adapter of the view kept in the address. `false` keeps
+   * the view in memory.
+   */
+  readonly urlState?: UrlStateFeatureOptions | false;
   /** Show Find in the toolbar; keyboard Find works without it. */
   readonly findButton?: boolean;
 }
@@ -69,6 +80,10 @@ export function standardFeatures<TRow>(
     SavedViewsControllerOptions
   >(
     {
+      cards,
+      search,
+      urlState: () =>
+        urlState(options.urlState === false ? undefined : options.urlState),
       columnMenu,
       densityChooser,
       exportCsv: () => exportCsv(),
@@ -84,6 +99,6 @@ export function standardFeatures<TRow>(
       filters: (defs) => filters(defs),
       savedViews,
     },
-    options
+    { ...options, urlState: options.urlState === false ? false : undefined }
   );
 }

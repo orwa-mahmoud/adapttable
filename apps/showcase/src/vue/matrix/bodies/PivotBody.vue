@@ -19,6 +19,7 @@ import {
   pivotRowHeader,
 } from "../../../shared/pivotScenario";
 import { SHOWCASE_PRESENTATION, TABLE_PRESENTATION } from "../data";
+import { KitTable } from "../KitTable";
 import { useShowcaseKit } from "../showcaseKit";
 
 const kit = useShowcaseKit();
@@ -93,8 +94,7 @@ const features = computed(() => [
         :on-change="state.onConfigChange"
         :labels="SHOWCASE_PRESENTATION.labels"
       />
-      <component
-        :is="kit.DataTable"
+      <KitTable
         v-bind="TABLE_PRESENTATION"
         table-label="Budget pivot"
         :url-sync="false"

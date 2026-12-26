@@ -5,6 +5,7 @@
  * React's is the boundary a host names: the viewport, or a ref to a container
  * the window is scoped to.
  */
+
 import {
   assistantFloatingStyle,
   assistantLauncherStyle,

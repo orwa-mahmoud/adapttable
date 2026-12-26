@@ -14,9 +14,10 @@ host-fetched pages. The columns and visible controls remain the same.
 | `[source]` from anything else      | Your source controls rows, view state and capabilities             |
 
 Provide only the data contract you intend to use. A prebuilt source owns its
-query and URL setup; shell defaults do not reconfigure that source. URL state
-is enabled by default. Use `urlKey` for independent tables or disable it with
-`[urlSync]="false"` / `urlSync: false`.
+query and URL setup; shell defaults do not reconfigure that source. A `[data]`
+table keeps its view in the address when it composes
+[`urlState()`](./url-state.md). A prebuilt source does so by default: give it a
+`urlKey` for independent tables, or `urlSync: false` to stay in memory.
 
 ## Frontend data as a signal
 
@@ -58,6 +59,8 @@ instead of following future updates.
 This complete component assumes your application implements `POST /api/people`:
 it accepts a `TableQuery` and returns `{ rows, total }`. The server must apply
 the query to the complete matching dataset, not merely the returned page.
+To send the query as a query string instead, `serializeTableQuery(query, { urlKey })`
+writes one that `parseTableQuery` of `@adapttable/server` reads back.
 
 ```ts
 import { Component, signal } from "@angular/core";
@@ -273,9 +276,45 @@ field, not a `supports` option. An array of one remote page is not a complete
 frontend dataset. Do not advertise full-data export, totals or grouping that
 the source cannot fulfill.
 
-`injectTableData` is the higher-level resolver used by adapters. It returns
+`injectTableData` is the higher-level resolver. It returns
 `{ source, runtime }`; `runtime` is the declarative filter runtime, not a
-second source. All `inject*` builders need an injection context or their
+second source. Pass `filters`, or give a column a `filter`, and the frontend
+tier filters `data` by them with the built-in filter engine:
+
+```ts
+import { Injectable, signal } from "@angular/core";
+import { type ColumnDef, injectTableData } from "@adapttable/angular";
+
+interface Invoice {
+  id: string;
+  customer: string;
+}
+
+@Injectable()
+export class InvoicesState {
+  readonly invoices = signal<Invoice[]>([
+    { id: "1", customer: "Ada" },
+    { id: "2", customer: "Grace" },
+  ]);
+  readonly columns: ColumnDef<Invoice>[] = [{ key: "customer" }];
+  readonly data = injectTableData<Invoice>({
+    data: this.invoices,
+    columns: this.columns,
+    filters: [{ key: "customer", type: "text", label: "Customer" }],
+    getRowId: (invoice) => invoice.id,
+    urlSync: false,
+  });
+
+  /** Leaves the invoices whose customer matches. */
+  showCustomer(name: string): void {
+    this.data.source().setExtra("customer", name);
+  }
+}
+```
+
+An adapter's shell calls `injectTableDataLean` instead, which takes the same
+options and builds filters only with the `engine` the composed filters
+feature publishes. All `inject*` builders need an injection context or their
 explicit `injector` option. Keep one controller for the table's lifetime.
 
 See [Pagination](./pagination.md), [Custom sources](./custom-table-source.md),

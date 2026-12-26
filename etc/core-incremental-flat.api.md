@@ -31,8 +31,6 @@ export interface FlatIncrementalConfig<TRow> {
     getSortValue?: (row: TRow, columnKey: string) => string | number | boolean | null | undefined;
     locale?: string;
     search?: string;
-    sortBy?: string;
-    sortDir?: "asc" | "desc";
     sortLevels?: readonly {
         key: string;
         dir: "asc" | "desc";

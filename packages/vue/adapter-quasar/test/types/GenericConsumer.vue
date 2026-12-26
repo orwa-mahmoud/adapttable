@@ -45,7 +45,6 @@ const rowKey = (person: Person) => person.id;
     :columns="columns"
     :features="features"
     :row-key="rowKey"
-    :url-sync="false"
   >
     <template #cell="{ row }"
       >{{ row.name }} ({{ row.age.toFixed(0) }})</template

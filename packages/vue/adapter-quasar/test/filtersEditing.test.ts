@@ -7,6 +7,7 @@ import {
   type TableSource,
 } from "@adapttable/vue";
 import {
+  type DataTableClassNames,
   provideDataTableClassNames,
   resolveLabels,
 } from "@adapttable/vue/adapter";
@@ -18,6 +19,7 @@ import {
   QExpansionItem,
   QInput,
   QMenu,
+  QPopupProxy,
   QSelect,
   Quasar,
 } from "quasar";
@@ -32,6 +34,8 @@ import {
 } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
+import QuasarDateInput from "../src/controls/QuasarDateInput.vue";
 import {
   batchEditing,
   dirtyIndicators,
@@ -134,16 +138,17 @@ function field(def: FilterDef<Row>, accept = true) {
 function table(
   features: readonly ComposedFeature<Row>[],
   columns: readonly ColumnDef<Row>[] = [{ key: "name", editable: true }],
-  mobile = false
+  mobile = false,
+  classNames: DataTableClassNames = {}
 ) {
   return host(() =>
     h(DataTable<Row>, {
+      classNames,
       data: rows,
       columns,
       rowKey: (row) => row.id,
-      features,
+      features: [cards(), features],
       forceMobile: mobile,
-      urlSync: false,
       searchable: false,
     })
   );
@@ -153,6 +158,13 @@ async function activate(wrapper: ReturnType<typeof host>) {
   (target.element as HTMLElement).focus();
   await target.trigger("keydown", { key: "F2", keyCode: 113 });
   await settle();
+  return wrapper.get(part("edit-cell-editor"));
+}
+
+/** Opens a date editor and waits for Quasar's date field in it. */
+async function activateDate(wrapper: ReturnType<typeof host>) {
+  await activate(wrapper);
+  await vi.waitFor(() => wrapper.getComponent(QuasarDateInput));
   return wrapper.get(part("edit-cell-editor"));
 }
 
@@ -279,6 +291,40 @@ describe("Quasar filters and editors", () => {
       expect(range.setExtras).toHaveBeenCalled();
     }
   });
+  it("hands a dateRange filter YYYY-MM-DD text from Quasar's date fields", async () => {
+    const range = field({ key: "name", type: "dateRange" });
+    range.wrapper
+      .getComponent(QSelect)
+      .vm.toggleOption({ value: "between", label: "Between" });
+    await settle();
+    const fields = await vi.waitFor(() => {
+      const drawn = range.wrapper.findAllComponents(QuasarDateInput);
+      expect(drawn).toHaveLength(2);
+      return drawn;
+    });
+    await fields[0]!.get("input").setValue("2026-10-01");
+    await settle();
+    await fields[1]!.get("input").setValue("2026-10-06");
+    await settle();
+    const held = JSON.stringify(range.extra.value);
+    expect(held).toContain("2026-10-01");
+    expect(held).toContain("2026-10-06");
+  });
+  it("draws a column header's date bound with Quasar's date field", async () => {
+    const state = bag();
+    const wrapper = host(() =>
+      h(FilterHeaderControl<Row>, {
+        def: { key: "name", type: "dateRange" },
+        source: state.source.value,
+        labels,
+      })
+    );
+    await settle();
+    const bound = await vi.waitFor(() => wrapper.getComponent(QuasarDateInput));
+    await bound.get("input").setValue("2026-10-02");
+    await settle();
+    expect(JSON.stringify(state.extra.value)).toContain("2026-10-02");
+  });
   it("uses searchable checklist counts and binding-owned selection", async () => {
     const state = bag();
     const wrapper = host(() =>
@@ -320,7 +366,10 @@ describe("Quasar filters and editors", () => {
   });
   it("opens the kit popover, filters the actual table, and removes active chips", async () => {
     const wrapper = table([
-      filters<Row>([{ key: "name", type: "text" }], { tree: true }),
+      filters<Row>([{ key: "name", type: "text" }], {
+        tree: true,
+        fields: true,
+      }),
       headerFilters(),
     ]);
     await wrapper.get(part("filters-button")).trigger("click");
@@ -345,13 +394,21 @@ describe("Quasar filters and editors", () => {
     expect(wrapper.get("tbody").text()).toContain("Grace");
   });
   it("uses QDialog for the drawer and QMenu for header close-on-select", async () => {
-    const wrapper = table([
-      filters<Row>([{ key: "name", type: "text" }], { mode: "drawer" }),
-    ]);
+    const wrapper = table(
+      [filters<Row>([{ key: "name", type: "text" }], { mode: "drawer" })],
+      undefined,
+      false,
+      { filtersBackdrop: "host-backdrop" }
+    );
     await wrapper.get(part("filters-button")).trigger("click");
     await settle();
     expect(wrapper.getComponent(QDialog).props("position")).toBe("right");
+    // Maximized, the dialog runs the full height of the edge it sits at.
+    expect(wrapper.getComponent(QDialog).props("maximized")).toBe(true);
     expect(document.body.querySelector(part("filters-panel"))).not.toBeNull();
+    const backdrop = document.body.querySelector(part("filters-backdrop"));
+    expect(backdrop?.classList.contains("q-dialog__backdrop")).toBe(true);
+    expect(backdrop?.classList.contains("host-backdrop")).toBe(true);
     await clickPart("filters-close");
     await settle();
     const state = bag();
@@ -442,7 +499,6 @@ describe("Quasar filters and editors", () => {
   );
   it.each([
     ["number", "number"],
-    ["date", "date"],
     ["datetime", "datetime-local"],
     ["time", "time"],
     ["text", "text"],
@@ -453,6 +509,56 @@ describe("Quasar filters and editors", () => {
     );
     const input = await activate(wrapper);
     expect(input.attributes("type")).toBe(type);
+  });
+  it("edits a date in Quasar's date field and commits YYYY-MM-DD on Enter", async () => {
+    const save = vi.fn();
+    const wrapper = table(
+      [editing<Row>(save)],
+      [
+        {
+          key: "name",
+          editable: true,
+          editor: "date",
+          editValue: () => "2026-10-06",
+        },
+      ]
+    );
+    const input = await activateDate(wrapper);
+    expect(input.attributes("type")).toBe("text");
+    expect(wrapper.findComponent(QuasarDateInput).exists()).toBe(true);
+    expect((input.element as HTMLInputElement).value).toBe("2026-10-06");
+    expect(document.activeElement).toBe(input.element);
+    await input.setValue("2026-10-07");
+    await settle();
+    await input.trigger("keydown", { key: "Enter", keyCode: 13 });
+    await settle();
+    expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "name", "2026-10-07");
+  });
+  it("holds a date editor's keys while its calendar is open", async () => {
+    const save = vi.fn();
+    const wrapper = table(
+      [editing<Row>(save)],
+      [
+        {
+          key: "name",
+          editable: true,
+          editor: "date",
+          editValue: () => "2026-10-06",
+        },
+      ]
+    );
+    const input = await activateDate(wrapper);
+    wrapper.getComponent(QPopupProxy).vm.$emit("before-show");
+    await settle();
+    await input.trigger("keydown", { key: "Escape", keyCode: 27 });
+    await settle();
+    expect(wrapper.find(part("edit-cell-editor")).exists()).toBe(true);
+    wrapper.getComponent(QPopupProxy).vm.$emit("before-hide");
+    await settle();
+    await input.trigger("keydown", { key: "Escape", keyCode: 27 });
+    await settle();
+    expect(wrapper.find(part("edit-cell-editor")).exists()).toBe(false);
+    expect(save).not.toHaveBeenCalled();
   });
   it("uses boolean/select/multi-select editors and forwards draft changes", async () => {
     for (const editor of [
@@ -491,9 +597,11 @@ describe("Quasar filters and editors", () => {
           .getComponent(QSelect)
           .vm.toggleOption({ value: "b", label: "B" });
       await settle();
-      await wrapper
-        .get(part("edit-cell-editor"))
-        .trigger("keydown", { key: "Enter", keyCode: 13 });
+      // A tick saves by itself; a choice from a list waits for Enter.
+      if (editor !== "boolean")
+        await wrapper
+          .get(part("edit-cell-editor"))
+          .trigger("keydown", { key: "Enter", keyCode: 13 });
       await settle();
       expect(save).toHaveBeenCalledTimes(1);
     }
@@ -661,7 +769,7 @@ describe("Quasar filters and editors", () => {
     await settle();
     expect(save).toHaveBeenCalledTimes(1);
   });
-  it("commits a checkbox only after focus leaves its complete control", async () => {
+  it("commits a checkbox on the tick, once", async () => {
     const save = vi.fn();
     const wrapper = table(
       [editing<Row>(save)],
@@ -670,7 +778,7 @@ describe("Quasar filters and editors", () => {
     const editor = await activate(wrapper);
     await editor.trigger("click");
     await settle();
-    expect(save).not.toHaveBeenCalled();
+    expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "active", false);
     const outside = document.createElement("button");
     document.body.append(outside);
     outside.focus();

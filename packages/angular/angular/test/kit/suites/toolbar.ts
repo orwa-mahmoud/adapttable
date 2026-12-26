@@ -4,6 +4,8 @@ import {
   type SortByOption,
   type TableDensity,
 } from "@adapttable/angular";
+import { defaultLabels } from "@adapttable/angular/adapter";
+import { createMemoryAdapter } from "@adapttable/core";
 import {
   collectConformanceTests,
   type ConformanceTest,
@@ -32,6 +34,8 @@ export function toolbarTests(
     fullscreen,
     print,
     rowActions,
+    savedViews,
+    urlState,
   } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     interface City {
@@ -56,7 +60,6 @@ export function toolbarTests(
           [data]="data"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="mobile()"
           [features]="features()"
           [sortByOptions]="sortByOptions()"
@@ -91,7 +94,6 @@ export function toolbarTests(
           [data]="data"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="mobile()"
           [features]="features()"
         >
@@ -206,6 +208,176 @@ export function toolbarTests(
       vi.unstubAllGlobals();
     });
 
+    describe(`the ${kit.name} Angular saved views menu`, () => {
+      it("saves with Enter and leaves a read-only view in place", async () => {
+        const held = new Map([
+          [
+            "views",
+            JSON.stringify([
+              { name: "Mine", search: "" },
+              { name: "Team", search: "", readOnly: true },
+            ]),
+          ],
+        ]);
+        const { part, parts, settle } = await mount([
+          savedViews({
+            storageKey: "views",
+            storage: {
+              getItem: (key: string) => held.get(key) ?? null,
+              setItem: (key: string, value: string) => {
+                held.set(key, value);
+              },
+              removeItem: (key: string) => {
+                held.delete(key);
+              },
+            },
+          }),
+        ]);
+        part("views-button")!.click();
+        await settle();
+        await vi.waitFor(() => {
+          expect(parts("views-delete")).toHaveLength(2);
+        });
+        expect(
+          parts<HTMLButtonElement>("views-delete").map(
+            (button) => button.disabled
+          )
+        ).toEqual([false, true]);
+
+        const name = part<HTMLInputElement>("views-input")!;
+        const enter = (isComposing: boolean) =>
+          name.dispatchEvent(
+            new KeyboardEvent("keydown", {
+              key: "Enter",
+              isComposing,
+              bubbles: true,
+              cancelable: true,
+            })
+          );
+        enter(false);
+        name.value = "Late";
+        name.dispatchEvent(new Event("input", { bubbles: true }));
+        enter(true);
+        await settle();
+        expect(parts("views-item")).toHaveLength(2);
+        enter(false);
+        await settle();
+        expect(
+          parts("views-item").map((item) => item.textContent.trim())
+        ).toContain("Late");
+        expect(name.value).toBe("");
+      });
+
+      it("says in the reader's words that a change was not kept, until one is", async () => {
+        let refuses = true;
+        const answer = () =>
+          refuses
+            ? Promise.reject(new Error("HTTP 507 at /api/views"))
+            : Promise.resolve();
+        const { part, parts, settle } = await mount([
+          savedViews({
+            storageKey: "views",
+            store: {
+              list: () => Promise.resolve([{ name: "Team", search: "" }]),
+              save: answer,
+              remove: answer,
+            },
+          }),
+        ]);
+        part("views-button")!.click();
+        await settle();
+        await vi.waitFor(() => {
+          expect(parts("views-item")).toHaveLength(1);
+        });
+        // The line carries the public part name in every kit.
+        const line = () =>
+          document.body.querySelector('[data-adapttable-part="views-error"]');
+        const said = async () => {
+          await vi.waitFor(() => {
+            expect(line()?.textContent.trim()).toBe(
+              defaultLabels.savedViewsError
+            );
+          });
+          expect(line()?.getAttribute("role")).toBe("alert");
+          expect(document.body.textContent).not.toContain("HTTP 507");
+          expect(part("views-button")!.getAttribute("aria-expanded")).toBe(
+            "true"
+          );
+        };
+        const save = async (name: string) => {
+          const field = part<HTMLInputElement>("views-input")!;
+          field.value = name;
+          field.dispatchEvent(new Event("input", { bubbles: true }));
+          await settle();
+          part("views-save")!.click();
+          await settle();
+        };
+        expect(line()).toBeNull();
+
+        await save("Mine");
+        await said();
+
+        refuses = false;
+        await save("Kept");
+        await vi.waitFor(() => {
+          expect(line()).toBeNull();
+        });
+
+        refuses = true;
+        parts("views-delete")[0]!.click();
+        await settle();
+        await said();
+      });
+
+      it("clears a typed name on Escape and closes the menu on the next one", async () => {
+        const { part, settle } = await mount([
+          savedViews({
+            storageKey: "views",
+            storage: {
+              getItem: () => null,
+              setItem: () => undefined,
+              removeItem: () => undefined,
+            },
+          }),
+        ]);
+        part("views-button")!.click();
+        await settle();
+        const name = await vi.waitFor(() => {
+          const field = part<HTMLInputElement>("views-input");
+          expect(field).not.toBeNull();
+          return field!;
+        });
+        name.focus();
+        const expanded = () =>
+          part("views-button")!.getAttribute("aria-expanded");
+        const escape = async (keyCode = 27) => {
+          name.dispatchEvent(
+            new KeyboardEvent("keydown", {
+              key: "Escape",
+              keyCode,
+              bubbles: true,
+              cancelable: true,
+            })
+          );
+          await settle();
+        };
+        name.value = "Draft";
+        name.dispatchEvent(new Event("input", { bubbles: true }));
+        await settle();
+        // The Escape that drops a composed word, as Safari reports it.
+        await escape(229);
+        expect(name.value).toBe("Draft");
+        expect(expanded()).toBe("true");
+        await escape();
+        expect(name.value).toBe("");
+        expect(expanded()).toBe("true");
+        await escape();
+        await vi.waitFor(() => {
+          expect(expanded()).toBe("false");
+        });
+      });
+    });
+
     describe(`the ${kit.name} Angular sticky toolbar`, () => {
       /** jsdom has no layout: the toolbar is 47.2px tall, everything else 40px. */
       function stubToolbarHeight(): void {
@@ -246,6 +418,39 @@ export function toolbarTests(
         expect(element.querySelector("thead")?.style.top).toBe("60px");
       });
 
+      it("watches the toolbar's size only while it is pinned", async () => {
+        stubToolbarHeight();
+        const watched = new Set<Element>();
+        vi.stubGlobal(
+          "ResizeObserver",
+          class {
+            private readonly targets = new Set<Element>();
+            observe(target: Element): void {
+              this.targets.add(target);
+              watched.add(target);
+            }
+            unobserve(target: Element): void {
+              this.targets.delete(target);
+              watched.delete(target);
+            }
+            disconnect(): void {
+              for (const target of this.targets) watched.delete(target);
+              this.targets.clear();
+            }
+          }
+        );
+        const { fixture, part, settle } = await mount([]);
+        const toolbar = part("toolbar")!;
+        expect(watched.has(toolbar)).toBe(false);
+        fixture.componentRef.setInput("stickyHeader", true);
+        await settle();
+        expect(toolbar.style.position).toBe("sticky");
+        expect(watched.has(toolbar)).toBe(true);
+        fixture.componentRef.setInput("stickyHeader", false);
+        await settle();
+        expect(watched.has(toolbar)).toBe(false);
+      });
+
       it("lets the toolbar scroll away when the host says so", async () => {
         stubToolbarHeight();
         const { element, part } = await mount([], {
@@ -273,11 +478,12 @@ export function toolbarTests(
         const { part, settle } = await mount([densityChooser()]);
         expect(part("root")?.getAttribute("data-density")).toBe("comfortable");
         const toggle = part<HTMLButtonElement>("density-toggle");
-        expect(toggle?.getAttribute("aria-label")).toBe("Density");
+        expect(toggle?.getAttribute("aria-label")).toBe("Density: Comfortable");
         toggle!.click();
         await settle();
         expect(part("root")?.getAttribute("data-density")).toBe("compact");
         expect(toggle?.textContent?.trim()).toBe("Compact");
+        expect(toggle?.getAttribute("aria-label")).toBe("Density: Compact");
         toggle!.click();
         await settle();
         expect(part("root")?.getAttribute("data-density")).toBe("comfortable");
@@ -341,7 +547,10 @@ export function toolbarTests(
         expect(toggle?.getAttribute("aria-label")).toBe("Enter fullscreen");
         toggle!.click();
         await settle();
-        expect(requests).toEqual([part("root")]);
+        // The table's root, or the kit's element around it and its menus.
+        expect(requests).toHaveLength(1);
+        expect(requests[0]!.contains(part("root"))).toBe(true);
+        expect(requests[0]).not.toBe(document.documentElement);
         expect(part("fullscreen-toggle")?.getAttribute("aria-label")).toBe(
           "Exit fullscreen"
         );
@@ -447,6 +656,17 @@ export function toolbarTests(
           expect(part("sort-direction", element) !== null).toBe(mobile);
         }
       );
+
+      it("shows the sort a table of cards opens with", async () => {
+        const { element } = await mount(
+          [urlState({ adapter: createMemoryAdapter("sort=name:desc") })],
+          { mobile: true }
+        );
+        const control = element.querySelector(
+          `${kitSelector("toolbar")} [aria-label="Sort by"]`
+        )!;
+        expect(shownChoice(control)).toContain("Name");
+      });
 
       it("keeps the column sort select to the card layout", async () => {
         const desktop = await mount([]);

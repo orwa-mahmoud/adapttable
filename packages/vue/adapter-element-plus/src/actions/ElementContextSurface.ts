@@ -1,5 +1,6 @@
 import {
   type ContextMenuSurfaceProps,
+  isComposingKey,
   scheduleTick,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
@@ -12,7 +13,6 @@ import {
   defineComponent,
   h,
   onScopeDispose,
-  type PropType,
   shallowRef,
   type VNodeChild,
   watch,
@@ -110,7 +110,7 @@ export const ElementContextSurface = defineComponent(
                     !isCurrent() ||
                     event.key !== "Escape" ||
                     event.defaultPrevented ||
-                    event.isComposing ||
+                    isComposingKey(event) ||
                     !(event.target instanceof Element) ||
                     event.target.closest('[role="menu"]') !==
                       event.currentTarget
@@ -142,64 +142,15 @@ export const ElementContextSurface = defineComponent(
   },
   {
     name: "ElementContextSurface",
-    props: {
-      at: {
-        type: Object as PropType<
-          (ContextMenuSurfaceProps<VNodeChild> & {
-            readonly dir?: "ltr" | "rtl";
-          })["at"]
-        >,
-      },
-      anchorRef: {
-        type: Object as PropType<
-          (ContextMenuSurfaceProps<VNodeChild> & {
-            readonly dir?: "ltr" | "rtl";
-          })["anchorRef"]
-        >,
-      },
-      label: {
-        type: String as PropType<
-          (ContextMenuSurfaceProps<VNodeChild> & {
-            readonly dir?: "ltr" | "rtl";
-          })["label"]
-        >,
-      },
-      onClose: {
-        type: Function as PropType<
-          (ContextMenuSurfaceProps<VNodeChild> & {
-            readonly dir?: "ltr" | "rtl";
-          })["onClose"]
-        >,
-      },
-      container: {
-        type: Object as PropType<
-          (ContextMenuSurfaceProps<VNodeChild> & {
-            readonly dir?: "ltr" | "rtl";
-          })["container"]
-        >,
-      },
-      children: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          (ContextMenuSurfaceProps<VNodeChild> & {
-            readonly dir?: "ltr" | "rtl";
-          })["children"]
-        >,
-        default: undefined,
-      },
-      className: {
-        type: String as PropType<
-          (ContextMenuSurfaceProps<VNodeChild> & {
-            readonly dir?: "ltr" | "rtl";
-          })["className"]
-        >,
-      },
-      dir: {
-        type: String as PropType<
-          (ContextMenuSurfaceProps<VNodeChild> & {
-            readonly dir?: "ltr" | "rtl";
-          })["dir"]
-        >,
-      },
-    },
+    props: [
+      "at",
+      "anchorRef",
+      "label",
+      "onClose",
+      "container",
+      "children",
+      "className",
+      "dir",
+    ],
   }
 );

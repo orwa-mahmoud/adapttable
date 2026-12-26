@@ -7,18 +7,22 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
 import { filters } from "../features/filters";
+import { urlState } from "../features/url-state";
 import { TestTable } from "../internal/testTable";
 import { createMemoryAdapter } from "../url/adapter";
+import { views } from "../views/views";
 import {
   useFilter,
   usePagination,
   useSearch,
   useSort,
   useTableLink,
+  useViews,
 } from "./useTableLink";
 
 interface Invoice {
@@ -119,9 +123,13 @@ function Page({
           data={ROWS}
           columns={COLUMNS}
           rowKey={(row) => row.id}
-          urlAdapter={adapter}
+
           forceMobile={false}
-          features={[filters<Invoice>(DEFS), link.feature]}
+          features={[
+            urlState({ adapter }),
+            filters<Invoice>(DEFS),
+            link.feature,
+          ]}
         />
       )}
     </>
@@ -256,7 +264,7 @@ function PagedPage() {
         data={ROWS}
         columns={COLUMNS}
         rowKey={(row) => row.id}
-        urlSync={false}
+
         forceMobile={false}
         paginationMode="paged"
         pager={false}
@@ -292,5 +300,61 @@ describe("usePagination", () => {
     await waitFor(() =>
       expect(paging()).toMatchObject({ limit: 3, totalPages: 2 })
     );
+  });
+});
+
+const MODES = views<Invoice>({
+  modes: [{ key: "ledger", label: "Ledger", render: () => <p>Ledger</p> }],
+});
+
+function ViewsPage() {
+  const link = useTableLink<Invoice>();
+  const { ready, mode, modes, activeRowId, setMode, setActiveRow } =
+    useViews(link);
+  const [adapter] = useState(() => createMemoryAdapter());
+  return (
+    <>
+      <output data-testid="views">
+        {JSON.stringify({ ready, mode, row: activeRowId ?? null })}
+      </output>
+      {modes.map(({ key, label }) => (
+        <button key={key} type="button" onClick={() => setMode(key)}>
+          {label}
+        </button>
+      ))}
+      <button type="button" onClick={() => setActiveRow("r1")}>
+        second invoice
+      </button>
+      <TestTable
+        data={ROWS}
+        columns={COLUMNS}
+        rowKey={(row) => row.id}
+
+        forceMobile={false}
+        features={[urlState({ adapter }), MODES, link.feature]}
+      />
+    </>
+  );
+}
+
+describe("useViews", () => {
+  const linked = () =>
+    JSON.parse(screen.getByTestId("views").textContent ?? "{}") as Record<
+      string,
+      unknown
+    >;
+
+  it("switches the linked table's view and opens a row in it", async () => {
+    render(<ViewsPage />);
+    await waitFor(() =>
+      expect(linked()).toMatchObject({ ready: true, row: null })
+    );
+    expect(rowIds()).toHaveLength(ROWS.length);
+    click("Ledger");
+    await waitFor(() => expect(linked()).toMatchObject({ mode: "ledger" }));
+    expect(screen.getByText("Ledger", { selector: "p" })).toBeInTheDocument();
+    expect(rowIds()).toHaveLength(0);
+    click("second invoice");
+    await waitFor(() => expect(linked()).toMatchObject({ row: "r1" }));
   });
 });

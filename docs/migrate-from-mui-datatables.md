@@ -93,6 +93,8 @@ strings — `'changePage'`, `'sort'`, `'search'`, `'filterChange'`,
 callback receiving one consolidated query:
 
 ```tsx
+import { serializeTableQuery, useServerData } from "@adapttable/react";
+
 const source = useServerData<Person>({
   rows,
   total,
@@ -100,7 +102,9 @@ const source = useServerData<Person>({
   onQueryChange: async (query, { signal }) => {
     // query: { page, limit, search, sortBy, sortDir, sortLevels, filters } — one shape,
     // fired once per real change (mount included), previous fetch aborted.
-    const res = await fetch(`/api/people?${toParams(query)}`, { signal });
+    const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+      signal,
+    });
     const body = await res.json();
     setRows(body.items);
     setTotal(body.total);
@@ -149,6 +153,7 @@ function PeopleTable({ people }) {
 ```tsx
 import { type CellProps, DataTable } from "@adapttable/mui";
 import { bulkActions } from "@adapttable/mui/bulk-actions";
+import { filters } from "@adapttable/mui/filters";
 
 function StatusCell({ row }: CellProps<Person>) {
   return <StatusChip value={row.status} />;
@@ -159,7 +164,7 @@ function PeopleTable({ people }: { people: Person[] }) {
     <DataTable
       data={people}
       rowKey={(r) => r.id}
-      features={[bulkActions([])]}
+      features={[filters([]), bulkActions([])]}
       columns={[
         { key: "name", sortable: true },
         { key: "role" },

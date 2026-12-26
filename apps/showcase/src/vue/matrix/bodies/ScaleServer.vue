@@ -17,6 +17,7 @@ import {
   serverSlice,
 } from "../../../shared/scaleScenario";
 import { TABLE_PRESENTATION } from "../data";
+import { KitTable } from "../KitTable";
 import { scaleColumns } from "../scaleColumns";
 import { scaleWindowFeatures } from "../scaleWindow";
 import { useShowcaseKit } from "../showcaseKit";
@@ -42,8 +43,7 @@ const features = scaleWindowFeatures(kit, params);
 </script>
 
 <template>
-  <component
-    :is="kit.DataTable"
+  <KitTable
     v-bind="TABLE_PRESENTATION"
     table-label="People"
     :url-sync="false"

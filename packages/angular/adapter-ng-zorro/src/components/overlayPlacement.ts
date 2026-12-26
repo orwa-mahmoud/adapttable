@@ -1,4 +1,5 @@
 /** NG-ZORRO portal ownership and scoped dismissal. Positioning belongs to the kit. */
+import { isComposingKey } from "@adapttable/angular/adapter";
 import { FlexibleConnectedPositionStrategy } from "@angular/cdk/overlay";
 import { DOCUMENT } from "@angular/common";
 import {
@@ -87,9 +88,18 @@ export function overlayContains(
   return contains(panel);
 }
 
-/** The deepest kit control gets the first Escape. @internal */
+/**
+ * The deepest kit control gets the first Escape, and an input method that is
+ * composing a word gets it before every control.
+ *
+ * @internal
+ */
 export function overlayEscapeHandled(event: KeyboardEvent): boolean {
-  return event.defaultPrevented || consumedEscapes.has(event);
+  return (
+    event.defaultPrevented ||
+    consumedEscapes.has(event) ||
+    isComposingKey(event)
+  );
 }
 
 /**
@@ -153,24 +163,51 @@ export class AdaptOverlayOrigin {
       this.select.setOpenState(false);
       this.select.focus();
     };
-    this.document.addEventListener("mousedown", retainFocus, true);
-    this.document.addEventListener("keydown", escape, true);
+    // A closed select hears only presses on itself; its options and an Escape
+    // from anywhere in the page concern it while it is open.
+    origin.addEventListener("mousedown", retainFocus, true);
+    let following = false;
+    const follow = (open: boolean): void => {
+      if (open === following) return;
+      following = open;
+      if (open) {
+        origin.removeEventListener("mousedown", retainFocus, true);
+        this.document.addEventListener("mousedown", retainFocus, true);
+        this.document.addEventListener("keydown", escape, true);
+        return;
+      }
+      this.document.removeEventListener("mousedown", retainFocus, true);
+      this.document.removeEventListener("keydown", escape, true);
+      origin.addEventListener("mousedown", retainFocus, true);
+    };
     inject(DestroyRef).onDestroy(() => {
       unregister();
       observer?.disconnect();
-      this.document.removeEventListener("mousedown", retainFocus, true);
-      this.document.removeEventListener("keydown", escape, true);
+      follow(false);
+      origin.removeEventListener("mousedown", retainFocus, true);
     });
+    let seen: readonly unknown[] = [];
+    let update = (): void => undefined;
     // Both user interaction and controlled nzOpen bindings update this model.
     // NG-ZORRO does not emit nzOpenChange for controlled input changes.
     afterEveryRender(() => {
-      observer?.disconnect();
       const open = this.select.nzOpen;
       const panel = popup();
+      follow(open);
       const input = this.select.nzSelectTopControlComponent
         ?.nzSelectSearchComponent?.inputElement?.nativeElement as
         HTMLInputElement | undefined;
       if (!input) return;
+      // The observer reports what changes on the select and its options; an
+      // open list also follows the page's direction.
+      const search = this.select.nzShowSearch;
+      const current = [open, panel, input, search];
+      if (current.every((value, index) => value === seen[index])) {
+        if (open) update();
+        return;
+      }
+      seen = current;
+      observer?.disconnect();
       const set = (
         element: Element,
         name: string,
@@ -180,15 +217,11 @@ export class AdaptOverlayOrigin {
         if (value === null) element.removeAttribute(name);
         else element.setAttribute(name, value);
       };
-      const update = (): void => {
+      update = (): void => {
         set(input, "role", "combobox");
         set(input, "aria-haspopup", "listbox");
         set(input, "aria-expanded", String(open));
-        set(
-          input,
-          "aria-autocomplete",
-          this.select.nzShowSearch ? "list" : "none"
-        );
+        set(input, "aria-autocomplete", search ? "list" : "none");
         for (const name of [
           "aria-label",
           "aria-labelledby",

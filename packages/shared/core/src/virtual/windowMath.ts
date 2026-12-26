@@ -7,12 +7,10 @@
  * does not ask it.
  */
 
-import { DEFAULT_CARD_SIZE_PX, DEFAULT_ROW_SIZE_PX } from "../constants";
-import type { CoreFeature, VirtualizeInput } from "../features/coreFeatures";
+import type { VirtualizeInput } from "../features/coreFeatures";
 import { VIRTUALIZE_LABELS } from "../labelGroups/virtualizeLabels";
-import type { RowHeight } from "../rows/rowStyle";
+import { rowPositions } from "../rows/rowPositions";
 import type { RowPairMeasurer } from "./rowPairModel";
-import type { BodyChrome } from "./viewportState";
 import type {
   KeyedVirtualization,
   TableVirtualization,
@@ -36,53 +34,8 @@ export function resolveBodyVirtualization<TRow>(
     rows: [],
     paddingTop: keyed.paddingTop,
     paddingBottom: keyed.paddingBottom,
+    firstEntry: keyed.indices[0] ?? 0,
     measureElement: keyed.measureElement,
-  };
-}
-
-/** Each source array's row positions by key, for the key function read with. */
-const sourceIndexes = /* @__PURE__ */ new WeakMap<
-  readonly unknown[],
-  {
-    readonly rowKey: (row: never) => string;
-    readonly byId: ReadonlyMap<string, number>;
-  }
->();
-
-/**
- * Where each row sits in `sourceRows`, by key. Built once per array and key
- * function, so every window update over the same rows reuses it.
- */
-function sourceIndexOf<TRow>(
-  sourceRows: readonly TRow[],
-  rowKey: (row: TRow) => string
-): ReadonlyMap<string, number> {
-  const cached = sourceIndexes.get(sourceRows);
-  if (cached?.rowKey === rowKey) return cached.byId;
-  const byId = new Map<string, number>();
-  sourceRows.forEach((row, index) => byId.set(rowKey(row), index));
-  sourceIndexes.set(sourceRows, { rowKey, byId });
-  return byId;
-}
-
-/**
- * Point each windowed entry at its row's index in the page, so ARIA and
- * focus address the dataset rather than the unpinned scroll list.
- *
- * @public
- */
-export function withSourceIndices<TRow>(
-  virtualization: TableVirtualization<TRow>,
-  sourceRows: readonly TRow[],
-  rowKey: (row: TRow) => string
-): TableVirtualization<TRow> {
-  const byId = sourceIndexOf(sourceRows, rowKey);
-  return {
-    ...virtualization,
-    rows: virtualization.rows.map((entry) => ({
-      ...entry,
-      sourceIndex: byId.get(entry.key) ?? entry.index,
-    })),
   };
 }
 
@@ -111,8 +64,8 @@ export function rowScrollTarget<TRow>(
   if (flat.virtualization.enabled) {
     if (flat.virtualization.rows.some((entry) => entry.key === id))
       return undefined;
-    const index = flat.rows.findIndex((candidate) => rowKey(candidate) === id);
-    return index >= 0 ? { window: "flat", index } : undefined;
+    const index = rowPositions(flat.rows, rowKey).find(id);
+    return index === undefined ? undefined : { window: "flat", index };
   }
   if (!keyed.virtualization.enabled) return undefined;
   const index = keyed.keys.indexOf(id);
@@ -133,8 +86,11 @@ export function rowScrollTarget<TRow>(
 export interface WindowVirtualizer {
   /** Total list size, estimated where unmeasured. */
   getTotalSize(): number;
-  /** Options; only the scroll margin is read. */
-  readonly options: { readonly scrollMargin?: number };
+  /** Options; the scroll margin and the space between items are read. */
+  readonly options: {
+    readonly scrollMargin?: number;
+    readonly gap?: number;
+  };
   /** Measure one rendered item. */
   readonly measureElement: (node: Element | null) => void;
 }
@@ -167,7 +123,13 @@ export function pendingListSize(
   return count * asSizeEstimator(estimateSize)(0);
 }
 
-/** The spacers either side of a live slice. */
+/**
+ * The spacers either side of a live slice.
+ *
+ * A list that spaces its items with a CSS gap draws one more gap between a
+ * spacer and the item beside it, so each spacer is shorter by that gap and
+ * the slice stays where the virtualizer placed it.
+ */
 function slicePadding(
   virtualizer: WindowVirtualizer,
   items: readonly Pick<VirtualItemMeta, "start" | "end">[]
@@ -176,11 +138,12 @@ function slicePadding(
   const last = items.at(-1);
   if (!first || !last) return { paddingTop: 0, paddingBottom: 0 };
   const margin = virtualizer.options.scrollMargin ?? 0;
+  const gap = virtualizer.options.gap ?? 0;
   return {
-    paddingTop: Math.max(0, first.start - margin),
+    paddingTop: Math.max(0, first.start - margin - gap),
     paddingBottom: Math.max(
       0,
-      virtualizer.getTotalSize() - (last.end - margin)
+      virtualizer.getTotalSize() - (last.end - margin) - gap
     ),
   };
 }
@@ -549,6 +512,35 @@ function columnRevealOffset(
 }
 
 /**
+ * What decides which window a body arms: its entries, its pages, and whether
+ * its rows are on screen. A `BodyChrome` is one.
+ *
+ * @public
+ */
+export interface WindowableBody<TRow> {
+  /** The load failure and the pagination mode of the table's source. */
+  readonly source: {
+    readonly error: unknown;
+    readonly paginationMode: string;
+  };
+  /** Whether the body shows one page at a time. */
+  readonly isPaged: boolean;
+  /** What the body draws: `desktop`, `mobile`, or a state without rows. */
+  readonly body: string;
+  /** The grouped entries, when rows are grouped. */
+  readonly grouping: { readonly entries: readonly unknown[] } | undefined;
+  /** The tree entries, when rows are a tree. */
+  readonly tree:
+    | {
+        readonly entries: readonly {
+          readonly row: TRow;
+          readonly key: string;
+        }[];
+      }
+    | undefined;
+}
+
+/**
  * Whether the body is a real row or card list a window can apply to.
  *
  * A paged body normally needs none: the page size already bounds it.
@@ -559,7 +551,7 @@ function columnRevealOffset(
  */
 export function isBodyEligible<TRow>(
   chrome: Pick<
-    BodyChrome<TRow>,
+    WindowableBody<TRow>,
     "grouping" | "tree" | "isPaged" | "source" | "body"
   >
 ): boolean {
@@ -579,62 +571,10 @@ export function isBodyEligible<TRow>(
  */
 export function virtualizeIgnoredOnPage<TRow>(
   virtualize: boolean,
-  chrome: Pick<BodyChrome<TRow>, "grouping" | "tree" | "source">
+  chrome: Pick<WindowableBody<TRow>, "grouping" | "tree" | "source">
 ): boolean {
   const expanded = chrome.grouping !== undefined || chrome.tree !== undefined;
   return virtualize && chrome.source.paginationMode === "paged" && !expanded;
-}
-
-/**
- * Virtualizer estimate from a constant or per-row height.
- *
- * @public
- */
-export function estimateFromRowHeight<TRow>(
-  rowHeight: RowHeight<TRow> | undefined,
-  fallback: number,
-  rowAt: (index: number) => { row: TRow; index: number } | undefined
-): (index: number) => number {
-  if (rowHeight === undefined) return () => fallback;
-  if (typeof rowHeight === "number") return () => rowHeight;
-  return (index: number) => {
-    const found = rowAt(index);
-    if (!found) return fallback;
-    return rowHeight(found.row, found.index);
-  };
-}
-
-/**
- * A card's height on a phone, a row's on a desktop — or the host's
- * `rowHeight` — for the item at a window index.
- *
- * @public
- */
-export function estimateBodyItemSize<TRow>(
-  chrome: Pick<BodyChrome<TRow>, "isMobile" | "grouping" | "tree">,
-  options: {
-    readonly estimateCardSize?: number;
-    readonly estimateRowSize?: number;
-    readonly rowHeight?: RowHeight<TRow>;
-  },
-  scrollRows: readonly TRow[]
-): (index: number) => number {
-  const fallback = chrome.isMobile
-    ? (options.estimateCardSize ?? DEFAULT_CARD_SIZE_PX)
-    : (options.estimateRowSize ?? DEFAULT_ROW_SIZE_PX);
-  return estimateFromRowHeight(options.rowHeight, fallback, (index) => {
-    if (chrome.grouping) {
-      const entry = chrome.grouping.entries[index];
-      if (entry?.kind === "row") return { row: entry.row, index: entry.index };
-      return undefined;
-    }
-    if (chrome.tree) {
-      const entry = chrome.tree.entries[index];
-      return entry ? { row: entry.row, index } : undefined;
-    }
-    const row = scrollRows[index];
-    return row === undefined ? undefined : { row, index };
-  });
 }
 
 /**
@@ -654,7 +594,7 @@ export type BodyWindowKind = "grouped" | "tree" | "flat" | "none";
 export function bodyWindowKind<TRow>(
   virtualize: boolean,
   chrome: Pick<
-    BodyChrome<TRow>,
+    WindowableBody<TRow>,
     "grouping" | "tree" | "isPaged" | "source" | "body"
   >
 ): BodyWindowKind {
@@ -753,6 +693,23 @@ export function windowGroupedEntries<TEntry>(
 }
 
 /**
+ * The neutral half of `virtualize`: its id, its options as a table reads them,
+ * and the one string it draws. A feature list takes it as any other feature.
+ *
+ * @public
+ */
+export interface VirtualizeFeature {
+  /** The feature's id. */
+  readonly id: string;
+  /** The options to merge into the table. */
+  apply?(input: unknown): {
+    readonly virtualize: boolean;
+  } & Exclude<VirtualizeInput, boolean>;
+  /** The string the feature draws, with its English default. */
+  readonly labels?: { readonly noticeVirtualizePaged?: string };
+}
+
+/**
  * Render only the rows in view.
  *
  * The factory and its notice string live with the window. A table that never
@@ -760,7 +717,9 @@ export function windowGroupedEntries<TEntry>(
  *
  * @public
  */
-export function coreVirtualize(options: VirtualizeInput = true): CoreFeature {
+export function coreVirtualize(
+  options: VirtualizeInput = true
+): VirtualizeFeature {
   const patch =
     typeof options === "boolean"
       ? { virtualize: options }

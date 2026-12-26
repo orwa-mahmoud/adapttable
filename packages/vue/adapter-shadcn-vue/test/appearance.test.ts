@@ -11,8 +11,11 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
+import { columnLayout } from "../src/column-layout";
 import { Button } from "../src/components/button";
 import { densityChooser } from "../src/density";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 interface Person {
   id: string;
@@ -97,8 +100,8 @@ function mount(options: Partial<DataTableProps<Person>>) {
   const props = shallowRef<DataTableProps<Person>>({
     data,
     columns,
+    features: [search()],
     rowKey: (row) => row.id,
-    urlSync: false,
     ...options,
   });
   const root = document.createElement("div");
@@ -231,6 +234,7 @@ describe("compiled shadcn appearance contracts", () => {
       const view = mount({
         forceMobile: false,
         dir,
+        features: [search(), columnLayout()],
         columnLayout: {
           hidden: [],
           order: [],
@@ -275,7 +279,7 @@ describe("compiled shadcn appearance contracts", () => {
       expect(hover).not.toContain("transparent");
       view.props.value = {
         ...view.props.value,
-        features: [selection({ selectedIds: ["a"] })],
+        features: [search(), columnLayout(), selection({ selectedIds: ["a"] })],
       };
       await nextTick();
       expect(
@@ -311,7 +315,7 @@ describe("compiled shadcn appearance contracts", () => {
 
   it("paints selected and unselected desktop rows from their rendered ARIA state", async () => {
     const view = mount({
-      features: [selection({ selectedIds: ["a"] })],
+      features: [search(), selection({ selectedIds: ["a"] })],
       forceMobile: false,
     });
     await nextTick();
@@ -337,7 +341,7 @@ describe("compiled shadcn appearance contracts", () => {
     expect(highlighted(second)).toBe(false);
     view.props.value = {
       ...view.props.value,
-      features: [selection({ selectedIds: ["b"] })],
+      features: [search(), selection({ selectedIds: ["b"] })],
     };
     await nextTick();
     expect(highlighted(first)).toBe(false);
@@ -351,7 +355,7 @@ describe("compiled shadcn appearance contracts", () => {
         forceMobile: true,
         dir,
         density: "comfortable",
-        features: [densityChooser()],
+        features: [search(), cards(), densityChooser()],
       });
       const card = target(view.root, "article[data-slot=card]");
       const fields = target(card, "dl");
@@ -365,12 +369,12 @@ describe("compiled shadcn appearance contracts", () => {
         view.root,
         '[data-adapttable-part="density-toggle"] [role="radio"]'
       );
-      expect(compactPaint(card, "padding")).toEqual([]);
+      expect(compactPaint(card, "padding-block")).toEqual([]);
       expect(compactPaint(button, "block-size")).toEqual([]);
       view.props.value = { ...view.props.value, density: "compact" };
       await nextTick();
       expect(target(view.root, "article[data-slot=card]")).toBe(card);
-      expect(compactPaint(card, "padding")).toEqual([".75rem"]);
+      expect(compactPaint(card, "padding-block")).toEqual([".75rem"]);
       expect(compactPaint(card, "gap")).toEqual([".5rem"]);
       expect(compactPaint(fields, "gap")).toEqual([".5rem"]);
       expect(compactPaint(field, "column-gap")).toEqual([".5rem"]);
@@ -395,7 +399,7 @@ describe("compiled shadcn appearance contracts", () => {
       expect(tapMinima).toEqual([button, input, densityChoice]);
       view.props.value = { ...view.props.value, density: "comfortable" };
       await nextTick();
-      expect(compactPaint(card, "padding")).toEqual([]);
+      expect(compactPaint(card, "padding-block")).toEqual([]);
       expect(compactPaint(densityChoice, "padding-inline")).toEqual([]);
     }
   );

@@ -33,7 +33,10 @@ it("renders default badges and footer, and cancels rename without applying its d
   expect(
     node(root, '[data-adapttable-part="saved-views-footer"]').textContent
   ).toBe("Saved on this device");
-  node<HTMLButtonElement>(root, 'button[title="Rename view"]').click();
+  node<HTMLButtonElement>(
+    root,
+    'button[aria-label="Rename view: First"]'
+  ).click();
   await tick();
   const input = node<HTMLInputElement>(root, "input");
   expect(document.activeElement).toBe(input);
@@ -72,7 +75,10 @@ it("renders default badges and footer, and cancels rename without applying its d
   expect(root.querySelector("input")).toBeNull();
   expect(rename).not.toHaveBeenCalled();
   expect(apply).not.toHaveBeenCalled();
-  node<HTMLButtonElement>(root, 'button[title="Apply view"]').click();
+  node<HTMLButtonElement>(
+    root,
+    'button[aria-description="Apply view"]'
+  ).click();
   expect(apply).toHaveBeenCalledExactlyOnceWith("First");
 });
 

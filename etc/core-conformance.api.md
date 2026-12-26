@@ -54,6 +54,7 @@ export interface ConformanceHarness {
     readonly expect: (actual: unknown) => ConformanceExpectation;
     readonly fireEvent: {
         readonly click: (element: Element) => unknown;
+        readonly dblClick?: (element: Element) => unknown;
         readonly keyDown: (element: Element, init?: {
             readonly key?: string;
         }) => unknown;
@@ -114,8 +115,10 @@ export interface ConformanceScenario {
     readonly onQueryChange?: (query: {
         readonly page?: number;
         readonly limit?: number;
-        readonly sortBy?: string;
-        readonly sortDir?: string;
+        readonly sortLevels?: readonly {
+            readonly key: string;
+            readonly dir: string;
+        }[];
     }, info: {
         readonly signal: AbortSignal;
     }) => void;
@@ -124,8 +127,10 @@ export interface ConformanceScenario {
     readonly onViewChange?: (query: {
         readonly page?: number;
         readonly limit?: number;
-        readonly sortBy?: string;
-        readonly sortDir?: string;
+        readonly sortLevels?: readonly {
+            readonly key: string;
+            readonly dir: string;
+        }[];
     }) => void;
     readonly pageSize?: number;
     readonly rows: readonly ConformanceRow[];
@@ -159,6 +164,9 @@ export interface FeatureLifecycleDriver {
 }
 
 // @public
+export type LayoutStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+// @public
 export interface LifecycleDeclaration {
     readonly command?: string;
     readonly dependencies?: readonly unknown[];
@@ -185,6 +193,41 @@ export interface LifecycleObservation {
     mounts(id: string): number;
     reconcile(features: readonly LifecycleDeclaration[]): Promise<void>;
     revisionNotifications(): number;
+}
+
+// @public
+export function savedViewConformanceTests(driver: SavedViewDriver, harness: LifecycleHarness): {
+    readonly name: string;
+    readonly run: () => Promise<void>;
+}[];
+
+// @public
+export interface SavedViewDriver {
+    readonly name: string;
+    open(scenario: SavedViewScenario): Promise<SavedViewTable>;
+}
+
+// @public
+export interface SavedViewScenario {
+    readonly filterKey: string;
+    readonly storage: LayoutStorage;
+    readonly storageKey: string;
+}
+
+// @public
+export interface SavedViewState {
+    readonly filter: readonly string[];
+    readonly folded: readonly string[];
+    readonly search: string;
+}
+
+// @public
+export interface SavedViewTable {
+    apply(name: string): Promise<void>;
+    change(next: Partial<SavedViewState>): Promise<void>;
+    dispose(): Promise<void>;
+    save(name: string): Promise<void>;
+    shown(): SavedViewState;
 }
 
 // @public

@@ -12,6 +12,7 @@ export type {
   RekeyPatch,
   RemovePatch,
   RowPatchOptions,
+  RowPatchUpdater,
   UpdatePatch,
   UpsertPatch,
 } from "./rows/patch";
@@ -23,7 +24,11 @@ export {
   type StreamSocket,
   type StreamSocketEvent,
 } from "./stream/connect";
-export { parseRowPatchFrame, STREAMED_ROW_PATCHES } from "./stream/parse";
+export {
+  parseRowPatchFrame,
+  rowPatchUpdater,
+  STREAMED_ROW_PATCHES,
+} from "./stream/parse";
 export {
   isStreamLive,
   isStreamSettled,

@@ -2,9 +2,11 @@ import type { ColumnDef } from "@adapttable/vue";
 import { defineComponent, h, KeepAlive, shallowRef } from "vue";
 
 import { DataTable } from "../../src";
+import { cards } from "../../src/cards";
 import { editing } from "../../src/editing";
 import { filters } from "../../src/filters";
 import { headerFilters } from "../../src/header-filters";
+import { search } from "../../src/search";
 import { selection as selectionFeature } from "../../src/selection";
 import { tree } from "../../src/tree";
 interface Row {
@@ -28,7 +30,6 @@ const Table = defineComponent({
         data: [parent],
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         dir: query.has("rtl") ? "rtl" : "ltr",
         forceMobile: query.has("mobile"),
         classNames: {
@@ -36,6 +37,8 @@ const Table = defineComponent({
           filtersDrawer: "consumer-flex",
         },
         features: [
+          search(),
+          cards(),
           selectionFeature({
             onSelectionChange: (ids: string[]) => {
               selection.value = ids;

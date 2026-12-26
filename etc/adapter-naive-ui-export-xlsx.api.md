@@ -6,6 +6,8 @@
 
 import { buildTableXlsx } from '@adapttable/vue/xlsx';
 import { ExportXlsxOptions } from '@adapttable/vue/xlsx';
+import { NoCall } from '@adapttable/vue';
+import { RowTypedFeature } from '@adapttable/vue';
 import { StaticTableFeature } from '@adapttable/vue';
 import { TableFeature } from '@adapttable/vue';
 import { xlsxWriter } from '@adapttable/vue/xlsx';
@@ -14,6 +16,9 @@ export { buildTableXlsx }
 
 // @public (undocumented)
 export function exportXlsx(options?: boolean): StaticTableFeature;
+
+// @public
+export function exportXlsx<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 
 // @public (undocumented)
 export function exportXlsx<TRow>(options?: boolean | ExportXlsxOptions<TRow>): TableFeature<TRow>;

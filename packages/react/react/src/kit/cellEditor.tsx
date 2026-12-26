@@ -6,6 +6,8 @@
  * commits a ticked box in one gesture, and decides whether a validation
  * message shows on the input. A kit hands over its four inputs.
  */
+
+import { editFieldName } from "@adapttable/core/binding";
 import {
   type EditableCellEditorCtrl,
   editorBusyProps,
@@ -31,6 +33,7 @@ import {
   EditableCellGate,
   type EditableCellSlots,
 } from "../editing/EditableCellGate";
+import { inOpenList } from "../overlays/openList";
 
 /**
  * What every kit editor receives.
@@ -135,7 +138,9 @@ export function createCellEditor(
       label,
       className,
       onKeyDown: (event) => {
-        ctrl.onEditorKeyDown(event);
+        // The first Escape closes an open list, the next one the editor.
+        const closesList = event.key === "Escape" && inOpenList(event.target);
+        if (!closesList) ctrl.onEditorKeyDown(event);
         stopEditKeys(event);
       },
       // A conflict shows its own notice; the input does not also turn red.
@@ -217,18 +222,21 @@ export function createEditableCell(kit: {
   return function EditableDataCell<TRow>(
     props: Readonly<EditableDataCellProps<TRow>>
   ): ReactElement {
-    const { editorClassName, ...gate } = props;
+    const { editorClassName, editLabel, ...gate } = props;
+    const { batch, rowEditing } = props.editing ?? {};
+    // Among several open fields, "Edit cell" alone does not say which.
+    const label =
+      batch || rowEditing?.isEditing(props.rowId)
+        ? editFieldName(props.column, { editCell: editLabel })
+        : editLabel;
     return (
       <EditableCellGate
         {...gate}
+        editLabel={label}
         kitRendersError={rendersError}
         slots={slots}
         renderEditor={(ctrl) => (
-          <Editor
-            ctrl={ctrl}
-            label={props.editLabel}
-            className={editorClassName}
-          />
+          <Editor ctrl={ctrl} label={label} className={editorClassName} />
         )}
       />
     );

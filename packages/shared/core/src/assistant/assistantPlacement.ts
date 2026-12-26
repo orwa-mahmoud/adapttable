@@ -120,3 +120,91 @@ export function assistantLauncherStyle(
     display: "flex",
   };
 }
+
+/**
+ * The inline styles of a control the assistant floats over the page.
+ *
+ * @public
+ */
+export type TableAssistantControlStyle = Readonly<{
+  inlineSize: string;
+  blockSize: string;
+  minInlineSize: string;
+  margin: number;
+  padding: number;
+  boxSizing: "border-box";
+  borderRadius: string;
+  display: "inline-flex";
+  alignItems: "center";
+  justifyContent: "center";
+}>;
+
+/** The launcher's edge: easy to hit without aiming, small beside a table. */
+const LAUNCHER_SIZE = "56px";
+const LAUNCHER_BUTTON_STYLE: TableAssistantControlStyle = {
+  inlineSize: LAUNCHER_SIZE,
+  blockSize: LAUNCHER_SIZE,
+  minInlineSize: LAUNCHER_SIZE,
+  margin: 0,
+  padding: 0,
+  boxSizing: "border-box",
+  borderRadius: "50%",
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+};
+
+/**
+ * The shape of one assistant button: the launcher is round and hand-sized in
+ * every kit, and every other button keeps the kit's own shape.
+ *
+ * @param part - The button's `data-adapttable-part`.
+ * @returns Inline styles for the kit's button, or `undefined`.
+ *
+ * @public
+ */
+export function assistantButtonStyle(
+  part: string
+): TableAssistantControlStyle | undefined {
+  return part === "assistant-launcher" ? LAUNCHER_BUTTON_STYLE : undefined;
+}
+
+/**
+ * The launcher's mark fills its button whatever text size the kit gives a
+ * button: a speaker's mark is 1.9em across.
+ *
+ * @public
+ */
+export const ASSISTANT_LAUNCHER_MARK_STYLE: {
+  readonly display: "flex";
+  readonly position: "relative";
+  readonly fontSize: string;
+} = /* @__PURE__ */ launcherMarkStyle();
+
+function launcherMarkStyle(): typeof ASSISTANT_LAUNCHER_MARK_STYLE {
+  return {
+    display: "flex",
+    position: "relative",
+    fontSize: `calc(${LAUNCHER_SIZE} / 1.9)`,
+  };
+}
+
+/**
+ * The dot that says a change waits for an answer: on the mark's corner, so
+ * the mark stays in the middle of its button.
+ *
+ * @public
+ */
+export const ASSISTANT_LAUNCHER_WAITING_STYLE: {
+  readonly position: "absolute";
+  readonly insetBlockStart: number;
+  readonly insetInlineEnd: number;
+  readonly fontSize: string;
+  readonly lineHeight: number;
+} = {
+  position: "absolute",
+  insetBlockStart: 0,
+  insetInlineEnd: 0,
+  fontSize: "1.75rem",
+  lineHeight: 0.6,
+};

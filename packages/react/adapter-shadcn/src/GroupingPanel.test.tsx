@@ -7,6 +7,8 @@ import { render } from "@testing-library/react";
 import { useMemo } from "react";
 import { describe, expect, it } from "vitest";
 
+import { expectPressArea } from "../../react/test/kit/pressArea";
+import { cards } from "./cards";
 import { shadcnClassNames } from "./classNames";
 import { DataTable } from "./DataTable";
 import { groupingPanel } from "./grouping-panel";
@@ -27,7 +29,7 @@ const columns: ColumnDef<Row>[] = [
   },
 ];
 
-function Harness() {
+function Harness({ mobile = false }: Readonly<{ mobile?: boolean }>) {
   const urlAdapter = useMemo(() => createMemoryAdapter(""), []);
   const source = useFrontendData({
     data: [{ id: "1", team: "Core", status: "Open" }],
@@ -39,12 +41,31 @@ function Harness() {
       source={source}
       columns={columns}
       rowKey={(row) => row.id}
-      features={[groupingPanel<Row>(["team"], {})]}
+      forceMobile={mobile}
+      features={[cards(), groupingPanel<Row>(["team"], {})]}
     />
   );
 }
 
 describe("shadcn grouping panel", () => {
+  it("removes an aggregation from a 24 px press area", () => {
+    render(<Harness mobile={false} />);
+    expectPressArea(
+      document.querySelector(
+        '[data-adapttable-part="grouping-aggregation-remove"]'
+      )
+    );
+  });
+
+  it("removes an aggregation from a 44 px button on a phone", () => {
+    render(<Harness mobile={true} />);
+    expect(
+      document.querySelector(
+        '[data-adapttable-part="grouping-aggregation-remove"]'
+      )
+    ).toHaveStyle({ minWidth: "44px", minHeight: "44px" });
+  });
+
   it("re-exports the native panel with shadcn mappings on every new control", () => {
     render(<Harness />);
 

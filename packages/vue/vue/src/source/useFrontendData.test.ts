@@ -49,7 +49,7 @@ describe("useFrontendData", () => {
     expect(isProxy(source.value.rows[0])).toBe(false);
     const engine = source.value.tableEngine;
     const setSearch = source.value.setSearch;
-    source.value.setSort("score", "asc");
+    source.value.setSortLevels([{ key: "score", dir: "asc" }]);
     expect(source.value.rows.map((row) => row.score)).toEqual([1, 2]);
     source.value.setPage(2);
     expect(source.value.rows.map((row) => row.score)).toEqual([3]);
@@ -61,6 +61,41 @@ describe("useFrontendData", () => {
     expect(source.value.rows).toEqual(data.value);
     await nextTick();
     scope.stop();
+  });
+
+  it("publishes the engine as an action returns, once, and only while live", async () => {
+    let source: ReturnType<typeof useFrontendData<Row>> | undefined;
+    const app = createApp({
+      setup() {
+        source = useFrontendData({
+          data: rows,
+          urlSync: false,
+          columns: [{ key: "score" }],
+        });
+        return () => h("p", source?.value.total);
+      },
+    });
+    app.mount(document.createElement("div"));
+    await nextTick();
+    const engine = source?.value.tableEngine;
+    if (!engine) throw new Error("missing engine");
+    const told = vi.fn();
+    engine.subscribe("all", told);
+    const ids = () => engine.rows("page").map((row) => row.id);
+
+    source?.value.setSortLevels([{ key: "score", dir: "asc" }]);
+    expect(ids()).toEqual(["b", "c", "a"]);
+    expect(told).toHaveBeenCalledTimes(1);
+    // The flush has nothing left to tell.
+    await nextTick();
+    expect(told).toHaveBeenCalledTimes(1);
+    // An action that changes nothing tells nothing.
+    source?.value.setSortLevels([{ key: "score", dir: "asc" }]);
+    expect(told).toHaveBeenCalledTimes(1);
+
+    app.unmount();
+    source?.value.setSortLevels([{ key: "score", dir: "desc" }]);
+    expect(told).toHaveBeenCalledTimes(1);
   });
 
   it("replaces columns, locale and semantic filter keys", () => {
@@ -79,7 +114,7 @@ describe("useFrontendData", () => {
         filterKey: key,
         urlSync: false,
         filterFn: (row) => row.score <= allowed,
-        defaults: { sortBy: "score", sortDir: "asc" },
+        defaults: { sortLevels: [{ key: "score", dir: "asc" }] },
       })
     );
     expect(source?.value.rows.map((row) => row.score)).toEqual([1, 2]);
@@ -116,7 +151,7 @@ describe("useFrontendData", () => {
         columns,
         locale: "ar",
         urlSync: false,
-        defaults: { sortBy: "label", sortDir: "asc" },
+        defaults: { sortLevels: [{ key: "label", dir: "asc" }] },
       })
     );
     expect(source?.value.rows.map((row) => row.id)).toEqual(["2", "1"]);
@@ -132,12 +167,11 @@ describe("useFrontendData", () => {
     const options = shallowRef<UseFrontendDataOptions<Row>>({
       data: [],
       refetch: first,
-      urlSync: false,
     });
     const source = scope.run(() => useFrontendData(options));
     expect(first).not.toHaveBeenCalled();
     const refetch = source?.value.refetch;
-    options.value = { data: rows, refetch: second, urlSync: false };
+    options.value = { data: rows, refetch: second };
     expect(first).not.toHaveBeenCalled();
     expect(second).not.toHaveBeenCalled();
     expect(source?.value.refetch).toBe(refetch);
@@ -218,7 +252,6 @@ describe("useFrontendData", () => {
         return {
           data: stamp < 0 ? [] : data.value,
           columns,
-          urlSync: false,
           getSearchText: search.value,
           filterKey: filterKey.value,
           createEngine,

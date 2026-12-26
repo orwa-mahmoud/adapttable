@@ -11,9 +11,11 @@ import {
 /** The CDK neutral kit used by every Angular showcase body. */
 import { batchEditing } from "@adapttable/angular-cdk/batch-editing";
 import { bulkActions } from "@adapttable/angular-cdk/bulk-actions";
+import { cards } from "@adapttable/angular-cdk/cards";
 import { cellNavigation } from "@adapttable/angular-cdk/cell-navigation";
 import { cellSpan } from "@adapttable/angular-cdk/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/angular-cdk/column-groups";
+import { columnLayout } from "@adapttable/angular-cdk/column-layout";
 import { columnMenu } from "@adapttable/angular-cdk/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/angular-cdk/column-selection";
 import { commandPalette } from "@adapttable/angular-cdk/command-palette";
@@ -48,11 +50,13 @@ import {
   AdaptSavedViewsPanel,
   savedViews,
 } from "@adapttable/angular-cdk/saved-views";
+import { search } from "@adapttable/angular-cdk/search";
 import { selection } from "@adapttable/angular-cdk/selection";
 import { selectionStats } from "@adapttable/angular-cdk/selection-stats";
 import { sidePanel } from "@adapttable/angular-cdk/side-panel";
 import { statusBar } from "@adapttable/angular-cdk/status-bar";
 import { tree } from "@adapttable/angular-cdk/tree";
+import { urlState } from "@adapttable/angular-cdk/url-state";
 import { virtualize } from "@adapttable/angular-cdk/virtualize";
 
 import type { ShowcaseKit } from "../showcaseKit";
@@ -74,10 +78,14 @@ export const kit = {
   connectionField: ShowcaseConnectionField,
   assistantSelect: AdaptAssistantLanguageChip,
   savedViewsPanel: AdaptSavedViewsPanel,
+  cards,
+  search,
+  urlState,
   bulkActions,
   cellNavigation,
   cellSpan,
   collapsibleColumnGroups,
+  columnLayout,
   columnMenu,
   columnSelectionCheckbox,
   densityChooser,

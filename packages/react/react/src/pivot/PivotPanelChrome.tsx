@@ -15,9 +15,13 @@
  * the adapter fills with its own kit's component, so a Mantine panel is built
  * from Mantine buttons and an antd panel from antd buttons.
  */
+
+import type { AggregateName } from "@adapttable/core";
 import {
+  aggregationNames,
   PIVOT_AGGREGATIONS,
   PIVOT_LABELS,
+  type PivotAggProps as NeutralPivotAggProps,
   type PivotFieldProps as NeutralPivotFieldProps,
   type PivotPanelChromeProps as NeutralPivotPanelChromeProps,
   type PivotPanelSlots as NeutralPivotPanelSlots,
@@ -34,6 +38,8 @@ import {
 } from "@adapttable/core/pivot";
 import type { ReactNode } from "react";
 
+import { keepFocusNear, keepFocusOnMoved } from "../overlays/keepFocusNear";
+
 const PIVOT_GROUPS = [PIVOT_LABELS] as const;
 
 export type {
@@ -42,7 +48,21 @@ export type {
   PivotField,
   PivotZone,
 } from "@adapttable/core";
-export type { PivotAddProps, PivotAggProps } from "@adapttable/core/binding";
+export type { PivotAddProps } from "@adapttable/core/binding";
+
+/**
+ * Props an adapter's aggregation chooser receives — `@adapttable/core`'s
+ * `PivotAggProps` with each choice's name in the table's language.
+ *
+ * @public
+ */
+export interface PivotAggProps extends NeutralPivotAggProps {
+  /**
+   * What to call each option. The panel always passes it; a chooser drawn
+   * without it falls back to the option's own id.
+   */
+  readonly optionLabels?: Readonly<Record<AggregateName, string>>;
+}
 
 /**
  * Props an adapter's panel surface receives — `@adapttable/core`'s
@@ -74,7 +94,9 @@ export type PivotFieldProps = NeutralPivotFieldProps<ReactNode>;
  *
  * @public
  */
-export type PivotPanelSlots = NeutralPivotPanelSlots<ReactNode>;
+export type PivotPanelSlots = Omit<NeutralPivotPanelSlots<ReactNode>, "Agg"> & {
+  readonly Agg: (props: PivotAggProps) => ReactNode;
+};
 
 /**
  * What the panel needs to render — `@adapttable/core`'s
@@ -82,7 +104,10 @@ export type PivotPanelSlots = NeutralPivotPanelSlots<ReactNode>;
  *
  * @public
  */
-export type PivotPanelChromeProps = NeutralPivotPanelChromeProps<ReactNode>;
+export type PivotPanelChromeProps = Omit<
+  NeutralPivotPanelChromeProps<ReactNode>,
+  "slots"
+> & { readonly slots: PivotPanelSlots };
 
 /**
  * The pivot configuration panel.
@@ -102,6 +127,7 @@ export function PivotPanelChrome({
 }: Readonly<PivotPanelChromeProps>) {
   const labels = resolveFeatureLabels(labelsProp, PIVOT_GROUPS);
   const { Surface, Zone, Field, Add, Agg } = slots;
+  const aggregationLabels = aggregationNames(labels);
 
   return (
     <Surface className={className} data-adapttable-part="pivot-panel">
@@ -116,7 +142,7 @@ export function PivotPanelChrome({
           minWidth: 0,
         }}
       >
-        {pivotPanelZones(fields, config, labels).map(
+        {pivotPanelZones(fields, config, labels, aggregationLabels).map(
           ({ zone, label, entries, addOptions }) => (
             <div
               key={zone}
@@ -139,6 +165,7 @@ export function PivotPanelChrome({
                     onMoveUp={
                       entry.canMoveUp
                         ? () => {
+                            keepFocusOnMoved("pivot-field", "pivot-zone", -1);
                             onChange(moveField(config, zone, entry.index, -1));
                           }
                         : undefined
@@ -146,11 +173,13 @@ export function PivotPanelChrome({
                     onMoveDown={
                       entry.canMoveDown
                         ? () => {
+                            keepFocusOnMoved("pivot-field", "pivot-zone", 1);
                             onChange(moveField(config, zone, entry.index, 1));
                           }
                         : undefined
                     }
                     onRemove={() => {
+                      keepFocusNear("pivot-zone");
                       onChange(removeField(config, zone, entry.index));
                     }}
                     aggregation={
@@ -159,6 +188,7 @@ export function PivotPanelChrome({
                           label={labels.pivotAggregation}
                           value={entry.aggregation}
                           options={PIVOT_AGGREGATIONS}
+                          optionLabels={aggregationLabels}
                           onChange={(next) => {
                             onChange(setMeasureAgg(config, entry.index, next));
                           }}

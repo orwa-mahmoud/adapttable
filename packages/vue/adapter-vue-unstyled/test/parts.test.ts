@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 
 interface Row {
@@ -19,8 +21,8 @@ function mount(initial: Partial<DataTableProps<Row>> = {}) {
   const props = shallowRef<DataTableProps<Row>>({
     data: rows,
     columns: [{ key: "name", sortable: true }, { key: "score" }],
+    features: [search()],
     rowKey: (row) => row.id,
-    urlSync: false,
     paginationMode: "paged",
     ...initial,
   });
@@ -57,7 +59,7 @@ function part(
 describe("native canonical semantic parts", () => {
   it("places search, selection and scroll parts on the real native elements while retaining classNames keys", () => {
     const view = mount({
-      features: [selection()],
+      features: [search(), selection()],
       classNames: {
         table: "table-class",
         th: "header-cell-class",
@@ -218,7 +220,7 @@ describe("native canonical semantic parts", () => {
 
   it("keeps mobile selection and card parts on the semantic card elements", () => {
     const view = mount({
-      features: [selection()],
+      features: [search(), cards(), selection()],
       forceMobile: true,
       classNames: {
         cards: "cards-class",

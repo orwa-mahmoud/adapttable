@@ -133,14 +133,9 @@ describe("PivotPanel", () => {
     fireEvent.mouseDown(
       zone("Measures").querySelector('[aria-label="Aggregation"]')!
     );
-    const option =
-      screen.queryByRole("option", { name: "avg" }) ??
-      screen.queryByRole("option", { name: "count" }) ??
-      screen.queryByRole("option", { name: "min" });
-    expect(option).not.toBeNull();
-    fireEvent.click(option!);
+    fireEvent.click(screen.getByRole("option", { name: "Average" }));
     expect(
       zone("Measures").querySelector('[aria-label="Aggregation"]')
-    ).toBeInTheDocument();
+    ).toHaveTextContent("Average");
   });
 });

@@ -1,17 +1,7 @@
 import type { Attrs } from "@adapttable/vue";
-import { useElementRef } from "@adapttable/vue/adapter";
-import {
-  type ComponentPublicInstance,
-  type CSSProperties,
-  defineComponent,
-  h,
-  mergeProps,
-  type PropType,
-  shallowRef,
-} from "vue";
-import { VaCard, VaCardContent } from "vuestic-ui";
-
-import { isElementRef } from "../controls/ref";
+import { useControlRoot } from "@adapttable/vue/adapter";
+import { type CSSProperties, defineComponent, h, mergeProps } from "vue";
+import { VaCard, VaCardActions, VaCardContent, VaCardTitle } from "vuestic-ui";
 
 /** The Vuestic UI card root stays the semantic row and measurement target. */
 export const VuesticCard = defineComponent(
@@ -19,15 +9,7 @@ export const VuesticCard = defineComponent(
     props: { readonly attrs: Attrs; readonly bodyStyle?: CSSProperties },
     { slots, attrs }
   ) => {
-    const control = shallowRef<ComponentPublicInstance>();
-    useElementRef(
-      () => {
-        const target: unknown = control.value?.$el;
-        if (target == null) return null;
-        return target instanceof HTMLElement ? target : null;
-      },
-      () => (isElementRef(props.attrs.ref) ? props.attrs.ref : undefined)
-    );
+    const control = useControlRoot(() => props.attrs);
     return () => {
       const incoming = mergeProps(props.attrs, attrs);
       const nativeAttrs = Object.fromEntries(
@@ -40,7 +22,15 @@ export const VuesticCard = defineComponent(
           ref: control,
         },
         {
-          default: () =>
+          // Vuestic UI's own title and actions, when the caller fills them.
+          default: () => [
+            slots.header
+              ? h(
+                  VaCardTitle,
+                  { class: "adapttable-vuestic-ui-card-title" },
+                  { default: () => slots.header?.() }
+                )
+              : null,
             h(
               VaCardContent,
               {
@@ -49,16 +39,21 @@ export const VuesticCard = defineComponent(
               },
               { default: () => slots.default?.() }
             ),
+            slots.footer
+              ? h(
+                  VaCardActions,
+                  { class: "adapttable-vuestic-ui-card-actions-bar" },
+                  { default: () => slots.footer?.() }
+                )
+              : null,
+          ],
         }
       );
     };
   },
   {
     name: "VuesticCard",
-    props: {
-      attrs: { type: Object as PropType<Attrs> },
-      bodyStyle: { type: Object as PropType<CSSProperties | undefined> },
-    },
+    props: ["attrs", "bodyStyle"],
     inheritAttrs: false,
   }
 );

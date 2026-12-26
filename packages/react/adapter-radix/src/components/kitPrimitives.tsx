@@ -20,13 +20,13 @@ import {
   Popover as RadixPopover,
   Separator,
   Text as UiText,
-  TextField,
 } from "@radix-ui/themes";
 import { forwardRef, type ReactElement, useState } from "react";
 
 import type { RadixAccentColor } from "../types";
 import { usePortalContainer } from "./portalContainer";
 import { Checkbox as UiCheckbox, NativeSelect } from "./primitives";
+import { SteadyTextField } from "./SteadyTextField";
 
 /** The kit's variant for each emphasis the binding asks of a captioned button. */
 const BUTTON_VARIANT: Readonly<
@@ -51,30 +51,30 @@ const toneColor = (tone: KitButtonProps["tone"]) =>
   tone === "danger" ? "red" : undefined;
 
 /** A captioned button: soft unless the binding asks otherwise. */
-export const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function Button(
-    { elementRef, variant, tone, fullWidth, justify, busy, style, ...rest },
-    ref
-  ) {
-    "use no memo";
-    return (
-      <UiButton
-        ref={mergeRefs(ref, elementRef)}
-        type="button"
-        size="1"
-        variant={variant ? BUTTON_VARIANT[variant] : "soft"}
-        color={toneColor(tone)}
-        loading={busy}
-        style={{
-          ...(fullWidth ? { width: "100%" } : undefined),
-          ...(justify ? { justifyContent: "flex-start" } : undefined),
-          ...style,
-        }}
-        {...rest}
-      />
-    );
-  }
-);
+export const Button = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function Button(
+  { elementRef, variant, tone, fullWidth, justify, busy, style, ...rest },
+  ref
+) {
+  return (
+    <UiButton
+      ref={mergeRefs(ref, elementRef)}
+      type="button"
+      size="1"
+      variant={variant ? BUTTON_VARIANT[variant] : "soft"}
+      color={toneColor(tone)}
+      loading={busy}
+      style={{
+        ...(fullWidth ? { width: "100%" } : undefined),
+        ...(justify ? { justifyContent: "flex-start" } : undefined),
+        ...style,
+      }}
+      {...rest}
+    />
+  );
+});
 
 // Radix's `.rt-reset` unsets every property on a button, Chrome's own
 // `-webkit-user-drag: element` for [draggable] included, which leaves a drag
@@ -99,7 +99,6 @@ export function iconButtonOf(color: RadixAccentColor | undefined) {
     },
     ref
   ) {
-    "use no memo";
     const grip = rest["data-adapttable-grip"] !== undefined;
     return (
       <UiIconButton
@@ -133,9 +132,8 @@ export function TextInput({
   style,
   ...rest
 }: Readonly<KitTextInputProps>): ReactElement {
-  "use no memo";
   return (
-    <TextField.Root
+    <SteadyTextField
       ref={elementRef}
       size="1"
       value={value}
@@ -162,7 +160,6 @@ export function Select({
   style,
   ...rest
 }: Readonly<KitSelectProps>): ReactElement {
-  "use no memo";
   return (
     <span
       className={className}
@@ -188,7 +185,6 @@ export function Checkbox({
   label,
   ...rest
 }: Readonly<KitCheckboxProps>): ReactElement {
-  "use no memo";
   return (
     <UiCheckbox
       size="1"
@@ -212,7 +208,6 @@ export function Text({
   color: _color,
   ...rest
 }: Readonly<KitTextProps>): ReactElement {
-  "use no memo";
   return (
     <UiText
       as={as}
@@ -229,7 +224,6 @@ export function Divider({
   style,
   ...data
 }: Readonly<KitDividerProps>): ReactElement {
-  "use no memo";
   return <Separator size="4" style={style} {...data} />;
 }
 

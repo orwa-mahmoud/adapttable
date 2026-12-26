@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { type ColumnDef, DataTable } from "@adapttable/chakra";
+import { cards } from "@adapttable/chakra/cards";
 import { cellNavigation } from "@adapttable/chakra/cell-navigation";
 import { columnMenu } from "@adapttable/chakra/column-menu";
 import {
@@ -13,6 +14,8 @@ import { filters } from "@adapttable/chakra/filters";
 import { groupingPanel } from "@adapttable/chakra/grouping-panel";
 import { multiSort } from "@adapttable/chakra/multi-sort";
 import { resizableColumns } from "@adapttable/chakra/resizable-columns";
+import { search } from "@adapttable/chakra/search";
+import { urlState } from "@adapttable/chakra/url-state";
 
 import { type Person, people } from "./data";
 
@@ -64,6 +67,9 @@ export function App() {
       // Each import is the switch: a feature the table never names is a
       // feature it never downloads.
       features={[
+        urlState(),
+        search(),
+        cards(),
         // Arms every column `filter` above: the Filters control, chips and URL.
         filters([]),
         // Drag a header onto the panel to group; starts grouped by role.

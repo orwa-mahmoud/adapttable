@@ -1,9 +1,6 @@
 /** The desktop `<table>`, drawn by the binding with Radix Themes' table elements. */
 import {
   createDesktopTable,
-  groupedHeaderAlign,
-  groupedHeaderCellStyle,
-  type KitCheckboxProps,
   type KitDesktopCellProps,
   type KitDesktopHeaderCellProps,
   type KitDesktopPaint,
@@ -11,20 +8,18 @@ import {
   type KitSortLabelProps,
   PIN_Z,
   pinnedEdgeCellStyle,
+  pinnedSurfacePaint,
+  selectedRowStyle,
   sortArrow,
 } from "@adapttable/react/adapter";
-import { Box, Table, Text } from "@radix-ui/themes";
+import { Badge, Box, Table, Text } from "@radix-ui/themes";
 import {
-  type ComponentProps,
   type CSSProperties,
   type ReactNode,
   useCallback,
   useEffect,
   useRef,
 } from "react";
-
-import { Checkbox as UiCheckbox } from "./primitives";
-import { RowActionButtons } from "./RowActionButtons";
 
 type TableSize = "1" | "2" | "3";
 
@@ -106,14 +101,9 @@ function stickify(
  * The paint: the panel surface behind every rail, pinned cell and pinned
  * row's rail, and the kit's tint on a selected cell.
  */
-function usePaint(stickyHeader: boolean): KitDesktopPaint {
+function paintFor(stickyHeader: boolean): KitDesktopPaint {
   return {
-    rail: (side, pinned, inset, row) => ({
-      ...pinnedEdgeCellStyle(side, pinned, PIN_Z.body, PIN_BG, inset),
-      ...(row.rowPinned ? { background: PIN_BG } : undefined),
-    }),
-    cell: (pin) =>
-      pin ? { ...pin, background: pin.background ?? PIN_BG } : undefined,
+    ...SURFACE_PAINT,
     selectedCell: { background: "var(--accent-a3)" },
     // A pinned total reads in the theme's bold weight.
     summaryCell: { fontWeight: "var(--font-weight-bold)" },
@@ -129,9 +119,8 @@ function usePaint(stickyHeader: boolean): KitDesktopPaint {
         stickyHeader,
         pin.headerStickTop
       ),
-    group: (cell) => ({
-      textAlign: groupedHeaderAlign(cell.cell.align),
-      ...groupedHeaderCellStyle(
+    group: (cell, shared) => ({
+      ...shared(
         cell,
         "var(--gray-a6, color-mix(in srgb, currentColor 22%, transparent))"
       ),
@@ -144,6 +133,21 @@ function usePaint(stickyHeader: boolean): KitDesktopPaint {
 
 const CAPTION_IN_FLOW: CSSProperties = { display: "contents" };
 
+/** The rails and pinned cells, on the kit's pinned surface. */
+const SURFACE_PAINT = /* @__PURE__ */ pinnedSurfacePaint(PIN_BG);
+
+/** The plain and the sticky-header paint: one for every row of every table. */
+const PAINTS = [
+  /* @__PURE__ */ paintFor(false),
+  /* @__PURE__ */ paintFor(true),
+] as const;
+
+const usePaint = (stickyHeader: boolean): KitDesktopPaint =>
+  PAINTS[stickyHeader ? 1 : 0];
+
+/** A selected body row's tint. */
+const SELECTED_ROW = /* @__PURE__ */ selectedRowStyle("var(--gray-a3)");
+
 /** A body row: a selected one takes the kit's grey tint. */
 export function Row({
   kind,
@@ -152,7 +156,6 @@ export function Row({
   style,
   ...rest
 }: Readonly<KitDesktopRowProps>) {
-  "use no memo";
   if (kind === "summary")
     return (
       <Table.Row ref={elementRef} data-summary="" style={style} {...rest} />
@@ -162,10 +165,8 @@ export function Row({
   return (
     <Table.Row
       ref={elementRef}
-      style={{
-        background: selected ? "var(--gray-a3)" : undefined,
-        ...style,
-      }}
+      align="center"
+      style={selected ? { ...SELECTED_ROW, ...style } : style}
       {...rest}
     />
   );
@@ -186,19 +187,27 @@ export function Cell({
   width: _width,
   ...rest
 }: Readonly<KitDesktopCellProps>) {
-  "use no memo";
   if (kind === "actions" && rest["data-adapttable-part"] === "actions-cell")
     return <Table.Cell justify="end" {...rest} />;
   return <Table.Cell justify={justifyOf(rest.style?.textAlign)} {...rest} />;
 }
 
-/** A header cell, justified as its column; the actions header ends its row. */
+/**
+ * A header cell, justified as its column: the leading rails take their
+ * reserved width, and the actions header ends its row.
+ */
 function HeaderCell({
   kind,
-  railWidth: _railWidth,
+  railWidth,
   ...rest
 }: Readonly<KitDesktopHeaderCellProps>) {
-  "use no memo";
+  if (kind === "lead")
+    return (
+      <Table.ColumnHeaderCell
+        {...rest}
+        style={{ width: railWidth, ...rest.style }}
+      />
+    );
   if (kind === "actions")
     return <Table.ColumnHeaderCell justify="end" {...rest} />;
   return (
@@ -214,11 +223,13 @@ const SUMMARY_FOOT: CSSProperties = { verticalAlign: "inherit" };
 function Foot(
   props: Readonly<{ "data-adapttable-part": string; children: ReactNode }>
 ) {
-  "use no memo";
   return <tfoot style={SUMMARY_FOOT} {...props} />;
 }
 
 const ARIA_SORT = { asc: "ascending", desc: "descending" } as const;
+
+/** The badge follows the caption, whichever way the page reads. */
+const SORT_INDEX_GAP: CSSProperties = { marginInlineStart: "var(--space-1)" };
 
 const SORT_BUTTON: CSSProperties = {
   cursor: "pointer",
@@ -231,12 +242,6 @@ const SORT_BUTTON: CSSProperties = {
   alignItems: "center",
 };
 
-const SORT_INDEX: CSSProperties = {
-  borderRadius: "9999px",
-  padding: "0 0.4em",
-  background: "var(--gray-a3)",
-};
-
 /** The caption as a bare button with an arrow and a level badge. */
 function SortLabel({
   active,
@@ -246,7 +251,6 @@ function SortLabel({
   buttonProps,
   children,
 }: Readonly<KitSortLabelProps>) {
-  "use no memo";
   return (
     <button
       type="button"
@@ -255,81 +259,40 @@ function SortLabel({
       aria-label={buttonProps["aria-label"]}
       onClick={buttonProps.onClick}
       title={title}
+      data-adapttable-part="sort-button"
     >
       {children}
       <Text as="span" aria-hidden>
         {sortArrow(active && dir ? ARIA_SORT[dir] : "none") + "︎"}
       </Text>
       {index !== undefined && (
-        <Text
-          as="span"
+        <Badge
           aria-hidden
+          data-adapttable-part="sort-index"
           data-sort-index={index}
           size="1"
-          weight="bold"
-          ml="1"
-          style={SORT_INDEX}
+          color="gray"
+          radius="full"
+          style={SORT_INDEX_GAP}
         >
           {index}
-        </Text>
+        </Badge>
       )}
     </button>
   );
 }
 
 /**
- * Stable element types. An inline host is a new component every render,
- * which remounts the table and retriggers scroll measurement.
+ * The kit's own table elements. Each forwards its ref, so the scroll box,
+ * head and header-row refs attach on React 18 and 19 alike.
  */
-function RadixScrollHost(props: ComponentProps<typeof Box>) {
-  "use no memo";
-  return <Box {...props} />;
-}
-
-function RadixTableHost(props: ComponentProps<typeof Table.Root>) {
-  "use no memo";
-  return <Table.Root {...props} />;
-}
-
-function RadixHeadHost(props: ComponentProps<typeof Table.Header>) {
-  "use no memo";
-  return <Table.Header {...props} />;
-}
-
-function RadixBodyHost(props: ComponentProps<typeof Table.Body>) {
-  "use no memo";
-  return <Table.Body {...props} />;
-}
-
-function RadixRowHost(props: ComponentProps<typeof Table.Row>) {
-  "use no memo";
-  return <Table.Row {...props} />;
-}
-
 const HOSTS = {
-  ScrollBox: RadixScrollHost,
-  Table: RadixTableHost,
-  Head: RadixHeadHost,
-  Body: RadixBodyHost,
-  Row: RadixRowHost,
+  ScrollBox: Box,
+  Table: Table.Root,
+  Head: Table.Header,
+  Body: Table.Body,
+  Row: Table.Row,
 };
-
-/** The selection checkboxes, at Radix's default size. */
-function Checkbox({
-  checked,
-  onCheckedChange,
-  label: _label,
-  ...rest
-}: Readonly<KitCheckboxProps>) {
-  "use no memo";
-  return (
-    <UiCheckbox
-      checked={checked}
-      onToggle={() => onCheckedChange(!checked)}
-      {...rest}
-    />
-  );
-}
 
 /** Desktop Radix Themes table. */
 export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
@@ -341,9 +304,7 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
   Cell,
   HeaderCell,
   Foot,
-  Checkbox,
   SortLabel,
-  RowActions: RowActionButtons,
   usePaint,
   useChrome: (
     { size, className, maxHeight, stickyHeader, fitColumns, dir },
@@ -401,17 +362,11 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
       applyHeaderRowProps: false,
       beforeTable: <style>{STICKY_FIX_CSS}</style>,
       scrollBoxProps: {
-        ref: (node: HTMLDivElement | null) => {
-          scroll.bindScrollBox(node);
-          node?.style.setProperty(
-            "--adapttable-min-width",
-            minWidth > 0 ? `${minWidth}px` : "0"
-          );
-        },
         className: [STICKY_FIX_CLASS, pageStick ? PAGE_STICK_CLASS : ""]
           .filter(Boolean)
           .join(" "),
         style: {
+          "--adapttable-min-width": minWidth > 0 ? `${minWidth}px` : "0",
           maxHeight: maxHeight == null ? undefined : `${maxHeight}px`,
           overflowX:
             maxHeight != null || pin.hasPinned || scroll.overflowing

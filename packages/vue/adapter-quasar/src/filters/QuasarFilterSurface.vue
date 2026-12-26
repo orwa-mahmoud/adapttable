@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import {
   type FilterPanelSurfaceProps,
+  useElementClass,
+  useElementRef,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { QCard, QCardSection, QDialog, QMenu } from "quasar";
-import { computed, watch } from "vue";
+import { computed, shallowRef, watch } from "vue";
 
 /** See `rtlScrollbarGutter` in the Element Plus adapter: same gutter gap. */
 function rtlScrollbarGutter(dir: string | undefined): string {
@@ -17,7 +19,11 @@ function rtlScrollbarGutter(dir: string | undefined): string {
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps<
-  FilterPanelSurfaceProps & { modal: boolean; part?: string }
+  FilterPanelSurfaceProps & {
+    modal: boolean;
+    part?: string;
+    backdropClassName?: string;
+  }
 >();
 const active = useScopeActivity();
 // QMenu/QDialog own their public portal, positioning, dismissal and focus.
@@ -34,6 +40,26 @@ const popoverAttrs = computed(() => ({
   dir: props.dir,
   "data-adapttable-part": props.part ?? "filters-popover",
 }));
+const drawer = shallowRef<InstanceType<typeof QCard> | null>(null);
+/** QDialog draws its own backdrop beside the drawer it holds. */
+function backdrop(): HTMLElement | null {
+  const card: unknown = drawer.value?.$el;
+  // The server renders without elements, and without their classes.
+  if (!card || !(card instanceof HTMLElement)) return null;
+  return (
+    card
+      .closest(".q-dialog")
+      ?.querySelector<HTMLElement>(".q-dialog__backdrop") ?? null
+  );
+}
+let marked: HTMLElement | null = null;
+function markBackdrop(element: HTMLElement | null): void {
+  marked?.removeAttribute("data-adapttable-part");
+  marked = element;
+  element?.setAttribute("data-adapttable-part", "filters-backdrop");
+}
+useElementRef(backdrop, () => markBackdrop);
+useElementClass(backdrop, () => props.backdropClassName);
 const close = () => {
   if (active.value && props.open) props.onClose();
 };
@@ -53,6 +79,7 @@ watch(visible, (open) => {
     v-if="modal"
     :model-value="visible"
     :position="dir === 'rtl' ? 'left' : 'right'"
+    maximized
     :transition-duration="0"
     v-bind="{ 'aria-label': label }"
     @update:model-value="
@@ -62,6 +89,7 @@ watch(visible, (open) => {
     "
   >
     <QCard
+      ref="drawer"
       v-bind="drawerAttrs"
       :class="['adapttable-quasar-filter-drawer', className]"
     >

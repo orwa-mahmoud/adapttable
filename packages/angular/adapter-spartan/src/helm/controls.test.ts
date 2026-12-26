@@ -235,4 +235,23 @@ describe("owned Helm controls", () => {
     expect(group.getAttribute("data-adapttable-part")).toBe("group-select");
     expect(row.getAttribute("data-spartan-part")).toBe("checkbox");
   });
+
+  it("writes nothing to a checkbox a render does not change", async () => {
+    const fixture = TestBed.createComponent(CheckboxStateHost);
+    document.body.append(fixture.nativeElement as HTMLElement);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const button = document.querySelector("brn-checkbox button")!;
+    const written: (string | null)[] = [];
+    const observer = new MutationObserver((records) => {
+      for (const record of records) written.push(record.attributeName);
+    });
+    observer.observe(button, { attributes: true });
+    fixture.componentInstance.busy.set(false);
+    await fixture.whenStable();
+    await Promise.resolve();
+    observer.disconnect();
+    expect(written).toEqual(["aria-busy"]);
+    expect(button.getAttribute("value")).toBe("approve");
+  });
 });

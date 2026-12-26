@@ -8,11 +8,11 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import { Component, input, signal } from "@angular/core";
+import { afterEveryRender, Component, input, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect, vi } from "vitest";
 
-import type { AngularKitUnderTest } from "../kit";
+import { type AngularKitUnderTest, checkboxIn, isChecked } from "../kit";
 
 /**
  * The shared `dataTable.test.ts` suite: behaviour every Angular kit shows.
@@ -59,7 +59,6 @@ export function dataTableTests(
           [data]="data()"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [defaults]="{ limit: 5 }"
           [forceMobile]="mobile()"
           searchPlaceholder="Find a city"
@@ -169,6 +168,48 @@ export function dataTableTests(
         expect(prefetch).toHaveBeenCalledTimes(1);
       });
 
+      for (const { place, label, mobile, asked } of [
+        { place: "row", label: "Select row", mobile: false, asked: ["1"] },
+        {
+          place: "selection-header",
+          label: "Select all",
+          mobile: false,
+          asked: ["1", "2", "3", "4", "5"],
+        },
+        { place: "card", label: "Select row", mobile: true, asked: ["1"] },
+      ]) {
+        it(`names a ${place} checkbox and puts it back when the host refuses, every time`, async () => {
+          const { fixture, part, settle } = await mount();
+          const { changes, selected } = fixture.componentInstance;
+          selected.set([]);
+          fixture.componentInstance.mobile.set(mobile);
+          await settle();
+          const box = () => checkboxIn(part(place)!);
+          expect(box().getAttribute("aria-label")).toBe(label);
+          for (const times of [1, 2]) {
+            box().click();
+            await settle();
+            expect(changes).toHaveLength(times);
+            expect(changes.at(-1)).toEqual(asked);
+            expect(isChecked(box())).toBe(false);
+          }
+          selected.set(asked);
+          await settle();
+          expect(isChecked(box())).toBe(true);
+        });
+      }
+
+      it("draws nothing again while a file is dragged over a plain table", async () => {
+        const { part, settle } = await mount();
+        const rendered = vi.fn();
+        TestBed.runInInjectionContext(() => afterEveryRender(rendered));
+        await settle();
+        rendered.mockClear();
+        part("row")!.dispatchEvent(new Event("dragover", { bubbles: true }));
+        await settle();
+        expect(rendered).not.toHaveBeenCalled();
+      });
+
       it("loads more rows on a phone instead of paging", async () => {
         const { fixture, part, parts, settle } = await mount();
         fixture.componentInstance.mobile.set(true);
@@ -254,7 +295,6 @@ export function dataTableTests(
           [data]="data"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [defaults]="{ limit: 10 }"
           [features]="features()"
           [paginationMode]="paginationMode()"
@@ -475,7 +515,6 @@ export function dataTableTests(
             [data]="rows"
             [columns]="columns"
             [rowKey]="rowKey"
-            [urlSync]="false"
             [forceMobile]="true"
           />
         `,

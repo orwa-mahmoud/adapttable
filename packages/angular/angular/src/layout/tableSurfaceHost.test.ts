@@ -58,6 +58,36 @@ it("renders rows and merges a custom patch without optional controllers", async 
   fixture.destroy();
 });
 
+it("asks the host for a row's class once while no card is drawn", async () => {
+  const asked: string[] = [];
+  @Component({ selector: "host", template: "" })
+  class Host {
+    readonly view = injectTableSurfaceHost<Person>({
+      data: signal(rows),
+      columns,
+      rowKey,
+      features: [
+        {
+          id: "custom",
+          apply: () => ({
+            rowClassName: (row: Person) => {
+              asked.push(row.id);
+              return `row-${row.id}`;
+            },
+          }),
+        },
+      ],
+    });
+  }
+  const fixture = TestBed.createComponent(Host);
+  const [first] = (await settled(fixture)).body();
+  expect(asked).toEqual(["ada", "grace"]);
+  if (first?.kind !== "row") throw new Error("the first slot is not a row");
+  expect(first.wiring.rowAttrs.class).toBe("row-ada");
+  expect(first.wiring.cardAttrs.class).toBe("row-ada");
+  fixture.destroy();
+});
+
 it("mounts grouping, navigation and editing when they are composed", async () => {
   @Component({ selector: "host", template: "" })
   class Host {
@@ -167,5 +197,25 @@ it("shares one cell list across rows without spans, and keeps each row's own wit
     "name",
     "team",
   ]);
+  fixture.destroy();
+});
+
+it("totals the rows it holds with the host's summary", async () => {
+  @Component({ selector: "host", template: "" })
+  class Host {
+    readonly data = signal<readonly Person[]>(rows);
+    readonly view = injectTableSurfaceHost<Person>({
+      data: this.data,
+      columns,
+      rowKey,
+      summaryRow: (shown) => ({ name: `${String(shown.length)} people` }),
+    });
+  }
+  const fixture = TestBed.createComponent(Host);
+  const view = await settled(fixture);
+  expect(view.showSummary()).toBe(true);
+  expect(view.summary()).toEqual({ name: "2 people" });
+  fixture.componentInstance.data.set(rows.slice(0, 1));
+  expect((await settled(fixture)).summary()).toEqual({ name: "1 people" });
   fixture.destroy();
 });

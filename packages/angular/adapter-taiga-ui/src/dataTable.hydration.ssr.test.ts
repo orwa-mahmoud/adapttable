@@ -22,6 +22,10 @@ import {
 import { TUI_DARK_MODE } from "@taiga-ui/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import {
+  jsdomWindow,
+  withBrowserTypes,
+} from "../../angular/test/kit/browserRealm";
 import { AdaptDataTable } from "./dataTable";
 import { provideAdaptTaiga } from "./taigaRoot";
 
@@ -111,51 +115,10 @@ const CONTRACT = readFileSync(
 const EARLY_EVENTS = "_ejsas";
 const SHELL = `<html><head></head><body><script id="ng-event-dispatch-contract">${CONTRACT}</script><app-root></app-root></body></html>`;
 
-/** DOM constructor families installed by Angular's Domino server adapter. */
-const SERVER_DOM_TYPES = new Set([
-  "CSSStyleDeclaration",
-  "CharacterData",
-  "Comment",
-  "DOMImplementation",
-  "DOMTokenList",
-  "Document",
-  "DocumentFragment",
-  "DocumentType",
-  "Element",
-  "NamedNodeMap",
-  "Node",
-  "NodeList",
-  "NodeFilter",
-  "ProcessingInstruction",
-  "Text",
-  "Window",
-  "Event",
-  "UIEvent",
-  "MouseEvent",
-  "CustomEvent",
-  "KeyboardEvent",
-]);
-
 /** Load the server's page at `url`, running its scripts as the browser would. */
 async function loadServerPage(url: string): Promise<void> {
-  const browser = jsdomWindow();
-  // Angular's Domino server adapter assigns its DOM constructors to globalThis.
-  // SSR and a real browser have separate realms; this fixture renders both in
-  // one process, so restore its actual browser constructors before hydration.
-  const browserTypes = Object.getOwnPropertyNames(browser)
-    .filter(
-      (name) => SERVER_DOM_TYPES.has(name) || /^(HTML|SVG).*Element$/.test(name)
-    )
-    .flatMap((name) => {
-      const descriptor = Object.getOwnPropertyDescriptor(globalThis, name);
-      const value: unknown = Reflect.get(globalThis, name);
-      return descriptor && typeof value === "function"
-        ? [{ name, descriptor, value }]
-        : [];
-    });
-  let html: string;
-  try {
-    html = await renderApplication(
+  const html = await withBrowserTypes(() =>
+    renderApplication(
       (context) =>
         bootstrapApplication(
           App,
@@ -163,27 +126,8 @@ async function loadServerPage(url: string): Promise<void> {
           context
         ),
       { document: SHELL, url }
-    );
-  } finally {
-    for (const { name, descriptor, value } of browserTypes) {
-      if (Reflect.get(globalThis, name) === value) continue;
-      if ("value" in descriptor) {
-        Object.defineProperty(globalThis, name, descriptor);
-      } else {
-        // Vitest exposes browser constructors through accessor-backed globals.
-        Reflect.set(globalThis, name, value);
-      }
-    }
-  }
-  for (const name of [
-    "Element",
-    "Event",
-    "HTMLInputElement",
-    "HTMLTextAreaElement",
-    "HTMLSelectElement",
-  ]) {
-    expect(Reflect.get(globalThis, name)).toBe(Reflect.get(browser, name));
-  }
+    )
+  );
   history.replaceState(null, "", url);
   const page = new DOMParser().parseFromString(html, "text/html");
   const body = document.importNode(page.body, true);
@@ -200,19 +144,6 @@ async function loadServerPage(url: string): Promise<void> {
     EARLY_EVENTS,
     Reflect.get(jsdomWindow(), EARLY_EVENTS)
   );
-}
-
-/** The window jsdom runs the page's scripts in. */
-function jsdomWindow(): object {
-  const dom: unknown = Reflect.get(globalThis, "jsdom");
-  const window: unknown =
-    typeof dom === "object" && dom !== null
-      ? Reflect.get(dom, "window")
-      : undefined;
-  if (typeof window !== "object" || window === null) {
-    throw new Error("The hydration spec runs in Vitest's jsdom environment.");
-  }
-  return window;
 }
 
 beforeEach(() => {
@@ -278,7 +209,7 @@ describe("the Taiga UI Angular table hydrating over its server render", () => {
       '[data-taiga-part="rows-per-page"]'
     )!;
     // Vitest aliases defaultView to its global, whose Event SSR replaces.
-    const browser = jsdomWindow() as Window & typeof globalThis;
+    const browser = jsdomWindow();
     expect(select.getAttribute("role")).toBe("combobox");
     expect(select.value).toBe("25");
     expect(select.getAttribute("aria-expanded")).toBe("false");

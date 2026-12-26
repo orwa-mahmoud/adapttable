@@ -1,16 +1,12 @@
 /** A useful opt-in feature list with Ark controls in every interactive slot. */
-import type {
-  BulkAction,
-  StaticTableFeature,
-  TableFeature,
-} from "@adapttable/vue";
-import { standardFeatureList } from "@adapttable/vue/adapter";
+import { createKitStandardFeatures } from "@adapttable/vue/adapter";
 
 import { bulkActions } from "./bulk-actions";
+import { cards } from "./cards";
 import { columnMenu } from "./column-menu";
 import { densityChooser } from "./density";
 import { exportCsv } from "./export-csv";
-import { type FilterDef, filters } from "./filters";
+import { filters } from "./filters";
 import { findInTable } from "./find-in-table";
 import { fitColumns } from "./fit-columns";
 import { fullscreen } from "./fullscreen";
@@ -18,46 +14,32 @@ import { grouping } from "./grouping";
 import { headerFilters } from "./header-filters";
 import { multiSort } from "./multi-sort";
 import { resizableColumns } from "./resizable-columns";
-import { savedViews, type UseSavedViewsOptions } from "./saved-views";
+import { savedViews } from "./saved-views";
+import { search } from "./search";
 import { statusBar } from "./status-bar";
+import { urlState } from "./url-state";
 
-export interface StandardFeatureOptions<TRow> {
-  readonly grouping?: string | readonly string[];
-  readonly bulkActions?: readonly BulkAction[];
-  readonly filters?: readonly FilterDef<TRow>[];
-  readonly savedViews?: UseSavedViewsOptions;
-  readonly findButton?: boolean;
-}
-export function standardFeatures(): StaticTableFeature[];
-export function standardFeatures<TRow>(
-  options?: StandardFeatureOptions<TRow>
-): TableFeature<TRow>[];
-export function standardFeatures<TRow>(
-  options: StandardFeatureOptions<TRow> = {}
-): TableFeature<TRow>[] {
-  return standardFeatureList<
-    TableFeature<TRow>,
-    BulkAction,
-    FilterDef<TRow>,
-    UseSavedViewsOptions
-  >(
-    {
-      columnMenu,
-      densityChooser,
-      exportCsv,
-      findInTable,
-      fitColumns,
-      fullscreen,
-      headerFilters,
-      multiSort,
-      resizableColumns,
-      statusBar,
-      grouping,
-      bulkActions,
-      filters,
-      savedViews,
-    },
-    options
-  );
-}
+/** This kit's standard features. @public */
+export const standardFeatures = /* @__PURE__ */ createKitStandardFeatures(
+  () => ({
+    cards,
+    search,
+    urlState,
+    columnMenu,
+    densityChooser,
+    exportCsv,
+    findInTable,
+    fitColumns,
+    fullscreen,
+    headerFilters,
+    multiSort,
+    resizableColumns,
+    statusBar,
+    grouping,
+    bulkActions,
+    filters,
+    savedViews,
+  })
+);
 export type { FilterDef, UseSavedViewsOptions } from "@adapttable/vue";
+export type { StandardFeatureOptions } from "@adapttable/vue/adapter";

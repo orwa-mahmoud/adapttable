@@ -7,9 +7,12 @@
     "package.json",
     "pnpm-lock.yaml",
     "pnpm-workspace.yaml",
+    "scripts/angular-bootstrap-kit-build-styles.mjs",
+    "scripts/angular-bootstrap-kit.css",
     "scripts/bootstrap-styles.mjs",
     "scripts/build-library.mjs",
     "scripts/check-vue-types.mjs",
+    "scripts/kit-declarations.mjs",
     "scripts/vitest-workers.mjs",
     "tsconfig.base.json",
     "vitest.shared.ts"
@@ -37,6 +40,30 @@
       "outputs": []
     },
     "@adapttable/vue#test:coverage": {
+      "dependsOn": ["^build", "build"],
+      "outputs": ["coverage/**"]
+    },
+    "@adapttable/ng-bootstrap#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "styles.css"]
+    },
+    "@adapttable/ng-bootstrap#test": {
+      "dependsOn": ["^build", "build"],
+      "outputs": []
+    },
+    "@adapttable/ng-bootstrap#test:coverage": {
+      "dependsOn": ["^build", "build"],
+      "outputs": ["coverage/**"]
+    },
+    "@adapttable/ngx-bootstrap#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "styles.css"]
+    },
+    "@adapttable/ngx-bootstrap#test": {
+      "dependsOn": ["^build", "build"],
+      "outputs": []
+    },
+    "@adapttable/ngx-bootstrap#test:coverage": {
       "dependsOn": ["^build", "build"],
       "outputs": ["coverage/**"]
     },

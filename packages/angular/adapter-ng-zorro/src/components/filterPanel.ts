@@ -106,8 +106,11 @@ export class AdaptFiltersForm {
       }
     </span>
     <ng-template #header>
-      <header [dir]="p.dir ?? 'ltr'">
-        <h3>
+      <header
+        [dir]="p.dir ?? 'ltr'"
+        style="display: flex; align-items: center; justify-content: space-between; gap: 12px"
+      >
+        <h3 style="margin: 0; font-size: 16px; font-weight: 600">
           {{ p.labels.filters
           }}{{
             p.activeFilterCount > 0 ? " (" + p.activeFilterCount + ")" : ""
@@ -124,8 +127,12 @@ export class AdaptFiltersForm {
       </header>
     </ng-template>
     <ng-template #footer>
-      <footer [dir]="p.dir ?? 'ltr'">
+      <footer
+        [dir]="p.dir ?? 'ltr'"
+        style="display: flex; align-items: center; justify-content: space-between; gap: 12px"
+      >
         <button
+          data-adapttable-part="filters-clear"
           nz-button
           type="button"
           [disabled]="p.activeFilterCount === 0"
@@ -133,7 +140,13 @@ export class AdaptFiltersForm {
         >
           <span>{{ p.labels.clearAll }} </span>
         </button>
-        <button nz-button nzType="primary" type="button" (click)="p.onClose()">
+        <button
+          data-adapttable-part="filters-done"
+          nz-button
+          nzType="primary"
+          type="button"
+          (click)="p.onClose()"
+        >
           <span>{{ p.labels.filtersDone }} </span>
         </button>
       </footer>

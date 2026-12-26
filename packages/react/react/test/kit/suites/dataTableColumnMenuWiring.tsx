@@ -9,6 +9,7 @@ import {
   useFrontendData,
 } from "@adapttable/react";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
 import { expect, vi } from "vitest";
 
 import type { ReactKitUnderTest } from "../kit";
@@ -63,9 +64,11 @@ export function dataTableColumnMenuWiringTests(
       onColumnRename?: (key: string, name: string) => void;
       onColumnLayoutChange?: (next: ColumnLayoutState) => void;
     }) {
+      // The adapter holds the sort, so the host makes it once.
+      const [urlAdapter] = useState(() => createMemoryAdapter(""));
       const source = useFrontendData<Row>({
         data: ROWS,
-        urlAdapter: createMemoryAdapter(""),
+        urlAdapter,
         columns,
         paginationMode: "paged",
       });

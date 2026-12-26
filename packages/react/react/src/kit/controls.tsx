@@ -4,37 +4,36 @@
  * A kit calls one factory per feature entry with the primitives that feature
  * draws, and exports the component it returns. Every glyph, part name, label
  * and keyboard wiring lives here; the kit's primitives decide only the look.
- *
- * Every component here hands its props straight to a Chrome or a primitive,
- * so the module opts out of the compiler: a cache around a pass-through
- * outweighs the element it would save.
+ * Every component here hands its props straight to a Chrome or a primitive.
  */
-"use no memo";
 
-import type {
-  AgentApprovalButtonProps,
-  AgentApprovalListProps,
-  BatchEditButtonProps,
-  ColumnGroupToggleButtonProps,
-  EditableCellActivateProps,
-  EditableCellButtonProps,
-  FilterHeaderMultiProps,
-  FilterHeaderRangeProps,
-  FilterHeaderSearchProps,
-  FilterHeaderSelectProps,
-  FindButtonProps,
-  GroupMoreButtonSlotProps,
-  RowEditButtonProps,
-  RowMoveMenuSlotProps,
-  RowReorderMoveButtonProps,
-  TreeToggleButtonProps,
+import {
+  type AgentApprovalButtonProps,
+  type AgentApprovalListProps,
+  type BatchEditButtonProps,
+  type ColumnGroupToggleButtonProps,
+  type EditableCellActivateProps,
+  type EditableCellButtonProps,
+  type FilterHeaderMultiProps,
+  type FilterHeaderRangeProps,
+  type FilterHeaderSearchProps,
+  type FilterHeaderSelectProps,
+  type FindButtonProps,
+  type GroupMoreButtonSlotProps,
+  isFromPopup,
+  type RowEditButtonProps,
+  type RowMoveMenuSlotProps,
+  type RowReorderMoveButtonProps,
+  type TreeToggleButtonProps,
 } from "@adapttable/core/binding";
 import {
   type CSSProperties,
   type ReactElement,
   type ReactNode,
+  type SyntheticEvent,
   useRef,
 } from "react";
+import { flushSync } from "react-dom";
 
 import {
   ColumnGroupToggleChrome,
@@ -68,7 +67,9 @@ import {
   GroupMoreButtonChrome,
   type GroupMoreButtonProps,
 } from "../grouping/GroupMoreButton";
-import { restoreFocusSoon } from "../overlays/restoreFocus";
+import { useOpenForQuestion } from "../hooks/useOpenForQuestion";
+import { ExpandChevron } from "../icons";
+import { returnFocus } from "../overlays/restoreFocus";
 import {
   RowReorderButtonsChrome,
   type RowReorderButtonsProps,
@@ -83,6 +84,7 @@ import {
   type TreeToggleSlots,
 } from "../tree/TreeToggle";
 import { useMobileTarget } from "./mobileTarget";
+import { PressArea } from "./pressArea";
 import type { KitPrimitivesOf, KitTriggerProps } from "./primitives";
 import { mergeRefs } from "./refs";
 
@@ -121,11 +123,6 @@ const ACTIVATE_STYLE: CSSProperties = {
   minHeight: "1.25em",
   cursor: "text",
   textAlign: "inherit",
-};
-
-const TREE_GLYPH: CSSProperties = {
-  display: "inline-block",
-  transition: "transform 150ms ease",
 };
 
 const REORDER_MOVE: CSSProperties = { minWidth: 44, minHeight: 44 };
@@ -327,15 +324,9 @@ function treeSlots(kit: KitPrimitivesOf<"IconButton">): TreeToggleSlots {
         aria-busy={loading ? true : undefined}
         onClick={onClick}
       >
-        <span
-          aria-hidden="true"
-          style={{
-            ...TREE_GLYPH,
-            transform: expanded ? "rotate(90deg)" : "none",
-          }}
-        >
-          ▸
-        </span>
+        <PressArea>
+          <ExpandChevron open={expanded} />
+        </PressArea>
       </IconButton>
     );
   }
@@ -393,7 +384,9 @@ export function createColumnGroupToggle(
         className={className}
         onClick={onClick}
       >
-        {expanded ? "▼" : "▶"}
+        <PressArea>
+          <ExpandChevron open={expanded} />
+        </PressArea>
       </IconButton>
     ),
   };
@@ -411,17 +404,20 @@ export function createGroupMoreButton(
   kit: KitPrimitivesOf<"Button">
 ): (props: Readonly<GroupMoreButtonProps>) => ReactElement | null {
   const { Button } = kit;
-  const slots = {
-    Button: ({ label, onClick }: GroupMoreButtonSlotProps) => (
+  function MoreButton({ label, onClick }: Readonly<GroupMoreButtonSlotProps>) {
+    return (
       <Button
         variant="text"
+        // A touch target in a group card; the kit's size in the table.
+        style={useMobileTarget()}
         data-adapttable-part="group-more"
         onClick={onClick}
       >
         {label}
       </Button>
-    ),
-  };
+    );
+  }
+  const slots = { Button: MoreButton };
   return function GroupMoreButton(props) {
     return <GroupMoreButtonChrome {...props} slots={slots} />;
   };
@@ -440,8 +436,10 @@ function rowMoveMenu(kit: RowMoveMenuKit) {
     confirmation,
   }: Readonly<RowMoveMenuSlotProps>) {
     const triggerRef = useRef<HTMLButtonElement | null>(null);
+    const targetStyle = useMobileTarget();
     const trigger = (props: KitTriggerProps) => (
       <IconButton
+        style={targetStyle}
         {...props}
         elementRef={mergeRefs(triggerRef, props.elementRef)}
         aria-label={label}
@@ -450,17 +448,19 @@ function rowMoveMenu(kit: RowMoveMenuKit) {
         ⋮
       </IconButton>
     );
-    // The host answers by re-rendering, which can swap the trigger (the
-    // confirmation's for the menu's); read the ref after that render.
-    const finish = (action: () => void) => {
-      action();
-      window.setTimeout(() => restoreFocusSoon(triggerRef.current), 0);
+    const [asking, setAsking] = useOpenForQuestion(confirmation);
+    // The question is closed before its answer runs, as an open panel holds on
+    // to the focus: what the move opens in the host takes it and keeps it.
+    const finish = (answer: () => void) => {
+      flushSync(() => setAsking(false));
+      answer();
+      returnFocus(triggerRef);
     };
     if (confirmation) {
       return (
         <span data-adapttable-part="row-move-menu">
           <Popover
-            open
+            open={asking}
             role="dialog"
             part="row-move-menu-content"
             onOpenChange={(open) => {
@@ -599,6 +599,15 @@ export function createRowReorderButtons(
   };
 }
 
+/** A popup the value opens keeps its clicks and keys: they open no editor. */
+function outsidePopups<TEvent>(
+  handler: (event: TEvent) => void
+): (event: TEvent & SyntheticEvent) => void {
+  return (event) => {
+    if (!isFromPopup(event.currentTarget, event.target)) handler(event);
+  };
+}
+
 function ActivateCell({
   title,
   className,
@@ -610,6 +619,9 @@ function ActivateCell({
   onClick,
   onKeyDown,
 }: Readonly<EditableCellActivateProps<ReactNode>>) {
+  // In a card the value is a touch target: taller, and no wider than it was,
+  // so it still lines up with the fields beside it.
+  const touchHeight = useMobileTarget()?.minHeight;
   return (
     <button
       ref={activateRef}
@@ -620,10 +632,14 @@ function ActivateCell({
       data-dirty={dirty ? "" : undefined}
       aria-busy={saveStatus === "saving" ? true : undefined}
       data-adapttable-part="edit-cell-activate"
-      onDoubleClick={onDoubleClick}
-      onClick={onClick}
-      onKeyDown={onKeyDown}
-      style={ACTIVATE_STYLE}
+      onDoubleClick={outsidePopups(onDoubleClick)}
+      onClick={outsidePopups(onClick)}
+      onKeyDown={outsidePopups(onKeyDown)}
+      style={
+        touchHeight === undefined
+          ? ACTIVATE_STYLE
+          : { ...ACTIVATE_STYLE, minHeight: touchHeight }
+      }
     >
       {display}
     </button>
@@ -769,7 +785,8 @@ function multiOf(
   }: Readonly<FilterHeaderMultiProps>) {
     return (
       <Popover
-        role="menu"
+        role="dialog"
+        aria-label={label}
         part="filter-header-menu"
         className={menuClassName}
         trigger={multiTrigger(Button, label, summary, className)}

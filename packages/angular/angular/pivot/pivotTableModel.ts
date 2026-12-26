@@ -25,14 +25,25 @@ import {
   type PivotRow,
   type TableLabels,
 } from "@adapttable/core";
-import { resolveLabels } from "@adapttable/core/locale";
-import { PIVOT_ROW_COLUMN_KEY, pivotRowCaption } from "@adapttable/core/pivot";
+import {
+  PIVOT_ROW_COLUMN_KEY,
+  pivotLeafColumns,
+  pivotRowCaption,
+} from "@adapttable/core/pivot";
 
 import { AdaptPivotRowHeader } from "./rowHeader";
 
 export { PIVOT_ROW_COLUMN_KEY } from "@adapttable/core/pivot";
 
-import { PIVOT_ROW_INDENT, pivotTableLayout } from "@adapttable/core/binding";
+import {
+  PIVOT_LABELS,
+  PIVOT_ROW_INDENT,
+  pivotTableLayout,
+  resolveFeatureLabels,
+} from "@adapttable/core/binding";
+
+/** The strings a pivot reads: the base strings and its own. */
+const PIVOT_GROUPS = [PIVOT_LABELS] as const;
 
 /**
  * Options for {@link pivotTableModel}.
@@ -47,9 +58,10 @@ export interface PivotTableModelOptions {
    */
   fields?: readonly PivotField[];
   /**
-   * Localized labels. Only the pivot captions are read: the grand-total
-   * column's group header, the grand-total footer's caption, and the
-   * row-header column's own header when `rowHeader` is absent.
+   * Localized labels. Only the pivot captions are read: each measure's
+   * aggregation name, the grand-total column's group header, the grand-total
+   * footer's caption, and the row-header column's own header when `rowHeader`
+   * is absent.
    */
   labels?: TableLabels;
   /**
@@ -109,39 +121,24 @@ export function pivotTableModel(
   result: PivotResult,
   options: PivotTableModelOptions = {}
 ): PivotTableModel {
-  const {
-    fields,
-    renderRowHeader,
-    indent = PIVOT_ROW_INDENT,
-    rowHeader,
-  } = options;
-  const labels = resolveLabels(options.labels);
-  const layout = pivotTableLayout(result, { fields, labels });
-  // The host's row-header renderer, or the line's own caption when it has none.
-  const caption =
-    renderRowHeader ?? ((row: PivotRow) => pivotRowCaption(row, labels));
+  const labels = resolveFeatureLabels(options.labels, PIVOT_GROUPS);
+  const layout = pivotTableLayout(result, { fields: options.fields, labels });
+  const caption = (row: PivotRow) => pivotRowCaption(row, labels);
   const columns: ColumnDef<PivotRow>[] = [
     {
       key: PIVOT_ROW_COLUMN_KEY,
-      header: rowHeader ?? layout.rowHeaderLabel,
-      accessor: (row) => pivotRowCaption(row, labels),
+      header: options.rowHeader ?? layout.rowHeaderLabel,
+      accessor: caption,
       // The label as text, for every context that cannot render an element:
       // an export, an announcement, the clipboard. The cell draws the part.
-      formatValue: (row) => pivotRowCaption(row, labels),
+      formatValue: caption,
       cell: AdaptPivotRowHeader,
-      meta: { pivotIndent: indent, pivotCaption: caption },
+      meta: {
+        pivotIndent: options.indent ?? PIVOT_ROW_INDENT,
+        pivotCaption: options.renderRowHeader ?? caption,
+      },
     },
-    ...layout.leafColumns.map(({ key, index, header, group, leaf }) => ({
-      key,
-      header,
-      group,
-      mobileLabel: [...(group ?? []), header].join(" / "),
-      align: "end" as const,
-      accessor: (row: PivotRow) => row.cells[index],
-      // The leaf a column renders, for a host that needs to know which
-      // measure and which column path it is looking at.
-      meta: { pivotLeaf: leaf },
-    })),
+    ...pivotLeafColumns(layout),
   ];
   const summaryCells = layout.summaryCells as
     Partial<Record<string, unknown>> | undefined;

@@ -1,4 +1,4 @@
-import { scheduleTick } from "@adapttable/vue/adapter";
+import { isComposingKey, scheduleTick } from "@adapttable/vue/adapter";
 import {
   type ComponentPublicInstance,
   onMounted,
@@ -23,6 +23,9 @@ const OPEN_KEYS = new Set(["Enter", " ", "ArrowDown", "ArrowUp"]);
  *   dialog or menu stays open.
  * - The list mounts beside its combobox unless the caller portals it, so a
  *   click in the list is never a click outside the surface that owns it.
+ * - The list holds focus while it is open. When it closes with focus left
+ *   nowhere, the combobox takes it back, so what surrounds the select sees
+ *   focus leave from there.
  */
 export function useSelectControl(options: {
   readonly disabled: () => boolean;
@@ -80,7 +83,15 @@ export function useSelectControl(options: {
     if (open.value === next) return;
     open.value = next;
     options.onVisibleChange(next);
-    if (!next) return;
+    if (!next) {
+      scheduleTick(() => {
+        const root = combobox();
+        const focused = root?.ownerDocument.activeElement;
+        if (root && (!focused || focused === root.ownerDocument.body))
+          root.focus();
+      });
+      return;
+    }
     scheduleTick(() => {
       const id = combobox()?.getAttribute("aria-controls");
       const list = id ? document.getElementById(id) : null;
@@ -91,6 +102,11 @@ export function useSelectControl(options: {
       // The kit's own Escape listener sits on the same wrapper and was added
       // first, so the list has already closed when the event stops here.
       content.addEventListener("keydown", ownEscape);
+      // A list away from its field stands in the page's direction, not in the
+      // table's.
+      const field = combobox();
+      if (options.teleported() && field)
+        content.style.direction = getComputedStyle(field).direction;
       options.onListOpen?.(content);
     });
   };
@@ -107,7 +123,7 @@ export function useSelectControl(options: {
     keydown(event) {
       // Escape on the combobox closes its open list first and goes no further,
       // so the surface around it stays open.
-      if (event.key === "Escape" && open.value && !event.isComposing) {
+      if (event.key === "Escape" && open.value && !isComposingKey(event)) {
         event.stopPropagation();
         visibleChange(false);
         return;
@@ -117,7 +133,7 @@ export function useSelectControl(options: {
         options.disabled() ||
         !OPEN_KEYS.has(event.key) ||
         event.defaultPrevented ||
-        event.isComposing ||
+        isComposingKey(event) ||
         event.altKey ||
         event.ctrlKey ||
         event.metaKey

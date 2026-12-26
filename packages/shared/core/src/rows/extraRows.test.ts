@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   extraCoveredTableSlots,
-  extraHostFillStyle,
   type ExtraRow,
   extraRowsArmed,
   extraRowsForSection,
@@ -12,6 +11,7 @@ import {
   insertExtrasBeforeRows,
   isExtraEntry,
 } from "./extraRows";
+import { extraHostFillStyle } from "./rowPresentation";
 
 const ROWS = [
   { kind: "row" as const, key: "a" },

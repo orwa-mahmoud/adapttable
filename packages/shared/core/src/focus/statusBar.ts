@@ -85,12 +85,16 @@ export function statusBarItems(input: StatusBarItemsInput): StatusBarItem[] {
     total,
   });
   const showing = labels?.showing;
-  items.push({
-    key: "rows",
-    text: showing
-      ? showing({ from: fromIndex, to: toIndex, total })
-      : `Showing ${String(fromIndex)}–${String(toIndex)} of ${String(total)}`,
-  });
+  // Rows on screen under a total of 0 come from a source that cannot count
+  // them, and a range of nothing would contradict what the reader sees.
+  if (total > 0 || input.shown === 0) {
+    items.push({
+      key: "rows",
+      text: showing
+        ? showing({ from: fromIndex, to: toIndex, total })
+        : `Showing ${String(fromIndex)}–${String(toIndex)} of ${String(total)}`,
+    });
+  }
   if (input.selected > 0) {
     const selectedCount = labels?.selectedCount;
     items.push({

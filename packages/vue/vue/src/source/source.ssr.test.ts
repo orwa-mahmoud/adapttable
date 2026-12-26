@@ -88,7 +88,7 @@ describe("server-safe sources", () => {
                 columns,
                 locale,
                 urlAdapter: createMemoryAdapter(""),
-                defaults: { sortBy: "nameEn", sortDir: "asc" },
+                defaults: { sortLevels: [{ key: "nameEn", dir: "asc" }] },
                 forceMobile: false,
               });
               return () =>

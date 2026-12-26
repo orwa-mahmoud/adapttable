@@ -17,6 +17,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import {
   filters,
   filtersWith,
@@ -105,8 +106,7 @@ function table(
         { key: "score", header: "Score" },
       ],
       rowKey: (row) => row.id,
-      features: [filters(defs, { mode, tree: true })],
-      urlSync: false,
+      features: [cards(), filters(defs, { mode, tree: true })],
       forceMobile: false,
       ...extra,
     })
@@ -120,7 +120,6 @@ describe("shadcn full filter panel", () => {
         data,
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
       })
     );
     expect(absent.root.querySelector(part("filters-button"))).toBeNull();
@@ -374,7 +373,6 @@ describe("shadcn full filter panel", () => {
           columns: [{ key: "name" }],
           rowKey: (row) => row.id,
           features: features.value,
-          urlSync: false,
         })
       );
       get<HTMLButtonElement>(root, part("filters-button")).click();
@@ -389,7 +387,9 @@ describe("shadcn full filter panel", () => {
   );
 
   it("keeps a complete filter panel in mobile cards and renders a closed SSR trigger", async () => {
-    const { root } = table("drawer", { forceMobile: true });
+    const { root } = table("drawer", {
+      forceMobile: true,
+    });
     expect(root.querySelector("table")).toBeNull();
     get<HTMLButtonElement>(root, part("filters-button")).click();
     await settle();
@@ -402,7 +402,6 @@ describe("shadcn full filter panel", () => {
             columns: [{ key: "name" }],
             rowKey: (row) => row.id,
             features: [filters(defs, { mode: "drawer" })],
-            urlSync: false,
           }),
       })
     );

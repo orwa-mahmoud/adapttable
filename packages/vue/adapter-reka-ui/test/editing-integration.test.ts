@@ -29,7 +29,6 @@ function mount(
         data: [row],
         columns: [column],
         rowKey: (item) => item.id,
-        urlSync: false,
         forceMobile: false,
         features,
         classNames: {
@@ -112,7 +111,7 @@ describe("Reka editing feature fills", () => {
     expect(document.activeElement).toBe(find(host, part("edit-cell-activate")));
   });
 
-  it("uses a real CheckboxRoot for boolean drafts and commits a boolean once", async () => {
+  it("uses a real CheckboxRoot for a boolean and saves its tick at once", async () => {
     const commit = vi.fn();
     const host = mount([editing<Row>(commit)], {
       key: "active",
@@ -124,9 +123,7 @@ describe("Reka editing feature fills", () => {
     expect(checkbox.getAttribute("aria-checked")).toBe("true");
     checkbox.click();
     await flush();
-    expect(checkbox.getAttribute("aria-checked")).toBe("false");
-    key(checkbox, "Enter");
-    await flush();
+    expect(checkbox.isConnected).toBe(false);
     expect(commit).toHaveBeenCalledExactlyOnceWith(row, "active", false);
   });
 

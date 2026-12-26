@@ -67,7 +67,7 @@ function liveTable(apply: Record<string, unknown> = {}) {
     apply: {
       setPage: vi.fn(),
       setFilters: vi.fn(),
-      setSort: vi.fn(),
+      setSortLevels: vi.fn(),
       ...apply,
     },
   });
@@ -87,8 +87,8 @@ const FILTER_ACTIVE = {
 };
 
 const SORT_SALARY = {
-  key: "view.setSort",
-  args: { key: "salary", dir: "desc" as const },
+  key: "view.setSortLevels",
+  args: { levels: [{ key: "salary", dir: "desc" as const }] },
   idempotencyKey: "sort-salary",
 };
 
@@ -191,12 +191,12 @@ describe("phase-bound action execution", () => {
     const setFilters = vi.fn(() => {
       state.revision += 1;
     });
-    const setSort = vi.fn(() => {
+    const setSortLevels = vi.fn(() => {
       state.revision += 1;
     });
     const session = createAgentSession({
       observe: () => observation({ viewRevision: state.revision }),
-      apply: { setFilters, setSort },
+      apply: { setFilters, setSortLevels },
     });
     const context = phaseContext(session, "turn-1", 0);
 
@@ -208,7 +208,9 @@ describe("phase-bound action execution", () => {
 
     expect(results.map((entry) => entry.ok)).toEqual([true, true]);
     expect(setFilters).toHaveBeenCalledTimes(1);
-    expect(setSort).toHaveBeenCalledWith("salary", "desc");
+    expect(setSortLevels).toHaveBeenCalledWith([
+      { key: "salary", dir: "desc" },
+    ]);
     expect(execution.revision()).toBe(3);
   });
 
@@ -224,10 +226,10 @@ describe("phase-bound action execution", () => {
         state.revision += 1;
       });
     });
-    const setSort = vi.fn();
+    const setSortLevels = vi.fn();
     const session = createAgentSession({
       observe: () => observation({ viewRevision: state.revision }),
-      apply: { setFilters, setSort },
+      apply: { setFilters, setSortLevels },
     });
     const context = phaseContext(session, "turn-1", 0);
 
@@ -239,15 +241,15 @@ describe("phase-bound action execution", () => {
 
     expect(results[0]?.ok).toBe(true);
     expect(results[1]?.error?.code).toBe("revision-mismatch");
-    expect(setSort).not.toHaveBeenCalled();
+    expect(setSortLevels).not.toHaveBeenCalled();
   });
 
   it("refuses a whole plan whose opening view the table has left", async () => {
     // A plan written for a view the reader has since moved past applies none
     // of itself.
     const setFilters = vi.fn();
-    const setSort = vi.fn();
-    const { session, state } = liveTable({ setFilters, setSort });
+    const setSortLevels = vi.fn();
+    const { session, state } = liveTable({ setFilters, setSortLevels });
     const context = phaseContext(session, "turn-1", 0);
 
     // The edit a person made while the backend was writing this plan.
@@ -264,7 +266,7 @@ describe("phase-bound action execution", () => {
       "revision-mismatch",
     ]);
     expect(setFilters).not.toHaveBeenCalled();
-    expect(setSort).not.toHaveBeenCalled();
+    expect(setSortLevels).not.toHaveBeenCalled();
   });
 
   it("refuses the next action when an outside change lands between two of them", async () => {
@@ -272,10 +274,10 @@ describe("phase-bound action execution", () => {
     const setFilters = vi.fn(() => {
       state.revision += 1;
     });
-    const setSort = vi.fn();
+    const setSortLevels = vi.fn();
     const session = createAgentSession({
       observe: () => observation({ viewRevision: state.revision }),
-      apply: { setFilters, setSort },
+      apply: { setFilters, setSortLevels },
     });
     const context = phaseContext(session, "turn-1", 0);
     const execution = createTurnExecution(session, context);
@@ -290,7 +292,7 @@ describe("phase-bound action execution", () => {
 
     expect(applied[0]?.ok).toBe(true);
     expect(after[0]?.error?.code).toBe("revision-mismatch");
-    expect(setSort).not.toHaveBeenCalled();
+    expect(setSortLevels).not.toHaveBeenCalled();
   });
 
   it("carries proven progress into a later phase answered on the older view", async () => {
@@ -298,10 +300,10 @@ describe("phase-bound action execution", () => {
     const setFilters = vi.fn(() => {
       state.revision += 1;
     });
-    const setSort = vi.fn();
+    const setSortLevels = vi.fn();
     const session = createAgentSession({
       observe: () => observation({ viewRevision: state.revision }),
-      apply: { setFilters, setSort },
+      apply: { setFilters, setSortLevels },
     });
     // Both phases were prepared before anything applied, so both name 1.
     const first = phaseContext(session, "turn-1", 0);
@@ -321,7 +323,9 @@ describe("phase-bound action execution", () => {
     // The sort's phase named revision 1, but this turn's own filter moved the
     // table to 2, and that movement is accounted for — so the sort still runs.
     expect(dependent[0]?.ok).toBe(true);
-    expect(setSort).toHaveBeenCalledWith("salary", "desc");
+    expect(setSortLevels).toHaveBeenCalledWith([
+      { key: "salary", dir: "desc" },
+    ]);
   });
 
   it("rebases onto a phase answered against a newer view", async () => {

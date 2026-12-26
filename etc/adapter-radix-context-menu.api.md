@@ -5,9 +5,10 @@
 ```ts
 
 import { AdapterContextMenuFeature } from '@adapttable/react/adapter';
+import { RowTypedFactory } from '@adapttable/react';
 
 // @public
-export const contextMenu: AdapterContextMenuFeature;
+export const contextMenu: RowTypedFactory<AdapterContextMenuFeature>;
 
 // (No @packageDocumentation comment for this package)
 

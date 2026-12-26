@@ -4,11 +4,11 @@
 
 ```ts
 
-import { BulkAction } from '@adapttable/react/features';
-import { StaticTableFeature } from '@adapttable/react/adapter';
+import { BulkAction } from '@adapttable/react';
+import { StaticTableFeature } from '@adapttable/react';
 
 // @public
-export function bulkActions(actions: readonly BulkAction[]): StaticTableFeature;
+export const bulkActions: (actions: readonly BulkAction[]) => StaticTableFeature;
 
 // (No @packageDocumentation comment for this package)
 

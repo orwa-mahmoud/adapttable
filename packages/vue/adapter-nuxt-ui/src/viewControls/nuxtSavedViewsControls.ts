@@ -1,5 +1,6 @@
 import {
   type DataTableClassNames,
+  isComposingKey,
   managedOverlayPanel,
   type SavedViewsMenuSlots,
   type SavedViewsPanelSlots,
@@ -7,8 +8,9 @@ import {
 } from "@adapttable/vue/adapter";
 import UBadge from "@nuxt/ui/components/Badge.vue";
 import UCard from "@nuxt/ui/components/Card.vue";
-import { h, normalizeClass, shallowRef } from "vue";
+import { Fragment, h, normalizeClass, shallowRef } from "vue";
 
+import { withNuxtHint } from "../controls/hint";
 import NuxtButton from "../controls/NuxtButton.vue";
 import NuxtInput from "../controls/NuxtInput.vue";
 import NuxtManagedPopover from "../controls/NuxtManagedPopover";
@@ -43,6 +45,8 @@ export function createNuxtSavedViewsMenuSlots(): SavedViewsMenuSlots {
         className: normalizeClass(className),
       });
     },
+    Error: ({ attrs, text }) =>
+      h("div", { ...attrs, style: { color: "var(--ui-error)" } }, text),
     Panel: managedOverlayPanel((control) =>
       h(NuxtManagedPopover, {
         control,
@@ -51,6 +55,33 @@ export function createNuxtSavedViewsMenuSlots(): SavedViewsMenuSlots {
       })
     ),
   };
+}
+
+type RowProps = Parameters<SavedViewsPanelSlots["Row"]>[0];
+
+/** One of a view's buttons, with its hint. */
+function viewControl(
+  control: RowProps["controls"][number],
+  className: string | undefined,
+  style: RowProps["layout"]["control"]
+) {
+  const disabled = !control.onPress;
+  const own = {
+    class: className,
+    "aria-label": control.label,
+    "aria-pressed": control.pressed,
+    disabled,
+    onClick: control.onPress,
+    style,
+    color: control.danger ? "error" : "neutral",
+  };
+  const icon = () => control.icon;
+  return h(Fragment, { key: control.key }, [
+    withNuxtHint(
+      { text: control.label, name: control.label, disabled },
+      (hint) => h(NuxtButton, { attrs: { ...hint, ...own } }, icon)
+    ),
+  ]);
 }
 
 export function nuxtSavedViewsPanelSlots(
@@ -102,16 +133,20 @@ export function nuxtSavedViewsPanelSlots(
             [
               props.isEditing
                 ? props.name
-                : h(
-                    NuxtButton,
-                    {
-                      attrs: {
-                        title: props.applyLabel,
-                        class: names().viewsItem,
-                        onClick: props.onApply,
-                      },
-                    },
-                    () => props.name
+                : withNuxtHint(
+                    { text: props.applyLabel, name: props.viewName },
+                    (hint) =>
+                      h(
+                        NuxtButton,
+                        {
+                          attrs: {
+                            ...hint,
+                            class: names().viewsItem,
+                            onClick: props.onApply,
+                          },
+                        },
+                        () => props.name
+                      )
                   ),
               props.isDefault
                 ? h(
@@ -144,23 +179,7 @@ export function nuxtSavedViewsPanelSlots(
               style: props.layout.controls,
             },
             props.controls.map((control) =>
-              h(
-                NuxtButton,
-                {
-                  key: control.key,
-                  attrs: {
-                    class: names().viewsDelete,
-                    title: control.label,
-                    "aria-label": control.label,
-                    "aria-pressed": control.pressed,
-                    disabled: !control.onPress,
-                    onClick: control.onPress,
-                    style: props.layout.control,
-                    color: control.danger ? "error" : "neutral",
-                  },
-                },
-                () => control.icon
-              )
+              viewControl(control, names().viewsDelete, props.layout.control)
             )
           ),
         ]
@@ -172,7 +191,9 @@ export function nuxtSavedViewsPanelSlots(
           attrs: {
             ref: props.ref,
             onKeydown: (event: KeyboardEvent) => {
-              if (event.isComposing) return;
+              // What stands around the field closes on the Escape after this one.
+              if (event.key === "Escape") event.stopPropagation();
+              if (isComposingKey(event)) return;
               if (event.key === "Enter") {
                 event.preventDefault();
                 props.onCommit();

@@ -3,6 +3,7 @@
  * the stages produced: the chrome they pass on and the feature state they
  * publish, read by key.
  */
+
 import type { FeatureStateKey } from "@adapttable/core/binding";
 import { render } from "@testing-library/react";
 import type { ReactNode } from "react";

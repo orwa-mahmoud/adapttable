@@ -3,8 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { h, KeepAlive, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { cellSpan } from "../src/cell-span";
 import { columnGroups } from "../src/column-groups";
+import { columnLayout } from "../src/column-layout";
 import { extraRows } from "../src/extra-rows";
 import { grouping } from "../src/grouping";
 import { pinnedSummaryRows } from "../src/pinned-summary-rows";
@@ -35,11 +37,10 @@ const columns: readonly ColumnInput<Row>[] = [
   },
 ];
 const base: DataTableProps<Row> = {
-  features: [selection()],
+  features: [columnLayout(), selection()],
   data: rows,
   columns,
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: false,
   summaryRow: aggregate<Row>({ amount: "sum" }),
   defaultColumnLayout: { pinned: { team: "start" } },
@@ -58,6 +59,7 @@ describe("dedicated expansion column", () => {
     "accounts for grouped headers, data pins, summary pads and detail spans in %s",
     async (dir) => {
       const features = [
+        columnLayout(),
         columnGroups(),
         selection(),
         rowDetail<Row>((row) => h("p", `Detail ${row.id}`)),
@@ -110,7 +112,11 @@ describe("dedicated expansion column", () => {
         find<HTMLTableCellElement>(view.host, part("detail-cell")).colSpan
       ).toBe(6);
       expect(find(view.host, part("detail-cell")).textContent).toBe("Detail a");
-      props.value = { ...props.value, forceMobile: true };
+      props.value = {
+        ...props.value,
+        features: [cards(), ...(props.value.features ?? [])],
+        forceMobile: true,
+      };
       await tick();
       expect(view.host.querySelector(part("expand-cell"))).toBeNull();
       expect(view.host.querySelector(part("expand-header"))).toBeNull();
@@ -127,6 +133,7 @@ describe("dedicated expansion column", () => {
     const props = shallowRef<DataTableProps<Row>>({
       ...base,
       features: [
+        columnLayout(),
         selection(),
         rowDetail<Row>((row) => `Detail ${row.id}`),
         cellSpan<Row>(({ row, column }) =>
@@ -172,6 +179,7 @@ describe("dedicated expansion column", () => {
       h(DataTable<Row>, {
         ...base,
         features: [
+          columnLayout(),
           selection(),
           grouping<Row>(["team"], {
             groupAggregates: aggregate<Row>({ amount: "sum" }),
@@ -195,6 +203,7 @@ describe("dedicated expansion column", () => {
     const request = vi.fn();
     const shown = shallowRef(true);
     const features = shallowRef([
+      columnLayout(),
       rowDetail<Row>((row) => row.id, {
         expandedRowIds: ids,
         onExpandedRowIdsChange: request,
@@ -277,6 +286,7 @@ describe("dedicated expansion column", () => {
         defaults: { limit: 50 },
         paginationMode: "infinite",
         features: [
+          columnLayout(),
           rowDetail<Row>((row) => row.id, { defaultExpandedRowIds: ["0"] }),
           virtualize({
             maxHeight: 160,

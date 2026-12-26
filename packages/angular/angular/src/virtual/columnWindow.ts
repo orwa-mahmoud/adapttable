@@ -5,23 +5,15 @@
  * hold the rest open. Pinned columns always render, and the spacers are
  * logical (leading / trailing), so a wide RTL table scrolls correctly.
  */
-import {
-  type ColumnDef,
-  type MaybeSignal,
-  readMaybe,
-} from "@adapttable/angular";
-import { type ColumnViewport } from "@adapttable/core/binding";
+import type { ColumnDef, MaybeSignal } from "@adapttable/angular";
 import {
   assertInInjectionContext,
-  computed,
-  effect,
   inject,
   Injector,
   type Signal,
-  signal,
 } from "@angular/core";
 
-import { readWindowMath } from "../layout/windowMathSlot";
+import { columnWindowOver } from "./tableColumnWindow";
 
 /**
  * Options for {@link injectColumnWindow}.
@@ -73,53 +65,8 @@ export function injectColumnWindow<TRow>(
   options: ColumnWindowOptions<TRow>
 ): Signal<ColumnWindow<TRow>> {
   if (!options.injector) assertInInjectionContext(injectColumnWindow);
-  const injector = options.injector ?? inject(Injector);
-  const viewport = signal<ColumnViewport>(
-    { start: 0, width: 0 },
-    {
-      equal: (left, right) =>
-        left.start === right.start && left.width === right.width,
-    }
-  );
-  effect(
-    (onCleanup) => {
-      if (!readMaybe(options.enabled)) return;
-      const element = options.getScrollElement();
-      if (!element) return;
-      const readViewport = readWindowMath()?.readColumnViewport;
-      if (!readViewport) return;
-      const read = (): void => {
-        viewport.set(readViewport(element));
-      };
-      read();
-      element.addEventListener("scroll", read, { passive: true });
-      const observer =
-        typeof ResizeObserver === "undefined" ? null : new ResizeObserver(read);
-      observer?.observe(element);
-      onCleanup(() => {
-        element.removeEventListener("scroll", read);
-        observer?.disconnect();
-      });
-    },
-    { injector }
-  );
-  return computed(() => {
-    const columns = options.columns();
-    const enabled = readMaybe(options.enabled);
-    if (!enabled) {
-      return { enabled: false, columns, paddingStart: 0, paddingEnd: 0 };
-    }
-    const plan = readWindowMath()?.columnWindowPlan;
-    if (!plan) {
-      return { enabled: false, columns, paddingStart: 0, paddingEnd: 0 };
-    }
-    return plan({
-      columns,
-      enabled,
-      viewport: viewport(),
-      widths: options.widths?.(),
-      pinnedKeys: options.pinnedKeys?.(),
-      overscan: options.overscan,
-    });
+  return columnWindowOver<ColumnDef<TRow>>({
+    ...options,
+    injector: options.injector ?? inject(Injector),
   });
 }

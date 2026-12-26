@@ -1,9 +1,11 @@
 import type { SelectionState } from "@adapttable/react";
 import {
+  ExpandChevron,
   type ExtraEntry,
   type GroupAggregateOps,
   type GroupedFlatEntry,
   groupIndentStyle,
+  groupRowParts,
   groupSelectionState,
   GroupToggleSpacer,
   isExtraEntry,
@@ -12,8 +14,8 @@ import {
 import { Button, Checkbox, Space, Typography } from "antd";
 import type { CSSProperties, MouseEventHandler, ReactNode } from "react";
 
-import { ChevronRightIcon } from "../icons";
 import { GroupMoreButton } from "./kitControls";
+import { useMobileTarget } from "./mobileTarget";
 
 /** Marker field on synthetic antd dataSource rows that represent a group header. */
 export const ADAPTTABLE_GROUP = "__adapttableGroup" as const;
@@ -49,13 +51,18 @@ export interface AdaptTableGroupRow {
 /** Marker field on synthetic antd dataSource rows that represent an extra slot. */
 export const ADAPTTABLE_EXTRA = "__adapttableExtra" as const;
 
-/** Synthetic dataSource record for a separator or full-width extra row. */
+/**
+ * Synthetic dataSource record for a separator, a full-width extra row, or the
+ * space of the entries outside a window.
+ */
 export interface AdaptTableExtraRow {
   [ADAPTTABLE_EXTRA]: true;
   /** Stable key for the entry. */
   key: string;
-  /** Whether the extra row is a separator or spans the full width. */
-  extraKind: "separator" | "fullWidth";
+  /** Whether the row is a separator, spans the full width or only holds space. */
+  extraKind: "separator" | "fullWidth" | "spacer";
+  /** A spacer's height, in pixels. */
+  height?: number;
   /** Renders the row's content. */
   render?: () => ReactNode;
 }
@@ -99,8 +106,18 @@ function toExtraDataRecord(entry: ExtraEntry): AdaptTableExtraRow {
   };
 }
 
-/** Map a group header, footer, or more-row onto an antd dataSource record. */
-function toGroupDataRecord<TRow>(
+/** The space of the entries on one side of the window; none when it is empty. */
+function spacerRecords(
+  side: "top" | "bottom",
+  height: number
+): AdaptTableExtraRow[] {
+  if (height <= 0) return [];
+  const key = `adapttable-spacer-${side}`;
+  return [{ [ADAPTTABLE_EXTRA]: true, key, extraKind: "spacer", height }];
+}
+
+/** A group header, footer or more-row, as antd's row and card read it. */
+export function toGroupDataRecord<TRow>(
   entry: Exclude<GroupedFlatEntry<TRow>, ExtraEntry | { kind: "row" }>
 ): AdaptTableGroupRow {
   return {
@@ -153,6 +170,22 @@ export function buildGroupedDataSource<TRow>(
   return records;
 }
 
+/**
+ * The records of the entries in a window, between the space of those above it
+ * and the space of those below.
+ */
+export function buildWindowedDataSource<TRow>(
+  entries: readonly GroupedFlatEntry<TRow>[],
+  paddingTop: number,
+  paddingBottom: number
+): GroupedDataRecord<TRow>[] {
+  return [
+    ...spacerRecords("top", paddingTop),
+    ...buildGroupedDataSource(entries),
+    ...spacerRecords("bottom", paddingBottom),
+  ];
+}
+
 /** Stable rowKey for grouped or plain records. */
 export function groupedRowKey<TRow>(
   record: GroupedDataRecord<TRow>,
@@ -169,10 +202,13 @@ export function groupedRowKey<TRow>(
  */
 export function GroupToggle({
   collapsed,
+  name,
   labels,
   onClick,
 }: Readonly<{
   collapsed: boolean;
+  /** The group the button folds. */
+  name: string;
   labels: Pick<Required<TableLabels>, "expandGroup" | "collapseGroup">;
   onClick: MouseEventHandler<HTMLElement>;
 }>) {
@@ -181,22 +217,13 @@ export function GroupToggle({
     <Button
       type="text"
       size="small"
+      // A touch target in a group card; the kit's size in the table.
+      style={useMobileTarget()}
       data-adapttable-part="group-toggle"
       aria-expanded={expanded}
-      aria-label={expanded ? labels.collapseGroup : labels.expandGroup}
+      aria-label={`${expanded ? labels.collapseGroup : labels.expandGroup}: ${name}`}
       onClick={onClick}
-      icon={
-        <span
-          aria-hidden="true"
-          style={{
-            display: "inline-flex",
-            transition: "transform 0.2s",
-            transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
-          }}
-        >
-          <ChevronRightIcon size={14} />
-        </span>
-      }
+      icon={<ExpandChevron open={expanded} />}
     />
   );
 }
@@ -223,6 +250,7 @@ export function GroupHeaderCell({
   labels,
   onToggle,
   onShowMore,
+  columnKey,
   aggregate,
 }: Readonly<{
   group: AdaptTableGroupRow;
@@ -230,6 +258,8 @@ export function GroupHeaderCell({
   onToggle: () => void;
   /** Reveal the next page of groups, or of one group's rows. */
   onShowMore?: (entry: { scope: "groups" | "rows"; groupKey?: string }) => void;
+  /** The column the total belongs to. */
+  columnKey?: string;
   aggregate?: ReactNode;
 }>) {
   return (
@@ -245,6 +275,7 @@ export function GroupHeaderCell({
       ) : (
         <GroupToggle
           collapsed={group.collapsed}
+          name={group.label}
           labels={labels}
           onClick={(event) => {
             event.stopPropagation();
@@ -279,6 +310,7 @@ export function GroupHeaderCell({
           type="secondary"
           style={GROUP_FIGURE_STYLE}
           data-adapttable-part="group-aggregate"
+          data-column={columnKey}
         >
           {aggregate}
         </Typography.Text>
@@ -298,8 +330,11 @@ export function GroupSelectionCheckbox({
   labels: Required<TableLabels>;
 }>) {
   const state = groupSelectionState(group.leafIds, selection.selectedIds);
+  const target = useMobileTarget();
   return (
     <Checkbox
+      // A touch target in a group card; antd's own size in the table.
+      style={target && { ...target, alignItems: "center" }}
       data-adapttable-part="group-select"
       // Name the GROUP, not a row: "Select all: <group>" — the generic
       // row label made every group checkbox indistinguishable.
@@ -309,6 +344,14 @@ export function GroupSelectionCheckbox({
       onChange={() => selection.toggleGroupLeaves(group.leafIds)}
     />
   );
+}
+
+/** Which of a group's three cards this row is. */
+function groupCardKind(
+  group: AdaptTableGroupRow
+): "group" | "groupFooter" | "groupMore" {
+  if (group.more !== undefined) return "groupMore";
+  return group.footer === true ? "groupFooter" : "group";
 }
 
 /**
@@ -330,9 +373,11 @@ export function GroupHeaderCard({
   selection?: SelectionState | null;
   aggregateNodes?: ReactNode;
 }>) {
+  const kind = groupCardKind(group);
+  const isHeader = kind === "group";
   return (
     <div
-      data-adapttable-part="group-card"
+      data-adapttable-part={groupRowParts(kind).card}
       style={{
         display: "flex",
         flexWrap: "wrap",
@@ -340,23 +385,30 @@ export function GroupHeaderCard({
         gap: 8,
         padding: "8px 12px",
         fontWeight: 600,
+        // A long label wraps inside the card.
+        overflowWrap: "anywhere",
       }}
     >
-      {selection ? (
+      {selection && isHeader ? (
         <GroupSelectionCheckbox
           group={group}
           selection={selection}
           labels={labels}
         />
       ) : null}
-      <GroupToggle
-        collapsed={group.collapsed}
-        labels={labels}
-        onClick={(event) => {
-          event.stopPropagation();
-          onToggle();
-        }}
-      />
+      {isHeader ? (
+        <GroupToggle
+          collapsed={group.collapsed}
+          name={group.label}
+          labels={labels}
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggle();
+          }}
+        />
+      ) : (
+        <GroupToggleSpacer />
+      )}
       {group.more ? (
         <GroupMoreButton
           scope={group.more.scope}
@@ -367,16 +419,18 @@ export function GroupHeaderCard({
         />
       ) : (
         <Typography.Text strong data-adapttable-part="group-label">
-          {group.label}
+          {group.footer === true ? labels.groupTotal(group.label) : group.label}
         </Typography.Text>
       )}
-      <Typography.Text
-        type="secondary"
-        style={GROUP_FIGURE_STYLE}
-        data-adapttable-part="group-count"
-      >
-        {labels.groupCount(group.count)}
-      </Typography.Text>
+      {isHeader ? (
+        <Typography.Text
+          type="secondary"
+          style={GROUP_FIGURE_STYLE}
+          data-adapttable-part="group-count"
+        >
+          {labels.groupCount(group.count)}
+        </Typography.Text>
+      ) : null}
       {aggregateNodes}
     </div>
   );

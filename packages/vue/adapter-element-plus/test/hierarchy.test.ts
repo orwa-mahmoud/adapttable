@@ -5,6 +5,7 @@ import * as features from "@adapttable/vue/features";
 import { describe, expect, it, vi } from "vitest";
 import { h, nextTick, shallowRef } from "vue";
 
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { grouping } from "../src/grouping";
 import { nestedTable, rowDetail, useRowExpansion } from "../src/row-detail";
@@ -32,7 +33,6 @@ const base = {
   data: rows,
   columns,
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   forceMobile: false,
   searchable: false,
 };
@@ -71,6 +71,7 @@ describe("Element Plus hierarchy features", () => {
       const view = fixture({
         forceMobile: mobile,
         features: [
+          cards(),
           selectionFeature(),
           grouping<Row>("team", {
             groupFooters: true,
@@ -132,6 +133,7 @@ describe("Element Plus hierarchy features", () => {
       const view = fixture({
         forceMobile: mobile,
         features: [
+          cards(),
           selectionFeature({
             selectedIds,
             onSelectionChange: update,
@@ -164,6 +166,7 @@ describe("Element Plus hierarchy features", () => {
         {
           forceMobile: mobile,
           features: [
+            cards(),
             tree<Row>({ getParentId: (row) => row.parent }),
             rowDetail<Row>(detail),
           ],
@@ -308,7 +311,6 @@ describe("Element Plus hierarchy features", () => {
                 columns,
                 rowKey: (child) => child.id,
                 searchable: false,
-                urlSync: false,
               }),
           }),
           { defaultExpandedRowIds: ["a"] }
@@ -329,6 +331,7 @@ describe("Element Plus hierarchy features", () => {
       const { root } = fixture({
         forceMobile: mobile,
         features: [
+          cards(),
           rowDetail<Row>((row) => h("aside", `Details for ${row.name}`)),
         ],
       });

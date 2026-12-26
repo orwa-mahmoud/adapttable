@@ -9,6 +9,7 @@ export const NativeLoadingState = /* @__PURE__ */ withProps(
     readonly rows: number;
     readonly columns: number;
     readonly mobile: boolean;
+    readonly underHeader?: boolean;
     readonly classNames: DataTableClassNames;
   }): VNodeChild {
     const names = props.classNames;
@@ -46,6 +47,7 @@ export const NativeLoadingState = /* @__PURE__ */ withProps(
         {
           "data-adapttable-part": "loading-cards",
           class: names.loadingCards,
+          style: { display: "grid", gap: "0.75rem" },
           "aria-hidden": "true",
         },
         rows.map((row) =>
@@ -55,6 +57,14 @@ export const NativeLoadingState = /* @__PURE__ */ withProps(
               key: row,
               "data-adapttable-part": "loading-card",
               class: names.loadingCard,
+              style: {
+                display: "grid",
+                gap: "0.5rem",
+                padding: "1rem",
+                border:
+                  "1px solid color-mix(in srgb, currentColor 12%, transparent)",
+                borderRadius: "0.5rem",
+              },
             },
             columns.slice(0, 4).map(line)
           )
@@ -69,26 +79,28 @@ export const NativeLoadingState = /* @__PURE__ */ withProps(
         "aria-hidden": "true",
       },
       [
-        h("thead", [
-          h(
-            "tr",
-            {
-              "data-adapttable-part": "loading-header-row",
-              class: names.loadingHeaderRow,
-            },
-            columns.map((column) =>
+        props.underHeader
+          ? null
+          : h("thead", [
               h(
-                "th",
+                "tr",
                 {
-                  key: column,
-                  "data-adapttable-part": "loading-header-cell",
-                  class: names.loadingHeaderCell,
+                  "data-adapttable-part": "loading-header-row",
+                  class: names.loadingHeaderRow,
                 },
-                [line(column)]
-              )
-            )
-          ),
-        ]),
+                columns.map((column) =>
+                  h(
+                    "th",
+                    {
+                      key: column,
+                      "data-adapttable-part": "loading-header-cell",
+                      class: names.loadingHeaderCell,
+                    },
+                    [line(column)]
+                  )
+                )
+              ),
+            ]),
         h(
           "tbody",
           rows.map((row) =>
@@ -116,5 +128,5 @@ export const NativeLoadingState = /* @__PURE__ */ withProps(
       ]
     );
   },
-  ["rows", "columns", "mobile", "classNames"]
+  ["rows", "columns", "mobile", "underHeader", "classNames"]
 );

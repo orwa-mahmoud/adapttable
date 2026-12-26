@@ -7,8 +7,8 @@ The native table renders page controls for `paginationMode="paged"`. `defaults.l
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 
 interface Person {
   id: string;
@@ -24,6 +24,7 @@ const columns: ColumnDef<Person>[] = [
   { key: "score", sortable: true },
 ];
 const rowKey = (row: Person) => row.id;
+const features = [urlState({ key: "people" })];
 </script>
 
 <template>
@@ -32,18 +33,24 @@ const rowKey = (row: Person) => row.id;
     :columns="columns"
     :row-key="rowKey"
     table-label="People"
-    url-key="people"
     pagination-mode="paged"
     :defaults="{ limit: 10 }"
+    :features="features"
   />
 </template>
 ```
 
-Use `paginationMode="infinite"` for the infinite layout. A frontend source pages its supplied rows locally; a server source receives the query and publishes the returned rows and total. A total is the number of matching rows, not the length of the current page. The table never creates your endpoint.
+Use `paginationMode="infinite"` for the infinite layout. A frontend source pages its supplied rows locally; a server source receives the query and publishes the returned rows and total. A `useServerData` or `useQuerySource` source pages as the table says, unless it was given a `paginationMode` of its own; load-more over one starts from the first page. A total is the number of matching rows, not the length of the current page. The table never creates your endpoint.
 
-Changing search or filters resets the query to the first page. Give independent tables distinct `urlKey` values, or set `urlSync="false"` for local-only state. Mobile cards use infinite loading in place of the desktop pager; see [mobile cards](./mobile-cards.md) and [data tiers](./data-tiers.md).
+An endpoint that pages by cursor hands `useServerData` its `nextCursor` and declares `supports: { cursor: true }`. With `total: 0` the pager counts the pages visited plus the next one and shows no row range.
+
+Changing search or filters resets the query to the first page. `urlState({ key })` keeps the page in the address; give independent tables distinct keys, or leave the feature out for local-only state. With `cards()` and the default `paginationMode="auto"`, mobile cards use infinite loading in place of the desktop pager; see [mobile cards](./mobile-cards.md) and [data tiers](./data-tiers.md).
 
 ## Draw your own pager
+
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
 
 `:pager="false"` leaves the built-in pager out while the table keeps paging
 the same source, URL keys and agent commands included. To place the kit's
@@ -52,8 +59,11 @@ pager elsewhere, link the table and bind the kit's `PaginationFooter` to
 
 ```vue
 <script setup lang="ts">
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable, PaginationFooter } from "@adapttable/vue-unstyled"; // every kit exports its pager
+import {
+  DataTable,
+  PaginationFooter, // every kit exports its pager
+  type ColumnDef,
+} from "@adapttable/vue-unstyled";
 import { usePagination, useTableLink } from "@adapttable/vue/features";
 
 interface Invoice {

@@ -27,6 +27,9 @@ import {
   type CSSProperties,
   forwardRef,
   type ReactElement,
+  type RefObject,
+  useEffect,
+  useRef,
   useState,
 } from "react";
 
@@ -55,7 +58,6 @@ export function buttonOfType(
     },
     ref
   ) {
-    "use no memo";
     let type: AntButtonType = "default";
     if (variant === "text") type = quiet;
     else if (variant === "filled") type = "primary";
@@ -82,37 +84,37 @@ export const Button = /* @__PURE__ */ buttonOfType("link");
 export const TextButton = /* @__PURE__ */ buttonOfType("text");
 
 /** A glyph button: text type unless the binding asks otherwise. */
-export const IconButton = forwardRef<HTMLButtonElement, KitIconButtonProps>(
-  function IconButton(
-    {
-      elementRef,
-      variant,
-      tone,
-      fullWidth: _fullWidth,
-      justify: _justify,
-      busy,
-      type: htmlType = "button",
-      ...rest
-    },
-    ref
-  ) {
-    "use no memo";
-    let type: AntButtonType = "text";
-    if (variant === "outlined") type = "default";
-    else if (variant === "filled") type = "primary";
-    return (
-      <AntButton
-        ref={mergeRefs(ref, elementRef)}
-        htmlType={htmlType}
-        size="small"
-        type={type}
-        danger={tone === "danger"}
-        loading={busy}
-        {...rest}
-      />
-    );
-  }
-);
+export const IconButton = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitIconButtonProps
+>(function IconButton(
+  {
+    elementRef,
+    variant,
+    tone,
+    fullWidth: _fullWidth,
+    justify: _justify,
+    busy,
+    type: htmlType = "button",
+    ...rest
+  },
+  ref
+) {
+  let type: AntButtonType = "text";
+  if (variant === "outlined") type = "default";
+  else if (variant === "filled") type = "primary";
+  return (
+    <AntButton
+      ref={mergeRefs(ref, elementRef)}
+      htmlType={htmlType}
+      size="small"
+      type={type}
+      danger={tone === "danger"}
+      loading={busy}
+      {...rest}
+    />
+  );
+});
 
 /** A single-line input; the part lands on the input, which is its root. */
 export function TextInput({
@@ -124,13 +126,10 @@ export function TextInput({
   invalid,
   ...rest
 }: Readonly<KitTextInputProps>): ReactElement {
-  "use no memo";
   return (
     <Input
       ref={(input: InputRef | null) => {
-        const node = input?.input ?? null;
-        if (typeof elementRef === "function") elementRef(node);
-        else if (elementRef) elementRef.current = node;
+        mergeRefs(elementRef)(input?.input ?? null);
       }}
       size="small"
       value={value}
@@ -156,7 +155,6 @@ export function Select({
   style,
   ...rest
 }: Readonly<KitSelectProps>): ReactElement {
-  "use no memo";
   return (
     <AntSelect
       size="small"
@@ -186,7 +184,6 @@ export function Checkbox({
   className,
   ...rest
 }: Readonly<KitCheckboxProps>): ReactElement {
-  "use no memo";
   const rooted = rootPart !== undefined || style !== undefined;
   const box = (
     <AntCheckbox
@@ -215,7 +212,8 @@ const TEXT_TYPE = {
   danger: "danger",
 } as const;
 
-const CAPTION: CSSProperties = { fontSize: 12 };
+/** antd's small type; the literal is its default, for a theme without variables. */
+const CAPTION: CSSProperties = { fontSize: "var(--ant-font-size-sm, 12px)" };
 
 /** Text in antd's type: body unless the binding asks otherwise. */
 export function Text({
@@ -227,7 +225,6 @@ export function Text({
   style,
   ...rest
 }: Readonly<KitTextProps>): ReactElement {
-  "use no memo";
   const text = (
     <Typography.Text
       type={tone ? TEXT_TYPE[tone] : undefined}
@@ -251,7 +248,6 @@ export function Divider({
   style,
   ...data
 }: Readonly<KitDividerProps>): ReactElement {
-  "use no memo";
   return <AntDivider style={style} {...data} />;
 }
 
@@ -260,7 +256,8 @@ const PANEL: CSSProperties = {
   minWidth: 160,
   background: "var(--ant-color-bg-elevated, Canvas)",
   boxShadow: "var(--ant-box-shadow-secondary)",
-  borderRadius: 8,
+  borderRadius: "var(--ant-border-radius-lg, 8px)",
+  outline: "none",
 };
 
 /**
@@ -279,23 +276,25 @@ export const INLINE_DIALOG: CSSProperties = {
   border: 0,
   background: "transparent",
   color: "inherit",
+  outline: "none",
 };
 
 /** What a dropdown panel draws around its content. */
-interface PanelOptions extends Pick<
+interface PanelProps extends Pick<
   KitPopoverProps,
   "role" | "dir" | "className" | "part" | "style" | "flush" | "children"
 > {
   readonly ariaLabel: string | undefined;
+  /** Holds the panel, so its button can tell whether the focus is inside. */
+  readonly panelRef: RefObject<HTMLElement | null>;
 }
 
 /**
  * The dropdown's popup: a menu's list as it is, any other panel as a dialog.
- *
- * @param options - The panel's role, direction, label, class, part and look.
- * @returns The dropdown's `popupRender`.
+ * It mounts with each opening and takes the focus, because it sits at the end
+ * of the page.
  */
-function panelOf({
+function Panel({
   role,
   dir,
   ariaLabel,
@@ -304,32 +303,40 @@ function panelOf({
   style,
   flush,
   children,
-}: PanelOptions): () => ReactElement {
-  const box: CSSProperties = { ...PANEL, padding: flush ? 0 : 8, ...style };
-  return function Panel() {
-    return role === "menu" ? (
-      <div
-        dir={dir}
-        aria-label={ariaLabel}
-        className={className}
-        data-adapttable-part={part}
-        style={box}
-      >
-        {children}
-      </div>
-    ) : (
-      <dialog
-        open
-        dir={dir}
-        aria-label={ariaLabel}
-        className={className}
-        data-adapttable-part={part}
-        style={{ ...INLINE_DIALOG, ...box }}
-      >
-        {children}
-      </dialog>
-    );
+  panelRef,
+}: Readonly<PanelProps>): ReactElement {
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return undefined;
+    panel.focus({ preventScroll: true });
+    // antd's dropdown closes on a Tab inside it, as a menu does. A panel of
+    // controls is walked with Tab, so the key stays in the panel.
+    const keepTab = (event: KeyboardEvent): void => {
+      if (event.key === "Tab") event.stopPropagation();
+    };
+    panel.addEventListener("keydown", keepTab);
+    return () => panel.removeEventListener("keydown", keepTab);
+  }, [panelRef]);
+  const shared = {
+    ref: (panel: HTMLElement | null): void => {
+      panelRef.current = panel;
+    },
+    tabIndex: -1,
+    dir,
+    "aria-label": ariaLabel,
+    className,
+    "data-adapttable-part": part,
   };
+  const box: CSSProperties = { ...PANEL, padding: flush ? 0 : 8, ...style };
+  return role === "menu" ? (
+    <div {...shared} style={box}>
+      {children}
+    </div>
+  ) : (
+    <dialog {...shared} open style={{ ...INLINE_DIALOG, ...box }}>
+      {children}
+    </dialog>
+  );
 }
 
 /** A panel opened from its trigger, as antd's dropdown. */
@@ -348,30 +355,41 @@ export function Popover({
 }: Readonly<KitPopoverProps>): ReactElement {
   const [own, setOwn] = useState(false);
   const shown = open ?? own;
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const setShown = (next: boolean) => {
+    // The panel goes with the focus in it: the button takes it back.
+    if (!next && panelRef.current?.contains(document.activeElement)) {
+      triggerRef.current?.focus();
+    }
     if (open === undefined) setOwn(next);
     onOpenChange?.(next);
   };
   return (
     <Dropdown
       trigger={["click"]}
+      destroyOnHidden
       open={shown}
       onOpenChange={setShown}
-      popupRender={panelOf({
-        role,
-        dir,
-        ariaLabel,
-        className,
-        part,
-        style,
-        flush,
-        children,
-      })}
+      popupRender={() => (
+        <Panel
+          role={role}
+          dir={dir}
+          ariaLabel={ariaLabel}
+          className={className}
+          part={part}
+          style={style}
+          flush={flush}
+          panelRef={panelRef}
+        >
+          {children}
+        </Panel>
+      )}
     >
       {/* antd toggles from its own trigger props; the binding's click
           handler has nothing left to do. */}
       {trigger({
-        elementRef: noop,
+        elementRef: triggerRef,
         onClick: noop,
         "aria-expanded": shown,
         "aria-haspopup": role ?? "dialog",

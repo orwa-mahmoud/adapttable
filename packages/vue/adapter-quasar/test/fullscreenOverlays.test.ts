@@ -86,7 +86,6 @@ function table(mode: "popover" | "drawer" = "popover") {
       data: [{ id: "a", name: "Ada" }],
       columns: [{ key: "name" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
       features: [
         fullscreen(),
@@ -114,7 +113,6 @@ it("contains the column-manager native dialog in table fullscreen through the pu
       data: [{ id: "a", name: "Ada" }],
       columns: [{ key: "name", renameable: true }],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
       features: [fullscreen(), columnMenu()],
     },

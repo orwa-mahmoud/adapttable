@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -155,17 +162,6 @@
       [data-theme="dark"] .at-fallback a {
         color: #a5b4fc;
       }
-      .at-fallback {
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-        overflow-wrap: anywhere;
-      }
-      .at-fallback pre {
-        box-sizing: border-box;
-        max-width: 100%;
-        min-width: 0;
-      }
     </style>
   </head>
   <body>
@@ -176,12 +172,13 @@
       <main class="at-fallback">
         <p class="at-fallback__kicker">AdaptTable for Vuestic UI</p>
         <h1>Mobile cards in Vuestic UI</h1>
-        <p>Below the mobile breakpoint every row becomes a card — same columns, same row content, same query state. Use Automatic, Phone cards or Scrollable table to compare the same data without remounting.</p>
+        <p>Compose <code>cards()</code> and every row becomes a card below the mobile breakpoint — same columns, same row content, same query state. Use Automatic, Phone cards or Scrollable table to compare the same data without remounting.</p>
         <p>Per column, <code>mobileLabel</code> and <code>hideOnMobile</code> tune what a card shows, and on a phone the pager gives way to infinite scroll: the next rows load as the list reaches its end. There is no second layout to build.</p>
         <h2>The code</h2>
         <pre><code>&lt;script setup lang=&quot;ts&quot;&gt;
 import type { ColumnDef } from &quot;@adapttable/vue&quot;;
 import { DataTable } from &quot;@adapttable/vuestic-ui&quot;;
+import { cards } from &quot;@adapttable/vuestic-ui/cards&quot;;
 
 defineProps&lt;{ rows: readonly Person[] }&gt;();
 
@@ -191,13 +188,19 @@ const columns: ColumnDef&lt;Person&gt;[] = [
   { key: &quot;email&quot;, hideOnMobile: true },
 ];
 const rowKey = (row: Person) =&gt; row.id;
+const features = [cards()];
 &lt;/script&gt;
 
 &lt;template&gt;
-  &lt;DataTable :data=&quot;rows&quot; :columns=&quot;columns&quot; :row-key=&quot;rowKey&quot; /&gt;
+  &lt;DataTable
+    :data=&quot;rows&quot;
+    :columns=&quot;columns&quot;
+    :row-key=&quot;rowKey&quot;
+    :features=&quot;features&quot;
+  /&gt;
 &lt;/template&gt;</code></pre>
         <h2>Install</h2>
-        <pre><code>pnpm add @adapttable/vuestic-ui @adapttable/vue @adapttable/core vuestic-ui</code></pre>
+        <pre><code>pnpm add @adapttable/vuestic-ui @adapttable/vue @adapttable/core vuestic-ui@^1.10.3 --allow-build=vue-demi</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/vue/getting-started/">Getting started</a></p>
         <h2>The same feature in the other kits</h2>
         <ul>

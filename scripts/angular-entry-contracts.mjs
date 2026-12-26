@@ -31,6 +31,23 @@ const ALLOWED_EDGES = {
 
 const OWNED_ENTRIES = ["root", "features", "adapter"];
 
+/**
+ * Files of the row window that name a main-entry module by path.
+ *
+ * The window is bundled with `@adapttable/angular/window` and again with the
+ * chunk a long table requests, so a plain table's first load holds neither.
+ * Both fill one slot under a global symbol. The main entry re-exports the
+ * window entry, so naming the main entry from these files would be a cycle.
+ */
+const WINDOW_EDGES = new Map([
+  ["src/layout/windowedBody.ts", "../featureImplementations"],
+  ["src/layout/windowLoader.ts", "../virtual/tableVirtualization"],
+]);
+const isWindowEdge = (file, specifier) =>
+  [...WINDOW_EDGES].some(
+    ([source, target]) => file.endsWith(source) && specifier === target
+  );
+
 const binding = (repository) => join(repository, "packages/angular/angular");
 const routeFor = (entry) =>
   entry === "root" ? "@adapttable/angular" : `@adapttable/angular/${entry}`;
@@ -216,6 +233,7 @@ function importEdge(entry, file, specifier, owners, errors) {
     return undefined;
   }
   if (!specifier.startsWith(".")) return undefined;
+  if (isWindowEdge(file, specifier)) return undefined;
   const next = relativeSource(file, specifier);
   if (!next) {
     errors.push(`${file}: unresolved ${specifier}`);

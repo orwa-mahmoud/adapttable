@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { h, KeepAlive, nextTick, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { commandPalette } from "../src/command-palette";
 import { sidePanel } from "../src/side-panel";
 import { find, mountNuxt, part } from "./actions.helpers";
@@ -39,7 +40,6 @@ function table(features: readonly TableFeature<Row>[], extra = {}) {
     data,
     columns,
     rowKey: (row) => row.id,
-    urlSync: false,
     searchable: false,
     forceMobile: false,
     features,
@@ -194,7 +194,7 @@ describe("Nuxt side panel", () => {
         }),
       ];
       mountNuxt(() =>
-        table(features, {
+        table([cards(), ...features], {
           forceMobile: mobile,
           dir: "rtl",
           classNames: { sidePanel: "panel-class", sidePanelTab: "tab-class" },

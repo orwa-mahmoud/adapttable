@@ -1,6 +1,7 @@
-import type {
-  ApprovalReviewSlots,
-  TableAssistantSlots,
+import {
+  type ApprovalReviewSlots,
+  assistantButtonStyle,
+  type TableAssistantSlots,
 } from "@adapttable/vue/adapter";
 import { ElTag } from "element-plus";
 import { h } from "vue";
@@ -8,6 +9,7 @@ import { h } from "vue";
 import { elementButton } from "../controls/button";
 import ElementInput from "../controls/ElementInput.vue";
 import ElementSelect from "../controls/ElementSelect.vue";
+import { withElementHint } from "../controls/hint";
 import { ElementCard } from "../presentation/ElementCard";
 import { ElementExamplesMenu } from "./ExamplesMenu";
 import { ElementAssistantSheet } from "./Sheet";
@@ -22,21 +24,28 @@ const TAG_TYPE = {
 
 export const elementAssistantControls: TableAssistantSlots = {
   Button: (props) =>
-    elementButton(
-      {
-        type: "button",
-        "data-adapttable-part": props.part,
-        "aria-label": props.label,
-        "aria-expanded": props.expanded,
-        title: props.tooltip,
-        class: props.className,
-        disabled: props.disabled,
-        onClick: props.onClick,
-      },
-      [
-        props.icon,
-        props.iconOnly && props.icon ? null : (props.children ?? props.label),
-      ]
+    withElementHint(
+      { text: props.tooltip, name: props.label, disabled: props.disabled },
+      (hint) =>
+        elementButton(
+          {
+            ...hint,
+            type: "button",
+            "data-adapttable-part": props.part,
+            "aria-label": props.label,
+            "aria-expanded": props.expanded,
+            style: assistantButtonStyle(props.part),
+            class: props.className,
+            disabled: props.disabled,
+            onClick: props.onClick,
+          },
+          [
+            props.icon,
+            props.iconOnly && props.icon
+              ? null
+              : (props.children ?? props.label),
+          ]
+        )
     ),
   Composer: (props) =>
     h(ElementInput, {

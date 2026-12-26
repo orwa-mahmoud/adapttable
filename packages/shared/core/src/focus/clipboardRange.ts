@@ -13,6 +13,7 @@
 
 import type { ColumnMetadata } from "../contracts/columns";
 import { exportCellValue } from "../export/cellValue";
+import { cellText } from "../export/csv";
 import type { CellRange } from "./cellRange";
 import { loadedRangeBounds } from "./loadedRange";
 
@@ -37,15 +38,6 @@ export interface ClipboardRangeOptions<TRow> {
 /** A tab or a newline inside a cell would end the field or the row. */
 function escapeCell(text: string): string {
   return /[\t\n\r"]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-}
-
-/** A value as clipboard text — primitives stringify, anything else is empty. */
-function cellText(value: unknown): string {
-  if (typeof value === "string") return value;
-  if (typeof value === "number" || typeof value === "boolean") {
-    return String(value);
-  }
-  return "";
 }
 
 /**

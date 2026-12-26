@@ -11,7 +11,7 @@ export type { SharedApproval } from "./approvalConfig";
 export type { CapabilityPresentation } from "./assistantContracts";
 export type { AssistantSuggestion } from "./assistantContracts";
 export type { AlwaysAllowedState, TableAgentBridge } from "./binding";
-export type { AgentContextInputs } from "./context";
+export type { AgentContextInputs, AgentContextView } from "./context";
 export type { CommitPolicy } from "./keys";
 export type { WritePolicy } from "./keys";
 export type { ApprovalPolicy } from "./keys";

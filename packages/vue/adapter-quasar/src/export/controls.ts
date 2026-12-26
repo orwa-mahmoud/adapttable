@@ -80,7 +80,13 @@ export function quasarExportSlots(
           dir,
         },
         () => [
-          h(QCardSection, {}, () => h("h3", control.heading)),
+          h(QCardSection, { class: "q-pb-none" }, () =>
+            h(
+              "h3",
+              { class: "text-subtitle1 text-weight-medium q-my-none" },
+              control.heading
+            )
+          ),
           h(QCardSection, {}, () => [
             control.status === "busy"
               ? h(QLinearProgress, {

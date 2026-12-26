@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Named view snapshots — `@adapttable/ngx-bootstrap/saved-views`.
  *
@@ -8,11 +9,8 @@ import {
   extendFeature,
   type SavedViewsControllerOptions,
 } from "@adapttable/angular";
-import {
-  coreSavedViews,
-  SAVED_VIEWS,
-  slotRender,
-} from "@adapttable/angular/adapter";
+import { SAVED_VIEWS, slotRender } from "@adapttable/angular/adapter";
+import { savedViews as bindingSavedViews } from "@adapttable/angular/features";
 import { SAVED_VIEWS_ENTRY } from "@adapttable/angular/toolbar";
 import { AdaptSavedViewsMenu } from "@adapttable/ngx-bootstrap";
 
@@ -31,7 +29,7 @@ export { AdaptSavedViewsPanel } from "@adapttable/ngx-bootstrap";
 export function savedViews(
   options: SavedViewsControllerOptions
 ): AdaptTableFeature {
-  return extendFeature(coreSavedViews(options), [
+  return extendFeature(bindingSavedViews(options), [
     SAVED_VIEWS_ENTRY,
     slotRender(SAVED_VIEWS, () => AdaptSavedViewsMenu),
   ]);

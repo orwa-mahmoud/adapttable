@@ -1,4 +1,7 @@
 import { type ColumnDef, DataTable, useQuerySource } from "@adapttable/mui";
+import { cards } from "@adapttable/mui/cards";
+import { search } from "@adapttable/mui/search";
+import { serializeTableQuery, type TableQueryParams } from "@adapttable/react";
 import {
   QueryClient,
   QueryClientProvider,
@@ -23,25 +26,12 @@ const columns: ColumnDef<Person>[] = [
 ];
 
 /** Replace with your real API call. */
-async function fetchPeople(params: {
-  page?: number;
-  limit?: number;
-  search?: string;
-}): Promise<Page> {
-  const qs = new URLSearchParams({
-    page: String(params.page ?? 1),
-    limit: String(params.limit ?? 25),
-    ...(params.search ? { q: params.search } : {}),
-  });
-  const res = await fetch(`/api/people?${qs.toString()}`);
+async function fetchPeople(params: Partial<TableQueryParams>): Promise<Page> {
+  const res = await fetch(`/api/people?${serializeTableQuery(params)}`);
   return (await res.json()) as Page;
 }
 
-function usePeopleQuery(params: {
-  page?: number;
-  limit?: number;
-  search?: string;
-}) {
+function usePeopleQuery(params: Partial<TableQueryParams>) {
   return useInfiniteQuery({
     queryKey: ["people", params],
     queryFn: ({ pageParam }) => fetchPeople({ ...params, page: pageParam }),
@@ -66,13 +56,16 @@ export function MuiBackendExample() {
 }
 
 function Inner() {
-  const source = useQuerySource<
-    Person,
-    { page?: number; limit?: number; search?: string },
-    Page
-  >({
+  const source = useQuerySource<Person, TableQueryParams, Page>({
     usePaginatedQuery: usePeopleQuery,
     selectPage: (page) => ({ rows: page.items, total: page.total }),
   });
-  return <DataTable source={source} columns={columns} rowKey={(r) => r.id} />;
+  return (
+    <DataTable
+      source={source}
+      columns={columns}
+      rowKey={(r) => r.id}
+      features={[search(), cards()]}
+    />
+  );
 }

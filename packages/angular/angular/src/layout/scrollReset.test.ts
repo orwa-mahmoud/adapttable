@@ -3,7 +3,7 @@
  * the keys scrolls, never the first paint, and only when the table's top is
  * above the sticky chrome.
  */
-import { Injector, signal } from "@angular/core";
+import { Injector, PLATFORM_ID, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -33,21 +33,30 @@ async function settle(): Promise<void> {
 function setup(options: {
   readonly root: HTMLElement | null;
   readonly enabled?: boolean;
+  readonly reducedMotion?: boolean;
+  readonly platform?: string;
 }) {
   const keys = signal<readonly (string | number)[]>(["", 1]);
   const enabled = signal(options.enabled ?? true);
   const scrollBy = vi
     .spyOn(window, "scrollBy")
     .mockImplementation(() => undefined);
+  const injector = Injector.create({
+    providers: options.platform
+      ? [{ provide: PLATFORM_ID, useValue: options.platform }]
+      : [],
+    parent: TestBed.inject(Injector),
+  });
   wireScrollReset({
     root: () => options.root,
     keys,
     enabled,
     offset: () => 64,
     gap: () => 8,
-    injector: TestBed.inject(Injector),
+    reducedMotion: () => options.reducedMotion ?? false,
+    injector,
   });
-  return { keys, enabled, scrollBy };
+  return { keys, enabled, scrollBy, injector };
 }
 
 afterEach(() => {
@@ -64,6 +73,20 @@ describe("wireScrollReset", () => {
     expect(scrollBy).toHaveBeenCalledExactlyOnceWith({
       top: -372,
       behavior: "smooth",
+    });
+  });
+
+  it("jumps when the reader prefers reduced motion", async () => {
+    const { keys, scrollBy } = setup({
+      root: rootAt(-300),
+      reducedMotion: true,
+    });
+    await settle();
+    keys.set(["", 2]);
+    await settle();
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({
+      top: -372,
+      behavior: "instant",
     });
   });
 
@@ -85,6 +108,27 @@ describe("wireScrollReset", () => {
     await settle();
     enabled.set(true);
     await settle();
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+
+  it("leaves the page alone on a server", async () => {
+    const { keys, scrollBy } = setup({
+      root: rootAt(-300),
+      platform: "server",
+    });
+    await settle();
+    keys.set(["", 2]);
+    await settle();
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+
+  it("leaves the page alone when the table goes right after the change", async () => {
+    const { keys, scrollBy, injector } = setup({ root: rootAt(-300) });
+    await settle();
+    keys.set(["", 2]);
+    TestBed.tick();
+    injector.destroy();
+    await Promise.resolve();
     expect(scrollBy).not.toHaveBeenCalled();
   });
 

@@ -12,7 +12,9 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { naiveClassNames } from "../src/classNames";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 interface Row {
   id: string;
@@ -30,8 +32,8 @@ const columns: readonly ColumnDef<Row>[] = [
 const base = {
   data: rows,
   columns,
+  features: [search()],
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   searchDebounceMs: 0,
 };
 const cleanups: (() => void)[] = [];
@@ -97,6 +99,8 @@ describe("Naive DataTable optional shared outer layout", () => {
       host.querySelectorAll('[data-adapttable-part="scroll-box"]')
     ).toHaveLength(1);
     expect(host.querySelectorAll("table.n-table")).toHaveLength(1);
+    // The scroll box draws the frame; the table inside adds no second one.
+    expect(host.querySelector("table.n-table--bordered")).toBeNull();
     expect(host.querySelector(".n-data-table")).toBeNull();
     expect(host.querySelector("table")!.getAttribute("aria-label")).toBe(
       "Team people"
@@ -129,7 +133,10 @@ describe("Naive DataTable optional shared outer layout", () => {
       const selected = shallowRef<string[]>([]);
       const host = mount(() =>
         h(DataTable<Row>, {
+          ...base,
           features: [
+            search(),
+            cards(),
             selection({
               onSelectionChange: (ids) => {
                 selected.value = ids;
@@ -137,7 +144,7 @@ describe("Naive DataTable optional shared outer layout", () => {
               selectedIds: selected.value,
             }),
           ],
-          ...base,
+
           forceMobile: mobile,
           dir: "rtl",
         })
@@ -191,7 +198,12 @@ describe("Naive DataTable optional shared outer layout", () => {
     "hydrates the complete kit surface without mismatch (mobile=%s)",
     async (mobile) => {
       const component = defineComponent({
-        render: () => h(DataTable<Row>, { ...base, forceMobile: mobile }),
+        render: () =>
+          h(DataTable<Row>, {
+            ...base,
+            features: [search(), cards()],
+            forceMobile: mobile,
+          }),
       });
       const html = await renderToString(createSSRApp(component));
       const host = document.createElement("div");

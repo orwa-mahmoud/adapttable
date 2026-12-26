@@ -7,7 +7,7 @@
  */
 
 import { defaultLabels } from "@adapttable/core/binding";
-import { fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { agentApprovalTestSlots } from "../internal/chromeTestSlots";
@@ -213,6 +213,8 @@ describe("what the reader can act on", () => {
     );
     // Pairs a reader can read, not the JSON the capability will receive.
     const args = part("approval-review-operation-arguments")!;
+    // A long value wraps in its own column.
+    expect(args).toHaveStyle({ overflowWrap: "anywhere" });
     expect(args).toHaveTextContent("Status");
     expect(args).toHaveTextContent("Active");
     expect(args.textContent).not.toContain("{");
@@ -248,5 +250,50 @@ describe("keyboard and focus", () => {
     );
     fireEvent.keyDown(part("agent-approval")!, { key: "Enter" });
     expect(approve).not.toHaveBeenCalled();
+  });
+});
+
+/** The next frame, by which the focus has settled. */
+const nextFrame = () =>
+  act(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+      })
+  );
+
+describe("where the focus goes once a change is decided", () => {
+  const strip = (waiting: boolean) => (
+    <>
+      <input aria-label="search" />
+      <input aria-label="other" />
+      <AgentApprovalChrome
+        slots={agentApprovalTestSlots}
+        labels={defaultLabels}
+        {...(waiting ? { pending: pending() } : {})}
+      />
+    </>
+  );
+
+  it("returns to where the reader was", async () => {
+    const { rerender } = render(strip(false));
+    act(() => screen.getByLabelText("search").focus());
+    rerender(strip(true));
+    expect(part("agent-approval-reject")).toHaveFocus();
+
+    rerender(strip(false));
+    await nextFrame();
+    expect(screen.getByLabelText("search")).toHaveFocus();
+  });
+
+  it("stays with a reader who has moved on", async () => {
+    const { rerender } = render(strip(false));
+    act(() => screen.getByLabelText("search").focus());
+    rerender(strip(true));
+    act(() => screen.getByLabelText("other").focus());
+
+    rerender(strip(false));
+    await nextFrame();
+    expect(screen.getByLabelText("other")).toHaveFocus();
   });
 });

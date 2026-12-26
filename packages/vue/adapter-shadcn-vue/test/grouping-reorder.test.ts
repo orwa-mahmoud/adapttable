@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createApp, h, nextTick } from "vue";
 
 import { type ColumnDef, DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { groupingPanel } from "../src/grouping-panel";
 import { rowReorder } from "../src/row-reorder";
 
@@ -52,7 +53,6 @@ function mount(extra: Partial<DataTableProps<Row>>) {
         data: rows,
         columns,
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         ...extra,
       }),
@@ -130,7 +130,7 @@ it("preserves logical RTL grouping keyboard controls and native reorder request 
   stops.pop()?.();
   document.body.replaceChildren();
   moved.mockClear();
-  mount({ forceMobile: true, features: [rowReorder<Row>(moved)] });
+  mount({ forceMobile: true, features: [cards(), rowReorder<Row>(moved)] });
   await flush();
   const up = element<HTMLButtonElement>(part("row-reorder-up"));
   expect(up.disabled).toBe(true);
@@ -166,19 +166,26 @@ it("opens a genuine destination menu and AlertDialog, cancels or confirms only t
     await key(item, "Enter");
   };
   await request();
-  const dialog = element(part("row-move-confirmation"));
+  const dialog = await vi.waitFor(() => element(part("row-move-confirmation")));
   expect(dialog.getAttribute("role")).toBe("alertdialog");
   expect(dialog.getAttribute("dir")).toBe("rtl");
-  expect(document.activeElement).toBe(element(part("row-move-cancel")));
+  await vi.waitFor(() =>
+    expect(document.activeElement).toBe(element(part("row-move-cancel")))
+  );
   element<HTMLButtonElement>(part("row-move-cancel")).click();
   await flush();
   expect(moved).not.toHaveBeenCalled();
-  expect(document.activeElement).toBe(trigger);
+  // The dialog hands the focus back once it has left the page.
+  await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
   await request();
-  element<HTMLButtonElement>(part("row-move-confirm")).click();
+  (
+    await vi.waitFor(() => element<HTMLButtonElement>(part("row-move-confirm")))
+  ).click();
   await flush();
   expect(moved).toHaveBeenCalledTimes(1);
-  expect(document.querySelector(part("row-move-confirmation"))).toBeNull();
-  expect(document.activeElement).toBe(trigger);
+  await vi.waitFor(() => {
+    expect(document.querySelector(part("row-move-confirmation"))).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
   expect(rows[0]?.team).toBe("Core");
 });

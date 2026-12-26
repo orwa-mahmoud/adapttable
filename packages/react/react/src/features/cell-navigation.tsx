@@ -5,6 +5,7 @@
  * imports it never carries keyboard-grid state. The hook mounts in-tree
  * as its live stage.
  */
+
 import { type CellRange } from "@adapttable/core";
 import {
   cellNavigationChannels,
@@ -14,20 +15,17 @@ import {
   reportedCellRange,
 } from "@adapttable/core/binding";
 import { beginCellEdit } from "@adapttable/core/editing";
-import {
-  type ReactNode,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-} from "react";
+import { type ReactNode, useCallback, useContext, useEffect } from "react";
 
+import { drawnColumns } from "../chrome/drawnColumns";
 import type { EditableCellEditing } from "../editing/editableCellController";
 import { useFindFocus } from "../find/useFindInTable";
 import { GridFocusAnnouncer } from "../focus/GridFocusAnnouncer";
 import { type GridFocusState, useGridFocus } from "../focus/useGridFocus";
+import { useLatest } from "../hooks/useLatest";
 import { RowScrollContext } from "../virtual/rowScroll";
 import { GRID_FOCUS_ANNOUNCER_RENDER } from "./areaRegions";
+import { useDrawnSource } from "./drawnRows";
 import { useFeatureState } from "./featureState";
 import type { LiveStageProps } from "./liveStage";
 import { slotRender } from "./providers";
@@ -42,17 +40,17 @@ function CellNavStage<TRow>({
   live,
   children,
 }: LiveStageProps<TRow>): ReactNode {
-  "use no memo";
   const props = shell.chromeProps;
   const chrome = shell.chrome;
+  const source = useDrawnSource(shell);
   const editing = useFeatureState(EDITING_STATE) as
     EditableCellEditing<TRow> | undefined;
   const navProps = {
     options: {
       ...cellNavigationInput({
-        source: chrome.source,
+        source,
         pinnedRows: chrome.pinnedRows,
-        columns: chrome.columnLayout.visibleColumns,
+        columns: drawnColumns(chrome),
         columnsWindowed: shell.tableProps.columnWindow.enabled,
         headerCheckbox: props.columnSelectionCheckbox === true,
       }),
@@ -69,6 +67,7 @@ function CellNavStage<TRow>({
     onFind: live.find.openBar,
     matchKeys: live.find.matchKeys,
     currentMatch: live.find.current,
+    find: live.find,
     editing,
     children: (gridFocus: GridFocusState) => children({ ...live, gridFocus }),
   } satisfies CellNavLiveSlotProps<TRow>;
@@ -85,6 +84,7 @@ function LiveCellNav<TRow>({
   onFind,
   matchKeys,
   currentMatch,
+  find,
   editing,
   children,
 }: CellNavLiveSlotProps<TRow>): ReactNode {
@@ -131,21 +131,20 @@ function LiveCellNav<TRow>({
   useFindFocus(
     currentMatch ?? null,
     gridFocus.focusCell,
-    gridFocus.selectRange
+    gridFocus.selectRange,
+    { find, trackFocus: gridFocus.trackFocus }
   );
-  const reportRange = useRef(hostProps.onCellRangeChange);
-  reportRange.current = hostProps.onCellRangeChange;
+  const reportRange = useLatest(hostProps.onCellRangeChange);
   const wired = hostProps.onCellRangeChange !== undefined;
   // A lone focused cell is not a selection, so it reports `null`, and the
   // host hears only when the reported rectangle changes.
   const range = reportedCellRange(gridFocus.range);
   const rangeKey = cellRangeKey(range);
-  const latestRange = useRef(range);
-  latestRange.current = range;
+  const latestRange = useLatest(range);
   useEffect(() => {
     if (!wired) return;
     reportRange.current?.(latestRange.current);
-  }, [wired, rangeKey]);
+  }, [wired, rangeKey, reportRange, latestRange]);
   return children(gridFocus);
 }
 
@@ -169,6 +168,16 @@ export interface CellNavigationOptions {
   readonly onFill?: (edits: readonly unknown[]) => unknown;
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(CELL_NAV_STAGE, (props) => (
+    <CellNavStage {...props} />
+  )),
+  /* @__PURE__ */ slotRender(GRID_FOCUS_ANNOUNCER, (props) => (
+    <GridFocusAnnouncer focus={props.focus} />
+  )),
+  GRID_FOCUS_ANNOUNCER_RENDER,
+];
+
 /**
  * Make the table a keyboard grid with a focused cell.
  *
@@ -184,12 +193,6 @@ export function cellNavigation(
       onPaste: options.onPaste,
       onFill: options.onFill,
     }),
-    renders: [
-      slotRender(CELL_NAV_STAGE, (props) => <CellNavStage {...props} />),
-      slotRender(GRID_FOCUS_ANNOUNCER, (props) => (
-        <GridFocusAnnouncer focus={props.focus} />
-      )),
-      GRID_FOCUS_ANNOUNCER_RENDER,
-    ],
+    renders: DRAWS,
   };
 }

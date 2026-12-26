@@ -1,32 +1,28 @@
 /**
  * One row's actions: a strip of buttons, or a menu behind a "more" button.
  */
-import type {
-  ConfirmHandler,
-  RowAction,
-  RowActionsContext,
-  RowActionsLayout,
-  RowActionsRenderer,
-  TableLabels,
-} from "@adapttable/angular";
+import type { RowAction } from "@adapttable/angular";
 import {
-  resolveDisabledReason,
-  resolveRenderer,
-  rowActionIcon,
+  AdaptActionIcon,
+  AdaptRowActionsHost,
+  FLOATING_MENU_STYLE,
+  floatMenu,
   runRowAction,
-  visibleRowActions,
 } from "@adapttable/angular/adapter";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  computed,
-  type ElementRef,
-  input,
+  ElementRef,
+  inject,
+  Injector,
+  type OnDestroy,
+  signal,
   viewChild,
 } from "@angular/core";
 
-import type { DataTableClassNames } from "../types";
+import { placeOverlayBelowTrigger } from "./overlayPlacement";
 
 /**
  * One row's actions: a strip of buttons, or a menu behind a "more" button.
@@ -35,61 +31,65 @@ import type { DataTableClassNames } from "../types";
  */
 @Component({
   selector: "adapt-row-actions",
-  imports: [NgComponentOutlet, NgTemplateOutlet],
+  imports: [AdaptActionIcon, NgComponentOutlet, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   templateUrl: "./rowActionButtons.html",
 })
-export class AdaptRowActions<TRow> {
-  /** The host's icon for an action, drawn in place of its label. */
-  protected readonly actionIcon = rowActionIcon;
-  /** Minimum native control size for the mobile card surface. */
-  readonly minTargetSize = input<number>();
-  /** The row. */
-  readonly row = input.required<TRow>();
-  /** Its actions. */
-  readonly actions = input.required<readonly RowAction<TRow>[]>();
-  /** Asks before an action that declares a `confirm`. */
-  readonly confirm = input.required<ConfirmHandler>();
-  /** Resolved labels. */
-  readonly labels = input.required<Required<TableLabels>>();
-  /** A strip of buttons, or a menu. */
-  readonly layout = input<RowActionsLayout | undefined>();
-
-  /** Host override, handed the same resolved actions and confirmation gate. */
-  readonly render = input<RowActionsRenderer<TRow>>();
-  /** Class hooks shared by desktop and mobile actions. */
-  readonly classNames = input<DataTableClassNames>({});
-
-  protected readonly context = computed<RowActionsContext<TRow>>(() => ({
-    $implicit: this.row(),
-    row: this.row(),
-    actions: this.actions(),
-    confirm: this.confirm(),
-    labels: this.labels(),
-  }));
-
-  protected readonly renderer = computed(() =>
-    resolveRenderer(this.render(), this.context())
-  );
-
+export class AdaptRowActions<TRow>
+  extends AdaptRowActionsHost<TRow>
+  implements OnDestroy
+{
   private readonly menu = viewChild<ElementRef<HTMLDetailsElement>>("menu");
+  /**
+   * The items, from the menu's first use on: a row nobody opens builds none.
+   * A press or focus on the trigger comes a render before the menu opens.
+   */
+  protected readonly menuDrawn = signal(false);
+  protected readonly listStyle = FLOATING_MENU_STYLE;
+  private readonly list = viewChild<ElementRef<HTMLElement>>("list");
+  private readonly injector = inject(Injector);
+  /** Ends the open menu's float. */
+  private settle: (() => void) | undefined;
 
-  protected readonly items = computed(() =>
-    visibleRowActions(this.actions(), this.row()).map((action) => {
-      const reason = resolveDisabledReason(action.disabledReason?.(this.row()));
-      return {
-        action,
-        reason,
-        disabled:
-          reason !== undefined || (action.isDisabled?.(this.row()) ?? false),
-      };
-    })
-  );
+  constructor() {
+    super();
+    // A reader may open a server's page before Angular listens to it: the host
+    // element then already holds the open menu.
+    const drawn = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+      .firstElementChild as HTMLDetailsElement | null;
+    if (drawn?.open) {
+      afterNextRender(() => {
+        this.toggled(drawn);
+      });
+    }
+  }
+
+  /** Draws the open menu's list and floats it beside the trigger until it closes. */
+  protected toggled(menu: HTMLDetailsElement): void {
+    this.menuDrawn.set(true);
+    this.settle?.();
+    this.settle = undefined;
+    if (!menu.open) return;
+    afterNextRender(
+      () => {
+        const list = this.list()?.nativeElement;
+        if (menu.open && list && !this.settle)
+          this.settle = floatMenu(menu, list, placeOverlayBelowTrigger);
+      },
+      { injector: this.injector }
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.settle?.();
+  }
 
   protected run(event: Event, action: RowAction<TRow>): void {
     event.stopPropagation();
-    this.menu()?.nativeElement.removeAttribute("open");
+    const menu = this.menu()?.nativeElement;
+    menu?.removeAttribute("open");
+    menu?.querySelector("summary")?.focus();
     runRowAction(action, this.row(), this.confirm(), this.labels().cancel);
   }
 

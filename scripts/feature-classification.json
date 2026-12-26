@@ -37,16 +37,16 @@
     "rowPinning": {
       "id": "row-pinning",
       "replacesProps": ["pinnedRowIds", "onPinnedRowIdsChange"],
-      "classification": "headless",
+      "classification": "adapter",
       "subpath": "row-pinning",
       "implementation": [
         "react/src/rows/rowPinning.ts",
         "react/src/url/useRowPinningUrlState.ts",
         "react/src/features/row-pinning.tsx"
       ],
-      "adapterComponents": [],
+      "adapterComponents": ["RowActionButtons"],
       "standardPreset": false,
-      "note": "Pins reorder the row model and set a part name; no dedicated kit component.",
+      "note": "Pins reorder the row model and set a part name; their pin and unpin actions are drawn by the kit's row actions.",
       "requiresConfig": false
     },
     "pinnedSummaryRows": {
@@ -261,6 +261,68 @@
       "note": "Pointer-driven widths applied to header cells the kit already renders.",
       "requiresConfig": false
     },
+    "cards": {
+      "id": "cards",
+      "replacesProps": [],
+      "classification": "adapter",
+      "subpath": "cards",
+      "kitBuilder": {
+        "name": "createAdapterCardsFeature",
+        "module": "react/src/adapterFeatures/cards.tsx"
+      },
+      "implementation": [
+        "react/src/kit/mobileCards.tsx",
+        "react/src/kit/sortChoice.tsx"
+      ],
+      "adapterComponents": ["MobileCards", "SortChoice"],
+      "standardPreset": true,
+      "note": "Rows as cards on a phone, and the sort choice beside them.",
+      "requiresConfig": false
+    },
+    "search": {
+      "id": "search",
+      "replacesProps": [],
+      "classification": "adapter",
+      "subpath": "search",
+      "kitBuilder": {
+        "name": "createAdapterSearchFeature",
+        "module": "react/src/adapterFeatures/search.tsx"
+      },
+      "implementation": ["react/src/useDataTable/useSearchInput.ts"],
+      "adapterComponents": ["SearchField"],
+      "standardPreset": true,
+      "note": "The toolbar's search field, its delay and its flush when focus leaves it.",
+      "requiresConfig": false
+    },
+    "urlState": {
+      "id": "url-state",
+      "replacesProps": ["urlKey", "urlAdapter", "urlSync"],
+      "classification": "headless",
+      "subpath": "url-state",
+      "implementation": [
+        "react/src/features/url-state.tsx",
+        "react/src/features/queryStringView.tsx",
+        "core/src/url/viewStateStore.ts"
+      ],
+      "adapterComponents": [],
+      "standardPreset": true,
+      "note": "The view read from the address and written there. No chrome.",
+      "requiresConfig": false
+    },
+    "columnLayout": {
+      "id": "column-layout",
+      "replacesProps": [],
+      "classification": "headless",
+      "subpath": "column-layout",
+      "implementation": [
+        "react/src/features/column-layout-live.tsx",
+        "core/src/columns/columnLayoutController.ts"
+      ],
+      "adapterComponents": [],
+      "standardPreset": false,
+      "note": "Applies the layout a table is given: hidden columns, order, pins and widths. No chrome.",
+      "requiresConfig": false
+    },
     "columnGroups": {
       "id": "column-groups",
       "replacesProps": [],
@@ -384,7 +446,10 @@
       "replacesProps": ["bulkActions"],
       "classification": "adapter",
       "subpath": "bulk-actions",
-      "implementation": ["react/src/selection/useSelection.ts"],
+      "implementation": [
+        "react/src/adapterFeatures/selection.tsx",
+        "react/src/selection/useSelection.ts"
+      ],
       "adapterComponents": ["BulkActionBar"],
       "standardPreset": true,
       "note": "Selection bar drawn with the kit's own buttons.",
@@ -399,17 +464,19 @@
         "core/src/filters/filterDefs.ts",
         "core/src/filters/filterTree.ts",
         "core/src/filters/filterChrome.ts",
-        "react/src/features/filters.tsx"
+        "react/src/features/filters.tsx",
+        "react/src/kit/filtersControl.tsx"
       ],
       "adapterComponents": [
         "AutoFilterForm",
+        "FiltersControl",
         "FilterPopover",
         "FilterDrawer",
         "ActiveFilterChips",
         "ChecklistFilter"
       ],
       "standardPreset": true,
-      "note": "The filter engine plus five kit surfaces — the largest single optional contribution.",
+      "note": "The filter engine plus six kit surfaces — the largest single optional contribution.",
       "requiresConfig": true
     },
     "filterTypes": {
@@ -538,13 +605,14 @@
         "confirmDeleteRow",
         "rowActions"
       ],
-      "classification": "headless",
+      "classification": "adapter",
       "subpath": "row-actions",
       "implementation": [
         "react/src/features/row-actions.tsx",
+        "react/src/kit/rowActions.tsx",
         "react/src/rows/rowMutations.ts"
       ],
-      "adapterComponents": [],
+      "adapterComponents": ["RowActionButtons"],
       "standardPreset": false,
       "note": "Add / duplicate / delete and the host row-actions column. A three-prop table has no trailing actions.",
       "requiresConfig": false
@@ -569,15 +637,16 @@
         "onSelectionChange",
         "selectionGetId"
       ],
-      "classification": "headless",
+      "classification": "adapter",
       "subpath": "selection",
       "implementation": [
+        "react/src/adapterFeatures/selection.tsx",
         "react/src/features/factories.ts",
         "core/src/features/coreFeatures.ts"
       ],
       "adapterComponents": [],
       "standardPreset": false,
-      "note": "Turns row selection on. The host holds the ids, or the table does. Bulk actions, column selection and selection stats select rows as part of what they do.",
+      "note": "Turns row selection on. The host holds the ids, or the table does. Bulk actions select rows as part of what they do.",
       "requiresConfig": false
     }
   },
@@ -811,7 +880,6 @@
       "core/src/rows/rowReorderModel.ts",
       "core/src/selection/selectionState.ts",
       "core/src/sort/compare.ts",
-      "core/src/sort/cycleSort.ts",
       "core/src/sort/sortByOptions.ts",
       "core/src/source/TableSource.ts",
       "core/src/source/dataTier.ts",
@@ -1282,6 +1350,9 @@
   "standardFeatures": {
     "note": "`standardFeatures()` with no arguments returns only factories that are callable with no required configuration. A factory that needs options is inert without them, so naming it in a preset would bundle an implementation the table cannot use. Those join through `standardFeatures({ ... })` when the caller supplies what they need. A factory that is callable bare but does nothing without a host prop or a sibling feature is not a member either: the preset composes what WORKS with no further input.",
     "zeroArgument": [
+      "cards",
+      "search",
+      "urlState",
       "columnMenu",
       "densityChooser",
       "exportCsv",

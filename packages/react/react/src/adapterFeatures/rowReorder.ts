@@ -8,7 +8,7 @@ import {
   ROW_REORDER_BUTTONS,
   ROW_REORDER_HANDLE,
 } from "../features/slotKeys";
-import type { TableFeature } from "../features/tableFeature";
+import type { RowTypedFactory, TableFeature } from "../features/tableFeature";
 import type { RowReorderHandler } from "../rows/rowReorder";
 import {
   RowReorderAnnouncer,
@@ -50,7 +50,7 @@ export type AdapterRowReorderFeature = <TRow>(
  */
 export function createAdapterRowReorderFeature(
   components: AdapterRowReorderComponents
-): AdapterRowReorderFeature {
+): RowTypedFactory<AdapterRowReorderFeature> {
   const renders = [
     slotRender(ROW_REORDER_HANDLE, (props) =>
       createElement(components.RowReorderHandle, props)
@@ -63,9 +63,7 @@ export function createAdapterRowReorderFeature(
     ),
   ];
 
-  return <TRow>(
-    onRowReorder: RowReorderHandler<TRow>,
-    options?: RowReorderOptions<TRow>
-  ): TableFeature<TRow> =>
+  const rowReorder: AdapterRowReorderFeature = (onRowReorder, options) =>
     extendFeature(coreRowReorder(onRowReorder, options), renders);
+  return rowReorder as RowTypedFactory<AdapterRowReorderFeature>;
 }

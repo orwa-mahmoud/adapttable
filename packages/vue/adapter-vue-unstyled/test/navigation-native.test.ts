@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import {
   cellNavigation,
   columnSelectionCheckbox,
@@ -31,7 +32,6 @@ function mount(overrides: Partial<DataTableProps<Row>> = {}) {
       { key: "score", header: "Score", editable: true, editor: "number" },
     ],
     rowKey: (row) => row.id,
-    urlSync: false,
     searchable: false,
     features: [
       cellNavigation(),
@@ -60,6 +60,11 @@ function element<T extends HTMLElement>(root: ParentNode, selector: string): T {
   return found;
 }
 const part = (name: string) => `[data-adapttable-part="${name}"]`;
+/** The grid address of the match find is on. */
+const matchAddress = (root: ParentNode) =>
+  root
+    .querySelector("[data-cell-match-current]")
+    ?.getAttribute("data-grid-cell");
 async function key(
   target: HTMLElement,
   key: string,
@@ -76,6 +81,38 @@ async function key(
   return event;
 }
 describe("native grid controls", () => {
+  it("pastes and fills numbers into a column with a number editor", async () => {
+    const before = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { readText: vi.fn().mockResolvedValue("42") },
+    });
+    try {
+      const commit = vi.fn();
+      const { root } = mount({
+        features: [cellNavigation(), editing<Row>(commit)],
+      });
+      await nextTick();
+      const score = element(root, '[data-grid-cell="0:1"]');
+      score.focus();
+      await key(score, "v", { ctrlKey: true });
+      await vi.waitFor(() => {
+        expect(commit).toHaveBeenCalledWith(rows[0], "score", 42);
+      });
+      commit.mockClear();
+      await key(score, "ArrowDown", { shiftKey: true });
+      await key(element(root, '[data-grid-cell="1:1"]'), "d", {
+        ctrlKey: true,
+      });
+      await vi.waitFor(() => {
+        expect(commit).toHaveBeenCalledWith(rows[1], "score", 10);
+      });
+    } finally {
+      if (before) Object.defineProperty(navigator, "clipboard", before);
+      else Reflect.deleteProperty(navigator, "clipboard");
+    }
+  });
+
   it("moves focus, extends the core range, selects columns, and shows one combined status strip", async () => {
     const range = vi.fn();
     const { root } = mount({
@@ -140,7 +177,10 @@ describe("native grid controls", () => {
     expect(root.querySelector(part("status-bar"))).toBeNull();
   });
   it("scopes Ctrl+F independently of grid navigation and marks mobile cells", async () => {
-    const { root } = mount({ forceMobile: true, features: [findInTable()] });
+    const { root } = mount({
+      forceMobile: true,
+      features: [cards(), findInTable()],
+    });
     await nextTick();
     const cell = element(root, part("card-value"));
     cell.dispatchEvent(new Event("pointerdown", { bubbles: true }));
@@ -184,14 +224,15 @@ describe("native grid controls", () => {
     expect(root.querySelector(part("fill-handle"))).not.toBeNull();
     await key(element(root, '[data-grid-cell="1:1"]'), "d", { ctrlKey: true });
     expect(fill).toHaveBeenCalledWith([
-      { row: rows[1], columnKey: "score", value: "10" },
+      { row: rows[1], columnKey: "score", value: 10 },
     ]);
   });
 });
 it("integrates Columns with the shared shell and direct header rename", async () => {
+  const renamed = vi.fn();
   const { columnMenu } = await import("../src/column-menu");
   const { root, props } = mount({
-    features: [columnMenu()],
+    features: [columnMenu({ onRename: renamed })],
     columns: [
       { key: "name", header: "Name", renameable: true },
       { key: "score", header: "Score" },
@@ -224,6 +265,7 @@ it("integrates Columns with the shared shell and direct header rename", async ()
   input.value = "Renamed";
   input.dispatchEvent(new Event("input", { bubbles: true }));
   await key(input, "Enter");
+  expect(renamed).toHaveBeenCalledExactlyOnceWith("name", "Renamed");
   expect(
     root.querySelector('th[data-column-key="name"]')?.textContent
   ).toContain("Renamed");
@@ -250,6 +292,62 @@ it("keeps typing in the find input and restores focus when its bar closes", asyn
   await key(input, "Escape");
   await nextTick();
   expect(document.activeElement).not.toBe(document.body);
+});
+it("leaves focus elsewhere on the page when rows arrive under an open find", async () => {
+  const { root, props } = mount();
+  await nextTick();
+  element<HTMLButtonElement>(root, part("find-button")).click();
+  await nextTick();
+  await nextTick();
+  const input = element<HTMLInputElement>(root, part("find-input"));
+  input.value = String(props.value.data?.at(-1)?.name);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  await nextTick();
+  const at = () => matchAddress(root);
+  const before = at();
+  expect(before).toBeDefined();
+
+  const notes = root.appendChild(document.createElement("input"));
+  notes.focus();
+  const [first] = props.value.data ?? [];
+  props.value = {
+    ...props.value,
+    data: [{ ...first!, id: "arrived", name: "Zed" }, ...props.value.data!],
+  };
+  await nextTick();
+  await nextTick();
+  expect(at()).not.toBe(before);
+  expect(document.activeElement).toBe(notes);
+});
+it("brings each match into view while the find box keeps focus", async () => {
+  const seen: (string | null)[] = [];
+  const scroll = vi.fn(function (this: HTMLElement) {
+    seen.push(this.getAttribute("data-grid-cell"));
+  });
+  Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+    configurable: true,
+    value: scroll,
+  });
+  stops.push(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+  });
+  const { root } = mount();
+  await nextTick();
+  element<HTMLButtonElement>(root, part("find-button")).click();
+  await nextTick();
+  await nextTick();
+  const input = element<HTMLInputElement>(root, part("find-input"));
+  input.value = "a";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  await nextTick();
+  const at = () => matchAddress(root);
+  expect(seen.at(-1)).toBe(at());
+  const first = at();
+  await key(input, "Enter");
+  await nextTick();
+  expect(at()).not.toBe(first);
+  expect(seen.at(-1)).toBe(at());
+  expect(document.activeElement).toBe(input);
 });
 it("routes Column Filter to the existing filter panel without toggling it closed", async () => {
   const { columnMenu } = await import("../src/column-menu");

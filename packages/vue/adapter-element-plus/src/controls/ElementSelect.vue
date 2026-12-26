@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { scheduleTick } from "@adapttable/vue/adapter";
+import { scheduleTick, usePopupDirection } from "@adapttable/vue/adapter";
 import { ElOption, ElSelect, type SelectInstance } from "element-plus";
-import { shallowRef } from "vue";
+import { computed, shallowRef } from "vue";
+
+import { useTeleportedList } from "./teleported";
 
 defineOptions({ inheritAttrs: false });
 const {
@@ -18,6 +20,21 @@ const {
 }>();
 const emit = defineEmits<{ change: [value: string] }>();
 const control = shallowRef<SelectInstance>();
+const listTeleported = useTeleportedList(() => teleported);
+const [popperStyle, readDirection] = usePopupDirection(
+  () => {
+    const host: unknown = control.value?.$el;
+    return host instanceof HTMLElement ? host : null;
+  },
+  () => teleported
+);
+function visibleChange(open: boolean): void {
+  if (open) readDirection();
+}
+/** What the select shows while nothing is chosen: its empty choice, by name. */
+const placeholder = computed(
+  () => props.options.find((option) => option.value === "")?.label
+);
 function change(value: unknown): void {
   if (typeof value === "string") emit("change", value);
   scheduleTick(() => control.value?.$forceUpdate());
@@ -37,12 +54,15 @@ defineExpose({
 <template>
   <ElSelect
     ref="control"
+    :placeholder="placeholder"
     v-bind="$attrs"
     :model-value="props.value"
     :disabled="disabled"
-    :teleported="teleported"
+    :teleported="listTeleported"
     :append-to="appendTo"
+    :popper-style="popperStyle"
     :validate-event="false"
+    @visible-change="visibleChange"
     @update:model-value="change"
   >
     <ElOption

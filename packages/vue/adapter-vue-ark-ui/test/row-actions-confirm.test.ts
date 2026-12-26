@@ -4,6 +4,7 @@ import { defineComponent, h, KeepAlive, nextTick, shallowRef } from "vue";
 
 import { DataTable } from "../src";
 import { useArkConfirm } from "../src/arkConfirm";
+import { cards } from "../src/cards";
 import { rowActions } from "../src/row-actions";
 import { overlayReady } from "./ark";
 import { mount, node } from "./mount";
@@ -43,10 +44,9 @@ function table(run: (row: Row) => void, mobile: boolean) {
     data: rows,
     columns: [{ key: "team" }],
     rowKey: (row) => row.id,
-    urlSync: false,
     forceMobile: mobile,
     rowActionsLayout: "menu",
-    features: [removal(run)],
+    features: [cards(), removal(run)],
   });
 }
 

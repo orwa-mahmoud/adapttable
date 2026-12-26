@@ -4,13 +4,16 @@
 
 ```ts
 
+import { AdapterExportCsvFeature } from '@adapttable/react/adapter';
 import { ExportCsvOptions } from '@adapttable/react/features';
-import { TableFeature } from '@adapttable/react/adapter';
+import { StaticExportCsvOptions } from '@adapttable/react/features';
 
 // @public
-export function exportCsv<TRow>(options?: boolean | ExportCsvOptions<TRow>): TableFeature<TRow>;
+export const exportCsv: AdapterExportCsvFeature;
 
 export { ExportCsvOptions }
+
+export { StaticExportCsvOptions }
 
 // (No @packageDocumentation comment for this package)
 

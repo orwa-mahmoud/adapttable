@@ -1,23 +1,25 @@
 /** A row's actions, decided by the binding and drawn with MUI's controls. */
 import {
   createRowActionButtons,
+  type KitDataAttributes,
   type KitRowActionMenuProps,
   type KitRowActionProps,
 } from "@adapttable/react/adapter";
 import {
   Button,
   IconButton,
+  ListItemText,
   Menu as MuiMenu,
   MenuItem,
-  Paper,
   type PaperProps,
   Stack,
   Tooltip,
 } from "@mui/material";
 import { type ReactNode, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
-import { muiColor } from "./DesktopTable";
+import { muiColor } from "./muiColor";
 
 const targetOf = (size: number | undefined) => ({
   minWidth: size,
@@ -34,7 +36,6 @@ function Action({
   minTargetSize,
   onClick,
 }: Readonly<KitRowActionProps>) {
-  "use no memo";
   const tone = muiColor(color);
   return (
     <Tooltip title={reason ?? label}>
@@ -44,6 +45,7 @@ function Action({
             size="small"
             color={tone}
             disabled={disabled}
+            aria-description={reason}
             aria-label={label}
             style={targetOf(minTargetSize)}
             data-adapttable-part="action-button"
@@ -56,6 +58,7 @@ function Action({
             size="small"
             color={tone === "error" ? "error" : "inherit"}
             disabled={disabled}
+            aria-description={reason}
             style={targetOf(minTargetSize)}
             data-adapttable-part="action-button"
             onClick={onClick}
@@ -71,7 +74,6 @@ function Action({
 const END = { justifyContent: "flex-end" } as const;
 
 function Strip({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return (
     <Stack direction="row" spacing={0.5} sx={END}>
       {children}
@@ -79,18 +81,23 @@ function Strip({ children }: Readonly<{ children: ReactNode }>) {
   );
 }
 
-function ActionsMenuPaper(props: Readonly<PaperProps>) {
-  return <Paper {...props} data-adapttable-part="row-actions-menu" />;
-}
+const MENU_PAPER: PaperProps & KitDataAttributes = {
+  "data-adapttable-part": "row-actions-menu",
+};
+const MENU_SLOT_PROPS = { paper: MENU_PAPER };
 
-const ERROR_TEXT = { color: "error.main" } as const;
+const MENU_ITEM = { gap: 1 } as const;
+const ERROR_MENU_ITEM = { ...MENU_ITEM, color: "error.main" } as const;
 
+/**
+ * The overflow menu. A blocked entry states its reason as its second line:
+ * MUI's disabled items take no pointer, so a tooltip would never open.
+ */
 function Menu({
   label,
   minTargetSize,
   items,
 }: Readonly<KitRowActionMenuProps>) {
-  "use no memo";
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   return (
     <>
@@ -112,7 +119,7 @@ function Menu({
         onClose={() => setAnchor(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         transformOrigin={{ vertical: "top", horizontal: "right" }}
-        slots={{ paper: ActionsMenuPaper }}
+        slotProps={MENU_SLOT_PROPS}
         onClick={(event) => event.stopPropagation()}
       >
         {items.map((item) => (
@@ -122,14 +129,20 @@ function Menu({
             title={item.reason}
             style={targetOf(item.minTargetSize)}
             data-adapttable-part="action-button"
-            sx={muiColor(item.color) === "error" ? ERROR_TEXT : undefined}
+            sx={muiColor(item.color) === "error" ? ERROR_MENU_ITEM : MENU_ITEM}
             onClick={() => {
-              setAnchor(null);
+              // An open menu holds on to the focus. Closed first, it leaves it
+              // to whatever the action opens.
+              flushSync(() => setAnchor(null));
               item.onSelect();
             }}
           >
             {item.icon}
-            {item.label}
+            {item.reason ? (
+              <ListItemText primary={item.label} secondary={item.reason} />
+            ) : (
+              item.label
+            )}
           </MenuItem>
         ))}
       </MuiMenu>

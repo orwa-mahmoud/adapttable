@@ -8,6 +8,8 @@ import {
   useDataTableShell,
 } from "@adapttable/vue/adapter";
 import { DataTable } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
+import { search } from "@adapttable/vue-unstyled/search";
 import { h, shallowRef } from "vue";
 
 import { selection } from "../../src/selection";
@@ -45,6 +47,8 @@ const focusLastCheckbox = (): void => {
 };
 const shell = useDataTableShell<Row>(() => ({
   features: [
+    search(),
+    cards(),
     selection({
       defaultSelectedIds: ["a", "off-page"],
       onSelectionChange: (ids) => {
@@ -56,7 +60,6 @@ const shell = useDataTableShell<Row>(() => ({
   data: rows,
   columns: [{ key: "name", sortable: true }],
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: mobile,
   selectedIds,
 }));
@@ -107,9 +110,10 @@ const ContractTable = () =>
         :data="rows"
         :columns="[{ key: 'name' }]"
         :row-key="rowKey"
-        :url-sync="false"
         :force-mobile="mobile"
         :features="[
+          search(),
+          cards(),
           selection({
             selectedIds: nativeIds,
             onSelectionChange: recordNative,

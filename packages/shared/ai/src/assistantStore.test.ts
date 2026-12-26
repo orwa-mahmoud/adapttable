@@ -1,3 +1,4 @@
+import type { SortLevel } from "@adapttable/core";
 import { describe, expect, it, vi } from "vitest";
 
 import type {
@@ -754,16 +755,14 @@ describe("putting one action of a turn back", () => {
     // before-state is the one the turn opened on, which would take the first
     // action back too. So the cards carry the turn's Undo and none of their
     // own.
-    let sortBy: string | undefined;
-    let sortDir: "asc" | "desc" | undefined;
+    let sortLevels: readonly SortLevel[] = [];
     let revision = 1;
     const session = createAgentSession({
       observe: () =>
-        observation({ sortBy, sortDir, viewRevision: revision, hasSort: true }),
+        observation({ sortLevels, viewRevision: revision, hasSort: true }),
       apply: {
-        setSort: (key: string | undefined, dir?: "asc" | "desc") => {
-          sortBy = key;
-          sortDir = dir;
+        setSortLevels: (levels: readonly SortLevel[]) => {
+          sortLevels = levels;
           revision += 1;
         },
       },
@@ -773,30 +772,30 @@ describe("putting one action of a turn back", () => {
       transport: {
         send: async ({ session: live }) => {
           const first = await live.execute(
-            "view.setSort",
-            { key: "name", dir: "asc" },
+            "view.setSortLevels",
+            { levels: [{ key: "name", dir: "asc" }] },
             live.manifest().viewRevision,
             "sort-1"
           );
           const second = await live.execute(
-            "view.setSort",
-            { key: "name", dir: "desc" },
+            "view.setSortLevels",
+            { levels: [{ key: "name", dir: "desc" }] },
             live.manifest().viewRevision,
             "sort-2"
           );
           return {
             text: "sorted, then sorted again",
             results: [first, second],
-            keys: ["view.setSort", "view.setSort"],
+            keys: ["view.setSortLevels", "view.setSortLevels"],
           };
         },
       },
-      contextInputs: () => ({ view: { page: 1, limit: 10, sortBy, sortDir } }),
+      contextInputs: () => ({ view: { page: 1, limit: 10, sortLevels } }),
     });
     store.connect();
 
     await store.send("sort it both ways");
-    expect(sortDir).toBe("desc");
+    expect(sortLevels).toMatchObject([{ dir: "desc" }]);
 
     const receipts = store.getState().messages.at(-1)?.receipts ?? [];
     // Neither card offers one. With nothing on offer the transcript is handed
@@ -810,7 +809,7 @@ describe("putting one action of a turn back", () => {
     // The turn's own Undo still describes what happened, and still works.
     expect(store.getState().undo?.available).toBe(true);
     await store.undoTurn();
-    expect(sortBy).toBeUndefined();
+    expect(sortLevels).toEqual([]);
   });
 
   it("retires the whole-turn offer once part of the turn is back", async () => {

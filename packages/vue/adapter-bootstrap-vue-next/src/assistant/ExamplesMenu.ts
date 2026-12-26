@@ -1,4 +1,7 @@
 import {
+  ASSISTANT_MENU_PROPS,
+  assistantExampleIds,
+  isComposingKey,
   scheduleTick,
   type TableAssistantMenuProps,
   useScopeActivity,
@@ -8,7 +11,6 @@ import {
   defineComponent,
   h,
   onScopeDispose,
-  type PropType,
   shallowRef,
   useId,
   watch,
@@ -67,7 +69,12 @@ export const BvnExamplesMenu = defineComponent(
     onScopeDispose(keys.release);
     const release = useKitRelease();
     watch(
-      [active, () => props.disabled, () => props.items, () => props.onSelect],
+      [
+        () => active.value,
+        () => props.disabled,
+        () => assistantExampleIds(props.items),
+        () => props.onSelect,
+      ],
       () => {
         generation++;
         open.value = false;
@@ -130,7 +137,11 @@ export const BvnExamplesMenu = defineComponent(
               title: props.label,
               "data-adapttable-part": props.part,
               onKeydown: (event: KeyboardEvent) => {
-                if (!open.value || event.key !== "Escape" || event.isComposing)
+                if (
+                  !open.value ||
+                  event.key !== "Escape" ||
+                  isComposingKey(event)
+                )
                   return;
                 event.preventDefault();
                 event.stopPropagation();
@@ -171,29 +182,6 @@ export const BvnExamplesMenu = defineComponent(
   },
   {
     name: "BvnExamplesMenu",
-    props: {
-      label: { type: String as PropType<TableAssistantMenuProps["label"]> },
-      part: { type: String as PropType<TableAssistantMenuProps["part"]> },
-      className: {
-        type: String as PropType<TableAssistantMenuProps["className"]>,
-      },
-      icon: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          TableAssistantMenuProps["icon"]
-        >,
-        default: undefined,
-      },
-      disabled: {
-        type: Boolean as PropType<TableAssistantMenuProps["disabled"]>,
-        default: undefined,
-      },
-      items: { type: Array as PropType<TableAssistantMenuProps["items"]> },
-      onSelect: {
-        type: Function as PropType<TableAssistantMenuProps["onSelect"]>,
-      },
-      maxHeight: {
-        type: String as PropType<TableAssistantMenuProps["maxHeight"]>,
-      },
-    },
+    props: ASSISTANT_MENU_PROPS,
   }
 );

@@ -18,69 +18,70 @@ import { forwardRef, type ReactNode } from "react";
 
 import { Box, Button, Flex, Progress, Spinner, Text } from "../ui";
 import { useAccentColor } from "./accent";
+import { FLOATING_SHADOW } from "./floatingLook";
 
 /** A toolbar button: soft and grey at the toolbar's size. */
-const ToolbarButton = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function ToolbarButton(
-    {
-      elementRef,
-      variant: _variant,
-      tone: _tone,
-      fullWidth: _fullWidth,
-      justify: _justify,
-      busy,
-      ...rest
-    },
-    ref
-  ) {
-    "use no memo";
-    return (
-      <Button
-        ref={mergeRefs(ref, elementRef)}
-        type="button"
-        size="2"
-        variant="soft"
-        color="gray"
-        loading={busy}
-        {...rest}
-      />
-    );
-  }
-);
+const ToolbarButton = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function ToolbarButton(
+  {
+    elementRef,
+    variant: _variant,
+    tone: _tone,
+    fullWidth: _fullWidth,
+    justify: _justify,
+    busy,
+    ...rest
+  },
+  ref
+) {
+  return (
+    <Button
+      ref={mergeRefs(ref, elementRef)}
+      type="button"
+      size="2"
+      variant="soft"
+      color="gray"
+      loading={busy}
+      {...rest}
+    />
+  );
+});
 
 /** The export button: outlined in the table's accent, a spinner while busy. */
-const AccentButton = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function AccentButton(
-    {
-      elementRef,
-      variant: _variant,
-      tone: _tone,
-      fullWidth: _fullWidth,
-      justify: _justify,
-      busy,
-      disabled,
-      children,
-      ...rest
-    },
-    ref
-  ) {
-    "use no memo";
-    return (
-      <Button
-        ref={mergeRefs(ref, elementRef)}
-        type="button"
-        size="2"
-        variant="outline"
-        color={useAccentColor()}
-        disabled={disabled === true || busy === true}
-        {...rest}
-      >
-        {busy ? <Spinner size="1" /> : null}
-        {children}
-      </Button>
-    );
-  }
-);
+const AccentButton = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function AccentButton(
+  {
+    elementRef,
+    variant: _variant,
+    tone: _tone,
+    fullWidth: _fullWidth,
+    justify: _justify,
+    busy,
+    disabled,
+    children,
+    ...rest
+  },
+  ref
+) {
+  return (
+    <Button
+      ref={mergeRefs(ref, elementRef)}
+      type="button"
+      size="2"
+      variant="outline"
+      color={useAccentColor()}
+      disabled={disabled === true || busy === true}
+      {...rest}
+    >
+      {busy ? <Spinner size="1" /> : null}
+      {children}
+    </Button>
+  );
+});
 
 function ExportProgressSurface({
   status,
@@ -108,7 +109,7 @@ function ExportProgressSurface({
         width: 320,
         maxWidth: "calc(100vw - 32px)",
         padding: 16,
-        boxShadow: "var(--shadow-5)",
+        boxShadow: FLOATING_SHADOW,
       }}
     >
       <Flex direction="column" gap="3">

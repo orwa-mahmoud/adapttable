@@ -18,13 +18,13 @@ import { angularSourcePaths } from "./feature-entry-source.mjs";
 import { packageDir, REPO_ROOT } from "./packages.mjs";
 
 const SHOWCASE = join(REPO_ROOT, "apps", "showcase");
-const URL_GUIDE = "angular/url-state.md";
 
 /** These standalone values are consumed by the surrounding guide's host. */
 const FRAGMENT_EXPORTS = new Map([
   ["angular/getting-started.md", "features"],
   ["angular/features.md", "features"],
   ["angular/filter-tree.md", "rule"],
+  ["angular/url-state.md", "tableUrlProvider"],
 ]);
 
 function codeBlocks(markdown) {
@@ -73,41 +73,6 @@ function projectConfig(files) {
   };
 }
 
-/**
- * URL state intentionally shows contextual fragments. Supply only the omitted
- * host data/columns and imports; compile its HTML unchanged as an external
- * template and its actual provider call as an ApplicationConfig provider.
- */
-function urlStateHost(templateFile) {
-  return `
-import { Component, type ApplicationConfig } from "@angular/core";
-import type { ColumnDef } from "@adapttable/angular";
-import { AdaptDataTable } from "@adapttable/angular-unstyled";
-
-export const appConfig: ApplicationConfig = {
-  providers: [tableUrlProvider],
-};
-
-interface Person { id: string; name: string }
-interface Order { id: string; total: number }
-
-@Component({
-  selector: "docs-url-state-host",
-  standalone: true,
-  imports: [AdaptDataTable],
-  templateUrl: "./${templateFile}",
-})
-export class UrlStateHost {
-  readonly people: Person[] = [{ id: "ada", name: "Ada" }];
-  readonly peopleColumns: ColumnDef<Person>[] = [{ key: "name" }];
-  readonly personKey = (person: Person) => person.id;
-  readonly orders: Order[] = [{ id: "order-1", total: 25 }];
-  readonly orderColumns: ColumnDef<Order>[] = [{ key: "total" }];
-  readonly orderKey = (order: Order) => order.id;
-}
-`;
-}
-
 it("compiles every Angular guide's TypeScript examples and strict component templates", () => {
   const scratch = mkdtempSync(join(tmpdir(), "adapttable-angular-docs-"));
   try {
@@ -122,7 +87,6 @@ it("compiles every Angular guide's TypeScript examples and strict component temp
     const files = [];
     const sources = [];
     assert.ok(ANGULAR_DOCS.length > 0, "no Angular guides are registered");
-    assert.ok(ANGULAR_DOCS.includes(URL_GUIDE), "URL state guide is missing");
 
     for (const page of ANGULAR_DOCS) {
       const blocks = codeBlocks(
@@ -132,41 +96,16 @@ it("compiles every Angular guide's TypeScript examples and strict component temp
         ["ts", "typescript"].includes(language)
       );
       assert.ok(snippets.length > 0, `${page} has no TypeScript example`);
-      if (page !== URL_GUIDE) {
-        assert.ok(
-          snippets.some(({ code }) =>
-            /@(Component|Injectable)\s*\(/.test(code)
-          ),
-          `${page} must include a complete component or injectable example`
-        );
-      }
+      assert.ok(
+        snippets.some(({ code }) => /@(Component|Injectable)\s*\(/.test(code)),
+        `${page} must include a complete component or injectable example`
+      );
 
       for (const snippet of snippets) {
         const file = `${basename(page, ".md")}-${snippet.line}.ts`;
         // Padding keeps diagnostics on the original Markdown line numbers.
         let source = "\n".repeat(snippet.line - 1) + snippet.code;
-        if (page === URL_GUIDE) {
-          const templates = blocks.filter(
-            ({ language }) => language === "html"
-          );
-          assert.equal(
-            snippets.length,
-            1,
-            "update the URL host for new TS fragments"
-          );
-          assert.equal(
-            templates.length,
-            1,
-            "update the URL host for new templates"
-          );
-          const template = templates[0];
-          const templateFile = `url-state-${template.line}.html`;
-          writeFileSync(
-            join(scratch, templateFile),
-            "\n".repeat(template.line - 1) + template.code
-          );
-          source += urlStateHost(templateFile);
-        } else if (!/@(Component|Injectable)\s*\(/.test(snippet.code)) {
+        if (!/@(Component|Injectable)\s*\(/.test(snippet.code)) {
           const exported = FRAGMENT_EXPORTS.get(page);
           if (
             exported &&

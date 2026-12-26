@@ -1,3 +1,4 @@
+import { eventHandlers } from "@adapttable/vue/adapter";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   defineComponent,
@@ -16,7 +17,6 @@ import { contextMenu } from "../src/context-menu";
 import BvnInput from "../src/controls/BvnInput.vue";
 import { focusControlRef } from "../src/controls/focusRef";
 import { trapTab } from "../src/controls/focusTrap";
-import { eventHandlers } from "../src/controls/handlers";
 import { FilterTreeBuilder } from "../src/filters";
 import { PivotPanel, type PivotPanelProps } from "../src/pivot";
 import { sidePanel } from "../src/side-panel";
@@ -259,7 +259,6 @@ it("draws a context menu and a side panel for a table that names no classes", as
       data: [{ id: "a", name: "Ada" }],
       columns: [{ key: "name" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
       features: [
         cellNavigation(),

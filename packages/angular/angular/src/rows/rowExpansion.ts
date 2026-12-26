@@ -5,7 +5,6 @@
  */
 
 import {
-  createControllableStore,
   rekeyRowIdSet,
   type RowExpansionState,
   toggleId,
@@ -18,8 +17,9 @@ import {
   type Signal,
 } from "@angular/core";
 
-import { fromStore } from "../store";
-import { followRowRekeys, tableStoreOf } from "../tableStore";
+import type { MaybeSignalOptional } from "../store";
+import { followRowRekeys } from "../tableStore";
+import { hierarchyIds } from "../tree/hierarchyIds";
 
 export type { RowExpansionState } from "@adapttable/core/binding";
 
@@ -29,8 +29,12 @@ export type { RowExpansionState } from "@adapttable/core/binding";
  * @public
  */
 export interface RowExpansionOptions {
-  /** Row ids whose panel starts open. */
+  /** The ids of the open rows, when the host holds them. */
+  readonly expandedIds?: MaybeSignalOptional<readonly string[]>;
+  /** Row ids whose panel starts open, while the table holds them. */
   readonly defaultExpandedIds?: readonly string[];
+  /** Told the next open ids whenever a panel opens or closes. */
+  readonly onExpandedIdsChange?: (ids: string[]) => void;
   /** The injector whose lifetime the state follows. */
   readonly injector?: Injector;
 }
@@ -48,20 +52,25 @@ export function injectRowExpansion(
 ): Signal<RowExpansionState> {
   if (!options.injector) assertInInjectionContext(injectRowExpansion);
   const injector = options.injector ?? inject(Injector);
-  const store = createControllableStore<ReadonlySet<string>>(
-    new Set(options.defaultExpandedIds),
-    { store: tableStoreOf(injector) }
-  );
-  const own = fromStore(store, { injector });
+  const { ids, store, run } = hierarchyIds({
+    ids: options.expandedIds,
+    defaultIds: options.defaultExpandedIds,
+    onChange: options.onExpandedIdsChange,
+    injector,
+  });
   // An open row stays open under its new id.
   followRowRekeys(injector, (log) => {
-    store.update((ids) => rekeyRowIdSet(ids, log));
+    run(() => {
+      store.update((open) => rekeyRowIdSet(open, log));
+    });
   });
   const toggle = (id: string): void => {
-    store.update((prev) => toggleId(prev, id));
+    run(() => {
+      store.update((open) => toggleId(open, id));
+    });
   };
   return computed((): RowExpansionState => {
-    const expandedIds = own();
+    const expandedIds = ids();
     return {
       expandedIds,
       isExpanded: (id) => expandedIds.has(id),

@@ -28,8 +28,10 @@ import {
   FILTER_ENGINE_IMPL,
   initialRangeFilterOp,
   initialTextFilterOp,
+  joinFilters,
   rangeFilterWidget,
   textFilterWidget,
+  treeFilter,
 } from "@adapttable/core/binding";
 import {
   computed,
@@ -111,16 +113,10 @@ export function filterRuntimeFor<TRow>(
   const first = untracked(runtime);
   return {
     runtime,
-    filterFn: (row, extra) => runtime().filterFn(row, extra),
-    filterTreeFn: (row, tree) => {
-      const current = runtime();
-      return FILTER_ENGINE_IMPL.evaluateTree(
-        tree,
-        row,
-        current.defs,
-        current.registry
-      );
-    },
+    filterFn: joinFilters(() => [runtime().filterFn]),
+    filterTreeFn: joinFilters(() => [
+      treeFilter(FILTER_ENGINE_IMPL, runtime()),
+    ]),
     arrayExtraKeys: first.arrayExtraKeys,
     numberExtraKeys: first.numberExtraKeys,
   };

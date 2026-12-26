@@ -4,10 +4,12 @@
  * layout, density, collapsed groups, pinned rows, pivot, formulas — is this
  * with its own slice spec.
  */
+
 import { type UrlSliceSpec } from "@adapttable/core";
 import { createUrlSliceStore } from "@adapttable/core/binding";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
+import { useKept } from "../hooks/useKept";
 import { type UrlStateAdapter, useResolvedAdapter } from "./adapter";
 
 /**
@@ -42,6 +44,7 @@ export function useUrlSlice<T, TConfig extends object>(
 ): readonly [value: T, set: (value: T) => void, latest: () => T] {
   const { urlAdapter, urlSync, urlKey } = options;
   const resolved = useResolvedAdapter(urlAdapter, urlSync ?? true);
+  const explicit = urlAdapter !== undefined;
   // The store is created once per backend; later configuration reaches it
   // through `configure`, which keeps an unchanged value's identity.
   const [initialConfig] = useState(config);
@@ -53,12 +56,12 @@ export function useUrlSlice<T, TConfig extends object>(
           urlKey,
           // Only an explicit adapter is trusted to be hydration-consistent;
           // the default history adapter hydrates from "".
-          serverSearch: () => (urlAdapter ? urlAdapter.getSearch() : ""),
+          serverSearch: () => (explicit ? resolved.getSearch() : ""),
         },
         spec,
         initialConfig
       ),
-    [resolved, urlKey, urlAdapter, spec, initialConfig]
+    [resolved, urlKey, explicit, spec, initialConfig]
   );
   store.configure(config);
   const value = useSyncExternalStore(
@@ -69,5 +72,5 @@ export function useUrlSlice<T, TConfig extends object>(
   // Flush a change still waiting on its debounce when the table unmounts, so
   // the last one a reader made before navigating is not lost.
   useEffect(() => () => store.flush(), [store]);
-  return [value, store.set, store.getSnapshot] as const;
+  return useKept([value, store.set, store.getSnapshot] as const);
 }

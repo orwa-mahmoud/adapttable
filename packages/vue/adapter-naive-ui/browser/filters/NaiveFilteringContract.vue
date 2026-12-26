@@ -14,9 +14,11 @@ import {
 } from "../../../../../apps/showcase/src/vue/workspace/data";
 import { ar } from "../../../../shared/i18n/src/locales/ar";
 import { DataTable } from "../../src";
+import { cards } from "../../src/cards";
 import { densityChooser } from "../../src/density";
 import { filters } from "../../src/filters";
 import { headerFilters } from "../../src/header-filters";
+import { search } from "../../src/search";
 import { selection } from "../../src/selection";
 
 const query = new URLSearchParams(window.location.search);
@@ -51,6 +53,8 @@ const columns: readonly ColumnDef<Order>[] = [
   },
 ];
 const features = [
+  search(),
+  cards(),
   filters<Order>(
     [
       { key: "customer", type: "text", label: text.customer },
@@ -66,7 +70,11 @@ const features = [
       { key: "region", type: "checklist", label: text.region },
       { key: "amount", type: "numberRange", label: text.amount },
     ],
-    { mode: query.get("mode") === "drawer" ? "drawer" : "popover", tree: true }
+    {
+      mode: query.get("mode") === "drawer" ? "drawer" : "popover",
+      tree: true,
+      fields: true,
+    }
   ),
   headerFilters(),
   densityChooser(),
@@ -92,7 +100,6 @@ const features = [
           :labels="rtl ? ar : undefined"
           :dir="rtl ? 'rtl' : 'ltr'"
           :force-mobile="query.has('mobile') ? true : undefined"
-          :url-sync="false"
         />
       </NCard>
       <NCard v-bind="portfolioAttrs" :title="text.revenue">

@@ -5,25 +5,32 @@
  * nothing while it is off.
  */
 import type { TableSource } from "@adapttable/core";
-import type * as Load from "@adapttable/i18n";
 import { getLabels } from "@adapttable/i18n/catalog";
+import type * as Load from "@adapttable/i18n/table-labels";
 import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ADAPTTABLE_CONTEXT_MENU } from "../actions/tableContextMenu";
+import type { AdaptTableFeature } from "../featureHost";
+import { createAdapterAgentApprovalFeature } from "../features/agentApproval";
+import { createAdapterTableAssistantFeature } from "../features/tableAssistant";
 import { injectFrontendData } from "../source/frontendData";
 import { AdaptDataTableShell } from "./dataTableShell";
 import type { KitEnvironment } from "./kitEnvironment";
 
 const load = vi.hoisted(() => ({ fail: new Set<string>() }));
 
-vi.mock("@adapttable/i18n", async (importOriginal) => {
+vi.mock("@adapttable/i18n/table-labels", async (importOriginal) => {
   const actual = await importOriginal<typeof Load>();
   return {
-    loadLabels: async (locale: string) => {
+    ...actual,
+    loadTableLabels: async (
+      locale: string,
+      features?: Parameters<typeof actual.loadTableLabels>[1]
+    ) => {
       if (load.fail.has(locale)) throw new Error(`chunk for ${locale} failed`);
-      return actual.loadLabels(locale);
+      return actual.loadTableLabels(locale, features);
     },
   };
 });
@@ -46,7 +53,10 @@ class ArabicShell extends AdaptDataTableShell<Row> {
   }
 }
 
-async function mount() {
+@Component({ template: "" })
+class AssistantPanel {}
+
+async function mount(features?: readonly AdaptTableFeature[]) {
   const base = TestBed.runInInjectionContext(() =>
     injectFrontendData({
       data: [{ id: "one", name: "Ada" }],
@@ -58,7 +68,7 @@ async function mount() {
   fixture.componentRef.setInput("source", signal<TableSource<Row>>(base()));
   fixture.componentRef.setInput("columns", [{ key: "name" }]);
   fixture.componentRef.setInput("rowKey", (row: Row) => row.id);
-  fixture.componentRef.setInput("urlSync", false);
+  if (features) fixture.componentRef.setInput("features", features);
   fixture.autoDetectChanges();
   await fixture.whenStable();
   return fixture;
@@ -75,6 +85,34 @@ describe("library locale labels", () => {
     expect(fixture.componentInstance.current()?.table.labels().search).toBe(
       getLabels("ar").search
     );
+  });
+
+  it("leaves the assistant's strings out of a table without the assistant", async () => {
+    const fixture = await mount();
+    const labels = fixture.componentInstance.current()?.table.labels();
+    expect(labels?.search).toBe(getLabels("ar").search);
+    // The table holds no translation of a string none of its features draws.
+    expect(labels?.assistantTitle).toBeUndefined();
+  });
+
+  it.each([
+    ["the assistant panel", createAdapterTableAssistantFeature(AssistantPanel)],
+    ["the approval strip", createAdapterAgentApprovalFeature(AssistantPanel)],
+  ])("loads the assistant's strings with %s", async (_name, feature) => {
+    const fixture = await mount([feature]);
+    const labels = fixture.componentInstance.current()?.table.labels();
+    expect(labels?.search).toBe(getLabels("ar").search);
+    expect(labels?.assistantTitle).toBe(getLabels("ar").assistantTitle);
+  });
+
+  it("loads the assistant's strings when the feature is composed later", async () => {
+    const fixture = await mount();
+    fixture.componentRef.setInput("features", [
+      createAdapterTableAssistantFeature(AssistantPanel),
+    ]);
+    await fixture.whenStable();
+    const labels = fixture.componentInstance.current()?.table.labels();
+    expect(labels?.assistantTitle).toBe(getLabels("ar").assistantTitle);
   });
 
   it("settles when the language fails, keeping the current copy", async () => {
@@ -112,7 +150,6 @@ describe("entrance motion", () => {
     fixture.componentRef.setInput("source", signal<TableSource<Row>>(base()));
     fixture.componentRef.setInput("columns", [{ key: "name" }]);
     fixture.componentRef.setInput("rowKey", (row: Row) => row.id);
-    fixture.componentRef.setInput("urlSync", false);
     fixture.componentRef.setInput("animate", animate);
     fixture.autoDetectChanges();
     await fixture.whenStable();

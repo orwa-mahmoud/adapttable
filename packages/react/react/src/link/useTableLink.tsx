@@ -5,6 +5,7 @@
  * own render walk: every table render, including one the host did not cause
  * (an async option list landing, a URL change), republishes the live view.
  */
+
 import {
   createTableLink,
   type FilterControl,
@@ -34,6 +35,7 @@ import {
 import { slotRender, useTableRuntime } from "../features/providers";
 import type { ChromeExtraDraw } from "../features/slotKeys";
 import type { StaticTableFeature } from "../features/tableFeature";
+import { TABLE_RUNTIME_RENDER } from "../features/tableRuntime";
 import { useSearchInput } from "../useDataTable/useSearchInput";
 import { useLinkedControl } from "./linkedControl";
 
@@ -92,6 +94,7 @@ export function useTableLink<TRow>(): TableLink<TRow> & {
             {props.children(props.chrome, props.props)}
           </TableLinkStage>
         )),
+        TABLE_RUNTIME_RENDER,
       ],
     };
     return {

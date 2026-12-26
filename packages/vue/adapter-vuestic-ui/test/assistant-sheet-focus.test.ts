@@ -1,9 +1,9 @@
+import { firstTabbable, trapTab } from "@adapttable/vue/adapter";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { h, nextTick, type VNodeChild } from "vue";
 
 import { vuesticAssistantControls } from "../src/assistant/controls";
 import { VuesticAssistantSheet } from "../src/assistant/Sheet";
-import { firstTabbable, trapTab } from "../src/controls/focusTrap";
 import { mount, node } from "./mount";
 
 interface ObserverRecord {

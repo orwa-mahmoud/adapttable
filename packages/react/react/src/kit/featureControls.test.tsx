@@ -165,6 +165,27 @@ describe("createColumnGroupToggle", () => {
     fireEvent.click(toggle!);
     expect(onToggle).toHaveBeenCalledWith("contact");
   });
+
+  it("points a folded group's chevron the way the table reads", () => {
+    const cell = {
+      id: "contact",
+      label: "Contact",
+      collapsible: true,
+      collapsed: true,
+    } as unknown as HeaderGroupCell;
+    render(
+      <div dir="rtl">
+        <ColumnGroupToggle
+          cell={cell}
+          labels={defaultLabels}
+          onToggle={vi.fn()}
+        />
+      </div>
+    );
+    expect(
+      part("column-group-toggle")?.querySelector("svg")?.getAttribute("style")
+    ).toContain("rotate(180deg)");
+  });
 });
 
 describe("createGroupMoreButton", () => {

@@ -40,6 +40,7 @@ export function PeopleTable({ people }: { people: Person[] }) {
     paginationMode: "paged",
   });
   const table = useDataTable({ source, columns, rowKey: (row) => row.id });
+  const [sort] = table.sortLevels;
 
   return (
     <div>
@@ -53,8 +54,8 @@ export function PeopleTable({ people }: { people: Person[] }) {
                 {column.sortable ? (
                   <button {...table.getSortButtonProps(column)}>
                     {column.header}
-                    {table.sortBy === column.key &&
-                      (table.sortDir === "asc" ? " ▲" : " ▼")}
+                    {sort?.key === column.key &&
+                      (sort.dir === "asc" ? " ▲" : " ▼")}
                   </button>
                 ) : (
                   column.header
@@ -152,7 +153,7 @@ renders only one of them.
 ### Your own fetch — `useServerData`
 
 ```tsx
-import { useServerData } from "@adapttable/react";
+import { serializeTableQuery, useServerData } from "@adapttable/react";
 import { useState } from "react";
 
 interface Person {
@@ -173,12 +174,9 @@ export function usePeopleSource() {
     onQueryChange: async (query, { signal }) => {
       setLoading(true);
       try {
-        const params = new URLSearchParams({
-          page: String(query.page),
-          limit: String(query.limit),
-          search: query.search,
+        const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+          signal,
         });
-        const res = await fetch(`/api/people?${params}`, { signal });
         const body = (await res.json()) as { items: Person[]; total: number };
         setRows(body.items);
         setTotal(body.total);
@@ -221,6 +219,7 @@ Query example is in [Data tiers — Full control](./data-tiers.md#3-full-control
 | `bulkActions`         | `BulkAction[]`                      | —              | Any action turns selection on.                                                          |
 | `selectionGetId`      | `(row: TRow) => string`             | `rowKey`       | Selection id when it differs from the row key.                                          |
 | `selectedIds`         | `readonly string[]`                 | —              | Controlled selection.                                                                   |
+| `defaultSelectedIds`  | `readonly string[]`                 | —              | Rows selected at the start when the table holds the selection.                          |
 | `onSelectedIdsChange` | `(ids: string[]) => void`           | —              | Change handler for the controlled selection.                                            |
 | `filterLabels`        | `Record<string, ChipLabelResolver>` | —              | Chip label per filter key; drives `filterChips`.                                        |
 | `fitColumns`          | `boolean`                           | `false`        | Share the container width: `flex` columns get a percentage width.                       |
@@ -237,7 +236,7 @@ Query example is in [Data tiers — Full control](./data-tiers.md#3-full-control
 | `labels`                                | Every label, defaults merged with your overrides.                                               |
 | `dir`                                   | The resolved direction.                                                                         |
 | `pagination`                            | `{ totalPages, safePage, fromIndex, toIndex }`; the indices are 1-based and `0` when empty.     |
-| `sortBy` / `sortDir`                    | The primary sort.                                                                               |
+| `sortLevels`                            | The sort, first level first; empty when not sorted.                                             |
 | `toggleSort(key)`                       | Advance a column through ascending → descending → cleared.                                      |
 | `searchValue` / `setSearchValue`        | The input's immediate value and its setter; the source receives it after the debounce.          |
 | `sortByOptions`                         | `{ value, label }` for every sortable column with a text label — the options for a sort select. |
@@ -430,9 +429,13 @@ export function People({ people }: { people: Person[] }) {
       <label>
         {table.labels.sortBy}{" "}
         <select
-          value={table.sortBy ?? ""}
+          value={table.sortLevels[0]?.key ?? ""}
           onChange={(event) =>
-            source.setSort(event.currentTarget.value || undefined, "asc")
+            source.setSortLevels(
+              event.currentTarget.value
+                ? [{ key: event.currentTarget.value, dir: "asc" }]
+                : []
+            )
           }
         >
           <option value="">—</option>
@@ -643,5 +646,5 @@ leaving it ([Customization](./customization.md)).
   sentinel ref that calls `fetchNextPage` as the end of the list comes into
   view; see [Pagination modes](./concepts.md#pagination-modes).
 - Export works headless too: `downloadTableCsv({ source, columns, writer })`
-  from `@adapttable/core` builds and downloads the file the export button
+  from `@adapttable/core/export` builds and downloads the file the export button
   would, with any writer — see [Excel (XLSX) export](./export-xlsx.md).

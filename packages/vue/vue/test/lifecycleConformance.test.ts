@@ -12,8 +12,8 @@ import { effectScope, shallowRef } from "vue";
 import { useFeatureLifecycle } from "../src/featureLifecycle";
 import type { TableFeature } from "../src/features/tableFeature";
 import { createFeatureState } from "../src/featureState";
+import { useDataTable } from "../src/headlessDataTable";
 import { useFrontendData } from "../src/source/useFrontendData";
-import { useDataTable } from "../src/useDataTable";
 import type { ResolvedTableOptions } from "../src/useDataTableShell";
 
 interface Row {
@@ -52,7 +52,6 @@ function openTable(scope = effectScope()): LifecycleObservation {
       source,
       columns,
       rowKey,
-      urlSync: false,
     });
     const table = useDataTable({ source, columns, rowKey });
     return useFeatureLifecycle({

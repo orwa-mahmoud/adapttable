@@ -10,7 +10,7 @@ This is a public package. Install `@adapttable/quasar`
 and its UI-kit peers using [Get started with Vue](./getting-started.md#choose-a-ui-kit),
 then complete the application setup below.
 
-Peers: Vue `^3.5.0` and Quasar `2.34.0`. Node.js 22.12.0 or newer.
+Peers: Vue `^3.5.0` and Quasar `^2.34.0`. Node.js 22.12.0 or newer.
 
 ## Application setup
 
@@ -27,8 +27,9 @@ import App from "./App.vue";
 createApp(App).use(Quasar, { config: {} }).mount("#app");
 ```
 
-A plain Vue/Vite application uses Quasar's official Vite plugin and asset
-transform configuration:
+A plain Vue/Vite application uses Quasar's official Vite plugin,
+`@quasar/vite-plugin`, and its asset transform configuration in
+`vite.config.ts`:
 
 ```ts
 import { quasar, transformAssetUrls } from "@quasar/vite-plugin";
@@ -60,7 +61,6 @@ const features = [filters<Person>([{ key: "name", type: "text" }])];
     :columns="[{ key: 'name', sortable: true }]"
     :row-key="(row) => row.id"
     :features="features"
-    :url-sync="false"
   />
 </template>
 ```
@@ -88,3 +88,9 @@ const features = [filters<Person>([{ key: "name", type: "text" }])];
 
 The [Vue feature guide](./features.md) covers feature composition. The package
 README lists every feature entry point and its Quasar control.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/quasar/).
+
+<!-- kit-clips: vue/quasar -->

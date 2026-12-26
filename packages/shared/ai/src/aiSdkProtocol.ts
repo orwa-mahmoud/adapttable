@@ -14,13 +14,10 @@ import {
 } from "./aiSdkTypes";
 import type { AssistantUnresolved } from "./assistantContracts";
 import type { AssistantReceiptSubject } from "./assistantReceipts";
+import { backendWorded, technical } from "./technicalError";
 import { type TurnRevision } from "./turnRevision";
-import type {
-  AgentSession,
-  ApprovalSubject,
-  ExecuteResult,
-  WriteProposal,
-} from "./types";
+import type { AgentSession, ApprovalSubject, ExecuteResult } from "./types";
+import { proposalsOf } from "./writeProposals";
 
 /** A stream that did not behave like the AI SDK's. @public */
 export class AiSdkProtocolError extends Error {
@@ -30,6 +27,7 @@ export class AiSdkProtocolError extends Error {
     super(message);
     this.name = "AiSdkProtocolError";
     this.code = code;
+    technical(this);
   }
 }
 
@@ -143,25 +141,6 @@ export function callKey(
   toolCallId: string
 ): string {
   return `ai-sdk:${JSON.stringify({ tableId, step, streamStep, toolCallId })}`;
-}
-
-/** The rows an approval request enumerated, kept only where addressable. */
-function proposalsOf(input: unknown): readonly WriteProposal[] | undefined {
-  if (!isRecord(input)) return undefined;
-  const proposals = input.proposals;
-  if (!Array.isArray(proposals)) return undefined;
-  const rows = proposals.flatMap((entry): WriteProposal[] => {
-    if (!isRecord(entry) || typeof entry.rowKey !== "string") return [];
-    return [
-      {
-        rowKey: entry.rowKey,
-        ...(typeof entry.column === "string" ? { column: entry.column } : {}),
-        ...("before" in entry ? { before: entry.before } : {}),
-        ...("after" in entry ? { after: entry.after } : {}),
-      },
-    ];
-  });
-  return rows.length > 0 ? rows : undefined;
 }
 
 /**
@@ -288,12 +267,12 @@ export function deniedCall(session: AgentSession, part: AiSdkPart): DeniedCall {
 
 /** The refusal an `error` part stands for. */
 export function streamFailure(part: AiSdkPart): AiSdkProtocolError {
-  return new AiSdkProtocolError(
-    "stream-error",
-    typeof part.errorText === "string"
-      ? part.errorText
-      : "the route failed without saying why"
-  );
+  return typeof part.errorText === "string" && part.errorText !== ""
+    ? backendWorded(new AiSdkProtocolError("stream-error", part.errorText))
+    : new AiSdkProtocolError(
+        "stream-error",
+        "the route failed without saying why"
+      );
 }
 
 /** A part with no type is not a part from a newer SDK; it is not a part. */

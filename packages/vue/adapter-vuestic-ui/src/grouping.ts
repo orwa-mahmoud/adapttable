@@ -1,4 +1,3 @@
-import { type StaticTableFeature, type TableFeature } from "@adapttable/vue";
 import {
   extendFeature,
   GroupRowChrome,
@@ -7,7 +6,6 @@ import {
 import {
   grouping as bindingGrouping,
   type GroupingExtras,
-  type StaticGroupingExtras,
 } from "@adapttable/vue/features";
 import { h, type MaybeRefOrGetter } from "vue";
 
@@ -15,20 +13,12 @@ import { vuesticButton } from "./controls/button";
 import { vuesticSelectionCheckbox } from "./controls/checkbox";
 import { VUESTIC_GROUP_ROW } from "./vuesticHierarchyControlSlots";
 
-/** Vuestic UI group paint is loaded only with the grouping contribution. */
-export function grouping(
-  groupBy: MaybeRefOrGetter<string | readonly string[]>,
-  extras?: StaticGroupingExtras
-): StaticTableFeature;
-export function grouping<TRow>(
+/** Vuestic UI group paint is loaded only with the grouping contribution. @public */
+export const grouping = (<TRow>(
   groupBy: MaybeRefOrGetter<string | readonly string[]>,
   extras?: GroupingExtras<TRow>
-): TableFeature<TRow>;
-export function grouping<TRow>(
-  groupBy: MaybeRefOrGetter<string | readonly string[]>,
-  extras: GroupingExtras<TRow> = {}
-): TableFeature<TRow> {
-  return extendFeature(bindingGrouping<TRow>(groupBy, extras), [
+) =>
+  extendFeature(bindingGrouping<TRow>(groupBy, extras), [
     slotRender(VUESTIC_GROUP_ROW, (props) =>
       GroupRowChrome({
         ...props,
@@ -45,8 +35,7 @@ export function grouping<TRow>(
         },
       })
     ),
-  ]);
-}
+  ])) as typeof bindingGrouping;
 export type {
   GroupCollapseOptions,
   GroupNode,

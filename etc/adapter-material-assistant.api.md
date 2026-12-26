@@ -10,6 +10,7 @@ import { AgentApprovalListProps } from '@adapttable/angular/adapter';
 import { AgentApprovalProps } from '@adapttable/angular/adapter';
 import { AgentApprovalSlots } from '@adapttable/angular/adapter';
 import { ApprovalReviewSlots } from '@adapttable/angular/adapter';
+import { Directionality } from '@angular/cdk/bidi';
 import * as i0 from '@angular/core';
 import { InputSignal } from '@angular/core';
 import { Signal } from '@angular/core';
@@ -191,6 +192,8 @@ export class AdaptAssistantPanel {
 
 // @public
 export class AdaptAssistantSheet {
+    // (undocumented)
+    protected readonly inheritedDirection: Directionality;
     // (undocumented)
     readonly props: InputSignal<TableAssistantSheetProps>;
     // (undocumented)

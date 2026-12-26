@@ -20,68 +20,68 @@ import { forwardRef, type ReactNode } from "react";
 import { useAccentColor } from "./accent";
 
 /** A toolbar button: soft and grey at the toolbar's size. */
-const ToolbarButton = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function ToolbarButton(
-    {
-      elementRef,
-      variant: _variant,
-      tone: _tone,
-      fullWidth: _fullWidth,
-      justify: _justify,
-      busy,
-      ...rest
-    },
-    ref
-  ) {
-    "use no memo";
-    return (
-      <Button
-        ref={mergeRefs(ref, elementRef)}
-        type="button"
-        size="2"
-        variant="soft"
-        color="gray"
-        loading={busy}
-        {...rest}
-      />
-    );
-  }
-);
+const ToolbarButton = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function ToolbarButton(
+  {
+    elementRef,
+    variant: _variant,
+    tone: _tone,
+    fullWidth: _fullWidth,
+    justify: _justify,
+    busy,
+    ...rest
+  },
+  ref
+) {
+  return (
+    <Button
+      ref={mergeRefs(ref, elementRef)}
+      type="button"
+      size="2"
+      variant="soft"
+      color="gray"
+      loading={busy}
+      {...rest}
+    />
+  );
+});
 
 /** The export button: outlined in the table's accent, its label spinning while busy. */
-const AccentButton = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function AccentButton(
-    {
-      elementRef,
-      variant: _variant,
-      tone: _tone,
-      fullWidth: _fullWidth,
-      justify: _justify,
-      busy,
-      disabled,
-      children,
-      ...rest
-    },
-    ref
-  ) {
-    "use no memo";
-    return (
-      <Button
-        ref={mergeRefs(ref, elementRef)}
-        type="button"
-        size="2"
-        variant="outline"
-        color={useAccentColor()}
-        disabled={disabled === true || busy === true}
-        {...rest}
-      >
-        {/* Radix's own working button: its spinner wraps the label and keeps
+const AccentButton = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function AccentButton(
+  {
+    elementRef,
+    variant: _variant,
+    tone: _tone,
+    fullWidth: _fullWidth,
+    justify: _justify,
+    busy,
+    disabled,
+    children,
+    ...rest
+  },
+  ref
+) {
+  return (
+    <Button
+      ref={mergeRefs(ref, elementRef)}
+      type="button"
+      size="2"
+      variant="outline"
+      color={useAccentColor()}
+      disabled={disabled === true || busy === true}
+      {...rest}
+    >
+      {/* Radix's own working button: its spinner wraps the label and keeps
             the label's width, so the toolbar does not reflow. */}
-        <Spinner loading={busy === true}>{children}</Spinner>
-      </Button>
-    );
-  }
-);
+      <Spinner loading={busy === true}>{children}</Spinner>
+    </Button>
+  );
+});
 
 function ExportProgressSurface({
   status,

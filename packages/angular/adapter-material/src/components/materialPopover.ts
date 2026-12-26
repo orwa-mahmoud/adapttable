@@ -1,4 +1,7 @@
-import { injectPopoverSpace } from "@adapttable/angular/adapter";
+import {
+  injectPopoverSpace,
+  isComposingKey,
+} from "@adapttable/angular/adapter";
 import { BidiModule } from "@angular/cdk/bidi";
 /** Material card surface on the CDK overlay used by Material itself. */
 import {
@@ -239,7 +242,12 @@ export class AdaptMaterialPopover {
     this.dismiss.emit();
   }
   protected keydown(event: KeyboardEvent): void {
-    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (
+      event.key !== "Escape" ||
+      event.defaultPrevented ||
+      isComposingKey(event)
+    )
+      return;
     event.preventDefault();
     event.stopPropagation();
     this.dismiss.emit();

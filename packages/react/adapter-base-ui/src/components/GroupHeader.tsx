@@ -6,6 +6,7 @@ import {
   type KitGroupLook,
   type KitGroupTextProps,
   type KitGroupToggleProps,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 
 import { Card as UiCard, IconButton, Text as UiText } from "../ui";
@@ -14,12 +15,13 @@ import { GroupMoreButton } from "./kitControls";
 import { Checkbox } from "./kitPrimitives";
 
 function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
-  "use no memo";
   return (
     <IconButton
       size="1"
       variant="ghost"
       color="gray"
+      // A touch target in a group card; the kit's size in the table.
+      style={useMobileTarget()}
       data-adapttable-part="group-toggle"
       aria-expanded={expanded}
       aria-label={label}
@@ -34,7 +36,6 @@ const AT_END = { marginInlineStart: "auto" } as const;
 
 /** Inline text; the count and a subtotal's caption are muted. */
 function Text({ kind, style, ...rest }: Readonly<KitGroupTextProps>) {
-  "use no memo";
   if (kind === "count" || kind === "caption")
     return <UiText as="span" color="gray" size="2" style={style} {...rest} />;
   return (
@@ -54,9 +55,8 @@ function Card({
   aggregates,
   ...data
 }: Readonly<KitGroupCardProps>) {
-  "use no memo";
   return (
-    <UiCard {...data} style={SEMIBOLD}>
+    <UiCard {...data} role="listitem" style={SEMIBOLD}>
       {head}
       {aggregates}
     </UiCard>

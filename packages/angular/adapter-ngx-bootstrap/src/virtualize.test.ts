@@ -1,9 +1,11 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Virtualized bodies through the unstyled table: a list that starts down the
  * page, rows taller than their estimate, and a window of columns. jsdom lays
  * nothing out, so each test gives elements the sizes a browser would.
  */
 import type { AdaptTableFeature, ColumnDef } from "@adapttable/angular";
+import { columnLayout } from "@adapttable/ngx-bootstrap/column-layout";
 import { virtualize } from "@adapttable/ngx-bootstrap/virtualize";
 import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
@@ -106,7 +108,6 @@ afterEach(() => {
       [data]="data"
       [columns]="columns()"
       [rowKey]="rowKey"
-      [urlSync]="false"
       paginationMode="infinite"
       [maxHeight]="maxHeight()"
       [columnLayout]="columnLayout"
@@ -146,7 +147,7 @@ async function mount(inputs: Record<string, unknown>) {
 describe("virtualize (unstyled Angular)", () => {
   it("renders only the columns scrolled into view, with spacers for the rest", async () => {
     const fixture = await mount({
-      features: [virtualize({ virtualizeColumns: true })],
+      features: [columnLayout(), virtualize({ virtualizeColumns: true })],
       columns: COLUMNS,
       maxHeight: 400,
     });

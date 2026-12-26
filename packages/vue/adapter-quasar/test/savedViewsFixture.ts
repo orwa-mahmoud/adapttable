@@ -2,6 +2,7 @@ import { h } from "vue";
 
 import { DataTable } from "../src";
 import { savedViews, SavedViewsPanel } from "../src/saved-views";
+import { search } from "../src/search";
 
 export function savedViewsFixture(
   onApply: (name: string) => void = () => undefined
@@ -22,9 +23,11 @@ export function savedViewsFixture(
       data: [{ id: "a" }],
       columns: [{ key: "id" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
-      features: [savedViews({ storageKey: "ssr-views", storage: null })],
+      features: [
+        search(),
+        savedViews({ storageKey: "ssr-views", storage: null }),
+      ],
     }),
   ]);
 }

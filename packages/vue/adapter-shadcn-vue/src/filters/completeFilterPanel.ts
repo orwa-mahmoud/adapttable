@@ -3,7 +3,7 @@ import { createVNode, type SetupContext } from "vue";
 
 import {
   type FilterPanelProps,
-  filterPanelRuntimeProps,
+  filterPanelProps,
   WidgetFilterPanel,
 } from "./FilterPanel";
 import { FILTER_WIDGETS } from "./widgets";
@@ -18,4 +18,4 @@ export const FilterPanel = /* @__PURE__ */ withProps(function FilterPanel<TRow>(
     ...props,
     widgets: FILTER_WIDGETS,
   });
-}, Object.keys(filterPanelRuntimeProps));
+}, filterPanelProps);

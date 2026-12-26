@@ -8,18 +8,14 @@ import {
   type BooleanChoice,
   defaultFilterRegistry,
   type FilterDef,
-  type FilterFormSource,
   type FilterOption,
-  type FilterTypeRegistry,
   renderRegisteredFilter,
-  type TableLabels,
   type TextOp,
 } from "@adapttable/core";
 import {
   booleanFilterWidget,
   drawnFilterDefs,
   filterDefForColumn,
-  type FilterHeaderClassNames,
   type FilterHeaderMultiProps,
   type FilterHeaderRangeProps,
   type FilterHeaderSearchProps,
@@ -53,6 +49,11 @@ import { resolveRenderer } from "../cell";
 import { isComponentType } from "../componentType";
 import { AdaptControl } from "../control";
 import { AdaptColumnSpacer } from "../virtual/columnSpacer";
+import {
+  AdaptFilterHeaderControlModel,
+  AdaptFilterHeaderRowModel,
+} from "./filterHeaderModels";
+import { AdaptFilterOptionsError } from "./filterOptionsError";
 
 /**
  * The kit's controls for one header-filter cell. Each is a standalone
@@ -89,9 +90,13 @@ function joinClass(
  */
 @Component({
   selector: "adapt-filter-header-control-chrome",
-  imports: [AdaptControl, NgComponentOutlet, NgTemplateOutlet],
+  imports: [
+    AdaptControl,
+    AdaptFilterOptionsError,
+    NgComponentOutlet,
+    NgTemplateOutlet,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: "display: contents" },
   template: `
     @let content = custom();
     @if (content.renderer?.template; as template) {
@@ -121,6 +126,10 @@ function joinClass(
                 [adaptControl]="slots().Select"
                 [adaptControlProps]="selectProps()"
               />
+              <adapt-filter-options-error
+                [error]="optionsError()"
+                [labels]="labels()"
+              />
             }
             @case ("boolean") {
               <ng-container
@@ -132,6 +141,10 @@ function joinClass(
               <ng-container
                 [adaptControl]="slots().Multi"
                 [adaptControlProps]="multiProps()"
+              />
+              <adapt-filter-options-error
+                [error]="optionsError()"
+                [labels]="labels()"
               />
             }
             @case ("range") {
@@ -157,24 +170,19 @@ function joinClass(
     }
   `,
 })
-export class AdaptFilterHeaderControlChrome<TRow> implements OnInit {
-  /** The filter this control edits. */
-  readonly def = input.required<FilterDef<TRow>>();
-  /** Reads and writes the active filter values. */
-  readonly source = input.required<FilterFormSource<TRow>>();
-  /** Resolved labels, every key filled. */
-  readonly labels = input.required<Required<TableLabels>>();
+export class AdaptFilterHeaderControlChrome<TRow>
+  extends AdaptFilterHeaderControlModel<TRow>
+  implements OnInit
+{
   /** The kit's controls for each filter shape. */
   readonly slots = input.required<FilterHeaderSlots>();
-  /** Class for the control. */
-  readonly className = input<string>();
   /** Class for a multi-select menu. */
   readonly menuClassName = input<string>();
-  /** Custom filter types, beyond the built-ins. */
-  readonly registry = input<FilterTypeRegistry>();
 
   /** Choices for a select or multi cell. Empty until `ngOnInit`. */
   protected readonly options = signal<readonly FilterOption[]>([]);
+  /** Why the choices did not load. */
+  protected readonly optionsError = signal<unknown>(undefined);
 
   private readonly injector = inject(Injector);
   private readonly textOp = signal<TextOp | undefined>(undefined);
@@ -291,18 +299,27 @@ export class AdaptFilterHeaderControlChrome<TRow> implements OnInit {
       initialRangeFilterOp(def, source.extra)
     );
     const model = headerFilterRangeModel(widget);
+    const labels = this.labels();
     const field = (
+      label: string,
       value: string,
       onChange: (next: string) => void
     ): FilterHeaderRangeProps => ({
-      label: widget.label,
+      label,
       type: widget.inputType,
       value,
       onChange,
     });
     return {
-      lower: field(widget.a, model.writeLower),
-      upper: model.showUpper ? field(widget.b, model.writeUpper) : null,
+      // Two bounds are two fields, so each says which one it is.
+      lower: field(
+        model.showUpper ? `${widget.label} ${labels.from}` : widget.label,
+        widget.a,
+        model.writeLower
+      ),
+      upper: model.showUpper
+        ? field(`${widget.label} ${labels.to}`, widget.b, model.writeUpper)
+        : null,
     };
   });
 
@@ -318,6 +335,7 @@ export class AdaptFilterHeaderControlChrome<TRow> implements OnInit {
     effect(
       () => {
         this.options.set(state().options);
+        this.optionsError.set(state().error);
       },
       { injector: this.injector }
     );
@@ -329,131 +347,116 @@ export class AdaptFilterHeaderControlChrome<TRow> implements OnInit {
  * leaf header so sticky, pin offsets and column windowing stay aligned.
  * Renders nothing when the row is disabled or there is no definition.
  *
+ * On a `<tr adaptFilterHeaderChrome>` that element is the row itself, which a
+ * server-rendered table needs: a browser moves an unknown tag out of a table
+ * while it reads the page.
+ *
  * @public
  */
 @Component({
-  selector: "adapt-filter-header-chrome",
-  imports: [AdaptColumnSpacer, AdaptFilterHeaderControlChrome],
+  selector: "adapt-filter-header-chrome, tr[adaptFilterHeaderChrome]",
+  imports: [
+    AdaptColumnSpacer,
+    AdaptFilterHeaderControlChrome,
+    NgTemplateOutlet,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: "display: contents" },
+  host: {
+    "[attr.data-adapttable-part]": "isRow() ? 'filter-header-row' : null",
+    "[attr.aria-label]": "isRow() ? labels().headerFilters : null",
+    "[attr.hidden]": "display === null && !shown() ? '' : null",
+    "[class]": "isRow() ? rowClass() : undefined",
+  },
   template: `
-    @if (shown()) {
+    @if (isRow()) {
+      <ng-container [ngTemplateOutlet]="cells" />
+    } @else if (shown()) {
       <tr
         data-adapttable-part="filter-header-row"
         [attr.aria-label]="labels().headerFilters"
         [class]="rowClass()"
       >
-        @if (expandable()) {
-          <td
-            data-adapttable-part="expand-header"
-            [class]="padClass(classNames()?.expandHeader)"
-            [attr.data-sticky]="stickyAttr() ? 'true' : null"
-            [style]="padStyle()"
-          ></td>
-        }
-        @if (showReorder()) {
-          <td
-            data-adapttable-part="reorder-header"
-            [class]="padClass(classNames()?.reorderHeader)"
-            [attr.data-sticky]="stickyAttr() ? 'true' : null"
-            [style]="padStyle()"
-          ></td>
-        }
-        @if (selection()) {
-          <td
-            data-adapttable-part="selection-header"
-            [class]="padClass(classNames()?.selectionHeader)"
-            [attr.data-sticky]="stickyAttr() ? 'true' : null"
-            [style]="padStyle()"
-          ></td>
-        }
-        @if (columnSpacers(); as spacers) {
-          <adapt-column-spacer [width]="spacers.start" side="start" as="th" />
-        }
-        @for (column of columns(); track column.key) {
-          <th
-            data-adapttable-part="filter-header-cell"
-            [attr.data-column-key]="column.key"
-            [attr.data-sticky]="stickyAttr() ? 'true' : null"
-            [attr.data-pinned]="pinned(column.key)"
-            [class]="cellClass()"
-            [style]="styled(column)"
-          >
-            @if (defFor(column.key); as def) {
-              <adapt-filter-header-control-chrome
-                [def]="def"
-                [source]="source()"
-                [labels]="labels()"
-                [slots]="slots()"
-                [className]="classNames()?.filterHeaderInput"
-                [menuClassName]="classNames()?.filterHeaderMenu"
-                [registry]="registry()"
-              />
-            }
-          </th>
-        }
-        @if (columnSpacers(); as spacers) {
-          <adapt-column-spacer [width]="spacers.end" side="end" as="th" />
-        }
-        @if (showActions()) {
-          <td
-            data-adapttable-part="actions-header"
-            [class]="padClass(classNames()?.actionsHeader)"
-            [attr.data-sticky]="stickyAttr() ? 'true' : null"
-            [style]="padStyle()"
-          ></td>
-        }
+        <ng-container [ngTemplateOutlet]="cells" />
       </tr>
     }
+    <ng-template #cells>
+      @if (expandable()) {
+        <td
+          data-adapttable-part="expand-header"
+          [class]="padClass(classNames()?.expandHeader)"
+          [attr.data-sticky]="stickyAttr() ? 'true' : null"
+          [style]="padStyle()"
+        ></td>
+      }
+      @if (showReorder()) {
+        <td
+          data-adapttable-part="reorder-header"
+          [class]="padClass(classNames()?.reorderHeader)"
+          [attr.data-sticky]="stickyAttr() ? 'true' : null"
+          [style]="padStyle()"
+        ></td>
+      }
+      @if (selection()) {
+        <td
+          data-adapttable-part="selection-header"
+          [class]="padClass(classNames()?.selectionHeader)"
+          [attr.data-sticky]="stickyAttr() ? 'true' : null"
+          [style]="padStyle()"
+        ></td>
+      }
+      @if (columnSpacers(); as spacers) {
+        <adapt-column-spacer [width]="spacers.start" side="start" as="th" />
+      }
+      @for (column of columns(); track column.key) {
+        <th
+          data-adapttable-part="filter-header-cell"
+          [attr.data-column-key]="column.key"
+          [attr.data-sticky]="stickyAttr() ? 'true' : null"
+          [attr.data-pinned]="pinned(column.key)"
+          [class]="cellClass()"
+          [style]="styled(column)"
+        >
+          @if (defFor(column.key); as def) {
+            <adapt-filter-header-control-chrome
+              [def]="def"
+              [source]="source()"
+              [labels]="labels()"
+              [slots]="slots()"
+              [className]="classNames()?.filterHeaderInput"
+              [menuClassName]="classNames()?.filterHeaderMenu"
+              [registry]="registry()"
+            />
+          }
+        </th>
+      }
+      @if (columnSpacers(); as spacers) {
+        <adapt-column-spacer [width]="spacers.end" side="end" as="th" />
+      }
+      @if (showActions()) {
+        <td
+          data-adapttable-part="actions-header"
+          [class]="padClass(classNames()?.actionsHeader)"
+          [attr.data-sticky]="stickyAttr() ? 'true' : null"
+          [style]="padStyle()"
+        ></td>
+      }
+    </ng-template>
   `,
 })
-export class AdaptFilterHeaderChrome<TRow> {
-  /** When false the row does not render, even if definitions exist. */
-  readonly enabled = input(true);
-  /** Visible columns, so each filter lands under its own header. */
-  readonly columns = input.required<readonly { readonly key: string }[]>();
-  /** Filter definitions to render. */
-  readonly defs = input.required<readonly FilterDef<TRow>[]>();
-  /** Reads and writes the active filter values. */
-  readonly source = input.required<FilterFormSource<TRow>>();
-  /** Resolved labels, every key filled. */
-  readonly labels = input.required<Required<TableLabels>>();
+export class AdaptFilterHeaderChrome<
+  TRow,
+> extends AdaptFilterHeaderRowModel<TRow> {
   /** The kit's controls for each filter shape. */
   readonly slots = input.required<FilterHeaderSlots>();
-  /** Custom filter types, beyond the built-ins. */
-  readonly registry = input<FilterTypeRegistry>();
-  /** Whether an expansion column is injected. */
-  readonly expandable = input(false);
-  /** Whether a reorder column is injected. */
-  readonly showReorder = input(false);
-  /** Whether a selection column is injected. */
-  readonly selection = input(false);
-  /** Whether an actions column is injected. */
-  readonly showActions = input(false);
-  /** Widths standing in for columns outside the window. */
-  readonly columnSpacers = input<{
-    readonly start: number;
-    readonly end: number;
-  }>();
-  /** Width and sticky offsets for a column's filter cell. */
-  readonly cellStyle =
-    input<
-      (column: {
-        readonly key: string;
-      }) => Readonly<Record<string, string>> | undefined
-    >();
-  /** Edge a column is pinned to, absent when it floats. */
-  readonly pinSide = input<(key: string) => "start" | "end" | undefined>();
-  /** Style for the spacer cells at either end. */
-  readonly padStyle = input<Readonly<Record<string, string>>>();
-  /** Present only when the row sticks, for styling hooks. */
-  readonly stickyAttr = input<true>();
-  /** Per-part classes for the row. */
-  readonly classNames = input<FilterHeaderClassNames>();
 
   /** The row is drawn only when it is enabled and has a definition. */
   protected readonly shown = computed(
     () => this.enabled() && drawnFilterDefs(this.defs()).length > 0
+  );
+
+  /** Whether the host element is the row, and there is a row to draw. */
+  protected readonly isRow = computed(
+    () => this.display === null && this.shown()
   );
 
   /** Class for the row. */

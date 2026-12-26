@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { scheduleTick } from "@adapttable/vue/adapter";
+import { scheduleTick, useElementClass } from "@adapttable/vue/adapter";
 import { computed, onBeforeUnmount, shallowRef } from "vue";
 import { VTextarea } from "vuetify/components/VTextarea";
 import { VTextField } from "vuetify/components/VTextField";
@@ -14,6 +14,12 @@ const props = defineProps<{
   readonly type?: string;
   readonly multiline?: boolean;
   readonly onChange: (value: string) => void;
+  /** A class for the native field, beside the one the wrapper takes. */
+  readonly inputClass?: string;
+}>();
+defineSlots<{
+  /** Drawn inside the field, before the text: Vuetify's own `prepend-inner`. */
+  "prepend-inner"?: () => unknown;
 }>();
 let active = true;
 onBeforeUnmount(() => {
@@ -42,6 +48,11 @@ useControlRef(
   () =>
     props.multiline ? textarea.value?.controlRef : input.value?.controlRef,
   () => props.attrs
+);
+useElementClass(
+  () =>
+    props.multiline ? textarea.value?.controlRef : input.value?.controlRef,
+  () => props.inputClass
 );
 function change(value: unknown): void {
   const owner = props.multiline ? textarea.value : input.value;
@@ -87,5 +98,9 @@ function change(value: unknown): void {
     hide-details
     class="adapttable-vuetify-field"
     @update:model-value="change"
-  />
+  >
+    <template v-if="$slots['prepend-inner']" #prepend-inner>
+      <slot name="prepend-inner" />
+    </template>
+  </VTextField>
 </template>

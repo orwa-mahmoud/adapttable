@@ -3,6 +3,7 @@ import "@radix-ui/themes/styles.css";
 import type { ColumnLayoutState } from "@adapttable/core";
 import { DataTable } from "@adapttable/radix";
 import { bulkActions as bulkActions_ } from "@adapttable/radix/bulk-actions";
+import { cards } from "@adapttable/radix/cards";
 import { cellNavigation as cellNavigation_ } from "@adapttable/radix/cell-navigation";
 import { collapsibleColumnGroups as columnGroups_ } from "@adapttable/radix/column-groups";
 import { columnMenu as columnMenu_ } from "@adapttable/radix/column-menu";
@@ -30,14 +31,18 @@ import { nestedTable as nestedTable_ } from "@adapttable/radix/nested-table";
 import { print as print_ } from "@adapttable/radix/print";
 import { resizableColumns as resizableColumns_ } from "@adapttable/radix/resizable-columns";
 import { rowActions as rowActions_ } from "@adapttable/radix/row-actions";
+import { rowPinning } from "@adapttable/radix/row-pinning";
 import { rowReorder as rowReorder_ } from "@adapttable/radix/row-reorder";
 import { savedViews as savedViews_ } from "@adapttable/radix/saved-views";
+import { search } from "@adapttable/radix/search";
+import { selection as selection_ } from "@adapttable/radix/selection";
 import { sidePanel as sidePanel_ } from "@adapttable/radix/side-panel";
 import {
   selectionStats as selectionStats_,
   statusBar as statusBar_,
 } from "@adapttable/radix/status-bar";
 import { tree as tree_ } from "@adapttable/radix/tree";
+import { urlState } from "@adapttable/radix/url-state";
 import type {
   ColumnDef,
   FeatureProps,
@@ -50,6 +55,9 @@ import { kitChromeFeatures } from "./chromeFeatures";
 
 /** This kit's factories, handed to the shared builder. */
 const KIT_CHROME = {
+  cards,
+  search,
+  urlState,
   cellNavigation: cellNavigation_,
   columnSelectionCheckbox: columnSelection_,
   densityChooser: densityChooser_,
@@ -67,6 +75,7 @@ const KIT_CHROME = {
   print: print_,
   resizableColumns: resizableColumns_,
   rowActions: rowActions_,
+  rowPinning,
   savedViews: savedViews_,
   undoRedoButtons: undoRedoButtons_,
   bulkActions: bulkActions_,
@@ -77,6 +86,7 @@ const KIT_CHROME = {
   filters: filters_,
   filterTypes: filterTypes_,
   findInTable: findInTable_,
+  selection: selection_,
   selectionStats: selectionStats_,
   sidePanel: sidePanel_,
   statusBar: statusBar_,
@@ -152,7 +162,7 @@ const nestedOrders = (row: Person) => ({
       data={demoOrders(row)}
       columns={DEMO_ORDER_COLUMNS}
       rowKey={(order) => order.id}
-      features={nestedInnerFeatures<DemoOrder>()}
+      features={[cards(), ...nestedInnerFeatures<DemoOrder>()]}
     />
   ),
 });
@@ -200,6 +210,7 @@ export function RadixDemo({
   columnMenu,
   filterControls,
   bulkActions,
+  rowSelection,
   statusBar,
   contextMenu,
   densityChooser,
@@ -269,6 +280,8 @@ export function RadixDemo({
   /** Bulk actions, which are what turn row selection on. Defaults to on
    *  unless the page is focused. */
   bulkActions?: boolean;
+  /** Row selection with no bulk bar. */
+  rowSelection?: boolean;
   statusBar?: boolean;
   contextMenu?: boolean;
   densityChooser?: boolean;
@@ -392,6 +405,7 @@ export function RadixDemo({
                 undoRedoButtons,
                 urlKey,
                 bulkActions,
+                rowSelection,
                 bulkActionList: makeBulkActions(locale, demoRowHandlers),
                 collapsibleColumnGroups: columns.collapsibleColumnGroups,
                 columnMenu,

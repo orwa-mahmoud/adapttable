@@ -1,4 +1,5 @@
 import {
+  listFilterValues,
   useBooleanFilterWidget,
   useFilterOptions,
   useRangeFilterWidget,
@@ -13,22 +14,18 @@ import {
   type FilterDef,
   type FilterFormSource,
   filterLabel,
-  filterOpLabel,
+  filterOpOptions,
   type FilterTypeRegistry,
-  type FilterValue,
   type FilterWidget,
   FilterWidgetField,
   type FilterWidgetProps,
-  joinRelativeToken,
   multiSelectFilterSpecs,
   rangeFilterSpecs,
-  RELATIVE_PRESET_LABEL_KEYS,
-  RELATIVE_PRESETS,
+  relativeTokenEditor,
   resolveTableLabels,
+  scalarFilterText,
   selectFilterSpecs,
-  splitRelativeToken,
   type TableLabels,
-  type TableSource,
   textFilterSpecs,
 } from "@adapttable/react/adapter";
 import { type CSSProperties, type ReactNode, useId } from "react";
@@ -56,18 +53,6 @@ const FIELD_STACK: CSSProperties = {
   border: 0,
 };
 
-/** A filter-bag value as input text (`undefined` renders empty). */
-function asText(value: FilterValue): string {
-  return String(value ?? "");
-}
-
-/** A `multiSelect` bag value as an array, tolerating a scalar from the URL. */
-function selectedValues(value: FilterValue): string[] {
-  if (Array.isArray(value)) return value;
-  if (value == null || value === "") return [];
-  return [String(value)];
-}
-
 /** Props shared by every per-definition field component. */
 interface DefFieldProps<TRow> {
   def: FilterDef<TRow>;
@@ -88,7 +73,6 @@ function GroupField({
   classNames,
   children,
 }: Readonly<GroupFieldProps>) {
-  "use no memo";
   const id = useId();
   return (
     <fieldset
@@ -115,7 +99,6 @@ function TextField<TRow>({
   classNames = NO_CLASS_NAMES,
   labels,
 }: Readonly<DefFieldProps<TRow> & { labels: Required<TableLabels> }>) {
-  "use no memo";
   const { label, ops, opLabelKeys, op, value, needsValue, write } =
     useTextFilterWidget(def, source);
   return (
@@ -132,9 +115,9 @@ function TextField<TRow>({
             if (next) write(next, value);
           }}
         >
-          {ops.map((choice) => (
-            <option key={choice} value={choice}>
-              {filterOpLabel(labels, opLabelKeys[choice])}
+          {filterOpOptions(ops, opLabelKeys, labels).map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
         </select>
@@ -160,7 +143,6 @@ function BooleanField<TRow>({
   classNames = NO_CLASS_NAMES,
   labels,
 }: Readonly<DefFieldProps<TRow> & { labels: Required<TableLabels> }>) {
-  "use no memo";
   const { label, choice, write } = useBooleanFilterWidget(def, source);
   return (
     <label
@@ -198,7 +180,6 @@ function SelectField<TRow>({
   classNames = NO_CLASS_NAMES,
   labels,
 }: Readonly<DefFieldProps<TRow> & { labels: Required<TableLabels> }>) {
-  "use no memo";
   // `def.options` may be a static array, an async loader, or a leftover
   // "auto" — never map it directly; the hook resolves all three shapes.
   const { options, loading } = useFilterOptions(def);
@@ -217,7 +198,7 @@ function SelectField<TRow>({
       <select
         data-adapttable-part="filter-select"
         className={classNames.filterSelect}
-        value={asText(source.extra[def.key])}
+        value={scalarFilterText(source.extra[def.key])}
         onChange={(e) => source.setExtra(def.key, e.currentTarget.value)}
       >
         {loading ? (
@@ -244,8 +225,7 @@ function MultiSelectField<TRow>({
   source,
   classNames = NO_CLASS_NAMES,
 }: Readonly<DefFieldProps<TRow>>) {
-  "use no memo";
-  const selected = selectedValues(source.extra[def.key]);
+  const selected = listFilterValues(source.extra[def.key]);
   // Same contract as SelectField: the hook resolves arrays / loaders / "auto".
   const { options, loading } = useFilterOptions(def);
   return (
@@ -313,7 +293,6 @@ function RangeValueInput({
   onValue,
   classNames,
 }: Readonly<RangeValueInputProps>) {
-  "use no memo";
   return (
     <input
       type={type}
@@ -342,9 +321,7 @@ function RelativeTokenField({
   onValue,
   classNames,
 }: Readonly<RelativeTokenFieldProps>) {
-  "use no memo";
-  const { preset, n } = splitRelativeToken(value);
-  const counted = preset === "last" || preset === "next";
+  const editor = relativeTokenEditor(value, labels);
   return (
     <>
       <select
@@ -352,21 +329,16 @@ function RelativeTokenField({
         aria-label={labels.opRelative}
         data-adapttable-part="filter-input"
         className={classNames.filterInput}
-        value={preset}
-        onChange={(e) => {
-          const next = RELATIVE_PRESETS.find(
-            (p) => p === e.currentTarget.value
-          );
-          if (next) onValue(joinRelativeToken(next, n));
-        }}
+        value={editor.preset}
+        onChange={(e) => onValue(editor.writePreset(e.currentTarget.value))}
       >
-        {RELATIVE_PRESETS.map((p) => (
-          <option key={p} value={p}>
-            {labels[RELATIVE_PRESET_LABEL_KEYS[p]]}
+        {editor.options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
           </option>
         ))}
       </select>
-      {counted && (
+      {editor.counted && (
         <input
           type="number"
           min={1}
@@ -374,10 +346,8 @@ function RelativeTokenField({
           aria-label={labels.value}
           data-adapttable-part="filter-input"
           className={classNames.filterInput}
-          value={n}
-          onChange={(e) =>
-            onValue(joinRelativeToken(preset, Number(e.currentTarget.value)))
-          }
+          value={editor.n}
+          onChange={(e) => onValue(editor.writeCount(e.currentTarget.value))}
         />
       )}
     </>
@@ -399,7 +369,6 @@ function RangeField<TRow>({
   classNames = NO_CLASS_NAMES,
   labels,
 }: Readonly<RangeFieldProps<TRow>>) {
-  "use no memo";
   const { label, ops, opLabelKeys, inputType, arity, op, setOp, a, b, write } =
     useRangeFilterWidget(def, source);
   const boundType = inputType === "text" ? "text" : inputType;
@@ -423,12 +392,9 @@ function RangeField<TRow>({
           }}
         >
           <option value="">{labels.operator}</option>
-          {ops.map((o) => (
-            <option key={o} value={o}>
-              {filterOpLabel(
-                labels,
-                opLabelKeys[o as keyof typeof opLabelKeys]
-              )}
+          {filterOpOptions(ops, opLabelKeys, labels).map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
         </select>
@@ -546,8 +512,6 @@ export function FilterFields({
   registry,
   widgets,
 }: Readonly<FilterFieldsProps>) {
-  // Every field reads the live source, so a cache would miss on each change.
-  "use no memo";
   // The class overrides ride along; every unstyled widget draws them.
   const field = (def: FilterDef<unknown>): FilterWidgetProps => {
     const props = { def, source, labels, classNames };
@@ -576,7 +540,7 @@ export interface AutoFilterFormProps<TRow> {
   /** The resolved filter definitions, in render order. */
   defs: readonly FilterDef<TRow>[];
   /** The table source whose filter bag the controls read and write. */
-  source: TableSource<TRow>;
+  source: FilterFormSource<TRow>;
   /** Per-part class name overrides (the `filter*` keys). */
   classNames?: DataTableClassNames;
   /**
@@ -607,7 +571,6 @@ export function AutoFilterForm<TRow>({
   labels,
   registry = defaultFilterRegistry,
 }: Readonly<AutoFilterFormProps<TRow>>) {
-  "use no memo";
   return (
     <FilterFields
       defs={defs}

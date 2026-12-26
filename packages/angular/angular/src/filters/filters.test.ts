@@ -275,8 +275,25 @@ describe("injectFilterOptions", () => {
       options: [{ value: "a", label: "A" }],
       loading: false,
     });
-    expect(failed()).toEqual({ options: [], loading: false });
+    expect(failed()).toEqual({
+      options: [],
+      loading: false,
+      error: new Error("down"),
+    });
     expect(warn).toHaveBeenCalled();
+  });
+
+  it("states a failure that came without a reason", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const failed = injectFilterOptions(
+      {
+        key: "f",
+        options: () => Promise.reject(undefined as unknown as Error),
+      },
+      { injector: injector() }
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(failed().error).toBeInstanceOf(Error);
   });
 
   it("drops a load that settles after its owner is gone", async () => {

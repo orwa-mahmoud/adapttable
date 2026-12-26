@@ -58,16 +58,18 @@ describe("observeEdit", () => {
     const handler = vi.fn();
     observeEdit(handler, event);
     expect(handler).toHaveBeenCalledWith(event);
+    const boom = new Error("boom");
     observeEdit(() => {
-      throw new Error("boom");
+      throw boom;
     }, event);
     // A host may throw anything, not only an Error.
     const notAnError: unknown = "plain";
     observeEdit(() => {
       throw notAnError;
     }, event);
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("(boom)"));
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("(plain)"));
+    const said: unknown = expect.stringContaining("onEdit* handler threw");
+    expect(warn).toHaveBeenCalledWith(said, boom);
+    expect(warn).toHaveBeenCalledWith(said, "plain");
   });
 });
 
@@ -132,6 +134,24 @@ describe("createCellEditSession", () => {
     expect(session.getSnapshot().active).toBeNull();
   });
 
+  it("hands the host the text of an editor whose row left", () => {
+    const onEditCancel = vi.fn();
+    const session = createCellEditSession<Row>({ onEditCancel });
+    session.begin("1", "name", "Ada", ada);
+    session.setDraft("Augusta");
+    session.discardIfRowMissing([grace], (row) => (row as Row).id);
+    session.discardIfRowMissing([grace], (row) => (row as Row).id);
+    expect(onEditCancel).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        row: ada,
+        rowId: "1",
+        columnKey: "name",
+        value: "Augusta",
+        previousValue: "Ada",
+      })
+    );
+  });
+
   it("keeps or takes a live update under the open editor", () => {
     const session = createCellEditSession<Row>();
     session.keepLive(grace);
@@ -143,6 +163,26 @@ describe("createCellEditSession", () => {
     expect(session.getSnapshot().draft).toBe("typed");
     session.takeLive({ ...ada, name: "Ada v3" }, "Ada v3");
     expect(session.getSnapshot().draft).toBe("Ada v3");
+  });
+
+  it("leaves the keys of an input method that composes a word", () => {
+    const session = createCellEditSession<Row>();
+    session.begin("1", "name", "Ada", ada);
+    session.setDraft("にほ");
+    for (const composing of [
+      { isComposing: true },
+      { nativeEvent: { isComposing: true } },
+    ]) {
+      for (const key of ["Enter", "Escape", "Tab"]) {
+        const event = { ...keyEvent(key), ...composing };
+        expect(session.handleKeyDown(event)).toBeNull();
+        expect(event.preventDefault).not.toHaveBeenCalled();
+      }
+    }
+    expect(session.getSnapshot().draft).toBe("にほ");
+    expect(session.handleKeyDown(keyEvent("Enter"))?.commit?.draft).toBe(
+      "にほ"
+    );
   });
 
   it("handles Escape, Enter and Tab inside the editor", () => {

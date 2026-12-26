@@ -225,3 +225,43 @@ describe("useSpeechInput", () => {
     expect(track.stop).toHaveBeenCalled();
   });
 });
+describe("a microphone that is missing or refused", () => {
+  it("lets the reader try again after refusing the microphone", () => {
+    const live = recognizer();
+    const host = setup({ voice: {}, setDraft: vi.fn() });
+    host.result.start();
+    live()?.onerror?.({ error: "not-allowed" });
+    expect(host.result.state.value.error).toContain("refused");
+    host.result.start();
+    expect(host.result.state.value.status).toBe("listening");
+    expect(host.result.state.value.error).toBeUndefined();
+  });
+  it("says the microphone was refused when the browser will not record", async () => {
+    const recorder = vi.fn();
+    vi.stubGlobal("navigator", {
+      mediaDevices: {
+        getUserMedia: () => Promise.reject(new Error("NotAllowedError")),
+      },
+    });
+    vi.stubGlobal("MediaRecorder", recorder);
+    const onClip = vi.fn();
+    const setDraft = vi.fn();
+    const host = setup({ voice: { mode: "backend" }, setDraft, onClip });
+    host.result.start();
+    await vi.waitFor(() =>
+      expect(host.result.state.value.status).toBe("denied")
+    );
+    expect(host.result.state.value.error).toContain("refused");
+    expect(recorder).not.toHaveBeenCalled();
+    expect(onClip).not.toHaveBeenCalled();
+    expect(setDraft).not.toHaveBeenCalled();
+  });
+  it("offers no recording when the browser has no microphone at all", () => {
+    vi.stubGlobal("navigator", {});
+    vi.stubGlobal("MediaRecorder", vi.fn());
+    const host = setup({ voice: { mode: "backend" }, setDraft: vi.fn() });
+    expect(host.result.available.value).toBe(false);
+    host.result.start();
+    expect(host.result.state.value.status).toBe("unsupported");
+  });
+});

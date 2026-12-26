@@ -73,19 +73,15 @@ async function compactAssistantLauncher(page: Page): Promise<void> {
   await expect(launcher).toBeVisible();
   const bounds = await launcher.boundingBox();
   if (!bounds) throw new Error("The assistant launcher has no visible bounds.");
-  expect(bounds.width).toBeGreaterThanOrEqual(32);
-  expect(bounds.width).toBeLessThanOrEqual(96);
-  expect(bounds.height).toBeGreaterThanOrEqual(32);
-  expect(bounds.height).toBeLessThanOrEqual(64);
+  expect(Math.abs(bounds.width - 56)).toBeLessThanOrEqual(1);
+  expect(Math.abs(bounds.height - 56)).toBeLessThanOrEqual(1);
   const mark = await launcher
     .locator(part("assistant-launcher-mark"))
     .boundingBox();
   if (!mark)
     throw new Error("The assistant launcher mark has no visible bounds.");
-  expect(mark.width).toBeGreaterThanOrEqual(16);
-  expect(mark.width).toBeLessThanOrEqual(24);
-  expect(mark.height).toBeGreaterThanOrEqual(16);
-  expect(mark.height).toBeLessThanOrEqual(24);
+  expect(Math.abs(mark.width - bounds.width)).toBeLessThanOrEqual(1);
+  expect(Math.abs(mark.height - bounds.height)).toBeLessThanOrEqual(1);
 }
 async function readableActiveTab(page: Page): Promise<void> {
   const active = page.locator('.workspace-tabs > button[aria-pressed="true"]');
@@ -1618,7 +1614,10 @@ for (const scenario of [
       .click();
     const manager = orders.locator(part("saved-views-panel"));
     await manager
-      .getByRole("button", { name: scenario.rename, exact: true })
+      .getByRole("button", {
+        name: `${scenario.rename}: Ready Americas`,
+        exact: true,
+      })
       .click();
     await manager
       .getByRole("textbox", { name: scenario.input, exact: true })
@@ -1630,7 +1629,10 @@ for (const scenario of [
       manager.getByRole("button", { name: "Dispatch shortlist", exact: true })
     ).toBeVisible();
     await manager
-      .getByRole("button", { name: scenario.default, exact: true })
+      .getByRole("button", {
+        name: `${scenario.default}: Dispatch shortlist`,
+        exact: true,
+      })
       .click();
     await expect(manager.locator(part("saved-view-default"))).toBeVisible();
     await orders.locator(part("side-panel-close")).click();
@@ -1674,7 +1676,10 @@ for (const scenario of [
       .getByRole("button", { name: scenario.manage, exact: true })
       .click();
     await manager
-      .getByRole("button", { name: scenario.remove, exact: true })
+      .getByRole("button", {
+        name: `${scenario.remove}: Dispatch shortlist`,
+        exact: true,
+      })
       .click();
     await expect(manager.locator(part("saved-view-row"))).toHaveCount(0);
     await page.reload();
@@ -1802,7 +1807,7 @@ test("interaction during a delayed Orders load retires automatic defaults and hi
     .click();
   await table(page)
     .locator(part("saved-views-panel"))
-    .getByRole("button", { name: "Set as default", exact: true })
+    .getByRole("button", { name: "Set as default: Ready default", exact: true })
     .click();
   let requested: (() => void) | undefined;
   let release: (() => void) | undefined;

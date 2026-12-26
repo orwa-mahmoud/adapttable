@@ -21,6 +21,8 @@ export function nuxtFilterSlots(
           control.attrs["data-adapttable-part"] === "filter-operator"
             ? names().filterOperator
             : names().filterSelect,
+        // The panel scrolls and stacks its fields over a list drawn in it.
+        portal: true,
       }),
     Checkbox: (control) =>
       h(NuxtCheckbox, { control, className: names().filterCheckbox }),

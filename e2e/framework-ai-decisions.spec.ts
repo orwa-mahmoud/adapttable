@@ -62,7 +62,9 @@ for (const kit of AI_KITS.filter((entry) => entry.framework !== "react")) {
       await page.locator(part("assistant-close")).click();
       await expect(page.locator(part("assistant-surface"))).toHaveCount(0);
       await openAssistant(page);
-      expect(await lastReply(page)).toBe("Showing the person you chose.");
+      await expect
+        .poll(async () => lastReply(page))
+        .toBe("Showing the person you chose.");
     });
 
     test("in the assistant, a rejected change leaves the rows and an approved one lands", async ({
@@ -104,6 +106,8 @@ for (const kit of AI_KITS.filter((entry) => entry.framework !== "react")) {
       await expect(strip).toBeVisible();
       await expect(page.locator(part("assistant-approval"))).toHaveCount(0);
       await expect(page.locator(part("agent-approval-approve"))).toHaveCount(1);
+      // Away from Stop, whose hint would take the first Escape in some kits.
+      await page.mouse.move(0, 0);
       await strip.press("Escape");
       await expect(strip).toHaveCount(0);
       await expect(priya).toContainText("$170k");

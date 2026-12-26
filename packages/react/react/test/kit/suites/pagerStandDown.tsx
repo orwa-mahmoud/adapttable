@@ -73,6 +73,8 @@ export function pagerStandDownTests(
 
       it("pages through the kit's own pager, fed by usePagination", () => {
         const PaginationFooter = kitComponent(kit, "PaginationFooter");
+        // The adapter holds the page, so the host makes it once.
+        const urlAdapter = createMemoryAdapter("limit=10");
         function Host() {
           const link = useTableLink<Row>();
           const pagination = usePagination(link);
@@ -84,7 +86,7 @@ export function pagerStandDownTests(
                 rowKey={(r) => r.id}
                 paginationMode="paged"
                 pager={false}
-                urlAdapter={createMemoryAdapter("limit=10")}
+                urlAdapter={urlAdapter}
                 forceMobile={false}
                 features={[link.feature]}
               />

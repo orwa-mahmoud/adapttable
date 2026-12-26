@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -26,6 +27,10 @@ export default defineConfig({
           packageDir,
           "../angular/src/virtualizePublic.ts"
         ),
+      },
+      {
+        find: /^@adapttable\/angular\/window$/,
+        replacement: path.resolve(packageDir, "../angular/src/windowPublic.ts"),
       },
       {
         find: /^@adapttable\/angular\/(.+)$/,

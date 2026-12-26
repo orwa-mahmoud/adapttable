@@ -71,10 +71,8 @@ Angular hosts import `AdaptDataTable` from `@adapttable/angular-unstyled` or
 `standardFeatures()` composes the default feature set, as in the React and
 Vue kits. Templates and component
 renderers stay in the binding; neutral values and operations stay in core.
-The Angular kits and `@adapttable/ai-angular` are prepared for their first
-public `0.1.0` release; the binding is `@adapttable/angular`. Publishable
-packages do not imply registry availability: npm publication remains a
-separate owner-controlled step.
+The Angular kits and `@adapttable/ai-angular` are published on npm; the
+binding is `@adapttable/angular`.
 
 ## Neutral contracts
 
@@ -158,9 +156,8 @@ export type TableRowScope = "visible" | "page" | "full";
 /** View and policy operations. Row writes stay on host callbacks. */
 export type TableOperation =
   | {
-      readonly type: "setSort";
-      readonly key?: string;
-      readonly dir?: SortDirection;
+      readonly type: "setSortLevels";
+      readonly levels: readonly SortLevel[];
     }
   | { readonly type: "setSearch"; readonly search: string }
   | { readonly type: "setPage"; readonly page: number }
@@ -173,8 +170,8 @@ export interface TableSnapshot<TRow = unknown> {
   readonly revisions: TableRevisions;
   readonly columns: readonly ColumnMetadata<TRow>[];
   readonly capabilities: TableSourceCapabilities;
-  // …plus the view: page, requestedPage, lastPage, limit, search, sortBy,
-  // sortDir, extra, groupBy, selectedIds and total.
+  // …plus the view: page, requestedPage, lastPage, limit, search,
+  // sortLevels, extra, groupBy, selectedIds and total.
 }
 
 export interface TableEngineReader<TRow = unknown> {
@@ -483,18 +480,18 @@ The focused entries are listed in
 listed in [the API reference](docs/api.md#composed-ownership). This section
 does not copy either list.
 
-Importing either constructor from the root `@adapttable/core` entry still
-works. That import is additive: an application that already imports
-`createTableEngine` from the root does not change its import and does not
-rebuild to keep the same behavior. A program that wants the basic
-constructor's smaller graph imports `@adapttable/core/engine` and rebuilds
-its application bundle. Bindings import a value from the one focused door
+`createBasicTableEngine` is on the root `@adapttable/core` entry and on
+`@adapttable/core/engine`. `createTableEngine` is on
+`@adapttable/core/engine` only, so the grouping model stays out of a program
+that imports the root. Bindings import a value from the one focused door
 that publishes it. A kit imports only its binding.
 
 ```ts
-import { createTableEngine } from "@adapttable/core";
 import { planFeatureRegistration } from "@adapttable/core/binding";
-import { createBasicTableEngine } from "@adapttable/core/engine";
+import {
+  createBasicTableEngine,
+  createTableEngine,
+} from "@adapttable/core/engine";
 
 const rows = [
   { id: "1", name: "Ada" },
@@ -524,7 +521,7 @@ as the binding entry, described in [versioning](docs/versioning.md).
 
 One header click: the kit paints the sortable header inside
 `data-adapttable-part="header-cell"`. The binding's `toggleSort` calls
-`source.setSort` on the view-state store. The source hook stages that view
+`source.setSortLevels` on the view-state store. The source hook stages that view
 on the engine candidate and, once the render is accepted, publishes it with
 `commitCandidate`. Subscribers then render the committed row order. The kit
 does not sort the array. The view store owns the sort keys the host asked
@@ -567,24 +564,22 @@ installs that package. Tree-shaking drops unused exports from an application
 bundle. The every-export row is `export *` from `@adapttable/core`: the whole
 public surface imported at once, not the download of a table.
 
-| Fixture (`--case`)      | What it imports                        |          2026-11-09 min+gzip |    Ceiling |
-| ----------------------- | -------------------------------------- | ---------------------------: | ---------: |
-| `core-every-export`     | `export *` from `@adapttable/core`     | 104.28 KiB initial and total | 104.28 KiB |
-| `core-basic-table`      | `createBasicTableEngine`               |    4.7 KiB initial and total |      6 KiB |
-| `core-simple-table`     | `createTableEngine`                    |   10.3 KiB initial and total |     20 KiB |
-| `react-simple-table`    | `useFrontendData` + `useDataTable`     |   21.5 KiB initial and total |     35 KiB |
-| `mui-table`             | MUI `DataTable`                        |   71.2 KiB initial and total |     80 KiB |
-| `mui-plus-grouping`     | MUI `DataTable` + grouping             |   83.3 KiB initial and total |    160 KiB |
-| `mui-table-plus-preset` | MUI `DataTable` + `standardFeatures()` |  133.3 KiB initial and total |    160 KiB |
+| Fixture (`--case`)      | What it imports                        |   Initial |     Total |
+| ----------------------- | -------------------------------------- | --------: | --------: |
+| `core-every-export`     | `export *` from `@adapttable/core`     |  23.6 KiB |  23.6 KiB |
+| `core-basic-table`      | `createBasicTableEngine`               |   6.4 KiB |   6.4 KiB |
+| `core-simple-table`     | `createTableEngine`                    |  10.5 KiB |  10.5 KiB |
+| `react-simple-table`    | `useFrontendData` + `useDataTable`     |  19.3 KiB |  19.3 KiB |
+| `mui-table`             | MUI `DataTable`                        |  62.9 KiB |  76.8 KiB |
+| `mui-plus-grouping`     | MUI `DataTable` + grouping             |  73.7 KiB |  87.7 KiB |
+| `mui-table-plus-preset` | MUI `DataTable` + `standardFeatures()` | 120.1 KiB | 134.1 KiB |
 
-These seven fixtures emitted no lazy chunk, so initial and total are the same
-number. `core-every-export` is 104.28 KiB (106,778 bytes), measured
-2026-11-09. The ceiling is that measurement: the composed session with one
-committed state and a staged row-model evaluator, the grouping projection, and the shell operations, plus the snapshot guard, the
-grouped-snapshot cache, and the shared behaviours the bindings used to copy.
-The FAQ rounds that row to ~104 KiB
-and the headless row to ~22 KiB. The features page rounds the MUI pair to 72 KiB
-and 133 KiB. A later `pnpm budget` is what moves those published figures.
+Measured 2026-12-24, min+gzip. The 14 KiB between a kit table's two numbers is
+the row window, which a plain list loads when it is long enough to need one.
+Every ceiling is in `scripts/bundle-ceilings.json`, 3% over the measured size;
+`node scripts/bundle-budget.mjs --update` measures and rewrites it. Core's main
+entry serves the names a table uses. The machinery the bindings use, export,
+aggregation and the grouping engines are on their own entries.
 
 ## Supported Node
 

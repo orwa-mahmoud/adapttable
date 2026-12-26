@@ -1,30 +1,29 @@
 # @adapttable/angular
 
-**[📖 Documentation](https://adapttable.orwamahmoud.com/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+A data table in your own Angular markup, on signals. `injectDataTable` gives you the rows,
+the state and the attributes for each element, and you write the template. Search, sorting,
+filters, pages, selection and shareable links are done.
 
-Headless Angular binding for [AdaptTable](https://github.com/orwa-mahmoud/adapttable).
-Signals over the framework-neutral engine in `@adapttable/core`: URL-synced
-view state, the in-memory data tier and the headless table, with columns whose
-cells render Angular templates or components. It draws no controls; the markup
-is yours.
+**[Headless guide](https://adapttable.orwamahmoud.com/angular/headless/)** · **[Live demo](https://adapttable.orwamahmoud.com/angular/demo/unstyled/)** · **[Getting started](https://adapttable.orwamahmoud.com/angular/getting-started/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
+<!-- clips: angular/unstyled grouping -->
+
+**Grouping**: fold the groups and change their order
+
+[![Unstyled data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/angular/unstyled/grouping-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/unstyled/grouping/)
+
+<!-- /clips -->
 
 ```bash
 pnpm add @adapttable/angular @adapttable/core
 ```
 
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
-Angular 20 supports that floor; Angular 22 requires Node 22.22.3+, 24.15.0+, or 26+ instead.
-Requires Angular 20 or newer (`@angular/core` and `@angular/common`).
+With npm, write `npm install` in place of `pnpm add`.
 
-## Public entries
-
-The 0.5 binding keeps application hooks and composition contracts at the root.
-Use `@adapttable/angular/features` for headless feature factories and
-`@adapttable/angular/adapter` for structural Chrome, rendering directives, kit
-models and controllers. `AdaptCellTemplate` stays at the root. The specialized
-formula, pivot, router, sparkline and stream entries retain their paths.
-See the [0.5 migration guide](../../../docs/angular/migrating-to-0-5.md) for
-the breaking import changes and native-kit upgrade guidance.
+For a finished table, install the package of your UI kit: [`@adapttable/angular-material`](https://www.npmjs.com/package/@adapttable/angular-material),
+[`@adapttable/ng-zorro`](https://www.npmjs.com/package/@adapttable/ng-zorro), [`@adapttable/spartan`](https://www.npmjs.com/package/@adapttable/spartan), [`@adapttable/taiga-ui`](https://www.npmjs.com/package/@adapttable/taiga-ui),
+[`@adapttable/ng-bootstrap`](https://www.npmjs.com/package/@adapttable/ng-bootstrap), [`@adapttable/ngx-bootstrap`](https://www.npmjs.com/package/@adapttable/ngx-bootstrap), [`@adapttable/angular-aria`](https://www.npmjs.com/package/@adapttable/angular-aria),
+[`@adapttable/angular-cdk`](https://www.npmjs.com/package/@adapttable/angular-cdk), or [`@adapttable/angular-unstyled`](https://www.npmjs.com/package/@adapttable/angular-unstyled) for your own CSS.
 
 ## Usage
 
@@ -100,6 +99,26 @@ Sort, search and page live in the URL, so a reload or a shared link restores
 them. Provide `ADAPTTABLE_URL_ADAPTER` to keep them somewhere else, or pass
 `urlSync: false` to keep them in memory.
 
+## See it work
+
+This package draws no controls. The clips show it under the native HTML kit, [`@adapttable/angular-unstyled`](https://www.npmjs.com/package/@adapttable/angular-unstyled).
+
+<!-- clips: angular/unstyled filtering editing pivot -->
+
+**Filtering**: filter the rows, then remove the filter by its chip
+
+[![Unstyled data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/angular/unstyled/filtering-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/unstyled/filtering/)
+
+**Editing**: double-click a cell, change it, undo it
+
+[![Unstyled data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/angular/unstyled/editing-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/unstyled/editing/)
+
+**Pivot**: add a field to the rows, fold a group, remove the field
+
+[![Unstyled data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/angular/unstyled/pivot-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/unstyled/pivot/)
+
+<!-- /clips -->
+
 ## API
 
 - `injectDataTable` — headless table state and the attributes each element
@@ -113,6 +132,14 @@ them. Provide `ADAPTTABLE_URL_ADAPTER` to keep them somewhere else, or pass
 - `provideAdaptTableFeatures` / `ADAPTTABLE_FEATURES` — compose features
   through dependency injection
 - `fromStore` — any `@adapttable/core` store as a read-only signal
+
+## Public entries
+
+Application hooks and composition contracts are at the root.
+Use `@adapttable/angular/features` for headless feature factories and
+`@adapttable/angular/adapter` for structural Chrome, rendering directives, kit
+models and controllers. `AdaptCellTemplate` stays at the root. The specialized
+formula, pivot, router, sparkline and stream entries retain their paths.
 
 ## Shared adapter models
 
@@ -139,6 +166,14 @@ The binding renders no controls and does not choose the kit's positioning.
 and confirmation are read when the action runs, and only success clears
 selection. The kit continues drawing the bar and its native buttons.
 
+## Documentation
+
+[Getting started](https://adapttable.orwamahmoud.com/angular/getting-started/) · [Features](https://adapttable.orwamahmoud.com/angular/features/) · [Client and server data](https://adapttable.orwamahmoud.com/angular/data-tiers/) · [Building an adapter](https://adapttable.orwamahmoud.com/angular/building-an-adapter/) · [API](https://adapttable.orwamahmoud.com/react/api/)
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+Angular 20 supports that floor; Angular 22 requires Node 22.22.3+, 24.15.0+, or 26+ instead.
+Requires Angular 20 or newer (`@angular/core` and `@angular/common`).
+
 ## License
 
-MIT
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  itemsPerLineByWidth,
   lineCount,
   lineItems,
   lineOfIndex,
   measureItemsPerLine,
   moveItemFocus,
+  tabStopItem,
 } from "./itemNavigation";
+import { itemsPerLineByWidth } from "./itemsPerLine";
 
 const GRID = { count: 10, perLine: 3, pageItems: 6, dir: "ltr" } as const;
 
@@ -62,6 +63,15 @@ describe("line arithmetic", () => {
     expect(itemsPerLineByWidth(640, 308, 24)).toBe(2);
     expect(itemsPerLineByWidth(500, 500, 0)).toBe(1);
     expect(itemsPerLineByWidth(500, 0, 0)).toBe(1);
+  });
+
+  it("stops Tab at the item focused last, or at the first one drawn", () => {
+    expect(tabStopItem(7, 10, 3, undefined)).toBe(7);
+    expect(tabStopItem(7, 10, 3, [1, 2])).toBe(7);
+    expect(tabStopItem(1, 10, 3, [2, 3])).toBe(6);
+    // Rows left after the focus was set, and a window that has drawn nothing.
+    expect(tabStopItem(9, 4, 3, undefined)).toBe(3);
+    expect(tabStopItem(9, 0, 3, [])).toBe(0);
   });
 
   it("splits rows into lines", () => {

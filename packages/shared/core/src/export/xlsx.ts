@@ -25,6 +25,7 @@ export type { ExportWriter };
 
 /** Escape the five characters XML cannot carry literally. */
 function xml(text: string): string {
+  if (!/[&<>"']/.test(text)) return text;
   return text
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -135,8 +136,10 @@ function rowOpen(index: number, level: number): string {
 /** The sheet document: a header row of column names, then the data. */
 function sheetXml(table: ExportTable): string {
   const lines: string[] = [];
+  const letters: string[] = [];
+  const letter = (index: number) => (letters[index] ??= columnLetter(index));
   const header = table.headers
-    .map((text, i) => cellXml(`${columnLetter(i)}1`, text, STYLE.bold))
+    .map((text, i) => cellXml(`${letter(i)}1`, text, STYLE.bold))
     .join("");
   lines.push(`${rowOpen(1, 0)}${header}</row>`);
 
@@ -150,7 +153,7 @@ function sheetXml(table: ExportTable): string {
         ? STYLE.bold
         : STYLE.default;
     const cells = row
-      .map((value, c) => cellXml(`${columnLetter(c)}${r + 2}`, value, style))
+      .map((value, c) => cellXml(`${letter(c)}${r + 2}`, value, style))
       .join("");
     lines.push(`${rowOpen(r + 2, level)}${cells}</row>`);
   });

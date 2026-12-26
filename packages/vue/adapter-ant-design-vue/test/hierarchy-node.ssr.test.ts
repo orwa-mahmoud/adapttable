@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { grouping } from "../src/grouping";
 import { rowDetail } from "../src/row-detail";
@@ -33,9 +34,9 @@ describe("Ant Design Vue hierarchy Node SSR", () => {
                 ],
                 columns: [{ key: "name" }, { key: "team" }],
                 rowKey: (row) => row.id,
-                urlSync: false,
                 forceMobile: mobile,
                 features: [
+                  cards(),
                   tree<Row>({
                     getParentId: (row) => row.parent,
                     defaultExpandedIds: ["a"],
@@ -73,10 +74,10 @@ describe("Ant Design Vue hierarchy Node SSR", () => {
             ],
             columns: [{ key: "name" }, { key: "team" }],
             rowKey: (row) => row.id,
-            urlSync: false,
             dir: "rtl",
             labels: {
               collapseGroup: "Collapse localized",
+              selectAll: "Select all localized",
               selectRow: "Select localized",
             },
             features: [
@@ -89,7 +90,10 @@ describe("Ant Design Vue hierarchy Node SSR", () => {
     );
     expect(html).toContain('dir="rtl"');
     expect(html).toContain("Collapse localized: Core");
-    expect(html).toContain("Select localized: Core");
+    // The kit names a checkbox by the text of its label.
+    expect(html).toMatch(
+      /data-adapttable-part="group-select"(?:(?!data-adapttable-part)[\s\S])*Select all localized: Core/
+    );
     expect(html).toMatch(/<input[^>]*data-adapttable-part="group-select"/);
     expect(html).toContain('aria-checked="mixed"');
     expect(update).not.toHaveBeenCalled();

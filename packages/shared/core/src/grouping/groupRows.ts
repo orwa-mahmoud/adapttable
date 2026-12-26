@@ -2,7 +2,7 @@ import type { ColumnMetadata } from "../contracts/columns";
 import type { DisplayValue } from "../display";
 import { resolveColumnPath } from "../engine/cellValue";
 import type { ExtraEntry } from "../rows/extraRows";
-import { getPath } from "../utils/path";
+import { pathReader } from "../utils/path";
 import { parseGroupBy } from "./groupKeys";
 import type { GroupAggregateOps } from "./groupRowLayout";
 
@@ -268,21 +268,32 @@ export interface GroupPaging {
 }
 
 /**
- * Resolve the value used to bucket a row for `groupBy`. Prefers the column's
- * own `groupValue`, then `sortValue` (same primitive as client sort), then a
- * path lookup on the column's data path for `locale` (its `i18n` entry, else
- * its key) — never the JSX accessor.
+ * How one grouping key reads a row, worked out once for all rows: the
+ * column's own `groupValue`, then `sortValue` (same primitive as client sort),
+ * then the column's data path for `locale` (its `i18n` entry, else its key) —
+ * never the JSX accessor. Rows with one value share one step, so its bucket
+ * key is spelled out once.
  */
-export function resolveGroupValue<TRow>(
-  row: TRow,
-  groupBy: string,
+function groupStepReader<TRow>(
+  key: string,
   column: ColumnMetadata<TRow> | undefined,
-  locale?: string
-): unknown {
-  if (column?.groupValue) return column.groupValue(row);
-  if (column?.sortValue) return column.sortValue(row);
-  const path = column ? resolveColumnPath(column, locale) : groupBy;
-  return getPath(row, path);
+  locale: string | undefined
+): (row: TRow) => GroupPathStep {
+  const atPath = pathReader(column ? resolveColumnPath(column, locale) : key);
+  const read = (row: TRow) => {
+    if (column?.groupValue) return column.groupValue(row);
+    return column?.sortValue ? column.sortValue(row) : atPath(row);
+  };
+  const steps = new Map<unknown, GroupPathStep>();
+  return (row) => {
+    const value = read(row);
+    let step = steps.get(value);
+    if (!step) {
+      step = { value, valueKey: groupValueKey(value) };
+      steps.set(value, step);
+    }
+    return step;
+  };
 }
 
 /**
@@ -442,8 +453,7 @@ export interface GroupPathStep {
 }
 
 /**
- * Read rows' group paths, outermost level first. Each key's column is looked
- * up once.
+ * Read rows' group paths, outermost level first.
  *
  * @typeParam TRow - The row type.
  * @param keys - The grouping keys.
@@ -455,15 +465,14 @@ export function groupPathReader<TRow>(
   columns: readonly ColumnMetadata<TRow>[],
   locale?: string
 ): (row: TRow) => GroupPathStep[] {
-  const levels = keys.map((key) => ({
-    key,
-    column: columns.find((column) => column.key === key),
-  }));
-  return (row) =>
-    levels.map(({ key, column }) => {
-      const value = resolveGroupValue(row, key, column, locale);
-      return { value, valueKey: groupValueKey(value) };
-    });
+  const levels = keys.map((key) =>
+    groupStepReader(
+      key,
+      columns.find((column) => column.key === key),
+      locale
+    )
+  );
+  return (row) => levels.map((read) => read(row));
 }
 
 /**
@@ -826,7 +835,8 @@ function bucketBy<TRow>(
 ): { order: string[]; buckets: Map<string, Bucket<TRow>> } {
   const order: string[] = [];
   const buckets = new Map<string, Bucket<TRow>>();
-  for (const [index, row] of rows.entries()) {
+  // An indexed loop: this runs once a row, for every level.
+  for (let index = 0; index < rows.length; index++) {
     const path = paths[index]!;
     const { value, valueKey } = path[level]!;
     let bucket = buckets.get(valueKey);
@@ -835,7 +845,7 @@ function bucketBy<TRow>(
       buckets.set(valueKey, bucket);
       order.push(valueKey);
     }
-    bucket.rows.push(row);
+    bucket.rows.push(rows[index]!);
     bucket.paths.push(path);
   }
   return { order, buckets };

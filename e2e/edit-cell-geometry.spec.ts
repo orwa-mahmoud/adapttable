@@ -86,6 +86,9 @@ for (const framework of ["react", "angular", "vue"] as const) {
             .locator('[data-adapttable-part="edit-cell-editor"]')
             .first();
           await expect(editor).toBeVisible();
+          // A library's date picker takes the plain input's place once loaded.
+          await page.waitForLoadState("networkidle");
+          await expect(editor).toBeVisible();
           const after = await measure(page, row);
           expect(after.widths, `${label}: header count`).toHaveLength(
             before.widths.length

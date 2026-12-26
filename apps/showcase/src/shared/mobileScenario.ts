@@ -66,8 +66,11 @@ export const MOBILE_TEXT = {
   activated: (name: string) => `Opened ${name}`,
 } as const;
 
-/** How tall the bounded list is, in px. */
-export const MOBILE_BOUNDED_HEIGHT = 240;
+/**
+ * How tall the bounded list is, in px: a phone screen's worth of cards, so
+ * the list shows more than one card and the preview keeps a phone's shape.
+ */
+export const MOBILE_BOUNDED_HEIGHT = 560;
 
 /** The failure the error state reports. */
 export const MOBILE_LOAD_ERROR = new Error(

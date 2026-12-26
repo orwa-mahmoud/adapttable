@@ -38,7 +38,6 @@ export function commandPaletteTests(
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="false"
           [features]="features"
           [dir]="dir()"
@@ -90,6 +89,38 @@ export function commandPaletteTests(
         expect(onOpenChange.mock.calls).toEqual([[true]]);
         expect(part("command-palette")).toBeNull();
         expect(trigger.getAttribute("aria-expanded")).toBe("false");
+        fixture.destroy();
+      });
+
+      it("stays open while Escape drops a word an input method is composing", async () => {
+        const fixture = TestBed.createComponent(Host);
+        document.body.append(fixture.nativeElement);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        part("command-palette-button")!.click();
+        await fixture.whenStable();
+        await vi.waitFor(() => {
+          expect(part("command-input")).not.toBeNull();
+        });
+        const escape = async (isComposing: boolean) => {
+          part("command-input")!.dispatchEvent(
+            new KeyboardEvent("keydown", {
+              key: "Escape",
+              // Some dialogs read the code alone.
+              keyCode: 27,
+              isComposing,
+              bubbles: true,
+              cancelable: true,
+            })
+          );
+          await fixture.whenStable();
+        };
+        await escape(true);
+        expect(part("command-input")).not.toBeNull();
+        await escape(false);
+        await vi.waitFor(() => {
+          expect(part("command-input")).toBeNull();
+        });
         fixture.destroy();
       });
     });

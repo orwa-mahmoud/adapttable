@@ -11,7 +11,6 @@ import {
   defineComponent,
   h,
   onMounted,
-  type PropType,
   shallowRef,
   watch,
 } from "vue";
@@ -21,58 +20,18 @@ import NuxtInput from "../controls/NuxtInput.vue";
 import NuxtMultiSelect from "../controls/NuxtMultiSelect";
 import NuxtSelect from "../controls/NuxtSelect.vue";
 
-const editorRuntimeProps = {
-  controller: {
-    type: Object as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["controller"]
-    >,
-  },
-  label: {
-    type: String as PropType<
-      (EditableCellEditorProps<unknown> & { className?: string })["label"]
-    >,
-  },
-  attrs: {
-    type: Object as PropType<
-      (EditableCellEditorProps<unknown> & { className?: string })["attrs"]
-    >,
-  },
-  editorRef: {
-    type: Function as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["editorRef"]
-    >,
-  },
-  onChange: {
-    type: Function as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["onChange"]
-    >,
-  },
-  onBlur: {
-    type: Function as PropType<
-      (EditableCellEditorProps<unknown> & { className?: string })["onBlur"]
-    >,
-  },
-  onKeyDown: {
-    type: Function as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["onKeyDown"]
-    >,
-  },
-  className: {
-    type: String as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["className"]
-    >,
-  },
-};
+const editorRuntimeProps: (keyof (EditableCellEditorProps<unknown> & {
+  className?: string;
+}))[] = [
+  "controller",
+  "label",
+  "attrs",
+  "editorRef",
+  "onChange",
+  "onBlur",
+  "onKeyDown",
+  "className",
+];
 
 const NuxtCellEditorPresentation = defineComponent(
   (props: EditableCellEditorProps<unknown> & { className?: string }) => {
@@ -139,6 +98,8 @@ const NuxtCellEditorPresentation = defineComponent(
           popup.value = open;
         },
       };
+      // The list mounts outside the table: a pinned cell stacks on its own, so
+      // the pinned cells below it would cover a list drawn inside it.
       if (
         editor &&
         typeof editor === "object" &&
@@ -150,6 +111,7 @@ const NuxtCellEditorPresentation = defineComponent(
           draft: props.controller.draft,
           options: props.controller.selectOptions,
           className: props.className,
+          portal: true,
         });
       if (editor && typeof editor === "object")
         return h(NuxtSelect, {
@@ -160,6 +122,7 @@ const NuxtCellEditorPresentation = defineComponent(
             options: props.controller.selectOptions,
           },
           className: props.className,
+          portal: true,
         });
       return h(NuxtInput, {
         control: {
@@ -198,7 +161,7 @@ const NuxtCellEditor = /* @__PURE__ */ withProps(
   ) {
     return createVNode(NuxtCellEditorPresentation, { ...props });
   },
-  Object.keys(editorRuntimeProps) as (keyof typeof editorRuntimeProps)[],
+  editorRuntimeProps,
   { inheritAttrs: false }
 );
 export default NuxtCellEditor;

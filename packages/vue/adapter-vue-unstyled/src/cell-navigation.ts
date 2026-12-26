@@ -16,12 +16,16 @@ import {
   NativeColumnSelect,
   NativeFillHandle,
 } from "./navigation/nativeNavigation";
+
+// Made once: a row is drawn again only when what draws it changes.
+const FILL_HANDLE_DRAW = /* @__PURE__ */ slotRender(
+  FILL_HANDLE_CONTROL,
+  (props) => h(NativeFillHandle, props)
+);
 export function cellNavigation<TRow = unknown>(
   options: CellNavigationOptions<TRow> = {}
 ): StaticTableFeature {
-  return extendFeature(bindingCellNavigation(options), [
-    slotRender(FILL_HANDLE_CONTROL, (props) => h(NativeFillHandle, props)),
-  ]);
+  return extendFeature(bindingCellNavigation(options), [FILL_HANDLE_DRAW]);
 }
 export function columnSelectionCheckbox(): StaticTableFeature {
   return extendFeature(bindingColumnSelectionCheckbox(), [

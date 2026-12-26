@@ -5,19 +5,29 @@
  * {@link ./useVirtualChromeBodyData} and is mounted only by the virtualize
  * feature's in-tree body.
  */
+
 import { bodyCanLoadMore, resolveVirtualRows } from "@adapttable/core/binding";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import type { TableChrome } from "../chrome/tableChromeContract";
+import { useKept } from "../hooks/useKept";
 import { unmeasuredElementRef } from "../layout/useOffsetHeight";
 import type { BaseDataTableProps } from "../props";
 import {
   type ChromeBodyData,
+  NO_ROWS,
   useBodyChrome,
   useBodyLoadMore,
   useFetchNextPage,
   usePinnedScrollRows,
 } from "./chromeBodyShared";
+
+const NO_WINDOW = {
+  enabled: false,
+  rows: NO_ROWS,
+  paddingTop: 0,
+  paddingBottom: 0,
+};
 
 /**
  * Infinite-scroll sentinel, pinned-row partition, and a disabled
@@ -39,24 +49,21 @@ export function usePlainChromeBodyData<TRow>(
   );
   const partitioned = usePinnedScrollRows(body, rowKey);
   const canLoadMore = bodyCanLoadMore(body);
-  const loadMoreRef = useBodyLoadMore(body, fetchNext, canLoadMore);
+  const bounded = props.maxHeight != null && !body.isPaged;
+  const [box, setBox] = useState<HTMLElement | null>(null);
+  const loadMoreRef = useBodyLoadMore(body, fetchNext, canLoadMore, box);
 
-  return {
+  return useKept({
     preparedRows,
-    virtualization: {
-      enabled: false,
-      rows: [],
-      paddingTop: 0,
-      paddingBottom: 0,
-    },
+    virtualization: NO_WINDOW,
     groupingEntries: body.grouping?.entries,
     treeEntries: body.tree?.entries,
     loadMoreRef,
     canLoadMore,
-    virtualScrollRef: unmeasuredElementRef,
+    virtualScrollRef: bounded ? setBox : unmeasuredElementRef,
     pinnedTopRows: partitioned.top,
     pinnedBottomRows: partitioned.bottom,
-    pinnedSummaryTop: chrome.pinnedRows?.top ?? [],
-    pinnedSummaryBottom: chrome.pinnedRows?.bottom ?? [],
-  };
+    pinnedSummaryTop: chrome.pinnedRows?.top ?? NO_ROWS,
+    pinnedSummaryBottom: chrome.pinnedRows?.bottom ?? NO_ROWS,
+  });
 }

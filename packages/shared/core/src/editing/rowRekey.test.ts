@@ -5,12 +5,22 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
-import { applyRowPatchesWithLog, rekeyRow, updateRow } from "../rows/patch";
+import {
+  applyRowPatchesWithLog,
+  rekeyRow,
+  removeRow,
+  updateRow,
+} from "../rows/patch";
 import { rowRekeyMoves } from "../state/rowRekeys";
 import { createBatchEditStore } from "./batchEditing";
 import type { EditableColumnLike } from "./cellEditing";
 import { EDIT_CONFLICT_TOOLS } from "./deferredEditConflict";
-import { createDirtyCellStore } from "./dirtyCells";
+import { createDirtyCellStore, dirtyCellView } from "./dirtyCells";
+import {
+  cellEditingView,
+  cellSaveView,
+  editableCellController,
+} from "./editableCell";
 import { editConflictStoreWith } from "./editConflict";
 import { createCellEditSession, createCellSaveStore } from "./editSession";
 import { createEditValidationStore, validationKey } from "./editValidation";
@@ -127,6 +137,101 @@ describe("editing state after a rekey", () => {
     expect(onEditError).toHaveBeenCalledWith(
       expect.objectContaining({ rowId: "a2", columnKey: "title" })
     );
+  });
+
+  it("clears the dirty mark of a cell whose row got its new id while it was saving", async () => {
+    const saves = createCellSaveStore<Row>();
+    const dirty = createDirtyCellStore({ enabled: true });
+    const session = createCellEditSession<Row>();
+    let keep: (() => void) | undefined;
+    session.begin("a", "title", "Ada", ROWS[0]);
+    editableCellController<Row>({
+      editing: {
+        onCellEdit: () =>
+          new Promise<void>((resolve) => {
+            keep = resolve;
+          }),
+        state: cellEditingView(session, session.getSnapshot()),
+        saving: cellSaveView(saves, saves.getSnapshot(), false),
+        dirty: dirtyCellView(dirty, dirty.getSnapshot()),
+      },
+      row: ROWS[0]!,
+      column: TITLE,
+      rowId: "a",
+      rows: ROWS,
+      columns: [TITLE],
+      rowKey: getRowId,
+    }).commit();
+    expect([...dirty.getSnapshot().cells]).toEqual([
+      validationKey("a", "title"),
+    ]);
+    saves.rekey(moves);
+    dirty.rekey(moves);
+    keep?.();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(dirty.getSnapshot().cells.size).toBe(0);
+  });
+
+  it("moves a row's validation message to its new id", async () => {
+    const store = createEditValidationStore<Row>({
+      validateRow: (row) => (row.title === "" ? "Give it a title" : undefined),
+    });
+    for (const row of ROWS) {
+      await store.check({
+        target: { rowId: row.id, columnKey: "title" },
+        value: "",
+        row,
+      });
+    }
+    store.rekey(moves);
+    expect([...store.getSnapshot().rowErrors]).toEqual([
+      ["a2", "Give it a title"],
+      ["b", "Give it a title"],
+    ]);
+  });
+
+  it("leaves the marks of other rows as they were, and tells nobody", () => {
+    const marks = createDirtyCellStore({ enabled: true });
+    marks.mark("b", "title");
+    const before = marks.getSnapshot();
+    const heard = vi.fn();
+    marks.subscribe(heard);
+    marks.rekey(moves);
+    expect(marks.getSnapshot()).toBe(before);
+    expect(heard).not.toHaveBeenCalled();
+  });
+
+  it("forgets the unsaved and failed marks of a row the log removed", async () => {
+    const removed = rowRekeyMoves(
+      applyRowPatchesWithLog(
+        ROWS,
+        [removeRow("a"), rekeyRow<Row>("b", { id: "a" })],
+        getRowId
+      )
+    );
+    const marks = createDirtyCellStore({ enabled: true });
+    marks.mark("a", "title");
+    marks.mark("b", "title");
+    marks.rekey(removed);
+    // Only Bea's mark is left, now under the id the removed row had.
+    expect([...marks.getSnapshot().cells]).toEqual([
+      validationKey("a", "title"),
+    ]);
+
+    const saves = createCellSaveStore<Row>();
+    for (const row of ROWS) {
+      await saves.track({
+        rowId: row.id,
+        columnKey: "title",
+        previous: row,
+        attempted: `${row.title}!`,
+        result: Promise.reject(new Error("offline")),
+      });
+    }
+    saves.rekey(removed);
+    expect(
+      [...saves.getSnapshot().failures.values()].map((entry) => entry.attempted)
+    ).toEqual(["Bea!"]);
   });
 
   it("moves validation errors and drops a check still running for the row", async () => {

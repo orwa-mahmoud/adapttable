@@ -2,13 +2,16 @@ import {
   type AdaptTableFeature,
   FEATURE_IMPLEMENTATIONS,
   injectExportCsv,
-  withFeatureImplementation,
+  tableExport,
 } from "@adapttable/angular";
 import type { ExportCsvOptions } from "@adapttable/core";
 import {
   coreExportCsv,
   type ExportWriterOption,
 } from "@adapttable/core/binding";
+
+import { withFeatureCode } from "../featureCode";
+import { withFeatureNotices } from "./featureNotices";
 
 /** Export options a writer feature takes: everything but the writer. */
 export type WriterExportOptions<TRow> = Omit<ExportCsvOptions<TRow>, "writer">;
@@ -32,9 +35,15 @@ export function exportWith<TRow>(
   writer: ExportWriterOption
 ): AdaptTableFeature {
   if (options === false) return coreExportCsv(false);
-  return withFeatureImplementation(
-    coreExportCsv(writerOptions(options, writer)),
-    FEATURE_IMPLEMENTATIONS.exportCsv,
-    injectExportCsv
+  return withFeatureCode(
+    withFeatureCode(
+      withFeatureNotices<AdaptTableFeature>(
+        coreExportCsv(writerOptions(options, writer))
+      ),
+      FEATURE_IMPLEMENTATIONS.exportCsv,
+      injectExportCsv
+    ),
+    FEATURE_IMPLEMENTATIONS.tableExport,
+    tableExport
   );
 }

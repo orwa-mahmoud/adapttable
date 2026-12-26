@@ -1,10 +1,11 @@
 import {
+  firstTabbable,
   type TableAssistantSheetProps,
+  useFullscreenContainer,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
-import { defineComponent, h, type PropType, shallowRef, watch } from "vue";
+import { defineComponent, h, shallowRef, watch } from "vue";
 
-import { firstTabbable } from "../controls/focusTrap";
 import { VuesticDialog } from "../overlays/VuesticDialog";
 
 /**
@@ -16,6 +17,7 @@ import { VuesticDialog } from "../overlays/VuesticDialog";
 export const VuesticAssistantSheet = defineComponent(
   (props: TableAssistantSheetProps) => {
     const active = useScopeActivity();
+    const container = useFullscreenContainer();
     const requestClose = () => {
       if (active.value && props.open) props.onClose();
     };
@@ -57,6 +59,7 @@ export const VuesticAssistantSheet = defineComponent(
           sheet: true,
           innerDialog: true,
           dir: props.dir,
+          container: container(),
           // Relative to the overlay, which excludes a classic scrollbar or a
           // reserved gutter; 100vw does not.
           width: "min(28rem, 100%)",
@@ -92,26 +95,6 @@ export const VuesticAssistantSheet = defineComponent(
   },
   {
     name: "VuesticAssistantSheet",
-    props: {
-      label: { type: String as PropType<TableAssistantSheetProps["label"]> },
-      part: { type: String as PropType<TableAssistantSheetProps["part"]> },
-      className: {
-        type: String as PropType<TableAssistantSheetProps["className"]>,
-      },
-      dir: { type: String as PropType<TableAssistantSheetProps["dir"]> },
-      open: {
-        type: Boolean as PropType<TableAssistantSheetProps["open"]>,
-        default: undefined,
-      },
-      onClose: {
-        type: Function as PropType<TableAssistantSheetProps["onClose"]>,
-      },
-      children: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          TableAssistantSheetProps["children"]
-        >,
-        default: undefined,
-      },
-    },
+    props: ["label", "part", "className", "dir", "open", "onClose", "children"],
   }
 );

@@ -12,6 +12,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { densityChooser } from "../src/density";
 
 interface Row {
@@ -22,7 +23,6 @@ const base = {
   data: [{ id: "a", name: "Ada" }],
   columns: [{ key: "name" as const }],
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   forceMobile: false,
   paginationMode: "paged" as const,
 };
@@ -144,7 +144,7 @@ it.each(["ltr", "rtl"] as const)(
         dir,
         density: "comfortable",
         onDensityChange: changed,
-        features: [densityChooser()],
+        features: [cards(), densityChooser()],
       })
     );
     await flush();

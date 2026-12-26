@@ -11,6 +11,8 @@ import {
 } from "@adapttable/core/editing";
 import { h, type VNodeChild } from "vue";
 
+import { keepFocusNear, keepRowFocus } from "../keepFocusNear";
+
 const ROW_EDIT_GROUPS = [] as const;
 
 // Named aliases remain visible to Vue's SFC prop resolver after declaration bundling.
@@ -62,7 +64,9 @@ export function RowEditActionsChrome<TRow>(
       },
       onClick: (event) => {
         event.stopPropagation();
-        if (!disabled) run();
+        if (disabled) return;
+        keepRowFocus(document.activeElement);
+        run();
       },
     });
   const children: VNodeChild[] =
@@ -168,7 +172,10 @@ export function BatchEditBarChrome<TRow>(
             props.batch.saveAll,
             pending
           ),
-      button(model.cancelLabel, "batch-edit-cancel", props.batch.cancelAll),
+      button(model.cancelLabel, "batch-edit-cancel", () => {
+        keepFocusNear("batch-edit-bar", "batch-edit-bar");
+        props.batch.cancelAll();
+      }),
       props.batch.commit?.error
         ? h(
             "span",

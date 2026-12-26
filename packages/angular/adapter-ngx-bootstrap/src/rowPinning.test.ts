@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Pinned rows, summary rows and the summary row through the unstyled table:
  * pin entries in each row's actions, pinned rows kept above or below the
@@ -54,7 +55,6 @@ let selectable = false;
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile"
       [maxHeight]="maxHeight"
       [summaryRow]="summaryRow"

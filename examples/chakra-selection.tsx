@@ -1,5 +1,8 @@
 import { type ColumnDef, DataTable } from "@adapttable/chakra";
 import { bulkActions } from "@adapttable/chakra/bulk-actions";
+import { cards } from "@adapttable/chakra/cards";
+import { search } from "@adapttable/chakra/search";
+import { urlState } from "@adapttable/chakra/url-state";
 import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 
 interface Invoice {
@@ -36,6 +39,9 @@ export function ChakraSelectionExample() {
         columns={columns}
         rowKey={(r) => r.id}
         features={[
+          urlState(),
+          search(),
+          cards(),
           bulkActions([
             {
               key: "remind",

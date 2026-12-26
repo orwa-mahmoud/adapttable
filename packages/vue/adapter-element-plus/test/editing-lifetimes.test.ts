@@ -39,7 +39,6 @@ function props(
     data,
     columns,
     rowKey: (row: Row) => row.id,
-    urlSync: false,
     searchable: false,
     forceMobile: false,
     features,
@@ -90,7 +89,7 @@ describe("Element editing control lifetimes", () => {
       field.click();
       await tick();
       if (kind === "select") {
-        option(view.root, "Grace").click();
+        option(document, "Grace").click();
         await tick();
       }
       key(field, "Enter");
@@ -150,7 +149,7 @@ describe("Element editing control lifetimes", () => {
     const field = await activate(view.root);
     field.click();
     await tick();
-    option(view.root, "b").click();
+    option(document, "b").click();
     await tick();
     expect(save).not.toHaveBeenCalled();
     key(field, "Escape");

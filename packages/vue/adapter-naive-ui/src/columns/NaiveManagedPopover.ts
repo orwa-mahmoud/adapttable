@@ -1,5 +1,6 @@
 import type { ElementRef } from "@adapttable/vue";
 import {
+  isComposingKey,
   type ManagedOverlayPanelProps,
   type OverlayCloseReason,
   scheduleTick,
@@ -13,7 +14,6 @@ import {
   mergeProps,
   onBeforeUnmount,
   onMounted,
-  type PropType,
   shallowRef,
   watch,
 } from "vue";
@@ -49,7 +49,7 @@ export const NaiveManagedPopover = defineComponent(
         !owner.isCurrent() ||
         event.key !== "Escape" ||
         event.defaultPrevented ||
-        event.isComposing
+        isComposingKey(event)
       )
         return;
       const target = event.target;
@@ -208,8 +208,6 @@ export const NaiveManagedPopover = defineComponent(
   {
     name: "NaiveManagedPopover",
     inheritAttrs: false,
-    props: {
-      control: { type: Object as PropType<ManagedOverlayPanelProps> },
-    },
+    props: ["control"],
   }
 );

@@ -165,6 +165,17 @@ export function groupHeaderTests(
         ).toHaveTextContent("agg");
       });
 
+      it("keeps the count on one line, unless its own style says so", () => {
+        renderRow({ entry: makeGroupEntry() });
+        const count = screen.getByText(labels.groupCount(LEAF_IDS.length));
+        expect(count.parentElement).toHaveStyle({
+          display: "contents",
+          whiteSpace: "nowrap",
+        });
+        expect(count.style.whiteSpace).toBe("");
+        expect(count.style.flexShrink).toBe("");
+      });
+
       it("calls onToggleCollapse with the group key", () => {
         const { onToggleCollapse } = renderRow();
         fireEvent.click(
@@ -176,7 +187,7 @@ export function groupHeaderTests(
       it("uses expand aria-label when collapsed", () => {
         renderRow({ entry: makeGroupEntry({ collapsed: true }) });
         expect(
-          screen.getByRole("button", { name: labels.expandGroup })
+          screen.getByRole("button", { name: `${labels.expandGroup}: Core` })
         ).toHaveAttribute("aria-expanded", "false");
         expect(
           document.querySelector('[data-adapttable-part="group-row"]')
@@ -186,7 +197,7 @@ export function groupHeaderTests(
       it("uses collapse aria-label when expanded", () => {
         renderRow({ entry: makeGroupEntry({ collapsed: false }) });
         expect(
-          screen.getByRole("button", { name: labels.collapseGroup })
+          screen.getByRole("button", { name: `${labels.collapseGroup}: Core` })
         ).toHaveAttribute("aria-expanded", "true");
       });
 
@@ -215,7 +226,7 @@ export function groupHeaderTests(
           </Frame>
         );
         const checkbox = screen.getByRole("checkbox", {
-          name: labels.selectAll,
+          name: `${labels.selectAll}: Core`,
         });
         expect(checkbox).not.toBeChecked();
         expect(checkbox).not.toBePartiallyChecked();
@@ -239,7 +250,9 @@ export function groupHeaderTests(
           </Frame>
         );
         expect(
-          screen.getAllByRole("checkbox", { name: labels.selectAll })[1]
+          screen.getAllByRole("checkbox", {
+            name: `${labels.selectAll}: Core`,
+          })[1]
         ).toBeChecked();
 
         const some = makeSelection(["1"]);
@@ -259,7 +272,9 @@ export function groupHeaderTests(
           </Frame>
         );
         expect(
-          screen.getAllByRole("checkbox", { name: labels.selectAll })[2]
+          screen.getAllByRole("checkbox", {
+            name: `${labels.selectAll}: Core`,
+          })[2]
         ).toBePartiallyChecked();
       });
     });
@@ -286,11 +301,11 @@ export function groupHeaderTests(
           screen.getByText(labels.groupCount(LEAF_IDS.length))
         ).toBeInTheDocument();
         fireEvent.click(
-          screen.getByRole("button", { name: labels.expandGroup })
+          screen.getByRole("button", { name: `${labels.expandGroup}: Core` })
         );
         expect(onToggleCollapse).toHaveBeenCalledWith(GROUP_KEY);
         fireEvent.click(
-          screen.getByRole("checkbox", { name: labels.selectAll })
+          screen.getByRole("checkbox", { name: `${labels.selectAll}: Core` })
         );
         expect(selection.toggleGroupLeaves).toHaveBeenCalledWith(LEAF_IDS);
       });

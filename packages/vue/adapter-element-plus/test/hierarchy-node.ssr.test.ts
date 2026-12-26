@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { grouping } from "../src/grouping";
 import { rowDetail } from "../src/row-detail";
@@ -36,9 +37,9 @@ describe("Element Plus hierarchy Node SSR", () => {
                 ],
                 columns: [{ key: "name" }, { key: "team" }],
                 rowKey: (row) => row.id,
-                urlSync: false,
                 forceMobile: mobile,
                 features: [
+                  cards(),
                   tree<Row>({
                     getParentId: (row) => row.parent,
                     defaultExpandedIds: ["a"],
@@ -76,10 +77,10 @@ describe("Element Plus hierarchy Node SSR", () => {
             ],
             columns: [{ key: "name" }, { key: "team" }],
             rowKey: (row) => row.id,
-            urlSync: false,
             dir: "rtl",
             labels: {
               collapseGroup: "Collapse localized",
+              selectAll: "Select all localized",
               selectRow: "Select localized",
             },
             features: [
@@ -92,8 +93,10 @@ describe("Element Plus hierarchy Node SSR", () => {
     );
     expect(html).toContain('dir="rtl"');
     expect(html).toContain("Collapse localized: Core");
-    expect(html).toContain("Select localized: Core");
-    expect(html).toMatch(/<label[^>]*data-adapttable-part="group-select"/);
+    // Element Plus names a checkbox by the text inside its label.
+    expect(html).toMatch(
+      /<label[^>]*data-adapttable-part="group-select">(?:(?!<\/label>)[\s\S])*Select all localized: Core/
+    );
     expect(html).toContain('aria-checked="mixed"');
     expect(update).not.toHaveBeenCalled();
   });

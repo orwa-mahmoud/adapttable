@@ -8,6 +8,7 @@
  * styling the kits apply. The table never mutates the array;
  * `onRowReorder(from, to, row)` is the same one-way write as `onCellEdit`.
  */
+
 import {
   type RowDropPosition,
   type RowReorderControllerOptions,
@@ -42,6 +43,7 @@ export {
 export { REORDER_COLUMN_KEY } from "@adapttable/core/binding";
 export { REORDER_COLUMN_WIDTH } from "@adapttable/core/binding";
 export { ROW_DND_MIME } from "@adapttable/core/binding";
+export { rowReorderDropCellStyle } from "@adapttable/core/binding";
 
 /** How far a lifted row is dimmed while it is being dragged. */
 export const ROW_REORDER_LIFTED_OPACITY = 0.45;

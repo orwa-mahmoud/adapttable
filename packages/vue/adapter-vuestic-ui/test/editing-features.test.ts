@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp, h, nextTick, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import {
   batchEditing,
   dirtyIndicators,
@@ -51,10 +52,9 @@ function table(
         data: rows,
         columns,
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: mobile,
         searchable: false,
-        features,
+        features: [cards(), features],
         dir: "rtl",
       }),
   });
@@ -108,6 +108,13 @@ async function activate(root: HTMLElement) {
     ].join(", ")
   );
 }
+/** Opens a date editor and waits for the kit's picker in it. */
+async function activateDate(root: HTMLElement) {
+  await activate(root);
+  return vi.waitFor(() =>
+    target<HTMLInputElement>(root, ".va-date-input input")
+  );
+}
 async function input(element: HTMLInputElement, value: string) {
   element.value = value;
   element.dispatchEvent(new Event("input", { bubbles: true }));
@@ -140,7 +147,6 @@ describe("Vuestic UI editing feature", () => {
   it.each([
     ["text", "text"],
     ["number", "number"],
-    ["date", "date"],
     ["datetime", "datetime-local"],
     ["time", "time"],
   ] as const)("uses the binding's %s input type", async (editor, type) => {
@@ -149,6 +155,15 @@ describe("Vuestic UI editing feature", () => {
       [{ key: "name", editable: true, editor }]
     );
     expect((await activate(root)).getAttribute("type")).toBe(type);
+  });
+  it("edits a calendar day in Vuestic UI's date input", async () => {
+    const root = table(
+      [editing<Row>(vi.fn())],
+      [{ key: "name", editable: true, editor: "date" }]
+    );
+    const editor = await activateDate(root);
+    expect(editor.closest(".va-date-input")).not.toBeNull();
+    expect(editor.getAttribute("type")).not.toBe("date");
   });
   it("keeps validation on the native input and preserves a rejected save for rollback", async () => {
     const save = vi.fn();
@@ -215,8 +230,9 @@ describe("Vuestic UI editing feature", () => {
     expect(document.activeElement).toBe(editor);
     key(editor, "ArrowDown");
     await settle();
-    const popup = target(root, '[role="listbox"]');
-    expect(popup).toBeDefined();
+    const popup = target(document, '[role="listbox"]');
+    // Outside the table, so neither its scroll box nor a pinned cell clips it.
+    expect(root.contains(popup)).toBe(false);
     key(editor, "Escape");
     await settle();
     expect(editor.getAttribute("aria-expanded")).not.toBe("true");
@@ -246,7 +262,7 @@ describe("Vuestic UI editing feature", () => {
     key(editor, "ArrowDown");
     await settle();
     const option = Array.from(
-      root.querySelectorAll<HTMLElement>(".va-select-option")
+      document.querySelectorAll<HTMLElement>(".va-select-option")
     ).find((node) => optionText(node) === "Grace");
     if (!option) throw new Error("Missing option Grace");
     pickOption(option);
@@ -257,7 +273,69 @@ describe("Vuestic UI editing feature", () => {
     await settle();
     expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "name", "Grace");
   });
-  it("focuses the actual boolean checkbox and commits only after focus leaves", async () => {
+  /** Presses the page as a pointer does: the press, then the move of focus. */
+  async function pressOutside(field: Element) {
+    const outside = document.createElement("button");
+    document.body.append(outside);
+    stops.push(() => outside.remove());
+    outside.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    await nextTick();
+    await nextTick();
+    // The popup held focus and is gone, so the field has it again, unless the
+    // press has ended the edit already.
+    expect(!field.isConnected || document.activeElement === field).toBe(true);
+    outside.focus();
+    await settle();
+  }
+  it("saves when the page is pressed while the list is open", async () => {
+    const save = vi.fn();
+    const root = table(
+      [editing<Row>(save)],
+      [
+        {
+          key: "tags",
+          editable: true,
+          editor: { type: "multi-select", options: ["a", "b"] },
+        },
+      ]
+    );
+    const editor = await activate(root);
+    key(editor, "ArrowDown");
+    await settle();
+    const option = Array.from(
+      document.querySelectorAll<HTMLElement>(".va-select-option")
+    ).find((node) => optionText(node) === "b");
+    if (!option) throw new Error("Missing option b");
+    pickOption(option);
+    await settle();
+    target(document, '[role="listbox"]').focus();
+    expect(save).not.toHaveBeenCalled();
+    await pressOutside(editor);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(root.querySelector(part("edit-cell-editor"))).toBeNull();
+  });
+  it("saves when the page is pressed while the calendar is open", async () => {
+    const save = vi.fn();
+    const root = table(
+      [editing<Row>(save)],
+      [{ key: "name", editable: true, editor: "date" }]
+    );
+    const editor = await activateDate(root);
+    editor.value = "2024-04-09";
+    editor.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle();
+    // The field is typed in; the button beside it opens the calendar.
+    target(root, ".va-date-input .va-icon").click();
+    await settle();
+    const day = target(document, ".va-date-picker [tabindex]");
+    day.focus();
+    expect(document.activeElement).toBe(day);
+    expect(save).not.toHaveBeenCalled();
+    await pressOutside(editor);
+    expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "name", "2024-04-09");
+    expect(root.querySelector(part("edit-cell-editor"))).toBeNull();
+  });
+  it("focuses the actual boolean checkbox, saves its tick at once and keeps focus in the table", async () => {
     const save = vi.fn();
     const root = table(
       [editing<Row>(save)],
@@ -268,13 +346,14 @@ describe("Vuestic UI editing feature", () => {
     expect(document.activeElement).toBe(editor);
     editor.click();
     await settle();
-    expect(save).not.toHaveBeenCalled();
+    expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "active", false);
+    expect(root.contains(document.activeElement)).toBe(true);
     const outside = document.createElement("button");
     document.body.append(outside);
     outside.focus();
     await settle();
     outside.remove();
-    expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "active", false);
+    expect(save).toHaveBeenCalledTimes(1);
   });
   it.each([
     ["row", false],
@@ -338,7 +417,6 @@ describe("Vuestic UI editing feature", () => {
           data: data.value,
           columns: [{ key: "name", editable: true }],
           rowKey: (row) => row.id,
-          urlSync: false,
           forceMobile: false,
           searchable: false,
           features,

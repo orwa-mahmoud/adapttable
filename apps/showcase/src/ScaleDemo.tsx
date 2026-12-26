@@ -1,8 +1,4 @@
-import {
-  applyRowPatches,
-  applyRowPatchesWithLog,
-  updateRow,
-} from "@adapttable/core";
+import { applyRowPatchesWithLog, updateRow } from "@adapttable/core";
 import { getLabels } from "@adapttable/i18n/catalog";
 import {
   type CellProps,
@@ -25,17 +21,20 @@ import { useNavHeight } from "./sections";
 import {
   type BigPerson,
   makeBigList,
-  paddingColumns,
-  SCALE_COLUMNS,
+  SCALE_EDITING_LABEL,
   SCALE_SLICE,
   SCALE_TREE_FANOUT,
+  SCALE_UPDATE_LABEL,
   SCALE_UPDATED_BUDGET,
+  scaleColumnSet,
   type ScaleParams,
   scaleParams,
   scalePlaceholder,
   scaleRowHeight,
   scaleRowKey,
+  scaleShowsControls,
   serverSlice,
+  withScaleBudget,
 } from "./shared/scaleScenario";
 
 type ScaleWindowOptions = Pick<
@@ -83,33 +82,14 @@ function PersonCell({ row }: Readonly<CellProps<BigPerson>>) {
   );
 }
 
-const COLUMNS: ColumnDef<BigPerson>[] = SCALE_COLUMNS.map((column) =>
-  column.key === "name" ? { ...column, Cell: PersonCell } : { ...column }
-);
-
 /**
- * Pad the column set out to `cols` for the wide-table benchmark: the real
- * columns first, then synthetic ones reading a rotating field. Returns the
- * untouched set when the knob is absent, so the demo is unaffected.
+ * The scale columns for `cols`, with the Person cell drawn as name over
+ * email. With `edit`, Budget opens a number editor.
  */
-function widen(
-  columns: ColumnDef<BigPerson>[],
-  cols: number,
-  edit = false
-): ColumnDef<BigPerson>[] {
-  const base = edit
-    ? columns.map((column) =>
-        column.key === "budget"
-          ? {
-              ...column,
-              editable: true,
-              editor: "number" as const,
-              editValue: (r: BigPerson) => String(r.budget),
-            }
-          : column
-      )
-    : columns;
-  return [...base, ...paddingColumns(base.length, cols)];
+function scaleColumns(cols: number, edit: boolean): ColumnDef<BigPerson>[] {
+  return scaleColumnSet(cols, edit).map((column): ColumnDef<BigPerson> =>
+    column.key === "name" ? { ...column, Cell: PersonCell } : { ...column }
+  );
 }
 
 /**
@@ -205,7 +185,6 @@ function ServerScaleTable({
         columns={columns}
         rowKey={scaleRowKey}
         labels={getLabels(initialDemoLocale())}
-        urlSync={false}
         searchPlaceholder={scalePlaceholder(total)}
         features={scaleWindowFeatures(windowOptions)}
         maxHeight={windowOptions.maxHeight}
@@ -220,11 +199,6 @@ function ServerScaleTable({
 /** The kit's own table, element-virtualized over tens of thousands of rows. */
 export function ScaleDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
   const kit = adapter;
-  const pageSize = Number(
-    typeof window === "undefined"
-      ? null
-      : new URLSearchParams(window.location.search).get("pageSize")
-  );
   const options = scaleParams("react");
   const {
     total,
@@ -235,12 +209,12 @@ export function ScaleDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
     patches,
     incremental,
     tree,
-    benchControls,
+    pageSize,
   } = options;
-  const paged = !server && Number.isSafeInteger(pageSize) && pageSize > 0;
+  const controls = scaleShowsControls(options);
   const columns = useMemo(
-    () => widen(COLUMNS, cols, edit || paged || benchControls),
-    [benchControls, cols, edit, paged]
+    () => scaleColumns(cols, edit || controls),
+    [cols, controls, edit]
   );
   if (server) {
     return (
@@ -264,9 +238,9 @@ export function ScaleDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
           total={total}
           columns={columns}
           windowOptions={options}
-          benchControls={benchControls}
+          benchControls={controls}
           all={all}
-          pageSize={paged ? pageSize : undefined}
+          pageSize={pageSize}
           edit={edit}
           patches={patches}
           incremental={incremental}
@@ -398,13 +372,7 @@ function FrontendScaleTable({
     _key: string,
     nextValue: unknown
   ) => {
-    setRows((current) =>
-      applyRowPatches(
-        current,
-        [updateRow<BigPerson>(String(row.id), { budget: Number(nextValue) })],
-        scaleRowKey
-      )
-    );
+    setRows((current) => withScaleBudget(current, row, Number(nextValue)));
   };
   const first = initial[0];
   return (
@@ -424,10 +392,9 @@ function FrontendScaleTable({
           columns={columns}
           rowKey={scaleRowKey}
           labels={getLabels(initialDemoLocale())}
-          urlSync={false}
           searchPlaceholder={scalePlaceholder(total)}
           toolbar={
-            (pageSize !== undefined || benchControls) && first ? (
+            benchControls && first ? (
               <>
                 <button
                   type="button"
@@ -435,10 +402,10 @@ function FrontendScaleTable({
                     onScaleCellEdit(first, "budget", SCALE_UPDATED_BUDGET)
                   }
                 >
-                  Update first row
+                  {SCALE_UPDATE_LABEL}
                 </button>
                 <button type="button" onClick={() => setEditingRequested(true)}>
-                  Enable cell editing
+                  {SCALE_EDITING_LABEL}
                 </button>
               </>
             ) : undefined

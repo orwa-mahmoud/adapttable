@@ -12,6 +12,7 @@ import { createVuetify } from "vuetify/framework";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { densityChooser } from "../src/density";
 
 const cleanups: (() => void)[] = [];
@@ -62,7 +63,6 @@ const base = {
   data: [{ id: "ada", name: "Ada" }],
   columns: [{ key: "name", header: "Name" }],
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   searchable: false,
   features: [densityChooser()],
 };
@@ -84,6 +84,7 @@ it.each([
     const host = mount(() =>
       h(DataTable<Row>, {
         ...base,
+        features: [cards(), base.features],
         forceMobile: mobile,
         dir,
         density: density.value,

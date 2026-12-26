@@ -30,6 +30,18 @@ export function ExportProgressChrome(
         : undefined,
   });
 }
+/**
+ * A long export's progress stays in the corner of the screen, so the toolbar
+ * and the rows keep their place while it runs.
+ */
+const PROGRESS_CORNER = {
+  position: "fixed",
+  zIndex: 1400,
+  insetInlineEnd: "16px",
+  bottom: "16px",
+  width: "320px",
+  maxWidth: "calc(100vw - 32px)",
+} as const;
 export interface ExportSlots extends ActionButtonSlots, ExportProgressSlots {}
 export interface ExportChromeProps extends ActionPresentation {
   readonly model: ExportHandlerState;
@@ -73,10 +85,14 @@ export function ExportChrome(props: ExportChromeProps): VNodeChild {
       },
       model.exportAnnouncement
     ),
-    ExportProgressChrome({
-      progress: model.exportProgressState,
-      labels: props.labels,
-      slots: props.slots,
-    }),
+    model.exportProgressState
+      ? h("div", { style: PROGRESS_CORNER }, [
+          ExportProgressChrome({
+            progress: model.exportProgressState,
+            labels: props.labels,
+            slots: props.slots,
+          }),
+        ])
+      : null,
   ];
 }

@@ -178,11 +178,11 @@ it("preserves rejected visibility requests and then accepts the same native butt
   expect(f.change).toHaveBeenLastCalledWith(
     expect.objectContaining({ hidden: ["name"] })
   );
-  expect(visibility.getAttribute("aria-pressed")).toBe("true");
+  expect(visibility.getAttribute("data-active")).toBe("true");
   f.accept.value = true;
   visibility.click();
   await settle();
-  expect(visibility.getAttribute("aria-pressed")).toBe("false");
+  expect(visibility.getAttribute("data-active")).toBeNull();
   expect(
     node<HTMLButtonElement>(row("ID"), part("column-menu-visibility")).disabled
   ).toBe(true);
@@ -281,6 +281,7 @@ it("unwinds keyboard rename, row actions and the dialog one Escape at a time", a
 });
 
 it("renders the real feature through DataTable and supports direct header rename", async () => {
+  const renamed = vi.fn();
   const host = document.createElement("div");
   document.body.append(host);
   const app = createApp({
@@ -289,9 +290,8 @@ it("renders the real feature through DataTable and supports direct header rename
         data: [{ id: "a", name: "Ada", score: 2 }],
         columns,
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
-        features: [columnMenu()],
+        features: [columnMenu({ onRename: renamed })],
       }),
   });
   app.mount(host);
@@ -311,6 +311,7 @@ it("renders the real feature through DataTable and supports direct header rename
   expect(document.activeElement).toBe(input);
   await write(input, "Person");
   await key(input, "Enter");
+  expect(renamed).toHaveBeenCalledExactlyOnceWith("name", "Person");
   expect(node(host, '[data-column-key="name"]').textContent).toContain(
     "Person"
   );
@@ -323,7 +324,6 @@ it("server-renders a closed column manager without creating a portal", async () 
         data: [{ id: "a", name: "Ada", score: 2 }],
         columns,
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         features: [columnMenu()],
       }),

@@ -54,7 +54,7 @@ export function familiesTests(
           data={ROWS}
           columns={COLS}
           rowKey={(r) => r.id}
-          urlSync={false}
+
           features={features as never}
         />
       );
@@ -90,6 +90,46 @@ export function familiesTests(
 
         expect(part("filters-button")).not.toBeNull();
         expect(part("filter-header-trigger")).not.toBeNull();
+      });
+
+      it("announces a header filter button as a filter for its column", () => {
+        const teamFilter = () => [
+          filteringFamily<Row>([
+            {
+              key: "team",
+              type: "select",
+              options: [
+                { value: "Core", label: "Core" },
+                { value: "Web", label: "Web" },
+              ],
+            },
+          ]),
+        ];
+        // The kit's button carries the name, on the part or inside it.
+        const funnelName = () => {
+          const funnel = part("filter-header-trigger");
+          return (
+            funnel?.matches("[aria-label]")
+              ? funnel
+              : funnel?.querySelector("[aria-label]")
+          )?.getAttribute("aria-label");
+        };
+
+        const english = table(teamFilter());
+        expect(funnelName()).toBe("Filters: Team");
+        english.unmount();
+
+        render(
+          <DataTable
+            data={ROWS}
+            columns={COLS}
+            rowKey={(r) => r.id}
+
+            labels={{ filters: "Filtres" }}
+            features={teamFilter()}
+          />
+        );
+        expect(funnelName()).toBe("Filtres: Team");
       });
 
       it("columnLayoutFamily draws the columns menu and resize handles", () => {

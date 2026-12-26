@@ -1,5 +1,8 @@
 /** Optional factories adapt shared controllers; the shell projects their models. */
-import { selectionStats as computeSelectionStats } from "@adapttable/core";
+import {
+  selectionStats as computeSelectionStats,
+  type TableSource,
+} from "@adapttable/core";
 import {
   cellNavigationChannels,
   COLUMN_SELECT,
@@ -8,6 +11,7 @@ import {
   coreFindInTable,
   coreSelectionStats,
   coreStatusBar,
+  createFindFocus,
   FIND_BAR,
   slotRender,
   STATUS_BAR,
@@ -17,23 +21,35 @@ import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
 import { computed, toValue, watch } from "vue";
 
 import { toolbarEntry } from "../features/toolbarEntries";
-import { editHistoryModelKey, editingModelKey } from "../layout/modelChannels";
+import { editHistoryModelKey, editingStateKey } from "../layout/modelChannels";
 import {
   type CellNavigationOptions,
   FILL_HANDLE_CONTROL,
   FIND_BUTTON,
-  FIND_MODEL,
+  FIND_STATE,
   GRID_ANNOUNCER,
-  GRID_FOCUS_MODEL,
+  GRID_FOCUS_STATE,
   SELECTION_STATS_MODEL,
 } from "./contracts";
 import { GridFocusAnnouncer } from "./navigationChrome";
+import { FIND_MODEL, GRID_FOCUS_MODEL } from "./rowNavigation";
+import { STATUS_FIGURES_OPTION } from "./statusFigures";
 import { useFindInTable } from "./useFindInTable";
 import { useGridFocus } from "./useGridFocus";
+/**
+ * How many rows the grid spans. A page of a longer list counts the whole list.
+ * Otherwise the last row is the last one drawn: the rows of a closed group or
+ * branch have no place in the grid.
+ */
+function reachableRows<TRow>(source: TableSource<TRow>, drawn: number): number {
+  return source.total > source.rows.length
+    ? Math.max(source.total, drawn)
+    : drawn;
+}
 function useNavigationMount<TRow>(context: FeatureMountContext<TRow>): void {
   const history = context.state.get(editHistoryModelKey<TRow>());
-  const editing = context.state.get(editingModelKey<TRow>());
-  const find = context.state.get(FIND_MODEL);
+  const editing = context.state.get(editingStateKey<TRow>());
+  const find = context.state.get(FIND_STATE);
   const rows = computed(() =>
     (context.bodyRows?.value ?? []).map((row) => row.row)
   );
@@ -46,8 +62,8 @@ function useNavigationMount<TRow>(context: FeatureMountContext<TRow>): void {
         rows: rows.value,
         columns: table.columns.value,
         columnsWindowed: host.virtualizeColumns === true,
-        rowCount: Math.max(
-          context.source.value.total,
+        rowCount: reachableRows(
+          context.source.value,
           table.windowStart.value + rows.value.length
         ),
         firstRowIndex: table.windowStart.value,
@@ -96,17 +112,11 @@ function useNavigationMount<TRow>(context: FeatureMountContext<TRow>): void {
     immediate: true,
     flush: "sync",
   });
+  const followFind = createFindFocus();
   watch(
-    () =>
-      find.value?.current
-        ? `${find.value.current.row}:${find.value.current.col}`
-        : "",
-    () => {
-      const match = find.value?.current;
-      if (match && context.active.value) {
-        grid.value.focusCell(match);
-        grid.value.selectRange({ anchor: match, head: match });
-      }
+    [() => find.value, context.root, context.active],
+    ([state, root, active]) => {
+      if (state && root && active) followFind(state, grid.value);
     },
     { flush: "post" }
   );
@@ -122,11 +132,14 @@ export function cellNavigation<TRow = unknown>(
   };
 }
 export function columnSelectionCheckbox(): StaticTableFeature {
-  return { ...coreColumnSelectionCheckbox(), requiredSlots: [COLUMN_SELECT] };
+  return {
+    ...coreColumnSelectionCheckbox(),
+    requiredSlots: [COLUMN_SELECT],
+  };
 }
 function useFindMount<TRow>(context: FeatureMountContext<TRow>): void {
-  const grid = context.state.get(GRID_FOCUS_MODEL);
-  const gridEnabled = computed(() => grid.value?.enabled === true);
+  // The find box keeps the reader's focus while it walks, so find brings the
+  // match into view with cell navigation on as well.
   const find = useFindInTable(
     () => ({
       rows: (context.bodyRows?.value ?? []).map((row) => row.row),
@@ -135,9 +148,6 @@ function useFindMount<TRow>(context: FeatureMountContext<TRow>): void {
       urlAdapter: context.urlAdapter.value,
       urlKey: toValue(context.options.value.urlKey),
       root: context.root.value,
-      get gridNavigation() {
-        return gridEnabled.value;
-      },
       scrollToRow: context.scrollToRow,
       scrollToColumn: context.scrollToColumn,
     }),
@@ -155,7 +165,7 @@ export function findInTable(): StaticTableFeature {
     mount: useFindMount,
     renders: [
       toolbarEntry((entry) => {
-        const openBar = entry.read(FIND_MODEL)?.openBar;
+        const openBar = entry.read(FIND_STATE)?.openBar;
         return openBar
           ? entry.draw(FIND_BUTTON, {
               label: entry.presentation.labels.findInTable,
@@ -169,7 +179,7 @@ export function findInTable(): StaticTableFeature {
   };
 }
 function mountStats<TRow>(context: FeatureMountContext<TRow>): void {
-  const grid = context.state.get(GRID_FOCUS_MODEL);
+  const grid = context.state.get(GRID_FOCUS_STATE);
   watch(
     () =>
       computeSelectionStats({
@@ -183,15 +193,25 @@ function mountStats<TRow>(context: FeatureMountContext<TRow>): void {
     { immediate: true, flush: "sync" }
   );
 }
+/** A feature with a status strip: `base`, bringing what the strip prints. */
+function withStatusFigures(base: StaticTableFeature): StaticTableFeature {
+  return {
+    ...base,
+    apply: (input) => ({ ...base.apply?.(input), ...STATUS_FIGURES_OPTION }),
+  };
+}
 export function selectionStats(): StaticTableFeature {
   return {
-    ...coreSelectionStats(),
+    ...withStatusFigures(coreSelectionStats()),
     mount: mountStats,
     requiredSlots: [STATUS_BAR],
   };
 }
 export function statusBar(): StaticTableFeature {
-  return { ...coreStatusBar(), requiredSlots: [STATUS_BAR] };
+  return {
+    ...withStatusFigures(coreStatusBar()),
+    requiredSlots: [STATUS_BAR],
+  };
 }
 export type { CellNavigationOptions };
 export type { CellRange } from "@adapttable/core";

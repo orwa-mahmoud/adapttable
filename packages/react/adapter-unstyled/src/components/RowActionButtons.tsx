@@ -1,19 +1,16 @@
 /** A row's actions, decided by the binding and drawn as native buttons. */
 import {
   createRowActionButtons,
+  FLOATING_MENU_STYLE,
   type KitRowActionMenuProps,
   type KitRowActionProps,
 } from "@adapttable/react/adapter";
-import {
-  type MouseEvent,
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type MouseEvent, type ReactNode, useEffect, useState } from "react";
 
 import { useClassNames } from "./classNamesContext";
 import { iconForRowAction, MoreVerticalIcon } from "./icons";
+import { placeOverlayBelowTrigger } from "./overlayPlacement";
+import { useFloatingMenu } from "./useFloatingMenu";
 
 const targetOf = (size: number | undefined) => ({
   minWidth: size,
@@ -30,7 +27,6 @@ function Action({
   minTargetSize,
   onClick,
 }: Readonly<KitRowActionProps>) {
-  "use no memo";
   return (
     <button
       type="button"
@@ -49,37 +45,48 @@ function Action({
 }
 
 function Strip({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return children;
 }
 
-/** The actions in a native disclosure that closes once one is chosen, or on Escape. */
+/** An action fills its line of the menu, whatever width its button class gives. */
+const ITEM_STYLE = { width: "auto" };
+
+/** An entry with its reason takes the height of both lines. */
+const BLOCKED_ITEM_STYLE = { ...ITEM_STYLE, height: "auto" };
+
+/** Why an action cannot run, on a line of its own under the caption. */
+const REASON_STYLE = { display: "block" };
+
+/**
+ * The actions in a native disclosure, one above the other in a list beside the
+ * trigger. It closes once one is chosen, on Escape, or on a press outside.
+ */
 function Menu({
   label,
   minTargetSize,
   items,
 }: Readonly<KitRowActionMenuProps>) {
-  "use no memo";
   const classNames = useClassNames();
-  const detailsRef = useRef<HTMLDetailsElement>(null);
   const [open, setOpen] = useState(false);
+  const { menuRef, listRef } = useFloatingMenu(open, placeOverlayBelowTrigger);
   // Escape closes the open menu wherever focus sits inside it, and hands focus
   // back to the trigger, as this kit's other disclosures do.
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
-      const menu = detailsRef.current;
-      if (event.key !== "Escape" || !menu?.open) return;
+      const menu = menuRef.current;
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (!menu?.open) return;
       event.preventDefault();
       menu.open = false;
       menu.querySelector("summary")?.focus();
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  }, [open, menuRef]);
   return (
     <details
-      ref={detailsRef}
+      ref={menuRef}
       data-adapttable-part="row-actions-menu"
       className={classNames.rowActionsMenu}
       onPointerDown={(event) => event.stopPropagation()}
@@ -94,26 +101,48 @@ function Menu({
       >
         <MoreVerticalIcon />
       </summary>
-      {items.map((item) => (
-        <button
-          key={item.key}
-          type="button"
-          disabled={item.disabled}
-          title={item.reason ?? (item.icon ? item.label : undefined)}
-          aria-label={item.label}
-          style={targetOf(item.minTargetSize)}
-          data-adapttable-part="action-button"
-          data-color={item.color}
-          className={classNames.actionButton}
-          onClick={(event: MouseEvent) => {
-            event.stopPropagation();
-            detailsRef.current?.removeAttribute("open");
-            item.onSelect();
-          }}
-        >
-          {item.icon ?? item.label}
-        </button>
-      ))}
+      <div
+        ref={listRef}
+        data-adapttable-part="row-actions-list"
+        className={classNames.rowActionsList}
+        style={FLOATING_MENU_STYLE}
+      >
+        {items.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            disabled={item.disabled}
+            title={item.reason}
+            aria-label={item.label}
+            style={{
+              ...(item.reason ? BLOCKED_ITEM_STYLE : ITEM_STYLE),
+              ...targetOf(item.minTargetSize),
+            }}
+            data-adapttable-part="action-button"
+            data-color={item.color}
+            className={classNames.actionButton}
+            onClick={(event: MouseEvent) => {
+              event.stopPropagation();
+              const menu = menuRef.current;
+              menu?.removeAttribute("open");
+              // The closed list cannot hold the focus. The action comes after,
+              // so a dialog it opens still takes it.
+              menu?.querySelector("summary")?.focus();
+              item.onSelect();
+            }}
+          >
+            {item.icon}
+            {item.reason ? (
+              <span>
+                {item.label}
+                <small style={REASON_STYLE}>{item.reason}</small>
+              </span>
+            ) : (
+              item.label
+            )}
+          </button>
+        ))}
+      </div>
     </details>
   );
 }

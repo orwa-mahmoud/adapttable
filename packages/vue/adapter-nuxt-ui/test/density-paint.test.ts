@@ -7,7 +7,9 @@ import { describe, expect, it } from "vitest";
 import { createApp, h, nextTick, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { densityChooser } from "../src/density";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 async function settle(): Promise<void> {
   await nextTick();
@@ -43,10 +45,9 @@ describe("Nuxt density presentation", () => {
             data: [{ id: "a", name: "Ada" }],
             columns: [{ key: "name", sortable: true }],
             rowKey: (row) => row.id,
-            urlSync: false,
             forceMobile: mobile,
             density: density.value,
-            features: [selection(), densityChooser()],
+            features: [search(), cards(), selection(), densityChooser()],
           }),
       }).use(ui);
       try {

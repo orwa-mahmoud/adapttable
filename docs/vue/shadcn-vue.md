@@ -11,7 +11,8 @@ This is a public package. Install `@adapttable/shadcn-vue`
 and its UI-kit peers using [Get started with Vue](./getting-started.md#choose-a-ui-kit),
 then complete the application setup below.
 
-Peers: Vue `^3.5.0` and Reka UI `^2.11.0`. Node.js 22.12.0 or newer.
+Peers: Vue `^3.5.0` and Reka UI `^2.11.0`; Reka UI 2.12 and newer need Vue
+3.5.22 or newer. Node.js 22.12.0 or newer.
 
 ## Application setup
 
@@ -53,13 +54,13 @@ const features = [selection(), densityChooser()];
 
 ## Kit components
 
-| Component                                   | Entry points                   | Renders                                                                       |
-| ------------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------- |
-| `FilterField`                               | `/filters`, `/features`        | A filter field whose widget the registry chooses: custom, checklist or basic. |
-| `BasicFilterField`, `BasicFilterFieldProps` | `/filters`, `/features`        | A definition's built-in field, without the registry lookup.                   |
-| `FilterTree`                                | `/filters`, `/features`        | The AND/OR filter tree builder with shadcn controls.                          |
-| `FilterChips`, `FilterChipsProps`           | `/filters`, `/features`        | The active filter chips with remove and clear buttons.                        |
-| `HeaderFilter`, `HeaderFilterProps`         | `/header-filters`, `/features` | A column header filter button and its popover.                                |
+| Component                                   | Entry points      | Renders                                                                       |
+| ------------------------------------------- | ----------------- | ----------------------------------------------------------------------------- |
+| `FilterField`                               | `/filters`        | A filter field whose widget the registry chooses: custom, checklist or basic. |
+| `BasicFilterField`, `BasicFilterFieldProps` | `/filters`        | A definition's built-in field, without the registry lookup.                   |
+| `FilterTree`                                | `/filters`        | The AND/OR filter tree builder with shadcn controls.                          |
+| `FilterChips`, `FilterChipsProps`           | `/filters`        | The active filter chips with remove and clear buttons.                        |
+| `HeaderFilter`, `HeaderFilterProps`         | `/header-filters` | A column header filter button and its popover.                                |
 
 ## Controls and styling
 
@@ -72,3 +73,9 @@ const features = [selection(), densityChooser()];
 
 The [Vue feature guide](./features.md) covers feature composition. The package
 README lists every feature entry point and its shadcn-vue control.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/shadcn-vue/).
+
+<!-- kit-clips: vue/shadcn-vue -->

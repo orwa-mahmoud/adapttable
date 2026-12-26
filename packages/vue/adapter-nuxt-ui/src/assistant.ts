@@ -3,94 +3,40 @@ import "./assistant/assistant.css";
 
 import type { StaticTableFeature } from "@adapttable/vue";
 import {
-  AgentApprovalChrome,
-  type AgentApprovalProps,
-  createAdapterAgentApprovalFeature,
-  createAdapterTableAssistantFeature,
-  TableAssistantChrome,
-  type TableAssistantProps,
+  createKitAssistantEntry,
+  type KitAssistantEntry,
+  withAssistantLocaleLabels,
 } from "@adapttable/vue/adapter";
-import { defineComponent, h, type PropType } from "vue";
 
 import {
   nuxtApprovalControls,
   nuxtAssistantControls,
 } from "./assistant/controls";
 
-export const TableAssistant = defineComponent(
-  (props: TableAssistantProps) => () =>
-    h(TableAssistantChrome, {
-      ...props,
-      accent: props.accent ?? "var(--ui-primary)",
-      slots: nuxtAssistantControls,
-    }),
-  {
-    name: "NuxtTableAssistant",
-    props: {
-      assistant: { type: Object as PropType<TableAssistantProps["assistant"]> },
-      speech: { type: Object as PropType<TableAssistantProps["speech"]> },
-      open: {
-        type: Boolean as PropType<TableAssistantProps["open"]>,
-        default: undefined,
-      },
-      onOpenChange: {
-        type: Function as PropType<TableAssistantProps["onOpenChange"]>,
-      },
-      presentation: {
-        type: String as PropType<TableAssistantProps["presentation"]>,
-      },
-      labels: { type: Object as PropType<TableAssistantProps["labels"]> },
-      accent: { type: String as PropType<TableAssistantProps["accent"]> },
-      receipts: {
-        type: Boolean as PropType<TableAssistantProps["receipts"]>,
-        default: undefined,
-      },
-      className: { type: String as PropType<TableAssistantProps["className"]> },
-      launcher: {
-        type: Boolean as PropType<TableAssistantProps["launcher"]>,
-        default: undefined,
-      },
-      onSettings: {
-        type: Function as PropType<TableAssistantProps["onSettings"]>,
-      },
-      boundary: {
-        type: [String, Object] as PropType<TableAssistantProps["boundary"]>,
-      },
-      note: { type: String as PropType<TableAssistantProps["note"]> },
-      greeting: { type: String as PropType<TableAssistantProps["greeting"]> },
-      avatars: { type: Object as PropType<TableAssistantProps["avatars"]> },
-      messageAction: {
-        type: Function as PropType<TableAssistantProps["messageAction"]>,
-      },
-      approval: { type: Object as PropType<TableAssistantProps["approval"]> },
-      dir: { type: String as PropType<TableAssistantProps["dir"]> },
-    },
-  }
-);
-export const AgentApproval = defineComponent(
-  (props: AgentApprovalProps) => () =>
-    h(AgentApprovalChrome, { ...props, slots: nuxtApprovalControls }),
-  {
-    name: "NuxtAgentApproval",
-    props: {
-      pending: { type: Object as PropType<AgentApprovalProps["pending"]> },
-      labels: { type: Object as PropType<AgentApprovalProps["labels"]> },
-      className: { type: String as PropType<AgentApprovalProps["className"]> },
-      buttonClassName: {
-        type: String as PropType<AgentApprovalProps["buttonClassName"]>,
-      },
-    },
-  }
-);
-export function tableAssistant(): StaticTableFeature {
-  return createAdapterTableAssistantFeature((props) =>
-    h(TableAssistant, props)
-  );
-}
-export function agentApproval(): StaticTableFeature {
-  return createAdapterAgentApprovalFeature((props) => h(AgentApproval, props));
-}
+const entry = /* @__PURE__ */ createKitAssistantEntry({
+  tableAssistantName: "NuxtTableAssistant",
+  agentApprovalName: "NuxtAgentApproval",
+  defaultAccent: "var(--ui-primary)",
+  assistantSlots: nuxtAssistantControls,
+  approvalSlots: nuxtApprovalControls,
+});
+
+export const TableAssistant: KitAssistantEntry["TableAssistant"] =
+  entry.TableAssistant;
+export const AgentApproval: KitAssistantEntry["AgentApproval"] =
+  entry.AgentApproval;
+export const tableAssistant = (): StaticTableFeature =>
+  withAssistantLocaleLabels(entry.tableAssistant());
+export const agentApproval = (): StaticTableFeature =>
+  withAssistantLocaleLabels(entry.agentApproval());
 export type {
+  ActionApprovalPolicy,
+  AgentApprovalDecision,
+  AgentApprovalOperation,
+  AgentApprovalPending,
+  AgentApprovalProposal,
   AgentApprovalProps,
+  ApprovalPresentation,
   TableAssistantProps,
+  TableLabels,
 } from "@adapttable/vue/adapter";

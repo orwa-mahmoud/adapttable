@@ -1,16 +1,14 @@
 import type {
   Attrs,
   DesktopTableModel,
-  MobileCardsModel,
   TableBodySlot,
   TableCellModel,
   TableRowModel,
 } from "@adapttable/vue";
 import {
-  columnGroupHeaderCaption,
+  desktopRowContext,
   EXTRA_ROW_PARTS,
   extraUncoveredColSpans,
-  groupedHeaderAlign,
   mergeVueAttrs,
   NO_CLASS_NAMES,
   railCellAttrs,
@@ -19,8 +17,10 @@ import {
   renderFooter,
   renderHeader,
   selectionCheckboxControl,
+  tableCellProps,
   type TableChromeClassNames,
   type TableChromeSlots,
+  tableHeaderRows,
   tableRowView,
   withProps,
 } from "@adapttable/vue/adapter";
@@ -34,8 +34,9 @@ import {
   type VNodeChild,
 } from "vue";
 
-import NuxtTableRoot from "../controls/NuxtTableRoot.vue";
-import { nuxtCard, tablePart } from "../controls/tablePart";
+import NuxtTableRoot from "../controls/NuxtTableRoot";
+import { tableCell, tablePart } from "../controls/tablePart";
+import { useNuxtDensity } from "../densityContext";
 
 function required<T>(
   slot: ((props: T) => VNodeChild) | undefined,
@@ -124,6 +125,8 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
     readonly slots: TableChromeSlots<TRow>;
     readonly classNames?: TableChromeClassNames;
   }): VNode {
+    // Read where the cells are drawn: a density change draws them again.
+    const compact = useNuxtDensity().value === "compact";
     const select = (
       attrs: NonNullable<TableRowModel<TRow>["checkboxAttrs"]>,
       header: boolean
@@ -172,8 +175,7 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
               rowspan,
               class: [names.th, names.reorderHeader],
               "data-adapttable-part": "reorder-header",
-            }),
-            model.reorderLabel
+            })
           )
         : null,
       model.headerCheckboxAttrs
@@ -275,67 +277,14 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
         ]
       );
     };
-    const plan = model.headerPlan;
-    const headerRows = plan?.length
-      ? plan.map((row, rowIndex) =>
-          tablePart(
-            "tr",
-            {
-              ...mergeVueAttrs(model.headerRowAttrs, { class: names.tr }),
-              key: rowIndex,
-              "data-adapttable-part":
-                rowIndex === plan.length - 1
-                  ? "header-row"
-                  : "header-group-row",
-            },
-            [
-              ...(rowIndex === 0 ? utilityHeaders(plan.length) : []),
-              ...row.map((cell) => {
-                if (cell.kind === "leaf")
-                  return header(cell.key, { rowspan: cell.rowSpan });
-                const toggle = model.groupToggleProps(cell.cell);
-                return tablePart(
-                  "th",
-                  {
-                    key: cell.key,
-                    scope: "colgroup",
-                    role: "columnheader",
-                    colspan: cell.colSpan,
-                    rowspan: cell.rowSpan,
-                    class: names.columnGroup,
-                    "data-adapttable-part": "header-group-cell",
-                    style: { textAlign: groupedHeaderAlign(cell.cell.align) },
-                  },
-                  [
-                    columnGroupHeaderCaption(cell.cell),
-                    toggle
-                      ? required(
-                          slots.ColumnGroupToggle,
-                          { ...toggle, className: names.columnGroupToggle },
-                          "ColumnGroupToggle"
-                        )
-                      : null,
-                  ]
-                );
-              }),
-              ...(rowIndex === 0 ? trailingHeaders(plan.length) : []),
-            ]
-          )
-        )
-      : [
-          tablePart(
-            "tr",
-            mergeVueAttrs(model.headerRowAttrs, {
-              class: names.tr,
-              "data-adapttable-part": "header-row",
-            }),
-            [
-              ...utilityHeaders(1),
-              ...model.headers.map((leaf) => header(leaf.key)),
-              ...trailingHeaders(1),
-            ]
-          ),
-        ];
+    const headerRows = tableHeaderRows({
+      model,
+      classNames: names,
+      leading: utilityHeaders,
+      trailing: trailingHeaders,
+      column: header,
+      draw: (tag, attrs, content) => tablePart(tag, attrs, content()),
+    });
     const row = (item: TableRowModel<TRow>): VNode => {
       const detailToggle = item.detail
         ? required(
@@ -357,8 +306,8 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
         { ...mergeVueAttrs(item.attrs, { class: names.tr }), key: item.key },
         [
           model.expandLabel
-            ? tablePart(
-                "td",
+            ? tableCell(
+                compact,
                 railCellAttrs(
                   model,
                   "expand",
@@ -366,53 +315,66 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
                   mergeVueAttrs(item.expandCellAttrs ?? {}, {
                     class: [names.td, names.expandCell],
                     "data-adapttable-part": "expand-cell",
-                  })
+                  }),
+                  item
                 ),
                 detailToggle
               )
             : null,
           model.reorderLabel
-            ? tablePart(
-                "td",
-                railCellAttrs(model, "reorder", false, {
-                  class: [names.td, names.reorderCell],
-                  "data-adapttable-part": "reorder-cell",
-                }),
+            ? tableCell(
+                compact,
+                railCellAttrs(
+                  model,
+                  "reorder",
+                  false,
+                  {
+                    class: [names.td, names.reorderCell],
+                    "data-adapttable-part": "reorder-cell",
+                  },
+                  item
+                ),
                 item.reorder?.(false)
               )
             : null,
           model.headerCheckboxAttrs
-            ? tablePart(
-                "td",
-                railCellAttrs(model, "selection", false, {
-                  class: names.selectionCell,
-                  "data-adapttable-part": "selection-cell",
-                }),
+            ? tableCell(
+                compact,
+                railCellAttrs(
+                  model,
+                  "selection",
+                  false,
+                  {
+                    class: names.selectionCell,
+                    "data-adapttable-part": "selection-cell",
+                  },
+                  item
+                ),
                 checkbox
               )
             : null,
           spacer("td", "start"),
           ...item.cells.map((cell) =>
-            tablePart(
-              "td",
-              {
-                ...mergeVueAttrs(cell.attrs, {
-                  class: names.td,
-                  "data-adapttable-part": "cell",
-                }),
-                key: cell.key,
-              },
+            tableCell(
+              compact,
+              tableCellProps(cell, names.td, item),
               valueContent(cell, item, slots, names, !model.expandLabel)
             )
           ),
           spacer("td", "end"),
           model.actionsLabel
-            ? tablePart(
-                "td",
-                railCellAttrs(model, "actions", false, {
-                  class: names.actionsCell,
-                  "data-adapttable-part": "actions-cell",
-                }),
+            ? tableCell(
+                compact,
+                railCellAttrs(
+                  model,
+                  "actions",
+                  false,
+                  {
+                    class: names.actionsCell,
+                    "data-adapttable-part": "actions-cell",
+                  },
+                  item
+                ),
                 [
                   item.editActions?.(),
                   item.actionControls?.length
@@ -442,8 +404,8 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
                 "data-adapttable-part": "detail-row",
               },
               [
-                tablePart(
-                  "td",
+                tableCell(
+                  compact,
                   {
                     colspan: model.columnCount,
                     class: names.detailCell,
@@ -457,9 +419,12 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
         : content;
     };
     // Each row in a component of its own: it redraws for its own changes.
+    const rowContext = desktopRowContext(slots, model);
     const rowView = (item: TableRowModel<TRow>): VNode =>
-      tableRowView(item, { model, controls: slots, classNames: names }, () =>
-        row(item)
+      tableRowView(
+        item,
+        { model: rowContext, controls: slots, classNames: names },
+        () => row(item)
       );
     const body = (slot: TableBodySlot<TRow>): VNodeChild => {
       if (slot.kind === "row") return rowView(slot.wiring);
@@ -486,7 +451,7 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
             "data-adapttable-part": "virtual-spacer",
           },
           [
-            tablePart("td", {
+            tableCell(compact, {
               colspan: slot.colSpan,
               style: { height: `${slot.height}px`, padding: 0, border: 0 },
             }),
@@ -498,8 +463,8 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
         { ...slot.attrs, key: slot.key, "data-adapttable-part": parts.row },
         extraUncoveredColSpans(slot.colSpan, slot.coveredSlots).map(
           (span, index) =>
-            tablePart(
-              "td",
+            tableCell(
+              compact,
               {
                 key: index,
                 colspan: span,
@@ -512,7 +477,7 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
       );
     };
     const pad = (key: string) =>
-      tablePart("td", {
+      tableCell(compact, {
         key,
         class: names.summaryCell,
         "data-adapttable-part": "summary-cell",
@@ -534,8 +499,8 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
                 model.headerCheckboxAttrs ? pad("selection") : null,
                 spacer("td", "start"),
                 ...model.summary.cells.map((cell) =>
-                  tablePart(
-                    "td",
+                  tableCell(
+                    compact,
                     {
                       ...mergeVueAttrs(cell.attrs, {
                         class: names.summaryCell,
@@ -575,212 +540,6 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
         summary,
       ]
     );
-  },
-  ["model", "slots", "classNames"]
-);
-
-export const NuxtMobileCards = /* @__PURE__ */ withProps(
-  function NuxtMobileCards<TRow>({
-    model,
-    slots,
-    classNames: names = NO_CLASS_NAMES,
-  }: {
-    readonly model: MobileCardsModel<TRow>;
-    readonly slots: TableChromeSlots<TRow>;
-    readonly classNames?: TableChromeClassNames;
-  }): VNode {
-    const card = (row: TableRowModel<TRow>) =>
-      nuxtCard(
-        { ...mergeVueAttrs(row.attrs, { class: names.card }), key: row.key },
-        [
-          row.checkboxAttrs
-            ? slots.SelectionCheckbox({
-                ...selectionCheckboxControl(row.checkboxAttrs),
-                attrs: mergeVueAttrs(row.checkboxAttrs, {
-                  class: names.selectionCheckbox,
-                  "data-adapttable-part": "checkbox",
-                }),
-                header: false,
-              })
-            : null,
-          row.reorder?.(true),
-          slots.card
-            ? slots.card?.({
-                row: row.row,
-                index: row.index,
-                selected: row.checkboxAttrs?.checked === true,
-                expanded: row.detail?.expanded === true,
-                fields: row.cells.map((cell) => ({
-                  column: cell.context.column,
-                  label:
-                    cell.context.column.mobileLabel ??
-                    cell.context.column.header ??
-                    cell.key,
-                  value: valueContent(cell, row, slots, names, true),
-                })),
-              })
-            : h(
-                "dl",
-                { class: names.cardFields },
-                row.cells.map((cell) =>
-                  h(
-                    "div",
-                    {
-                      key: cell.key,
-                      class: names.cardRow,
-                      "data-adapttable-part": "card-row",
-                    },
-                    [
-                      h(
-                        "dt",
-                        {
-                          class: names.cardLabel,
-                          "data-adapttable-part": "card-label",
-                        },
-                        cell.context.column.mobileLabel ??
-                          cell.context.column.header ??
-                          cell.key
-                      ),
-                      h(
-                        "dd",
-                        mergeVueAttrs(cell.attrs, {
-                          class: names.cardValue,
-                          "data-adapttable-part": "card-value",
-                        }),
-                        [valueContent(cell, row, slots, names, true)]
-                      ),
-                    ]
-                  )
-                )
-              ),
-          row.detail?.expanded
-            ? h(
-                "div",
-                {
-                  class: names.cardDetail,
-                  "data-adapttable-part": "card-detail",
-                },
-                [row.detail.render()]
-              )
-            : null,
-          row.actionControls || row.editActions
-            ? h(
-                "div",
-                {
-                  class: names.cardActions,
-                  "data-adapttable-part": "card-actions",
-                },
-                [
-                  row.editActions?.(),
-                  row.actionControls?.length
-                    ? required(
-                        slots.RowActions,
-                        {
-                          row: row.row,
-                          controls: row.actionControls,
-                          mobile: true,
-                        },
-                        "RowActions"
-                      )
-                    : null,
-                ]
-              )
-            : null,
-        ]
-      );
-    // Each card in a component of its own: it redraws for its own changes.
-    const cardView = (item: TableRowModel<TRow>): VNode =>
-      tableRowView(item, { model, controls: slots, classNames: names }, () =>
-        card(item)
-      );
-    const body = (slot: TableBodySlot<TRow>): VNodeChild => {
-      if (slot.kind === "row") return cardView(slot.wiring);
-      if (slot.kind === "group")
-        return h(Fragment, { key: slot.key }, [
-          required(
-            slots.GroupRow,
-            { slot, classNames: names, columnCount: 1, mobile: true },
-            "GroupRow"
-          ),
-        ]);
-      if (slot.kind === "virtualPad")
-        return h("div", {
-          key: slot.key,
-          "aria-hidden": "true",
-          class: names.virtualSpacer,
-          "data-adapttable-part": "virtual-spacer",
-          style: { height: `${slot.height}px` },
-        });
-      const parts = EXTRA_ROW_PARTS[slot.extraKind];
-      return nuxtCard(
-        mergeVueAttrs(
-          {
-            ...slot.attrs,
-            key: slot.key,
-            role: "listitem",
-            style: slot.fillStyle,
-            "data-adapttable-part": parts.row,
-          },
-          {}
-        ),
-        h("div", { "data-adapttable-part": parts.cell }, [slot.render?.()])
-      );
-    };
-    const summary = model.summary
-      ? nuxtCard(
-          {
-            role: "listitem",
-            class: [names.card, names.summaryCard],
-            "data-adapttable-part": "summary-card",
-          },
-          h(
-            "dl",
-            { class: names.cardFields },
-            model.summary.cells
-              .filter(
-                (cell) =>
-                  cell.context.value != null ||
-                  cell.context.column.footer !== undefined ||
-                  slots.footer !== undefined
-              )
-              .map((cell) =>
-                h(
-                  "div",
-                  {
-                    key: cell.key,
-                    "data-column-key": cell.key,
-                    class: names.cardRow,
-                    "data-adapttable-part": "card-row",
-                  },
-                  [
-                    h(
-                      "dt",
-                      {
-                        class: names.cardLabel,
-                        "data-adapttable-part": "card-label",
-                      },
-                      cell.label
-                    ),
-                    h(
-                      "dd",
-                      {
-                        class: names.cardValue,
-                        "data-adapttable-part": "card-value",
-                      },
-                      [renderFooter(cell.context, slots.footer)]
-                    ),
-                  ]
-                )
-              )
-          )
-        )
-      : null;
-    return h("div", mergeVueAttrs(model.attrs, { class: names.cards }), [
-      ...(model.bodySlots
-        ? model.bodySlots.map(body)
-        : model.rows.map(cardView)),
-      summary,
-    ]);
   },
   ["model", "slots", "classNames"]
 );

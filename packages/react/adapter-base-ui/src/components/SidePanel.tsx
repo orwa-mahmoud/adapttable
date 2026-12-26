@@ -18,7 +18,7 @@ function Frame({ children, side, className }: SidePanelFrameProps) {
       style={{
         width: 280,
         flexShrink: 0,
-        border: "1px solid var(--at-border, #d0d7de)",
+        border: "1px solid var(--adapttable-border)",
         borderRadius: 8,
         padding: 12,
       }}

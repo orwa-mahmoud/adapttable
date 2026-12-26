@@ -24,6 +24,7 @@
  * What the kit owns is every visible piece: the dialog surface, the input,
  * the rows.
  */
+
 import { type Command } from "@adapttable/core";
 import {
   ACTION_LABELS,
@@ -34,6 +35,7 @@ import {
   type CommandPaletteSlots as NeutralCommandPaletteSlots,
   type CommandPaletteSurfaceProps as NeutralCommandPaletteSurfaceProps,
   createCommandList,
+  isComposingKey,
   resolveFeatureLabels,
   runCommand,
   tabTrapTarget,
@@ -41,12 +43,16 @@ import {
 import {
   type KeyboardEvent,
   type ReactNode,
+  useCallback,
   useEffect,
   useId,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
+import { flushSync } from "react-dom";
+
+import { useFieldEscape } from "../overlays/useFieldEscape";
 
 const ACTION_GROUPS = [ACTION_LABELS] as const;
 
@@ -94,6 +100,13 @@ export type CommandPaletteChromeProps = NeutralCommandPaletteChromeProps<
   KeyboardEvent<HTMLElement>
 >;
 
+/** Scroll the highlighted command into the list's view. */
+function showOption(id: string): void {
+  const option = document.getElementById(id);
+  if (option && "scrollIntoView" in option)
+    option.scrollIntoView({ block: "nearest" });
+}
+
 /** Every element inside that can hold focus, for the Tab trap. */
 function focusablesIn(root: HTMLElement | null): HTMLElement[] {
   return [
@@ -101,6 +114,11 @@ function focusablesIn(root: HTMLElement | null): HTMLElement[] {
       'a[href],button:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])'
     ) ?? []),
   ];
+}
+
+/** Keep what holds the focus, unless something is kept already. */
+function rememberFocused(kept: { current: Element | null }): void {
+  kept.current ??= document.activeElement;
 }
 
 /**
@@ -122,6 +140,12 @@ export function CommandPaletteChrome(
     list.getSnapshot
   );
   const surface = useRef<HTMLDivElement | null>(null);
+  // The kit's dialog around it, title and padding included.
+  const dialog = useRef<HTMLElement | null>(null);
+  const takeSurface = useCallback((node: HTMLDivElement | null) => {
+    surface.current = node;
+    dialog.current = node?.closest<HTMLElement>('[role="dialog"]') ?? node;
+  }, []);
 
   // Clicking away closes it — decided here, beside Escape, rather than by
   // each kit hanging a handler on its scrim. A scrim that listens has to
@@ -131,7 +155,7 @@ export function CommandPaletteChrome(
   useEffect(() => {
     if (!open) return undefined;
     const onDown = (event: PointerEvent) => {
-      const node = surface.current;
+      const node = dialog.current;
       if (node && !node.contains(event.target as Node)) onClose();
     };
     document.addEventListener("pointerdown", onDown);
@@ -143,33 +167,54 @@ export function CommandPaletteChrome(
   const opener = useRef<Element | null>(null);
   const listId = useId();
 
+  // Answered ahead of every library, and from anywhere in the dialog: one
+  // Escape closes the palette and leaves what is open under it.
+  useFieldEscape(open, dialog, onClose);
+
   useEffect(() => {
     if (!open) return;
     list.reset();
+    // An effect that runs a second time for the same input, as StrictMode has
+    // it, enters the palette again: its cleanup has just left it.
+    if (opener.current === null && input.current?.isConnected) {
+      rememberFocused(opener);
+      input.current.focus();
+    }
     return () => {
       const back = opener.current;
       opener.current = null;
-      if (back instanceof HTMLElement) back.focus();
+      const now = document.activeElement;
+      const left =
+        now === input.current || now === null || now === document.body;
+      // What already took the focus, such as a dialog a command opened, keeps
+      // it.
+      if (left && back instanceof HTMLElement) back.focus();
     };
   }, [open, list]);
 
   const view = commandListView(commands, snapshot);
   const { matches, active: clamped } = view;
-  const activeId = matches[clamped]
-    ? `${listId}-${matches[clamped].key}`
-    : undefined;
+  const optionId = (command: Command) => `${listId}-${command.key}`;
+  const activeId = matches[clamped] && optionId(matches[clamped]);
 
   const run = (command: Command | undefined) => {
-    runCommand(command, onClose);
+    // Gone before the command runs, with the focus back at the opener: where
+    // the command then puts the focus is where it stays.
+    runCommand(command, () => flushSync(onClose));
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (isComposingKey(event)) return;
     const action = commandListKeyAction(event.key, view);
     if (action) {
       event.preventDefault();
       if (action.kind === "close") onClose();
       else if (action.kind === "run") run(action.command);
-      else list.setActive(action.to);
+      else {
+        list.setActive(action.to);
+        const next = matches[action.to];
+        if (next) showOption(optionId(next));
+      }
       return;
     }
     if (event.key !== "Tab") return;
@@ -197,7 +242,7 @@ export function CommandPaletteChrome(
     >
       {/* A layout wrapper for the focus trap's bounds — the kit's
           surface around it is the element worth a part name. */}
-      <div ref={surface}>
+      <div ref={takeSurface}>
         <slots.Input
           inputProps={{
             value: snapshot.query,
@@ -209,17 +254,17 @@ export function CommandPaletteChrome(
             // palette opens. Several kits render their dialog through a
             // portal that mounts a tick later, so an effect on `open`
             // reaches for an input that does not exist yet and focus is
-            // left on the body.
+            // left on the body. A redraw hands the same element over again,
+            // and that one leaves the focus where the reader put it.
             ref: (element) => {
-              const arrived = element !== null && input.current !== element;
+              if (element === null || element === input.current) return;
               input.current = element;
-              if (!arrived) return;
               // The opener is captured HERE, immediately before focus
               // moves — not in an effect. The ref runs during commit and
               // the effect after it, so an effect would record the input
               // this line is about to focus and close would restore focus
               // to a node that no longer exists.
-              opener.current ??= document.activeElement;
+              rememberFocused(opener);
               element.focus();
             },
             role: "combobox",
@@ -243,7 +288,7 @@ export function CommandPaletteChrome(
               command={command}
               active={index === clamped}
               itemProps={{
-                id: `${listId}-${command.key}`,
+                id: optionId(command),
                 role: "option",
                 "aria-selected": index === clamped,
                 "aria-disabled": command.disabled,
@@ -258,7 +303,13 @@ export function CommandPaletteChrome(
             />
           ))}
         </div>
-        {matches.length === 0 && <slots.Empty message={labels.commandEmpty} />}
+        {/* Drawn throughout: a status that arrives with its words is not
+            read out. */}
+        <output>
+          {matches.length === 0 && (
+            <slots.Empty message={labels.commandEmpty} />
+          )}
+        </output>
       </div>
     </slots.Surface>
   );

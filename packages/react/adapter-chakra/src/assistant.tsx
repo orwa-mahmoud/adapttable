@@ -2,6 +2,7 @@
  * The assistant panel in Chakra UI — `@adapttable/chakra/assistant`.
  */
 import {
+  assistantButtonStyle,
   createAdapterTableAssistantFeature,
   type TableAssistantBadgeProps,
   type TableAssistantButtonProps,
@@ -13,6 +14,7 @@ import {
   type TableAssistantProps,
   type TableAssistantSheetProps,
   type TableAssistantWindowProps,
+  withAssistantLocaleLabels,
 } from "@adapttable/react/adapter";
 import {
   Badge,
@@ -21,7 +23,6 @@ import {
   Drawer,
   IconButton,
   Menu,
-  Portal,
   Text,
   Textarea,
 } from "@chakra-ui/react";
@@ -57,13 +58,12 @@ function AssistantButton({
   tooltip,
   variant = "secondary",
 }: Readonly<TableAssistantButtonProps>) {
-  const launcher = part === "assistant-launcher";
   if (iconOnly) {
     return (
       <IconButton
         type="button"
-        size={launcher ? "xl" : "sm"}
-        rounded={launcher ? "full" : undefined}
+        size="sm"
+        style={assistantButtonStyle(part)}
         variant={variant === "primary" ? "solid" : "ghost"}
         aria-label={label}
         title={tooltip}
@@ -89,6 +89,7 @@ function AssistantButton({
       disabled={disabled}
       onClick={onClick}
     >
+      {icon}
       {children ?? label}
     </Button>
   );
@@ -251,11 +252,6 @@ function AssistantWindow({
 }
 
 /**
- * Ask this table a question, in Chakra UI.
- *
- * @public
- */
-/**
  * The dictation language chooser, in Chakra.
  *
  * Drawn only beside a mic that is already there, and only when more than one
@@ -337,7 +333,7 @@ function AssistantMenu({
           mid-exit can leave that end unfired, stranding the menu over the
           conversation. */}
       {open ? (
-        <Portal>
+        <KitPortal>
           <Menu.Positioner>
             <Menu.Content maxH={maxHeight} overflowY="auto">
               {items.map((item) => (
@@ -365,12 +361,17 @@ function AssistantMenu({
               ))}
             </Menu.Content>
           </Menu.Positioner>
-        </Portal>
+        </KitPortal>
       ) : null}
     </Menu.Root>
   );
 }
 
+/**
+ * Ask this table a question, in Chakra UI.
+ *
+ * @public
+ */
 export function TableAssistant(props: Readonly<TableAssistantProps>) {
   return (
     <TableAssistantChrome
@@ -400,5 +401,7 @@ export function TableAssistant(props: Readonly<TableAssistantProps>) {
  * @public
  */
 export function tableAssistant() {
-  return createAdapterTableAssistantFeature(TableAssistant);
+  return withAssistantLocaleLabels(
+    createAdapterTableAssistantFeature(TableAssistant)
+  );
 }

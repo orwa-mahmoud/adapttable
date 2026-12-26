@@ -4,11 +4,13 @@ import {
   type KitRowActionMenuProps,
   type KitRowActionProps,
 } from "@adapttable/react/adapter";
-import { Button, DropdownMenu, Flex, IconButton } from "@radix-ui/themes";
-import type { ReactNode } from "react";
+import { Button, DropdownMenu, Flex, IconButton, Text } from "@radix-ui/themes";
+import { type ReactNode, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
-import { useAccentColor } from "./accent";
+import { radixColor, useAccentColor } from "./accent";
+import { keepTakenFocus, pointerWhileOpen } from "./keepTakenFocus";
 import { usePortalContainer } from "./portalContainer";
 import { Tooltip } from "./primitives";
 
@@ -21,28 +23,32 @@ const targetOf = (size: number | undefined) => ({
 function Action({
   label,
   icon,
+  color,
   disabled,
   reason,
   minTargetSize,
   onClick,
 }: Readonly<KitRowActionProps>) {
   const accent = useAccentColor();
+  const tone = radixColor(color) ?? accent;
   const shared = {
     size: "1",
     variant: "ghost",
     disabled,
+    // A disabled button opens no tooltip: the browser's own title says why.
+    title: reason,
     style: targetOf(minTargetSize),
     "data-adapttable-part": "action-button",
     onClick,
   } as const;
   return (
-    <Tooltip label={reason ?? label}>
+    <Tooltip label={label} disabled={reason !== undefined}>
       {icon ? (
-        <IconButton {...shared} color={accent ?? "gray"} aria-label={label}>
+        <IconButton {...shared} color={tone ?? "gray"} aria-label={label}>
           {icon}
         </IconButton>
       ) : (
-        <Button {...shared} color={accent}>
+        <Button {...shared} color={tone}>
           {label}
         </Button>
       )}
@@ -51,7 +57,6 @@ function Action({
 }
 
 function Strip({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return (
     <Flex gap="1" justify="end">
       {children}
@@ -66,10 +71,13 @@ function Menu({
 }: Readonly<KitRowActionMenuProps>) {
   const portalContainer = usePortalContainer();
   const accent = useAccentColor();
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   return (
-    <DropdownMenu.Root>
+    <DropdownMenu.Root open={open} onOpenChange={setOpen}>
       <DropdownMenu.Trigger>
         <IconButton
+          ref={triggerRef}
           size="1"
           variant="ghost"
           color={accent ?? "gray"}
@@ -83,21 +91,43 @@ function Menu({
       </DropdownMenu.Trigger>
       <DropdownMenu.Content
         container={portalContainer}
+        onCloseAutoFocus={(event) => keepTakenFocus(event, triggerRef.current)}
         data-adapttable-part="row-actions-menu"
         onClick={(event) => event.stopPropagation()}
       >
         {items.map((item) => (
           <DropdownMenu.Item
+            {...pointerWhileOpen(open)}
             key={item.key}
             disabled={item.disabled}
-            color={item.color === "red" ? "red" : undefined}
-            style={targetOf(item.minTargetSize)}
+            color={radixColor(item.color)}
+            // Radix gives an item one line's height; a reason takes a second.
+            style={
+              item.reason
+                ? { ...targetOf(item.minTargetSize), height: "auto" }
+                : targetOf(item.minTargetSize)
+            }
             data-adapttable-part="action-button"
             title={item.reason}
-            onSelect={item.onSelect}
+            onSelect={(event) => {
+              // An open Radix menu holds on to the focus. Closed first, it
+              // leaves it to whatever the action opens.
+              event.preventDefault();
+              flushSync(() => setOpen(false));
+              item.onSelect();
+            }}
           >
             {item.icon}
-            {item.label}
+            {item.reason ? (
+              <Flex direction="column" align="start">
+                <Text>{item.label}</Text>
+                <Text size="1" color="gray">
+                  {item.reason}
+                </Text>
+              </Flex>
+            ) : (
+              item.label
+            )}
           </DropdownMenu.Item>
         ))}
       </DropdownMenu.Content>

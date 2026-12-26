@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { VaSelect } from "vuestic-ui";
 
+import { LAYER_CLASS } from "../overlays/layer";
 import { useSelectControl } from "./selectControl";
 
 const {
@@ -29,17 +30,27 @@ const select = useSelectControl({
 function change(value: unknown): void {
   if (typeof value === "string") emit("change", value);
 }
+/** What the select shows while nothing is chosen: its empty choice, by name. */
+const placeholder = computed(
+  () => props.options.find((option) => option.value === "")?.label
+);
 /** Vuestic UI's select props and listeners, which its types only partly declare. */
 const bindings = computed((): Record<string, unknown> => ({
-  modelValue: props.options.some((option) => option.value === props.value)
+  // VaSelect counts "" as a chosen value and draws nothing for it, so the empty
+  // choice is told as no choice, and the placeholder names it.
+  modelValue: props.options.some(
+    (option) => option.value !== "" && option.value === props.value
+  )
     ? props.value
     : undefined,
   options: props.options.map((option) => ({ ...option })),
+  placeholder: placeholder.value,
   textBy: "label",
   valueBy: "value",
   disabled,
   isOpen: select.open.value,
   teleport: select.target.value,
+  contentClass: LAYER_CLASS,
   onKeydownCapture: select.keydown,
   "onUpdate:isOpen": select.visibleChange,
   "onUpdate:modelValue": change,

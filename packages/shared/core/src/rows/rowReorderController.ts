@@ -66,6 +66,12 @@ export interface RowReorderControllerOptions<TRow> {
     row: TRow,
     view?: TableRuntimeView<TRow>
   ) => RowMoveMenuModel<TRow> | undefined;
+  /**
+   * Whether a drop on the middle of a row means something of its own, as in a
+   * tree or between groups. When it answers false the row lands beside the
+   * one it is held over, and that side is the one reported. Omitted, it does.
+   */
+  dropsInside?: () => boolean;
   /** Resolve a drop inside grouped or tree rows. */
   resolveMove?: (
     row: TRow,
@@ -491,6 +497,43 @@ export function createRowReorderController<TRow>(
     });
   };
 
+  /** End the gesture and say that nothing moved. */
+  const cancel = (): void => {
+    batch(() => {
+      say(options.labels.rowReorderCancelled);
+      reset();
+    });
+  };
+
+  /**
+   * Where a row is drawn now. A live change above it moves it while the
+   * reader holds it, so the search starts where it was and goes outwards.
+   */
+  const placeOf = (rowId: string, near: number): number | undefined => {
+    const { getRowId, rowAt } = options;
+    if (!getRowId) return rowAt(near) === undefined ? undefined : near;
+    for (let away = 0; ; away += 1) {
+      const below = rowAt(near + away);
+      if (below !== undefined && getRowId(below) === rowId) return near + away;
+      const above = near < away ? undefined : rowAt(near - away);
+      if (above !== undefined && getRowId(above) === rowId) return near - away;
+      if (below === undefined && near < away) return undefined;
+    }
+  };
+
+  /** The side of a row the pointer is on, for a row held from `from`. */
+  const sideOf = (
+    clientY: number,
+    bounds: Pick<DOMRect, "top" | "height">,
+    from: number,
+    localIndex: number
+  ): RowDropPosition => {
+    const position = rowDropPosition(clientY, bounds);
+    if (position !== "inside" || options.dropsInside?.() !== false)
+      return position;
+    return localIndex > from ? "after" : "before";
+  };
+
   const commit = (
     fromLocal: number,
     toLocal: number,
@@ -510,7 +553,7 @@ export function createRowReorderController<TRow>(
       !currentRowMatches(row, currentRow) ||
       !currentRowMatches(target, currentTarget)
     ) {
-      reset();
+      cancel();
       return;
     }
     // The rows as they are now: a rekey or an update since the grab hands
@@ -541,26 +584,23 @@ export function createRowReorderController<TRow>(
       reset();
       return;
     }
-    const from = options.getRowIndex?.(row);
-    const targetIndex = options.getRowIndex?.(target);
-    if (from !== undefined && targetIndex !== undefined) {
-      const to = sameScopeDestination(from, targetIndex, position);
-      if (from === to) {
-        reset();
-        return;
-      }
-      reorder(from, to, row);
-      return;
-    }
-    if (from !== undefined || targetIndex !== undefined) {
+    const knownFrom = options.getRowIndex?.(row);
+    const knownTarget = options.getRowIndex?.(target);
+    if ((knownFrom === undefined) !== (knownTarget === undefined)) {
       reset();
       return;
     }
-    reorder(
-      datasetIndex(fromLocal, windowStart),
-      datasetIndex(toLocal, windowStart),
-      row
+    const from = knownFrom ?? datasetIndex(fromLocal, windowStart);
+    const to = sameScopeDestination(
+      from,
+      knownTarget ?? datasetIndex(toLocal, windowStart),
+      position
     );
+    if (from === to) {
+      reset();
+      return;
+    }
+    reorder(from, to, row);
   };
 
   const lift = (rowId: string, localIndex: number): void => {
@@ -571,17 +611,27 @@ export function createRowReorderController<TRow>(
     });
   };
 
+  /** Rows came or went above: the move keeps its length from the new place. */
+  const followLifted = (slot: RowReorderSlot<TRow>): void => {
+    const { lifted, overIndex } = snapshot;
+    const { rowId, localIndex, rowCount } = slot;
+    if (lifted?.rowId !== rowId || lifted.from === localIndex) return;
+    const over = (overIndex ?? lifted.from) + localIndex - lifted.from;
+    write({
+      lifted: { rowId, from: localIndex },
+      overIndex: Math.min(Math.max(0, rowCount - 1), Math.max(0, over)),
+    });
+  };
+
   const keyDown = (event: RowKeyEvent, slot: RowReorderSlot<TRow>): void => {
     if (!live()) return;
     if (isLocked() && event.key !== "Escape") return;
-    const { lifted, overIndex } = snapshot;
     const { rowId, localIndex, row, windowStart, rowCount } = slot;
+    followLifted(slot);
+    const { lifted, overIndex } = snapshot;
     if (event.key === "Escape" && lifted) {
       event.preventDefault();
-      batch(() => {
-        say(options.labels.rowReorderCancelled);
-        reset();
-      });
+      cancel();
       return;
     }
     if (isGrabKey(event.key)) {
@@ -703,9 +753,12 @@ export function createRowReorderController<TRow>(
       event.preventDefault();
       event.dataTransfer.dropEffect = "move";
       const bounds = event.currentTarget?.getBoundingClientRect?.();
+      const { from } = snapshot.lifted;
       write({
         overIndex: localIndex,
-        overPosition: bounds ? rowDropPosition(event.clientY, bounds) : "after",
+        overPosition: bounds
+          ? sideOf(event.clientY, bounds, from, localIndex)
+          : "after",
       });
     },
     drop(event, localIndex, row, windowStart) {
@@ -715,23 +768,22 @@ export function createRowReorderController<TRow>(
       const lifted = snapshot.lifted;
       if (!lifted || payload !== `${lifted.rowId}:${String(lifted.from)}`)
         return;
-      const dragged = options.rowAt(lifted.from);
-      if (
-        dragged === undefined ||
-        (options.getRowId && options.getRowId(dragged) !== lifted.rowId)
-      ) {
-        reset();
+      const from = placeOf(lifted.rowId, lifted.from);
+      const dragged = from === undefined ? undefined : options.rowAt(from);
+      if (from === undefined || dragged === undefined) {
+        cancel();
         return;
       }
       event.preventDefault();
       const bounds = event.currentTarget?.getBoundingClientRect?.();
+      const hovered =
+        snapshot.overIndex === localIndex ? snapshot.overPosition : null;
       const fallbackPosition =
-        snapshot.overPosition ??
-        (localIndex > lifted.from ? "after" : "before");
+        hovered ?? (localIndex > from ? "after" : "before");
       const position = bounds
-        ? rowDropPosition(event.clientY, bounds)
+        ? sideOf(event.clientY, bounds, from, localIndex)
         : fallbackPosition;
-      commit(lifted.from, localIndex, dragged, row, windowStart, position);
+      commit(from, localIndex, dragged, row, windowStart, position);
     },
     keyDown,
     moveBy(localIndex, delta, row, windowStart, rowCount) {

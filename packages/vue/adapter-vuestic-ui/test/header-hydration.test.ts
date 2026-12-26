@@ -45,7 +45,6 @@ describe("Vuestic UI header hydration", () => {
               data: [{ name: "Ada" }],
               columns: [{ key: "name" }],
               rowKey: (row) => row.name,
-              urlSync: false,
               forceMobile: false,
               features: [
                 filters<Row>([{ key: "name", type: "text" }]),
@@ -72,7 +71,7 @@ describe("Vuestic UI header hydration", () => {
         expect(trigger.getAttribute("aria-expanded")).toBe("true");
         const dialog = node(document, '[role="dialog"]');
         expect(dialog.getAttribute("aria-label")).toBe(
-          compact ? "Name choices" : "Filters: Name"
+          compact ? "Name choices: Any" : "Filters: Name"
         );
         expect(warnings).toEqual([]);
       } finally {

@@ -1,4 +1,7 @@
-import { createColumnRenameEditor } from "@adapttable/core/binding";
+import {
+  createColumnRenameEditor,
+  isComposingKey,
+} from "@adapttable/core/binding";
 import {
   type KeyboardEvent,
   useCallback,
@@ -74,7 +77,6 @@ export function useColumnRenameEditor({
   renamedMessage,
 }: UseColumnRenameEditorOptions): ColumnRenameEditorState {
   // The editor is mutable and must see every render's name and messages.
-  "use no memo";
   const inputId = useId();
   const errorId = `${inputId}-error`;
   const options = { key, name, onRename, requiredMessage, renamedMessage };
@@ -120,7 +122,7 @@ export function useColumnRenameEditor({
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || isComposingKey(event)) return;
       event.preventDefault();
       event.stopPropagation();
       cancel();

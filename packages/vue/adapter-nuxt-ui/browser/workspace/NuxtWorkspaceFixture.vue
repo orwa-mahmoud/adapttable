@@ -5,6 +5,7 @@ import UButton from "@nuxt/ui/components/Button.vue";
 import { h, shallowRef } from "vue";
 
 import { DataTable } from "../../src";
+import { cards } from "../../src/cards";
 import { commandPalette } from "../../src/command-palette";
 import { contextMenu } from "../../src/context-menu";
 import { grouping } from "../../src/grouping";
@@ -52,6 +53,7 @@ const store: SavedViewsStore = {
   },
 };
 const features = [
+  cards(),
   commandPalette({
     button: true,
     commands: [
@@ -153,7 +155,6 @@ const features = [
           :columns="columns"
           :row-key="(row) => row.id"
           :features="features"
-          :url-sync="false"
           :searchable="false"
           :force-mobile="mobile"
           :dir="dir"

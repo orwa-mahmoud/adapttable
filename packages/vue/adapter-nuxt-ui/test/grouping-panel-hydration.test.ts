@@ -4,6 +4,7 @@ import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { groupingPanel } from "../src/grouping-panel";
 it.each([false, true])(
   "hydrates the genuine grouping chooser in place (mobile=%s)",
@@ -16,10 +17,9 @@ it.each([false, true])(
         { key: "name", header: "Name" },
       ],
       rowKey: (row: { id: string }) => row.id,
-      urlSync: false,
       forceMobile,
       dir: "rtl" as const,
-      features: [groupingPanel(["team"], { onGroupByChange: notify })],
+      features: [cards(), groupingPanel(["team"], { onGroupByChange: notify })],
     };
     const create = () =>
       createSSRApp({

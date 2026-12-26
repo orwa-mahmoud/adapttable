@@ -1,8 +1,6 @@
 /** The desktop `<table>`, drawn by the binding with Chakra's table elements. */
 import {
   createDesktopTable,
-  groupedHeaderAlign,
-  groupedHeaderCellStyle,
   type KitDesktopCellProps,
   type KitDesktopHeaderCellProps,
   type KitDesktopPaint,
@@ -10,41 +8,17 @@ import {
   type KitSortLabelProps,
   PIN_Z,
   pinnedEdgeCellStyle,
+  pinnedSurfacePaint,
   sortArrow,
 } from "@adapttable/react/adapter";
 import { Box, chakra, Table, Text } from "@chakra-ui/react";
-import type {
-  ComponentProps,
-  CSSProperties,
-  ReactElement,
-  ReactNode,
-} from "react";
-
-import { Checkbox } from "./kitPrimitives";
-import { RowActionButtons } from "./RowActionButtons";
+import type { CSSProperties, ReactElement, ReactNode } from "react";
 
 /**
  * Opaque background for sticky and pinned cells: Chakra's body background, so
  * scrolled columns never show through the pinned ones.
  */
 const PIN_BG = "var(--chakra-colors-bg)";
-
-/**
- * A heading's caption row: a block of its own, so the column checkbox sits
- * under it, justified like the column's values.
- */
-const CAPTION_ROW: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  gap: 4,
-  flexWrap: "wrap",
-};
-
-const JUSTIFY = {
-  start: "flex-start",
-  center: "center",
-  end: "flex-end",
-} as const;
 
 /** A header that sticks over the rows, on the body background. */
 function stickyHead(
@@ -55,18 +29,16 @@ function stickyHead(
   return { position: "sticky", top, zIndex: PIN_Z.header, background: PIN_BG };
 }
 
+/** The rails and pinned cells, on the kit's pinned surface. */
+const SURFACE_PAINT = /* @__PURE__ */ pinnedSurfacePaint(PIN_BG);
+
 /**
  * The paint: the body background behind every rail, pinned cell and pinned
  * row's rail, and Chakra's subtle background on a selected cell.
  */
-function usePaint(stickyHeader: boolean): KitDesktopPaint {
+function paintFor(stickyHeader: boolean): KitDesktopPaint {
   return {
-    rail: (side, pinned, inset, row) => ({
-      ...pinnedEdgeCellStyle(side, pinned, PIN_Z.body, PIN_BG, inset),
-      ...(row.rowPinned ? { background: PIN_BG } : undefined),
-    }),
-    cell: (pin) =>
-      pin ? { ...pin, background: pin.background ?? PIN_BG } : undefined,
+    ...SURFACE_PAINT,
     selectedCell: { background: "var(--chakra-colors-bg-subtle)" },
     headRail: (side, pinned, inset, pin) => ({
       ...stickyHead(stickyHeader, pin.headerStickTop),
@@ -78,22 +50,38 @@ function usePaint(stickyHeader: boolean): KitDesktopPaint {
       ...leaf.style,
       ...leaf.size,
     }),
-    group: (cell) => ({
-      textAlign: groupedHeaderAlign(cell.cell.align),
+    group: (cell, shared) => ({
       fontWeight: 600,
       textTransform: "none",
-      ...groupedHeaderCellStyle(
+      ...shared(
         cell,
         "var(--chakra-colors-border, color-mix(in srgb, currentColor 22%, transparent))"
       ),
     }),
     resizeHandle: (style) => style,
-    captionRow: (align) => ({
-      ...CAPTION_ROW,
-      justifyContent: JUSTIFY[align ?? "start"],
-    }),
   };
 }
+
+/** The plain and the sticky-header paint: one for every row of every table. */
+const PAINTS = [
+  /* @__PURE__ */ paintFor(false),
+  /* @__PURE__ */ paintFor(true),
+] as const;
+
+const usePaint = (stickyHeader: boolean): KitDesktopPaint =>
+  PAINTS[stickyHeader ? 1 : 0];
+
+/**
+ * Chakra's alpha tint on a selected row, in both colour modes, handed to its
+ * pinned cells too.
+ */
+const SELECTED_ROW = {
+  css: {
+    "--adapttable-pin-tint": "colors.blackAlpha.100",
+    bg: "var(--adapttable-pin-tint)",
+    _dark: { "--adapttable-pin-tint": "colors.whiteAlpha.200" },
+  },
+};
 
 /** A body row: a selected one takes Chakra's alpha tint. */
 export function Row({
@@ -102,13 +90,11 @@ export function Row({
   selected,
   ...rest
 }: Readonly<KitDesktopRowProps>) {
-  "use no memo";
   if (kind !== "body") return <Table.Row ref={elementRef} {...rest} />;
   return (
     <Table.Row
       ref={elementRef}
-      bg={selected ? "blackAlpha.100" : undefined}
-      _dark={{ bg: selected ? "whiteAlpha.200" : undefined }}
+      {...(selected ? SELECTED_ROW : undefined)}
       {...rest}
     />
   );
@@ -125,7 +111,6 @@ const TIGHT_RAILS = new Set([
 
 /** A body or summary cell: tight rails, actions at the end. */
 export function Cell({ kind, ...rest }: Readonly<KitDesktopCellProps>) {
-  "use no memo";
   if (kind === "lead" && TIGHT_RAILS.has(rest["data-adapttable-part"] ?? ""))
     return <Table.Cell px={1} {...rest} />;
   if (kind === "actions" && rest["data-adapttable-part"] === "actions-cell")
@@ -133,15 +118,22 @@ export function Cell({ kind, ...rest }: Readonly<KitDesktopCellProps>) {
   return <Table.Cell {...rest} />;
 }
 
-/** A header cell: the tight rails take their reserved width. */
+/** A header cell: the rails take their reserved width. */
 function HeaderCell({
   kind,
   railWidth,
   ...rest
 }: Readonly<KitDesktopHeaderCellProps>) {
-  "use no memo";
-  if (kind === "lead" && TIGHT_RAILS.has(rest["data-adapttable-part"] ?? ""))
-    return <Table.ColumnHeader width={`${railWidth}px`} px={1} {...rest} />;
+  if (kind === "lead") {
+    const tight = TIGHT_RAILS.has(rest["data-adapttable-part"] ?? "");
+    return (
+      <Table.ColumnHeader
+        width={`${railWidth}px`}
+        px={tight ? 1 : undefined}
+        {...rest}
+      />
+    );
+  }
   if (kind === "actions")
     return <Table.ColumnHeader textAlign="end" {...rest} />;
   return <Table.ColumnHeader {...rest} />;
@@ -150,7 +142,6 @@ function HeaderCell({
 function Foot(
   props: Readonly<{ "data-adapttable-part": string; children: ReactNode }>
 ) {
-  "use no memo";
   return <Table.Footer {...props} />;
 }
 
@@ -165,7 +156,6 @@ function SortLabel({
   buttonProps,
   children,
 }: Readonly<KitSortLabelProps>) {
-  "use no memo";
   return (
     <chakra.button
       type="button"
@@ -173,6 +163,7 @@ function SortLabel({
       aria-label={buttonProps["aria-label"]}
       onClick={buttonProps.onClick}
       title={title}
+      data-adapttable-part="sort-button"
     >
       {children}
       <Text as="span" aria-hidden>
@@ -182,6 +173,7 @@ function SortLabel({
         <Text
           as="span"
           aria-hidden
+          data-adapttable-part="sort-index"
           data-sort-index={index}
           fontSize="0.7em"
           fontWeight="bold"
@@ -199,40 +191,15 @@ function SortLabel({
 }
 
 /**
- * Stable element types. An inline host is a new component every render,
- * which remounts the table and retriggers scroll measurement.
+ * The kit's own table elements. Each forwards its ref, so the scroll box,
+ * head and header-row refs attach on React 18 and 19 alike.
  */
-function ChakraScrollHost(props: ComponentProps<typeof Box>) {
-  "use no memo";
-  return <Box {...props} />;
-}
-
-function ChakraTableHost(props: ComponentProps<typeof Table.Root>) {
-  "use no memo";
-  return <Table.Root {...props} />;
-}
-
-function ChakraHeadHost(props: ComponentProps<typeof Table.Header>) {
-  "use no memo";
-  return <Table.Header {...props} />;
-}
-
-function ChakraBodyHost(props: ComponentProps<typeof Table.Body>) {
-  "use no memo";
-  return <Table.Body {...props} />;
-}
-
-function ChakraRowHost(props: ComponentProps<typeof Table.Row>) {
-  "use no memo";
-  return <Table.Row {...props} />;
-}
-
 const HOSTS = {
-  ScrollBox: ChakraScrollHost,
-  Table: ChakraTableHost,
-  Head: ChakraHeadHost,
-  Body: ChakraBodyHost,
-  Row: ChakraRowHost,
+  ScrollBox: Box,
+  Table: Table.Root,
+  Head: Table.Header,
+  Body: Table.Body,
+  Row: Table.Row,
 };
 
 function gridFrame(scrollBox: ReactNode, role: unknown): ReactElement {
@@ -256,9 +223,7 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
   Cell,
   HeaderCell,
   Foot,
-  Checkbox,
   SortLabel,
-  RowActions: RowActionButtons,
   usePaint,
   useChrome: (
     { size, className, maxHeight },

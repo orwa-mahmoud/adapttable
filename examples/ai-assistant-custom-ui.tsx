@@ -6,7 +6,13 @@
  * call is ordinary markup this app owns, which is the point — the widget in
  * `@adapttable/<kit>/assistant` is a convenience, never a requirement.
  */
-import type { AgentSession } from "@adapttable/ai";
+import "@mantine/core/styles.css";
+
+import type {
+  AgentSession,
+  AssistantAnswer,
+  AssistantQuestion,
+} from "@adapttable/ai";
 import { assistantHttpTransport } from "@adapttable/ai/http";
 import {
   type AssistantSuggestion,
@@ -14,6 +20,10 @@ import {
   useTableAssistant,
 } from "@adapttable/ai-react";
 import { DataTable } from "@adapttable/mantine";
+import { cards } from "@adapttable/mantine/cards";
+import { search } from "@adapttable/mantine/search";
+import { urlState } from "@adapttable/mantine/url-state";
+import { MantineProvider } from "@mantine/core";
 import { useMemo, useState } from "react";
 
 interface Order {
@@ -56,6 +66,53 @@ const SUGGESTIONS: AssistantSuggestion[] = [
   },
 ];
 
+/**
+ * The backend asked the reader something. The turn waits for the answer, so a
+ * panel that draws no way to give one leaves the reader with Stop alone.
+ */
+function Question({
+  question,
+  onAnswer,
+}: Readonly<{
+  question: AssistantQuestion;
+  onAnswer: (answer: AssistantAnswer) => void;
+}>) {
+  const [text, setText] = useState("");
+  return (
+    <fieldset>
+      <legend>{question.question}</legend>
+      {question.options?.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          onClick={() => {
+            onAnswer({ optionId: option.id });
+          }}
+        >
+          {option.label}
+        </button>
+      ))}
+      {question.allowFreeText ? (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (text.trim()) onAnswer({ text });
+          }}
+        >
+          <input
+            value={text}
+            onChange={(event) => {
+              setText(event.target.value);
+            }}
+            aria-label="Your answer"
+          />
+          <button type="submit">Answer</button>
+        </form>
+      ) : null}
+    </fieldset>
+  );
+}
+
 function Panel({ session }: Readonly<{ session: AgentSession | undefined }>) {
   // The endpoint is this app's own backend. A host with no backend passes its
   // own transport instead; nothing here requires HTTP.
@@ -88,6 +145,13 @@ function Panel({ session }: Readonly<{ session: AgentSession | undefined }>) {
                 ))}
               </ul>
             ) : null}
+            {/* A question stays on the message that asks it until answered. */}
+            {message.question ? (
+              <Question
+                question={message.question}
+                onAnswer={assistant.answer}
+              />
+            ) : null}
           </li>
         ))}
       </ol>
@@ -117,17 +181,25 @@ function Panel({ session }: Readonly<{ session: AgentSession | undefined }>) {
           }}
           aria-label="Ask about this table"
         />
-        <button type="submit" disabled={assistant.status === "sending"}>
+        <button type="submit" disabled={assistant.busy}>
           Send
         </button>
-        {assistant.status === "sending" ? (
+        {assistant.busy ? (
           <button type="button" onClick={assistant.stop}>
             Stop
           </button>
         ) : null}
       </form>
 
-      {assistant.error ? <p role="alert">{assistant.error}</p> : null}
+      {/* The message is for whoever debugs the connection; the code is what
+          your own words for the reader hang on. */}
+      {assistant.error ? (
+        <p role="alert">
+          {assistant.errorCode === "request-failed"
+            ? "The assistant could not answer. Try again, or ask in a different way."
+            : assistant.error}
+        </p>
+      ) : null}
     </aside>
   );
 }
@@ -137,27 +209,24 @@ export function OrdersWithAssistant() {
   // sibling rather than a child of the table's own tree.
   const [session, setSession] = useState<AgentSession | undefined>(undefined);
   const features = useMemo(
-    () => [tableAgent({ tableId: "orders", bridge: { attach: setSession } })],
+    () => [
+      urlState(),
+      search(),
+      cards(),
+      tableAgent({ tableId: "orders", bridge: { attach: setSession } }),
+    ],
     []
   );
 
   return (
-    <>
+    <MantineProvider>
       <DataTable
         data={ORDERS}
-        columns={[
-          {
-            key: "customer",
-          },
-          { key: "city" },
-          {
-            key: "total",
-          },
-        ]}
+        columns={[{ key: "customer" }, { key: "city" }, { key: "total" }]}
         rowKey={(row: Order) => row.id}
         features={features}
       />
       <Panel session={session} />
-    </>
+    </MantineProvider>
   );
 }

@@ -13,12 +13,15 @@ import {
   type FilterTypeSpec,
   type FrontendEngineFactory,
   type PaginationMode,
+  type ResolvedPaginationMode,
   type SortableValue,
   type TableSource,
 } from "@adapttable/core";
 import {
+  commitRowRekeys,
   createTableData,
   type FeatureHostState,
+  FILTER_ENGINE_IMPL,
   INACTIVE_TIER_ROWS,
   tierRows,
 } from "@adapttable/core/binding";
@@ -40,9 +43,16 @@ import {
   type MaybeSignalOptional,
   readMaybe,
 } from "../store";
-import type { TableUrlStateOptions } from "../url/tableUrlState";
-import { injectFrontendData } from "./frontendData";
+import { tableStoreOf } from "../tableStore";
+import {
+  injectTableUrlStateFor,
+  type TableUrlState,
+  type TableUrlStateOptions,
+} from "../url/tableUrlState";
+import { frontendDataWith } from "./frontendData";
 import { type TableQueryHandler } from "./serverData";
+import { dataOfSource } from "./sourceData";
+import { injectSourceMode } from "./sourceMode";
 
 /**
  * Options for {@link injectTableData}.
@@ -73,8 +83,9 @@ export interface TableDataOptions<TRow> extends Pick<
   /** Columns — their `filter` shorthands feed the runtime. */
   readonly columns: MaybeSignal<readonly ColumnDef<TRow>[]>;
   /**
-   * The filter engine, when the filters feature is composed. Without it no
-   * filter is built, counted or loaded.
+   * The filter engine that builds, counts and loads the declared filters.
+   * `injectTableData` defaults to the built-in one; `injectTableDataLean`
+   * builds no filter without it.
    */
   readonly engine?: FilterEngine;
   /** Table-level declarative filters. */
@@ -84,7 +95,7 @@ export interface TableDataOptions<TRow> extends Pick<
   /** Extra client-side predicate AND-ed with the declarative ones. */
   readonly filterFn?: (row: TRow, extra: ExtraFilters) => boolean;
   /** Pagination mode. Defaults to `"auto"` (mobile → infinite). */
-  readonly paginationMode?: MaybeSignal<PaginationMode>;
+  readonly paginationMode?: MaybeSignalOptional<PaginationMode>;
   /** Force the mobile state instead of reading the viewport. */
   readonly forceMobile?: MaybeSignalOptional<boolean>;
   /** The width, in pixels, at or below which `"auto"` means infinite. */
@@ -125,6 +136,9 @@ export interface TableDataResult<TRow> {
  *
  * The frontend tier exists for the table's lifetime; while a source serves
  * the table it is handed no rows and no URL, and keeps its private state.
+ * The declared `filters` and the columns' `filter` shorthands are built by
+ * `engine`, or by the built-in filter engine without one, so the frontend
+ * tier filters `data` by them.
  *
  * @param options - See {@link TableDataOptions}.
  * @returns The source and the filter runtime.
@@ -135,7 +149,56 @@ export function injectTableData<TRow>(
   options: TableDataOptions<TRow>
 ): TableDataResult<TRow> {
   if (!options.injector) assertInInjectionContext(injectTableData);
-  const injector = options.injector ?? inject(Injector);
+  return tableDataWith(
+    options,
+    () => options.engine ?? FILTER_ENGINE_IMPL,
+    ({ active, mode, ...view }) =>
+      injectTableUrlStateFor(
+        {
+          ...view,
+          urlAdapter: options.urlAdapter,
+          urlKey: options.urlKey,
+          urlSync: computed(() =>
+            active() ? readMaybe(options.urlSync) : false
+          ),
+        },
+        mode
+      ),
+    options.injector ?? inject(Injector)
+  );
+}
+
+/** What the frontend tier's view state is built from. */
+export interface TierViewInput extends Pick<
+  TableUrlStateOptions,
+  "defaults" | "numberExtraKeys" | "arrayExtraKeys"
+> {
+  /** Whether the frontend tier serves the table; another source keeps its own view. */
+  readonly active: Signal<boolean>;
+  /** How the tier loads rows. */
+  readonly mode: Signal<ResolvedPaginationMode>;
+  /** The injector the state runs in. */
+  readonly injector: Injector;
+}
+
+/**
+ * The data tier and the filter runtime over a given filter engine and view
+ * state, so a table that composes no filters carries no engine, and one that
+ * keeps its view in memory carries no URL code.
+ *
+ * @param options - See {@link TableDataOptions}.
+ * @param engine - The engine in force, read with every plan; `undefined`
+ *   builds no filter.
+ * @param viewState - Builds the view state the frontend tier reads and writes.
+ * @param injector - The injector the controller runs in.
+ * @returns The source and the filter runtime.
+ */
+export function tableDataWith<TRow>(
+  options: Omit<TableDataOptions<TRow>, "urlAdapter" | "urlKey" | "urlSync">,
+  engine: () => FilterEngine | undefined,
+  viewState: (input: TierViewInput) => TableUrlState,
+  injector: Injector
+): TableDataResult<TRow> {
   const controller = createTableData<TRow>();
   // A filter's own option list landing moves the plan through here.
   const revision = fromStore(
@@ -150,7 +213,7 @@ export function injectTableData<TRow>(
   const plan = computed(() => {
     revision();
     return controller.plan({
-      engine: options.engine,
+      engine: engine(),
       source: readMaybe(options.source),
       data: data(),
       onViewChange: readMaybe(options.onViewChange),
@@ -167,15 +230,15 @@ export function injectTableData<TRow>(
   // parsed as lists and numbers follow the runtime.
   const onFrontend = computed(() => tier() === "frontend");
   const mode = options.paginationMode;
-  const frontend = injectFrontendData<TRow>({
-    urlAdapter: options.urlAdapter,
-    urlKey: options.urlKey,
+  const view = viewState({
     defaults: options.defaults,
     arrayExtraKeys: computed(() => plan().runtime.arrayExtraKeys),
     numberExtraKeys: computed(() => plan().runtime.numberExtraKeys),
-    urlSync: computed(() =>
-      onFrontend() ? readMaybe(options.urlSync) : false
-    ),
+    active: onFrontend,
+    mode: injectSourceMode(options, { injector }),
+    injector,
+  });
+  const tierOptions: Parameters<typeof frontendDataWith<TRow>>[0] = {
     data: computed(() =>
       onFrontend() ? tierRows(true, data()) : INACTIVE_TIER_ROWS
     ),
@@ -201,12 +264,37 @@ export function injectTableData<TRow>(
       onFrontend() ? readMaybe(options.loading) : undefined
     ),
     error: options.error,
-    injector,
-  });
+  };
+  const frontend = frontendDataWith(tierOptions, view, injector);
   const source = computed(() => {
     const resolved = readMaybe(options.source) ?? frontend();
     return controller.finish({ resolved, frontend: frontend() });
   });
+  // A table's own rows commit their rekeys with their engine. A source the
+  // host built has no table to tell, so the table reads them from it.
+  const store = tableStoreOf(injector);
+  let committed: readonly TRow[] | undefined;
+  effect(
+    () => {
+      const given = readMaybe(options.source);
+      untracked(() => {
+        const rows = given && dataOfSource(given);
+        if (store && rows) commitRowRekeys(store, committed, rows);
+        committed = rows;
+      });
+    },
+    { injector }
+  );
+  // A server source pages as this table does, unless it has a mode of its own.
+  effect(
+    () => {
+      const request = readMaybe(options.source)?.requestPaginationMode;
+      const asked =
+        readMaybe(mode) === undefined ? undefined : frontend().paginationMode;
+      untracked(() => request?.(asked));
+    },
+    { injector }
+  );
   // Once the frame is on screen: tell a frontend table's `onViewChange`
   // about a change.
   effect(

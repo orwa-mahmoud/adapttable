@@ -1,8 +1,6 @@
 /** The desktop `<table>`, drawn by the binding with Base UI's table elements. */
 import {
   createDesktopTable,
-  groupedHeaderAlign,
-  groupedHeaderCellStyle,
   type KitDesktopCellProps,
   type KitDesktopHeaderCellProps,
   type KitDesktopPaint,
@@ -10,13 +8,13 @@ import {
   type KitSortLabelProps,
   PIN_Z,
   pinnedEdgeCellStyle,
+  pinnedSurfacePaint,
+  selectedRowStyle,
   sortArrow,
 } from "@adapttable/react/adapter";
 import type { CSSProperties, ReactNode } from "react";
 
 import { Table, Text } from "../ui";
-import { Checkbox } from "./kitPrimitives";
-import { RowActionButtons } from "./RowActionButtons";
 
 type TableSize = "1" | "2" | "3";
 
@@ -52,14 +50,9 @@ function stickify(
  * The paint: the panel surface behind every rail, pinned cell and pinned
  * row's rail, and the kit's tint on a selected cell.
  */
-function usePaint(stickyHeader: boolean): KitDesktopPaint {
+function paintFor(stickyHeader: boolean): KitDesktopPaint {
   return {
-    rail: (side, pinned, inset, row) => ({
-      ...pinnedEdgeCellStyle(side, pinned, PIN_Z.body, PIN_BG, inset),
-      ...(row.rowPinned ? { background: PIN_BG } : undefined),
-    }),
-    cell: (pin) =>
-      pin ? { ...pin, background: pin.background ?? PIN_BG } : undefined,
+    ...SURFACE_PAINT,
     selectedCell: {
       background: "var(--adapttable-cell-selected, rgba(59, 130, 246, 0.14))",
     },
@@ -75,9 +68,8 @@ function usePaint(stickyHeader: boolean): KitDesktopPaint {
         stickyHeader,
         pin.headerStickTop
       ),
-    group: (cell) => ({
-      textAlign: groupedHeaderAlign(cell.cell.align),
-      ...groupedHeaderCellStyle(
+    group: (cell, shared) => ({
+      ...shared(
         cell,
         "var(--gray-a6, color-mix(in srgb, currentColor 22%, transparent))"
       ),
@@ -90,7 +82,24 @@ function usePaint(stickyHeader: boolean): KitDesktopPaint {
 
 const CAPTION_IN_FLOW: CSSProperties = { display: "contents" };
 
-/** A body row: a selected one takes the kit's grey tint. */
+/** The rails and pinned cells, on the kit's pinned surface. */
+const SURFACE_PAINT = /* @__PURE__ */ pinnedSurfacePaint(PIN_BG);
+
+/** The plain and the sticky-header paint: one for every row of every table. */
+const PAINTS = [
+  /* @__PURE__ */ paintFor(false),
+  /* @__PURE__ */ paintFor(true),
+] as const;
+
+const usePaint = (stickyHeader: boolean): KitDesktopPaint =>
+  PAINTS[stickyHeader ? 1 : 0];
+
+/** A selected body row's tint. */
+const SELECTED_ROW = /* @__PURE__ */ selectedRowStyle(
+  "color-mix(in srgb, var(--adapttable-accent, #2563eb) 10%, transparent)"
+);
+
+/** A body row: a selected one takes a tint of the kit's accent. */
 export function Row({
   kind,
   elementRef,
@@ -98,7 +107,6 @@ export function Row({
   style,
   ...rest
 }: Readonly<KitDesktopRowProps>) {
-  "use no memo";
   if (kind === "summary")
     return (
       <Table.Row ref={elementRef} data-summary="" style={style} {...rest} />
@@ -108,10 +116,7 @@ export function Row({
   return (
     <Table.Row
       ref={elementRef}
-      style={{
-        background: selected ? "var(--gray-a3)" : undefined,
-        ...style,
-      }}
+      style={selected ? { ...SELECTED_ROW, ...style } : style}
       {...rest}
     />
   );
@@ -128,19 +133,27 @@ function justifyOf(
 
 /** A body or summary cell, justified as its column; actions end the row. */
 export function Cell({ kind, ...rest }: Readonly<KitDesktopCellProps>) {
-  "use no memo";
   if (kind === "actions" && rest["data-adapttable-part"] === "actions-cell")
     return <Table.Cell justify="end" {...rest} />;
   return <Table.Cell justify={justifyOf(rest.style?.textAlign)} {...rest} />;
 }
 
-/** A header cell, justified as its column; the actions header ends its row. */
+/**
+ * A header cell, justified as its column: the leading rails take their
+ * reserved width, and the actions header ends its row.
+ */
 function HeaderCell({
   kind,
-  railWidth: _railWidth,
+  railWidth,
   ...rest
 }: Readonly<KitDesktopHeaderCellProps>) {
-  "use no memo";
+  if (kind === "lead")
+    return (
+      <Table.ColumnHeaderCell
+        {...rest}
+        style={{ width: railWidth, ...rest.style }}
+      />
+    );
   if (kind === "actions")
     return <Table.ColumnHeaderCell justify="end" {...rest} />;
   return (
@@ -156,7 +169,6 @@ const SUMMARY_FOOT: CSSProperties = { verticalAlign: "inherit" };
 function Foot(
   props: Readonly<{ "data-adapttable-part": string; children: ReactNode }>
 ) {
-  "use no memo";
   return <tfoot style={SUMMARY_FOOT} {...props} />;
 }
 
@@ -176,7 +188,7 @@ const SORT_BUTTON: CSSProperties = {
 const SORT_INDEX: CSSProperties = {
   borderRadius: "9999px",
   padding: "0 0.4em",
-  background: "var(--gray-a3)",
+  background: "var(--adapttable-soft, #f4f4f5)",
 };
 
 /** The caption as a bare button with an arrow and a level badge. */
@@ -188,7 +200,6 @@ function SortLabel({
   buttonProps,
   children,
 }: Readonly<KitSortLabelProps>) {
-  "use no memo";
   return (
     <button
       type="button"
@@ -197,6 +208,7 @@ function SortLabel({
       aria-label={buttonProps["aria-label"]}
       onClick={buttonProps.onClick}
       title={title}
+      data-adapttable-part="sort-button"
     >
       {children}
       <Text as="span" aria-hidden>
@@ -206,6 +218,7 @@ function SortLabel({
         <Text
           as="span"
           aria-hidden
+          data-adapttable-part="sort-index"
           data-sort-index={index}
           size="1"
           weight="bold"
@@ -229,9 +242,7 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
   Cell,
   HeaderCell,
   Foot,
-  Checkbox,
   SortLabel,
-  RowActions: RowActionButtons,
   usePaint,
   useChrome: (
     { size, className, maxHeight },
@@ -243,16 +254,10 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
       hosts: { Table: Table.Root, Row: Table.Row },
       applyHeaderRowProps: false,
       scrollBoxProps: {
-        ref: (node: HTMLDivElement | null) => {
-          scroll.bindScrollBox(node);
-          node?.style.setProperty(
-            "--adapttable-min-width",
-            minWidth > 0 ? `${minWidth}px` : "0"
-          );
-        },
         "data-adapttable-part": undefined,
         className: STICKY_FIX_CLASS,
         style: {
+          "--adapttable-min-width": minWidth > 0 ? `${minWidth}px` : "0",
           maxHeight: maxHeight == null ? undefined : `${maxHeight}px`,
           overflowX:
             maxHeight != null || pin.hasPinned || scroll.overflowing

@@ -1,15 +1,21 @@
 <script setup lang="ts">
-import { scheduleTick } from "@adapttable/vue/adapter";
+import { scheduleTick, usePopupDirection } from "@adapttable/vue/adapter";
 import { Select as AntDesignSelect } from "ant-design-vue";
 import { shallowRef } from "vue";
 
 import { useComboboxNaming } from "./comboboxNaming";
-import { popupContainer } from "./popupContainer";
+import { popupContainer, usePopupAlign, usePopupKey } from "./popupContainer";
 
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{
+const {
+  teleported = false,
+  appendTo = undefined,
+  ...props
+} = defineProps<{
   value: readonly string[];
   options: readonly { value: string; label: string }[];
+  teleported?: boolean;
+  appendTo?: HTMLElement | string;
 }>();
 const emit = defineEmits<{
   change: [value: string[]];
@@ -30,6 +36,25 @@ function change(value: unknown): void {
   scheduleTick(() => control.value?.$forceUpdate());
 }
 const naming = useComboboxNaming(control);
+const element = (): HTMLElement | null => {
+  const host: unknown = control.value?.$el;
+  return host instanceof HTMLElement ? host : null;
+};
+const [popupStyle, readDirection] = usePopupDirection(
+  element,
+  () => teleported
+);
+const open = shallowRef(false);
+const popupAlign = usePopupAlign(element, () => teleported && open.value);
+const [popupKey, noteOpened] = usePopupKey(() => appendTo);
+function visibleChange(next: boolean): void {
+  if (next) {
+    readDirection();
+    noteOpened();
+  }
+  open.value = next;
+  emit("visibleChange", next);
+}
 // A parent ref resolves before this template ref does, so a focus requested
 // while the select mounts waits a tick for it.
 function focus(): void {
@@ -45,13 +70,16 @@ defineExpose({
 <template>
   <AntDesignSelect
     ref="control"
+    :key="popupKey"
     v-bind="naming.rootAttrs"
     :value="[...props.value]"
     mode="multiple"
     :options="props.options.map((option) => ({ ...option }))"
-    :get-popup-container="popupContainer(false)"
+    :get-popup-container="popupContainer(teleported, appendTo)"
+    :dropdown-align="teleported ? popupAlign : undefined"
+    :dropdown-style="popupStyle"
     @keydown="naming.onKeydown"
-    @dropdown-visible-change="(open: boolean) => emit('visibleChange', open)"
+    @dropdown-visible-change="visibleChange"
     @change="change"
   />
 </template>

@@ -7,9 +7,11 @@ import {
   type KitCellEditorProps,
   type KitCellInputProps,
   readMultiDraft,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import {
   Checkbox as MantineCheckbox,
+  Input as MantineInput,
   MultiSelect as MantineMultiSelect,
   Select as MantineSelect,
   TextInput,
@@ -17,25 +19,44 @@ import {
 
 import { editableCellSlots } from "./kitControls";
 
+/**
+ * Mantine's medium field in a card, held to a 44 px touch target there; the
+ * kit's smallest field in the table.
+ */
+function useFieldSize() {
+  const target = useMobileTarget();
+  return target
+    ? ({ size: "md", styles: { input: target } } as const)
+    : ({ size: "xs" } as const);
+}
+
 function Checkbox({
   ctrl,
   label,
   aria,
+  error,
   checked,
   onCheckedChange,
   onKeyDown,
 }: Readonly<KitCellCheckboxProps>) {
-  "use no memo";
+  const { focusRef } = ctrl;
+  const refused = error !== undefined;
   return (
-    <MantineCheckbox
-      ref={ctrl.focusRef}
-      data-adapttable-part="edit-cell-editor"
-      aria-label={label}
-      checked={checked}
-      onChange={(event) => onCheckedChange(event.currentTarget.checked)}
-      onKeyDown={onKeyDown}
-      {...aria}
-    />
+    <>
+      <MantineCheckbox
+        error={refused}
+        ref={focusRef}
+        data-adapttable-part="edit-cell-editor"
+        aria-label={label}
+        checked={checked}
+        onChange={(event) => onCheckedChange(event.currentTarget.checked)}
+        onKeyDown={onKeyDown}
+        {...aria}
+      />
+      {refused ? (
+        <MantineInput.Error id={ctrl.errorId}>{error}</MantineInput.Error>
+      ) : null}
+    </>
   );
 }
 
@@ -52,15 +73,15 @@ function MultiSelect({
   error,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
+  const { focusRef } = ctrl;
   return (
     <MantineMultiSelect
       error={error}
       {...aria}
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       aria-label={label}
-      size="xs"
+      {...useFieldSize()}
       data={optionsOf(ctrl)}
       value={readMultiDraft(ctrl.draft)}
       onChange={(values) => ctrl.setDraft(formatMultiDraft(values))}
@@ -77,15 +98,15 @@ function Select({
   error,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
+  const { focusRef } = ctrl;
   return (
     <MantineSelect
       error={error}
       {...aria}
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       aria-label={label}
-      size="xs"
+      {...useFieldSize()}
       data={optionsOf(ctrl)}
       value={ctrl.draft}
       onChange={(value) => ctrl.setDraft(value ?? "")}
@@ -104,15 +125,15 @@ function Input({
   type,
   onKeyDown,
 }: Readonly<KitCellInputProps>) {
-  "use no memo";
+  const { focusRef } = ctrl;
   return (
     <TextInput
       error={error}
       {...aria}
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       aria-label={label}
-      size="xs"
+      {...useFieldSize()}
       type={type}
       value={ctrl.draft}
       onChange={(event) => ctrl.setDraft(event.currentTarget.value)}

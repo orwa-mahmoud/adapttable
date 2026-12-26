@@ -21,13 +21,26 @@ import {
   type EditableCellSlots,
   type FilterHeaderControlProps,
   type FilterHeaderMultiProps,
-  filterLabel,
   hasActiveHeaderFilter,
-  restoreFocusSoon,
+  headerFilterLabel,
+  isComposingKey,
+  mergeRefs,
+  returnFocus,
   type RowMoveMenuSlotProps,
-  type TableSource,
+  useLatest,
+  useMenuKeyboard,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
-import { type ChangeEvent, useEffect, useRef } from "react";
+import {
+  type ChangeEvent,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import type { DataTableClassNames } from "../types";
 import { AutoFilterForm } from "./AutoFilterForm";
@@ -43,8 +56,11 @@ import {
   REORDER_BUTTON,
   ReorderButton,
   Select,
+  SURFACE_BORDER,
   TextInput,
 } from "./kitPrimitives";
+import { placeOverlayFromTriggerStart } from "./overlayPlacement";
+import { useFloatingMenu } from "./useFloatingMenu";
 
 export type {
   AgentApprovalProps,
@@ -61,6 +77,16 @@ export type {
 } from "@adapttable/react/adapter";
 export type { FilterHeaderControlProps };
 
+/** Under its field, at least as wide as it and at most 220 px tall. */
+function placeUnderField(
+  list: HTMLElement,
+  field: HTMLElement,
+  dir: "ltr" | "rtl"
+): void {
+  list.style.minWidth = `${String(field.offsetWidth)}px`;
+  placeOverlayFromTriggerStart(list, field, dir, 220);
+}
+
 function HeaderMulti({
   label,
   summary,
@@ -70,11 +96,29 @@ function HeaderMulti({
   menuClassName,
   onToggle,
 }: Readonly<FilterHeaderMultiProps>) {
+  const [open, setOpen] = useState(false);
+  const { menuRef, listRef } = useFloatingMenu<HTMLFieldSetElement>(
+    open,
+    placeUnderField
+  );
+  // On the controls, which hold the focus in here; the disclosure never does.
+  const closeOnEscape = (event: ReactKeyboardEvent<HTMLElement>) => {
+    const menu = menuRef.current;
+    if (event.key !== "Escape" || !menu?.open) return;
+    event.preventDefault();
+    menu.open = false;
+    menu.querySelector("summary")?.focus();
+  };
   return (
-    <details style={{ position: "relative", width: "100%" }}>
+    <details
+      ref={menuRef}
+      style={{ position: "relative", width: "100%" }}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
       <summary
         aria-label={label}
         data-adapttable-part="filter-header-input"
+        onKeyDown={closeOnEscape}
         className={className}
         style={{
           cursor: "pointer",
@@ -105,17 +149,12 @@ function HeaderMulti({
         <span aria-hidden>▾</span>
       </summary>
       <fieldset
+        ref={listRef}
         aria-label={label}
         data-adapttable-part="filter-header-menu"
         className={menuClassName}
         style={{
-          position: "absolute",
-          zIndex: 8,
-          top: "100%",
-          insetInlineStart: 0,
-          minWidth: "100%",
-          minInlineSize: 0,
-          maxHeight: 220,
+          position: "fixed",
           overflow: "auto",
           margin: 0,
           padding: 8,
@@ -137,6 +176,7 @@ function HeaderMulti({
             <input
               type="checkbox"
               checked={selected.includes(option.value)}
+              onKeyDown={closeOnEscape}
               onChange={(event: ChangeEvent<HTMLInputElement>) => {
                 onToggle(option.value, event.target.checked);
               }}
@@ -167,7 +207,11 @@ export function FilterHeaderTrigger<TRow>(
   const active = hasActiveHeaderFilter(props);
   const { open, setOpen, source, sessionProps, resetKey } =
     useHeaderFilterOverlay(props);
-  const detailsRef = useRef<HTMLDetailsElement>(null);
+  const { menuRef, listRef } = useFloatingMenu(
+    open,
+    placeOverlayFromTriggerStart,
+    resetKey
+  );
   // Escape is bound to the document, like the row-move confirm below, so it
   // works wherever focus sits. It runs in the capture phase, ahead of the
   // shared dismiss that remounts the panel, and closes in place so focus can
@@ -175,19 +219,19 @@ export function FilterHeaderTrigger<TRow>(
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || isComposingKey(event)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       setOpen(false);
-      detailsRef.current?.querySelector("summary")?.focus();
+      menuRef.current?.querySelector("summary")?.focus();
     };
     document.addEventListener("keydown", onKeyDown, true);
     return () => document.removeEventListener("keydown", onKeyDown, true);
-  }, [open, setOpen]);
+  }, [open, setOpen, menuRef]);
   return (
     <details
       key={resetKey}
-      ref={detailsRef}
+      ref={menuRef}
       {...sessionProps}
       open={open}
       onToggle={(event) => setOpen(event.currentTarget.open)}
@@ -196,7 +240,7 @@ export function FilterHeaderTrigger<TRow>(
       style={{ position: "relative", display: "inline-block" }}
     >
       <summary
-        aria-label={filterLabel(props.def)}
+        aria-label={headerFilterLabel(props.def, props.labels)}
         data-active={active ? "" : undefined}
         style={{
           listStyle: "none",
@@ -208,34 +252,31 @@ export function FilterHeaderTrigger<TRow>(
       >
         <FiltersIcon size={14} />
       </summary>
-      <dialog
-        open
-        aria-label={filterLabel(props.def)}
+      <div
+        ref={listRef}
+        role="dialog"
+        aria-label={headerFilterLabel(props.def, props.labels)}
         data-adapttable-part="filter-header-cell"
         className={props.classNames?.filterHeaderCell}
         style={{
-          position: "absolute",
-          zIndex: 3,
-          insetInlineStart: 0,
-          insetInlineEnd: "auto",
-          top: "100%",
-          bottom: "auto",
+          position: "fixed",
           margin: 0,
-          minWidth: "20rem",
+          minWidth: "min(20rem, calc(100vw - 1rem))",
+          overflowY: "auto",
           padding: "0.5rem",
           background: "Canvas",
           color: "CanvasText",
-          border: "1px solid currentColor",
+          border: SURFACE_BORDER,
         }}
       >
         <AutoFilterForm
           defs={[props.def]}
-          source={source as TableSource<TRow>}
+          source={source}
           labels={props.labels}
           registry={props.registry}
           classNames={props.classNames}
         />
-      </dialog>
+      </div>
     </details>
   );
 }
@@ -274,30 +315,165 @@ export const GroupMoreButton = /* @__PURE__ */ createGroupMoreButton({
   Button: LinkButton,
 });
 
+const MOVE_PANEL: CSSProperties = {
+  position: "fixed",
+  boxSizing: "border-box",
+  margin: 0,
+  overflowY: "auto",
+  minWidth: "12rem",
+  padding: "0.5rem",
+  border: SURFACE_BORDER,
+  borderRadius: "0.375rem",
+  background: "Canvas",
+  color: "CanvasText",
+};
+
+/** The places a row can move to, walked with the arrow keys. */
+function MoveEntries({
+  panelRef,
+  label,
+  items,
+  onChoose,
+  onClose,
+}: Readonly<
+  Pick<RowMoveMenuSlotProps, "label" | "items"> & {
+    panelRef: RefObject<HTMLDivElement | null>;
+    onChoose: (select: () => void) => void;
+    onClose: () => void;
+  }
+>) {
+  const { ref, onKeyDown } = useMenuKeyboard(onClose);
+  return (
+    <div
+      ref={mergeRefs(panelRef, ref)}
+      role="menu"
+      aria-label={label}
+      tabIndex={-1}
+      data-adapttable-part="row-move-menu-content"
+      style={MOVE_PANEL}
+      onKeyDown={onKeyDown}
+    >
+      {items.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          role="menuitem"
+          tabIndex={-1}
+          disabled={item.disabled}
+          title={item.disabledReason}
+          data-adapttable-part="row-move-menu-item"
+          style={{
+            display: "block",
+            width: "100%",
+            minHeight: "2.75rem",
+            textAlign: "start",
+          }}
+          onClick={() => onChoose(item.onSelect)}
+        >
+          {item.label}
+          {item.disabledReason ? (
+            <small style={{ display: "block" }}>{item.disabledReason}</small>
+          ) : null}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** The question before a move; the focus starts on the answer that keeps. */
+function MoveConfirmation({
+  panelRef,
+  confirmation,
+  onFinish,
+}: Readonly<{
+  panelRef: RefObject<HTMLDivElement | null>;
+  confirmation: NonNullable<RowMoveMenuSlotProps["confirmation"]>;
+  onFinish: (action: () => void) => void;
+}>) {
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    cancelRef.current?.focus();
+  }, []);
+  return (
+    <div
+      ref={panelRef}
+      data-adapttable-part="row-move-menu-content"
+      style={MOVE_PANEL}
+    >
+      <div
+        role="alertdialog"
+        aria-label={confirmation.title}
+        data-adapttable-part="row-move-confirmation"
+      >
+        <strong>{confirmation.title}</strong>
+        <p>{confirmation.description}</p>
+        <button type="button" onClick={() => onFinish(confirmation.onConfirm)}>
+          {confirmation.confirmLabel}
+        </button>{" "}
+        <button
+          ref={cancelRef}
+          type="button"
+          onClick={() => onFinish(confirmation.onCancel)}
+        >
+          {confirmation.cancelLabel}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function RowMoveMenu({
   label,
   items,
   confirmation,
 }: Readonly<RowMoveMenuSlotProps>) {
-  const detailsRef = useRef<HTMLDetailsElement>(null);
+  const targetStyle = useMobileTarget();
+  const [open, setOpen] = useState(false);
+  const asking = confirmation !== undefined;
+  const { menuRef, listRef } = useFloatingMenu(
+    open,
+    placeOverlayFromTriggerStart,
+    asking
+  );
   const triggerRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (confirmation && detailsRef.current) detailsRef.current.open = true;
-  }, [confirmation]);
-  const finish = (action: () => void) => {
-    action();
-    if (detailsRef.current) detailsRef.current.open = false;
-    queueMicrotask(() => restoreFocusSoon(triggerRef.current));
+  // A question is answered once: the menu that closes on an answer is not
+  // another one.
+  const answered = useRef(false);
+  // A question opens the menu it is asked in, before its panel takes the focus.
+  useLayoutEffect(() => {
+    if (!asking || !menuRef.current) return;
+    answered.current = false;
+    menuRef.current.open = true;
+  }, [asking, menuRef]);
+  const shut = () => {
+    setOpen(false);
+    if (menuRef.current) menuRef.current.open = false;
   };
-  const finishRef = useRef(finish);
-  finishRef.current = finish;
+  // The closed list cannot hold the focus, so the button takes it first. What a
+  // move opens after that, the question or a dialog of the host's, keeps it.
+  const leave = () => {
+    triggerRef.current?.focus();
+    shut();
+    returnFocus(triggerRef);
+  };
+  const finish = (answer: () => void) => {
+    if (answered.current) return;
+    answered.current = true;
+    leave();
+    answer();
+  };
+  const choose = (select: () => void) => {
+    leave();
+    select();
+  };
+  const finishRef = useLatest(finish);
   // Escape abandons the pending move. It is bound to the document rather than
   // to the dialog so it works wherever focus sits — the same route this kit's
   // filter panel takes for its own dismissal.
   useEffect(() => {
     if (!confirmation) return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.defaultPrevented) return;
       event.preventDefault();
       finishRef.current(confirmation.onCancel);
     };
@@ -305,77 +481,53 @@ function RowMoveMenu({
     return () => {
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [confirmation]);
+  }, [confirmation, finishRef]);
   return (
     <details
-      ref={detailsRef}
+      ref={menuRef}
       data-adapttable-part="row-move-menu"
       style={{ display: "inline-block", position: "relative" }}
+      onToggle={(event) => {
+        const shown = event.currentTarget.open;
+        setOpen(shown);
+        if (shown) {
+          answered.current = false;
+        } else if (confirmation && !answered.current) {
+          // Closed without an answer, by a press outside: the row stays.
+          answered.current = true;
+          confirmation.onCancel();
+        }
+      }}
     >
       <summary
         ref={triggerRef}
         aria-label={label}
         data-adapttable-part="row-move-menu-trigger"
-        style={{ ...REORDER_BUTTON, cursor: "pointer", listStyle: "none" }}
+        style={{
+          ...REORDER_BUTTON,
+          cursor: "pointer",
+          listStyle: "none",
+          ...targetStyle,
+        }}
       >
         ⋮
       </summary>
-      <div
-        role="menu"
-        aria-label={label}
-        data-adapttable-part="row-move-menu-content"
-        style={{
-          position: "absolute",
-          zIndex: 20,
-          insetInlineStart: 0,
-          minWidth: "12rem",
-          padding: "0.5rem",
-          border: "1px solid currentColor",
-          borderRadius: "0.375rem",
-          background: "Canvas",
-          color: "CanvasText",
-        }}
-      >
-        {confirmation ? (
-          <div
-            role="alertdialog"
-            aria-label={confirmation.title}
-            data-adapttable-part="row-move-confirmation"
-          >
-            <strong>{confirmation.title}</strong>
-            <p>{confirmation.description}</p>
-            <button
-              type="button"
-              onClick={() => finish(confirmation.onConfirm)}
-            >
-              {confirmation.confirmLabel}
-            </button>{" "}
-            <button type="button" onClick={() => finish(confirmation.onCancel)}>
-              {confirmation.cancelLabel}
-            </button>
-          </div>
-        ) : (
-          items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="menuitem"
-              disabled={item.disabled}
-              title={item.disabledReason}
-              data-adapttable-part="row-move-menu-item"
-              style={{
-                display: "block",
-                width: "100%",
-                minHeight: "2.75rem",
-                textAlign: "start",
-              }}
-              onClick={item.onSelect}
-            >
-              {item.label}
-            </button>
-          ))
-        )}
-      </div>
+      {confirmation ? (
+        <MoveConfirmation
+          panelRef={listRef}
+          confirmation={confirmation}
+          onFinish={finish}
+        />
+      ) : null}
+      {open && !confirmation ? (
+        <MoveEntries
+          panelRef={listRef}
+          label={label}
+          items={items}
+          onChoose={choose}
+          onClose={leave}
+        />
+      ) : null}
     </details>
   );
 }

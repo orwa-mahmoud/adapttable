@@ -4,8 +4,11 @@
  * The compatibility shell and a feature mount both call this, so a table
  * gets one bundle. The structural host does not import it.
  */
-import { type EditEventHandler } from "@adapttable/core";
-import type { RowEditIcons } from "@adapttable/core/binding";
+import type { EditActivation, EditEventHandler } from "@adapttable/core";
+import {
+  openEditorFromCell,
+  type RowEditIcons,
+} from "@adapttable/core/binding";
 import {
   dirtyMarkerView,
   resolveEditingArming,
@@ -13,6 +16,7 @@ import {
 import {
   computed,
   DestroyRef,
+  ElementRef,
   type Injector,
   type Signal,
 } from "@angular/core";
@@ -37,6 +41,7 @@ import {
   type CellSaveStateInjectOptions,
   injectCellSaveState,
 } from "./saveState";
+import { trackUnitEdits } from "./unitDirtyCells";
 import {
   type EditValidationInjectOptions,
   injectEditValidation,
@@ -141,52 +146,62 @@ export function editingBundleFor<TRow>(options: {
     onValidationFail: options.featureOptions.onValidationFail as
       EditEventHandler<TRow> | undefined,
   };
+  const trackUnit = armed.trackDirty
+    ? trackUnitEdits<TRow>({
+        dirty: tracked,
+        columns: options.columns,
+        injector: options.injector,
+      })
+    : undefined;
+  const saveRow: RowEditHandler<TRow> | undefined =
+    onRowEdit &&
+    ((row, patch) => {
+      const result = onRowEdit(row, patch);
+      trackUnit?.([{ row, rowId: options.live().rowKey(row), patch }], result);
+      return result;
+    });
+  const saveBatch: BatchEditHandler<TRow> | undefined =
+    onBatchEdit &&
+    ((edits) => {
+      const result = onBatchEdit(edits);
+      trackUnit?.(edits, result);
+      return result;
+    });
+  // What a row and a batch both take; `featureHost` stays a getter in each.
+  const shared = {
+    enabled: true,
+    columns: options.columns,
+    onEditStart,
+    onEditCancel,
+    onEditCommit,
+    validateRow: options.featureOptions
+      .validateRow as EditValidationInjectOptions<TRow>["validateRow"],
+    applyEdit: options.featureOptions
+      .applyEdit as EditValidationInjectOptions<TRow>["applyEdit"],
+    formatEditError: options.featureOptions
+      .formatEditError as CellSaveStateInjectOptions<TRow>["formatError"],
+    onEditError: options.featureOptions.onEditError as
+      EditEventHandler<TRow> | undefined,
+    onValidationFail: options.featureOptions.onValidationFail as
+      EditEventHandler<TRow> | undefined,
+    injector: options.injector,
+  };
   const rowEditing = armed.row
     ? injectRowEditing<TRow>({
-        enabled: true,
-        columns: options.columns,
-        onRowEdit,
-        onEditStart,
-        onEditCancel,
-        onEditCommit,
+        ...shared,
+        onRowEdit: saveRow,
         get featureHost() {
           return options.featureHost;
         },
-        validateRow: options.featureOptions
-          .validateRow as EditValidationInjectOptions<TRow>["validateRow"],
-        applyEdit: options.featureOptions
-          .applyEdit as EditValidationInjectOptions<TRow>["applyEdit"],
-        formatEditError: options.featureOptions
-          .formatEditError as CellSaveStateInjectOptions<TRow>["formatError"],
-        onEditError: options.featureOptions.onEditError as
-          EditEventHandler<TRow> | undefined,
-        onValidationFail: options.featureOptions.onValidationFail as
-          EditEventHandler<TRow> | undefined,
-        injector: options.injector,
       })
     : undefined;
   const batch = armed.batch
     ? injectBatchEditing<TRow>({
-        enabled: true,
-        columns: options.columns,
-        onBatchEdit,
-        onEditStart,
-        onEditCancel,
-        onEditCommit,
+        ...shared,
+        onBatchEdit: saveBatch,
         get featureHost() {
           return options.featureHost;
         },
-        validateRow: options.featureOptions
-          .validateRow as EditValidationInjectOptions<TRow>["validateRow"],
-        applyEdit: options.featureOptions
-          .applyEdit as EditValidationInjectOptions<TRow>["applyEdit"],
-        formatEditError: options.featureOptions
-          .formatEditError as CellSaveStateInjectOptions<TRow>["formatError"],
-        onEditError: options.featureOptions.onEditError as
-          EditEventHandler<TRow> | undefined,
-        onValidationFail: options.featureOptions.onValidationFail as
-          EditEventHandler<TRow> | undefined,
-        injector: options.injector,
       })
     : undefined;
   const conflict = injectLiveEditConflict({
@@ -196,6 +211,18 @@ export function editingBundleFor<TRow>(options: {
     batch,
     injector: options.injector,
   });
+  const host = options.injector.get<ElementRef<HTMLElement> | null>(
+    ElementRef,
+    null
+  );
+  if (host) {
+    destroyRef.onDestroy(
+      openEditorFromCell(
+        host.nativeElement,
+        options.featureOptions.editActivation as EditActivation | undefined
+      )
+    );
+  }
   return computed((): EditableCellEditing<TRow> => {
     const labels = options.labels();
     return {

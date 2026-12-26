@@ -194,7 +194,7 @@ describe("injectLiveEditConflict", () => {
     });
   });
 
-  it("clears a canceled cell question and reports only explicit cancellation", () => {
+  it("clears a canceled cell question and reports a cancel, also of a row that left", () => {
     const { input, cell, conflict, cancel } = sessions();
     cell().begin("1", "title", "Ship", ORIGINAL);
     cell().setDraft("Mine");
@@ -215,7 +215,8 @@ describe("injectLiveEditConflict", () => {
     TestBed.tick();
     expect(cell().active).toBeNull();
     expect(conflict().current).toBeNull();
-    expect(cancel).toHaveBeenCalledTimes(1);
+    // An app that locks a row at onEditStart unlocks it here.
+    expect(cancel).toHaveBeenCalledTimes(2);
   });
 
   it("takes untouched row fields and asks only about a typed field", () => {

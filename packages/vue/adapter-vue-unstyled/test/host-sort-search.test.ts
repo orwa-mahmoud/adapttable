@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createApp, defineComponent, h, nextTick } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { urlState } from "../src/url-state";
 
 interface Invoice {
   id: string;
@@ -83,8 +84,7 @@ describe("a host-drawn sort control", () => {
         data: ROWS,
         columns: COLUMNS,
         rowKey: (row) => row.id,
-        urlAdapter: adapter,
-        features: [link.feature],
+        features: [urlState({ adapter: adapter }), link.feature],
       };
       return () => h(DataTable<Invoice>, table);
     });
@@ -95,8 +95,9 @@ describe("a host-drawn sort control", () => {
     ]);
     sort?.set("date", "desc");
     await until(() => rowIds().join() === "2,3,1");
-    expect(adapter.getSearch()).toContain("sortBy=date");
-    expect(adapter.getSearch()).toContain("sortDir=desc");
+    expect(new URLSearchParams(adapter.getSearch()).get("sort")).toBe(
+      "date:desc"
+    );
     expect(sort?.value).toBe("date");
     expect(sort?.direction).toBe("desc");
 
@@ -114,6 +115,27 @@ describe("a host-drawn sort control", () => {
     await until(() => rowIds().join() === "1,3,2");
     expect(sort?.direction).toBe("asc");
   });
+
+  it("reads and changes in one handler what it has just set", async () => {
+    let sort: ReturnType<typeof useSort> | undefined;
+    mount(() => {
+      const link = useTableLink<Invoice>();
+      sort = useSort(link);
+      return () =>
+        h(DataTable<Invoice>, {
+          data: ROWS,
+          columns: COLUMNS,
+          rowKey: (row) => row.id,
+          features: [link.feature],
+        });
+    });
+    await until(() => sort?.ready === true);
+    sort!.value = "amount";
+    expect(sort?.value).toBe("amount");
+    sort!.toggleDirection();
+    expect(sort?.direction).toBe("desc");
+    await until(() => rowIds().join() === "1,3,2");
+  });
 });
 
 describe("a host-drawn search box", () => {
@@ -128,9 +150,8 @@ describe("a host-drawn search box", () => {
         data: ROWS,
         columns: COLUMNS,
         rowKey: (row) => row.id,
-        urlAdapter: adapter,
         searchable: false,
-        features: [link.feature],
+        features: [urlState({ adapter: adapter }), link.feature],
       };
       return () => h(DataTable<Invoice>, table);
     });

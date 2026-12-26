@@ -1,0 +1,47 @@
+@let v = view();
+@if (options().length > 0) {
+  <mat-form-field
+    appearance="outline"
+    class="adapt-material-sort-field"
+    subscriptSizing="dynamic"
+    ><mat-label>{{ v.table.labels().sortBy }}</mat-label
+    ><select
+      matNativeControl
+      class="adapt-material-sort-select"
+      data-adapttable-part="sort-select"
+      [attr.aria-label]="v.table.labels().sortBy"
+      [value]="sorted()?.key ?? ''"
+      (change)="choose($event)"
+    >
+      <option value="">—</option>
+      @for (option of options(); track option.value) {
+        <option
+          [value]="option.value"
+          [selected]="option.value === sorted()?.key"
+        >
+          {{ option.label }}
+        </option>
+      }
+    </select></mat-form-field
+  >
+  @if (v.table.isMobile()) {
+    <button
+      mat-stroked-button
+      type="button"
+      data-adapttable-part="sort-direction"
+      [disabled]="!sorted()"
+      [attr.aria-label]="
+        sorted()?.dir === 'desc'
+          ? v.table.labels().sortAscending
+          : v.table.labels().sortDescending
+      "
+      (click)="reverse()"
+    >
+      {{
+        sorted()?.dir === "desc"
+          ? v.table.labels().sortAscending
+          : v.table.labels().sortDescending
+      }}
+    </button>
+  }
+}

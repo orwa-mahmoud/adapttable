@@ -7,7 +7,7 @@
  */
 import { type PivotConfig, type PivotField } from "@adapttable/core";
 import { EMPTY_PIVOT_CONFIG } from "@adapttable/core/pivot";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -71,7 +71,7 @@ const slots: PivotPanelSlots = {
       ))}
     </select>
   ),
-  Agg: ({ label, value, options, onChange }) => (
+  Agg: ({ label, value, options, optionLabels, onChange }) => (
     <select
       aria-label={label}
       value={value}
@@ -81,7 +81,7 @@ const slots: PivotPanelSlots = {
     >
       {options.map((option) => (
         <option key={option} value={option}>
-          {option}
+          {optionLabels?.[option] ?? option}
         </option>
       ))}
     </select>
@@ -210,6 +210,25 @@ describe("PivotPanelChrome", () => {
     expect(zone("Rows").querySelector('[aria-label="Aggregation"]')).toBeNull();
   });
 
+  it("names the aggregations in the reader's language", () => {
+    render(
+      <PivotPanelChrome
+        fields={FIELDS}
+        config={{
+          ...EMPTY_PIVOT_CONFIG,
+          measures: [{ key: "amount", agg: "sum" }],
+        }}
+        labels={{ selectionSum: "Summe", groupingAverage: "Mittelwert" }}
+        slots={slots}
+        onChange={vi.fn()}
+      />
+    );
+    expect(zone("Measures")).toHaveTextContent("Summe Amount");
+    expect(screen.getByRole("option", { name: "Mittelwert" })).toHaveValue(
+      "avg"
+    );
+  });
+
   it("changes what a measure computes", () => {
     const onChange = vi.fn();
     render(
@@ -243,5 +262,71 @@ describe("PivotPanelChrome", () => {
     );
 
     expect(screen.getByText("Custom")).toBeInTheDocument();
+  });
+});
+
+/** The next frame, by which the focus has settled. */
+const nextFrame = () =>
+  act(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+      })
+  );
+
+describe("the focus as a pivot field moves", () => {
+  const press = async (name: string) => {
+    const button = screen.getByRole("button", { name });
+    act(() => button.focus());
+    fireEvent.click(button);
+    await nextFrame();
+  };
+
+  it("follows a dimension down its zone, then back", async () => {
+    render(
+      <Harness
+        initial={{ ...EMPTY_PIVOT_CONFIG, rows: ["region", "team", "amount"] }}
+      />
+    );
+    await press("Move down Region");
+    expect(
+      screen.getByRole("button", { name: "Move down Region" })
+    ).toHaveFocus();
+    // At the end of the zone only the other way is left.
+    await press("Move down Region");
+    expect(
+      screen.getByRole("button", { name: "Move up Region" })
+    ).toHaveFocus();
+  });
+
+  it("follows a measure, which is drawn anew in its new place", async () => {
+    render(
+      <Harness
+        initial={{
+          ...EMPTY_PIVOT_CONFIG,
+          measures: [
+            { key: "region", agg: "count" },
+            { key: "team", agg: "count" },
+            { key: "amount", agg: "sum" },
+          ],
+        }}
+      />
+    );
+    const up = screen.getByRole("button", { name: /^Move up .*Amount/ });
+    await press(up.textContent);
+    expect(
+      screen.getByRole("button", { name: /^Move up .*Amount/ })
+    ).toHaveFocus();
+  });
+
+  it("goes to the next field when one is removed", async () => {
+    render(
+      <Harness initial={{ ...EMPTY_PIVOT_CONFIG, rows: ["region", "team"] }} />
+    );
+    await press("Remove field Region");
+    expect(document.activeElement?.closest("[data-field]")).toHaveAttribute(
+      "data-field",
+      "Team"
+    );
   });
 });

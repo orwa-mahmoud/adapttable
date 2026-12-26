@@ -12,13 +12,13 @@ exports `DataTable<TRow>`. The props below are the shared core surface
 
 ### Data
 
-| Prop             | Type                                                   | Default  | Description                                                                                                                                                                 |
-| ---------------- | ------------------------------------------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source`         | `TableSource<TRow>`                                    | —        | Data + state contract from `useFrontendData` / `useQuerySource`; adapters make it optional when you pass `data` instead.                                                    |
-| `rowKey`         | `(row: TRow) => string`                                | —        | Stable React key extractor for a row (required).                                                                                                                            |
-| `features`       | `readonly TableFeature<TRow>[]`                        | —        | Compose opt-in features from `@adapttable/<kit>/<feature>` subpaths. The import is the switch, and the only way to arm a feature. See [feature composition](./features.md). |
-| `defaults`       | `Partial<TableQueryParams> & { extra?: ExtraFilters }` | —        | Initial state applied while the URL is silent about a key (e.g. `{ limit: 10, sortBy: "name" }`); the user's changes and explicit URL params win.                           |
-| `paginationMode` | `PaginationMode`                                       | `"auto"` | `"paged"`, `"infinite"`, or `"auto"` (mobile resolves to infinite, desktop to paged). `virtualize()` applies in infinite mode.                                              |
+| Prop             | Type                                                   | Default  | Description                                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source`         | `TableSource<TRow>`                                    | —        | Data + state contract from `useFrontendData` / `useQuerySource`; adapters make it optional when you pass `data` instead.                                                     |
+| `rowKey`         | `(row: TRow) => string`                                | —        | Stable React key extractor for a row (required).                                                                                                                             |
+| `features`       | `readonly TableFeature<TRow>[]`                        | —        | Compose opt-in features from `@adapttable/<kit>/<feature>` subpaths. The import is the switch, and the only way to arm a feature. See [feature composition](./features.md).  |
+| `defaults`       | `Partial<TableQueryParams> & { extra?: ExtraFilters }` | —        | Initial state applied while the URL is silent about a key (e.g. `{ limit: 10, sortLevels: [{ key: "name", dir: "asc" }] }`); the user's changes and explicit URL params win. |
+| `paginationMode` | `PaginationMode`                                       | `"auto"` | `"paged"`, `"infinite"`, or `"auto"` (mobile resolves to infinite, desktop to paged). `virtualize()` applies in infinite mode.                                               |
 
 Feature factory options are not `DataTable` props. For example, compose
 `columnMenu()`, `filters(defs)`, `editing(save)` or `virtualize()` in
@@ -52,7 +52,14 @@ per-column aggregation choices.
 | `onColumnLayoutChange` | `(next: ColumnLayoutState) => void` | —       | Change handler for the controlled column layout.                                                                               |
 | `defaultColumnLayout`  | `Partial<ColumnLayoutState>`        | —       | Initial column layout for the uncontrolled mode.                                                                               |
 | `maxHeight`            | `number`                            | —       | Fixed-height scroll box (px) enabling sideways scrolling + column pinning; omit for page scroll.                               |
-| `sortByOptions`        | `SortByOption[]`                    | —       | Options for a mobile sort-by select.                                                                                           |
+| `sortByOptions`        | `SortByOption[]`                    | —       | Options for the **Sort by** select of `cards()`.                                                                               |
+
+A passed layout is applied by a layout feature. `columnLayout()` from
+`@adapttable/<kit>/column-layout` applies its hidden columns, order, pins, widths
+and names and draws no control; `columnMenu()`, `resizableColumns()`,
+`fitColumns()`, `collapsibleColumnGroups()`, `contextMenu()` and `savedViews()`
+apply it too. A table with none of them applies none of the layout, and
+says so in development.
 
 Rename persistence is the Columns menu's option: `columnMenu({ onRename })` from
 `@adapttable/<kit>/column-menu` receives `(key, name)` for a `renameable`
@@ -63,7 +70,7 @@ column's accepted display name.
 | Prop                | Type         | Default | Description                                                                                       |
 | ------------------- | ------------ | ------- | ------------------------------------------------------------------------------------------------- |
 | `onClearFilters`    | `() => void` | —       | Clear-filters handler used by the panel + chip strip (built-in `clearExtras` fallback otherwise). |
-| `searchable`        | `boolean`    | `true`  | Render the built-in search box; pass `false` to hide it.                                          |
+| `searchable`        | `boolean`    | `true`  | Whether `search()` draws its box; `false` hides it.                                               |
 | `pager`             | `boolean`    | `true`  | Render the built-in pager; `false` leaves it out while the table keeps paging.                    |
 | `searchPlaceholder` | `string`     | —       | Placeholder for the search input.                                                                 |
 | `searchDebounceMs`  | `number`     | `300`   | Debounce in ms for committing the search input to the source.                                     |
@@ -77,11 +84,13 @@ Options of the `filters` feature from `@adapttable/<kit>/filters`.
 | `mode`         | `"popover" \| "drawer" \| "header"` | `"popover"` | Container for a composed `filters()` feature. Popover: anchored card, no backdrop. Drawer: panel + backdrop. Header: per-column icons; hides the Filters button unless the AND/OR tree is on (`toolbarShowsFilters`). |
 | `filterLabels` | `Record<string, ChipLabelResolver>` | —           | Per-filter-key chip label resolvers. Declarative `filters()` definitions derive them automatically; needed only for hand-drawn JSX filters (or to override a derived label).                                          |
 | `extraChips`   | `ActiveFilterChip[]`                | —           | Extra chips driven by non-URL state, merged with the derived chips.                                                                                                                                                   |
-| `fields`       | `boolean`                           | `true`      | Mount the per-field Filters form; `false` keeps only the AND/OR tree in that chrome.                                                                                                                                  |
+| `fields`       | `boolean`                           | `true`      | Mount the per-field Filters form; `false` keeps only the AND/OR tree in that chrome. With `headerFilters()` the form leaves the panel while the table draws header cells; `true` keeps it.                            |
 
 #### `headerFilters(options?)`
 
 Options of the `headerFilters` feature from `@adapttable/<kit>/header-filters`.
+Their type in Vue is `HeaderFiltersOptions`, exported by the same entry and by
+`@adapttable/vue/features`.
 
 | Option          | Type      | Default | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | --------------- | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -91,40 +100,41 @@ Options of the `headerFilters` feature from `@adapttable/<kit>/header-filters`.
 
 Selection turns on with the `selection(options?)` feature from
 `@adapttable/<kit>/selection` (`selectedIds`, `onSelectionChange`, `getId`,
-`defaultSelectedIds`). Core's option type is `SelectionFeatureOptions`.
-Angular's is `SelectionOptions`. Vue's is `VueSelectionOptions`, and its ids
-may be a ref or a getter. See [selection](./selection.md).
+`defaultSelectedIds`). Its option type is `SelectionFeatureOptions` in every
+binding; `selectedIds` may be a ref or a getter in Vue, and a signal in
+Angular. See [selection](./selection.md).
 
 | Prop               | Type                       | Default          | Description                                                                                                                                                                                                               |
 | ------------------ | -------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rowActionsLayout` | `RowActionsLayout`         | `"buttons"`      | How the trailing actions column renders. Omit or `"buttons"` keeps today's horizontal strip. `"menu"` collapses visible actions into a 3-dot menu using each kit's own Menu. Ignored when `renderRowActions` is set.      |
+| `rowActionsLayout` | `RowActionsLayout`         | `"buttons"`      | How the trailing actions column renders. Omit or `"buttons"` for a horizontal strip. `"menu"` collapses visible actions into a 3-dot menu using each kit's own Menu. Ignored when `renderRowActions` is set.              |
 | `renderRowActions` | `RowActionsRenderer<TRow>` | —                | Replace the trailing actions cell (desktop and mobile cards). Receives the resolved action list (host + built-in duplicate / delete / pin). The column still only appears when there are row actions or row-mode editing. |
 | `confirm`          | `ConfirmHandler`           | `window.confirm` | Confirmation handler for actions that declare a `confirm` block. Where no dialog exists (SSR, some webviews), the default DENIES the action and dev-warns — pass your own handler for dialogless environments.            |
 
 ### Appearance & chrome
 
-| Prop                  | Type                                                            | Default         | Description                                                                                                                                                                                                                       |
-| --------------------- | --------------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tableLabel`          | `string`                                                        | —               | Accessible label for the table.                                                                                                                                                                                                   |
-| `labels`              | `TableLabels`                                                   | English         | Pre-translated label overrides; missing keys fall back to English defaults.                                                                                                                                                       |
-| `dir`                 | `"ltr" \| "rtl"`                                                | `"ltr"`         | Text direction.                                                                                                                                                                                                                   |
-| `locale`              | `string`                                                        | —               | Active locale tag (e.g. `"ar"`, `"ar-EG"`) driving per-column `i18n` data-path resolution.                                                                                                                                        |
-| `density`             | `"comfortable" \| "compact"`                                    | `"comfortable"` | Row density; each adapter maps it to its kit's table size. With `densityChooser()` composed, omit this to let the feature own uncontrolled state; pass it to control density and pair with `onDensityChange` to observe requests. |
-| `onDensityChange`     | `(next: "comfortable" \| "compact") => void`                    | —               | Called when the user picks a density.                                                                                                                                                                                             |
-| `renderCard`          | `(row, card) => ReactNode`                                      | —               | Replace a mobile card's body; the shell keeps selection, actions and expansion. See [mobile](./mobile.md).                                                                                                                        |
-| `mobileBreakpoint`    | `number`                                                        | `768`           | Width (px) at or below which the card layout takes over and `paginationMode="auto"` scrolls. See [mobile](./mobile.md).                                                                                                           |
-| `forceMobile`         | `boolean`                                                       | viewport        | Force the mobile layout instead of resolving from the viewport.                                                                                                                                                                   |
-| `toolbar`             | `ReactNode`                                                     | —               | Inline toolbar slot for custom controls (view toggles, etc.).                                                                                                                                                                     |
-| `toolbarSlots`        | `ToolbarSlots`                                                  | —               | Toolbar end regions: `start` (ahead of everything) and `end` (after everything). `toolbar` stays the middle region.                                                                                                               |
-| `skeletonRows`        | `number`                                                        | page size       | Number of skeleton rows while loading.                                                                                                                                                                                            |
-| `stickyHeader`        | `boolean`                                                       | `false`         | Keep the desktop table header sticky while scrolling.                                                                                                                                                                             |
-| `stickyToolbar`       | `boolean`                                                       | `stickyHeader`  | Keep search and page-size pinned with the header on page-scroll tables. Pass `false` to let the toolbar scroll away.                                                                                                              |
-| `stickyTop`           | `number`                                                        | `0`             | Inset in px for the sticky header (and the sticky toolbar) so they clear an app bar.                                                                                                                                              |
-| `scrollToTopOnChange` | `boolean`                                                       | `true`          | Scroll back to the table when search/filter/page changes.                                                                                                                                                                         |
-| `scrollTopGap`        | `number`                                                        | `8`             | Extra gap below sticky chrome when scrolling back.                                                                                                                                                                                |
-| `isCellFlashing`      | `(rowId: string, columnKey: string) => boolean`                 | —               | Mark cells a patch just changed (`data-flash` on the cell and on the matching card value). Pair with `useChangedCellFlash` from `@adapttable/react/stream`. Omit and nothing is marked. See [realtime](./realtime.md).            |
-| `summaryRow`          | `(rows: readonly TRow[]) => Partial<Record<string, ReactNode>>` | —               | Map the current page's rows to per-column footer summary cells.                                                                                                                                                                   |
-| `tableFooter`         | `ReactNode`                                                     | —               | Free slot under the table, above the pager. Not the column-aligned summary row.                                                                                                                                                   |
+| Prop                  | Type                                                            | Default         | Description                                                                                                                                                                                                                         |
+| --------------------- | --------------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tableLabel`          | `string`                                                        | —               | Accessible label for the table.                                                                                                                                                                                                     |
+| `labels`              | `TableLabels`                                                   | English         | Pre-translated label overrides; missing keys fall back to English defaults.                                                                                                                                                         |
+| `dir`                 | `"ltr" \| "rtl"`                                                | `"ltr"`         | Text direction.                                                                                                                                                                                                                     |
+| `locale`              | `string`                                                        | —               | Active locale tag (e.g. `"ar"`, `"ar-EG"`) driving per-column `i18n` data-path resolution.                                                                                                                                          |
+| `density`             | `"comfortable" \| "compact"`                                    | `"comfortable"` | Row density; each adapter maps it to its kit's table size. With `densityChooser()` composed, omit this and the feature keeps the choice in the URL; pass it to control density and pair with `onDensityChange` to observe requests. |
+| `defaultDensity`      | `"comfortable" \| "compact"`                                    | `"comfortable"` | The density an uncontrolled table starts at. A density in the URL comes first. See [density](./toolbar-and-view-controls.md#density).                                                                                               |
+| `onDensityChange`     | `(next: "comfortable" \| "compact") => void`                    | —               | Called when the user picks a density.                                                                                                                                                                                               |
+| `renderCard`          | `(row, card) => ReactNode`                                      | —               | Replace a mobile card's body; the shell keeps selection, actions and expansion. See [mobile](./mobile.md).                                                                                                                          |
+| `mobileBreakpoint`    | `number`                                                        | `768`           | Width (px) at or below which the card layout takes over and `paginationMode="auto"` scrolls. See [mobile](./mobile.md).                                                                                                             |
+| `forceMobile`         | `boolean`                                                       | viewport        | Force the mobile layout instead of resolving from the viewport.                                                                                                                                                                     |
+| `toolbar`             | `ReactNode`                                                     | —               | Inline toolbar slot for custom controls (view toggles, etc.).                                                                                                                                                                       |
+| `toolbarSlots`        | `ToolbarSlots`                                                  | —               | Toolbar end regions: `start` (ahead of everything) and `end` (after everything). `toolbar` stays the middle region.                                                                                                                 |
+| `skeletonRows`        | `number`                                                        | page size       | Number of skeleton rows while loading.                                                                                                                                                                                              |
+| `stickyHeader`        | `boolean`                                                       | `false`         | Keep the desktop table header sticky while scrolling.                                                                                                                                                                               |
+| `stickyToolbar`       | `boolean`                                                       | `stickyHeader`  | Keep search and page-size pinned with the header on page-scroll tables. Pass `false` to let the toolbar scroll away.                                                                                                                |
+| `stickyTop`           | `number`                                                        | `0`             | Inset in px for the sticky header (and the sticky toolbar) so they clear an app bar.                                                                                                                                                |
+| `scrollToTopOnChange` | `boolean`                                                       | `true`          | Scroll back to the table when search/filter/page changes.                                                                                                                                                                           |
+| `scrollTopGap`        | `number`                                                        | `8`             | Extra gap below sticky chrome when scrolling back.                                                                                                                                                                                  |
+| `isCellFlashing`      | `(rowId: string, columnKey: string) => boolean`                 | —               | Mark cells a patch just changed (`data-flash` on the cell and on the matching card value). Pair with `useChangedCellFlash` from `@adapttable/react/stream`. Omit and nothing is marked. See [realtime](./realtime.md).              |
+| `summaryRow`          | `(rows: readonly TRow[]) => Partial<Record<string, ReactNode>>` | —               | Map the current page's rows to per-column footer summary cells.                                                                                                                                                                     |
+| `tableFooter`         | `ReactNode`                                                     | —               | Free slot under the table, above the pager. Not the column-aligned summary row.                                                                                                                                                     |
 
 ### Feature options
 
@@ -135,7 +145,7 @@ Options of the `editing` feature from `@adapttable/<kit>/editing`.
 | Option               | Type                                                     | Default         | Description                                                                                                                                         |
 | -------------------- | -------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `onEditStart`        | `EditEventHandler<TRow>`                                 | —               | Observe an editor opening (cell, row or batch). Cannot change the outcome.                                                                          |
-| `onEditCancel`       | `EditEventHandler<TRow>`                                 | —               | Observe a cancel. Not fired when a successful commit merely closes the editor.                                                                      |
+| `onEditCancel`       | `EditEventHandler<TRow>`                                 | —               | Observe a cancel, or an editor closed because its row left the table. Not fired when a successful commit merely closes the editor.                  |
 | `onEditCommit`       | `EditEventHandler<TRow>`                                 | —               | Observe a value reaching the host, after parse and validation.                                                                                      |
 | `onValidationFail`   | `EditEventHandler<TRow>`                                 | —               | Observe a validator refusing a value; the editor stays open.                                                                                        |
 | `onEditError`        | `EditEventHandler<TRow>`                                 | —               | Observe a save promise rejecting.                                                                                                                   |
@@ -147,16 +157,21 @@ Options of the `editing` feature from `@adapttable/<kit>/editing`.
 | `applyEdit`          | `(row: TRow, columnKey: string, value: unknown) => TRow` | shallow spread  | How an edit is applied to a row for `validateRow` to judge; pass it when a column reads a nested path.                                              |
 | `onEditRollback`     | `(previous: TRow, columnKey: string) => void`            | —               | Put a row back after a rejected save. Without it the cell is marked failed and the value stays.                                                     |
 | `formatEditError`    | `(error: unknown) => string`                             | —               | Turn a rejected save into the sentence its cell shows.                                                                                              |
+| `onDirtyChange`      | `(dirty: DirtyEdits) => void`                            | —               | Told the unsaved-edit count and the functions that settle edits, on mount and on change.                                                            |
+| `dirtyIndicators`    | `boolean`                                                | `false`         | Mark unsaved cells and rows.                                                                                                                        |
+| `editHistory`        | `boolean \| EditHistoryOptions`                          | `false`         | Keep edits for undo and redo.                                                                                                                       |
+| `rowEditIcons`       | `RowEditIcons`                                           | the kit's icons | Icons for a row's edit, save and cancel controls.                                                                                                   |
 
 #### `cellNavigation(options?)`
 
 Options of the `cellNavigation` feature from `@adapttable/<kit>/cell-navigation`.
 
-| Option    | Type                                | Default | Description                                                                                                                                             |
-| --------- | ----------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onPaste` | `(edits: CellEdit<TRow>[]) => void` | —       | Ctrl/Cmd+V with the clipboard parsed into cell edits. Requires `cellNavigation()`. Omit it and each edit goes through the composed `editing()` handler. |
-| `onFill`  | `(edits: CellEdit<TRow>[]) => void` | —       | Fill handle drag or Ctrl/Cmd+D. Requires `cellNavigation()`. Same contract as `onPaste`.                                                                |
-| `onCut`   | `(range: CellRange) => void`        | —       | Ctrl/Cmd+X, after the clipboard accepted the copy. Requires `cellNavigation()`. The table clears nothing itself.                                        |
+| Option          | Type                                 | Default | Description                                                                                                                                             |
+| --------------- | ------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onPaste`       | `(edits: CellEdit<TRow>[]) => void`  | —       | Ctrl/Cmd+V with the clipboard parsed into cell edits. Requires `cellNavigation()`. Omit it and each edit goes through the composed `editing()` handler. |
+| `onFill`        | `(edits: CellEdit<TRow>[]) => void`  | —       | Fill handle drag or Ctrl/Cmd+D. Requires `cellNavigation()`. Same contract as `onPaste`.                                                                |
+| `onCut`         | `(range: CellRange) => void`         | —       | Ctrl/Cmd+X, after the clipboard accepted the copy. Requires `cellNavigation()`. The table clears nothing itself.                                        |
+| `onRangeChange` | `(range: CellRange \| null) => void` | —       | Told the selected rectangle on mount and on change; `null` for a single cell.                                                                           |
 
 #### `grouping(groupBy, extras?)`
 
@@ -166,8 +181,9 @@ Options of the `grouping` feature from `@adapttable/<kit>/grouping` (`GroupingEx
 | --------------------------- | --------------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `onGroupByChange`           | `(groupBy: readonly string[]) => void`                          | —            | Notified after a grouping change, with the keys as a list. The chrome always applies the change itself; take full control via `source.setGroupBy`. |
 | `groupAggregates`           | `(rows: readonly TRow[]) => Partial<Record<string, ReactNode>>` | —            | Per-group aggregate cells — **same signature as `summaryRow`**. Called with each group's leaf rows.                                                |
+| `defaultCollapsedGroupIds`  | `readonly string[]`                                             | —            | Group keys that start closed, while the table holds the state.                                                                                     |
 | `collapsedGroupIds`         | `readonly string[]`                                             | —            | Controlled collapsed group keys (ephemeral — not URL-synced).                                                                                      |
-| `onCollapsedGroupIdsChange` | `(ids: string[]) => void`                                       | —            | Controlled collapse channel; uncontrolled mode uses internal state.                                                                                |
+| `onCollapsedGroupIdsChange` | `(ids: string[]) => void`                                       | —            | Told the closed groups on every change; pair it with `collapsedGroupIds` to hold them.                                                             |
 | `groupSort`                 | `GroupSort<TRow>`                                               | source order | Order groups within their parent: `"label"`, `"label-desc"`, `"count"`, `"count-desc"`, or a comparator.                                           |
 | `groupFilter`               | `(group: GroupNode<TRow>) => boolean`                           | —            | Keep only the groups this answers true for, at every level. Row filters run first.                                                                 |
 | `groupFooters`              | `boolean`                                                       | —            | Close every group with a footer row carrying its aggregates. Needs `groupAggregates`.                                                              |
@@ -177,28 +193,36 @@ Options of the `grouping` feature from `@adapttable/<kit>/grouping` (`GroupingEx
 
 #### `tree(options)`
 
-Options of the `tree` feature from `@adapttable/<kit>/tree`.
+Options of the `tree` feature from `@adapttable/<kit>/tree`. Their type in React
+and Vue is `TreeFeatureOptions`, on the binding's `/features` entry.
 
-| Option                | Type                      | Default | Description                                                |
-| --------------------- | ------------------------- | ------- | ---------------------------------------------------------- |
-| `hasChildren`         | `(row: TRow) => boolean`  | —       | Whether a row has children not fetched yet (server trees). |
-| `expandedIds`         | `readonly string[]`       | —       | Controlled tree expansion: the ids currently open.         |
-| `onExpandedIdsChange` | `(ids: string[]) => void` | —       | Fired after the table opens or closes a node.              |
+| Option                | Type                                          | Default      | Description                                                |
+| --------------------- | --------------------------------------------- | ------------ | ---------------------------------------------------------- |
+| `getChildren`         | `(row: TRow) => readonly TRow[] \| undefined` | —            | A row's children, in nested data.                          |
+| `getParentId`         | `(row: TRow) => string \| null \| undefined`  | —            | The id of a row's parent, in a flat list.                  |
+| `hasChildren`         | `(row: TRow) => boolean`                      | —            | Whether a row has children not fetched yet (server trees). |
+| `defaultExpandedIds`  | `readonly string[]`                           | —            | Nodes that start open, while the table holds the state.    |
+| `expandedIds`         | `readonly string[]`                           | —            | Controlled tree expansion: the ids currently open.         |
+| `onExpandedIdsChange` | `(ids: string[]) => void`                     | —            | Fired after the table opens or closes a node.              |
+| `treeColumn`          | `string`                                      | first column | Key of the column that carries the chevron.                |
+| `onLoadChildren`      | `(row: TRow) => void \| Promise<void>`        | —            | Load a branch when it first opens.                         |
 
 ### Virtualization
 
 Options of `virtualize({ … })` from `@adapttable/<kit>/virtualize`.
 
-| Option                | Type     | Default | Description                                                    |
-| --------------------- | -------- | ------- | -------------------------------------------------------------- |
-| `estimateRowSize`     | `number` | `56`    | Desktop row-size estimate in px.                               |
-| `estimateCardSize`    | `number` | `132`   | Mobile card-size estimate in px.                               |
-| `virtualOverscan`     | `number` | `8`     | Extra rows/cards rendered before and after the virtual window. |
-| `virtualScrollMargin` | `number` | —       | Override for the measured window-mode list offset.             |
+| Option                | Type      | Default | Description                                                    |
+| --------------------- | --------- | ------- | -------------------------------------------------------------- |
+| `virtualizeColumns`   | `boolean` | `false` | Window the columns too.                                        |
+| `estimateRowSize`     | `number`  | `56`    | Desktop row-size estimate in px.                               |
+| `estimateCardSize`    | `number`  | `132`   | Mobile card-size estimate in px.                               |
+| `virtualOverscan`     | `number`  | `8`     | Extra rows/cards rendered before and after the virtual window. |
+| `virtualScrollMargin` | `number`  | —       | Override for the measured window-mode list offset.             |
 
 ### URL & persistence
 
-URL props (`urlSync`, `urlKey`, `urlAdapter`) and the `data` tier live on
+`urlState({ key, adapter })` from `@adapttable/<kit>/url-state` keeps the view in the
+address bar; see [URL state](./url-state.md). The `data` tier lives on
 the adapter components, not the core prop surface — see
 [Adapter extras](#adapter-extras) and [URL-synced state](./url-state.md). A
 server table passes a `useServerData` source; its callback, like
@@ -245,7 +269,8 @@ feature-id order. It publishes through `FeatureStateScope` under a
 `FeatureStateKey` from `featureStateKey`, and anything below reads it with
 `useFeatureState`. A provider sits above the chrome, so it reads the live rows
 and labels through `useTableRuntime` (`TableRuntime`, `TableRuntimeView`) rather than being handed
-them (`featureIds()`, optional `query` for page/search/sort); chrome offers them with `usePublishTableRuntime(reader)` (`TableRuntimeReader`: `rows()`, `labels()` and `view()`, called from handlers, so the view is built only when read). A feature also fills
+them (`featureIds()`, optional `query` for page/search/sort, and `subscribe(listener)`, which
+reports each commit of the table to a feature that is not drawn with it); chrome offers them with `usePublishTableRuntime(reader)` (`TableRuntimeReader`: `rows()`, `labels()` and `view()`, called from handlers, so the view is built only when read). The feature that brings the provider brings the runtime as well: `TABLE_RUNTIME_RENDER` in its `renders`. `groupingPanel()`, `rowReorder()`, `useTableLink()` and `tableAgent()` do; a table whose features read none builds none, and `useTableRuntime` says so in development. A feature also fills
 named positions: `renders` is a list of `FeatureRender` entries, each pairing a
 `FeatureSlotKey` from `featureSlotKey` with what to draw — built with
 `slotRender`, which keeps the props typed — chrome asks through `FeatureSlot`.
@@ -278,13 +303,25 @@ focus restoration and the commit announcement without drawing an input in core.
 `SharedTableRenderProps.onRenameColumn` carries the same commit channel to
 semantic-table header controls; Ant Design intentionally uses the menu path.
 
+A kit whose own table places pinned columns (Ant Design's fixed columns) builds
+its layout features over `NATIVE_PINS_LAYOUT_RENDER`, a `ColumnLayoutRender`
+that loads no pin geometry: `columnLayoutOver`, `columnMenuOver`,
+`resizableColumnsOver`, `fitColumnsOver`, `collapsibleColumnGroupsOver`,
+`contextMenuOver` and `savedViewsOver` take it first, then the feature's own
+options, and `createAdapterContextMenuOver(layout, ContextMenu)` binds a kit's
+menu the same way.
+
 Adapter authors bind those slots without copying feature lifecycle through
 `createAdapterEditingFeatures`, `createAdapterFiltersFeature`,
 `createAdapterGroupingFeature`, `createAdapterRowDetailFeatures`,
 `createAdapterRowReorderFeature`, `createAdapterContextMenuFeature`,
-`createAdapterCommandPaletteFeature` and
-`createAdapterAgentApprovalFeature`. Each accepts kit-owned
-`AdapterFeatureComponent`s and returns ordinary feature factories. Editing
+`createAdapterCommandPaletteFeature`,
+`createAdapterExportCsvFeature` (an `AdapterExportCsvFeature`),
+`createAdapterTreeFeature` (`AdapterTreeComponents` in, `AdapterTreeFeature`
+out) and `createAdapterAgentApprovalFeature`. Each accepts kit-owned
+`AdapterFeatureComponent`s and returns ordinary feature factories, whose
+row-aware ones are `RowTypedFactory`s: `RowTypedEditingFeatures` and
+`RowTypedRowDetailFeatures` name the two that return several. Editing
 also comes one feature at a time — `createAdapterEditing(EditableCell)`,
 `createAdapterRowEditing(EditableCell, RowEditActions)`,
 `createAdapterBatchEditing(EditableCell, BatchEditBar)`,
@@ -340,7 +377,7 @@ its strip state as `GROUPING_PANEL_VIEW_STATE`, and the tree its
 hierarchy as `TREE_STATE` (`TreeState`), and the live column layout its
 sizing actions as `COLUMN_SIZING_STATE` (`ColumnSizingState`); `SAVED_VIEWS` (`SavedViewsSlotProps`),
 `GRID_FOCUS_ANNOUNCER`, the filter surfaces `FILTER_POPOVER` / `FILTER_DRAWER`
-(`FilterOverlaySlotProps`) with `FiltersFormSlotProps` and
+(`FilterOverlaySlotProps`) with `FiltersFormSlotProps`, `FILTERS_CONTROL` (the toolbar's Filters button) and
 `ActiveFilterChipsSlotProps`, and `CHROME_BODY` (`ChromeBodySlotProps`), which
 `virtualize` fills with the windowed body a plain table never downloads —
 `ChromeBodyGate` is what asks for it, falling back to the plain body. A kit
@@ -353,7 +390,10 @@ view. `KEYED_WINDOW_RENDER` is that window as a ready fill, for a kit whose own
 pages from its native virtual table). `@adapttable/react/adapter` and
 `@adapttable/react/window` export `KEYED_WINDOW_RENDER` and
 `useKeyedVirtualization` as the same values. A plain table that does not
-import them does not download the window. Find reaches a match outside the window through `RowScrollContext`: the
+import them does not download the window. `FEATURE_NOTICES_RENDER`, from
+`@adapttable/react/adapter`, raises the notices of features that cannot run; a
+kit whose own `virtualize`, `rowPinning`, `grouping`, `exportCsv` or editing
+feature starts from core's factory adds it to that feature's `renders`. Find reaches a match outside the window through `RowScrollContext`: the
 `virtualize` body provides it, and a kit that renders its own body provides it
 above its find stage with a scroll for its own window.
 A kit dresses a core feature with its own parts through `extendFeature`.
@@ -386,24 +426,26 @@ Factories: `feature` (ad-hoc) · `rowReorder` · `rowPinning` · `cellSpan` (`Ce
 `rowEditing` · `batchEditing` · `editHistory` · `dirtyIndicators` ·
 `grouping` · `tree` · `virtualize` · `columnMenu` · `resizableColumns` ·
 `columnGroups` · `collapsibleColumnGroups` · `exportCsv` · `cellNavigation` ·
-`findInTable` · `fullscreen` · `commandPalette` · `contextMenu` · `sidePanel` · `bulkActions` ·
+`findInTable` · `fullscreen` · `commandPalette` · `contextMenu` · `sidePanel` · `selection` · `bulkActions` ·
 `filters` · `filterTypes` · `headerFilters` · `savedViews` · `selectionStats` ·
 `densityChooser` · `print` · `statusBar` · `undoRedoButtons` · `multiSort` ·
 `fitColumns` · `columnSelectionCheckbox` · `rowActions` · `pinnedSummaryRows` ·
 `groupingPanel`.
 
-Kit `/pivot` re-exports `PivotPanel` plus the `@adapttable/core/pivot` engine.
+Kit `/pivot` re-exports `PivotPanel` plus the `@adapttable/react/pivot` engine.
+Unstyled and shadcn also export `DataTableClassNames` there, the type of the
+panel's `classNames`.
 
 ## ColumnDef
 
 | Prop                 | Type                                                                                 | Default       | Description                                                                                                                                                                                                                                                              |
 | -------------------- | ------------------------------------------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `key`                | `string`                                                                             | —             | Unique id (required); also the backend `sortBy` value and — absent `accessor`/`Cell` — the row's dot-path for the cell value.                                                                                                                                            |
+| `key`                | `string`                                                                             | —             | Unique id (required); also the sort key a backend receives and — absent `accessor`/`Cell` — the row's dot-path for the cell value.                                                                                                                                       |
 | `header`             | `ReactNode`                                                                          | humanized key | Header content; omit it and the header derives from `key` (`"hiredAt"` → "Hired At").                                                                                                                                                                                    |
 | `renderHeader`       | `(ctx: ColumnHeaderContext<TRow>) => ReactNode`                                      | —             | Replace the header caption. The cell still owns sort, resize and the menu; `ctx.controller` exposes them.                                                                                                                                                                |
 | `renderFooter`       | `(ctx: ColumnFooterContext<TRow>) => ReactNode`                                      | —             | Replace one summary-row cell. `value` is the `summaryRow` result for this key.                                                                                                                                                                                           |
 | `headerTooltip`      | `string`                                                                             | —             | Native tooltip on the header caption.                                                                                                                                                                                                                                    |
-| `renameable`         | `boolean`                                                                            | `false`       | Offer the kit-native Rename column action when the table also has `onColumnRename`.                                                                                                                                                                                      |
+| `renameable`         | `boolean`                                                                            | `false`       | Offer the kit-native Rename column action when the table composes `columnMenu({ onRename })`.                                                                                                                                                                            |
 | `headerActions`      | `ReactNode`                                                                          | —             | Host controls after the caption, before the resize handle.                                                                                                                                                                                                               |
 | `group`              | `string \| readonly string[]`                                                        | —             | Presentational header group shortcut. A string is one level; a path stacks rows. Contiguous same-path columns merge; a reorder splits the group. Prefer a `ColumnGroupDef` with `children` when the group has collapse options. See [column groups](./column-groups.md). |
 | `groupShow`          | `ColumnGroupShow` (`"open" \| "closed" \| "always"`)                                 | `"open"`      | When this leaf sits under a collapsible group: expanded only, collapsed only, or both.                                                                                                                                                                                   |
@@ -460,7 +502,7 @@ A parent header with `children`. Collapse options live here, not on the table.
 | `collapsedKey`    | `string`                                   | —          | Leaf `key` to keep when this group is collapsed. Omit with `collapsedRender` omitted for an arrow stub. |
 | `collapsedRender` | `(row: TRow) => DisplayValue \| undefined` | —          | Cell shown for every row while collapsed. Takes precedence over `collapsedKey`.                         |
 | `marryChildren`   | `boolean`                                  | `true`     | Keep these children adjacent through reorder. The flat `group` shortcut still splits on drag.           |
-| `align`           | `"start" \| "center" \| "end"`             | `"center"` | Spanning header alignment. Omit and it stays `"center"` — the previous hardcoded look.                  |
+| `align`           | `"start" \| "center" \| "end"`             | `"center"` | Alignment of the spanning header.                                                                       |
 | `headerTooltip`   | `string`                                   | —          | Optional native tooltip. The collapse chevron does not show one.                                        |
 
 `ColumnInput<TRow>` is `ColumnDef<TRow> \| ColumnGroupDef<TRow>`. See
@@ -507,6 +549,12 @@ shell to draw the cards), publish them on the chrome through the
 `VIEWS_LIVE` stage, and draw a host mode through the `VIEW_BODY` slot
 (`ViewBodySlotProps`, `ViewBodyDraw`). `itemsPerLineByWidth` reads items per
 line from a line's width when the layout is drawn line by line.
+`CoreCustomLayoutView` is what a host layout draws from in every binding,
+`CoreCustomLayoutItemProps` what each item carries and
+`CoreCustomLayoutVirtual` its window of `CustomLayoutLine` entries.
+`measuredItemsPerLine` counts the items on a drawn line (found by
+`VIEW_ITEM_SELECTOR`), and `pageItemsOf` is how many of them Page Up and Page
+Down move by.
 
 React and Vue compose `views` (`ViewsOptions`, `ViewModeDef`) from their
 `./features` entry; a host mode's `CustomLayoutRender` (a React render
@@ -561,7 +609,8 @@ the same map on the page (`PaginatedResponse.facets`,
 `FilterChromeMode` / `toolbarShowsFilters`): each adapter mounts a
 per-column filter icon (the `FILTER_HEADER` slot) on the same extra bag and
 hides the toolbar Filters button unless `source.setFilterTree` is set, so
-the AND/OR tree still has a chrome. The shared layout is `FilterHeaderChrome`
+the AND/OR tree still has a chrome. On cards, which have no header cells, the
+button stays and its panel draws the fields. The shared layout is `FilterHeaderChrome`
 / `FilterHeaderControlChrome` / `FilterHeaderChromeProps` /
 `FilterHeaderControlChromeProps` / `FilterHeaderClassNames` /
 `FilterHeaderSlots` / `FilterHeaderSearchProps` / `FilterHeaderSelectProps`
@@ -611,7 +660,9 @@ registry, and the other React kits' `filtersWith` calls
 
 `filtersDeclared(widgets, specs)` is the opt-in beside `filtersWith`.
 `filterEngineForDeclared(widgets, specs)` builds the engine from `specs`
-alone; specs carried on a widget are not added. Vue's `filtersOn(engine)`
+alone; specs carried on a widget are not added, and
+`filterRulesForDeclared(widgets, specs)` is that engine without
+`createTableFilters`. Vue's `filtersOn(engine)`
 and Angular's `coreFiltersOn(engine)` attach that engine.
 `textFilterSpecs()` and `rangeFilterSpecs()` are the spec lists, exported
 from `@adapttable/react/adapter`, `@adapttable/vue/adapter` and
@@ -624,22 +675,19 @@ shows no chip. A spec with its own `render` does not need a matching widget.
 
 Props beyond the core surface, with per-kit availability.
 
-| Prop           | Type                                        | Default     | Available on                 | Description                                                                                                                                                                                               |
-| -------------- | ------------------------------------------- | ----------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data`         | `readonly TRow[]`                           | —           | all                          | Every row; the table filters, sorts and pages them. A server table passes `source={useServerData(…)}` instead.                                                                                            |
-| `onViewChange` | `TableQueryHandler`                         | —           | all                          | Told of each committed change to page, page size, search, sort and filters of a table over `data`, never of the mount.                                                                                    |
-| `loading`      | `boolean`                                   | —           | all                          | The rows of `data` are still arriving.                                                                                                                                                                    |
-| `error`        | `Error \| null`                             | `null`      | all                          | Forwarded error to display in the table's error state (retry via the source's `refetch`).                                                                                                                 |
-| `urlKey`       | `string`                                    | —           | all                          | Namespace for this table's URL params (`urlKey="left"` → `left.q`, `left.page`, …).                                                                                                                       |
-| `urlAdapter`   | `UrlStateAdapter`                           | History API | all                          | URL-state backend for the `data` tier (router adapter, `createMemoryAdapter()` in tests).                                                                                                                 |
-| `urlSync`      | `boolean`                                   | `true`      | all                          | `false` keeps all state in memory — the address bar never changes, any `urlAdapter` is ignored.                                                                                                           |
-| `slots`        | `{ skeleton?, empty?, noResults?, error? }` | —           | all                          | Replace sub-components. `empty` covers both empty states; `noResults` overrides just the filtered one; `error` takes a node or a `(state) => node` receiving the error and its retry (see customization). |
-| `classNames`   | `DataTableClassNames`                       | —           | all                          | Per-part class overrides — five parts on Mantine/MUI/Chakra/antd/Radix/Base UI (`root`/`toolbar`/`table`/`card`/`footer`), every part on unstyled and shadcn.                                             |
-| `className`    | `string`                                    | —           | mui, antd                    | Class name applied to the root wrapper.                                                                                                                                                                   |
-| `animate`      | `boolean`                                   | `false`     | all                          | Animate rows/cards on mount (dependency-free; honors reduced motion).                                                                                                                                     |
-| `size`         | kit-specific union                          | —           | chakra, antd, radix, base-ui | Explicit kit table size, overriding the density mapping. MUI uses `density`; the listed kits retain native values density cannot express.                                                                 |
-| `accentColor`  | kit accent union (chakra: `string`)         | —           | chakra, radix, base-ui       | Accent color for primary controls (buttons, badges, active page).                                                                                                                                         |
-| `bordered`     | `boolean`                                   | `false`     | antd                         | Render the table with cell borders.                                                                                                                                                                       |
+| Prop           | Type                                        | Default | Available on                 | Description                                                                                                                                                                                               |
+| -------------- | ------------------------------------------- | ------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data`         | `readonly TRow[]`                           | —       | all                          | Every row; the table filters, sorts and pages them. A server table passes `source={useServerData(…)}` instead.                                                                                            |
+| `onViewChange` | `TableQueryHandler`                         | —       | all                          | Told of each committed change to page, page size, search, sort and filters of a table over `data`, never of the mount.                                                                                    |
+| `loading`      | `boolean`                                   | —       | all                          | The rows of `data` are still arriving.                                                                                                                                                                    |
+| `error`        | `Error \| null`                             | `null`  | all                          | Forwarded error to display in the table's error state (retry via the source's `refetch`).                                                                                                                 |
+| `slots`        | `{ skeleton?, empty?, noResults?, error? }` | —       | all                          | Replace sub-components. `empty` covers both empty states; `noResults` overrides just the filtered one; `error` takes a node or a `(state) => node` receiving the error and its retry (see customization). |
+| `classNames`   | `DataTableClassNames`                       | —       | all                          | Per-part class overrides — five parts on Mantine/MUI/Chakra/antd/Radix/Base UI (`root`/`toolbar`/`table`/`card`/`footer`), every part on unstyled and shadcn.                                             |
+| `className`    | `string`                                    | —       | mui, antd                    | Class name applied to the root wrapper.                                                                                                                                                                   |
+| `animate`      | `boolean`                                   | `false` | all                          | Animate rows/cards on mount (dependency-free; honors reduced motion).                                                                                                                                     |
+| `size`         | kit-specific union                          | —       | chakra, antd, radix, base-ui | Explicit kit table size, overriding the density mapping. MUI uses `density`; the listed kits retain native values density cannot express.                                                                 |
+| `accentColor`  | kit accent union (chakra: `string`)         | —       | chakra, radix, base-ui       | Accent color for primary controls (buttons, badges, active page).                                                                                                                                         |
+| `bordered`     | `boolean`                                   | `false` | antd                         | Render the table with cell borders.                                                                                                                                                                       |
 
 Mantine also publishes the spacing its density mapping uses, as
 `DENSITY_SPACING` (`DensitySpacing`) from `@adapttable/mantine/density`, so a
@@ -682,9 +730,9 @@ All from `@adapttable/react` unless marked `@adapttable/react/adapter`.
   `updateTableUrlState(search, namespace, mutate)` returns the next one;
   `applyTableUrlState` / `captureTableUrlState` move that state on and off a
   live table. Per param: `PARAM_PAGE`, `PARAM_LIMIT`, `PARAM_SEARCH`,
-  `PARAM_FIND`, `PARAM_SORT`, `PARAM_SORT_BY`, `PARAM_SORT_DIR`, `PARAM_GROUP_BY`,
+  `PARAM_FIND`, `PARAM_SORT`, `PARAM_GROUP_BY`,
   `PARAM_GROUP_AGGREGATES`, `PARAM_COL_HIDDEN`, `PARAM_DENSITY`,
-  `PARAM_FORMULA`, `PARAM_PIVOT`, with `readPage`, `readLimit`, `readSortDir`,
+  `PARAM_FORMULA`, `PARAM_PIVOT`, with `readPage`, `readLimit`,
   `readSortLevels` / `writeSortLevels`, `readColumnLayout` /
   `writeColumnLayout`, `readExtra` / `writeExtra`, `readFilterTreeParam` /
   `writeFilterTreeParam`, and `readRowPins` / `writeRowPins`. A
@@ -694,7 +742,7 @@ All from `@adapttable/react` unless marked `@adapttable/react/adapter`.
 - `useTableUrlState(options?): UseTableUrlStateResult` — page / limit /
   search / sort / grouping / group-aggregation overrides / extra-filter bag in
   the query string, with setters
-  (`setPage`, `setLimit`, `setSearch`, `setSort`, `toggleSortLevel`, `setExtra`,
+  (`setPage`, `setLimit`, `setSearch`, `setSortLevels`, `toggleSortLevel`, `setExtra`,
   `setExtras`, `setFilterTree`, `setGroupBy`,
   `setGroupAggregateOverrides`, `initializeGroupBy`, `clearExtras`, `clearAll`). Group keys use
   `groupBy`; overrides use `groupAgg`.
@@ -715,7 +763,7 @@ All from `@adapttable/react` unless marked `@adapttable/react/adapter`.
   localStorage counterpart (user preference rather than shareable link).
 - `useSavedViews(options: UseSavedViewsOptions): UseSavedViewsResult` —
   `views`, `defaultView`, `save`, `apply`, `remove`, `rename`, `move`,
-  `setDefault`, `reload`
+  `setDefault`, `reload`, `error`
   — named snapshots of this table's URL params, persisted to storage.
 - `createHistoryAdapter()` / `createMemoryAdapter(initial?)` /
   `getHistoryAdapter()` → `UrlStateAdapter`.
@@ -758,8 +806,9 @@ All from `@adapttable/react` unless marked `@adapttable/react/adapter`.
 - `useActiveFilterChips(options)` / `useExtraChips(options)`
   (`@adapttable/react/adapter`) — removable
   chips from URL filter state / from non-URL state.
-- `useFilterOptions(def): { options, loading }` — resolves static, `"auto"`,
-  and async filter-option sources for custom forms.
+- `useFilterOptions(def): { options, loading, error }` — resolves static, `"auto"`,
+  and async filter-option sources for custom forms. `error` is why a loader
+  brought no choices, and is absent while none failed.
 - `useBulkActionRunner(options): BulkActionRunner` — runs bulk actions
   through the confirm handler.
 - `useColumnDragState()` (`@adapttable/react/adapter`) — drag-reorder state
@@ -801,7 +850,7 @@ Framework-free — see [concepts](./concepts.md#the-framework-neutral-engine).
   this through `useTableEngine` and `useFrontendData` and never call it.
 - `TableSnapshot` — query state plus `page` (the page actually shown),
   `requestedPage`, `lastPage`, `total` and `revisions`.
-- `TableOperation` — a person's action: `setSort`, `setSearch`, `setPage`,
+- `TableOperation` — a person's action: `setSortLevels`, `setSearch`, `setPage`,
   `setLimit`, `setFilters`, `setGroupBy`, `setSelection`.
 - `TableRowScope` — `"page"`, `"visible"` or `"full"`.
 - `TableRevisions` / `TableRevisionAxis` — the four counters (`data`, `view`,
@@ -833,7 +882,8 @@ explains which import a program changes. This list is the reference.
   row id, search text, filters, columns and sort value.
 - `createGridNavigation(options): GridFocusController` — arrow keys, Home,
   End, PageUp, PageDown, Enter and F2, without selection, clipboard, fill or
-  history.
+  history. The controller's `clickHeader` reads a `GridHeaderClick`: the modifier
+  keys of a click on a column header and what was clicked. A DOM event fits.
 - `INACTIVE_TIER_ROWS` — the one empty array an inactive built-in tier
   receives. `activeTierValue` picks the live value or the idle one.
   `tierRows` returns the host array while that tier is serving, and
@@ -872,7 +922,11 @@ explains which import a program changes. This list is the reference.
   `groupingShowMoreAction` advances a `GroupingShowMoreTarget`.
   `groupingCollapseCommands` closes over the open groups and the binding's
   collapse owner. `groupingProjectionBundle` is the grouped view a binding
-  publishes, or `undefined` when the projection has no model.
+  publishes (`GroupedTableView`), or `undefined` when the projection has no model.
+  For a binding whose values are reactive, `rememberedGroupTotals(mapper,
+remember)` reads a group's rows once and again only when they or a value the
+  mapper read change, and `groupFunctionsAnew` hands the host's group functions
+  over as new ones, so they are asked again.
 - `SHELL_OPERATION_OWNERS` names the module that owns each shell operation.
   `ShellOperation` is one of those keys. `ShellOperationInput` holds the
   optional contributions: `FindContribution`, `DensityContribution`,
@@ -918,6 +972,9 @@ explains which import a program changes. This list is the reference.
   opens an independent table and a nested one. `LifecycleHarness` is the
   runner's `expect`. `LifecycleDeclaration` is one feature the driver mounts.
   `LifecycleObservation` is what the driver can see after a reconcile.
+- `savedViewConformanceTests(driver, harness)` — a binding's saved views on a
+  filter and folded groups too long for the URL. `SavedViewDriver` opens a
+  `SavedViewTable` for a `SavedViewScenario`; `SavedViewState` is what it shows.
 
 ### Table options and runtime contracts
 
@@ -1032,11 +1089,27 @@ explains which import a program changes. This list is the reference.
   searched rows when nothing answered them; `commit()` tells a frontend
   table's `onViewChange` about each change (never the mount), `loadOptions()` loads each filter's own option list once, and
   `dispose()` aborts a notification in flight. `useTableData` runs on it.
+- `createViewNotifier()` — a frontend table's change notices alone, as a
+  `ViewNotifier`: `note(source)` takes the view a frame shows, `commit(listener)`
+  tells `onViewChange` when it changed (never the mount), and `dispose()` aborts
+  a notice in flight. `createTableData()` runs on it.
+  A row filter that sets `prepare` reads its values once per pass over the
+  rows instead of once per row (`RowFilter`, whose `prepare` hands back a
+  `RowTest`). `joinFilters` makes one filter
+  of several, `boundFilter` gives a filter its own values, and `treeFilter`
+  is a filter engine's tree predicate over one runtime. These come from
+  `@adapttable/core/binding`.
   The optional engine supplies `FilterRuntime.filterKey` from authored
   definitions, registry extensions, locale and loaded options, excluding rows
   and generated callbacks. A custom `FilterEngine` may omit it; to refresh
   predicate meaning within the same engine, it supplies a new key. The data
   controller also tracks engine replacement and host-predicate presence.
+  A `FilterEngine` brings the filter half of the controller with it, as
+  `createTableFilters` (`TableFilters`), so a table without filters loads none
+  of it. `createFilterRules(registry)` and `FILTER_RULES` (`FilterRules`) are an
+  engine without that member, for a binding that runs the filters itself. An
+  engine written by hand sets the member to `createTableFilters` from
+  `@adapttable/core/binding`.
 - `ResponseAggregateOps` / `ResponseAggregateOpsInput` /
   `createResponseAggregateOps` — which aggregate
   operations the rows on screen were computed with: `remember` each request's
@@ -1143,6 +1216,8 @@ EditHistoryController` — the history a table runs: records a gesture with
   cells changed and not yet confirmed. `DirtyCellSnapshot`, `dirtyCellKey`,
   `dirtyCellView` (`DirtyCellState`), and `dirtyMarkerView`, which keeps the
   count but draws no marks when the host did not ask for them.
+  `trackDirtyCell(dirty, saves, save)` marks a cell as it is sent and clears
+  the mark once the host has kept the value; a refused save keeps it.
 - `cellEditingView` (`CellEditingState`), `editValidationView`
   (`EditValidationState`) and `cellSaveView` (`CellSaveState`) — the state a
   binding hands its cells, read off the session, validation and save
@@ -1230,6 +1305,11 @@ RowReorderController` — the keyboard grab, drag and drop, the mobile swap and
   with the same rows, columns and first row index and a query that contains
   the previous one, it reads only the previous hits; anything else scans every
   cell as `findMatches` does. Takes `FindMatchesOptions`; each table keeps one.
+- `createFindFocus()` — how a grid follows the find bar. Call the function it
+  returns after each render that changes the find state, with the
+  `FindFocusState` and the `FindFocusGrid` to move: a step focuses and selects
+  its match once, a typed query selects its match, and a bar that closes under
+  the reader's focus hands it to the last match.
 - `createHeaderFilterOverlay(options: HeaderFilterOverlayOptions):
 HeaderFilterOverlayController` — one header filter's open state and reset
   key. `HeaderFilterOverlaySnapshot`, `isHeaderFilterOpen`,
@@ -1262,6 +1342,9 @@ CommandPaletteController` — the palette's open state, controlled or its own.
   highlighted row. `CommandListSnapshot`, `commandListView`
   (`CommandListView`), `commandListKeyAction` (`CommandListKeyAction`),
   `nextCommandIndex`, `runCommand`, `tabTrapTarget`.
+- `tabStopItem(last, count, perLine, lines)` — the one item of a custom layout
+  Tab stops at: the item focused last, or the first one drawn when a scroll has
+  taken that one out of the window.
 
 - `createMenuNavigation(): MenuNavigationController` — flat-menu keyboard
   navigation with disabled-item skipping and incremental typeahead.
@@ -1295,7 +1378,9 @@ ColumnDragRowAttrs` — the column-menu reorder: which drags start, which arrow
   `acceptColumnDrag`, `dropColumn` and `columnReorderKeyDown` are its steps
   on their own: they read any DOM-shaped event (`ColumnDragEvent` with its
   `ColumnDataTransfer`, `ColumnReorderKeyEvent`), a browser's or a
-  framework's wrapper.
+  framework's wrapper. `ColumnKeyAnnouncer` — the column's name, the labels and
+  the live region, so an arrow key says where a column went or how wide it is.
+  The main entry names it too, for `ColumnResizeHandleOptions`.
 - `createColumnRenameEditor(options: ColumnRenameEditorOptions):
 ColumnRenameEditor` — the inline rename form. `ColumnRenameEditorSnapshot`;
   `submit()` returns a `ColumnRenameSubmit`.
@@ -1306,6 +1391,9 @@ ColumnRenameEditor` — the inline rename form. `ColumnRenameEditorSnapshot`;
   `RangeOpLabelKeys`), `TextFieldWidget`, `BooleanFieldWidget`
   (`BooleanChoice`, `parseBooleanChoice`). `scalarFilterText`,
   `filterOpLabel`.
+- `filterOpOptions(ops, labelKeys, labels)` — a field's operators as captioned
+  choices — and `relativeTokenEditor(token, labels): RelativeTokenEditor` — a
+  relative date's window, its count and the token each edit stores.
 - `filterTreeSnapshot(tree)` records a filter tree as a `FilterTreeSnapshot`
   (its `FilterTreeSnapshotNode`s, each operand a `FilterOperandSnapshot` of
   `FilterOperandPrimitive` values or kept by identity), and
@@ -1342,7 +1430,8 @@ FilterTreeEditorActions`, `filterTreeCombinatorOptions`,
   (`HeaderFilterMultiModel`), `headerFilterBooleanOptions`,
   `headerFilterRangeModel` (`HeaderFilterRangeModel`) and
   `HeaderFilterOption`. `hasActiveHeaderFilter` says when a column's funnel
-  lights.
+  lights, and `headerFilterLabel(def, labels)` is the funnel's accessible
+  name, "Filters: Name".
 
 ### Row feature runtimes
 
@@ -1392,7 +1481,7 @@ LazyChildrenController` — a tree's children loaded on expand, with the node
 - `handleFindBarKey` (`FindBarKeyEvent`, `FindBarKeyTarget`),
   `findMatchCountText`, `defaultFindMatchCount`, `isFindShortcut`,
   `createFindShortcutScope(options: FindShortcutScopeOptions):
-FindShortcutScope`, `scrollCurrentMatchIntoView`,
+FindShortcutScope`, `listenForFindShortcut(document, scope)`, `scrollCurrentMatchIntoView`,
   `FIND_CURRENT_MATCH_SELECTOR` and `findMatchRow` — the find bar's keys,
   count text, Ctrl/Cmd+F scope and scrolling to the current match.
 - `parseChord` (`ParsedChord`), `chordMatches` (`ChordKeyEvent`),
@@ -1407,6 +1496,14 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
   (`SavedViewRowControlModel`, `SavedViewGlyph`, `SAVED_VIEW_GLYPH_PATHS`)
   and `createSavedViewRenameController(): SavedViewRenameController`
   (`SavedViewRenameSnapshot`) — a saved view's row controls.
+- `savedViewsErrorText(error, labels): string | undefined` — the line a
+  saved-views menu shows while the views carry an `error`.
+- `forwardUrlAdapter(adapter, given)` — says that a binding's own URL adapter
+  forwards to the host's, so a saved view finds the table on either;
+  `givenUrlAdapter(adapter)` is the one it forwards to, or itself.
+- `showsNothing(column, row): boolean` — whether a column's accessor leaves the
+  cell of a row empty. `cellsDrawnOutside(columns)` says that the host draws
+  these columns' cells in a slot or a template, so their accessors empty none.
 - `exportProgressView` (`ExportProgressView`), `exportProgressHeading` and
   `focusExportTrigger` — the export progress panel.
 - `statusBarItems(input: StatusBarItemsInput)` and `selectionStatParts` —
@@ -1417,11 +1514,17 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
   `DEFAULT_SIDE_PANEL_ID_PREFIX` — the side panel's tablist.
 - `stickyToolbarStyle` (`StickyToolbarStyle`), `stickyHeaderOffset` and
   `measuredToolbarHeight` — the sticky toolbar rule. `shouldEscapeClose`
-  and `isElementShowing` — the Escape-close rule. `restoreFocusSoon` and
-  `focusWasDropped` — restore-focus timing. `watchClickedOpener`
+  and `isElementShowing` — the Escape-close rule. `isComposingKey` — whether a
+  key belongs to an input method composing a word. `isFromPopup` — whether an
+  event belongs to a popup opened from the element that hears it.
+  `restoreFocusSoon` and `focusWasDropped` — restore-focus timing. `watchClickedOpener`
   (`ClickedOpener`) — the button a click pressed, so an overlay that opens
   with focus on the document can return focus there. `resolveDensity`,
   `requestDensityChange` and `DEFAULT_DENSITY` — density.
+- `controlName(action, name)` — a control named with the thing it acts on,
+  "Delete view: Overdue"; `editFieldName` — the same for a field of a row
+  form. `focusAfterRemoval` (`FocusAfterRemovalInput`) — moves focus to the
+  next control of its kind when the pressed one is gone.
 - `createAllMatchingScope(): AllMatchingScope` — selection's "all matching"
   scope. `createHighlightStore(options: HighlightStoreOptions):
 HighlightStore` (`HighlightSnapshot`, `highlightDuration`,
@@ -1434,12 +1537,15 @@ ChangedCellFlashStore` (`changedRowFields`, `patchTouchedKeys`,
   `SPARKLINE_DEFAULT_WIDTH` and `SPARKLINE_DEFAULT_HEIGHT` — sparkline
   geometry. `NESTED_TABLE_DEFAULT_LABEL` and `nestedTableLabel` — nested
   table defaults.
-- On `@adapttable/core` and `@adapttable/core/pivot`:
+- On `@adapttable/core/pivot`:
   `pivotTableLayout` (`PivotTableLayout`, `PivotLeafColumnLayout`),
   `pivotLeafColumnKey`, `pivotLeafGroup`, `pivotRowCaption`,
+  `pivotLeafColumns` (`PivotLeafColumn`),
   `pivotRowIndentStyle` and `PIVOT_ROW_INDENT` lay out a pivot table;
   `pivotPanelZones` (`PivotZoneModel`, `PivotZoneEntry`), `pivotZoneLabel`,
   `pivotMeasureAggName` and `PIVOT_AGGREGATIONS` model its panel.
+  `followPivotField(step, usable)`, on `@adapttable/core/binding`, keeps the
+  focus on a field the panel moves.
 
 ### `@adapttable/core/binding` — the Chrome model
 
@@ -1453,6 +1559,13 @@ stream and selection names come from their own entries
 `/selection`); the machinery a binding uses, and helpers no
 table, guide or example reaches for, are on this entry.
 
+`@adapttable/core/window` holds what only a windowed body runs: the row, line
+and column arithmetic, row measuring and print observation. It is internal too,
+and ships as one file with its dependencies inside, so a binding that loads its
+window on demand keeps that code out of a plain table's first load. It also
+names the types its functions take and return. `VirtualizeFeature` is what
+`coreVirtualize` returns.
+
 A binding also finds here what its hooks share with every other binding: the
 state shapes they return (`SelectionState`, `GridFocusState`,
 `ChecklistWindowState`, `TreeExpansionState`, `RowPinningState`, the URL-state
@@ -1460,6 +1573,7 @@ results and the rest), the feature-state keys `DENSITY_STATE`
 (`DensityFeatureState`) and `ROW_REORDER`, `resolveColumnDefaults`
 (`ResolvableColumn`) and `resolveColumnHeaders` for a column's declarative
 defaults, `columnPathText` for a data-path value as cell text, and
+`toggledItem(items, item)` — the list with an item added or taken out — and
 `sameItems` — whether two lists hold the same items by identity, so a table
 engine does not rebuild for an inline array — with `retainItems`, which keeps the previous list while its
 items are unchanged — and `isRecord`, whether a value is a plain record.
@@ -1483,7 +1597,8 @@ table's own props; every binding re-exports them.
   `sortButtonAttributes`, `rowAttributes`, `cellAttributes`,
   `searchInputAttributes` — the prop getters, with `data-adapttable-part` names.
   `ChromeSortState`, `ChromeCellSizing`, `columnAriaSort`, `columnTextAlign`,
-  `sortLevelOf`, `sortIndexOf`.
+  `sortLevelOf`, `sortIndexOf`, `singleSort` (the sort when it is by one
+  column) and `nextSortLevels` (the sort after a header click).
 - `commitSearchOnBlur` — commits a debounced search box's pending term once
   the box loses focus, so the next control acts on the typed term; returns a
   function that disarms it.
@@ -1503,10 +1618,17 @@ pinOffset, widths, boxWidth)` cuts a pin lookup to that box, standing down
   the end pins and then the start pins that would cover each other or leave
   no room for a scrolling column. `SCROLLED_CELL_STYLE` isolates an unpinned
   cell's content beneath the pinned ones.
+- `pivotTableParts` (`PivotTableParts`, `PivotLeafColumn`) — a pivot as the
+  leaf columns, rows, row key and footer row a table's props take; a binding
+  adds the row-header column it draws.
 - `numberCellText` is a number as a cell paints it, a negative one opening
   with a left-to-right mark so it reads minus first in a right-to-left
   table; `cellPaintText` applies it to any painted value and falls back to
   `columnPathText`.
+- `columnValue(column, row)` is the value a custom cell receives: what the
+  accessor returns, or the row's own value for a column that names only its
+  `key`. `storedValue(column, row)` is that second value alone, `undefined`
+  for a column with an accessor of its own.
 - `paginationControlOf` builds the `PaginationControl` a host-drawn pager
   reads: the page, the page count, the page size and its options, and the
   actions that move them.
@@ -1553,6 +1675,15 @@ pinOffset, widths, boxWidth)` cuts a pin lookup to that box, standing down
 Every binding assembles a table the same way; these are the decisions it
 shares, so a new binding calls them rather than re-deriving them.
 
+- **Shared by the bindings.** `createFillsKeeper` / `SlotFillMap` (one slot map
+  while its drawings are the same), `warnUnappliedColumnLayout` (the development
+  notice for a layout no feature applies), `missingFeature`
+  (`MissingFeatureUse`: the notice for options whose feature is not composed,
+  called inside `devWarn`), `rowReorderDropCellStyle` (a dragged
+  row's drop edge on its cells), `ASSISTANT_LAUNCHER_MARK_STYLE` and
+  `ASSISTANT_LAUNCHER_WAITING_STYLE`. `isDangerColor(color)` says whether an
+  action's `color` names a destructive one (`"danger"`, `"red"` or `"error"`);
+  each binding's `/adapter` entry has it too.
 - **Feature patch layer.** `applyTableFeatures` merges each feature's `apply`
   patch into the table's props: later features win, `assembly` is merged one
   level deep, host props win, and a second call is a no-op.
@@ -1560,7 +1691,7 @@ shares, so a new binding calls them rather than re-deriving them.
   over its features' patches, with the features' strings as `featureLabels`),
   `getAppliedFeatures` and `rememberAppliedFeatures` are its parts. `FeaturePatch`, `PatchFeature`, `CoreFeature`,
   `CoreFeatureRegistrar`, `CoreRowFeatureRegistrar` and `VirtualizeInput` are
-  the types. Each built-in factory's id and option normalization is its own export, named `core` plus the factory: `coreFeature`, `coreCellSpan`, `coreExtraRows`, `corePinnedSummaryRows`, `coreRowAppearance`, `coreColumnMenu`, `coreResizableColumns`, `coreColumnGroups`, `coreCollapsibleColumnGroups`, `coreCommandPalette`, `coreContextMenu`, `coreSidePanel`, `coreBulkActions`, `coreFilterTypes`, `coreHeaderFilters`, `coreSavedViews`, `corePrint`, `coreStatusBar`, `coreUndoRedoButtons`, `coreMultiSort`, `coreFitColumns`, `coreColumnSelectionCheckbox`, `coreCellNavigation`, `coreDensityChooser`, `coreEditHistory`, `coreEditing`, `coreRowEditing`, `coreBatchEditing`, `coreDirtyIndicators`, `coreExportCsv`, `coreFilters`, `coreFindInTable`, `coreFullscreen`, `coreGrouping`, `coreGroupingPanel`, `coreRowActions`, `coreRowDetail`, `coreNestedTable`, `coreRowPinning`, `coreSelection` (`SelectionFeatureOptions`), `coreSelectionStats`, `coreTree`, `coreVirtualize`. They are separate functions so a table bundles only the features it uses; a binding spreads one and adds what it draws.
+  the types. Each built-in factory's id and option normalization is its own export, named `core` plus the factory: `coreFeature`, `coreCellSpan`, `coreExtraRows`, `corePinnedSummaryRows`, `coreRowAppearance`, `coreColumnMenu`, `coreResizableColumns`, `coreColumnGroups`, `coreCollapsibleColumnGroups`, `coreCommandPalette`, `coreContextMenu`, `coreSidePanel`, `coreBulkActions`, `coreFilterTypes`, `coreHeaderFilters`, `coreSavedViews`, `corePrint`, `coreStatusBar`, `coreUndoRedoButtons`, `coreCards`, `coreSearch`, `coreUrlState` (`UrlStateOptions`), `coreMultiSort`, `coreFitColumns`, `coreColumnSelectionCheckbox`, `coreCellNavigation`, `coreDensityChooser`, `coreEditHistory`, `coreEditing`, `coreRowEditing`, `coreBatchEditing`, `coreDirtyIndicators`, `coreExportCsv`, `coreFilters`, `coreFindInTable`, `coreFullscreen`, `coreGrouping`, `coreGroupingPanel`, `coreRowActions`, `coreRowDetail`, `coreNestedTable`, `coreRowPinning`, `coreSelection` (`SelectionFeatureOptions`), `coreSelectionStats`, `coreTree`, `coreVirtualize`. They are separate functions so a table bundles only the features it uses; a binding spreads one and adds what it draws.
 - **Standard preset.** `standardFeatureList` (`CoreStandardFeatureFactories`,
   `CoreStandardFeatureOptions`) builds the preset's members in order from the
   binding's own factories: the column-layout family, the other fixed members,
@@ -1594,7 +1725,9 @@ shares, so a new binding calls them rather than re-deriving them.
   `finishShellBody` (`PipelineShell`, `OverlayChrome`, `ShellBodyInput`)
   finish the shell.
 - **Table chrome state.** `chromeBodyRegion` (`ChromeBodyRegion`),
-  `chromeEmptyVariant`, `chromeIsRefreshing`, `chromeShowFooter`,
+  `chromeEmptyVariant`, `chromeEmptyUnderHeader` (whether the header stays
+  over a "no results" view, for the filters in it), `chromeIsRefreshing`,
+  `chromeShowFooter`,
   `clearChromeFilters`, `clearSearchAndFilters` (the no-results view's clear,
   which takes the search too), `selectionObserverIds`, `rowReorderEnablement`,
   `groupingPanelState`, `chromeFeatureNotices` (`ChromeFeatureNoticesInput`),
@@ -1613,38 +1746,68 @@ shares, so a new binding calls them rather than re-deriving them.
   `desktopRowWiringEqual` over `DESKTOP_ROW_WIRING_KEYS` is its memo policy.
   `desktopBodySlots` (`DesktopBodySlotsInput`) orders the body: summaries top,
   pinned top, the top spacer, the rows with their extras, the bottom spacer,
-  pinned bottom, summaries bottom. `desktopStickyPlan` (`DesktopStickyPlan`),
+  pinned bottom, summaries bottom. `desktopFlatBodySlots` is the
+  same for a table without grouping, and loads no grouped rows' code. `desktopStickyPlan` (`DesktopStickyPlan`),
   `desktopPinEdges`, `desktopHeadCellStyle`, `desktopEdgeHeadStyle`,
   `desktopEdgeBodyStyle` and `desktopTableStyle` are the sticky, pin and
   min-width rules. `desktopHeaderLeaf` (`DesktopHeaderLeafContext`,
   `LeafColumn`, `LeafSortProps`), `columnHeaderControllerFor`,
-  `headerSortDir` and `absoluteColumnIndex` assemble a header cell.
+  `sortLevelOf` and `absoluteColumnIndex` assemble a header cell.
 - **Body windows.** `chromeRenderModel` (`ChromeRenderModel`,
   `ChromeRenderModelInput`) and `SummaryCellsCache` build what the body
   renders. `isBodyEligible`, `virtualizeIgnoredOnPage`,
   `estimateBodyItemSize`, `bodySentinelCount`, `bodyCanLoadMore`,
-  `fetchNextBodyPage`, `pinnedScrollRows`, `hasLoadedChildren`,
-  `bodyWindowKind` (`BodyWindowKind`, `BodyChrome`),
+  `fetchNextBodyPage`, `watchBoxEnd`, `pinnedScrollRows`, `hasLoadedChildren`,
+  `bodyWindowKind` (`BodyWindowKind`, `BodyChrome`; `WindowableBody` is the
+  part of it that decides the window),
   `resolveBodyVirtualization`, `withSourceIndices` and `rowScrollTarget` plan
   which window is armed. `windowByDefault` (`WindowDefaultInput`,
   `WindowBinding`, `WindowLayout`, `WindowThresholds`,
   `WINDOW_ROW_THRESHOLDS`) is the measured count a table uses when the host
   has not chosen, and `explicitWindowChoice` (`WindowFeatureChoice`) reads
-  that choice. `WindowVirtualizer`, `asSizeEstimator`,
+  that choice. `firstWindow` (`FIRST_WINDOW_VIEWPORT_PX`) is the first
+  screenful a table draws while its window loads, and `drawnItemSize` reads
+  how tall the rows or cards already on the page are. `WindowVirtualizer`, `asSizeEstimator`,
   `pendingListSize`, `materializeWindowRows`, `rowWindow`, `keyedWindow` and
   `EndReachedLatch` are the window math over any virtualizer.
+- **The card grid.** A card list fits as many equal cards on a line as its own
+  width allows. `cardListStyle(tree)` is the list element's style:
+  `CARD_GRID_STYLE` (`CARD_GRID_COLUMNS`, cards of at least
+  `CARD_MIN_WIDTH_REM`), or `CARD_COLUMN_STYLE` for a tree, one card to a line.
+  A card takes `CARD_CELL_STYLE`; what is not a card (a group heading, a spacer,
+  an open card, the summary) takes `FULL_LINE_STYLE`; a card that must begin a
+  line takes `LINE_START_STYLE`. Kits get these from their binding's `/adapter`
+  entry. `readCardGrid` reads how many cards the browser put on a line and the
+  space between lines (`CardGrid`, `ONE_CARD_PER_LINE`, `sameCardGrid`), and
+  `observeCardGrid` tells when that changes.
+- **Card lines.** A windowed card list counts lines. `planCardLines` turns the
+  list's entries (`CardLineItem`) into lines (`CardLine`); `cardLineOf`,
+  `cardLineItems` and `lastCardLineItem` go between an entry and its line;
+  `cardLineEstimate` and `cardLineOverscan` are the window's sizes in lines; and
+  `cardLineWindow` and `cardRowWindow` turn the lines in view back into entries
+  and rows. `cardLineMark` (`CardLineMark`, `CARD_LINE_ATTRIBUTE`) and
+  `cardLineMeasure` measure a line by its first card.
   `preparedBodyEntries(rows, tree?)` reuses flat `BodyRowEntry` items or maps
   the visible entries of a tree into the body order.
   `readColumnViewport` and `columnWindowPlan` (`ColumnViewport`,
   `ColumnWindowPlan`) window the columns, and a `ColumnSpacerSide` names the
   side of the window a spacer cell holds open; `RowPairMeasureController`
-  measures a row with its open detail panel.
+  measures a row with its open detail panel, and
+  `trimItemSizes(sizes, count, keyAt)` drops the sizes a virtualizer keeps for
+  rows that left. `shownItemSize(size, element, virtualizer)` is the size to
+  record for a measured item: in a list that is not shown, as in a closed tab, an
+  item keeps the size it had or its estimate. `MeasuringVirtualizer` is what it
+  reads of the virtualizer.
   `columnScrollTarget({ columns, columnKey, viewport, widths, pinnedKeys,
 leadingWidth, trailingWidth })` returns a logical scroll offset that reveals
   an unpinned column in the space left by pinned columns and reserved controls,
   or `undefined` when no movement is needed. `columnWindowPlan` accepts
   `pinnedSides` and the same leading/trailing control widths to keep its
   mounted column window aligned with that usable viewport.
+- `rowPositions(rows, getRowId)` — where each row id first appears in a row
+  array, shared by everything that reads the same array with the same id
+  reader. `RowPositions.find(id)` answers `undefined` for a row that is not
+  there; of two rows that share an id, the first one wins.
 
 ### The builder tier
 
@@ -1692,7 +1855,7 @@ an adapter or a plugin genuinely needs it.
 
 Building blocks for columns, rows and queries:
 
-- `computed({ key, deps, value, format })` — a derived column, cached per row,
+- `computedColumn({ key, deps, value, format })` — a derived column, cached per row,
   consistent across display, sorting, filtering and export. See
   [columns](./columns.md).
 - `aggregate(spec, options)` — builds the `summaryRow` / `groupAggregates`
@@ -1746,6 +1909,8 @@ so an editor can put the choice inside its own surface; the table draws its
 notice either way, in cell, row and batch editing alike.
 `EditableColumnLike` is the minimal column shape editing reads, and
 `isCellEditable` / `hasEditableColumns` are the two predicates the chrome uses.
+`warnEditableWithoutWriter` says in development that a table's `editable` columns
+have no handler for a new value: an edit, paste or fill handler is one.
 
 **A save the reader can see.** `onCellEdit` may return a promise;
 `useCellSaveState(options)` (`UseCellSaveStateOptions` in, `CellSaveState` out)
@@ -1984,7 +2149,8 @@ series as text so CSV and xlsx never get an SVG. See
 `InsertPatch`, `UpdatePatch`, `UpsertPatch` and `RemovePatch` as its members.
 `applyRowPatchesWithLog` returns a `RowPatchLog` of `RowPatchEvent`s;
 `rowPatchLog` reads the log attached to the result array (a spread copy
-drops it). **Incremental re-evaluation.** `createIncrementalView` builds
+drops it). The result is the kind of array that went in: ordinary for ordinary
+rows, `readonly` for rows held read-only. **Incremental re-evaluation.** `createIncrementalView` builds
 an `IncrementalView` from an `IncrementalViewConfig`; `applyRowPatchesToView`
 and `applyRowPatchLogToView` re-run search, filters, sort, grouping and
 aggregates for touched rows only. `configureIncrementalView` merges
@@ -2009,7 +2175,8 @@ row patches and go back through the host's own setter.
 `StreamSocket` / `StreamSocketEvent` a host can supply itself.
 `parseRowPatchFrame` reads the table's patch shape as JSON and drops
 anything malformed; `STREAMED_ROW_PATCHES` is how a frame's patches are
-applied, reading an id-changing update as a rekey. `RowPatchStreamStatus` is what the connection is
+applied, reading an id-changing update as a rekey, and `rowPatchUpdater`
+builds the `RowPatchUpdater` that `onPatch` receives. `RowPatchStreamStatus` is what the connection is
 doing, with `isStreamLive` and `isStreamSettled` as the two questions
 worth asking. `useChangedCellFlash` (`UseChangedCellFlashOptions` in,
 `ChangedCellFlashState` out) tracks the cells a patch just changed so
@@ -2210,7 +2377,8 @@ table-level wiring — it takes the `editHistory` prop
 (`TableEditHistoryProps`) and returns the history plus the commit channel that
 records each inline edit as a one-cell gesture. `asGesture(apply, record)` wraps
 a cell-edit handler as one undo entry. `asBatchGesture(apply, record)` does the
-same for `onBatchEdit`, so one save is one undo. `readCellValue(row, column)` reads a
+same for `onBatchEdit`, so one save is one undo; `editHistory()` records a
+`rowEditing()` save the same way. `readCellValue(row, column)` reads a
 cell's current value unstringified — what an undo puts back. Compose `editHistory()` to
 arm it; `editHistory({ depth, onChange })` (`EditHistoryOptions`) hands a host
 an `EditHistoryHandle` — `undo`, `redo`, `canUndo`, `canRedo`, `clear`.
@@ -2379,7 +2547,7 @@ bundle carries `loadingIds` / `failedIds`. A server-side tree is
 
 **A real table under a row.** `nestedTable` takes a `NestedTableFor<TRow>` and
 returns a `NestedTable` — a `label` and a `table(defaults)` that mounts the kit's
-own component. `NestedTableDefaults` is what it receives: `urlSync: false`,
+own component. `NestedTableDefaults` is what it receives:
 `searchable: false`, the parent's `density`, `labels` and the `tableLabel`.
 `nestedTableDefaults(label, parent)` builds them and `nestedTableDetail(options)`
 turns the declaration into the `renderRowDetail` the table places under a row
@@ -2399,11 +2567,14 @@ that write (replace-state only). Each adapter mounts `FindBar` / `FindBarProps`
 over `FindBarChrome` / `FindBarChromeProps` / `FindBarSlots` /
 `FindSearchProps` / `FindButtonProps` / `FindButtonKind`.
 `useFindFocus(current, focusCell,
-selectRange)` is what takes the table's focus to the match the walk is on. Cells carry `data-cell-match` /
+selectRange, follow)` takes the table's focus to the match a step reached;
+with `follow` (`FindFollow`: the find state and the grid's `trackFocus`) a
+typed query selects its match and leaves focus in the box. Cells carry `data-cell-match` /
 `data-cell-match-current`, which `isMatchedCell` / `isCurrentMatchCell` read and
 `cellHighlightStyle(props, base, selected)` resolves into one background. Compose
 `findInTable()` to arm it. From `@adapttable/react/adapter`,
-`findButtonRender(Button)` draws a kit's toolbar Find control
+`createAdapterFindInTableFeature(FindBar, FindButton)` makes a kit's
+`findInTable`, `findButtonRender(Button)` draws its toolbar Find control
 (`AdapterFindButtonProps`: the toolbar props plus `onOpenFind` and `findOpen`),
 `useFindState()` reads the live find state, `null` outside a table that
 composed find, and `withFindMarks(base, find, firstRowIndex)` lays the match
@@ -2436,7 +2607,7 @@ from your kit and pass `fields`, `config` and `onChange`. It is
 
 **`SavedViewsPanel`** is each adapter's pre-wired management panel — import it
 from your kit and pass the views plus the five handlers. shadcn's names its own
-`SavedViewsPanelProps`: the views, the five handlers, `labels`, `footer`,
+`SavedViewsPanelProps`: the views, the five handlers, `error`, `labels`, `footer`,
 `className`, and a `classNames` map merged per key over the shadcn preset. It
 is the panel's whole contract, with no slot type to fill in — the kit has
 already filled them.
@@ -2445,15 +2616,17 @@ already filled them.
 `SavedViewsStore` (`list` / `save` / `remove`, all async) that replaces
 localStorage, a `SavedViewVisibility` (`"private"` | `"team"`) for new views,
 and a `SavedViewMigration` for views behind `SAVED_VIEW_VERSION`. Its result
-adds `rename`, `move`, `setDefault`, `defaultView` and `reload`. A store's
+adds `rename`, `move`, `setDefault`, `defaultView`, `reload` and `error`, why the
+last change was not kept or the list did not load. A store's
 fourth member, `reorder(names)`, is optional and persists the list's order —
 without it a store keeps every other operation and `move` reorders for the
 session only. See [saved views](./saved-views.md).
 
 **The saved-views management panel.** `SavedViewsPanelChrome` from
 `@adapttable/react/adapter` is a titled card listing every saved view;
-`SavedViewsPanelChromeProps` takes the views, the five handlers, and an
-optional `footer` rendered inside the card under the list. Applying a view is
+`SavedViewsPanelChromeProps` takes the views, the five handlers, an optional
+`error` (the one of `useSavedViews`, told in one line under the list) and an
+optional `footer` rendered inside the card. Applying a view is
 clicking its name; rename, move, set-default and delete are an icon cluster
 described by `SavedViewRowControl`, keyed by `SavedViewControlKey`.
 `SavedViewsPanelSlots` names the four kit-supplied pieces —
@@ -2502,7 +2675,6 @@ readers `receiptFromResult`, `receiptsFromResults`, `turnStatus` and the types
 `@adapttable/ai-react` exports `useTableAssistant`,
 `TableAssistantOptions`, `TableAssistantState`, `AssistantMessage`,
 `AssistantStatus`, `AssistantInterruption`, `AssistantResumeHandle`,
-`AgentProgress`,
 `AssistantSuggestion`, `tableAgent`, `TableAgentOptions`,
 `TableAgentColumnPatch`, `TABLE_AGENT_STATE`, `TableAgentBridge` and
 `SharedApproval`. `@adapttable/ai/http` adds `assistantHttpTransport`. Receipts come from
@@ -2607,7 +2779,9 @@ multi-value encoding.
 model a backend needs and no more: the parameter names (`PARAM_PAGE`,
 `PARAM_LIMIT`, `PARAM_SEARCH`, `PARAM_SORT`, `PARAM_SORT_BY`,
 `PARAM_SORT_DIR`, `PARAM_GROUP_BY`, `PARAM_GROUP_AGGREGATES`, `PARAM_PIVOT`,
-`FILTER_PREFIX`), the page-size defaults (`DEFAULT_LIMIT`, `MAX_LIMIT`), the
+`PARAM_CURSOR`, `FILTER_PREFIX`), `serializeTableQuery(query, { urlKey })`,
+which writes a `TableQuery` as the query string `parseTableQuery` reads back,
+the page-size defaults (`DEFAULT_LIMIT`, `MAX_LIMIT`), the
 operators (`FILTER_TYPE_OPS`, `TEXT_OPS`, `NUMBER_OPS`, `DATE_OPS`,
 `parseDateOp`, `isListFilterOp`, `isValuelessFilterOp`), the list and
 group-aggregate codecs (`splitListParam`, `safeDecode`,
@@ -2623,9 +2797,10 @@ tree, and the types they speak in — `QueryCondition`, `QueryFilterGroup`,
 `SortLevel`, `SortDirection`,
 and the pivot pair `PivotConfig` (`rows`, `columns`, `measures`, `subtotals`,
 `grandTotals`) and `PivotMeasure` (a column `key`, an `agg`, an optional
-`label`). Every name is the same one `@adapttable/core` exports, from the same
-module; this entry only omits the hooks, so it carries no `"use client"`
-boundary and no React import and loads where React is not installed. See
+`label`). The filter-tree codec and the types are also on
+`@adapttable/core`, the pivot codec on `/pivot` and the formula codec on
+`/formula`; this entry carries no `"use client"` boundary and no React import
+and loads where React is not installed. See
 [server queries](./server-queries.md#decoding-a-parameter-yourself).
 
 **Formulas.** `buildFormulaColumns(specs)` from `@adapttable/core/formula`
@@ -2715,8 +2890,10 @@ an `onChange`. `PivotPanelSlots` names the five kit-supplied pieces —
 `PivotPanelSurfaceProps` (the body), `PivotZoneProps` (a titled zone),
 `PivotFieldProps` (one field with its move and remove controls),
 `PivotAddProps` (the add control) and `PivotAggProps` (a measure's aggregation
-chooser). Keyboard-first by construction: the move controls are buttons, so
-the panel needs no pointer. See [pivot tables](./pivot.md).
+chooser). `createPivotField(Row, Button)` builds the field piece from your
+kit's row (`KitPivotFieldRowProps`) and compact button
+(`KitPivotFieldButtonProps`). Keyboard-first by construction: the move controls
+are buttons, so the panel needs no pointer. See [pivot tables](./pivot.md).
 
 **A pivot, as table props.** `pivotTableModel(result, options)` from
 `@adapttable/react/pivot` turns a `PivotResult` into a `PivotTableModel` — the
@@ -2724,8 +2901,8 @@ the panel needs no pointer. See [pivot tables](./pivot.md).
 is rendered by your kit rather than by markup of your own. The column tree
 becomes `column.group`, the grand total becomes the footer, and the row-header
 column is keyed `PIVOT_ROW_COLUMN_KEY`. `PivotTableModelOptions` are the
-`fields` that caption the measures, the `labels` behind the grand-total
-captions, the corner cell's `rowHeader`, the per-level `indent`, and
+`fields` that caption the measures, the `labels` behind the aggregation names
+and the grand-total captions, the corner cell's `rowHeader`, the per-level `indent`, and
 `renderRowHeader` — where a fold control goes, since core ships no controls.
 See [pivot tables](./pivot.md#rendering-it-with-your-kit).
 
@@ -2749,8 +2926,8 @@ for a non-React host. See
 
 **Density chooser and fullscreen toggle.** `densityChooser()` puts a density
 control in the toolbar. Without a controlled `density` prop, the feature owns
-the choice and starts at `"comfortable"`; pass `density` to control it and
-`onDensityChange` to observe requests. `fullscreen()` puts a fullscreen toggle
+the choice, starts at `defaultDensity` and keeps it in the URL; pass `density`
+to control it and `onDensityChange` to observe requests. `fullscreen()` puts a fullscreen toggle
 beside it, and that button hides itself where the browser will not allow
 fullscreen at all. Adapters build both from `viewControlsToolbar(props,
 fullscreen)` / `ViewControlsToolbar` in `@adapttable/react/adapter`. Density
@@ -2770,17 +2947,16 @@ each kit's portal target and menus keep working; ignore it and they vanish.
 State is read from the document rather than remembered, because Escape and
 the browser's own control both leave fullscreen without asking.
 
-**Density in the URL.** `useDensityUrlState(options)` returns a `Density`
+**Density in the URL.** `useDensityUrlState(options)` returns a `TableDensity`
 (`"comfortable"` | `"compact"`) and `onDensityChange` to spread onto the
-table when you want the choice in the URL beside sort and filters — a reload
-or a shared link reproduces it. Pair with a controlled `density` prop; the
-chooser works without it. `UseDensityUrlStateOptions` /
+table when your own code holds the density and the URL should carry it.
+`densityChooser()` without a `density` prop does this by itself. `UseDensityUrlStateOptions` /
 `UseDensityUrlStateResult` type it. Choosing the default removes the
 parameter rather than restating it.
 
 **Command palette.** `commandPalette` opens a palette on Cmd/Ctrl+K listing
 every table action — `true` for the built-ins, or `CommandPaletteOptions`
-(`{ commands, shortcuts }`) to add your own and remap the chord. A `Command`
+(`{ commands, shortcuts, button, open, onOpenChange }`) to add your own and remap the chord. A `Command`
 IS a `ContextMenuItem`, so an action is written once and offered in both
 places rather than drifting between them; `tableCommands(options)` builds the
 target-free ones (print, export, clear filters) and `filterCommands(commands,
@@ -2863,14 +3039,14 @@ the caption is `labels.print`. See
 
 **Reading a cell as text.** `columnText(column, row)` returns a column's cell
 as a string for anything that cannot render JSX. It resolves
-`formatValue` → `exportValue` → `sortValue` → `accessor` when that yields a
-primitive → the key's data path, and never returns `undefined`. The data path
-is used only for a column that renders no cell of its own: a column with
-`accessor: () => null` shows an empty cell, so reading its path would announce
-a value the user cannot see. See [columns](./columns.md).
+`formatValue` → `exportValue` → `accessor` when that yields a primitive or a
+`Date` → `sortValue` → the key's data path, and never returns `undefined`. A
+cell whose accessor returns `null`, `undefined` or an empty text, and that no
+renderer such as `Cell` draws, reads as `""`; give the column a `formatValue` to
+say something else. See [columns](./columns.md).
 
 **Odds and ends.** `ComputedColumnSpec` is the declaration
-[`computed`](./columns.md) takes. `TableQueryKeyOptions` options the cache-key
+[`computedColumn`](./columns.md) takes. `TableQueryKeyOptions` options the cache-key
 builders. `HeaderSelectionState` is the header checkbox's tri-state.
 `defaultSearchText` is the default searchable-text projector (a row's own
 values, flattened). `columnMenuLabel` gives a column its readable name in the
@@ -2882,8 +3058,8 @@ API the column-layout hook needs, injectable for tests. `SavedViewsMenu` /
 exports `Kit`, the union of UI kits `@adapttable/cli init` can detect.
 
 **Locale exports.** `@adapttable/i18n/locales/<tag>` exports one label set,
-named by its tag: `ar`, `cs`, `de`, `en`, `es`, `fa`, `fr`, `he`, `hi`, `it`, `ja`,
-`ko`, `pl`, `pt`, `ru`, `tr`, `ur`, `zh`, and `zhTW` from `/locales/zh-TW`. See
+named by its tag: `ar`, `cs`, `de`, `en`, `es`, `fa`, `fr`, `he`, `hi`, `id`, `it`,
+`ja`, `ko`, `pl`, `pt`, `ru`, `tr`, `ur`, `zh`, and `zhTW` from `/locales/zh-TW`. See
 [i18n & RTL](./i18n-rtl.md).
 
 Adapter-machinery names (`headerGroupRows`, `insertExtraRows`, `useFullscreen`,
@@ -2893,7 +3069,7 @@ Adapter-machinery names (`headerGroupRows`, `insertExtraRows`, `useFullscreen`,
 
 Notable non-hook helpers: `rowsToCsv` / `downloadCsv` / `downloadTableCsv`
 (CSV export — or compose `exportCsv()` for a built-in button),
-`compareValues` / `nextSort`,
+`compareValues`,
 `computePagination`, `headerGroupRow` / `headerGroupRows` /
 `htmlGroupedHeaderPlan` / `groupedHeaderChildRule` /
 `groupedHeaderCellStyle` / `groupedHeaderLabelStyle` / `groupedHeaderAlign` / `columnGroupStubStyle` / `COLUMN_GROUP_STUB_WIDTH`,
@@ -2932,22 +3108,30 @@ arguments of `columnMenu()`, `filters()` and `headerFilters()`.
 `FeatureOwnedOptionKey` is one name in `FEATURE_OWNED_OPTION_KEYS`, the
 options those factories set.
 
-| Export                         | What it is                                                                                                                                                                                     |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TableFeature<TRow>`           | A composed feature: `id`, optional `apply`, `setup`, `provider` and `renders`. Row-aware factories return this and infer `TRow` from their callback.                                           |
-| `StaticTableFeature`           | A feature whose configuration says nothing about rows — `grouping("team")`, `virtualize()`, `columnMenu()`. Composes into any table with no type argument.                                     |
-| `TableFeatureHost<TRow>`       | What `setup(host)` registers against: filter types, editors, aggregators, writers, column-menu actions, panels, commands, context-menu items.                                                  |
-| `StaticFeatureHost`            | The same host minus the two row-shaped registrations, which is what a static feature sees.                                                                                                     |
-| `standardFeatures(options?)`   | On each kit's `/preset` entry: the zero-configuration members plus the ones whose options you supply; `findButton: true` draws the toolbar Find control. Returns a plain array you can extend. |
-| `StandardFeatureOptions<TRow>` | `grouping`, `bulkActions`, `filters`, `savedViews` — each the argument its own factory already takes.                                                                                          |
-| `editingFamily(onCellEdit)`    | On each kit's `/editing` entry: cell editing, dirty marks, edit history and undo controls, passed to `features` as one entry. Row and batch editing join beside it.                            |
-| `filteringFamily(defs)`        | On each kit's `/filtering` entry: the filter panel for `defs` and the header filter controls, as one entry.                                                                                    |
-| `columnLayoutFamily()`         | On each kit's `/column-layout` entry: the columns menu, resizing and fitting, as one entry.                                                                                                    |
-| `AdapterGroupingPanelFeature`  | The overloaded kit `groupingPanel()` factory after an adapter supplies its group headers and panel chrome.                                                                                     |
-| `GroupingExtras<TRow>`         | Everything `grouping` takes beyond the key, including the row-shaped `groupAggregates` and `groupSort`.                                                                                        |
-| `StaticGroupingExtras`         | The subset that says nothing about the row — paging, collapse state, footers — so `grouping(key, thoseOnly)` stays row-independent.                                                            |
-| `FeatureProps<TRow>`           | What a feature's `apply()` writes — the props v3 removed from `<DataTable>`. A host composes the feature instead; see [upgrading from v2](./migrate-from-v2.md).                               |
-| `ComposedTableProps<TRow>`     | `BaseDataTableProps` plus `FeatureProps`: the shape the table works with once features have applied, which is what an adapter's internals read.                                                |
+| Export                         | What it is                                                                                                                                                                                                                           |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `TableFeature<TRow>`           | A composed feature: `id`, optional `apply`, `setup`, `provider` and `renders`. Row-aware factories return this; `TRow` is the row of the table they are written in, or the one their callback names.                                 |
+| `StaticTableFeature`           | A feature whose configuration says nothing about rows — `grouping("team")`, `virtualize()`, `columnMenu()`. Composes into any table with no type argument.                                                                           |
+| `RowTypedFactory<TFactory>`    | A row-aware factory whose callbacks take their row type from the table the feature is written in. It adds one form no call matches, which takes `NoCall` and returns `RowTypedFeature<TRow>`; both exist for the type checker alone. |
+| `RowTypedFeatureList<TRow>`    | Vue: what a row-aware factory that returns several features promises, such as `editingFamily()`. Exists for the type checker alone.                                                                                                  |
+| `TableFeatureHost<TRow>`       | What `setup(host)` registers against: filter types, editors, aggregators, writers, column-menu actions, panels, commands, context-menu items.                                                                                        |
+| `StaticFeatureHost`            | The same host minus the two row-shaped registrations, which is what a static feature sees.                                                                                                                                           |
+| `standardFeatures(options?)`   | On each kit's `/preset` entry: the zero-configuration members plus the ones whose options you supply; `findButton: true` draws the toolbar Find control. Returns a plain array you can extend.                                       |
+| `StandardFeatureOptions<TRow>` | `grouping`, `bulkActions`, `filters`, `savedViews`, `urlState` — each the argument its own factory already takes; `urlState: false` keeps the view in memory.                                                                        |
+| `editingFamily(onCellEdit)`    | On each kit's `/editing` entry: cell editing, dirty marks, edit history and undo controls, passed to `features` as one entry. Row and batch editing join beside it.                                                                  |
+| `filteringFamily(defs)`        | On each kit's `/filtering` entry: the filter panel for `defs` and the header filter controls, as one entry.                                                                                                                          |
+| `columnLayoutFamily()`         | On each kit's `/column-layout` entry: the columns menu, resizing and fitting, as one entry.                                                                                                                                          |
+| `columnLayout()`               | On each kit's `/column-layout` entry: applies the hidden columns, order, pins, widths and names of a passed `columnLayout` or `defaultColumnLayout`, and draws no control.                                                           |
+| `cards()`                      | On each kit's `/cards` entry: the rows as cards on a phone, and the sort choice beside them. Without it the table scrolls sideways there.                                                                                            |
+| `search()`                     | On each kit's `/search` entry: the toolbar's search field, its delay and its search when focus leaves it. Without it the table has no search field.                                                                                  |
+| `urlState(options?)`           | On each kit's `/url-state` entry: the view in the address. `UrlStateOptions`: `key` sets this table's parameters apart, `adapter` connects a router. Without it the view stays in memory.                                            |
+| `AdapterGroupingPanelFeature`  | The overloaded kit `groupingPanel()` factory after an adapter supplies its group headers and panel chrome.                                                                                                                           |
+| `RowDetailFeatureOptions`      | What `rowDetail` and `nestedTable` take in React and Vue, from the same `/features` entry: which panels start open, and `expandedRowIds` with `onExpandedRowIdsChange` for an app that holds the open rows.                          |
+| `GroupingExtras<TRow>`         | Everything `grouping` takes beyond the key, including the row-shaped `groupAggregates` and `groupSort`.                                                                                                                              |
+| `StaticGroupingExtras`         | The subset that says nothing about the row — paging, collapse state, footers — so `grouping(key, thoseOnly)` stays row-independent.                                                                                                  |
+| `StaticExportCsvOptions`       | The export options that say nothing about the row: everything but `onBeforeExport`, `onAfterExport`, `request` and `fetchAll`. `exportCsv` with only these returns a `StaticTableFeature`.                                           |
+| `FeatureProps<TRow>`           | What a feature's `apply()` writes — the props v3 removed from `<DataTable>`. A host composes the feature instead; see [upgrading from v2](./migrate-from-v2.md).                                                                     |
+| `ComposedTableProps<TRow>`     | `BaseDataTableProps` plus `FeatureProps`: the shape the table works with once features have applied, which is what an adapter's internals read.                                                                                      |
 
 See [feature composition](./features.md).
 
@@ -2960,7 +3144,10 @@ strings in `labels`: `FILTER_LABELS`, `SAVED_VIEW_LABELS`, `EXPORT_LABELS`,
 `EDITING_LABELS`, `ASSISTANT_LABELS`, `ROW_LABELS`, `GRID_LABELS`,
 `FIND_LABELS`, `PIVOT_LABELS`, `GROUPING_LABELS`, `COLUMN_MENU_LABELS`,
 `ACTION_LABELS`, `VIEW_CONTROL_LABELS`, `VIEW_MODE_LABELS` and
-`VIRTUALIZE_LABELS`, all from `@adapttable/core/binding`. `featureLabelsOf(features)` lists the composed
+`VIRTUALIZE_LABELS`, all from `@adapttable/core/binding`. `featureLocaleLabelsOf(features)` lists the loaders
+of the composed features' translated strings (`FeatureLocaleLabels`, read from
+each feature's `localeLabels`, the one field `LocalizedFeature` names).
+`featureLabelsOf(features)` lists the composed
 features' strings and `resolveTableLabels(labels, featureLabels)` resolves a
 table's strings: the base strings, then each feature's, then the host's
 `labels`. Resolved options carry the composed features' strings as
@@ -2973,8 +3160,8 @@ is typed `FeatureStrings<groups>`, the base keys plus `GroupKeys<groups>`, so
 a chrome cannot read a string its groups do not hold. `FilterStrings` is that
 type for the filters' chrome and the filter-tree helpers, `AssistantStrings`
 for the assistant and approval chromes, `ActionStrings` for the context menu
-and command palette, and `FindStrings` for the find bar. `BASE_LABELS` and
-`FILTER_LABELS` are also on the main entry, and `BASE_LABELS` on
+and command palette, and `FindStrings` for the find bar. `FILTER_LABELS` is
+also on `@adapttable/react/adapter`, and `BASE_LABELS` on
 `@adapttable/vue/adapter`.
 
 ## Source capabilities
@@ -3008,8 +3195,8 @@ the source's shape. See [data tiers](./data-tiers.md#what-a-source-can-do--capab
 
 | Type                                                                                                                                                                                                                                                                                                                     | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TableSource<TRow>`                                                                                                                                                                                                                                                                                                      | The uniform data + state contract a table consumes (rows, total, `defaultLimit`, `allFilteredRows`, `allSearchedRows`, `facets`, loading flags, state read/write). Server grouping that cannot honour `query.aggregates` sets `honorsAggregates: false`.                                                                                                                                                                                                                                             |
-| `TableQuery`                                                                                                                                                                                                                                                                                                             | The consolidated server-tier query: `page`, `limit`, `search`, `sortBy`, `sortDir`, `sortLevels`, `filters`.                                                                                                                                                                                                                                                                                                                                                                                         |
+| `TableSource<TRow>`                                                                                                                                                                                                                                                                                                      | The uniform data + state contract a table consumes (rows, total, `pageCount` for a source that pages without a count, `requestPaginationMode` for one that pages as the table asks, `defaultLimit`, `allFilteredRows`, `allSearchedRows`, `facets`, loading flags, state read/write). Server grouping that cannot honour `query.aggregates` sets `honorsAggregates: false`.                                                                                                                          |
+| `TableQuery`                                                                                                                                                                                                                                                                                                             | The consolidated server-tier query: `page`, `limit`, `search`, `sortLevels`, `filters`.                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `TableQueryParams`                                                                                                                                                                                                                                                                                                       | Baseline query params a backend list endpoint receives.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `QuerySupport`                                                                                                                                                                                                                                                                                                           | What a server endpoint can answer: `grouping`, `aggregates`, `filterTree`, `facets`, `cursor`.                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `QueryExtensions`                                                                                                                                                                                                                                                                                                        | The optional query fields those capabilities unlock, carried on `TableQuery`.                                                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -3213,7 +3400,8 @@ handlers). Editing/grouping glue: `focusEditorOnMount`,
 publishing it; once the table edits, it keeps the active editor's focus and
 caret across the change), `preserveEditorFocusOnLayoutChange` (capture the
 active editor before a DOM replacement and restore its focus and caret after
-paint),
+paint), `openEditorFromCell` (hand a double-click anywhere in a cell, or a click
+under `editActivation: "click"`, to that cell's edit button),
 `rowEditingSignature`, `HeaderGroupCell`, `HtmlGroupedHeaderCell`, `headerGroupRow` /
 `headerGroupRows` / `htmlGroupedHeaderPlan` / `groupedHeaderChildRule` /
 `groupedHeaderCellStyle` / `groupedHeaderLabelStyle` / `groupedHeaderAlign` / `columnGroupStubStyle` / `COLUMN_GROUP_STUB_WIDTH`, `columnGroupHeaderCaption`. Each adapter mounts `ColumnGroupToggle` /
@@ -3242,7 +3430,12 @@ attributes, drawn with the kit's card host and body), `MobileCardBodyProps` /
 `mobileCardPropsEqual` (a card body's inputs and its memo comparator), `KitEnvironment` / `withKitEnvironment`
 (the direction, locale, labels and density a kit read from its UI library,
 with the table's own props winning), `useLocaleLabels` (that library
-locale's labels, loaded on demand), `ReducedMotionScope` (marks a table whose
+locale's labels, loaded on demand), `useKitLocaleLabels` (the same for a
+table's `features`: the language without the assistant's strings, plus the
+strings of each composed feature that brings its own),
+`withAssistantLocaleLabels` (gives a kit's assistant or approval feature the
+loader of the assistant's strings, for a kit that follows its library's
+language), `ReducedMotionScope` (marks a table whose
 UI library turned motion off),
 `useOverlayTransition` / `OverlayTransition` (turns an `open` boolean into
 `{ rendered, state }` — `rendered` outlives `open` by one exit so an overlay
@@ -3253,9 +3446,49 @@ Radix drawers share),
 focus is, since kits disagree about when they do it themselves — pass
 `ignoreWithin` a selector for controls inside that answer the key first, so
 one Escape closes one layer),
+`commitOrCancelKeys(onCommit, onCancel)` (Enter and Escape of a one-line
+field, left to an input method while it composes),
+`useLatest(value)` (a stable object whose `current` is the value of the last
+committed render, for handlers, effects and ref callbacks),
+`useEventCallback(callback)` (a stable function that calls the latest render's
+callback; call neither during render),
+`useOpenForQuestion(question)` (the open state of a panel that also opens by
+itself when a new question arrives, such as a move that needs confirming),
+`createRowActionIcons(glyphs)` with `RowActionGlyphs` and
+`createRowEditIcons(glyphs)` with `RowEditGlyphs` (the glyph of a row's
+control: the host's own first, then the kit's), `rowEditIconsIn(Frame)` (the
+same with the shared pencil, check mark and cross), `pathGlyph(Frame, ...paths)`,
+`dotsGlyph(Frame, ...centers)` and `verticalDotsGlyph(Frame)` (a glyph of
+paths, of dots, or of the three dots of a "more" button, in the kit's own SVG
+frame),
+`filtersFormOf(Tree, Fields, widgets)` with `FiltersFormTreeProps` and
+`FiltersFormFieldsProps` (the filters panel's body, from the kit's condition
+builder and its simple fields),
+`filterOpOptions(ops, labelKeys, labels)`,
+`headerFilterBooleanOptions(labels)` and `relativeTokenEditor(token, labels)`
+with `HeaderFilterOption` and `RelativeTokenEditor` (what a filter field's
+operator, yes/no and relative-date selects offer and store),
+`toggledItem(items, item)` (a list with an item added or taken out),
+`loadingLineWidth(column)` (the width of a placeholder line, the first column's
+the longest) and `LoadingStatus` (says to a screen reader that rows are loading,
+for placeholder rows inside a table),
+`isComposingKey(event)` (whether a key belongs to an input method, in Safari
+too),
+`isFromPopup(element, target)` (whether an event that reached an element comes
+from a dialog, menu or list opened there, drawn inside it or through a portal),
+`useMenuKeyboard` / `MenuKeyboard` (focus, arrows, Home, End and Escape for a
+context menu drawn in an element with no menu keyboard of its own),
+`placeMenuAtPoint(menu, at)` (opens a menu at the pointer, moved back inside the
+window), `floatMenu(menu, list, place)` with `FLOATING_MENU_STYLE` and
+`PlaceFloatingMenu` (the open list of a native `<details>` menu beside its
+button, on the browser's top layer; returns what ends it),
+`assistantButtonStyle(part)` / `TableAssistantControlStyle` (the 56 px
+launcher),
 `restoreFocusSoon` (hand focus back to the control an overlay was opened
 from, reclaiming it once if the kit's own focus handling drops it, and
-leaving focus a reader moved elsewhere alone), and the inline icon set
+leaving focus a reader moved elsewhere alone), `returnFocus(triggerRef)` (focus a
+menu's trigger once the menu has gone, unless somebody has taken the focus),
+`focusWasDropped(trigger)` (whether nobody has), and the inline icon set
 (`FiltersIcon`, `SearchIcon`, `EyeIcon`, `GripIcon`, `PinIcon`,
 `ExpandChevron`, `sortArrow`). Row reorder chrome (on each adapter):
 `RowReorderHandle`, `RowReorderHandleProps`, `RowReorderButtons`,
@@ -3284,7 +3517,9 @@ factory per feature control returns the component the kit exports:
 and `createFilterHeaderControl`. `createRowReorderHandle` and `createRowReorderButtons` take
 either the primitives the shared keyboard move menu draws with or the kit's
 own `MoveMenu`; `createFilterHeaderRow` and `createFilterHeaderControl` take a `KitFilterHeader`: the primitives, with either a popover for the shared multiple choice or the kit's own `Multi`. `MobileTarget` is the context a mobile card list sets, and `useMobileTarget`
-returns the 44 px touch-target style inside it.
+returns the 44 px touch-target style inside it; `POINTER_TARGET` is the 24 px style of a small button outside it. `OVERLAY_LAYER` holds the z-index of what a kit floats: `panel`, `list` and `modal`. `PortalContainerProvider` and `usePortalContainer` hand overlays the element to open in while the table is fullscreen. `PressArea` goes around a small
+button's glyph and lets a press within 24 px of it count, without a style on the
+button; a button that clips its overflow clips the area too.
 
 `TableComposition` draws one table from a kit's pieces: it builds the
 announcers, the toolbar with its saved-views and columns menus, the bars
@@ -3296,8 +3531,11 @@ pager renderers) and props shaped as `KitTableProps`, which adds
 and the host's `tableFooter`) to the shell's props; its toolbar receives
 `KitToolbarProps`, whose `loadsMore` says the table loads its next page as it
 scrolls. The frame receives the table's `density`, and the skeleton renderer a
-`KitSkeletonShape`: whether the body will be cards and whether rows have
-actions.
+`KitSkeletonShape`: whether the body will be cards, whether rows have
+actions, and `inTable` when the placeholder is rows inside the kit's own table.
+`loadingLine` draws one placeholder line for the rows of a table whose header
+stays while they load. `KitLoadingProps` and `KitErrorProps` are what a kit's own placeholder
+and load-failure components take.
 
 A kit's desktop table and mobile cards draw each optional control with
 `FeatureSlot` and its slot key (`TREE_CELL`, `TREE_TOGGLE`, `FILL_HANDLE`,
@@ -3336,15 +3574,19 @@ button's `editIcon`; `useLook` returns `KitHeaderRenameLook`, the spacing of
 the control, the form and its buttons, and `buttonFirst` to put the button before the caption; it also takes `usePartClass`. Enter in the field saves.
 
 `createSavedViewsMenu(kit, useLook)` returns the saved-views menu: a button
-that opens a panel listing the saved views — a click applies one and closes
-the panel, the trailing button deletes it — above a row that saves the
-table's current state under a typed name and keeps the name field focused for
-the next one. A rule separates the list from that row while there is a list.
-The kit gives its button, icon button, text input, popover and divider, and
-the delete button's `deleteIcon`; `useLook` returns `KitSavedViewsLook`, the
-spacing of the panel, the rows, the rule, the save row and the name field. An optional `usePartClass` gives the host's class to the panel, rows and save row; the rule is `views-divider`, and the button carries `data-active` while the panel is open.
+that opens a panel listing the saved views — a click applies one and closes the
+panel, the trailing button deletes it — above a row that saves the table's
+current state under a typed name and keeps the name field focused for the next
+one. A rule separates the list from that row while there is a list. A line
+above that row says when a change was not kept. The kit gives its button, icon
+button, text input, popover and divider, the delete button's `deleteIcon`, and
+an optional `Text` that draws that line; `useLook` returns `KitSavedViewsLook`,
+the spacing of the panel, the rows, the rule, the save row and the name field.
+An optional `usePartClass` gives the host's class to the panel, rows and save
+row; the rule is `views-divider`, and the button carries `data-active` while
+the panel is open.
 
-`createPaginationFooter(footer)` turns a kit's footer into the `PaginationFooter` an app places itself, fed by `usePagination(link)`; `KitRowActionsProps` is what a kit's row-actions cell receives.
+`createPaginationFooter(footer)` turns a kit's footer into the `PaginationFooter` an app places itself, fed by `usePagination(link)`.
 
 `createPager(kit)` takes a `KitPager` and returns the table's footer (`KitTable.footer`): the
 page-size choice (none in a grouped table, where every row is on one page),
@@ -3370,29 +3612,52 @@ detail row, the header leaves and groups, the virtual spacers and the column
 summary. A `KitDesktopTable` gives the kit's `Row` (`KitDesktopRowProps`),
 `Cell` (`KitDesktopCellProps`, by `KitDesktopCellKind`), `HeaderCell`
 (`KitDesktopHeaderCellProps`, by `KitDesktopHeaderCellKind`), summary `Foot`,
-selection `Checkbox`, `SortLabel` (`KitSortLabelProps`) and `RowActions`, the
+`SortLabel` (`KitSortLabelProps`) and an
+optional `HeaderCaption` that draws an unsortable column's caption and tooltip
+with the kit's own tooltip, the
 rail `widths`, a `usePaint` hook returning `KitDesktopPaint` (from
 `KitDesktopRowState` and `KitDesktopLeafState`), and a `useChrome` hook for the
-table elements around the rows; the component takes `KitDesktopTableProps`. A paint may set `summaryCell`, the type of a pinned total row's cells (semibold when absent), `captionRow`, the row that holds a heading's caption, and `classHighlight`, when the kit marks selected and matched cells by class alone. An optional `usePartClass` hook (`KitUsePartClass`, which `createMobileCards` also takes for each field's row, the actions and detail boxes, and the tree and reorder controls) gives the host's class for the parts the binding draws itself (caption control, header actions, resize handle, tree, reorder, column-select and column-group controls). Rails and headers carry `data-pinned` while they stick, header cells `data-sticky` while the header sticks, leaf headers `data-sorted`, and virtual spacer rows `virtual-spacer`.
+table elements around the rows; the component takes `KitDesktopTableProps`. A paint's `group` styles the header over a group of columns (`KitDesktopGroupCell`), starting from the style every kit shares (`KitGroupHeaderStyle`, given the kit's hairline colour); `columnGroups()` and `collapsibleColumnGroups()` draw it. A paint may set `summaryCell`, the type of a pinned total row's cells (semibold when absent), `captionRow`, the row that holds a heading's caption, and `classHighlight`, when the kit marks selected and matched cells by class alone. `pinnedSurfacePaint(surface)` returns the `rail` and `cell` of a paint for a kit whose pinned surfaces are one colour. `selectedRowStyle(tint)` is the style of a selected row, and `tintedSurface(surface)` the background of a pinned cell that shows its row's tint. An optional `usePartClass` hook (`KitUsePartClass`, which `createMobileCards` also takes for each field's row, the actions and detail boxes, and the tree and reorder controls) gives the host's class for the parts the binding draws itself (caption control, header actions, resize handle, tree, reorder, column-select and column-group controls). Rails and headers carry `data-pinned` while they stick, header cells `data-sticky` while the header sticks, leaf headers `data-sorted`, and virtual spacer rows `virtual-spacer`.
 
 `createMobileCards(kit)` builds the card list the same way: each card's
 regions (`KitCardRegions`: tree, select, expand, the fields or the host's
 card, reorder, row editor, actions, detail) and the field grid. A
 `KitMobileCards` gives the kit's `CardFrame`, `FieldLabel` and `FieldValue`
-(`KitCardTextProps`), card `Select` (`KitCardSelectProps`), `RowActions`,
-`SummaryCard` (fields as `KitSummaryField`) and where it goes, a `useLook`
+(`KitCardTextProps`), card `Select` (`KitCardSelectProps`),
+`SummaryCard` (`KitSummaryCardProps`: the `totals` laid out as a card's
+fields are, and the `fields` as `KitSummaryField`) and where it goes, a `useLook`
 hook returning `KitCardsLook`, the card element's props and the list
 elements; the component takes `KitMobileCardsProps`.
 
 `createToolbar(kit)` builds the toolbar in its fixed order: the host's start
-slot, search, the phone's sort controls, the host's toolbar content, the
-filters button and its popover, the saved-views and columns menus, the
-features' extras, add-row, the host's end slot and rows-per-page. A
-`KitToolbar` gives the kit's `Frame` (`KitToolbarFrameProps`), `Search`
-(`KitToolbarSearchProps`), `SortSelect` (`KitToolbarSortProps`), `Button`,
-`FiltersButton` (`KitFiltersButtonProps`), `RowsPerPage`
-(`KitRowsPerPageProps`), and whether its filters popover anchors to the
-button or wraps it.
+slot, the field `search()` fills, the sort choice `cards()` fills, the host's
+toolbar content, the button and popover `filters()` fills, the saved-views and
+columns menus, the features' extras, add-row, the host's end slot and
+rows-per-page. A `KitToolbar` gives the kit's `Frame` (`KitToolbarFrameProps`),
+`Button` and `RowsPerPage` (`KitRowsPerPageProps`).
+
+`createFiltersControl(kit)` builds the toolbar's filters button and the wiring
+of its popover. A `KitFiltersControl` gives the kit's `FiltersButton`
+(`KitFiltersButtonProps`) and whether its popover anchors to the button or wraps
+it. Pass the result to `createAdapterFiltersFeature` as `FiltersControl`; it
+fills `FILTERS_CONTROL` (`FiltersControlProps`).
+
+`createAdapterSearchFeature(SearchField)` turns the kit's search field
+(`KitToolbarSearchProps`) into `search()`, which fills `SEARCH_FIELD`
+(`SearchFieldProps`).
+
+`createSortChoice(kit)` builds the sort choice from a `KitSortChoice`: the
+kit's `SortSelect` (`KitToolbarSortProps`) and `Button`.
+`createAdapterCardsFeature` (`AdapterCardsComponents` in) turns it and the
+kit's card list into `cards()`, which fills `CARDS_BODY` (`CardsBodyProps`,
+drawn by a `CardsBodyDraw`) and `SORT_CHOICE` (`SortChoiceProps`).
+
+`urlState()` and `savedViews()` keep the view in a query string. They publish it
+under `QUERY_STRING_VIEW` as a `QueryStringView`: the adapter, the table's key and
+what makes its store (`CreateViewStore`). Without them the view is in memory.
+
+A table the binding draws is a `TableCore` (`TableCoreOptions` in):
+`UseDataTableResult` without the search box, which the field holds itself.
 
 `createGroupHeader(kit)` returns `GroupHeaderRow` and `GroupHeaderCard`: a
 group's toggle (none on a footer or "show more"), select-all, label, count,
@@ -3416,7 +3681,11 @@ kit's working state and takes no presses.
 before a destructive one, keeping the press off the row, and a strip of
 buttons or one menu. A `KitRowActions` gives the kit's `Action`
 (`KitRowActionProps`), `Strip`, `Menu` (`KitRowActionMenuProps`, items as
-`KitRowActionItem`) and `iconFor`.
+`KitRowActionItem`) and `iconFor`. `createAdapterRowActionsFeature(RowActions)`
+turns it into the kit's `rowActions()` (`AdapterRowActionsFeature`) and
+`createAdapterRowPinningFeature(RowActions)` into its `rowPinning()`, whose pins
+share the place. Both fill `ROW_ACTIONS` (drawn by a `RowActionsDraw`), once in a
+row's trailing cell and on its card.
 
 `createCellEditor(kit)` returns the editor of the cell being edited
 (`CellEditorProps`): it picks a checkbox, multi-select, select or input for
@@ -3434,6 +3703,11 @@ selected, the count, the offer to extend a full page to every matching row
 the error after a failed run. A `KitBulkBar` gives `Frame`
 (`KitBulkBarFrameProps`), `Text` (`KitBulkTextProps`, `KitBulkTextKind`) and
 `Button` (`KitBulkButtonProps`, `KitBulkButtonKind`). `mergeRefs(...refs)` hands one element to several refs, for a kit control that takes a ref from its overlay and the binding's `elementRef`.
+`createAdapterSelectionFeature(Checkbox)` returns the kit's `selection()` (an
+`AdapterSelectionFactory`) and
+`createAdapterBulkActionsFeature` (`AdapterBulkActionsComponents` in) its
+`bulkActions()`. Both fill `ROW_CHECKBOX`, once for each row and the header, and
+take a `provider` for a library that draws the selection column itself.
 
 **Bulk actions.** `useBulkBarState` / `BulkBarState` /
 `BulkBarChromeProps` derive everything a bulk-action toolbar renders
@@ -3494,7 +3768,9 @@ mounts it on a React table. See [AI & agents](./ai.md), the
 ### `@adapttable/ai` — the session and its catalog
 
 `createAgentSession(options)` builds the session from a `CreateAgentSessionOptions`
-description of the table: `AgentApply` is the write seam the host fills,
+description of the table: `AgentApply` is the write seam the host fills
+(its optional `conditionToExtra` says how a filter type of your own stores a
+condition; a live table answers it from its own filter types),
 `AgentObservation` is what the table reports each time it is read, `AgentColumn`
 / `AgentFilter` / `AgentFilterOption` describe its shape, `AgentLimits` and
 `AgentPolicy` its bounds, and `AgentRowAddressing` / `RowAddressScope` say how a
@@ -3823,9 +4099,11 @@ speech input, taking `UseSpeechInputOptions`.
 ### The pieces in core and react
 
 `@adapttable/core` exports `ColumnAiOptions` — the per-column `ai` block a
-table author writes to describe a column to a model — and
-`BUILTIN_AGGREGATE_LABELS`, the localized names of the built-in aggregate
-functions, so a surface naming an aggregate reads the same word the table
+table author writes to describe a column to a model.
+`@adapttable/core/binding` exports
+`BUILTIN_AGGREGATE_LABELS`, the English names of the built-in aggregate
+functions, and `aggregationNames(labels)`, the same names in the table's
+language, so a surface naming an aggregate reads the same word the table
 shows.
 
 `@adapttable/react/adapter` exports what an adapter needs to render the
@@ -3913,6 +4191,19 @@ component. Shared kit wiring exports `accentTableAssistantProps`, `assistantSele
 and `AdaptBootstrapApprovalList`. The native table accepts optional `assistant` props for that slot,
 or a host can render the component beside the table.
 
+What both Bootstrap kits draw with Bootstrap's own classes comes as components, each with one
+`props` input:
+
+- Editing: `AdaptBootstrapRowEditButton` and `AdaptBootstrapBatchEditButton`.
+- Side panel: `AdaptBootstrapSidePanelFrame`, `AdaptBootstrapSidePanelTab` and
+  `AdaptBootstrapSidePanelClose`.
+- Header filters: `AdaptBootstrapHeaderFilterSearch`, `AdaptBootstrapHeaderFilterSelect` and
+  `AdaptBootstrapHeaderFilterRange`.
+- Command palette: `AdaptBootstrapCommandInput`, `AdaptBootstrapCommandItem` and
+  `AdaptBootstrapCommandPaletteButton`.
+- Assistant: `AdaptBootstrapAssistantBadge`, `AdaptBootstrapAssistantPanel` and
+  `AdaptBootstrapAssistantWindow`.
+
 `AdaptAgentApprovalChrome` takes `AgentApprovalChromeProps` and required
 `AgentApprovalSlots`. `AdaptApprovalReviewChrome` shares the review body using
 `ApprovalReviewChromeProps`, `ApprovalReviewSlots` and Angular
@@ -3996,12 +4287,72 @@ checkboxes and custom renderers.
 order and start/end pins. The kit owns buttons and native popup integration.
 `injectPopoverSpace({ origin, open, reserve })` returns a signal of available
 room below an open origin, updating on resize and scroll; it does not position
-or draw the overlay. `injectBulkBarRunner(props)` reads live bulk-action labels
-and confirmation options when invoked and clears selection only on success.
+or draw the overlay. `placeMenuAtPoint`, `floatMenu`, `FLOATING_MENU_STYLE` and
+`PlaceFloatingMenu` place a kit's menus, and `injectTableHostDisplay()` is the
+`display` of a part that may sit on a native table element.
+A kit's card list takes `cardListStyle(tree)`, `CARD_GRID_STYLE`,
+`CARD_GRID_COLUMNS`, `CARD_MIN_WIDTH_REM`, `CARD_CELL_STYLE`, `FULL_LINE_STYLE`,
+`LINE_START_STYLE` and `CARD_LINE_ATTRIBUTE` from the same entry: as many equal
+cards on a line as its width allows. `isDangerColor(color)` says whether an
+action's colour names a destructive one, and `headerFilterLabel(def, labels)` is
+the accessible name of a column's filter button.
+`AdaptFilterHeaderRowModel` and `AdaptFilterHeaderControlModel` hold the inputs of
+a kit's filter header row and of one compact header filter; the kit gives them its
+`FilterHeaderSlots` and a template over `AdaptFilterHeaderChrome` or
+`AdaptFilterHeaderControlChrome`.
+`AdaptFilterOptionsError`, an element that takes a field's `error` and `labels`,
+says under a filter that its choices did not load.
+`AdaptFloatingDetails` opens the content of a native `<details>` in a table cell
+above the table, and a press outside closes it.
+`injectRowMoveMenuSession(options)` takes `RowMoveMenuSessionOptions` and returns
+a `RowMoveMenuSession`, which closes a kit's row move menu after a choice and
+answers its question once.
+`injectBulkBarRunner(props)` returns a `BulkBarRunner`: it reads live bulk-action
+labels and confirmation options when invoked and clears selection only on
+success. `keepFocusNear(part, injector)`, called before a pressed control goes
+away, hands focus to the control that takes its place in that part.
+`savedViewsErrorText(error, labels)` is the line a kit's saved-views menu shows
+while the views carry an `error`, `undefined` otherwise.
 `watchClickedOpener(document)` (`ClickedOpener`) records the button a click
 pressed, so a kit dialog or drawer hands focus back to it on close.
+
+A panel drawn away from its button takes `adaptPanelFocus` (`AdaptPanelFocus`),
+which focuses its first control once it shows, and a menu `adaptMenuKeys`
+(`AdaptMenuKeys`), which walks its enabled entries with the arrows, Home and
+End. `injectOutsidePress(root, close)` closes on a press outside `root`, and
+`closeOnEscape(event, close)` on an Escape that then goes no further.
+`injectLiveContextMenu(props)` is a kit's live context menu, and
+`injectMenuAtPoint(menu, props)` keeps a menu element the kit draws itself at
+the point it was opened. `injectMenuOutsidePress(menu, props)` closes a menu a
+library places on a press outside it. `AdaptUnderTrigger` keeps a native panel
+under its button, `AdaptNativeMoveMenu` makes a `<details>` a row's move menu, `injectHeaderFilterTrigger(props)` returns what a
+header filter funnel draws (`HeaderFilterTrigger`), and `AdaptNativeSheet` and
+`AdaptNativeExamples` make a native `<dialog>` and `<details>` the assistant's
+sheet and examples menu. `AdaptAssistantBadge` and `AdaptAssistantPanel` are its
+connection badge and in-flow panel as plain elements.
+`rowActionItems(actions, row)` and `bulkActionItems(actions, ids)` list what a
+kit draws as `ActionItem`s — icon, danger colour, reason and whether it is
+disabled — and `AdaptActionIcon` draws the icon. `RowEditButtonSlotProps`
+gives a row edit button its glyph or label (`RowEditButtonFace`), and
+`FindButtonSlotProps` a find bar button its glyph. `AdaptFindField` and
+`AdaptCommandField` sit on the input of a kit's find bar and command palette:
+they take the focus, and hand on what is typed and pressed. A kit's slots read
+`ContextMenuSurfaceSlotProps`, `ContextMenuItemSlotProps`,
+`CommandInputSlotProps`, `CommandItemSlotProps`, `SidePanelFrameSlotProps`,
+`SidePanelTabSlotProps` and `SidePanelCloseSlotProps`.
+
+`isComposingKey(event)` says whether a key belongs to an input method, so an
+overlay leaves its Enter and Escape alone, and `AdaptComposingKeys` keeps such a
+key inside a panel whose library closes on any Escape.
+`AdaptFieldEscape` makes a text field the innermost layer: its `(fieldEscape)`
+answers an Escape while `[adaptFieldEscape]` is true, and the menu or dialog
+around it closes on the next one.
 See [building an Angular adapter](./angular/building-an-adapter.md).
 
+- What starts open: `rowDetail` and `nestedTable` take `RowDetailFeatureOptions`
+  (`defaultExpandedRowIds`, or `expandedRowIds` with `onExpandedRowIdsChange`
+  to control the panels), `tree` takes `defaultExpandedIds`, and `grouping`
+  takes `defaultCollapsedGroupIds`.
 - `AdaptTableFeature.mount` receives a `FeatureMountContext`: the live runtime,
   Angular injector, per-table `FeatureState`, and synchronous `flush` /
   `flushAdmission` boundaries. `mountTableFeatures` accepts a feature list or
@@ -4025,16 +4376,72 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   filed as `FIND_IN_TABLE_IMPLEMENTATION`), `exportCsv` (`injectExportCsv`),
   `rowReorder` (`RowReorderImplementation`), `grouping`
   (`GroupingImplementation`), `groupingPanel` (`GroupingPanelImplementation`),
-  `rowPinning` (`RowPinningImplementation`), `tree` (`TreeImplementation`) and
-  `virtualize` (`VirtualizeImplementation`).
-  The filter engine travels under core's `FILTER_ENGINE` key. The adapter
+  `rowPinning` (`RowPinningImplementation`), `tree` (`TreeImplementation`),
+  `virtualize` (`VirtualizeImplementation`), `cards` (`CardsImplementation`:
+  the kit's card `list` and its toolbar `sortChoice`) and `search`
+  (`SearchImplementation`: the box's `field`, a `SearchField`
+  (a `SearchInput` with its element's attributes), and the kit's
+  `control`). Functions that run an
+  implementation over the table travel under `groupingModel`,
+  `groupingPanelModel`, `rowPinningModel`, `rowReorderModel` and `treeModel`.
+  The row selection travels under `selection` (`selectionModel`), and the kit's
+  checkbox for it under `selectionCheckbox`. The host's row actions travel under
+  `rowActions` (`rowActionsModel`, a `RowActionsRuntime`), the kit's buttons for
+  them under `rowActionButtons`, and its hint for a blocked action under
+  `rowActionHint`. What the table draws for filters
+  travels under `filtersView`. The built-in
+  factories file these, and `withFeatureImplementation` adds the matching
+  function to an implementation of your own, and what joins `findInTable` and
+  `editHistory` to the table (`FindWiring` and `EditHistoryWiring`). What a
+  table draws for groups and editing and what runs its export travel the same
+  way, under `groupHeaders` (`groupHeaders`, from `GroupHeadersInput` to
+  `GroupHeaderSlots`) and `groupedLayout` (`GROUPED_LAYOUT`, a `GroupedLayout`), and
+  under `editingView` (`EDITING_VIEW_CODE`, an `EditingView`)
+  and `tableExport` (`tableExport`, from `TableExportInput`). The status
+  strip's props travel under `statusStrip` (`statusStrip`, from
+  `StatusStripInput` to `StatusStripProps`), filed by `statusBar()` and
+  `selectionStats()`: a feature of your own that fills `STATUS_BAR` extends one
+  of them. The features that can be refused, and the strip, file
+  `featureNotices` (`FEATURE_NOTICES`, a `FeatureNoticesImplementation`), which
+  says which composed features cannot run and names them on the table's root.
+  `rowDetail()` and `nestedTable()` file what opens a row under
+  `rowDetailModel`; its `TableRowDetail` carries the `panel` component that
+  draws one.
+  `reusesServerRender` says whether a component hydrates markup a server drew. `feature(id, patch)` files the
+  code of the options its patch sets: the filters' view for `filters` and
+  `headerFilters`, and the column layout for `resizableColumns`,
+  `enableColumnMenu`, `fitColumns`, `collapsibleColumnGroups` and `savedViews`,
+  the row selection for `selectable` and `bulkActions`, what runs row actions
+  for `rowActions`, the strip for `statusBar` and `selectionStats`, the open
+  rows for `renderRowDetail` and `nestedTable`, and the notices for each option
+  that can be refused. The filter engine travels under core's `FILTER_ENGINE`
+  key. The adapter
   entry's `coreExportCsv`, `coreFilters`, `coreHeaderFilters` and
   `coreFindInTable` are the core factories with their implementations filed,
   for a kit to extend.
+- A kit's `filters()` fills `FILTERS_CONTROL` with the toolbar's Filters button
+  and the popover it opens. The component extends `AdaptFiltersControlHost`: a
+  `#filtersTrigger` template draws the button, a `#filtersForm` one the form's
+  slot, and `FiltersView.drawnWith` hands both (`FiltersControlParts`) to the
+  overlay.
+- `cardsFeature({ list, sortChoice })` is what a kit's `cards()` returns. The
+  list extends `AdaptMobileCardsHost`; the sort choice extends
+  `AdaptSortChoiceHost`, which holds its options and what a choice does.
+- `searchFeature(control)` is what a kit's `search()` returns. The control
+  extends `AdaptSearchHost` and binds `view().table.searchInputAttrs()`.
+- `withSelectionCheckbox(feature, checkbox)` is what a kit's `selection()` and
+  `bulkActions()` are built with: it files the row selection and the kit's
+  checkbox, which extends `AdaptSelectionCheckboxHost`.
+- `rowActionsFeature({ buttons, hint }, actions, options)` is what a kit's
+  `rowActions()` returns (`RowActionsDrawn`, `RowActionsFeatureOptions`), and
+  `withRowActionButtons(feature, buttons)` what its `rowPinning()` is built
+  with. The buttons extend `AdaptRowActionsHost`, which holds the resolved
+  actions, the host's own renderer and the labels.
 - Angular kits turn the keyboard grid on by composing `cellNavigation()`.
   Filter placement is a feature option: `filters(defs, { mode })` and
   `headerFilters({ closeOnSelect })`.
-  Row checkboxes come from `selection()`. Their controlled `density` input
+  Row checkboxes come from the kit's `selection()` and `bulkActions()`.
+  A kit's controlled `density` input
   overrides the chooser's state; `densityChange` reports requests and waits
   for the host to update the input. Omitting `density` keeps the chooser
   uncontrolled. Kits share core's `resolveDensity` and `requestDensityChange`,
@@ -4096,17 +4503,43 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
 - `injectTableData(options)` chooses the tier a table runs on from
   `TableDataOptions`: a prebuilt `source` (`injectServerData`'s among them),
   or `data`, which the frontend tier searches, sorts and pages — and
-  `onViewChange` is told of each of its changes, not of the first render. Given the filter `engine`, it merges the declared `filters`
-  with the columns' `filter` shorthands, loads each filter's own option list
-  once, and counts checklist facets from the rows when no server answered
-  them. It returns `TableDataResult`: the `source` and the filter `runtime`,
-  as signals.
+  `onViewChange` is told of each of its changes, not of the first render. It merges the declared `filters`
+  with the columns' `filter` shorthands, filters `data` by them, loads each
+  filter's own option list once, and counts checklist facets from the rows
+  when no server answered them; `engine` replaces the built-in filter engine.
+  It returns `TableDataResult`: the `source` and the filter `runtime`, as
+  signals.
+- `injectTableDataLean(options)` is the same resolver for a shell that
+  composes features (`TableDataLeanOptions`): it builds filters only with the
+  `engine` it is handed, and keeps the view in a query string only with the
+  `viewState` it is handed, so a table that composes neither carries no filter
+  engine and no URL code.
+- `injectDataTableLean(options)` is `injectDataTable` for a shell that
+  composes features. `DataTableLeanOptions` adds `liveColumnLayout`, the
+  layout a composed feature brings, so a table without a layout feature
+  carries no layout controller. `columnLayoutFor(columns, options, injector,
+groups)` builds that layout; the layout features file it under
+  `FEATURE_IMPLEMENTATIONS.columnLayout`. The layout's `drawing`
+  (`ColumnLayoutDrawing`) paints its pins and sizes a column to its content;
+  the one a layout feature brings also draws the resize handles of
+  `AdaptDesktopStructure`, and `injectDataTable`, for markup of your own, leaves
+  them out.
+  `groupedHeader(plan, columns, table)` turns a grouped header plan into rows
+  of `HeaderEntry` cells (`ColumnHeaderEntry` or `GroupHeaderEntry`); the column-group features file it under
+  `FEATURE_IMPLEMENTATIONS.groupedHeader`.
 - `injectTableUrlState(options)` is the URL-synced view state: a
   `TableUrlState` with a `state` signal and the store's setters, configured by
   `TableUrlStateOptions`, whose `defaults`, `numberExtraKeys` and
   `arrayExtraKeys` may be signals the state follows. `ADAPTTABLE_URL_ADAPTER`
-  is the injection token that sets the URL adapter every table under an
-  injector uses.
+  is the injection token that sets the URL adapter every table with
+  `urlState()` under an injector uses.
+- `urlState({ key, adapter })` (`UrlStateFeatureOptions`, each option a value or
+  a signal) keeps a kit table's view in the address. It files
+  `injectTableUrlStateFor` under `FEATURE_IMPLEMENTATIONS.viewState`, which
+  `savedViews()` files too, and `urlAdapterFor` under `urlAdapter`. The
+  density a `densityChooser()` changes travels under `density` and what
+  `fullscreen()` runs under `fullscreen`; the adapter entry's
+  `coreDensityChooser` and `coreFullscreen` file them.
 - `injectLocalTableViewState(options)` is the same `TableUrlState` held in
   memory, configured by `LocalTableViewStateOptions` (`defaults`,
   `numberExtraKeys`, `arrayExtraKeys`, `injector`).
@@ -4301,14 +4734,18 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   or default layout, the change callback and the rename handler), and the
   table's `layout` is a `ColumnLayout` signal — hidden, order, pins, widths
   and names with their setters. `injectColumnDrag` returns a `ColumnDrag`
-  (row and grip attributes that reorder a Columns menu by drag or keyboard),
+  (row and grip attributes that reorder a Columns menu by drag or keyboard;
+  `ColumnDragOptions` takes `announce`, which gives the place an arrow-key move
+  reports),
   and `injectColumnRenameEditor` the inline column-name editor.
   `injectColumnResize` (`ColumnResizeHandleProps`) is the header's resize
   handle: pointer drag, arrow keys and a double-click that sizes to content.
   `@adapttable/angular-unstyled/resizable-columns`, `/multi-sort` and
   `/fit-columns` turn those on; the desktop header draws `resize-handle`,
-  `sort-index` and `header-actions`, `AdaptColumnHeaderRename` the
-  `header-rename-*` parts, and a phone draws `sort-select`.
+  `sort-index` and `header-actions`, and a phone draws `sort-select`. A kit's
+  `columnMenu()` fills `COLUMN_HEADER_RENAME` with its `AdaptColumnHeaderRename`,
+  which takes `ColumnHeaderRenameSlotProps` (the caption is `children`, a
+  template) and draws the `header-rename-*` parts.
 - Filter widgets: `filtersWith(widgets)` publishes its widgets with
   `withFilterWidgets(feature, widgets)` (`FilterWidget`,
   `AdapterFiltersFeature`); the kits' filters form extends
@@ -4337,7 +4774,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `injectFilterOptions` a definition's choices as a `FilterOptionsState`; and
   `textFilterFor`, `rangeFilterFor` and `booleanFilterFor` the per-field
   widgets a kit's form draws. `checklistSlice` and `nextChecklistViewport`
-  window a long checklist. `AdaptFilterHeaderChrome` and
+  window a long checklist. `AdaptFilterHeaderChrome` (an element, or
+  `adaptFilterHeaderChrome` on a `<tr>`) and
   `AdaptFilterHeaderControlChrome` are the compact header-filter row.
   `FilterHeaderSlots` names the kit's search, select, range and multi
   controls (`FilterHeaderSearchProps`, `FilterHeaderSelectProps`,
@@ -4402,14 +4840,17 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   optional content (a template or text). `AdaptSidePanelChrome` lays out
   the header, the tabs and the body; `SidePanelSlots` names the kit's
   frame, tab and close control. `AdaptSidePanelLayout` is the row the
-  panel sits in beside the table.
+  panel sits in beside the table, and `AdaptTableRegion` is that row under
+  the selector the kits' tables use.
 - Status bar: `statusBar()` is the strip under the table — rows showing,
   rows selected, and notices for a feature that cannot run.
   `AdaptStatusBarChrome` lays it out; `StatusBarSlots` names the kit's bar
   and the selection figures. `selectionStats()` arms the aggregates, and
   `selectionStatsOf` counts them. `AdaptSelectionStatsChrome` formats the
   figures; `SelectionStatsSlots` names the kit's strip. `SelectionStats` is
-  the count, sum, average, min and max. `AdaptGridFocusAnnouncer` speaks
+  the count, sum, average, min and max. `AdaptStatusBar` and
+  `AdaptSelectionStatsBar` are both strips as text in native elements, for a
+  kit whose library has no component for them. `AdaptGridFocusAnnouncer` speaks
   the focused cell; `GridFocusAnnouncement` is the focus it reads.
 - Export and print: `injectExportHandler` runs one export — CSV, XLSX or PDF —
   and `injectExportCsv` is that run for a CSV file. `exportXlsx()` and
@@ -4423,7 +4864,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `PivotTableModelOptions.renderRowHeader` can return text, a template or a
   standalone component receiving the cell context, including the pivot row's
   key for fold controls. The unstyled kit uses the same renderer; exports and
-  grand-total captions remain text.
+  grand-total captions remain text. For a table of your own, `pivotLeafColumns`
+  gives those leaf columns as `PivotLeafColumn`s.
   `AdaptPivotPanelChrome` lays out the three zones; `PivotPanelSlots` names
   the kit's surface, zone, field, add control and aggregation chooser.
   `injectPivotUrlState` (`PivotUrlStateOptions`) keeps the configuration and
@@ -4463,6 +4905,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `injectKeyedVirtualization` (with `TableVirtualizationOptions` /
   `KeyedVirtualizationOptions`) and the `injectTableVirtualizer` /
   `injectKeyedVirtualizer` scroll helpers window rows and keyed entries.
+  `@adapttable/angular/window` serves these injectors alone, for a kit or shell
+  that loads its window on demand.
   `ensureWindowMath()` installs the row-window arithmetic those helpers read;
   `virtualize()` calls it, so a table that never windows does not download
   the arithmetic. A virtualized row or card hands itself to the window's `measureElement`, so
@@ -4486,7 +4930,10 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   nodes. Omit `expandedIds` for internal state. Tree expansion is separate
   from row detail and is not automatically persisted to URL or saved views.
   See [Angular tree data](./angular/tree-data.md). `injectTree`
-  (`TreeOptions`) is its live model, a `TableTree`: the walked entries, every
+  (`TreeOptions`) is its live model, a `TableTree`: its `drawing`
+  (`TreeDrawing`) gives the rows' semantics and the chevron cell's props (from
+  a `TreeCellRequest`), and
+  it holds the walked entries, every
   loaded node for export, the open set, which nodes are loading or failed,
   and the chevron's column. Opening a node fetches its children while it
   shows loading; a failed fetch closes the node, so the next click retries.
@@ -4501,7 +4948,7 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `ng-template` or component handed a `RowDetailContext`; `nestedTable`
   renders a `NestedTable` per row (`NestedTableFor`) — the kit's own table,
   mounted from a template handed a `NestedTableContext` of core's
-  `NestedTableDefaults` (no URL writes, no search box, the parent's density
+  `NestedTableDefaults` (no search box, the parent's density
   and labels, an accessible name). Both take core's `RowDetailOptions` (`defaultExpandedRowIds`). `injectRowDetail` (`RowDetailInjectOptions`) is
   their live model, a `TableRowDetail`, and `injectRowExpansion`
   (`RowExpansionOptions`) the open rows, several at once, keyed by id.
@@ -4564,7 +5011,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   and `injectSavedViews` (`SavedViewsOptions`, returning `SavedViewsState`)
   the saved views over the table's URL. `AdaptSavedViewsPanelChrome`
   (`SavedViewsPanelSlots`) is the management panel for that list — rename,
-  reorder, choose the default and delete — and `AdaptSavedViewGlyph` draws
+  reorder, choose the default and delete, with one line under the views while
+  its `error` is set — and `AdaptSavedViewGlyph` draws
   each row's control. `urlAdapterFor` resolves the one URL
   adapter a table and its features share.
 - `fromStore(store, options)` turns any core store, an `ExternalStore`, into a
@@ -4602,7 +5050,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   when its injection context is destroyed, and reconnects as `reconnect`
   says. The entry also carries `injectChangedCellFlash` and core's
   `openRowPatchStream`, `parseRowPatchFrame`, `isStreamLive`,
-  `isStreamSettled` and the patch and socket types.
+  `isStreamSettled` and the patch and socket types; `RowPatchUpdater` is the
+  type of the updater `onPatch` receives.
 
 ## The Angular native kit
 
@@ -4616,17 +5065,20 @@ and renders search, sorting,
 paging, the phone card layout, row selection and keyboard cell navigation
 with the `data-adapttable-part` names every kit shares. `AdaptDesktopTable`
 and `AdaptMobileCards` are the internal desktop body and phone card list;
-`AdaptPaginationFooter` is the kit's pager, fed by `[pagination]` (the table's `paging()` or `injectPagination(link).control()`), `[labels]` and `[dir]`. `injectSelection` (`SelectionInjectOptions`) is row selection outside a table, and `computedColumn` (`AngularComputedColumnSpec`) a derived column. Every `inject*` that runs outside an injection context takes `InjectorOptions`, naming the injector to run in. `AdaptTableSkeleton` is the first-load
+`AdaptSortChoice`, `AdaptSelectionCheckbox`, `AdaptRowActions`, `AdaptSearchField` and `AdaptFiltersControl` are what the kit's `cards()`, `selection()`, `rowActions()`, `search()` and `filters()` draw: the toolbar's sort choice, the row checkbox, the action buttons, the search box and the Filters button. `AdaptPaginationFooter` is the kit's pager, fed by `[pagination]` (the table's `paging()` or `injectPagination(link).control()`), `[labels]` and `[dir]`. `injectSelection` (`SelectionInjectOptions`) is row selection outside a table, and `computedColumn` (`AngularComputedColumnSpec`) a derived column. Every `inject*` that runs outside an injection context takes `InjectorOptions`, naming the injector to run in. `AdaptTableSkeleton` is the first-load
 placeholder (table or cards), `AdaptErrorState` is a failed load with its
 retry, and `AdaptTableRegion` sits a projected side panel beside the body.
-A `#tableFooter` template renders under the pager, and `#toolbarStart`,
+A `#tableFooter` template renders between the rows and the pager; `#loading`,
+`#error` (`TableErrorContext`: the error, `retry` and `retrying`) and `#empty`
+(`TableEmptyContext`) replace the table's own states, and `#toolbarStart`,
 `#toolbar` and `#toolbarEnd` templates fill the toolbar's start, middle and
 end. `AdaptDataTable`'s `features` input composes
 factories from secondary entries, each drawing the kit's own native
 controls — `columnMenu` (`AdaptColumnMenu`), `AdaptColumnHeaderRename`
 (the inline header rename form), `filters` (`AdaptFiltersForm`,
 `AdaptFilterDrawer`, `AdaptFilterPopover`, `AdaptFilterChips`,
-`AdaptAutoFilterForm`), `headerFilters`, `AdaptFilterHeaderRow`,
+`AdaptAutoFilterForm`), `headerFilters`, `AdaptFilterHeaderRow` (an element,
+or `adaptFilterHeaderRow` on a `<thead>` you write),
 `AdaptFilterHeaderControl`, `bulkActions` (`AdaptBulkBar`),
 `rowActions` (`RowActionsFeatureOptions`), `densityChooser`
 (`AdaptDensityButton`), `fullscreen` (`AdaptFullscreenButton`), `exportCsv`
@@ -4696,7 +5148,7 @@ The root exports `DataTableClassNames` for the `classNames` input. Card hooks
 are `cards`, `card`, `cardRow`, `cardLabel`, `cardValue`, `cardActions`,
 `cardDetail` and `summaryCard`; selection, tree and reorder hooks are
 `checkbox`, `treeToggle`, `treeSpacer`, `rowReorderButtons`, `rowReorderUp`
-and `rowReorderDown`. `actionButton`, `rowActionsMenu` and
+and `rowReorderDown`. `actionButton`, `rowActionsMenu`, `rowActionsList` and
 `rowActionsTrigger` style the native actions on desktop and phones.
 `separatorRow`, `separatorCell`, `fullWidthRow`, `fullWidthCell` and
 `virtualSpacer` cover structural rows. Classes supplement the shared
@@ -4878,8 +5330,7 @@ Importing the root table does not import the assistant or AI runtime.
 
 ## Additional Angular kits
 
-Seven additional Angular kits are prepared for their first public `0.1.0`
-release. Registry installation requires that release to have completed. They use
+Seven more Angular kits are published on npm. They use
 the same `AdaptDataTable` inputs, public parts,
 and feature-factory contracts described above, with kit-owned controls:
 
@@ -4904,9 +5355,10 @@ providers, and `AdaptTaigaRoot` supplies the required root/content environment.
 
 The following `ɵ` exports are internal cross-entry implementation bridges, not
 application extension points or a stable API: Taiga's `ɵTAIGA_CONTROLS` and
-`ɵAdaptTaigaLabels` and `ɵAdaptTaigaDropdownLabel`; ng-bootstrap's `ɵbootstrapModal` and
+`ɵAdaptTaigaLabels`, `ɵAdaptTaigaDropdownLabel` and `ɵAdaptTopLayer`; the
+`ɵAdaptRowActionHint` of Material, Spartan, Taiga UI and both Bootstrap kits; ng-bootstrap's `ɵbootstrapModal` and
 `ɵbootstrapPopperOptions`; ngx-bootstrap's `ɵbootstrapModal` and
-`ɵinjectBootstrapOverlayContainer`; and Spartan's `ɵHlmButton`, `ɵHlmInput`,
+`ɵinjectBootstrapOverlayContainer`, `ɵAdaptDialogToggle`; and Spartan's `ɵHlmButton`, `ɵHlmInput`,
 `ɵHlmCheckbox`, `ɵHlmNativeSelect`, `ɵHlmNativeOption`, `ɵHlmPopoverLabel` and
 `ɵSpartanSelection`.
 Applications should use the documented table, feature and provider APIs instead.
@@ -4916,6 +5368,10 @@ Applications should use the documented table, feature and provider APIs instead.
 - `@adapttable/i18n` — `getDirection(locale)`, `isRtlLocale(locale)`,
   `hasLocale(locale)`, `primarySubtag(locale)`, `RTL_LANGUAGES`, `LocaleKey`
   and `loadLabels(locale)`, which fetches one preset on demand;
+  `@adapttable/i18n/table-labels` serves `loadTableLabels(locale)`, that
+  language without the assistant's strings (`TableLocaleLabels`), and
+  `@adapttable/i18n/assistant-labels` serves `loadAssistantLabels(locale)`,
+  those strings alone (`AssistantLocaleLabels`);
   `@adapttable/i18n/catalog` serves `getLabels(locale)` and `locales`, and
   `@adapttable/i18n/locales/<tag>` one preset each (`en`, `ar`, … `zhTW`) —
   see [i18n & RTL](./i18n-rtl.md).
@@ -4959,7 +5415,7 @@ Applications should use the documented table, feature and provider APIs instead.
 ## Vue binding and kits
 
 `@adapttable/vue`, `@adapttable/vue-unstyled` and the twelve Vue UI kits below are
-public `0.1.0` packages on npm, requiring Vue
+published on npm, requiring Vue
 `^3.5.0` or a kit's newer floor. The
 [Vue getting-started guide](./vue/getting-started.md) and
 [Vue API reference](./vue/api.md) describe the source, rendering, lifecycle
@@ -4973,10 +5429,25 @@ covered by the [Vue assistant guide](./vue/assistant.md).
 (`defaultExpandedRowIds`), or `expandedRowIds` with `onExpandedRowIdsChange` to
 control expansion.
 
+`cards()`, on `@adapttable/vue/features` and each kit's `/cards` entry, draws the
+rows as cards on a phone, with the sort choice in the toolbar. Without it the
+table scrolls sideways there.
+
+`search()`, on each kit's `/search` entry, draws the search field in the toolbar.
+Without it the table draws no field; its source can still be searched, and a set
+`defaults.search` still applies.
+
+`urlState()` (`UrlStateFeatureOptions`), on `@adapttable/vue/features` and each
+kit's `/url-state` entry, keeps the view in the address. `key` is the table's
+namespace there and `adapter` the address to use; each may be a ref or a getter.
+Without it the view lives in memory.
+
 ### Vue UI kits
 
 Each kit renders the same Vue `DataTable` props, public parts and feature-factory
-contracts with its own controls. Follow each guide's peers, styles and setup:
+contracts with its own controls. The cell editors, row actions and batch bar
+named below are on each kit's `/editing` entry, the filter field on `/filters`
+and the header filter on `/header-filters`. Follow each guide's peers, styles and setup:
 
 - [Ant Design Vue](./vue/ant-design-vue.md): `@adapttable/ant-design-vue` — `AntdEditableCell`, `AntdRowEditActions`, `AntdBatchEditBar`, `FilterField`, `AntdHeaderFilter`.
 - [Element Plus](./vue/element-plus.md): `@adapttable/element-plus` — `ElementEditableCell`, `ElementRowEditActions`, `ElementBatchEditBar`, `FilterField`, `ElementHeaderFilter`.
@@ -5008,33 +5479,45 @@ contracts with its own controls. Follow each guide's peers, styles and setup:
 | `columnPathText(value)`                                                       | Primitive/path-value text fallback, returning a string or null for unsupported structured values.                                                            |
 | `useSelection(options)`                                                       | Controlled or local selected IDs, header state, all-matching scope, selection actions and native-control attribute records.                                  |
 | `DataTableHandle<TRow>`                                                       | `runtime`, `getView()` and `focus()`; the native kit exposes this through its component ref.                                                                 |
+| `useDataTableBase`                                                            | The table `useDataTable` and a kit's table build on, exported as a type alone: `UseDataTableResult` is its return type.                                      |
 | `UseDataTableShellOptions`, `ResolvedTableOptions`, `UseDataTableShellResult` | Shell input, merged feature/explicit options and composed source/table/model/runtime result types. Runtime `useDataTableShell` comes from the adapter entry. |
 
 ### Vue adapter structure and lifecycle
 
 These runtime helpers come from `@adapttable/vue/adapter`.
 
-| Export                                                                                                          | Role                                                                                                                                                                                                           |
-| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `renderPaginationFooter`, `PaginationFooterControls`, `createPaginationFooter`                                  | The footer pager drawn from the kit's select and button (`PaginationFooterControls`), and the `PaginationFooter` component an app places itself, fed by `usePagination(link)` from `@adapttable/vue/features`. |
-| `DesktopTableChrome`, `MobileCardsChrome`                                                                       | Structural Vue renderers taking a model, required control slots and optional class names.                                                                                                                      |
-| `tableRowView`, `TableRowViewContext`                                                                           | Draws one body row or card in a component of its own, so it redraws for its own changes: a new row model, table model, controls or class names, or state it read.                                              |
-| `keepTableControls`, `NO_CLASS_NAMES`                                                                           | One controls object while the host's slots stay the same, and one shared empty class-name set, so rows keep their props across redraws of the table.                                                           |
-| `TableChromeSlots`, `SortButtonProps`, `SelectionCheckboxProps`                                                 | Typed adapter-control contracts; missing controls throw rather than rendering a native fallback.                                                                                                               |
-| `SelectionCheckboxAttrs`, `SelectionCheckboxControl`, `selectionCheckboxControl`, `selectionCheckboxInputAttrs` | Typed checkbox state and a single toggle action, with safe DOM attributes for widgets that own their model-value event API. See the [Vue control contract](./vue/api.md#adapter-shell-and-structural-chrome).  |
-| `TableChromeClassNames`                                                                                         | Semantic table, selection, group, action, resize and card class hooks.                                                                                                                                         |
-| `useDesktopTableModel`, `useMobileCardsModel`                                                                   | Computed desktop/card projections from a headless table.                                                                                                                                                       |
-| `railCellAttrs`, `TableRail`                                                                                    | A rail cell's attributes: sticky past the rails before it while a column is pinned to its edge.                                                                                                                |
-| `DesktopTableModel`, `MobileCardsModel`                                                                         | Complete semantic attributes, rows, header/card layout and optional body-slot projections.                                                                                                                     |
-| `TableHeaderModel`, `TableRowModel`, `TableCellModel`, `TableBodySlot`                                          | Header controls/context, row wiring, cell context/decorations and structural row/group/extra/padding variants.                                                                                                 |
-| `toVueAttrs`, `toVueStyle`, `mergeVueAttrs`                                                                     | Translate neutral events/styles and merge complete semantic bindings without losing listeners or class/style composition.                                                                                      |
-| `elementRef`, `composeElementRefs`, `useElementRef`                                                             | Resolve semantic DOM targets from Vue refs and release old targets before publishing replacements.                                                                                                             |
-| `useScopeActivity()`                                                                                            | Mounted/activated state; false during component SSR, deactivation and disposal.                                                                                                                                |
-| `scheduleTick(work)`                                                                                            | Runs work after Vue commits the DOM and rethrows its failure instead of discarding it.                                                                                                                         |
-| `mountForcedColorsStyles(features)`                                                                             | Adds the table's high-contrast rules, and each composed feature's, once the table mounts; a server render never touches `document`.                                                                            |
-| `useExternalStore(store)`                                                                                       | Readonly shallow snapshot bridge with replacement-aware subscriptions and cleanup.                                                                                                                             |
-| `FeatureLifecycle`, `useFeatureLifecycle`                                                                       | Retained feature scopes and registrations, with reconcile/dispose operations and a reactive host snapshot.                                                                                                     |
-| `TableFeatureState`, `OwnedFeatureState`, `provideFeatureState`                                                 | Table-local state, ownership-safe publication cleanup and descendant injection. `createFeatureState` constructs the registry; `useFeatureState` reads it.                                                      |
+| Export                                                                                                                                                  | Role                                                                                                                                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `renderPaginationFooter`, `PaginationFooterControls`, `createPaginationFooter`                                                                          | The footer pager drawn from the kit's select and button (`PaginationFooterControls`), and the `PaginationFooter` component an app places itself, fed by `usePagination(link)` from `@adapttable/vue/features`.                                                                    |
+| `DesktopTableChrome`, `MobileCardsChrome`                                                                                                               | Structural Vue renderers taking a model, required control slots and optional class names. The card list also takes `card`, the kit's own card around the row's regions.                                                                                                           |
+| `createAdapterCardsFeature`, `CARDS_BODY`, `CardsBodyProps`, `CardsBodyDraw`                                                                            | Turns a kit's card list into its `cards()`: the function given draws the list from its model, the table's controls and the class names, most simply `MobileCardsChrome` with the kit's `card`. Without a function each row is a plain `article`.                                  |
+| `createAdapterSearchFeature`, `SEARCH_FIELD`, `SearchFieldProps`                                                                                        | Turns a kit's input into its `search()`: the function given draws the field from its attributes, label, value and change callback.                                                                                                                                                |
+| `createAdapterCollapsibleColumnGroupsFeature`, `ColumnGroupToggleDraw`                                                                                  | Turns a kit's toggle into its `collapsibleColumnGroups()`.                                                                                                                                                                                                                        |
+| `tableHeaderRows`, `HeaderRowParts`, `columnGroupHeaders`, `HeaderGroupsDraw`                                                                           | The rows of a table's header in a kit's own elements, and the rows over column groups that the column-group features draw.                                                                                                                                                        |
+| `tableRowView`, `TableRowViewContext`, `desktopRowContext`                                                                                              | Draws one body row or card in a component of its own, so it redraws for its own changes: a new row model, table model, controls or class names, or state it read. `desktopRowContext(controls, model)` is the table model as a desktop row reads it, kept while those values are. |
+| `tableCellProps`                                                                                                                                        | A body cell's props: its attributes under the kit's class, its part and its key. The cells of a column share one props object; never write to it.                                                                                                                                 |
+| `funnelGlyph`, `pinGlyph`, `FUNNEL_PATH`, `PIN_PATH`                                                                                                    | The filter funnel and the pin every Vue kit draws: the `svg` for a kit that draws it itself, the path for a kit icon that takes one.                                                                                                                                              |
+| `trapTab`, `firstTabbable`, `finishOverlayFocus`, `focusControlRef`, `useOutsideDismiss`, `rtlScrollbarGutter`, `isElementRef`, `eventHandlers`         | Focus, dismissal and scrollbar helpers for a kit whose own overlays need them: a Tab trap for a modal panel, focus handed back to the opener, a press outside a panel, the right-to-left scrollbar gutter, and readers for a control's ref and listeners.                         |
+| `CardRegions`, `FilterChipProps`, `SurfaceActionProps`, `SurfaceEmptyProps`, `SurfaceErrorProps`, `SurfaceRefreshingProps`                              | What the optional card, chip, empty, error and refreshing slots receive. See the [Vue control contract](./vue/api.md#adapter-shell-and-structural-chrome).                                                                                                                        |
+| `sortGlyph`, `touchTarget`, `inOwnPopup`, `TABLE_PROP_DEFAULTS`                                                                                         | The arrow after a sortable heading, a 44 px label around a small control, whether a press landed in a popup a panel's own field opened, and what a kit's table is given for the props the app leaves out.                                                                         |
+| `placeMenuAtPoint`, `floatMenu`, `FLOATING_MENU_STYLE`, `PlaceFloatingMenu`, `assistantButtonStyle`, `TableAssistantControlStyle`, `columnGroupCaption` | Menu placement, the assistant's launcher shape, and a group caption with its toggle beside it.                                                                                                                                                                                    |
+| `keepTableControls`, `NO_CLASS_NAMES`                                                                                                                   | One controls object while the host's slots stay the same, and one shared empty class-name set, so rows keep their props across redraws of the table.                                                                                                                              |
+| `TableChromeSlots`, `SortButtonProps`, `SelectionCheckboxProps`                                                                                         | Typed adapter-control contracts; missing controls throw rather than rendering a native fallback.                                                                                                                                                                                  |
+| `SelectionCheckboxAttrs`, `SelectionCheckboxControl`, `selectionCheckboxControl`, `selectionCheckboxInputAttrs`                                         | Typed checkbox state and a single toggle action, with safe DOM attributes for widgets that own their model-value event API. See the [Vue control contract](./vue/api.md#adapter-shell-and-structural-chrome).                                                                     |
+| `TableChromeClassNames`                                                                                                                                 | Semantic table, selection, group, action, resize and card class hooks.                                                                                                                                                                                                            |
+| `useDesktopTableModel`, `useMobileCardsModel`                                                                                                           | Computed desktop/card projections from a headless table.                                                                                                                                                                                                                          |
+| `railCellAttrs`, `TableRail`                                                                                                                            | A rail cell's attributes: sticky past the rails before it while a column is pinned to its edge.                                                                                                                                                                                   |
+| `DesktopTableModel`, `MobileCardsModel`                                                                                                                 | Complete semantic attributes, rows, header/card layout and optional body-slot projections.                                                                                                                                                                                        |
+| `TableHeaderModel`, `TableRowModel`, `TableCellModel`, `TableBodySlot`                                                                                  | Header controls/context, row wiring, cell context/decorations and structural row/group/extra/padding variants.                                                                                                                                                                    |
+| `toVueAttrs`, `toVueStyle`, `mergeVueAttrs`, `keptAttrs`                                                                                                | Translate neutral events/styles and merge complete semantic bindings without losing listeners or class/style composition. `keptAttrs(read)` is a computed that keeps its last object while the entries stay equal.                                                                |
+| `elementRef`, `composeElementRefs`, `useElementRef`                                                                                                     | Resolve semantic DOM targets from Vue refs and release old targets before publishing replacements.                                                                                                                                                                                |
+| `useElementClass`                                                                                                                                       | Keeps a host's class on a native element a UI library draws inside its own wrapper.                                                                                                                                                                                               |
+| `useScopeActivity()`                                                                                                                                    | Mounted/activated state; false during component SSR, deactivation and disposal.                                                                                                                                                                                                   |
+| `scheduleTick(work)`                                                                                                                                    | Runs work after Vue commits the DOM and rethrows its failure instead of discarding it.                                                                                                                                                                                            |
+| `mountForcedColorsStyles(features)`                                                                                                                     | Adds the table's high-contrast rules, and each composed feature's, once the table mounts; a server render never touches `document`.                                                                                                                                               |
+| `useExternalStore(store)`                                                                                                                               | Readonly shallow snapshot bridge with replacement-aware subscriptions and cleanup.                                                                                                                                                                                                |
+| `FeatureLifecycle`, `useFeatureLifecycle`                                                                                                               | Retained feature scopes and registrations, with reconcile/dispose operations and a reactive host snapshot.                                                                                                                                                                        |
+| `TableFeatureState`, `OwnedFeatureState`, `provideFeatureState`                                                                                         | Table-local state, ownership-safe publication cleanup and descendant injection. `createFeatureState` constructs the registry; `useFeatureState` reads it.                                                                                                                         |
 
 ### Vue feature composition and model channels
 
@@ -5266,6 +5749,81 @@ state, guarded lifetime and original-opener access. Matching, active command
 selection and execution remain in the binding. See the
 [Vue compound presentation contract](./vue/api.md#compound-side-panels-and-command-surfaces).
 
+### Vue shared kit parts
+
+`@adapttable/vue/adapter` publishes the parts the Vue kits share. They hold
+behaviour and structure; a kit draws every control. See
+[shared parts for a kit of your own](./vue/api.md#shared-parts-for-a-kit-of-your-own).
+
+| Shared part                                                                                           | Role                                                                                                               |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `useManagedPanel`, `ManagedPanelOptions`, `ManagedPanel`                                              | A popover panel's element, direction, dismissal and focus.                                                         |
+| `useCellEditorHost`, `CellEditorHost`, `FieldRef`                                                     | The element around a cell editor: validation state, the keys that reach the edit and the commit when focus leaves. |
+| `ContextMenuOptions`, `EditingOptions`, `GroupCollapseOptions`, `UseSavedViewsOptions`                | The options of the features a kit draws, for its own factories.                                                    |
+| `GroupingExtras`, `StaticGroupingExtras`, `groupingPanel` (type)                                      | The options of `grouping()` and the signature of `groupingPanel()`, for the same factories.                        |
+| `useInheritedDirection`                                                                               | A popup's direction, given or read from its trigger.                                                               |
+| `useFullscreenContainer`                                                                              | The table's element while it is in fullscreen, where a popup mounts to be seen.                                    |
+| `fieldOnDemand`, `FieldOnDemandOptions`                                                               | A field that is the kit's plain input until its library control has loaded, with the first one drawn.              |
+| `hintsOnDemand`, `ControlHint`, `ControlHintTipProps`                                                 | A control's hint: the browser's own until the kit's tooltip has loaded, with the first hinted control in use.      |
+| `statesOnDemand`, `KitSurfaceStates`, `StateButton`                                                   | The load failure, refresh and empty states, plain until the kit's own have loaded with the first one shown.        |
+| `onDemand`, `OnDemand`                                                                                | The step under these three: loads a module of a kit's own once, when something asks for it.                        |
+| `usePopupLayer`, `PopupLayer`                                                                         | Where a list or a calendar mounts when it leaves its field.                                                        |
+| `usePopupDirection`                                                                                   | The direction of its field, for a popup away from it.                                                              |
+| `skeletonLoading`, `SkeletonLoadingProps`                                                             | The loading table or cards, with the kit's skeleton class.                                                         |
+| `pivotSlots`, `PivotSelect`                                                                           | The pivot panel's slots around a kit's button and select, and what that select receives.                           |
+| `groupingRemoveZone`, `groupingAggregationItem`                                                       | The grouping panel's drop area and aggregation caption.                                                            |
+| `groupingPanelSlots`, `GroupingPanelKit`                                                              | The grouping panel's markup around a kit's card, tag, button, select and checkbox.                                 |
+| `filterPanelTrigger`, `filterPanelButtonClass`                                                        | The Filters button, and the class of a button inside the panel.                                                    |
+| `HEADER_ROW_PROP_DEFAULTS`                                                                            | What a kit's header filter row is given for the props a table leaves out.                                          |
+| `exportMessages`                                                                                      | An export's message and error.                                                                                     |
+| `shortcutsKeydown`                                                                                    | The keys of the assistant's shortcuts menu.                                                                        |
+| `TABLE_ASSISTANT_ENTRY_PROPS`, `AGENT_APPROVAL_ENTRY_PROPS`                                           | The runtime props of the two assistant components.                                                                 |
+| `EditingFactory`, `RowEditingFactory`, `BatchEditingFactory`, `RowReorderFactory`                     | Signatures of the editing and reorder factories a kit's feature entry exports.                                     |
+| `EditingFamilyFactory`, `FilteringFamilyFactory`, `StandardFeaturesFactory`, `StandardFeatureOptions` | Signatures of the factories that return several features, and the options of the standard ones.                    |
+| `RowTypedFactory`, `RowTypedListFactory`                                                              | A factory typed by its row, returning one feature or a list.                                                       |
+| `kitFilteringFamily`, `kitStandardFeatures`, `createKitStandardFeatures`                              | A family's members, or the standard table's, in the order a table takes them.                                      |
+| `createKitEditing`, `createKitRowEditing`, `createKitBatchEditing`, `createKitEditingFamily`          | Build a kit's editing factories from the renders of its cell, buttons and bar.                                     |
+| `createKitContextMenu`, `ContextMenuFactory`, `KitContextMenuSlots`                                   | Build a kit's `contextMenu()` from its surface, entry and separator.                                               |
+| `useTableSurface`, `TableSurfaceRefs`, `useHostSlots`                                                 | A table component's root and scroll elements for its shell, and the host's card and footer slots as refs.          |
+| `renderRequiredSlot`                                                                                  | Draws a control that only a feature brings, or throws the message that names the feature.                          |
+| `useControlledCheckbox`, `ControlledCheckbox`, `KitCheckboxProps`                                     | A library checkbox kept on the value the table holds, and what the binding gives a checkbox control.               |
+| `useDensityRadios`, `DensityRadios`                                                                   | The density radios kept on the density the table holds.                                                            |
+| `useControlRoot`                                                                                      | The ref for a library component, passed on to the control's own `ref`.                                             |
+| `KitInputProps`                                                                                       | The props of a kit's text field.                                                                                   |
+| `menuListKey`, `focusFirstMenuItem`, `focusMenuOnOpen`, `menuHost`                                    | Keys and first focus of a menu whose library brings neither, and the element behind its ref.                       |
+| `returnMenuFocus`, `focusWasTaken`                                                                    | Gives a closed menu's focus back to its trigger, unless what was chosen in it holds the focus.                     |
+| `useMenuTrigger`, `MenuTrigger`                                                                       | The button that opens a menu, and the return of focus to it.                                                       |
+| `useContextMenuSession`, `ContextMenuSession`, `ContextMenuTicket`                                    | A context menu's open session; a late close from an earlier position does nothing.                                 |
+| `useContextMenuFrame`, `ContextMenuParts`                                                             | Draws the context menu of a library that opens it around a trigger.                                                |
+| `rowReorderControls`, `RowReorderKit`                                                                 | The grip, the up and down buttons and the move menu, from a kit's button and menu.                                 |
+| `createAdapterSelectionFeature`, `AdapterSelectionFactory`, `selectionCheckboxDraw`                   | A kit's `selection()`, its type, and the fill its `bulkActions()` adds, that draw row checkboxes.                  |
+| `SelectionCheckboxDrawProps`, `featureRowControls`                                                    | What that checkbox is drawn from, and the row controls a table takes from its features.                            |
+| `rowActionsControlKey`, `rowActionsDraw`, `RowActionsControlProps`                                    | The slot of a row's actions, the feature fill that draws it with a kit's component, and what that component takes. |
+| `rowActionAttrs`, `rowActionMenuContent`                                                              | The attributes of a row action's button or menu entry, and what the entry shows.                                   |
+| `useRowMoveSession`, `RowMoveTicket`                                                                  | One draw of a row's move menu and its confirmation.                                                                |
+| `useRowMoveFrame`, `RowMoveFrame`, `RowMoveFrameDraw`, `RowMoveParts`                                 | The move menu and its confirmation for a library that leaves their open state to the caller.                       |
+| `CELL_EDITOR_PROPS`, `cellEditorFields`                                                               | A cell editor's runtime props, and the props of its checkbox, selects and value field.                             |
+| `useChoiceEditor`, `ChoiceEditor`                                                                     | Keeps a cell in edit mode while its select's popup or its list has focus.                                          |
+| `editableCellControls`, `EditableCellKit`                                                             | An editable cell's controls around a kit's button and editor.                                                      |
+| `fillHandleDraw`                                                                                      | The feature fill that draws the fill handle with a kit's element.                                                  |
+| `useFilterSurface`, `FilterSurface`, `FilterSurfacePanel`, `useAnchorKeydown`                         | A filter popover or drawer: when it is drawn, how it closes, its keys and its focus.                               |
+| `useHeaderFilterPopup`, `HeaderFilterPopup`, `HeaderFilterPopupOptions`, `headerFilterTrigger`        | A header filter's popup session, and the funnel that opens it.                                                     |
+| `filterTreeControls`, `FilterTreeKit`, `filterTreeDisclosure`, `CollapsibleParts`                     | The condition builder's controls from a kit's own, and its Advanced section from a library's collapsible.          |
+| `fieldPartWidget`                                                                                     | A filter widget that draws one part of a kit's filter field.                                                       |
+| `filterFieldset`                                                                                      | The group around a filter field of several controls, named by its label.                                           |
+| `createKitGroupingPanel`                                                                              | Builds a kit's `groupingPanel()` from its `grouping()` and its panel.                                              |
+| `commandDialogFrame`, `DialogParts`, `commandDialogOpener`, `CommandDialogOpener`                     | The command palette in a library's dialog, and the return of focus to what opened it.                              |
+| `createKitCommandPalette`, `KitCommandPaletteParts`                                                   | Builds a kit's command palette component from its dialog, field, entry and button.                                 |
+| `sidePanelParts`, `SidePanelParts`, `sidePanelContent`                                                | The side panel's frame, header and close button around a kit's tabs, and a view's content.                         |
+| `assistantKitControls`, `AssistantKit`, `approvalKitControls`                                         | The assistant's and the approval review's controls, from a kit's own.                                              |
+| `useAssistantSheet`, `AssistantSheet`, `useShortcutsMenu`, `ShortcutsMenu`, `composerInput`           | The assistant's sheet and shortcuts menu sessions, and its text area's input listener.                             |
+| `useShortcutsList`, `ShortcutsList`, `ASSISTANT_MENU_PROPS`                                           | The shortcuts menu of a library without menu keys of its own, and the runtime props of a kit's menu.               |
+| `savedViewNameKeys`                                                                                   | Enter and Escape of a saved view's name field.                                                                     |
+| `savedViewsPanelSlots`, `SavedViewsPanelKit`, `SavedViewsPanelButton`                                 | The saved views panel's markup around a kit's card, button, badge and field.                                       |
+| `createKitSavedViewsPanel`, `KitSavedViewsPanelProps`, `SavedViewsPanelClassNames`                    | Builds a kit's `SavedViewsPanel` component from its slots.                                                         |
+| `searchGlyph`, `anchoredPanelStyle`                                                                   | The magnifier of a search field, and the width and scrollbar shift of a panel beside its control.                  |
+| `ColumnMenuClassNames`                                                                                | The class names of the column menu and of the rename form.                                                         |
+
 ### Vue navigation channels
 
 These runtime keys are available from `@adapttable/vue/adapter`. The [navigation guide](./vue/navigation.md#connect-a-custom-shell-to-navigation-state)
@@ -5335,7 +5893,7 @@ forwards `AgentApprovalPending`, `AgentProgress` and `StaticTableFeature`.
 `@adapttable/vue/adapter` exports `TableAssistantChrome` /
 `TableAssistantChromeProps`, `AgentApprovalChrome` / `AgentApprovalChromeProps`,
 and `ApprovalReviewChrome` / `ApprovalReviewChromeProps`. These structural
-components require kit controls. `createKitAssistantEntry` with `KitAssistantEntryOptions` builds a kit assistant entry;
+components require kit controls. `createKitAssistantEntry` with `KitAssistantEntryOptions` builds a `KitAssistantEntry`;
 `assistantExampleIds(items)` returns one key for the current suggestion ids, so a
 kit's example menu closes when the suggestions change;
 `createAdapterTableAssistantFeature(render)` and
@@ -5354,8 +5912,11 @@ use Vue render nodes over neutral models and load no AI runtime.
 
 `@adapttable/vue-unstyled/assistant` exports native `TableAssistant` and
 `AgentApproval` components, the `TableAssistantProps` / `AgentApprovalProps`
-types, and `tableAssistant()` / `agentApproval()` feature factories. These
-factories and components are also forwarded by the native `/features` entry.
+types, and `tableAssistant()` / `agentApproval()` feature factories.
+Every Vue kit's `/assistant` entry also exports the approval types those take:
+`AgentApprovalPending`, `AgentApprovalProposal`, `AgentApprovalOperation`,
+`AgentApprovalDecision`, `ApprovalPresentation` and `ActionApprovalPolicy`, with
+`TableLabels`.
 Pass `DataTableProps.assistant` only with a registered assistant feature;
 `DataTableClassNames.agentApproval` and `.agentApprovalButton` style the native
 table approval strip. The shell exposes `renderAgentApproval(classNames?)` and

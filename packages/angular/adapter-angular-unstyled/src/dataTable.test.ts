@@ -8,7 +8,13 @@ import { bulkActions } from "@adapttable/angular-unstyled/bulk-actions";
 import { editing } from "@adapttable/angular-unstyled/editing";
 import { rowActions } from "@adapttable/angular-unstyled/row-actions";
 import { selection } from "@adapttable/angular-unstyled/selection";
-import { Component, input, signal } from "@angular/core";
+import {
+  afterNextRender,
+  Component,
+  input,
+  signal,
+  type Type,
+} from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -51,7 +57,6 @@ function queryParts(element: HTMLElement) {
       [data]="data()"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [defaults]="{ limit: 5 }"
       [forceMobile]="mobile()"
       searchPlaceholder="Find a city"
@@ -87,7 +92,6 @@ class Host {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [defaults]="{ limit: 25 }"
     />
   `,
@@ -118,12 +122,7 @@ async function mount() {
 @Component({
   imports: [AdaptDataTable],
   template: `
-    <adapt-data-table
-      [data]="data"
-      [columns]="columns()"
-      [rowKey]="rowKey"
-      [urlSync]="false"
-    />
+    <adapt-data-table [data]="data" [columns]="columns()" [rowKey]="rowKey" />
   `,
 })
 class SizedColumns {
@@ -142,7 +141,6 @@ class SizedColumns {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="features"
     />
@@ -314,7 +312,6 @@ describe("the unstyled Angular table", () => {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [defaults]="{ limit: 10 }"
       [features]="features()"
       [paginationMode]="paginationMode()"
@@ -371,6 +368,120 @@ async function mountFeatures(options: {
 
 afterEach(() => {
   document.body.replaceChildren();
+});
+
+@Component({
+  imports: [AdaptDataTable],
+  template: `
+    <adapt-data-table
+      [data]="data"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [forceMobile]="false"
+      [features]="features()"
+    />
+  `,
+})
+class LateRail {
+  readonly data = CITIES;
+  readonly columns: ColumnDef<City>[] = [
+    { key: "name", width: 900, accessor: (row) => row.name },
+  ];
+  readonly rowKey = (row: City) => row.id;
+  readonly features = signal<readonly AdaptTableFeature[]>([]);
+}
+
+describe("the rails' measured room", () => {
+  const RAILS = new Set(["selection-header", "actions-header"]);
+
+  /** Every rail is `width` wide; counts how often one is measured. */
+  function stubRails() {
+    const rails = { width: 50, reads: 0 };
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: HTMLElement) {
+        const rail = RAILS.has(this.dataset.adapttablePart ?? "");
+        if (rail) rails.reads += 1;
+        return DOMRect.fromRect({ width: rail ? rails.width : 0, height: 40 });
+      }
+    );
+    return rails;
+  }
+
+  async function mountRails<T>(host: Type<T>) {
+    const fixture = TestBed.createComponent(host);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const { part } = queryParts(fixture.nativeElement as HTMLElement);
+    const room = () => part("table")!.style.getPropertyValue("--at-rails");
+    const render = async () => {
+      let rendered = false;
+      afterNextRender(() => (rendered = true), {
+        injector: fixture.debugElement.injector,
+      });
+      fixture.changeDetectorRef.markForCheck();
+      await fixture.whenStable();
+      expect(rendered).toBe(true);
+    };
+    return { fixture, part, room, render };
+  }
+
+  it("is not measured again by a render that changes no rail", async () => {
+    const rails = stubRails();
+    const { room, render } = await mountRails(SizedColumnsWithRails);
+    expect(room()).toBe("100px");
+    rails.reads = 0;
+    await render();
+    expect(rails.reads).toBe(0);
+    expect(room()).toBe("100px");
+  });
+
+  it("follows a rail that arrives and one that leaves", async () => {
+    stubRails();
+    const { fixture, room } = await mountRails(LateRail);
+    fixture.componentInstance.features.set([selection()]);
+    await fixture.whenStable();
+    expect(room()).toBe("50px");
+    fixture.componentInstance.features.set([]);
+    await fixture.whenStable();
+    expect(room() || "0px").toBe("0px");
+  });
+
+  it("follows a rail whose padding changes its size", async () => {
+    const watched: { element: Element; report: () => void; box?: string }[] =
+      [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(private readonly report: () => void) {}
+        observe(element: Element, options?: ResizeObserverOptions) {
+          watched.push({ element, report: this.report, box: options?.box });
+        }
+        readonly unobserve = vi.fn();
+        readonly disconnect = vi.fn();
+      }
+    );
+    const rails = stubRails();
+    const { fixture, room } = await mountRails(SizedColumnsWithRails);
+    rails.width = 60;
+    const rail = watched.find(({ element }) =>
+      element.matches('[data-adapttable-part="actions-header"]')
+    );
+    expect(rail?.box).toBe("border-box");
+    rail!.report();
+    await vi.waitFor(() => {
+      expect(room()).toBe("120px");
+    });
+    fixture.destroy();
+  });
+
+  it("comes back when a host rewrites the table's whole style", async () => {
+    stubRails();
+    const { part, room, render } = await mountRails(SizedColumnsWithRails);
+    part("table")!.setAttribute("style", "min-width: 1500px");
+    expect(room()).toBe("");
+    await render();
+    expect(room()).toBe("100px");
+  });
 });
 
 describe("unstyled Angular editing and virtualize", () => {

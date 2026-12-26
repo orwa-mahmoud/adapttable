@@ -1,15 +1,17 @@
 import {
+  isComposingKey,
   managedOverlayPanel,
   type SavedViewsMenuSlots,
   type SavedViewsPanelSlots,
   type ViewControlButtonProps,
 } from "@adapttable/vue/adapter";
-import { h } from "vue";
+import { Fragment, h } from "vue";
 import { VCard, VCardText, VCardTitle } from "vuetify/components/VCard";
 import { VChip } from "vuetify/components/VChip";
 import { VSheet } from "vuetify/components/VSheet";
 
 import VuetifyManagedPopover from "../columns/VuetifyManagedPopover.vue";
+import { withVuetifyHint } from "../controls/hint";
 import VuetifyButton from "../controls/VuetifyButton.vue";
 import VuetifyInput from "../controls/VuetifyInput.vue";
 import type { DataTableClassNames } from "../types";
@@ -23,15 +25,46 @@ export const vuetifySavedViewsMenuSlots: SavedViewsMenuSlots = {
   Button: button,
   Input: ({ attrs, value, onChange }) =>
     h(VuetifyInput, { attrs, value, onChange }),
+  Error: ({ attrs, text }) =>
+    h(
+      "div",
+      { ...attrs, class: ["text-caption text-error", attrs.class] },
+      text
+    ),
   Panel: managedOverlayPanel((control) =>
     h(VuetifyManagedPopover, { control })
   ),
 };
 
-function row(
-  props: Parameters<SavedViewsPanelSlots["Row"]>[0],
-  names: DataTableClassNames
+type RowProps = Parameters<SavedViewsPanelSlots["Row"]>[0];
+
+/** One of a view's buttons, with its hint. */
+function viewControl(
+  control: RowProps["controls"][number],
+  className: string | undefined,
+  style: RowProps["layout"]["control"]
 ) {
+  const disabled = !control.onPress;
+  const own = {
+    class: className,
+    "aria-label": control.label,
+    "aria-pressed": control.pressed,
+    disabled,
+    onClick: control.onPress,
+    style,
+    color: control.danger ? "error" : undefined,
+    icon: true,
+  };
+  return h(Fragment, { key: control.key }, [
+    withVuetifyHint(
+      { text: control.label, name: control.label, disabled },
+      (hint) =>
+        h(VuetifyButton, { attrs: { ...hint, ...own }, content: control.icon })
+    ),
+  ]);
+}
+
+function row(props: RowProps, names: DataTableClassNames) {
   return h(
     VSheet,
     {
@@ -50,14 +83,18 @@ function row(
         () => [
           props.isEditing
             ? props.name
-            : h(VuetifyButton, {
-                attrs: {
-                  title: props.applyLabel,
-                  class: names.viewsItem,
-                  onClick: props.onApply,
-                },
-                content: props.name,
-              }),
+            : withVuetifyHint(
+                { text: props.applyLabel, name: props.viewName },
+                (hint) =>
+                  h(VuetifyButton, {
+                    attrs: {
+                      ...hint,
+                      class: names.viewsItem,
+                      onClick: props.onApply,
+                    },
+                    content: props.name,
+                  })
+              ),
           props.isDefault
             ? h(
                 VChip,
@@ -90,21 +127,7 @@ function row(
         },
         () =>
           props.controls.map((control) =>
-            h(VuetifyButton, {
-              key: control.key,
-              attrs: {
-                class: names.viewsDelete,
-                title: control.label,
-                "aria-label": control.label,
-                "aria-pressed": control.pressed,
-                disabled: !control.onPress,
-                onClick: control.onPress,
-                style: props.layout.control,
-                color: control.danger ? "error" : undefined,
-                icon: true,
-              },
-              content: control.icon,
-            })
+            viewControl(control, names.viewsDelete, props.layout.control)
           )
       ),
     ]
@@ -149,7 +172,9 @@ export function vuetifySavedViewsPanelSlots(
           class: names().viewsInput,
           "aria-label": props.label,
           onKeydown: (event: KeyboardEvent): void => {
-            if (event.isComposing) return;
+            // What stands around the field closes on the Escape after this one.
+            if (event.key === "Escape") event.stopPropagation();
+            if (isComposingKey(event)) return;
             if (event.key === "Enter") {
               event.preventDefault();
               props.onCommit();

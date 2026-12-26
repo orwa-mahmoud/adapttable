@@ -14,6 +14,10 @@ the feature is removed or deactivated. `ColumnResizeHandleOptions` and
 `ColumnResizeHandleProps` describe the neutral handle's cancellation options
 and semantic pointer/keyboard props for adapter implementations.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```ts
 import { h, shallowRef } from "vue";
 import type { RowPinState } from "@adapttable/vue";
@@ -74,11 +78,11 @@ For example, `aggregate<Person>({ score: "sum" })(people)` computes a score
 summary for host-rendered content. The binding uses the shared aggregation
 registry; this helper does not install a footer summary row.
 
-`cellSpan<TRow>(getCellSpan: GetCellSpan<TRow>, appearance?: CellSpanAppearance)`
+`cellSpan<TRow>(getCellSpan: GetCellSpan<TRow>, options?: CellSpanOptions)`
 uses a callback receiving `GetCellSpanArgs`: row, column, dataset row index,
 column index and visual `sectionRows`/`sectionRowIndex`. Return
 `CellSpanRequest` with optional `rowSpan`/`colSpan`; omitted dimensions are one.
-Appearance is `"merged"` or `"plain"`. For example,
+`options.appearance` is `"merged"` or `"plain"`. For example,
 `cellSpan<Person>(({ column }) => column.key === "name" ? { colSpan: 2 } : undefined)`
 merges the name with its next visible column on desktop. Neutral
 `resolveCellSpan(args, getCellSpan, maxColumns, maxRows)` clamps requested
@@ -101,7 +105,9 @@ has a key, label and optional `onClick(row)`; the host supplies its effect.
 `RowMutationHandlers` offers `onAddRow()`, `onDuplicateRow(row)`,
 `onDeleteRow(row)` and `confirmDeleteRow` (defaults to true). Native confirmation
 uses the browser dialog unless the table's `confirm: ConfirmHandler` overrides
-it. A cancelled confirmation does not call the host callback.
+it. A cancelled confirmation does not call the host callback. Import `rowActions`
+and `rowPinning` from the kit's `/row-actions` and `/row-pinning` entries: the
+ones from `@adapttable/vue/features` draw no buttons.
 
 `useRowMutations(MaybeRefOrGetter<UseRowMutationsOptions<TRow>>)` returns a
 computed `RowMutationsState`: `canAdd`, `addRow()` and mutation actions.
@@ -110,6 +116,56 @@ persistence promise. `rowActionControls(input: RowActionControlsInput<TRow>)`
 produces labeled, semantic controls and guards delayed confirmation against
 feature removal. Use it when implementing a kit; the native table already
 uses this projection.
+
+## Column groups
+
+A column with `children` is a group: its `header` spans the columns under it.
+`collapsibleColumnGroups()` adds a toggle to each group heading, and
+`collapsedKey` names the child that stays visible while the group is folded.
+`columnGroups()` draws the same headings without the toggle.
+
+```vue
+<script setup lang="ts">
+import type { ColumnInput } from "@adapttable/vue";
+import { DataTable } from "@adapttable/vue-unstyled";
+import { collapsibleColumnGroups } from "@adapttable/vue-unstyled/column-groups";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  role: string;
+}
+const rows: Person[] = [
+  { id: "ada", name: "Ada", team: "Research", role: "Engineer" },
+];
+const columns: ColumnInput<Person>[] = [
+  { key: "name" },
+  {
+    header: "Assignment",
+    collapsedKey: "team",
+    children: [{ key: "team" }, { key: "role" }],
+  },
+];
+const features = [collapsibleColumnGroups()];
+const rowKey = (person: Person) => person.id;
+</script>
+
+<template>
+  <DataTable
+    :data="rows"
+    :columns="columns"
+    :row-key="rowKey"
+    :features="features"
+    table-label="People and assignments"
+  />
+</template>
+```
+
+Folding **Assignment** leaves the Team column under the heading and hides Role.
+The folded state lives on the column layout, so it reaches the URL when the
+layout is bound to `useColumnLayoutUrlState`; see
+[Saved Views and URL state](./saved-views.md).
 
 ## Row clicks
 
@@ -121,8 +177,7 @@ a prop or a listener:
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
-import { DataTable } from "@adapttable/vue-unstyled";
+import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 
 interface Person {
   id: string;

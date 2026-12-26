@@ -1,4 +1,5 @@
 import type { ColumnDef, ColumnLayoutState } from "@adapttable/angular";
+import { columnLayout } from "@adapttable/angular-aria/column-layout";
 import { columnMenu } from "@adapttable/angular-aria/column-menu";
 import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
@@ -43,7 +44,6 @@ const COLUMNS: ColumnDef<City>[] = [
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [features]="features"
       [forceMobile]="false"
       (columnLayoutChange)="layouts.push($event)"
@@ -71,7 +71,6 @@ class Host {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
     />
   `,
@@ -178,14 +177,15 @@ describe("a controlled column layout", () => {
         [data]="data"
         [columns]="columns"
         [rowKey]="rowKey"
-        [urlSync]="false"
         [forceMobile]="false"
         [columnLayout]="layout()"
+        [features]="features"
         (columnLayoutChange)="layout.set($event)"
       />
     `,
   })
   class Controlled {
+    readonly features = [columnLayout()];
     readonly data = CITIES;
     readonly columns = COLUMNS;
     readonly rowKey = (row: City) => row.id;

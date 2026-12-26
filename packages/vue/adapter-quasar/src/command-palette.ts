@@ -1,26 +1,24 @@
 import type { StaticTableFeature } from "@adapttable/vue";
 import {
-  type ActionPresentation,
   COMMAND_PALETTE_CONTROL,
-  CommandPaletteChrome,
-  type CommandPaletteModel,
-  type CommandPaletteSlots,
+  createKitCommandPalette,
   extendFeature,
   managedCommandPaletteSurface,
   slotRender,
 } from "@adapttable/vue/adapter";
 import { commandPalette as bindingCommandPalette } from "@adapttable/vue/features";
 import { QItem, QItemSection } from "quasar";
-import { defineComponent, h, type PropType } from "vue";
+import { h } from "vue";
 
 import { QuasarCommandSurface } from "./actions/QuasarCommandSurface";
 import { quasarAttrs } from "./controls/controlAttrs";
 import QuasarButton from "./controls/QuasarButton.vue";
 import QuasarInput from "./controls/QuasarInput.vue";
 
-export const CommandPalette = defineComponent(
-  (props: ActionPresentation & { readonly model: CommandPaletteModel }) => {
-    const slots: CommandPaletteSlots = {
+export const CommandPalette = /* @__PURE__ */ createKitCommandPalette(
+  "QuasarCommandPalette",
+  {
+    useSlots: (props) => ({
       Surface: managedCommandPaletteSurface((control) =>
         h(QuasarCommandSurface, { control, dir: props.dir })
       ),
@@ -60,67 +58,8 @@ export const CommandPalette = defineComponent(
           },
           message
         ),
-    };
-    return () => [
-      props.model.button
-        ? h(QuasarButton, {
-            label: props.labels.commandPalette,
-            attrs: {
-              "data-adapttable-part": "command-palette-button",
-              "aria-haspopup": "dialog",
-              "aria-expanded": props.model.open,
-              class: props.classNames?.commandPaletteButton,
-              onClick: props.model.show,
-            },
-          })
-        : null,
-      h(CommandPaletteChrome, {
-        commands: props.model.commands,
-        open: props.model.open,
-        onClose: props.model.close,
-        labels: props.labels,
-        className: props.classNames?.commandPalette,
-        slots,
-      }),
-    ];
-  },
-  {
-    name: "QuasarCommandPalette",
-    props: {
-      model: {
-        type: Object as PropType<
-          (ActionPresentation & {
-            readonly model: CommandPaletteModel;
-          })["model"]
-        >,
-      },
-      labels: {
-        type: Object as PropType<
-          (ActionPresentation & {
-            readonly model: CommandPaletteModel;
-          })["labels"]
-        >,
-      },
-      dir: {
-        type: String as PropType<
-          (ActionPresentation & { readonly model: CommandPaletteModel })["dir"]
-        >,
-      },
-      classNames: {
-        type: Object as PropType<
-          (ActionPresentation & {
-            readonly model: CommandPaletteModel;
-          })["classNames"]
-        >,
-      },
-      container: {
-        type: Object as PropType<
-          (ActionPresentation & {
-            readonly model: CommandPaletteModel;
-          })["container"]
-        >,
-      },
-    },
+    }),
+    button: (attrs, label) => h(QuasarButton, { attrs, label }),
   }
 );
 export function commandPalette(

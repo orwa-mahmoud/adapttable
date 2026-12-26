@@ -37,7 +37,6 @@ async function mount(controlled?: readonly string[]) {
   fixture.componentRef.setInput("source", source);
   fixture.componentRef.setInput("columns", [{ key: "name" }]);
   fixture.componentRef.setInput("rowKey", (row: Row) => row.id);
-  fixture.componentRef.setInput("urlSync", false);
   const changed = vi.fn();
   fixture.componentRef.setInput("features", [
     selectionFeature({
@@ -108,8 +107,7 @@ describe("shell selection scope", () => {
       ...current,
       page: 2,
       limit: 50,
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
       extra: { city: "London", team: "Core" },
     }));
     await fixture.whenStable();

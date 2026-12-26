@@ -4,25 +4,35 @@
 
 ```ts
 
+import { ActionItem } from '@adapttable/angular/adapter';
 import { ActiveFilterChipsSlotProps } from '@adapttable/angular/adapter';
 import { AdaptAutoFilterFormModel } from '@adapttable/angular/adapter';
 import { AdaptColumnMenuModel } from '@adapttable/angular/adapter';
 import { AdaptDataTableShell } from '@adapttable/angular/adapter';
 import { AdaptDesktopTableHost } from '@adapttable/angular/adapter';
+import { AdaptFiltersControlHost } from '@adapttable/angular/adapter';
 import { AdaptGroupHeaderCardModel } from '@adapttable/angular/adapter';
 import { AdaptGroupHeaderRowModel } from '@adapttable/angular/adapter';
 import { AdaptMobileCardsHost } from '@adapttable/angular/adapter';
 import { AdaptPivotRowHeader } from '@adapttable/angular/pivot';
+import { AdaptRowActionsHost } from '@adapttable/angular/adapter';
+import { AdaptSearchHost } from '@adapttable/angular/adapter';
+import { AdaptSelectionCheckboxHost } from '@adapttable/angular/adapter';
+import { AdaptSortChoiceHost } from '@adapttable/angular/adapter';
+import { AdaptTableRegion } from '@adapttable/angular/adapter';
 import { BodyCellView } from '@adapttable/angular/adapter';
 import { BodyRow } from '@adapttable/angular/adapter';
 import { BodySlot } from '@adapttable/angular/adapter';
-import { BulkActionRunnerState } from '@adapttable/angular';
+import { BulkAction } from '@adapttable/angular';
+import { BulkBarRunner } from '@adapttable/angular/adapter';
 import { BulkBarSlotProps } from '@adapttable/angular/adapter';
 import { ChecklistSlots } from '@adapttable/angular/adapter';
 import { ColumnDef } from '@adapttable/angular';
 import { ColumnGroupToggleButtonProps } from '@adapttable/angular/adapter';
 import { ColumnGroupToggleProps } from '@adapttable/angular/adapter';
 import { ColumnGroupToggleSlots } from '@adapttable/angular/adapter';
+import { ColumnHeaderRenameSlotProps } from '@adapttable/angular/adapter';
+import { ColumnMenuLabels } from '@adapttable/angular/adapter';
 import { ColumnRenameEditorState } from '@adapttable/angular/adapter';
 import { ColumnSelectCheckboxChromeProps } from '@adapttable/angular/adapter';
 import { ColumnSelectCheckboxProps } from '@adapttable/angular/adapter';
@@ -51,6 +61,7 @@ import { GroupingPanelSlotProps } from '@adapttable/angular/adapter';
 import { GroupingPanelSlots } from '@adapttable/angular/adapter';
 import { GroupMoreButtonSlotProps } from '@adapttable/angular/adapter';
 import * as i0 from '@angular/core';
+import * as i1 from 'ngx-bootstrap/dropdown';
 import { IconDescriptor } from '@adapttable/angular/adapter';
 import { InputSignal } from '@angular/core';
 import { isBooleanEditor } from '@adapttable/angular/adapter';
@@ -62,12 +73,13 @@ import { multiDraftFromSelect } from '@adapttable/angular/adapter';
 import { MultiSelectEditorSlots } from '@adapttable/angular/adapter';
 import { OnInit } from '@angular/core';
 import { PaginationControl } from '@adapttable/angular/adapter';
-import { PaginationSlot } from '@adapttable/core';
+import { PaginationSlot } from '@adapttable/angular';
 import { PivotConfig } from '@adapttable/angular/pivot';
 import { PivotField } from '@adapttable/angular/pivot';
 import { PivotPanelSlots } from '@adapttable/angular/pivot';
 import { PrintToolbar } from '@adapttable/angular';
 import { readMultiDraft } from '@adapttable/angular/adapter';
+import { RowAction } from '@adapttable/angular';
 import { RowActionsCell } from '@adapttable/angular/adapter';
 import { SavedView } from '@adapttable/angular';
 import { SavedViewsControllerOptions } from '@adapttable/angular';
@@ -102,12 +114,18 @@ export class AdaptAutoFilterForm<TRow> extends AdaptAutoFilterFormModel<TRow> {
 // @internal
 export class AdaptBulkBar {
     // (undocumented)
-    protected readonly actions: Signal<{
-        action: BulkBarSlotProps<SelectionState>["bulkActions"][number];
-        reason: string | undefined;
-    }[]>;
+    protected readonly actions: Signal<readonly ActionItem<BulkAction>[]>;
     // (undocumented)
     protected readonly banner: Signal<boolean>;
+    // (undocumented)
+    protected readonly dangerButton: {
+        "--bs-btn-color": string;
+        "--bs-btn-border-color": string;
+        "--bs-btn-hover-bg": string;
+        "--bs-btn-hover-border-color": string;
+        "--bs-btn-active-bg": string;
+        "--bs-btn-active-border-color": string;
+    };
     // (undocumented)
     protected readonly errorMessage: Signal<string | null>;
     // (undocumented)
@@ -116,7 +134,7 @@ export class AdaptBulkBar {
     // (undocumented)
     protected run(action: BulkBarSlotProps<SelectionState>["bulkActions"][number]): void;
     // (undocumented)
-    protected readonly runner: BulkActionRunnerState;
+    protected readonly runner: BulkBarRunner;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBulkBar, "adapt-bulk-bar", never, {
         "props": {
@@ -185,36 +203,20 @@ export class AdaptColumnGroupToggle {
 
 // @public
 export class AdaptColumnHeaderRename {
-    readonly columnKey: InputSignal<string>;
+    protected readonly caption: Signal<TemplateRef<unknown> | undefined>;
     protected readonly editor: ColumnRenameEditorState;
-    readonly labels: InputSignal<Required<TableLabels>>;
-    readonly name: InputSignal<string>;
-    readonly onRename: InputSignal<(key: string, name: string) => void>;
+    protected readonly labels: Signal<ColumnMenuLabels>;
+    readonly props: InputSignal<ColumnHeaderRenameSlotProps<unknown>>;
     protected readonly renameLabel: Signal<string>;
     protected save(event: Event): void;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptColumnHeaderRename, "adapt-column-header-rename", never, {
-        "columnKey": {
-            "alias": "columnKey";
+        "props": {
+            "alias": "props";
             "required": true;
             "isSignal": true;
         };
-        "name": {
-            "alias": "name";
-            "required": true;
-            "isSignal": true;
-        };
-        "onRename": {
-            "alias": "onRename";
-            "required": true;
-            "isSignal": true;
-        };
-        "labels": {
-            "alias": "labels";
-            "required": true;
-            "isSignal": true;
-        };
-    }, {}, never, ["*"], true, never>;
+    }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptColumnHeaderRename, never>;
 }
@@ -222,6 +224,8 @@ export class AdaptColumnHeaderRename {
 // @public
 export class AdaptColumnMenu extends AdaptColumnMenuModel {
     constructor();
+    // (undocumented)
+    protected readonly keepRemovedContentInside: (event: MouseEvent) => void;
     // (undocumented)
     protected readonly menuOpen: WritableSignal<boolean>;
     // (undocumented)
@@ -357,6 +361,7 @@ export class AdaptErrorState {
     readonly error: InputSignal<Error>;
     readonly labels: InputSignal<Required<TableLabels>>;
     readonly retry: InputSignal<(() => void) | undefined>;
+    readonly retrying: InputSignal<boolean>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptErrorState, "adapt-error-state", never, {
         "error": {
@@ -371,6 +376,11 @@ export class AdaptErrorState {
         };
         "retry": {
             "alias": "retry";
+            "required": false;
+            "isSignal": true;
+        };
+        "retrying": {
+            "alias": "retrying";
             "required": false;
             "isSignal": true;
         };
@@ -485,8 +495,9 @@ export class AdaptFilterPopover {
     protected readonly availableHeight: Signal<number>;
     // (undocumented)
     protected closed(): void;
+    protected done(): void;
     // (undocumented)
-    protected keepRemovedContentInside(event: MouseEvent): void;
+    protected readonly keepRemovedContentInside: (event: MouseEvent) => void;
     // (undocumented)
     protected readonly overlayContainer: Signal<string | undefined>;
     readonly props: InputSignal<FilterOverlaySlotProps<TemplateRef<unknown>>>;
@@ -502,6 +513,14 @@ export class AdaptFilterPopover {
     }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptFilterPopover, never>;
+}
+
+// @internal
+export class AdaptFiltersControl<TRow> extends AdaptFiltersControlHost<TRow> {
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptFiltersControl<any>, "adapt-filters-control", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptFiltersControl<any>, never>;
 }
 
 // @internal
@@ -733,10 +752,44 @@ export class AdaptPrintButton {
 }
 
 // @internal
+export class AdaptRowActions<TRow> extends AdaptRowActionsHost<TRow> {
+    constructor();
+    // (undocumented)
+    protected readonly dangerButton: {
+        "--bs-btn-color": string;
+        "--bs-btn-border-color": string;
+        "--bs-btn-hover-bg": string;
+        "--bs-btn-hover-border-color": string;
+        "--bs-btn-active-bg": string;
+        "--bs-btn-active-border-color": string;
+    };
+    // (undocumented)
+    protected readonly dangerItem: {
+        "--bs-dropdown-link-color": string;
+        "--bs-dropdown-link-hover-color": string;
+    };
+    // (undocumented)
+    protected readonly menuId: string;
+    // (undocumented)
+    protected readonly menuOpen: WritableSignal<boolean>;
+    // (undocumented)
+    protected readonly overlayContainer: Signal<string | undefined>;
+    // (undocumented)
+    protected run(event: Event, action: RowAction<TRow>): void;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptRowActions<any>, "adapt-row-actions", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptRowActions<any>, never>;
+}
+
+// @internal
 export class AdaptSavedViewsMenu implements OnInit {
     constructor();
     // (undocumented)
     protected apply(name: string): void;
+    protected readonly errorText: Signal<string | undefined>;
+    // (undocumented)
+    protected readonly keepRemovedContentInside: (event: MouseEvent) => void;
     // (undocumented)
     protected readonly menuOpen: WritableSignal<boolean>;
     // (undocumented)
@@ -761,6 +814,8 @@ export class AdaptSavedViewsMenu implements OnInit {
     };
     readonly props: InputSignal<SavedViewsSlotProps<SavedViewsControllerOptions>>;
     // (undocumented)
+    protected remove(name: string): void;
+    // (undocumented)
     protected readonly rowStyle: {
         display: string;
         "align-items": string;
@@ -768,6 +823,7 @@ export class AdaptSavedViewsMenu implements OnInit {
     };
     // (undocumented)
     protected save(): void;
+    protected saveOnEnter(event: Event): void;
     // (undocumented)
     protected readonly trimmed: Signal<string>;
     protected readonly views: WritableSignal<SavedViewsState | undefined>;
@@ -786,6 +842,7 @@ export class AdaptSavedViewsMenu implements OnInit {
 // @public
 export class AdaptSavedViewsPanel {
     readonly className: InputSignal<string | undefined>;
+    readonly error: InputSignal<unknown>;
     readonly footer: InputSignal<string | TemplateRef<unknown> | undefined>;
     readonly labels: InputSignal<Partial<TableLabels> | undefined>;
     readonly onApply: InputSignal<(name: string) => void>;
@@ -837,6 +894,11 @@ export class AdaptSavedViewsPanel {
             "required": false;
             "isSignal": true;
         };
+        "error": {
+            "alias": "error";
+            "required": false;
+            "isSignal": true;
+        };
         "className": {
             "alias": "className";
             "required": false;
@@ -847,26 +909,31 @@ export class AdaptSavedViewsPanel {
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptSavedViewsPanel, never>;
 }
 
-// @public
-export class AdaptTableRegion {
-    readonly panel: InputSignal<TemplateRef<unknown> | undefined>;
-    readonly side: InputSignal<"start" | "end">;
+// @internal
+export class AdaptSearchField<TRow> extends AdaptSearchHost<TRow> {
     // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptTableRegion, "adapt-table-region", never, {
-        "panel": {
-            "alias": "panel";
-            "required": false;
-            "isSignal": true;
-        };
-        "side": {
-            "alias": "side";
-            "required": false;
-            "isSignal": true;
-        };
-    }, {}, never, ["*"], true, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptSearchField<any>, "adapt-search-field", never, {}, {}, never, never, true, never>;
     // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptTableRegion, never>;
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptSearchField<any>, never>;
 }
+
+// @internal
+export class AdaptSelectionCheckbox extends AdaptSelectionCheckboxHost {
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptSelectionCheckbox, "adapt-selection-checkbox", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptSelectionCheckbox, never>;
+}
+
+// @internal
+export class AdaptSortChoice<TRow> extends AdaptSortChoiceHost<TRow> {
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptSortChoice<any>, "adapt-sort-choice", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptSortChoice<any>, never>;
+}
+
+export { AdaptTableRegion }
 
 // @public
 export class AdaptTableSkeleton {
@@ -876,6 +943,7 @@ export class AdaptTableSkeleton {
     protected readonly columnKeys: Signal<number[]>;
     readonly columns: InputSignal<number>;
     readonly hasActions: InputSignal<boolean>;
+    readonly hasHeader: InputSignal<boolean>;
     readonly labels: InputSignal<Required<TableLabels>>;
     // @internal
     protected lineWidth(column: number): string;
@@ -903,6 +971,11 @@ export class AdaptTableSkeleton {
         "labels": {
             "alias": "labels";
             "required": true;
+            "isSignal": true;
+        };
+        "hasHeader": {
+            "alias": "hasHeader";
+            "required": false;
             "isSignal": true;
         };
         "hasActions": {
@@ -1017,6 +1090,45 @@ export const textFilterWidget: FilterWidget;
 
 // @public
 export type TreeCellSlotProps = TreeCellProps<unknown, TemplateRef<unknown>>;
+
+// @public
+export class ɵAdaptDialogToggle {
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<ɵAdaptDialogToggle, "button[adaptDialogToggle]", never, {}, {}, never, never, true, [{
+        directive: typeof i1.BsDropdownToggleDirective;
+        inputs: {};
+        outputs: {};
+    }]>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<ɵAdaptDialogToggle, never>;
+}
+
+// @internal
+export class ɵAdaptRowActionHint {
+    readonly button: InputSignal<TemplateRef<unknown>>;
+    readonly item: InputSignal<unknown>;
+    readonly reason: InputSignal<string>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<ɵAdaptRowActionHint, "adapt-row-action-hint", never, {
+        "reason": {
+            "alias": "reason";
+            "required": true;
+            "isSignal": true;
+        };
+        "button": {
+            "alias": "button";
+            "required": true;
+            "isSignal": true;
+        };
+        "item": {
+            "alias": "item";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<ɵAdaptRowActionHint, never>;
+}
 
 // @public
 export function ɵbootstrapModal(options: {

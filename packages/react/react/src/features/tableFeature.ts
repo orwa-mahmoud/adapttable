@@ -12,6 +12,7 @@
  * types, editors, aggregators, exporters, menu items, panels and commands
  * register here rather than through a parallel API.
  */
+
 import {
   type Aggregator,
   type ColumnMenuActionContext,
@@ -29,8 +30,10 @@ import {
 import {
   type ContrastRules,
   type FeatureApplyInput,
+  type FeatureLocaleLabels,
   type FeaturePatch,
   getAppliedFeatures as coreGetAppliedFeatures,
+  type NoCall,
   type PatchFeature,
 } from "@adapttable/core/binding";
 
@@ -50,7 +53,11 @@ export type {
 export type { CustomCellEditorRender } from "@adapttable/core";
 export type { ExportWriter } from "@adapttable/core";
 export type { FilterTypeSpec } from "@adapttable/core";
-export type { FeatureApplyInput, FeaturePatch } from "@adapttable/core/binding";
+export type {
+  FeatureApplyInput,
+  FeaturePatch,
+  NoCall,
+} from "@adapttable/core/binding";
 
 /**
  * One composed feature — a built-in factory or a host plugin.
@@ -95,6 +102,12 @@ export interface TableFeature<TRow = unknown> extends PatchFeature<TRow> {
    * importing it is what keeps them out of the graph.
    */
   readonly provider?: FeatureProviderContribution;
+  /**
+   * Where the table's view is kept, mounted around every other provider so
+   * they all keep their part of it in the same place. One feature of a table
+   * decides: the last by id, so `url-state` stands before `saved-views`.
+   */
+  readonly viewProvider?: FeatureProviderContribution;
   /**
    * Named positions this feature draws into, built with `slotRender`.
    *
@@ -157,6 +170,11 @@ export interface StaticTableFeature {
   readonly id: string;
   /** Merge internal configuration, exactly as {@link TableFeature.apply}. */
   apply?(input: FeatureApplyInput<never>): FeaturePatch<unknown>;
+  /**
+   * Loads the strings it draws in another language. A kit that follows its
+   * UI library's language calls it beside the table's own strings.
+   */
+  readonly localeLabels?: FeatureLocaleLabels;
   /** The high-contrast rules for what it draws. */
   readonly contrast?: ContrastRules;
   /** Where its fills sit in a slot several features fill; lower first. */
@@ -169,9 +187,37 @@ export interface StaticTableFeature {
   readonly dependencies?: readonly unknown[];
   /** The React component this feature needs, as {@link TableFeature.provider}. */
   readonly provider?: FeatureProviderContribution;
+  /** Where the view is kept, as {@link TableFeature.viewProvider}. */
+  readonly viewProvider?: FeatureProviderContribution;
   /** Named positions this feature draws into, as {@link TableFeature.renders}. */
   readonly renders?: readonly FeatureRender<never>[];
 }
+
+/**
+ * What a row-aware factory promises while its row type is still open: a
+ * feature that waits for the table's row.
+ *
+ * A factory lists it as a form that takes `NoCall`. TypeScript then reads
+ * the factory's callbacks after it knows the row of the table they are
+ * written in, so `features={[editing((row) => save(row.id))]}` needs no
+ * annotation.
+ *
+ * @public
+ */
+export interface RowTypedFeature<TRow> extends TableFeature<TRow> {
+  /** Type only. No feature is callable. */
+  (row: TRow): never;
+}
+
+/**
+ * A row-aware factory whose callbacks take their row type from the table the
+ * feature is written in.
+ *
+ * @public
+ */
+export type RowTypedFactory<TFactory> =
+  /** The row is the table's own when the feature is written inside it. */
+  (<TRow>(...form: NoCall) => RowTypedFeature<TRow>) & TFactory;
 
 /**
  * The live table a {@link TableFeature.setup} registers against.

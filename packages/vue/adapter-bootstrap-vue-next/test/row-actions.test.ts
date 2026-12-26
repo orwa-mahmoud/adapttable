@@ -3,6 +3,7 @@ import { BModal } from "bootstrap-vue-next";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { h, KeepAlive, nextTick, ref, render, shallowRef } from "vue";
 
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { fullscreen } from "../src/fullscreen";
 import { rowActions } from "../src/row-actions";
@@ -28,7 +29,6 @@ function fixture(extra: Partial<DataTableProps<Row>>) {
     columns: [{ key: "team" }, { key: "amount" }],
     rowKey: (row) => row.id,
     searchable: false,
-    urlSync: false,
     forceMobile: false,
     ...extra,
   });
@@ -86,7 +86,7 @@ describe("BootstrapVue Next row actions", () => {
         const view = fixture({
           forceMobile: mobile,
           rowActionsLayout: "menu",
-          features: [removal(run)],
+          features: [cards(), removal(run)],
         });
         await tick();
         const trigger = node<HTMLButtonElement>(
@@ -137,6 +137,7 @@ describe("BootstrapVue Next row actions", () => {
         forceMobile: mobile,
         rowActionsLayout: "menu",
         features: [
+          cards(),
           rowActions<Row>([
             { key: "open", label: "Open row", onClick: run },
             {
@@ -188,6 +189,7 @@ describe("BootstrapVue Next row actions", () => {
       const { root } = fixture({
         forceMobile: mobile,
         features: [
+          cards(),
           rowActions<Row>([{ key: "open", label: "Open row", onClick: run }], {
             onAddRow: add,
             onDuplicateRow: duplicate,
@@ -320,7 +322,6 @@ describe("BootstrapVue Next row actions", () => {
                 data: rows,
                 columns: [{ key: "team" }],
                 rowKey: (row) => row.id,
-                urlSync: false,
                 forceMobile: false,
                 features: [removal(run)],
               })

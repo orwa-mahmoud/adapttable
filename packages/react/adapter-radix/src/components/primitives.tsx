@@ -1,4 +1,4 @@
-import type { Direction } from "@adapttable/react/adapter";
+import { type Direction, OVERLAY_LAYER } from "@adapttable/react/adapter";
 import {
   Checkbox as RadixCheckbox,
   Flex,
@@ -6,7 +6,7 @@ import {
   Text,
   Tooltip as RadixTooltip,
 } from "@radix-ui/themes";
-import { type KeyboardEvent, type ReactNode } from "react";
+import { type KeyboardEvent, type ReactNode, useRef } from "react";
 
 import type { RadixAccentColor } from "../types";
 import { usePortalContainer } from "./portalContainer";
@@ -127,6 +127,9 @@ export interface SelectOption {
   disabled?: boolean;
 }
 
+/** Above the kit's panels, so a list opened inside one stands in front. */
+const LIST_LAYER = { zIndex: OVERLAY_LAYER.list } as const;
+
 /**
  * Sentinel that stands in for the empty value: Radix's `Select.Item` forbids
  * an empty-string `value`, so the wrapper maps `""` (the "no selection" /
@@ -148,6 +151,7 @@ export function NativeSelect({
   value,
   placeholder,
   onValueChange,
+  onLeave,
   onKeyDown,
   triggerRef,
   options,
@@ -165,6 +169,8 @@ export function NativeSelect({
   value: string;
   placeholder?: string;
   onValueChange: (value: string) => void;
+  /** Called when focus leaves the select while its list is closed. */
+  onLeave?: () => void;
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
   /** Hands the trigger out, so a cell editor can take focus on mount. */
   triggerRef?: (node: { focus: () => void } | null) => void;
@@ -186,6 +192,8 @@ export function NativeSelect({
   "data-conflict"?: "";
 }>) {
   const portalContainer = usePortalContainer();
+  // An open list holds the focus, so the trigger blurs without being left.
+  const listOpen = useRef(false);
   // Radix reads `""` as "nothing selected" and paints the placeholder, which
   // is what a cleared select should show. The sentinel is only for a list that
   // offers an empty CHOICE ("Any"), because `Select.Item` forbids an empty
@@ -196,6 +204,9 @@ export function NativeSelect({
       size={size}
       dir={dir}
       value={value === "" && offersEmpty ? EMPTY_VALUE : value}
+      onOpenChange={(open) => {
+        listOpen.current = open;
+      }}
       onValueChange={(next) => onValueChange(next === EMPTY_VALUE ? "" : next)}
     >
       <Select.Trigger
@@ -206,12 +217,16 @@ export function NativeSelect({
         placeholder={placeholder}
         disabled={disabled}
         onKeyDown={onKeyDown}
+        onBlur={() => {
+          if (!listOpen.current) onLeave?.();
+        }}
         style={width || minHeight ? { width, minHeight } : undefined}
         {...rest}
       />
       <Select.Content
         position="popper"
         container={container ?? portalContainer}
+        style={LIST_LAYER}
       >
         {options.map((option) => (
           <Select.Item

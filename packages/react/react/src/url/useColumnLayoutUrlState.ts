@@ -4,6 +4,7 @@ import {
 } from "@adapttable/core/binding";
 
 import type { ColumnLayoutState } from "../columns/useColumnLayout";
+import { useKept } from "../hooks/useKept";
 import type { UrlStateAdapter } from "./adapter";
 import { useUrlSlice } from "./useUrlSlice";
 export type { UseColumnLayoutUrlStateResult } from "@adapttable/core/binding";
@@ -51,5 +52,5 @@ export function useColumnLayoutUrlState(
   const [layout, onLayoutChange] = useUrlSlice(options, columnLayoutSlice, {
     defaultColumnLayout: options.defaultColumnLayout,
   });
-  return { layout, onLayoutChange };
+  return useKept({ layout, onLayoutChange });
 }

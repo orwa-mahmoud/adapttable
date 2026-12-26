@@ -3,8 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick, ref, shallowRef } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import { cellSpan } from "../src/cell-span";
 import DataTable from "../src/DataTable.vue";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 import type { DataTableProps } from "../src/types";
 import { KIT_MOTION_MS, mount, node } from "./mount";
@@ -24,8 +26,8 @@ const columns: readonly ColumnDef<Row>[] = [
 const base: DataTableProps<Row> = {
   data: rows,
   columns,
+  features: [search()],
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: false,
   searchDebounceMs: 0,
 };
@@ -92,6 +94,18 @@ describe("BootstrapVue Next semantic table presentation", () => {
       'input[data-adapttable-part="search"]'
     );
     expect(input.closest(".form-control")).not.toBeNull();
+    // The icon is the input group's own prepend, before the field it belongs to.
+    const group = node(
+      root,
+      '[data-adapttable-part="search-field"] > .input-group'
+    );
+    expect(group.contains(input)).toBe(true);
+    expect(
+      node(
+        group,
+        '.input-group-text [data-adapttable-part="search-icon"]'
+      ).getAttribute("aria-hidden")
+    ).toBe("true");
     input.value = "Bea";
     input.dispatchEvent(new Event("input", { bubbles: true }));
     await tick();
@@ -105,6 +119,7 @@ describe("BootstrapVue Next semantic table presentation", () => {
       h(DataTable<Row>, {
         ...base,
         features: [
+          search(),
           selection({
             selectedIds: [],
             onSelectionChange: selected,
@@ -128,7 +143,10 @@ describe("BootstrapVue Next semantic table presentation", () => {
     const selectedIds = ref<readonly string[]>([]);
     const { root } = mount(() =>
       h(DataTable<Row>, {
+        ...base,
         features: [
+          search(),
+          cards(),
           selection({
             onSelectionChange: (ids) => {
               selectedIds.value = ids;
@@ -136,7 +154,7 @@ describe("BootstrapVue Next semantic table presentation", () => {
             selectedIds: selectedIds.value,
           }),
         ],
-        ...base,
+
         forceMobile: true,
         classNames: {
           card: "host-card",
@@ -164,11 +182,40 @@ describe("BootstrapVue Next semantic table presentation", () => {
     expect(card.dataset.selected).toBe("");
   });
 
+  it("places a card's title in the card header and its labelled fields in the body", async () => {
+    const { root } = mount(() =>
+      h(DataTable<Row>, {
+        ...base,
+        columns: [
+          { key: "name", header: "Name", mobileLabel: "" },
+          { key: "score", header: "Score" },
+        ],
+        features: [search(), cards(), selection()],
+        forceMobile: true,
+      })
+    );
+    await tick();
+    const list = node<HTMLElement>(root, '[data-adapttable-part="cards"]');
+    expect(list.style.display).toBe("grid");
+    const card = node<HTMLElement>(list, '[data-adapttable-part="card"]');
+    const head = node<HTMLElement>(card, ".card-header");
+    expect(
+      node(head, '[data-adapttable-part="card-value"]').textContent
+    ).toContain("Bea");
+    expect(node(head, "input[type=checkbox]")).not.toBeNull();
+    const body = node<HTMLElement>(card, ".card-body");
+    const labels = [
+      ...body.querySelectorAll('[data-adapttable-part="card-label"]'),
+    ].map((label) => label.textContent);
+    expect(labels).toEqual(["Score"]);
+  });
+
   it("retains prepared native colspans instead of delegating to a vendor data engine", async () => {
     const { root } = mount(() =>
       h(DataTable<Row>, {
         ...base,
         features: [
+          search(),
           cellSpan<Row>(({ rowIndex, column }) =>
             rowIndex === 0 && column.key === "name" ? { colSpan: 2 } : undefined
           ),

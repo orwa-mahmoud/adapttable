@@ -246,7 +246,7 @@ const askHost = (subject: ApprovalSubject) =>
 import { registerWebMcpTools } from "@adapttable/ai/webmcp";
 
 const registration = registerWebMcpTools(session, {
-  exposedTo: ["view.setPage", "view.setSort", "rows.read"],
+  exposedTo: ["view.setPage", "view.setSortLevels", "rows.read"],
   onWarning: (warning) => console.warn(warning.message),
 });
 // A contract change is a different set of tools: dispose and register again.

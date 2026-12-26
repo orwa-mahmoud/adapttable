@@ -4,7 +4,6 @@ import {
   fitColumns,
   multiSort,
   resizableColumns,
-  rowActions,
   rowAppearance,
 } from "@adapttable/react/features";
 import { type DataTableProps, PaginationFooter } from "@adapttable/unstyled";
@@ -16,9 +15,10 @@ import type { HarnessProps, ReactKitUnderTest } from "../../react/test/kit/kit";
 import { agentApproval } from "./agent-approval";
 import { TableAssistant, tableAssistant } from "./assistant";
 import { bulkActions } from "./bulk-actions";
+import { cards } from "./cards";
 import { cellNavigation } from "./cell-navigation";
 import { collapsibleColumnGroups, columnGroups } from "./column-groups";
-import { columnLayoutFamily } from "./column-layout";
+import { columnLayout, columnLayoutFamily } from "./column-layout";
 import { columnMenu } from "./column-menu";
 import { columnSelectionCheckbox } from "./column-selection";
 import { commandPalette } from "./command-palette";
@@ -45,10 +45,13 @@ import { headerFilters } from "./header-filters";
 import { pinnedSummaryRows } from "./pinned-summary-rows";
 import { standardFeatures } from "./preset";
 import { print } from "./print";
+import { rowActions } from "./row-actions";
 import { nestedTable, rowDetail } from "./row-detail";
 import { rowPinning } from "./row-pinning";
 import { rowReorder } from "./row-reorder";
 import { savedViews } from "./saved-views";
+import { SavedViewsPanel } from "./SavedViewsPanel";
+import { search } from "./search";
 import { selection } from "./selection";
 import { sidePanel } from "./side-panel";
 import { selectionStats, statusBar } from "./status-bar";
@@ -64,10 +67,12 @@ export const kit: ReactKitUnderTest = reactKitUnderTest({
   features: {
     batchEditing,
     bulkActions,
+    cards,
     cellNavigation,
     cellSpan,
     collapsibleColumnGroups,
     columnGroups,
+    columnLayout,
     columnMenu,
     columnSelectionCheckbox,
     commandPalette,
@@ -98,6 +103,7 @@ export const kit: ReactKitUnderTest = reactKitUnderTest({
     rowPinning,
     rowReorder,
     savedViews,
+    search,
     selection,
     selectionStats,
     sidePanel,
@@ -108,6 +114,7 @@ export const kit: ReactKitUnderTest = reactKitUnderTest({
   },
   components: {
     PaginationFooter,
+    SavedViewsPanel,
     TableAssistant,
     agentApproval,
     standardFeatures,

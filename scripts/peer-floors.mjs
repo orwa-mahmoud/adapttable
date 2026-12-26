@@ -149,16 +149,18 @@ describe("@adapttable/${kit} at its kit floor", () => {
 
     // Filters: the toolbar button opens the kit's native popover with the
     // declared text filter inside.
-    fireEvent.click(screen.getByRole("button", { name: /filters/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^filters$/i }));
     // The field is labelled by the def, not always role="textbox" — Chakra
     // 3.13 and Radix Themes 3 expose a combobox/operator first. Antd labels
     // both the operator and the value with the column name.
-    expect((await screen.findAllByLabelText(/Name/)).length).toBeGreaterThan(0);
-    fireEvent.keyDown(document.body, { key: "Escape" });
+    const fields = await screen.findAllByLabelText(/Name/);
+    expect(fields.length).toBeGreaterThan(0);
+    fireEvent.keyDown(fields.at(-1) as Element, { key: "Escape" });
 
     // Selection: bulkActions turns checkboxes on; ticking one row must
     // surface the bulk bar with the action's label.
-    const checkboxes = screen.getAllByRole("checkbox");
+    // An open panel may hide the table from assistive technology.
+    const checkboxes = await screen.findAllByRole("checkbox");
     expect(checkboxes.length).toBeGreaterThan(1);
     fireEvent.click(checkboxes[1]);
     expect(await screen.findByRole("button", { name: /zap/i })).toBeTruthy();

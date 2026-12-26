@@ -8,7 +8,7 @@ export interface PopoverEndAlignment {
 
 /** Whether ngx-bootstrap placed the pane above or below its trigger. */
 function placedVertically(pane: HTMLElement): boolean {
-  return /\bbs-popover-(?:top|bottom)\b/.test(pane.className);
+  return /\b(?:bs-popover-(?:top|bottom)|dropdown-menu)\b/.test(pane.className);
 }
 
 /**
@@ -41,4 +41,45 @@ export function fitBootstrapPopoverHorizontally(
   const whole = Math.round(shift);
   const next = whole === 0 ? "" : `${whole}px`;
   if (pane.style.translate !== next) pane.style.translate = next;
+}
+
+/**
+ * Fit an open pane now and whenever it, the page or the window moves. The
+ * returned function stops following and clears the shift.
+ */
+export function followBootstrapPane(
+  pane: HTMLElement,
+  align: PopoverEndAlignment
+): () => void {
+  const viewport = pane.ownerDocument.defaultView;
+  const fit = () => fitBootstrapPopoverHorizontally(pane, align);
+  fit();
+  const resize =
+    typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
+  resize?.observe(pane);
+  // ngx-bootstrap can write a new native transform without resizing: on the
+  // pane, or on the container it draws a dropdown in.
+  const placed = pane.closest<HTMLElement>("bs-dropdown-container") ?? pane;
+  let nativeTransform = placed.style.transform;
+  const placement = new MutationObserver(() => {
+    if (placed.style.transform === nativeTransform) return;
+    nativeTransform = placed.style.transform;
+    fit();
+  });
+  placement.observe(placed, { attributes: true, attributeFilter: ["style"] });
+  viewport?.addEventListener("resize", fit);
+  viewport?.addEventListener("scroll", fit, true);
+  return () => {
+    resize?.disconnect();
+    placement.disconnect();
+    viewport?.removeEventListener("resize", fit);
+    viewport?.removeEventListener("scroll", fit, true);
+    pane.style.translate = "";
+  };
+}
+
+/** The writing direction an element is laid out in. */
+export function directionOf(element: HTMLElement): "ltr" | "rtl" {
+  const view = element.ownerDocument.defaultView;
+  return view?.getComputedStyle(element).direction === "rtl" ? "rtl" : "ltr";
 }

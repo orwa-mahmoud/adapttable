@@ -8,6 +8,7 @@
  * becomes the footer — is decided here once.
  */
 import type { DisplayValue } from "../display";
+import { aggregationNames } from "../labelGroups/aggregationNames";
 import { PIVOT_LABELS } from "../labelGroups/pivotLabels";
 import { resolveFeatureLabels } from "../labelGroups/tableLabels";
 import type { TableLabels } from "../types";
@@ -117,6 +118,55 @@ export interface PivotLeafColumnLayout {
 }
 
 /**
+ * One leaf column, as a table's column definition reads it.
+ *
+ * @typeParam TCell - What the binding puts in a cell.
+ *
+ * @public
+ */
+export interface PivotLeafColumn<
+  TCell extends DisplayValue | undefined = DisplayValue | undefined,
+> {
+  /** The column key. */
+  readonly key: string;
+  /** The measure caption. */
+  readonly header: string;
+  /** The header group. */
+  readonly group: readonly string[] | undefined;
+  /** The caption on a phone card, which has no header groups. */
+  readonly mobileLabel: string;
+  /** Figures line up at the end. */
+  readonly align: "end";
+  /** A line's value under this leaf. */
+  readonly accessor: (row: PivotRow) => TCell;
+  /** The leaf, for a host that asks which measure and path a column shows. */
+  readonly meta: { readonly pivotLeaf: PivotColumnLeaf };
+}
+
+/**
+ * The leaf columns of a laid-out pivot, as column definitions.
+ *
+ * @typeParam TCell - What the binding puts in a cell.
+ * @param layout - What `pivotTableLayout` returned.
+ * @returns One column per leaf, in order.
+ *
+ * @public
+ */
+export function pivotLeafColumns<
+  TCell extends DisplayValue | undefined = DisplayValue | undefined,
+>(layout: Pick<PivotTableLayout, "leafColumns">): PivotLeafColumn<TCell>[] {
+  return layout.leafColumns.map(({ key, index, header, group, leaf }) => ({
+    key,
+    header,
+    group,
+    mobileLabel: [...(group ?? []), header].join(" / "),
+    align: "end",
+    accessor: (row) => row.cells[index] as TCell,
+    meta: { pivotLeaf: leaf },
+  }));
+}
+
+/**
  * A pivot laid out as a table.
  *
  * @public
@@ -156,13 +206,14 @@ export function pivotTableLayout(
 ): PivotTableLayout {
   const fields = options.fields ?? [];
   const labels = resolveFeatureLabels(options.labels, PIVOT_GROUPS);
+  const aggregations = aggregationNames(labels);
   const grandTotal = result.rows.find((row) => row.kind === "grandTotal");
   return {
     rowHeaderLabel: labels.pivotRows,
     leafColumns: result.columnLeaves.map((leaf, index) => ({
       key: pivotLeafColumnKey(index),
       index,
-      header: measureLabel(leaf.measure, fields),
+      header: measureLabel(leaf.measure, fields, aggregations),
       group: pivotLeafGroup(leaf, labels.pivotTotal),
       leaf,
     })),

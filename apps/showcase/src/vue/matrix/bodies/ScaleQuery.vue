@@ -20,6 +20,7 @@ import {
   rowKey,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { useShowcaseKit } from "../showcaseKit";
 
 /** The people endpoint as an infinite query, keyed on the table's params. */
@@ -107,8 +108,7 @@ const source = computed(() =>
   >
     Use alternate data
   </button>
-  <component
-    :is="kit.DataTable"
+  <KitTable
     v-bind="TABLE_PRESENTATION"
     table-label="People"
     :url-sync="false"

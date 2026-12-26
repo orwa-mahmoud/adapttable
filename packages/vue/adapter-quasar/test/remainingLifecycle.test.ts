@@ -1,10 +1,10 @@
+import { finishOverlayFocus } from "@adapttable/vue/adapter";
 import { mount } from "@vue/test-utils";
 import { QItem, Quasar } from "quasar";
 import { afterEach, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, shallowRef } from "vue";
 
 import { DataTable } from "../src";
-import { finishOverlayFocus } from "../src/actions/focusHandoff";
 import { moveMenuFocus } from "../src/actions/menuFocus";
 import { contextMenu } from "../src/context-menu";
 import { quasarGroupingSlots } from "../src/grouping/controls";
@@ -272,7 +272,6 @@ it("uses canonical row drag handlers and ignores composition before requesting a
       columns: [{ key: "name" }],
       rowKey: (row) => row.id,
       searchable: false,
-      urlSync: false,
       forceMobile: false,
       features: [rowReorder(moved)],
     },
@@ -308,7 +307,6 @@ it("dismisses a context menu with native Escape without running its actions", as
       columns: [{ key: "name" }],
       rowKey: (row) => row.id,
       searchable: false,
-      urlSync: false,
       forceMobile: false,
       features: [
         contextMenu<(typeof data)[number]>({

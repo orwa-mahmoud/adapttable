@@ -10,6 +10,7 @@ import {
   TRANSCRIPT_TEXT,
 } from "../../../shared/pageHints";
 import { peopleColumns, rowKey, TABLE_PRESENTATION } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 
@@ -56,8 +57,7 @@ onScopeDispose(() => observer?.disconnect());
       }}</span>
     </div>
     <div ref="tableRoot" class="mx-demo__body">
-      <component
-        :is="kit.DataTable"
+      <KitTable
         v-bind="TABLE_PRESENTATION"
         table-label="People keyboard grid"
         :url-sync="false"

@@ -5,9 +5,8 @@ current packages on npm. Install your chosen kit using
 [Get started with Vue](./getting-started.md) before using these examples.
 The action factories are opt-in: `bulkActions`, `commandPalette`, `contextMenu`,
 `sidePanel`, `undoRedoButtons`, `exportCsv` and `print` are available through each
-adapter's focused entries. Dedicated `exportPdf` and `exportXlsx` factories are
-exported by Unstyled, Reka UI, Headless UI, shadcn-vue and Quasar; the other kits accept those
-writers through their own `exportCsv` factory.
+adapter's focused entries. Dedicated `exportPdf` and `exportXlsx` factories live
+on every kit's `/export-pdf` and `/export-xlsx` entries.
 
 The binding owns structural Chrome and reads the neutral engine's state. A kit supplies every visible control through required typed slots. The native adapter fills these slots with native buttons, inputs, a dialog and a manual popover. No visible HTML-control fallback is installed by the binding.
 
@@ -28,7 +27,7 @@ writer. The writer utilities remain available for custom compositions such as
 shared `scope`, `columns`, `filename`, `onBeforeExport` and `onAfterExport`
 options while fixing the document writer. Import each type from its matching
 `@adapttable/vue/pdf` or `@adapttable/vue/xlsx` binding entry, or the matching
-adapter `/export-pdf` or `/export-xlsx` entry where it exists. See the
+adapter `/export-pdf` or `/export-xlsx` entry. See the
 [export options](../exporting.md) for the shared fields and server routes.
 
 A table has one current export format. These factories share the `export-csv`
@@ -37,10 +36,8 @@ feature identity, so a later declaration replaces an earlier one. For example,
 XLSX. The `export-csv-button` part and `exportCsvButton` class hook stay stable
 across formats. The command palette uses the same current export action.
 
-The base table and `/export` do not import PDF or XLSX writers. `/preset`,
-where exported, also keeps those writers optional. Import a format entry only when needed. The kit `/preset` entry
-exposes all three factories and is broader; individual entries provide the
-smallest import graph.
+The base table and `/export` do not import PDF or XLSX writers, and `/preset`
+keeps those writers optional too. Import a format entry only when needed.
 
 Selection, range, hidden columns, grouping, tree entries, spans and summary data are supplied at click time to the neutral export route. Unsupported all-row exports are disabled with a localized reason. Server jobs support progress, cancellation, failure, retry and a host-provided download URL. Cancellation signals cooperative server work and drops late UI outcomes; it cannot undo a download or host action already admitted. A suspended non-cancelable request resets the UI without claiming that request was canceled.
 
@@ -57,8 +54,12 @@ localized labels and lifecycle guards. It does not silently draw a different
 kit's controls. [The feature entry map](./features.md#styled-adapter-feature-entries)
 lists each package's optional surfaces.
 
-For Element Plus, Vuetify, Naive UI and Nuxt UI, keep the adapter's export feature
-and select the optional binding writer explicitly:
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
+To set writer options such as the direction or a font, pass the writer to the
+kit's `exportCsv`:
 
 ```ts
 import { exportCsv } from "@adapttable/nuxt-ui/export";
@@ -209,20 +210,26 @@ This factory lets an adapter supply its own button component while reusing the
 complete bulk-action behavior:
 
 ```ts
-import { extendFeature, slotRender } from "@adapttable/vue/adapter";
 import {
   BULK_ACTIONS_CONTROL,
   BulkActionsChrome,
+  type BulkActionsSlots,
+  extendFeature,
+  type SelectionCheckboxDrawProps,
+  selectionCheckboxDraw,
+  slotRender,
 } from "@adapttable/vue/adapter";
 import { bulkActions } from "@adapttable/vue/features";
 import type { BulkAction } from "@adapttable/vue";
-import type { BulkActionsSlots } from "@adapttable/vue/adapter";
+import type { VNodeChild } from "vue";
 
 export function kitBulkActions(
   actions: readonly BulkAction[],
-  slots: BulkActionsSlots
+  slots: BulkActionsSlots,
+  checkbox: (props: SelectionCheckboxDrawProps) => VNodeChild
 ) {
   return extendFeature(bulkActions(actions), [
+    selectionCheckboxDraw(checkbox),
     slotRender(BULK_ACTIONS_CONTROL, (props) =>
       BulkActionsChrome({ ...props, slots })
     ),
@@ -230,7 +237,8 @@ export function kitBulkActions(
 }
 ```
 
-`BulkActionsSlots` is the action-button slot contract. `BulkActionsChrome` takes
+`selectionCheckboxDraw` brings the row checkboxes; without it the rows are
+selectable and no checkbox is drawn. `BulkActionsSlots` is the action-button slot contract. `BulkActionsChrome` takes
 `BulkActionsChromeProps`: `ActionPresentation`, `model: BulkActionsModel` and
 those slots. It renders the selected count, available actions, all-matching
 banner, pending status and error; it returns nothing when the count is zero.

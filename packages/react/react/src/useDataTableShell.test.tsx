@@ -10,6 +10,7 @@ import { DataTableShellView } from "./features/chromeBodyGate";
 import { densityChooser } from "./features/density";
 import { editing } from "./features/editing";
 import {
+  columnLayout,
   columnMenu,
   headerFilters,
   resizableColumns,
@@ -24,6 +25,7 @@ import { rowActions } from "./features/row-actions";
 import { rowPinning } from "./features/row-pinning";
 import { rowReorder } from "./features/row-reorder";
 import { applyTableFeatures, type TableFeature } from "./features/tableFeature";
+import { urlState } from "./features/url-state";
 import { virtualize } from "./features/virtualize";
 import { useFrontendData } from "./source/useFrontendData";
 import { useServerData } from "./source/useServerData";
@@ -69,7 +71,6 @@ function renderLiveShell(
     data: ROWS,
     columns,
     rowKey,
-    urlSync: false,
     ...extra,
   });
   return renderShellWith(props, renderForm);
@@ -215,7 +216,6 @@ function renderDensityShell(initial: DensityHarnessProps = {}) {
       data: ROWS,
       columns,
       rowKey,
-      urlSync: false,
       ...control,
     });
     return (
@@ -257,10 +257,7 @@ describe("useDataTableShell", () => {
     const props = applyTableFeatures({ features: [rowReorder(vi.fn())] });
     const { result } = renderHook(
       () =>
-        useDataTableShell(
-          { data: ROWS, columns, rowKey, urlSync: false, ...props },
-          noForm
-        ),
+        useDataTableShell({ data: ROWS, columns, rowKey, ...props }, noForm),
       {
         wrapper: ({ children }: { children: ReactNode }) => (
           <FeatureProviders props={props}>{children}</FeatureProviders>
@@ -272,7 +269,7 @@ describe("useDataTableShell", () => {
 
   it("does not arm row reorder without the feature", () => {
     const { result } = renderHook(() =>
-      useDataTableShell({ data: ROWS, columns, rowKey, urlSync: false }, noForm)
+      useDataTableShell({ data: ROWS, columns, rowKey }, noForm)
     );
     expect(result.current.hasRowReorder).toBe(false);
   });
@@ -366,10 +363,7 @@ describe("useDataTableShell", () => {
   it("passes hand-drawn JSX filters through untouched", () => {
     const jsx = <div>custom</div>;
     const { result } = renderHook(() =>
-      useDataTableShell(
-        { data: ROWS, columns, rowKey, urlSync: false, filters: jsx },
-        noForm
-      )
+      useDataTableShell({ data: ROWS, columns, rowKey, filters: jsx }, noForm)
     );
     expect(result.current.filtersNode).toBe(jsx);
   });
@@ -398,7 +392,6 @@ describe("useDataTableShell", () => {
           data: ROWS,
           columns,
           rowKey,
-          urlSync: false,
           rowActions: [{ key: "x", label: "X", onClick: vi.fn() }],
           rowActionsLayout: "menu",
           renderRowActions,
@@ -416,11 +409,10 @@ describe("useDataTableShell", () => {
     const adapter = createMemoryAdapter("");
     const onPinnedRowIdsChange = vi.fn();
     const props = applyTableFeatures({
-      features: [rowPinning({ onPinnedRowIdsChange })],
+      features: [urlState({ adapter }), rowPinning({ onPinnedRowIdsChange })],
       data: ROWS,
       columns,
       rowKey,
-      urlAdapter: adapter,
       onPinnedRowIdsChange,
     });
     const view = renderShellWith(props);
@@ -439,6 +431,7 @@ describe("useDataTableShell", () => {
     const onPinnedRowIdsChange = vi.fn();
     const props = applyTableFeatures({
       features: [
+        urlState({ adapter }),
         rowPinning({
           pinnedRowIds: { top: ["b"], bottom: [] },
           onPinnedRowIdsChange,
@@ -447,7 +440,6 @@ describe("useDataTableShell", () => {
       data: ROWS,
       columns,
       rowKey,
-      urlAdapter: adapter,
       pinnedRowIds: { top: ["b"], bottom: [] },
       onPinnedRowIdsChange,
     });
@@ -480,7 +472,7 @@ describe("useDataTableShell", () => {
       pinnedSummaryBottom: [],
     };
     const { result } = renderHook(() =>
-      useDataTableShell({ data: ROWS, columns, rowKey, urlSync: false }, noForm)
+      useDataTableShell({ data: ROWS, columns, rowKey }, noForm)
     );
     const view = finishDataTableShell(result.current, body);
     expect(view.tableProps.rowEntries).toHaveLength(1);
@@ -501,10 +493,8 @@ describe("useDataTableShell", () => {
           }),
           columns,
           rowKey,
-          urlSync: false,
           loading: false,
           locale: "en",
-          urlKey: "t",
           stickyHeader: true,
           stickyTop: 12,
           maxHeight: 400,
@@ -527,7 +517,6 @@ describe("useDataTableShell", () => {
   it("forwards onViewChange and prefetch", () => {
     const onViewChange = vi.fn();
     const prefetch = vi.fn();
-    const adapter = createMemoryAdapter("");
     const { result } = renderHook(() =>
       useDataTableShell(
         {
@@ -536,7 +525,6 @@ describe("useDataTableShell", () => {
           prefetch,
           columns,
           rowKey,
-          urlAdapter: adapter,
         },
         noForm
       )
@@ -571,7 +559,6 @@ describe("useDataTableShell", () => {
               data: ROWS,
               columns,
               rowKey,
-              urlAdapter: createMemoryAdapter(""),
               paginationMode: "auto",
               ...extra,
             },
@@ -590,15 +577,13 @@ describe("useDataTableShell", () => {
   });
 
   it("forwards defaults and paginationMode into the resolved source", () => {
-    const adapter = createMemoryAdapter("");
     const { result } = renderHook(() =>
       useDataTableShell(
         {
           data: ROWS,
           columns,
           rowKey,
-          urlAdapter: adapter,
-          defaults: { limit: 1, sortBy: "name" },
+          defaults: { limit: 1, sortLevels: [{ key: "name", dir: "asc" }] },
           paginationMode: "infinite",
         },
         noForm
@@ -606,47 +591,20 @@ describe("useDataTableShell", () => {
     );
     // defaults seeded the silent-URL state; the mode reached the source.
     expect(result.current.source.limit).toBe(1);
-    expect(result.current.source.sortBy).toBe("name");
+    expect(result.current.source.sortLevels[0]?.key).toBe("name");
     expect(result.current.source.paginationMode).toBe("infinite");
     expect(result.current.source.rows).toHaveLength(1);
-  });
-
-  it("forwards searchDebounceMs into the table's search commit", () => {
-    vi.useFakeTimers();
-    try {
-      const adapter = createMemoryAdapter("");
-      const { result } = renderHook(() =>
-        useDataTableShell(
-          {
-            data: ROWS,
-            columns,
-            rowKey,
-            urlAdapter: adapter,
-            searchDebounceMs: 50,
-          },
-          noForm
-        )
-      );
-      act(() => result.current.table.setSearchValue("ali"));
-      // Committed after the CUSTOM debounce, well before the 300ms default.
-      act(() => vi.advanceTimersByTime(50));
-      expect(result.current.source.search).toBe("ali");
-    } finally {
-      vi.useRealTimers();
-    }
   });
 
   it("dev-warns when virtualize is inert on a paged table", () => {
     resetDevWarnings();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     try {
-      const adapter = createMemoryAdapter("");
       const props = applyTableFeatures({
         features: [virtualize()],
         data: ROWS,
         columns,
         rowKey,
-        urlAdapter: adapter,
         paginationMode: "paged" as const,
       });
       function Probe() {
@@ -672,29 +630,22 @@ describe("useDataTableShell", () => {
   it("forwards error into the resolved source", () => {
     const boom = new Error("boom");
     const { result } = renderHook(() =>
-      useDataTableShell(
-        { data: ROWS, columns, rowKey, urlSync: false, error: boom },
-        noForm
-      )
+      useDataTableShell({ data: ROWS, columns, rowKey, error: boom }, noForm)
     );
     expect(result.current.source.error).toBe(boom);
   });
 
-  it("covers a prebuilt source and a live URL adapter", () => {
-    const adapter = createMemoryAdapter("");
+  it("takes a prebuilt source as it is", () => {
     const { result } = renderHook(() => {
       const source = useFrontendData({ data: ROWS, columns });
-      return useDataTableShell(
-        { source, columns, rowKey, urlAdapter: adapter, urlKey: "p" },
-        noForm
-      );
+      return useDataTableShell({ source, columns, rowKey }, noForm);
     });
     expect(result.current.source.rows).toHaveLength(2);
   });
 
   it("suppresses the virtual window and load-more when off", () => {
     const { result } = renderHook(() =>
-      useDataTableShell({ data: ROWS, columns, rowKey, urlSync: false }, noForm)
+      useDataTableShell({ data: ROWS, columns, rowKey }, noForm)
     );
     expect(result.current.canLoadMore).toBe(false);
     expect(result.current.tableProps.rowEntries).toBeUndefined();
@@ -837,7 +788,6 @@ describe("the editing row universe survives the gates", () => {
       data: many,
       columns,
       rowKey,
-      urlSync: false,
       paginationMode: "paged" as const,
       defaults: { limit: 5 },
     });
@@ -855,7 +805,6 @@ describe("the editing row universe survives the gates", () => {
       data: ROWS,
       columns,
       rowKey,
-      urlSync: false,
     });
     const view = renderShellWith(props);
 
@@ -880,7 +829,6 @@ describe("savedViews owns the column layout it restores", () => {
         { key: "note", accessor: () => "" },
       ],
       rowKey,
-      urlSync: false,
       defaultColumnLayout: { hidden: ["note"] },
     });
     const view = renderShellWith(props);
@@ -891,6 +839,152 @@ describe("savedViews owns the column layout it restores", () => {
   });
 });
 
+/**
+ * A passed layout is applied by a layout feature. `columnLayout()` is the one
+ * that applies it and adds nothing else; a table that passes a layout with no
+ * such feature says so in development.
+ */
+describe("a passed column layout", () => {
+  const layoutColumns: ColumnDef<Row>[] = [
+    { key: "name", header: "Name", accessor: (r) => r.name, renameable: true },
+    { key: "note", header: "Note", accessor: () => "" },
+    { key: "id", header: "Id", accessor: (r) => r.id },
+  ];
+  const layout = {
+    hidden: ["note"],
+    order: ["id", "name"],
+    pinned: { id: "start" as const },
+    widths: { name: 240 },
+  };
+  const NOTICE = "no layout feature is composed";
+
+  /**
+   * Run `body` with the development warnings captured and reset around it;
+   * `warned()` is everything the table has said so far.
+   */
+  function withWarnings(body: (warned: () => string) => void) {
+    resetDevWarnings();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      body(() => warn.mock.calls.flat().join("\n"));
+    } finally {
+      warn.mockRestore();
+      resetDevWarnings();
+    }
+  }
+
+  it("applies its hidden columns, order, pins and widths with columnLayout()", () => {
+    withWarnings((warned) => {
+      const view = renderLiveShell([columnLayout()], {
+        columns: layoutColumns,
+        defaultColumnLayout: layout,
+      });
+      const { table, tableProps } = view.current;
+
+      expect(table.columns.map((c) => c.key)).toEqual(["id", "name"]);
+      expect(tableProps.pinOffset?.("id")).toEqual({
+        side: "start",
+        inset: 0,
+      });
+      expect(tableProps.pinOffset?.("name")).toBeUndefined();
+      expect(tableProps.columnWidths).toEqual({ name: 240 });
+      // It applies the layout and brings no way to change it.
+      expect(tableProps.setWidth).toBeUndefined();
+      expect(warned()).not.toContain(NOTICE);
+    });
+  });
+
+  it("applies a controlled layout with columnLayout()", () => {
+    const view = renderLiveShell([columnLayout()], {
+      columns: layoutColumns,
+      columnLayout: layout,
+      onColumnLayoutChange: vi.fn(),
+    });
+
+    expect(view.current.table.columns.map((c) => c.key)).toEqual([
+      "id",
+      "name",
+    ]);
+    expect(view.current.tableProps.columnWidths).toEqual({ name: 240 });
+  });
+
+  it("names the feature to add when no layout feature is composed", () => {
+    withWarnings((warned) => {
+      const view = renderLiveShell([], {
+        columns: layoutColumns,
+        defaultColumnLayout: layout,
+      });
+
+      // The table draws the declared columns: nothing applied the layout.
+      expect(view.current.table.columns.map((c) => c.key)).toEqual([
+        "name",
+        "note",
+        "id",
+      ]);
+      expect(warned()).toContain(NOTICE);
+      expect(warned()).toContain("Add `columnLayout()`");
+    });
+  });
+
+  it("says the same for a controlled layout", () => {
+    withWarnings((warned) => {
+      renderLiveShell([], {
+        columns: layoutColumns,
+        columnLayout: { hidden: ["note"], order: [], pinned: {}, widths: {} },
+        onColumnLayoutChange: vi.fn(),
+      });
+
+      expect(warned()).toContain(NOTICE);
+    });
+  });
+
+  it("stays quiet when another layout feature applies it", () => {
+    withWarnings((warned) => {
+      const view = renderLiveShell([resizableColumns()], {
+        columns: layoutColumns,
+        defaultColumnLayout: layout,
+      });
+
+      expect(view.current.table.columns.map((c) => c.key)).toEqual([
+        "id",
+        "name",
+      ]);
+      expect(warned()).not.toContain(NOTICE);
+    });
+  });
+
+  it("applies display names with a layout feature, and names it without one", () => {
+    const named = {
+      columns: layoutColumns,
+      defaultColumnLayout: { names: { name: "Account owner" } },
+    };
+    withWarnings((warned) => {
+      const view = renderLiveShell([columnLayout()], named);
+
+      expect(view.current.table.columns[0]?.header).toBe("Account owner");
+      expect(warned()).not.toContain("columnLayout()");
+    });
+    withWarnings((warned) => {
+      const view = renderLiveShell([], named);
+
+      expect(view.current.table.columns[0]?.header).toBe(
+        layoutColumns[0]?.header
+      );
+      expect(warned()).toContain("the names of a column layout");
+      expect(warned()).toContain("columnLayout()");
+      expect(warned()).toContain("/column-layout");
+    });
+  });
+
+  it("stays quiet when no layout is passed", () => {
+    withWarnings((warned) => {
+      renderLiveShell([], { columns: layoutColumns });
+
+      expect(warned()).not.toContain(NOTICE);
+    });
+  });
+});
+
 describe("a render that changes nothing about the columns", () => {
   it("keeps the table's columns, so no row redraws for it", () => {
     const props = applyTableFeatures({
@@ -898,7 +992,6 @@ describe("a render that changes nothing about the columns", () => {
       data: ROWS,
       columns,
       rowKey,
-      urlSync: false,
     });
     const seen: unknown[] = [];
     function Probe() {

@@ -6,7 +6,7 @@
  */
 import { defaultLabels } from "@adapttable/react/adapter";
 import { createTheme, ThemeProvider } from "@mui/material";
-import { fireEvent, render, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -39,7 +39,7 @@ interface View {
   setDraft: (draft: string) => void;
   send: (text?: string) => void;
   stop: () => void;
-  suggestions: { id: string; title: string }[];
+  suggestions: { id: string; title: string; description?: string }[];
   runSuggestion: (id: string) => void;
   answer?: (answer: { optionId?: string; text?: string }) => void;
 }
@@ -362,5 +362,97 @@ describe("the dictation language chooser", () => {
         '[data-adapttable-part="assistant-voice-language"]'
       )
     ).toBeNull();
+  });
+
+  it("dictates in the language the reader picks", () => {
+    const setLanguage = vi.fn();
+    mount(
+      <TableAssistant
+        assistant={view()}
+        labels={defaultLabels}
+        speech={{ ...speech, setLanguage }}
+        open
+        onOpenChange={() => undefined}
+      />
+    );
+    fireEvent.change(part("assistant-voice-language")!, {
+      target: { value: "ar-SA" },
+    });
+    expect(setLanguage).toHaveBeenCalledWith("ar-SA");
+  });
+});
+
+describe("what a control tells the reader", () => {
+  it("says under a shortcut what it does", async () => {
+    mount(
+      <TableAssistant
+        assistant={view({
+          suggestions: [
+            {
+              id: "s1",
+              title: "Group by city",
+              description: "One group for each city",
+            },
+          ],
+        })}
+        labels={defaultLabels}
+        open
+        onOpenChange={() => undefined}
+      />
+    );
+    fireEvent.click(part("assistant-examples-menu")!);
+    const description = await screen.findByText("One group for each city");
+    expect(
+      description.closest('[data-adapttable-part="assistant-examples-item"]')
+    ).toHaveTextContent("Group by city");
+  });
+
+  it("makes approving a write the prominent answer", () => {
+    const approveWrite = vi.fn();
+    mount(
+      <TableAssistant
+        assistant={view({ status: "awaiting-approval" })}
+        labels={defaultLabels}
+        approval={{
+          proposals: [
+            { rowKey: "r1", column: "salary", before: 100, after: 200 },
+          ],
+          decisions: ["pending"],
+          presentation: "widget",
+          approve: approveWrite,
+          reject: () => undefined,
+        }}
+        open
+        onOpenChange={() => undefined}
+      />
+    );
+    const approve = part("agent-approval-approve")!;
+    const reject = part("agent-approval-reject")!;
+    expect(approve).toHaveClass("MuiButton-contained");
+    expect(approve).toHaveClass("MuiButton-colorPrimary");
+    expect(reject).not.toHaveClass("MuiButton-colorPrimary");
+    fireEvent.click(approve);
+    expect(approveWrite).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes the shortcuts on Escape, and not the assistant", async () => {
+    const onOpenChange = vi.fn();
+    mount(
+      <TableAssistant
+        assistant={view()}
+        labels={defaultLabels}
+        open
+        onOpenChange={onOpenChange}
+      />
+    );
+    fireEvent.click(part("assistant-examples-menu")!);
+    const item = await waitFor(() => {
+      const found = part("assistant-examples-item");
+      expect(found).not.toBeNull();
+      return found!;
+    });
+    fireEvent.keyDown(item, { key: "Escape" });
+    await waitFor(() => expect(part("assistant-examples-item")).toBeNull());
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 });

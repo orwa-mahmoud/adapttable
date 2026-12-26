@@ -7,6 +7,7 @@
 
 import { defaultLabels } from "@adapttable/core/binding";
 import {
+  act,
   fireEvent,
   render,
   renderHook,
@@ -165,6 +166,30 @@ describe("createTreeControls", () => {
     fireEvent.click(toggle!);
     expect(onToggle).toHaveBeenCalledWith("a");
   });
+
+  it("points a closed row's chevron the way the table reads", () => {
+    render(
+      <div dir="rtl">
+        <TreeToggle
+          entry={{
+            row: { id: "a" },
+            key: "a",
+            level: 0,
+            hasChildren: true,
+            expanded: false,
+            loading: false,
+            path: [],
+            descendantIds: [],
+          }}
+          labels={{ expandRow: "Expand", collapseRow: "Collapse" }}
+          onToggle={vi.fn()}
+        />
+      </div>
+    );
+    expect(
+      part("tree-toggle")?.querySelector("svg")?.getAttribute("style")
+    ).toContain("rotate(180deg)");
+  });
 });
 
 describe("createEditableCellSlots", () => {
@@ -193,6 +218,50 @@ describe("createEditableCellSlots", () => {
     expect(activate).toHaveAttribute("data-dirty", "");
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
     expect(onClick).toHaveBeenCalledOnce();
+  });
+});
+
+describe("a value that opens a popup of its own", () => {
+  const { Activate } = createEditableCellSlots(testPrimitives);
+
+  it("keeps the clicks and keys in it from opening the editor", () => {
+    const onClick = vi.fn();
+    const onDoubleClick = vi.fn();
+    const onKeyDown = vi.fn();
+    render(
+      <Activate
+        title="Edit"
+        saveStatus={undefined}
+        dirty={false}
+        activateRef={() => undefined}
+        display={
+          <>
+            Ada
+            <dialog open>
+              <em>Profile</em>
+            </dialog>
+          </>
+        }
+        onDoubleClick={onDoubleClick}
+        onClick={onClick}
+        onKeyDown={onKeyDown}
+      />
+    );
+    const inside = screen.getByText("Profile");
+    fireEvent.click(inside);
+    fireEvent.doubleClick(inside);
+    fireEvent.keyDown(inside, { key: "Enter" });
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onDoubleClick).not.toHaveBeenCalled();
+    expect(onKeyDown).not.toHaveBeenCalled();
+
+    const value = part("edit-cell-activate")!;
+    fireEvent.click(value);
+    fireEvent.doubleClick(value);
+    fireEvent.keyDown(value, { key: "Enter" });
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onDoubleClick).toHaveBeenCalledOnce();
+    expect(onKeyDown).toHaveBeenCalledOnce();
   });
 });
 
@@ -225,6 +294,12 @@ describe("createFilterHeader", () => {
     fireEvent.click(trigger!);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     expect(part("filter-header-menu")).not.toBeNull();
+    // The panel holds checkboxes, so it is a dialog, and it says whose.
+    expect(trigger).toHaveAccessibleName(`Status: ${defaultLabels.boolAny}`);
+    expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
+    expect(screen.getByRole("dialog", { name: /^Status/ })).toContainElement(
+      screen.getByRole("checkbox", { name: "Done" })
+    );
     fireEvent.click(screen.getByRole("checkbox", { name: "Done" }));
     expect(setExtra).toHaveBeenCalledWith("status", ["done"]);
   });
@@ -298,6 +373,26 @@ describe("createRowReorderHandle", () => {
     expect(onRowMove).toHaveBeenCalledExactlyOnceWith(request);
     rerender(draw());
     await waitFor(() => expect(part("row-move-menu-trigger")).toHaveFocus());
+  });
+
+  it("leaves the focus with what an answered move opened in the host", async () => {
+    const reason = () => screen.getByRole("textbox", { name: "Reason" });
+    const { draw } = setup(() => reason().focus());
+    const page = () => (
+      <>
+        <input aria-label="Reason" />
+        {draw()}
+      </>
+    );
+    const { rerender } = render(page());
+    fireEvent.click(part("row-move-menu-trigger")!);
+    fireEvent.click(screen.getByRole("menuitem", { name: "B" }));
+    rerender(page());
+    fireEvent.click(screen.getByRole("button", { name: "Move" }));
+    rerender(page());
+    expect(reason()).toHaveFocus();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 150)));
+    expect(reason()).toHaveFocus();
   });
 
   it("drops the pending move on Escape and returns focus to the row", async () => {

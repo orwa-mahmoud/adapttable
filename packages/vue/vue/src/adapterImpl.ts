@@ -39,7 +39,6 @@ export {
   PRINT_CONTROL,
   PRINT_MODEL,
   SIDE_PANEL_CONTROL,
-  SIDE_PANEL_MODEL,
   UNDO_REDO_CONTROL,
 } from "./actions/contracts";
 export type {
@@ -49,6 +48,7 @@ export type {
   SidePanelSlots,
 } from "./actions/sidePanelChrome";
 export {
+  SIDE_PANEL_MODEL,
   SidePanelChrome,
   SidePanelLayoutChrome,
 } from "./actions/sidePanelChrome";
@@ -77,6 +77,7 @@ export {
   AgentApprovalChrome,
   ApprovalReviewChrome,
 } from "./assistant/approvalReviewChrome";
+export { withAssistantLocaleLabels } from "./assistant/assistantLocaleLabels";
 export type {
   AgentApprovalListProps,
   ApprovalReviewSlots,
@@ -91,14 +92,19 @@ export type {
 } from "./assistant/contracts";
 export { assistantExampleIds } from "./assistant/exampleMenuIds";
 export {
+  AGENT_APPROVAL_ENTRY_PROPS,
   createKitAssistantEntry,
+  type KitAssistantEntry,
   type KitAssistantEntryOptions,
+  TABLE_ASSISTANT_ENTRY_PROPS,
 } from "./assistant/kitAssistantEntry";
+export { shortcutsKeydown } from "./assistant/shortcutsKeydown";
 export type { TableAssistantChromeProps } from "./assistant/tableAssistantChrome";
 export { TableAssistantChrome } from "./assistant/tableAssistantChrome";
 export {
   composeElementRefs,
   elementRef,
+  keptAttrs,
   mergeVueAttrs,
   toVueAttrs,
   toVueStyle,
@@ -113,6 +119,8 @@ export {
   renderFooter,
   renderHeader,
 } from "./columnDef";
+export { columnGroupCaption } from "./columnDef";
+export { columnGroupHeaders } from "./columns/columnGroupHeaders";
 export type {
   ColumnGroupToggleChromeProps,
   ColumnGroupToggleSlots,
@@ -144,6 +152,11 @@ export type {
 export { useColumnMenu } from "./columns/useColumnMenu";
 export type { ColumnRenameEditorState } from "./columns/useColumnRenameEditor";
 export { useColumnRenameEditor } from "./columns/useColumnRenameEditor";
+export {
+  type CellEditorHost,
+  type FieldRef,
+  useCellEditorHost,
+} from "./editing/cellEditorHost";
 export type {
   EditableCellChromeSlots,
   EditableCellClassNames,
@@ -166,6 +179,7 @@ export {
   BatchEditBarChrome,
   RowEditActionsChrome,
 } from "./editing/rowEditChrome";
+export { EDITING_MODEL, editingModelKey } from "./editing/rowEditor";
 export type {
   ExportChromeProps,
   ExportProgressChromeProps,
@@ -173,8 +187,19 @@ export type {
   ExportSlots,
 } from "./export/exportChrome";
 export { ExportChrome, ExportProgressChrome } from "./export/exportChrome";
+export { exportMessages } from "./export/exportMessages";
 export type { FeatureLifecycle } from "./featureLifecycle";
 export { useFeatureLifecycle } from "./featureLifecycle";
+export { createAdapterCardsFeature } from "./features/cards";
+export {
+  createAdapterCollapsibleColumnGroupsFeature,
+  type SelectionFeatureOptions,
+} from "./features/headlessFactories";
+export {
+  type AdapterSelectionFactory,
+  createAdapterSelectionFeature,
+} from "./features/kitSelection";
+export { createAdapterSearchFeature } from "./features/search";
 export {
   assertRequiredSlots,
   eraseTableRuntime,
@@ -183,6 +208,7 @@ export {
   featureSlotFillsOf,
   normalizeFeatures,
   renderFeatureSlot,
+  renderRequiredSlot,
 } from "./features/tableFeature";
 export type { ToolbarEntryProps } from "./features/toolbarEntries";
 export {
@@ -207,6 +233,7 @@ export {
 } from "./filters/checklistChrome";
 export type {
   FilterChipButtonProps,
+  FilterChipProps,
   FilterChipsClassNames,
   FilterChipsSlots,
 } from "./filters/filterChipsChrome";
@@ -234,6 +261,7 @@ export {
   useFilterField,
   useFilterFieldWith,
 } from "./filters/filterFieldChrome";
+export { filterFieldset } from "./filters/filterFieldset";
 export type {
   FilterHeaderControlModel,
   FilterHeaderControlOptions,
@@ -248,7 +276,10 @@ export type {
   FilterHeaderRowProps,
   FilterHeaderRowSlots,
 } from "./filters/filterHeaderRow";
-export { FilterHeaderRowChrome as FilterHeaderChrome } from "./filters/filterHeaderRow";
+export {
+  FilterHeaderRowChrome as FilterHeaderChrome,
+  HEADER_ROW_PROP_DEFAULTS,
+} from "./filters/filterHeaderRow";
 export type { FilterOptionsState } from "./filters/filterModels";
 export type {
   FilterPanelButtonProps,
@@ -259,6 +290,10 @@ export type {
   FilterTriggerProps,
 } from "./filters/filterPanelChrome";
 export { FilterPanelChrome } from "./filters/filterPanelChrome";
+export {
+  filterPanelButtonClass,
+  filterPanelTrigger,
+} from "./filters/filterPanelTrigger";
 export type { FilterTreeModel } from "./filters/filterTreeChrome";
 export {
   FilterTreeChrome,
@@ -266,6 +301,7 @@ export {
 } from "./filters/filterTreeChrome";
 export {
   type AdapterFiltersFeature,
+  fieldPartWidget,
   type FilterWidget,
   filterWidgetComponent,
 } from "./filters/filterWidgets";
@@ -277,6 +313,7 @@ export {
   HeaderFilterChrome,
   useHeaderFilter,
 } from "./filters/headerFilterChrome";
+export { useInheritedDirection } from "./filters/inheritedDirection";
 export type { GroupRowChromeProps } from "./grouping/groupRowChrome";
 export { GroupRowChrome } from "./grouping/groupRowChrome";
 export {
@@ -285,14 +322,43 @@ export {
   treeModelKey,
 } from "./hierarchy/models";
 export type { KitEnvironment } from "./kitEnvironment";
-export { useLocaleLabels, withKitEnvironment } from "./kitEnvironment";
+export {
+  useKitLocaleLabels,
+  useLocaleLabels,
+  withKitEnvironment,
+} from "./kitEnvironment";
+export { useMobileCardsModel } from "./layout/cardModels";
+export type { CardRegions } from "./layout/cardsChrome";
+export { MobileCardsChrome } from "./layout/cardsChrome";
+export type { CardsBodyDraw, CardsBodyProps } from "./layout/cardsSlots";
+export { CARDS_BODY } from "./layout/cardsSlots";
+export type { ColumnMenuClassNames } from "./layout/columnMenuClassNames";
 export type {
   DataTableSurfaceChromeProps,
   DataTableSurfaceSlots,
+  SurfaceActionProps,
+  SurfaceEmptyProps,
+  SurfaceErrorProps,
+  SurfaceRefreshingProps,
 } from "./layout/dataTableSurfaceChrome";
 export { DataTableSurfaceChrome } from "./layout/dataTableSurfaceChrome";
+export { featureRowControls } from "./layout/featureRowControls";
+export {
+  FUNNEL_PATH,
+  funnelGlyph,
+  PIN_PATH,
+  pinGlyph,
+  searchGlyph,
+  sortGlyph,
+} from "./layout/glyphs";
 export type { GroupRowDraw, GroupRowSlotProps } from "./layout/groupRowSlot";
 export { GROUP_ROW } from "./layout/groupRowSlot";
+export type {
+  ColumnGroupToggleDraw,
+  HeaderGroupsDraw,
+  HeaderRowParts,
+} from "./layout/headerRows";
+export { tableHeaderRows } from "./layout/headerRows";
 export type {
   ColumnResizeModel,
   EditingChromeModel,
@@ -307,9 +373,7 @@ export {
   editableCellSlotKey,
   editHistoryModelKey,
   EDITING_CHROME_MODEL,
-  EDITING_MODEL,
   editingChromeModelKey,
-  editingModelKey,
   filterViewKey,
   HEADER_FILTER_MODEL,
   headerFilterModelKey,
@@ -321,10 +385,34 @@ export {
   rowPinningModelKey,
 } from "./layout/modelChannels";
 export {
+  eventHandlers,
+  finishOverlayFocus,
+  firstTabbable,
+  focusControlRef,
+  inOwnPopup,
+  isElementRef,
+  rtlScrollbarGutter,
+  trapTab,
+  useOutsideDismiss,
+} from "./layout/overlayFocus";
+export {
+  type PopupLayer,
+  useFullscreenContainer,
+  usePopupDirection,
+  usePopupLayer,
+} from "./layout/popupLayer";
+export {
+  desktopRowContext,
   keepTableControls,
   tableRowView,
   type TableRowViewContext,
 } from "./layout/rowView";
+export type { SearchFieldProps } from "./layout/searchSlot";
+export { SEARCH_FIELD } from "./layout/searchSlot";
+export {
+  skeletonLoading,
+  type SkeletonLoadingProps,
+} from "./layout/skeletonLoading";
 export type {
   SelectionCheckboxProps,
   SortButtonProps,
@@ -333,14 +421,10 @@ export type {
 } from "./layout/tableChrome";
 export {
   DesktopTableChrome,
-  MobileCardsChrome,
   NO_CLASS_NAMES,
+  tableCellProps,
 } from "./layout/tableChrome";
-export {
-  railCellAttrs,
-  useDesktopTableModel,
-  useMobileCardsModel,
-} from "./layout/tableModels";
+export { railCellAttrs, useDesktopTableModel } from "./layout/tableModels";
 export type {
   TableSummaryChromeProps,
   TableSummaryClassNames,
@@ -355,13 +439,16 @@ export {
   useTableSummaryModel,
 } from "./layout/tableSummaryModel";
 export { useFullscreen } from "./layout/useFullscreen";
+export {
+  type ManagedPanel,
+  type ManagedPanelOptions,
+  useManagedPanel,
+} from "./managedPanel";
 export type { CellRange, FindButtonControlProps } from "./navigation/contracts";
 export {
   FILL_HANDLE_CONTROL,
   FIND_BUTTON,
-  FIND_MODEL,
   GRID_ANNOUNCER,
-  GRID_FOCUS_MODEL,
   SELECTION_STATS_MODEL,
 } from "./navigation/contracts";
 export type {
@@ -385,6 +472,22 @@ export {
   SelectionStatsChrome,
   StatusBarChrome,
 } from "./navigation/navigationChrome";
+export { FIND_MODEL, GRID_FOCUS_MODEL } from "./navigation/rowNavigation";
+export {
+  fieldOnDemand,
+  type FieldOnDemandOptions,
+} from "./onDemand/fieldOnDemand";
+export {
+  type ControlHint,
+  type ControlHintTipProps,
+  hintsOnDemand,
+} from "./onDemand/hintsOnDemand";
+export { type OnDemand, onDemand } from "./onDemand/onDemand";
+export type { StateButton } from "./onDemand/plainStates";
+export {
+  type KitSurfaceStates,
+  statesOnDemand,
+} from "./onDemand/statesOnDemand";
 export type {
   ManagedOverlayPanelProps,
   OverlayCloseReason,
@@ -410,21 +513,31 @@ export {
   selectionCheckboxInputAttrs,
 } from "./selection/checkboxControl";
 export {
+  selectionCheckboxDraw,
+  type SelectionCheckboxDrawProps,
+} from "./selection/selectionCheckboxSlot";
+export {
   bodyWindowModelKey,
   groupingPanelControlKey,
   groupingPanelModelKey,
   rowReorderControlKey,
-  rowReorderModelKey,
 } from "./specialized/contracts";
 export type {
   GroupingPanelChromeProps,
   GroupingPanelSlots,
 } from "./specialized/groupingPanel";
+export {
+  groupingAggregationItem,
+  groupingRemoveZone,
+} from "./specialized/groupingSlots";
+export type { GroupingPanelKit } from "./specialized/kitGroupingSlots";
+export { groupingPanelSlots } from "./specialized/kitGroupingSlots";
 export type {
   PivotPanelChromeProps,
   PivotPanelSlots,
 } from "./specialized/pivot";
 export { PivotPanelChrome } from "./specialized/pivot";
+export { type PivotSelect, pivotSlots } from "./specialized/pivotSlots";
 export type {
   RowReorderControlProps,
   RowReorderControlSlots,
@@ -436,6 +549,7 @@ export type {
   DataTableProps,
   DataTableSlots,
 } from "./tableAdapterContracts";
+export { touchTarget } from "./touchTarget";
 export type {
   SavedViewsMenuChromeProps,
   SavedViewsMenuSlots,
@@ -448,6 +562,7 @@ export type {
 export { SavedViewsPanelChrome } from "./url/SavedViewsPanelChrome";
 export type { UseDataTableShellResult } from "./useDataTableShell";
 export { useDataTableShell } from "./useDataTableShell";
+export { useElementClass } from "./useElementClass";
 export { useElementRef } from "./useElementRef";
 export type {
   DensityControlProps,
@@ -592,6 +707,8 @@ export {
   isColumnGroupRenderKey,
   isColumnGroupStubKey,
   isColumnGroupSummaryKey,
+  isComposingKey,
+  isDangerColor,
   isExtraEntry,
   orderedCardEntries,
   PINNED_BOTTOM_PART,
@@ -619,11 +736,33 @@ export {
   toggleCollapsedColumnGroup,
   unpinAllColumns,
 } from "@adapttable/core/binding";
-export { BASE_LABELS, resolveCellSpan } from "@adapttable/core/binding";
+export {
+  assistantButtonStyle,
+  BASE_LABELS,
+  resolveCellSpan,
+  type TableAssistantControlStyle,
+} from "@adapttable/core/binding";
+export {
+  CARD_CELL_STYLE,
+  CARD_GRID_COLUMNS,
+  CARD_GRID_STYLE,
+  CARD_LINE_ATTRIBUTE,
+  CARD_MIN_WIDTH_REM,
+  cardListStyle,
+  FULL_LINE_STYLE,
+  LINE_START_STYLE,
+} from "@adapttable/core/binding";
 export {
   filterEngineForDeclared,
+  filterRulesForDeclared,
   rangeFilterSpecs,
   textFilterSpecs,
+} from "@adapttable/core/binding";
+export {
+  FLOATING_MENU_STYLE,
+  floatMenu,
+  type PlaceFloatingMenu,
+  placeMenuAtPoint,
 } from "@adapttable/core/binding";
 export {
   createMenuNavigation,
@@ -640,8 +779,43 @@ export {
 export { resolveLabels } from "@adapttable/core/locale";
 
 // Types this entry's own signatures hand back.
+export type { CommandDialogOpener, DialogParts } from "./actions/commandDialog";
+export {
+  commandDialogFrame,
+  commandDialogOpener,
+} from "./actions/commandDialog";
+export type {
+  ContextMenuParts,
+  ContextMenuSession,
+  ContextMenuTicket,
+} from "./actions/contextMenuSession";
+export {
+  useContextMenuFrame,
+  useContextMenuSession,
+} from "./actions/contextMenuSession";
 export type { SidePanelOptions, SidePanelPanel } from "./actions/contracts";
+export type { KitCommandPaletteParts } from "./actions/kitCommandPalette";
+export { createKitCommandPalette } from "./actions/kitCommandPalette";
+export type { SidePanelParts } from "./actions/sidePanelParts";
+export { sidePanelContent, sidePanelParts } from "./actions/sidePanelParts";
 export type { SummaryRowFn } from "./aggregate/aggregate";
+export type { AssistantKit } from "./assistant/assistantKitControls";
+export {
+  approvalKitControls,
+  assistantKitControls,
+  composerInput,
+} from "./assistant/assistantKitControls";
+export type {
+  AssistantSheet,
+  ShortcutsList,
+  ShortcutsMenu,
+} from "./assistant/assistantMenus";
+export {
+  ASSISTANT_MENU_PROPS,
+  useAssistantSheet,
+  useShortcutsList,
+  useShortcutsMenu,
+} from "./assistant/assistantMenus";
 export type { Attrs, ElementRef } from "./attrs";
 export type {
   CellContext,
@@ -655,18 +829,101 @@ export type {
   RenderFunction,
 } from "./columnDef";
 export type { ColumnLayout, ColumnLayoutOptions } from "./columns/columnLayout";
-export type { DirtyEdits, TableEditingOptions } from "./editing/editingModels";
+export type { ContextMenuOptions } from "./context-menu";
+export type {
+  ControlledCheckbox,
+  KitCheckboxProps,
+} from "./controls/controlledCheckbox";
+export { useControlledCheckbox } from "./controls/controlledCheckbox";
+export { useControlRoot } from "./controls/controlRoot";
+export type { KitInputProps } from "./controls/kitInput";
+export { focusWasTaken, returnMenuFocus } from "./controls/menuFocus";
+export {
+  focusFirstMenuItem,
+  focusMenuOnOpen,
+  menuHost,
+  menuListKey,
+} from "./controls/menuKeys";
+export { type MenuTrigger, useMenuTrigger } from "./controls/menuTrigger";
+export type { EditingOptions } from "./editing";
+export {
+  CELL_EDITOR_PROPS,
+  cellEditorFields,
+} from "./editing/cellEditorFields";
+export type { ChoiceEditor } from "./editing/choiceEditor";
+export { useChoiceEditor } from "./editing/choiceEditor";
+export type { EditableCellKit } from "./editing/editableCellControls";
+export { editableCellControls } from "./editing/editableCellControls";
+export type {
+  DirtyEdits,
+  EditHistoryHandle,
+  EditHistoryOptions,
+  TableEditingOptions,
+} from "./editing/editingModels";
+export type { GroupingExtras, StaticGroupingExtras } from "./features/grouping";
+export type {
+  ContextMenuFactory,
+  KitContextMenuSlots,
+} from "./features/kitContextMenu";
+export { createKitContextMenu } from "./features/kitContextMenu";
+export {
+  createKitBatchEditing,
+  createKitEditing,
+  createKitEditingFamily,
+  createKitRowEditing,
+} from "./features/kitEditing";
+export type {
+  BatchEditingFactory,
+  EditingFactory,
+  EditingFamilyFactory,
+  FilteringFamilyFactory,
+  RowEditingFactory,
+  RowReorderFactory,
+  RowTypedListFactory,
+  StandardFeatureOptions,
+  StandardFeaturesFactory,
+} from "./features/kitFactories";
+export {
+  createKitStandardFeatures,
+  kitFilteringFamily,
+  kitStandardFeatures,
+} from "./features/kitFactories";
+export { createKitGroupingPanel } from "./features/kitGroupingPanel";
 export type {
   ComposedFeature,
   FeatureMountContext,
   FeatureSlotDrawer,
+  NoCall,
+  RowTypedFactory,
+  RowTypedFeature,
+  RowTypedFeatureList,
   StaticFeatureHost,
   StaticTableFeature,
   TableFeature,
   TableFeatureHost,
 } from "./features/tableFeature";
 export type { FeatureState } from "./featureState";
+export type {
+  FilterSurface,
+  FilterSurfacePanel,
+} from "./filters/filterSurface";
+export { useAnchorKeydown, useFilterSurface } from "./filters/filterSurface";
+export type {
+  CollapsibleParts,
+  FilterTreeKit,
+} from "./filters/filterTreeControls";
+export {
+  filterTreeControls,
+  filterTreeDisclosure,
+} from "./filters/filterTreeControls";
+export type {
+  HeaderFilterPopup,
+  HeaderFilterPopupOptions,
+} from "./filters/headerFilterPopup";
+export { useHeaderFilterPopup } from "./filters/headerFilterPopup";
+export { headerFilterTrigger } from "./filters/headerFilterTrigger";
 export { withProps } from "./functionalProps";
+export type { GroupCollapseOptions } from "./grouping/groupCollapse";
 export type {
   GroupRowModel,
   RowDetailModel,
@@ -684,6 +941,7 @@ export type {
   TableBodyProjectionInput,
   TableBodyProjector,
 } from "./layout/modelChannels";
+export { anchoredPanelStyle } from "./layout/overlayFocus";
 export { createPaginationFooter } from "./layout/paginationFooter";
 export {
   type PaginationFooterControls,
@@ -703,13 +961,36 @@ export type {
   TableSummaryCellModel,
   TableSummaryModel,
 } from "./layout/tableSummaryModel";
+export type { TableSurfaceRefs } from "./layout/tableSurface";
+export {
+  TABLE_PROP_DEFAULTS,
+  useHostSlots,
+  useTableSurface,
+} from "./layout/tableSurface";
+export { fillHandleDraw } from "./navigation/fillHandle";
+export { rowActionAttrs, rowActionMenuContent } from "./rows/rowActionAttrs";
+export type { RowActionsControlProps } from "./rows/rowActionsControl";
+export { rowActionsControlKey, rowActionsDraw } from "./rows/rowActionsControl";
 export type { SelectionCheckboxAttrs } from "./selection/checkboxControl";
 export type { RowSelection } from "./selection/selection";
 export type { SourceViewportOptions } from "./source/sourceLifecycle";
 export type { UseFrontendDataOptions } from "./source/useFrontendData";
-export type { GroupingPanelProps } from "./specialized/groupingPanel";
+export type {
+  groupingPanel,
+  GroupingPanelProps,
+} from "./specialized/groupingPanel";
 export type { VuePivotAggProps } from "./specialized/pivot";
+export type {
+  RowMoveFrame,
+  RowMoveFrameDraw,
+  RowMoveParts,
+  RowMoveTicket,
+} from "./specialized/rowMoveMenu";
+export { useRowMoveFrame, useRowMoveSession } from "./specialized/rowMoveMenu";
 export type { VueRowReorderModel } from "./specialized/rowReorder";
+export type { RowReorderKit } from "./specialized/rowReorderControls";
+export { rowReorderControls } from "./specialized/rowReorderControls";
+export { rowReorderModelKey } from "./specialized/rowReordering";
 export type { BodyWindowModel } from "./specialized/virtualize";
 export type { ExternalStoreOptions, MaybeRefOrGetterOptional } from "./store";
 export {
@@ -717,11 +998,25 @@ export {
   nestedTableDetail,
   type NestedTableFor,
 } from "./tree/nestedTable";
-export type { UseSavedViewsResult } from "./url/useSavedViews";
+export type {
+  KitSavedViewsPanelProps,
+  SavedViewsPanelClassNames,
+} from "./url/kitSavedViewsPanel";
+export { createKitSavedViewsPanel } from "./url/kitSavedViewsPanel";
+export { savedViewNameKeys } from "./url/savedViewNameKeys";
+export type {
+  SavedViewsPanelButton,
+  SavedViewsPanelKit,
+} from "./url/savedViewsPanelSlots";
+export { savedViewsPanelSlots } from "./url/savedViewsPanelSlots";
+export type {
+  UseSavedViewsOptions,
+  UseSavedViewsResult,
+} from "./url/useSavedViews";
 export type { UseTableUrlStateOptions } from "./url/useTableUrlState";
 export type {
   TableRail,
-  useDataTable,
+  useDataTableBase as useDataTable,
   UseDataTableOptions,
   UseDataTableResult,
 } from "./useDataTable";
@@ -731,6 +1026,8 @@ export type {
   ResolvedTableOptions,
   UseDataTableShellOptions,
 } from "./useDataTableShell";
+export type { DensityRadios } from "./viewControls/densityRadios";
+export { useDensityRadios } from "./viewControls/densityRadios";
 export {
   DELETE_ROW_ACTION_KEY,
   DUPLICATE_ROW_ACTION_KEY,

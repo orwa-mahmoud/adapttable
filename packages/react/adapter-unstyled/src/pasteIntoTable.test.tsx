@@ -55,6 +55,34 @@ describe("pasting into the table (unstyled)", () => {
     vi.unstubAllGlobals();
   });
 
+  it("commits a number into a column with a number editor", async () => {
+    interface Score {
+      id: string;
+      score: number;
+    }
+    const scores: Score[] = [{ id: "1", score: 10 }];
+    const columns: ColumnDef<Score>[] = [
+      { key: "score", header: "Score", editable: true, editor: "number" },
+    ];
+    clipboard("42");
+    const onCellEdit = vi.fn();
+    const { container } = render(
+      <DataTable
+        data={scores}
+        columns={columns}
+        rowKey={(r) => r.id}
+        urlSync={false}
+        cellNavigation
+        onCellEdit={onCellEdit}
+      />
+    );
+    act(() => cell(container).focus());
+    fireEvent.keyDown(cell(container), { key: "v", ctrlKey: true });
+    await waitFor(() => expect(onCellEdit).toHaveBeenCalledOnce());
+    expect(onCellEdit).toHaveBeenCalledWith(scores[0], "score", 42);
+    vi.unstubAllGlobals();
+  });
+
   it("hands the whole batch to onCellPaste when the host wants it", async () => {
     clipboard("P\tQ\nR\tS");
     const onCellPaste = vi.fn();

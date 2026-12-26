@@ -7,6 +7,7 @@ import {
   type CommandPaletteChromeProps as NeutralProps,
   type CommandPaletteSlots as NeutralSlots,
   createCommandList,
+  isComposingKey,
   resolveFeatureLabels,
   runCommand,
   tabTrapTarget,
@@ -177,22 +178,6 @@ export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
           element.focus();
       });
     };
-    watch(active, (live) => {
-      if (live && props.open && input.value && !managed.value)
-        focusInputAfterMount();
-    });
-    function focusInputAfterMount() {
-      const element = input.value;
-      if (!element) return;
-      const current = element.ownerDocument.activeElement;
-      if (
-        opener === null &&
-        current instanceof HTMLElement &&
-        current !== element
-      )
-        opener = current;
-      element.focus();
-    }
     const run = (
       command: ReturnType<typeof commandListView>["matches"][number] | undefined
     ) => {
@@ -217,7 +202,7 @@ export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
       if (
         !active.value ||
         event.defaultPrevented ||
-        event.isComposing ||
+        isComposingKey(event) ||
         (managed.value && !props.open)
       )
         return;
@@ -238,7 +223,16 @@ export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
         event.stopPropagation();
         if (action.kind === "close") props.onClose();
         else if (action.kind === "run") run(action.command);
-        else list.setActive(action.to);
+        else {
+          list.setActive(action.to);
+          scheduleTick(() => {
+            surface.value
+              ?.querySelector<HTMLElement>(
+                '[role="option"][aria-selected="true"]'
+              )
+              ?.scrollIntoView?.({ block: "nearest" });
+          });
+        }
         return;
       }
       if (event.key !== "Tab" || !root || managed.value) return;
@@ -331,11 +325,12 @@ export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
               ])
             )
           ),
-          matches.length === 0
-            ? slots.Empty({
-                message: labels.commandEmpty,
-              })
-            : null,
+          // Drawn from the start, so that a reader hears the line arrive.
+          h("output", { style: { display: "block" } }, [
+            matches.length === 0
+              ? slots.Empty({ message: labels.commandEmpty })
+              : null,
+          ]),
         ]),
       });
     };

@@ -3,9 +3,10 @@
 v5 keeps `@adapttable/core`'s main entry to the vocabulary an application
 uses: tables, engines, sources, columns, sorting, filtering, paging and their
 types. The values only a framework binding calls, and the export writers, now
-live on the entries that own them. Every type stays on `@adapttable/core`, so
-type imports do not change. Saved views and links written by v4 open the same
-view in v5.
+live on the entries that own them. The types of those values stay on
+`@adapttable/core`; a type import changes only where the type itself has a new
+name, listed under [Renamed](#renamed). Saved views and links written by v4
+open the same view in v5.
 
 ## Run the codemod
 
@@ -15,9 +16,12 @@ The import moves are mechanical, and the CLI applies them:
 npx @adapttable/cli migrate-v5 src
 ```
 
-It moves each named value import to the entry that serves it now and leaves
-type imports where they are. `--check` reports without writing and exits
-non-zero when a file would change.
+It moves each named value import to the entry that serves it now, and imports
+each renamed value or type under its v5 name while keeping the name the file
+uses: `import type { EditingLifecycleExtras }` becomes
+`import type { EditingOptions as EditingLifecycleExtras }`. It reads `.vue`
+components as well as script files. `--check` reports without writing and
+exits non-zero when a file would change.
 
 ## Moved imports
 
@@ -124,7 +128,7 @@ receipt, stream and view-stamp machinery its own entries and the AI bindings com
 | `AggregateFn` (type) from `@adapttable/core` and its entries                                                                                                                                                      | `AggregateName`                                                                                                                                                                                                                                              |
 | `Density` (type) from `@adapttable/react`, `/adapter`, `/features` and `@adapttable/vue`                                                                                                                          | `TableDensity`                                                                                                                                                                                                                                               |
 | `EditableCellActivateControlProps` (type) from `@adapttable/react/adapter`                                                                                                                                        | `EditableCellActivateProps`                                                                                                                                                                                                                                  |
-| `EditingLifecycleExtras` (type) from `@adapttable/vue`, `@adapttable/angular` and their kits' `/editing` entries                                                                                                  | `EditingOptions`                                                                                                                                                                                                                                             |
+| `EditingLifecycleExtras` (type) from `@adapttable/vue/features`, `@adapttable/angular/features` and the Vue kits' `/editing` and `/batch-editing` entries                                                         | `EditingOptions`                                                                                                                                                                                                                                             |
 | `FIND_URL_WRITE_DEBOUNCE_MS`, `URL_SLICE_WRITE_DEBOUNCE_MS`, `DENSITY_URL_WRITE_DEBOUNCE_MS`, `LAYOUT_URL_WRITE_DEBOUNCE_MS`, `FORMULA_URL_WRITE_DEBOUNCE_MS`, `PIVOT_URL_WRITE_DEBOUNCE_MS`                      | `URL_WRITE_DEBOUNCE_MS` on `@adapttable/core` and each binding's main entry                                                                                                                                                                                  |
 | React `flattenReactColumnTree` from `@adapttable/react/adapter`                                                                                                                                                   | `flattenColumns`, also on `@adapttable/react`, the name Vue and Angular use                                                                                                                                                                                  |
 | Angular `filterOptionsFor(def, { injector })`                                                                                                                                                                     | `injectFilterOptions(def, { injector? })`; the injector is optional inside an injection context                                                                                                                                                              |

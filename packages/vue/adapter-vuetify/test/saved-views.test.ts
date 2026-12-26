@@ -91,8 +91,8 @@ function row(host: ParentNode, name: string) {
   if (!result) throw new Error(`Missing view ${name}`);
   return result;
 }
-function action(row: ParentNode, label: string) {
-  return node<HTMLButtonElement>(row, `button[aria-label="${label}"]`);
+function action(row: ParentNode, label: string, view: string) {
+  return node<HTMLButtonElement>(row, `button[aria-label="${label}: ${view}"]`);
 }
 function panelFixture() {
   const views = shallowRef(initial);
@@ -182,11 +182,11 @@ it("renders every ordered panel control with genuine Vuetify surfaces, classes a
     ),
   ];
   expect(controls.map((button) => button.getAttribute("aria-label"))).toEqual([
-    labels.renameView,
-    labels.moveViewUp,
-    labels.moveViewDown,
-    labels.setDefaultView,
-    labels.deleteView,
+    `${labels.renameView}: First`,
+    `${labels.moveViewUp}: First`,
+    `${labels.moveViewDown}: First`,
+    `${labels.setDefaultView}: First`,
+    `${labels.deleteView}: First`,
   ]);
   expect(
     controls.every(
@@ -220,10 +220,10 @@ it("requests apply, order, default and removal without mutating the controlled l
   await settle();
   const second = row(f.host, "Second");
   node<HTMLButtonElement>(second, "button").click();
-  action(second, labels.moveViewUp).click();
-  action(second, labels.moveViewDown).click();
-  action(second, labels.setDefaultView).click();
-  action(second, labels.deleteView).click();
+  action(second, labels.moveViewUp, "Second").click();
+  action(second, labels.moveViewDown, "Second").click();
+  action(second, labels.setDefaultView, "Second").click();
+  action(second, labels.deleteView, "Second").click();
   await settle();
   expect(f.onApply).toHaveBeenCalledExactlyOnceWith("Second");
   expect(f.onMove.mock.calls).toEqual([
@@ -239,14 +239,18 @@ it("requests apply, order, default and removal without mutating the controlled l
   f.views.value = [initial[1]!, initial[0]!];
   await settle();
   expect(node(f.host, part("saved-view-row")).textContent).toContain("Second");
-  expect(action(row(f.host, "Second"), labels.moveViewUp).disabled).toBe(true);
-  expect(action(row(f.host, "First"), labels.moveViewDown).disabled).toBe(true);
+  expect(
+    action(row(f.host, "Second"), labels.moveViewUp, "Second").disabled
+  ).toBe(true);
+  expect(
+    action(row(f.host, "First"), labels.moveViewDown, "First").disabled
+  ).toBe(true);
 });
 
 it("focuses the native rename input and submits the exact draft only after IME composition", async () => {
   const f = panelFixture();
   await settle();
-  action(row(f.host, "Second"), labels.renameView).click();
+  action(row(f.host, "Second"), labels.renameView, "Second").click();
   await settle();
   const input = node<HTMLInputElement>(f.host, "input");
   expect(document.activeElement).toBe(input);
@@ -265,7 +269,7 @@ it("focuses the native rename input and submits the exact draft only after IME c
 it("cancels rename on Escape or externally changed read-only ownership", async () => {
   const f = panelFixture();
   await settle();
-  action(row(f.host, "Second"), labels.renameView).click();
+  action(row(f.host, "Second"), labels.renameView, "Second").click();
   await settle();
   let input = node<HTMLInputElement>(f.host, "input");
   await write(input, "Abandoned");
@@ -274,7 +278,7 @@ it("cancels rename on Escape or externally changed read-only ownership", async (
   await key(input, "Escape");
   expect(f.host.querySelector("input")).toBeNull();
   expect(f.onRename).not.toHaveBeenCalled();
-  action(row(f.host, "Second"), labels.renameView).click();
+  action(row(f.host, "Second"), labels.renameView, "Second").click();
   await settle();
   input = node<HTMLInputElement>(f.host, "input");
   f.views.value = initial.map((view) =>
@@ -309,13 +313,13 @@ it("uses the binding model to validate rename and persist the accepted order and
   });
   const host = mount(() => h(View));
   await vi.waitFor(() => expect(row(host, "Second")).toBeTruthy());
-  action(row(host, "Second"), labels.renameView).click();
+  action(row(host, "Second"), labels.renameView, "Second").click();
   await settle();
   await write(node<HTMLInputElement>(host, "input"), "  ");
   await key(node(host, "input"), "Enter");
   expect(f.save).not.toHaveBeenCalled();
   expect(row(host, "Second")).toBeTruthy();
-  action(row(host, "Second"), labels.renameView).click();
+  action(row(host, "Second"), labels.renameView, "Second").click();
   await settle();
   await write(node<HTMLInputElement>(host, "input"), "  Personal  ");
   await key(node(host, "input"), "Enter");
@@ -323,13 +327,13 @@ it("uses the binding model to validate rename and persist the accepted order and
   expect(f.save).toHaveBeenCalledWith(
     expect.objectContaining({ name: "Personal" })
   );
-  action(row(host, "Personal"), labels.moveViewUp).click();
+  action(row(host, "Personal"), labels.moveViewUp, "Personal").click();
   await settle();
   expect(node(host, part("saved-view-row")).textContent).toContain("Personal");
   await vi.waitFor(() =>
     expect(reorder).toHaveBeenLastCalledWith(["Personal", "First", "Team"])
   );
-  action(row(host, "Personal"), labels.setDefaultView).click();
+  action(row(host, "Personal"), labels.setDefaultView, "Personal").click();
   await settle();
   expect(
     row(host, "Personal").querySelector(part("saved-view-default"))
@@ -337,7 +341,7 @@ it("uses the binding model to validate rename and persist the accepted order and
   expect(
     row(host, "First").querySelector(part("saved-view-default"))
   ).toBeNull();
-  action(row(host, "Personal"), labels.deleteView).click();
+  action(row(host, "Personal"), labels.deleteView, "Personal").click();
   await settle();
   await vi.waitFor(() => expect(f.remove).toHaveBeenCalledWith("Personal"));
   expect(host.querySelectorAll(part("saved-view-row"))).toHaveLength(2);
@@ -410,7 +414,6 @@ it("uses one live saved-view model through DataTable and an RTL managed menu", a
       columns: [{ key: "id", header: "ID" }],
       rowKey: (row) => row.id,
       features,
-      urlSync: false,
       forceMobile: false,
       dir: "rtl",
       classNames: {
@@ -550,7 +553,6 @@ it("server-renders genuine empty and populated panels and a closed toolbar witho
           data: [],
           columns: [{ key: "id", header: "ID" }],
           rowKey: (row) => row.id,
-          urlSync: false,
           features: [savedViews({ storageKey: "ssr", storage: null })],
         }),
         slots.Input({
@@ -575,7 +577,7 @@ it("server-renders genuine empty and populated panels and a closed toolbar witho
 it("preserves a native rename draft, caret and focus through parent styling updates", async () => {
   const f = panelFixture();
   await settle();
-  action(row(f.host, "Second"), labels.renameView).click();
+  action(row(f.host, "Second"), labels.renameView, "Second").click();
   await settle();
   const input = node<HTMLInputElement>(f.host, "input");
   await write(input, "Unsent draft");

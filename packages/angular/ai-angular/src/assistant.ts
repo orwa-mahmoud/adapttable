@@ -18,12 +18,14 @@ import {
   AGENT_PROGRESS_STATE,
   AGENT_VIEW_STATE,
 } from "@adapttable/angular/adapter";
+import { isPlatformBrowser } from "@angular/common";
 import {
   assertInInjectionContext,
   computed,
   DestroyRef,
   effect,
   inject,
+  PLATFORM_ID,
   type Signal,
   signal,
   untracked,
@@ -62,7 +64,8 @@ export type { AssistantUndoOffer } from "@adapttable/ai";
  *
  * A thin subscriber to the neutral controller in `@adapttable/ai/assistant`:
  * Angular supplies the signal subscription, the live inputs and the
- * controlled presentation state, and owns none of the lifecycle.
+ * controlled presentation state, and owns none of the lifecycle. A server
+ * render shows the conversation and connects to nothing.
  *
  * @param options - Session, transport and presentation.
  * @returns Everything a panel needs, and nothing about how it looks.
@@ -96,18 +99,24 @@ export function injectTableAssistant(
     if (current.open === undefined) uncontrolledOpen.set(next);
     current.onOpenChange?.(next);
   };
-  let connected = false;
-  effect(() => {
-    const next = inputs();
-    untracked(() => {
-      store.update(next);
-      if (!connected) {
-        connected = true;
-        store.connect();
-      }
+  if (isPlatformBrowser(inject(PLATFORM_ID))) {
+    let connected = false;
+    effect(() => {
+      const next = inputs();
+      untracked(() => {
+        store.update(next);
+        if (!connected) {
+          connected = true;
+          store.connect();
+        }
+      });
     });
-  });
+  }
   destroyRef.onDestroy(() => {
+    // A turn in flight is released, not cancelled: work the transport named
+    // goes to `onDetach` and its backend is left running, and a turn with
+    // nothing to rejoin ends.
+    if (store.getState().busy) store.disconnect();
     store.dispose();
   });
   return computed(() => {

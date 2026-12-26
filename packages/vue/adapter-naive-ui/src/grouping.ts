@@ -1,4 +1,3 @@
-import type { StaticTableFeature, TableFeature } from "@adapttable/vue";
 import {
   extendFeature,
   GROUP_ROW,
@@ -8,28 +7,19 @@ import {
 import {
   grouping as bindingGrouping,
   type GroupingExtras,
-  type StaticGroupingExtras,
 } from "@adapttable/vue/features";
-import { NIcon } from "naive-ui";
-import { h, type MaybeRefOrGetter } from "vue";
+import { type MaybeRefOrGetter } from "vue";
 
 import { naiveButton } from "./controls/button";
 import { naiveCheckbox } from "./controls/checkbox";
+import { naiveGlyph } from "./controls/glyph";
 
-/** The shared group-row chrome owns hierarchy, selection, paging and aggregates. */
-export function grouping(
-  groupBy: MaybeRefOrGetter<string | readonly string[]>,
-  extras?: StaticGroupingExtras
-): StaticTableFeature;
-export function grouping<TRow>(
+/** The shared group-row chrome owns hierarchy, selection, paging and aggregates. @public */
+export const grouping = (<TRow>(
   groupBy: MaybeRefOrGetter<string | readonly string[]>,
   extras?: GroupingExtras<TRow>
-): TableFeature<TRow>;
-export function grouping<TRow>(
-  groupBy: MaybeRefOrGetter<string | readonly string[]>,
-  extras: GroupingExtras<TRow> = {}
-): TableFeature<TRow> {
-  return extendFeature(bindingGrouping<TRow>(groupBy, extras), [
+) =>
+  extendFeature(bindingGrouping<TRow>(groupBy, extras), [
     slotRender(GROUP_ROW, (props) =>
       GroupRowChrome({
         ...props,
@@ -39,19 +29,14 @@ export function grouping<TRow>(
               attrs,
               expanded === undefined
                 ? content
-                : h(
-                    NIcon,
-                    { "aria-hidden": true },
-                    { default: () => (expanded ? "−" : "+") }
-                  ),
+                : naiveGlyph(() => (expanded ? "−" : "+")),
               { text: expanded !== undefined }
             ),
           Checkbox: naiveCheckbox,
         },
       })
     ),
-  ]);
-}
+  ])) as typeof bindingGrouping;
 export type {
   GroupCollapseOptions,
   GroupNode,

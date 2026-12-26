@@ -56,15 +56,13 @@ function source(
     limit: 25,
     defaultLimit: 25,
     search: "",
-    sortBy: undefined,
-    sortDir: undefined,
+    sortLevels: [],
     groupBy: [],
     extra: {},
     setPage: () => undefined,
     setLimit: () => undefined,
-    setSort: () => undefined,
+    setSortLevels: () => undefined,
     setGroupBy: () => undefined,
-    sortLevels: [],
     toggleSortLevel: () => undefined,
     setSearch: () => undefined,
     setExtra: () => undefined,
@@ -230,6 +228,19 @@ describe("export range scope", () => {
       scope: "range",
       columnScope: "all",
       context: { range: range([0, 1], [0, 1]), allColumns: ALL_COLUMNS },
+    });
+    expect(csv).toBe("Team\r\nCore");
+  });
+
+  it("reads the rectangle against the columns on screen", () => {
+    const csv = buildTableCsv({
+      source: loaded(),
+      columns: VISIBLE,
+      scope: "range",
+      context: {
+        range: range([0, 0], [0, 0]),
+        rangeColumns: VISIBLE.slice(1),
+      },
     });
     expect(csv).toBe("Team\r\nCore");
   });

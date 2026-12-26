@@ -3,6 +3,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
+import { formatMultiDraft } from "./cellEditing";
 import {
   createEditHistory,
   editHistoryView,
@@ -10,6 +11,7 @@ import {
   resolveEditHistory,
 } from "./editHistory";
 import { asBatchGesture, asGesture } from "./editingController";
+import { takeReplay } from "./replayResult";
 
 interface Person {
   id: string;
@@ -53,6 +55,155 @@ describe("createEditHistory", () => {
     expect(view().redo()).toBe(1);
     expect(onCellEdit).toHaveBeenLastCalledWith(ADA, "name", "Augusta");
     expect(history.redo()).toBe(0);
+  });
+
+  it.each(["undo", "redo"] as const)(
+    "gives a gesture back when the host refuses its %s",
+    async (step) => {
+      const { history, onCellEdit } = setup();
+      history.record([{ row: ADA, columnKey: "name", value: "Augusta" }]);
+      if (step === "redo") history.undo();
+      const before = history.getSnapshot();
+      const refused = new Error("409");
+      onCellEdit.mockRejectedValueOnce(refused);
+      expect(history[step]()).toBe(1);
+      expect(history.getSnapshot()).not.toEqual(before);
+      await expect(takeReplay()).rejects.toBe(refused);
+      expect(history.getSnapshot()).toEqual(before);
+      expect(history[step]()).toBe(1);
+      expect(takeReplay()).toBeUndefined();
+
+      onCellEdit.mockImplementationOnce(() => {
+        throw refused;
+      });
+      const other = step === "undo" ? "redo" : "undo";
+      const now = history.getSnapshot();
+      expect(() => history[other]()).toThrow(refused);
+      expect(history.getSnapshot()).toEqual(now);
+    }
+  );
+
+  it("gives a refused undo back beneath an edit made since", async () => {
+    const { history, onCellEdit } = setup();
+    history.record([{ row: ADA, columnKey: "name", value: "B" }]);
+    onCellEdit.mockRejectedValueOnce(new Error("409"));
+    history.undo();
+    const replay = takeReplay();
+    history.record([
+      { row: { ...ADA, name: "Ada" }, columnKey: "name", value: "C" },
+    ]);
+    await expect(replay).rejects.toThrow("409");
+    expect(history.getSnapshot()).toEqual({ past: 2, future: 0 });
+    history.undo();
+    history.redo();
+    expect(onCellEdit).toHaveBeenLastCalledWith(expect.anything(), "name", "C");
+  });
+
+  it("keeps a cleared history empty when a refusal comes late", async () => {
+    const { history, onCellEdit } = setup();
+    history.record([{ row: ADA, columnKey: "name", value: "B" }]);
+    onCellEdit.mockRejectedValueOnce(new Error("409"));
+    history.undo();
+    history.clear();
+    await expect(takeReplay()).rejects.toThrow("409");
+    expect(history.getSnapshot()).toEqual({ past: 0, future: 0 });
+  });
+
+  it("follows a row to its new id, also while its save runs", async () => {
+    const onCellEdit = vi.fn();
+    const history = createEditHistory<Person>({
+      enabled: true,
+      columns: COLUMNS,
+      onCellEdit,
+      getRowId: (row) => row.id,
+    });
+    const draft: Person = { id: "draft-7", name: "Ann" };
+    const saved: Person = { id: "7", name: "Anna" };
+    history.record([{ row: draft, columnKey: "name", value: "Anna" }]);
+    let accept!: () => void;
+    const save = recordingCellEdit<Person>(
+      () =>
+        new Promise<void>((resolve) => {
+          accept = resolve;
+        }),
+      history.record
+    )!(draft, "name", "Anne");
+    history.rekey({
+      ids: new Map([["draft-7", "7"]]),
+      rows: new Map([["7", saved]]),
+    });
+    accept();
+    await save;
+    history.undo();
+    history.undo();
+    expect(onCellEdit.mock.calls).toEqual([
+      [saved, "name", "Ann"],
+      [saved, "name", "Ann"],
+    ]);
+    history.redo();
+    expect(onCellEdit).toHaveBeenLastCalledWith(saved, "name", "Anna");
+  });
+
+  it("puts back the type a column stores, not its editor's text", () => {
+    const onCellEdit = vi.fn();
+    const row = { id: "1", budget: 1240, seats: 3, tags: ["new", "hot"] };
+    const history = createEditHistory<typeof row>({
+      enabled: true,
+      columns: [
+        {
+          key: "budget",
+          editValue: (item) => String(item.budget),
+          parseValue: (draft) => Number(draft),
+        },
+        {
+          key: "seats",
+          editable: true,
+          editor: "number",
+          editValue: (item) => String(item.seats),
+        },
+        {
+          key: "tags",
+          editable: true,
+          editor: { type: "multi-select", options: ["new", "hot", "old"] },
+          editValue: (item) => formatMultiDraft(item.tags),
+        },
+      ],
+      onCellEdit,
+    });
+    history.record([
+      { row, columnKey: "budget", value: 1300 },
+      { row, columnKey: "seats", value: 4 },
+      { row, columnKey: "tags", value: ["old"] },
+    ]);
+    expect(history.undo()).toBe(3);
+    expect(onCellEdit.mock.calls).toEqual([
+      [row, "budget", 1240],
+      [row, "seats", 3],
+      [row, "tags", ["new", "hot"]],
+    ]);
+  });
+
+  it("keeps the text of a cell its own parser cannot read", () => {
+    const onCellEdit = vi.fn();
+    interface Meta {
+      id: string;
+      meta: string;
+    }
+    const history = createEditHistory<Meta>({
+      enabled: true,
+      columns: [
+        {
+          key: "meta",
+          editValue: (row) => row.meta,
+          parseValue: (draft) => JSON.parse(draft) as unknown,
+        },
+      ],
+      onCellEdit,
+    });
+    const row = { id: "1", meta: "" };
+    history.record([{ row, columnKey: "meta", value: { a: 1 } }]);
+    expect(history.undo()).toBe(1);
+    expect(onCellEdit).toHaveBeenCalledExactlyOnceWith(row, "meta", "");
   });
 
   it("skips an empty gesture, and a column it cannot read", () => {
@@ -214,6 +365,15 @@ describe("recordingCellEdit", () => {
       batch([{ row: ADA, rowId: ADA.id, patch: { name: "C" } }])
     ).rejects.toBe(error);
     expect(history.getSnapshot()).toEqual({ past: 0, future: 0 });
+  });
+
+  it("takes back an edit the host applied at once", () => {
+    const { history, onCellEdit } = setup();
+    const channel = recordingCellEdit<Person>(() => "applied", history.record)!;
+    expect(channel(ADA, "name", "Augusta")).toBe("applied");
+    expect(history.getSnapshot()).toEqual({ past: 1, future: 0 });
+    expect(history.undo()).toBe(1);
+    expect(onCellEdit).toHaveBeenCalledExactlyOnceWith(ADA, "name", "Ada");
   });
 
   it("is absent without a channel", () => {

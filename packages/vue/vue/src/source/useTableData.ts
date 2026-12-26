@@ -16,6 +16,7 @@ import type {
 import {
   createTableData,
   type FeatureHostState,
+  FILTER_ENGINE_IMPL,
   INACTIVE_TIER_ROWS,
   tierRows,
 } from "@adapttable/core/binding";
@@ -32,7 +33,10 @@ import {
 import { type ColumnInput, flattenColumns } from "../columnDef";
 import { type MaybeRefOrGetterOptional, useExternalStore } from "../store";
 import type { UseTableUrlStateOptions } from "../url/useTableUrlState";
-import type { SourceViewportOptions } from "./sourceLifecycle";
+import {
+  type SourceViewportOptions,
+  useRequestedPaginationMode,
+} from "./sourceLifecycle";
 import { useFrontendData } from "./useFrontendData";
 import type { TableQueryHandler } from "./useServerData";
 
@@ -61,7 +65,7 @@ export interface UseTableDataOptions<TRow>
   readonly onViewChange?: TableQueryHandler;
   /** Columns; their `filter` shorthands feed the runtime. */
   readonly columns: MaybeRefOrGetter<readonly ColumnInput<TRow>[]>;
-  /** The filter engine, when the filters feature is composed. Without it no filter is built. */
+  /** The filter engine that builds the declared filters. Defaults to the built-in one. */
   readonly engine?: FilterEngine;
   /** Table-level declarative filters. */
   readonly filters?: readonly FilterDef<TRow>[];
@@ -125,7 +129,7 @@ export function useTableData<TRow>(
   const planInput = computed(() => {
     const current = options.value;
     return {
-      engine: current.engine,
+      engine: current.engine ?? FILTER_ENGINE_IMPL,
       source: toValue(current.source),
       data: data.value,
       onViewChange: current.onViewChange,
@@ -181,6 +185,11 @@ export function useTableData<TRow>(
       resolved: toValue(options.value.source) ?? frontend.value,
       frontend: frontend.value,
     })
+  );
+  useRequestedPaginationMode(
+    () => toValue(options.value.source),
+    () => toValue(options.value.paginationMode),
+    () => frontend.value.paginationMode
   );
   // Once the frame is on screen, tell a frontend table's `onViewChange`.
   watch(source, () => controller.commit(), { flush: "post", immediate: true });

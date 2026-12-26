@@ -90,13 +90,23 @@ describe("pivotTableModel", () => {
     );
 
     expect(model.columns.slice(1).map((column) => column.mobileLabel)).toEqual([
-      "EU / Q1 / sum Amount",
-      "EU / Q2 / sum Amount",
-      "US / Q1 / sum Amount",
-      "US / Q2 / sum Amount",
-      "الإجمالي / sum Amount",
+      "EU / Q1 / Sum Amount",
+      "EU / Q2 / Sum Amount",
+      "US / Q1 / Sum Amount",
+      "US / Q2 / Sum Amount",
+      "الإجمالي / Sum Amount",
     ]);
-    expect(model.columns[1]?.header).toBe("sum Amount");
+    expect(model.columns[1]?.header).toBe("Sum Amount");
+  });
+
+  it("names the aggregation in a header as the panel does", () => {
+    const model = pivotTableModel(pivot(SALES, base), {
+      fields: FIELDS,
+      labels: { selectionSum: "Summe" },
+    });
+
+    expect(model.columns[1]?.header).toBe("Summe Amount");
+    expect(model.columns[1]?.mobileLabel).toMatch(/Summe Amount$/);
   });
 
   it("keeps flat mobile measures distinct without inventing a column path", () => {
@@ -111,8 +121,8 @@ describe("pivotTableModel", () => {
     });
 
     expect(model.columns.slice(1).map((column) => column.mobileLabel)).toEqual([
-      "sum Amount",
-      "count Amount",
+      "Sum Amount",
+      "Count Amount",
     ]);
   });
 
@@ -155,8 +165,8 @@ describe("pivotTableModel", () => {
     // Both measures under it: the total column is a column pair, like every
     // other path in the tree.
     expect(total.span).toBe(2);
-    expect(model.columns.at(-2)?.header).toBe("sum Amount");
-    expect(model.columns.at(-1)?.header).toBe("count Amount");
+    expect(model.columns.at(-2)?.header).toBe("Sum Amount");
+    expect(model.columns.at(-1)?.header).toBe("Count Amount");
   });
 
   it("renames the grand-total column from the labels", () => {
@@ -280,7 +290,7 @@ describe("pivotTableModel", () => {
   it("captions a measure from its key when no fields are given", () => {
     const model = pivotTableModel(pivot(SALES, base));
 
-    expect(model.columns[1]?.header).toBe("sum amount");
+    expect(model.columns[1]?.header).toBe("Sum amount");
   });
 
   it("groups nothing when nothing splits the columns", () => {

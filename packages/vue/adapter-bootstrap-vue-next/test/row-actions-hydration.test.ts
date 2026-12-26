@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick } from "vue";
 import { renderToString, type SSRContext } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { rowActions } from "../src/row-actions";
 import { KIT_MOTION_MS, node } from "./mount";
@@ -18,9 +19,9 @@ function app(mobile: boolean, onClick: (row: Row) => void) {
       data: rows,
       columns: [{ key: "name" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: mobile,
       features: [
+        cards(),
         rowActions<Row>([{ key: "open", label: "Open row", onClick }]),
       ],
     })

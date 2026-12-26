@@ -8,6 +8,7 @@ import {
   type ContextMenuRegionHandlers,
   type FeatureHostState,
   type RowAction,
+  type SortLevel,
   type TableLabels,
 } from "@adapttable/core";
 import {
@@ -56,10 +57,8 @@ export interface TableContextMenuOptions<TRow> {
   readonly rowFor: (rowId: string) => TRow | undefined;
   /** The handlers the built-in entries call. */
   readonly actions: ContextMenuActions<TRow>;
-  /** Column key currently sorted by, if any. */
-  readonly sortBy?: string;
-  /** Direction for `sortBy`. */
-  readonly sortDir?: "asc" | "desc";
+  /** The sort, first level first. */
+  readonly sortLevels?: readonly SortLevel[];
   /** Whether a column is pinned. */
   readonly isPinned?: (columnKey: string) => boolean;
   /** The row pin actions, offered on row and cell menus. */
@@ -135,11 +134,26 @@ export function injectTableContextMenu<TRow>(
     },
     { injector: resolved }
   );
+  // The row as it is now, not as it was when the menu opened on it: a live
+  // row may change, or go, while the menu is up.
+  const target = computed(() => {
+    const opened = snapshot().open?.target;
+    if (opened === undefined || opened.kind === "header") return opened;
+    const row = options().rowFor(opened.rowId);
+    return row === undefined ? undefined : { ...opened, row };
+  });
+  effect(
+    () => {
+      if (snapshot().open && target() === undefined) controller.close();
+    },
+    { injector: resolved }
+  );
   return computed(() => {
     const current = options();
     const pluginMenus = current.featureHost?.contextMenuItems;
     const armed = isContextMenuArmed(current.contextMenu, pluginMenus);
-    const open = armed ? snapshot().open : null;
+    const on = target();
+    const open = armed && on ? snapshot().open : null;
     const extra =
       typeof current.contextMenu === "object"
         ? current.contextMenu.items
@@ -151,21 +165,44 @@ export function injectTableContextMenu<TRow>(
     );
     return {
       region: armed ? controller.regionHandlers(current.rowFor) : EMPTY_REGION,
-      items: open
-        ? contextMenuItems({
-            target: open.target,
-            columns: current.columns,
-            labels: current.labels,
-            actions,
-            sortBy: current.sortBy,
-            sortDir: current.sortDir,
-            isPinned: current.isPinned,
-            rowPins: current.rowPins,
-            extra: composeContextMenuExtra(extra, pluginMenus),
-          })
-        : [],
+      items:
+        open && on
+          ? contextMenuItems({
+              target: on,
+              columns: current.columns,
+              labels: current.labels,
+              actions,
+              sortLevels: current.sortLevels,
+              isPinned: current.isPinned,
+              rowPins: current.rowPins,
+              extra: composeContextMenuExtra(extra, pluginMenus),
+            })
+          : [],
       at: open?.at ?? null,
       close: controller.close,
     };
   });
+}
+
+/**
+ * The menu a kit's live component draws: {@link injectTableContextMenu}, with
+ * its region handlers handed to the table while the component lives.
+ *
+ * @param options - The live component's props.
+ * @returns The state to render.
+ *
+ * @public
+ */
+export function injectLiveContextMenu<TRow>(
+  options: Signal<TableContextMenuOptions<TRow>>
+): Signal<TableContextMenu> {
+  const menu = injectTableContextMenu(options);
+  const region = inject(ADAPTTABLE_CONTEXT_MENU, { optional: true });
+  effect((onCleanup) => {
+    region?.set(menu().region);
+    onCleanup(() => {
+      region?.set(null);
+    });
+  });
+  return menu;
 }

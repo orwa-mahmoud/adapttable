@@ -2,6 +2,7 @@ import {
   type ActionButton,
   type CommandPaletteSlots,
   type ContextMenuSlots,
+  isComposingKey,
   managedCommandPaletteSurface,
   type SidePanelSlots,
   toVueAttrs,
@@ -66,6 +67,7 @@ export const antdContextMenuSlots = (
       {
         disabled: item.disabled,
         "aria-disabled": item.disabled,
+        danger: item.danger === true,
         "data-danger": item.danger ? "" : undefined,
         "data-adapttable-part": "context-menu-item",
         class: names().contextMenuItem,
@@ -101,7 +103,7 @@ export const antdSidePanelSlots = (
               if (
                 event.key === "Escape" &&
                 !event.defaultPrevented &&
-                !event.isComposing &&
+                !isComposingKey(event) &&
                 target instanceof Element &&
                 target.getAttribute("role") === "combobox" &&
                 target.getAttribute("aria-expanded") !== "true" &&

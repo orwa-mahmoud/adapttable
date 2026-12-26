@@ -75,8 +75,7 @@ export class ProjectCommands {
 ```
 
 Use the root and feature entries under `@adapttable/ng-zorro` for its controls.
-See [getting started](./getting-started.md) for installation
-and first-release status. A command is
+See [getting started](./getting-started.md) for installation. A command is
 `{ key, label, onSelect }`, with optional `disabled`, `danger` and
 `separatorBefore`. `onSelect` is a function, not an Angular event output. Labels
 for custom commands are already-localized text supplied by the application.
@@ -98,8 +97,8 @@ not conflict with your surrounding app. The palette supports search, active
 item keyboard movement, Enter activation and Escape dismissal. Disabled
 commands remain identifiable but cannot run.
 
-`CommandPaletteOptions.open` accepts `boolean | Signal<boolean>`. Both kit
-shells follow the signal passed to the feature after mounting. In the example,
+`CommandPaletteOptions.open` accepts `boolean | Signal<boolean>`. Every kit
+shell follows the signal passed to the feature after mounting. In the example,
 the toolbar trigger, shortcut, Escape and selection request open-state changes
 through `onOpenChange`; the host accepts them with `this.paletteOpen.set(open)`.
 The host can also call `this.paletteOpen.set(true)` or `.set(false)` itself.
@@ -118,9 +117,11 @@ entry point.
 `contextMenu({ items })` receives a discriminated target: `header`, `row` or
 `cell`. Headers identify a column; row and cell targets carry the row and stable
 row ID. Narrow the target before reading row fields. The built-in menu offers
-applicable sort, filter, visibility, copy and pin operations. Cut requires the
-host's `cellNavigation({ onCut })` callback; a context-menu operation cannot manufacture write
-permission.
+applicable sort, filter, visibility, copy and column pin operations. With
+`rowPinning()` composed, a row's or a cell's menu also offers Pin to top, Pin to
+bottom and Unpin, each only where it applies. Cut requires the host's
+`cellNavigation({ onCut })` callback; a context-menu operation cannot
+manufacture write permission.
 
 The menu closes before `onSelect` runs. For an asynchronous command, manage
 busy/error feedback in the host and catch rejections there; the command callback

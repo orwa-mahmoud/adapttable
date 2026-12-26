@@ -1,6 +1,7 @@
-import type {
-  ApprovalReviewSlots,
-  TableAssistantSlots,
+import {
+  type ApprovalReviewSlots,
+  assistantButtonStyle,
+  type TableAssistantSlots,
 } from "@adapttable/vue/adapter";
 import { Tag } from "ant-design-vue";
 import { h } from "vue";
@@ -8,6 +9,7 @@ import { h } from "vue";
 import AntdInput from "../controls/AntdInput.vue";
 import AntdSelect from "../controls/AntdSelect.vue";
 import { antdButton } from "../controls/button";
+import { withAntdHint } from "../controls/hint";
 import { AntdCard } from "../presentation/AntdCard";
 import { AntdExamplesMenu } from "./ExamplesMenu";
 import { AntdAssistantSheet } from "./Sheet";
@@ -22,21 +24,28 @@ const TAG_COLOR = {
 
 export const antdAssistantControls: TableAssistantSlots = {
   Button: (props) =>
-    antdButton(
-      {
-        type: "button",
-        "data-adapttable-part": props.part,
-        "aria-label": props.label,
-        "aria-expanded": props.expanded,
-        title: props.tooltip,
-        class: props.className,
-        disabled: props.disabled,
-        onClick: props.onClick,
-      },
-      [
-        props.icon,
-        props.iconOnly && props.icon ? null : (props.children ?? props.label),
-      ]
+    withAntdHint(
+      { text: props.tooltip, name: props.label, disabled: props.disabled },
+      (hint) =>
+        antdButton(
+          {
+            ...hint,
+            type: "button",
+            "data-adapttable-part": props.part,
+            "aria-label": props.label,
+            "aria-expanded": props.expanded,
+            style: assistantButtonStyle(props.part),
+            class: props.className,
+            disabled: props.disabled,
+            onClick: props.onClick,
+          },
+          [
+            props.icon,
+            props.iconOnly && props.icon
+              ? null
+              : (props.children ?? props.label),
+          ]
+        )
     ),
   Composer: (props) =>
     h(AntdInput, {

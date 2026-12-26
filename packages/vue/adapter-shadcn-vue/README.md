@@ -1,15 +1,105 @@
 # @adapttable/shadcn-vue
 
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+A finished data table for shadcn-vue in one import. It ships the shadcn-vue components it
+uses and compiled CSS, so it needs no Tailwind build, and it reads the shadcn colour tokens
+your app already has.
 
-shadcn-vue presentation for AdaptTable's headless Vue binding. Table state,
-feature lifetimes, query ownership, and structural Chrome belong to
-`@adapttable/vue`; this package supplies copied, licensed shadcn-vue controls.
+**[Live demo](https://adapttable.orwamahmoud.com/vue/demo/shadcn-vue/)** · **[Guide](https://adapttable.orwamahmoud.com/vue/shadcn-vue/)** · **[All features](https://adapttable.orwamahmoud.com/vue/features/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
+<!-- clips: vue/shadcn-vue tour -->
+
+[![shadcn-vue data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/vue/shadcn-vue/tour-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/shadcn-vue/)
+
+<!-- /clips -->
+
+```bash
+pnpm add @adapttable/shadcn-vue reka-ui@^2.11.0 vue@^3.5.22
+```
+
+With npm, write `npm install` in place of `pnpm add`.
+
+## Quickstart
+
+```vue
+<script setup lang="ts">
+import { DataTable, type ColumnDef } from "@adapttable/shadcn-vue";
+import { standardFeatures } from "@adapttable/shadcn-vue/preset";
+import "@adapttable/shadcn-vue/styles.css";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  budget: number;
+}
+
+const people: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core", budget: 72600 },
+  { id: "2", name: "Grace Hopper", team: "Data", budget: 65300 },
+];
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+  { key: "budget", sortable: true, filter: "numberRange" },
+];
+const features = standardFeatures<Person>({ filters: [] });
+</script>
+
+<template>
+  <DataTable
+    :data="people"
+    :columns="columns"
+    :row-key="(person) => person.id"
+    :features="features"
+  />
+</template>
+```
+
+That is search, sorting, filters with removable chips, a column menu, resizing, CSV
+export, links that reopen the same view, and cards on a phone. `standardFeatures()` is
+that whole set in one import. To ship only what a table uses,
+[import its features one by one](https://adapttable.orwamahmoud.com/vue/features/), such as `filters` from
+`@adapttable/shadcn-vue/filters`.
+
+`data` holds rows in memory; `source` takes rows [from a server](https://adapttable.orwamahmoud.com/vue/data-tiers/). The rows
+stay yours: edits, reorders and row actions call your code.
+
+## See it work
+
+Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/shadcn-vue/#every-feature-recorded) plays a clip of every feature.
+
+<!-- clips: vue/shadcn-vue filtering mobile-cards columns editing grouping pivot -->
+
+**Filtering**: filter the rows, then remove the filter by its chip
+
+[![shadcn-vue data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/shadcn-vue/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/shadcn-vue/filtering/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![shadcn-vue data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/shadcn-vue/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/shadcn-vue/mobile-cards/)
+
+**Columns**: hide a column, show it again, drag another one wider
+
+[![shadcn-vue data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/vue/shadcn-vue/columns-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/shadcn-vue/columns/)
+
+**Editing**: double-click a cell, change it, undo it
+
+[![shadcn-vue data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/vue/shadcn-vue/editing-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/shadcn-vue/editing/)
+
+**Grouping**: fold the groups and change their order
+
+[![shadcn-vue data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/shadcn-vue/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/shadcn-vue/grouping/)
+
+**Pivot**: add a field to the rows, fold a group, remove the field
+
+[![shadcn-vue data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/vue/shadcn-vue/pivot-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/shadcn-vue/pivot/)
+
+<!-- /clips -->
 
 ## Features
 
-- Feature composition with 41 canonical factories, focused imports, an optional
-  individual feature entries, and the `standardFeatures()` preset.
+- Feature composition with focused imports from individual feature entries,
+  and the `standardFeatures()` preset.
 - Global search, sorting, multi-sort, pagination, controlled selection, and mobile cards.
 - Filtering, custom filter types, header filters, active chips, and AND/OR filter trees.
 - Host-drawn controls: `useFilter`, `useSort` and `useSearch` from `@adapttable/vue/features` bind your page's own filter, sort and search controls with `v-model`; a filter marked `external` leaves the built-in filter UI.
@@ -25,45 +115,15 @@ feature lifetimes, query ownership, and structural Chrome belong to
 - Localized labels, RTL, SSR, and optional assistant and approval controls.
 
 Feature factories are separate opt-in entry points. The base table does not import
-the feature barrel, export writers, formula engine, or assistant surfaces.
+feature entries, export writers, the formula engine, or assistant surfaces.
 
-## Usage
-
-```vue
-<script setup lang="ts">
-import { DataTable, type ColumnDef } from "@adapttable/shadcn-vue";
-import { densityChooser } from "@adapttable/shadcn-vue/density";
-import "@adapttable/shadcn-vue/styles.css";
-
-interface Person {
-  id: string;
-  name: string;
-  score: number;
-}
-const data: readonly Person[] = [{ id: "ada", name: "Ada", score: 42 }];
-const columns: readonly ColumnDef<Person>[] = [
-  { key: "name", sortable: true },
-  { key: "score", sortable: true },
-];
-const features = [densityChooser()];
-</script>
-
-<template>
-  <DataTable
-    :data="data"
-    :columns="columns"
-    :row-key="(row) => row.id"
-    :features="features"
-    selectable
-  />
-</template>
-```
+## Table and cards
 
 The table uses the shared generic Vue props and slots. Search, sorting,
 pagination, selection, density, row identity, and source ownership stay in the
 binding. Desktop output is a semantic table. Mobile output uses shadcn Card
 components with article, definition-list, and selection semantics. Set `dir="rtl"`
-for right-to-left layout, or `forceMobile` to select the card presentation.
+for right-to-left layout, or `forceMobile` to select the cards that `cards()` or the preset adds.
 
 Controlled selection and density emit requests and retain the supplied value
 until the host updates it. Compact density tightens card padding, field gaps,
@@ -227,3 +287,13 @@ controlled `PivotPanel` with NativeSelect and Button controls.
 features, with optional filters, saved views, grouping, and bulk actions. The
 `/preset` entry is an explicit convenience import; individual entries remain
 available for smaller bundles. Every feature stays absent until requested.
+
+## Documentation
+
+[Getting started](https://adapttable.orwamahmoud.com/vue/getting-started/) · [API](https://adapttable.orwamahmoud.com/vue/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+
+## License
+
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

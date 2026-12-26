@@ -1,15 +1,14 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 import {
-  AdaptAttrs,
   AdaptMobileCardsHost,
   AdaptMobileStructure,
 } from "@adapttable/angular/adapter";
+import { NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
 } from "@angular/core";
-
-import { AdaptRowActions } from "./rowActionButtons";
 
 /**
  * The phone card list. Layout comes from `AdaptMobileStructure`; this
@@ -19,7 +18,7 @@ import { AdaptRowActions } from "./rowActionButtons";
  */
 @Component({
   selector: "adapt-mobile-cards",
-  imports: [AdaptAttrs, AdaptMobileStructure, AdaptRowActions],
+  imports: [AdaptMobileStructure, NgTemplateOutlet],
   templateUrl: "./mobileCards.html",
   styleUrl: "./mobileCards.css",
   encapsulation: ViewEncapsulation.None,

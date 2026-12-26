@@ -34,7 +34,11 @@ import { useCommandPalette } from "../actions/useCommandPalette";
 import { useTableContextMenu } from "../actions/useTableContextMenu";
 import type { UseColumnLayoutResult } from "../columns/useColumnLayout";
 import { filterTypes } from "./factories";
-import { featureHostOf, useTableFeatures } from "./featureHost";
+import {
+  featureHostOf,
+  takeFeatureRegistrationFailure,
+  useTableFeatures,
+} from "./featureHost";
 import { FeatureHostProvider, useFeatureHost } from "./featureHostContext";
 import {
   applyTableFeatures,
@@ -842,6 +846,59 @@ describe("a table owns its feature host", () => {
     expect(screen.getByTestId("outer-host").textContent).toBe("outer");
     expect(screen.getByTestId("inner-host").textContent).toBe("inner");
     expect(currentFeatureHost()).toBeUndefined();
+  });
+
+  it("keeps a plugin's registrations when the host builds it again on a re-render", () => {
+    function Inline({ ids }: Readonly<{ ids: readonly string[] }>) {
+      const props = useTableFeatures({ features: ids.map(ownerPlugin) });
+      const writers = featureHostOf(props)?.writers ?? [];
+      return (
+        <output data-testid="writers">
+          {writers.map((writer) => writer.extension).join(",")}
+        </output>
+      );
+    }
+    const writers = () => screen.getByTestId("writers").textContent;
+    const { rerender } = render(<Inline ids={["a", "b"]} />);
+    expect(writers()).toBe("a,b");
+    rerender(<Inline ids={["a", "b"]} />);
+    expect(writers()).toBe("a,b");
+    // The order is the one the host writes, also for a feature added between.
+    rerender(<Inline ids={["a", "c", "b"]} />);
+    expect(writers()).toBe("a,c,b");
+    rerender(<Inline ids={["b"]} />);
+    expect(writers()).toBe("b");
+  });
+
+  it("keeps the working features when one added later fails to register", () => {
+    const broken: TableFeature = {
+      id: "broken",
+      setup() {
+        throw new Error("no such writer");
+      },
+    };
+    const first = [ownerPlugin("a")];
+    const { result, rerender } = renderHook(
+      ({ features }: { features: readonly TableFeature[] }) =>
+        featureHostOf(useTableFeatures({ features })),
+      { initialProps: { features: first } }
+    );
+    const host = result.current;
+    expect(host?.writers.map((writer) => writer.extension)).toEqual(["a"]);
+
+    rerender({ features: [...first, broken] });
+    expect(result.current).toBe(host);
+    expect(takeFeatureRegistrationFailure(host)).toEqual(
+      new Error("no such writer")
+    );
+    // It is read once.
+    expect(takeFeatureRegistrationFailure(host)).toBeUndefined();
+
+    rerender({ features: [...first, ownerPlugin("b")] });
+    expect(result.current?.writers.map((writer) => writer.extension)).toEqual([
+      "a",
+      "b",
+    ]);
   });
 
   it("keeps sibling and nested hosts under StrictMode", () => {

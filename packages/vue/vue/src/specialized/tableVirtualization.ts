@@ -6,13 +6,15 @@
 import type { TableVirtualization } from "@adapttable/core";
 import {
   DEFAULT_ROW_SIZE_PX,
+  VIRTUAL_OVERSCAN,
+} from "@adapttable/core/binding";
+import {
   EndReachedLatch,
   materializeWindowRows,
   RowPairMeasureController,
   rowWindow,
-  VIRTUAL_OVERSCAN,
   virtualItemMeta,
-} from "@adapttable/core/binding";
+} from "@adapttable/core/window";
 import type { VirtualItem } from "@tanstack/virtual-core";
 import {
   computed,
@@ -25,6 +27,7 @@ import {
   watch,
 } from "vue";
 
+import { useScopeActivity } from "../store";
 import { useVirtualizerPair } from "./virtualizerPair";
 
 /**
@@ -83,7 +86,9 @@ export function useTableVirtualization<TRow>(
   const estimate = computed(
     () => toValue(options.estimateSize) ?? DEFAULT_ROW_SIZE_PX
   );
-  const active = computed(() => !disposed);
+  // A component put away by KeepAlive neither follows the page's scroll nor
+  // asks for more rows.
+  const active = useScopeActivity();
   const pairs = new RowPairMeasureController((index, size) =>
     pair.current().resizeItem(index, size)
   );
@@ -101,7 +106,7 @@ export function useTableVirtualization<TRow>(
         overscan: toValue(options.overscan) ?? VIRTUAL_OVERSCAN,
       };
     },
-    enabled: () => enabled.value,
+    enabled: () => enabled.value && active.value,
     elementMode: () => options.getScrollElement !== undefined,
     scrollElement: () => options.getScrollElement?.() ?? null,
     scrollMargin: () => toValue(options.scrollMargin) ?? 0,

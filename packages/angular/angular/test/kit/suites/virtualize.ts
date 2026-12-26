@@ -19,7 +19,7 @@ export function virtualizeTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { virtualize } = kit.features;
+  const { columnLayout, tree, virtualize } = kit.features;
   return collectConformanceTests(({ describe, it, beforeEach, afterEach }) => {
     /**
      * Virtualized bodies through the each kit table: a list that starts down the
@@ -133,11 +133,11 @@ export function virtualizeTests(
           [data]="data()"
           [columns]="columns()"
           [rowKey]="rowKey"
-          [urlSync]="false"
           paginationMode="infinite"
           [maxHeight]="maxHeight()"
           [columnLayout]="columnLayout"
-          [defaults]="defaults"
+          [defaults]="defaults()"
+          [forceMobile]="forceMobile()"
           [features]="features()"
         />
       `,
@@ -148,7 +148,8 @@ export function virtualizeTests(
       readonly maxHeight = input<number | undefined>(undefined);
       readonly data = input(ITEMS);
       readonly rowKey = (row: Item) => row.id;
-      readonly defaults = { limit: 25 };
+      readonly defaults = input({ limit: 25 });
+      readonly forceMobile = input(false);
       readonly columnLayout = {
         hidden: [],
         order: [],
@@ -192,7 +193,10 @@ export function virtualizeTests(
         // which would show twenty.
         layout.listTop = 400;
         await mount({
-          features: [virtualize({ estimateRowSize: 40, virtualOverscan: 0 })],
+          features: [
+            columnLayout(),
+            virtualize({ estimateRowSize: 40, virtualOverscan: 0 }),
+          ],
         });
         expect(renderedRowIds()).toEqual(
           Array.from({ length: 10 }, (_, index) => String(index))
@@ -202,13 +206,125 @@ export function virtualizeTests(
       it("keeps the true height below the window when rows measure taller", async () => {
         layout.row = (index) => (index === 0 ? 100 : 40);
         await mount({
-          features: [virtualize({ estimateRowSize: 40, virtualOverscan: 0 })],
+          features: [
+            columnLayout(),
+            virtualize({ estimateRowSize: 40, virtualOverscan: 0 }),
+          ],
           maxHeight: 200,
         });
         // 100 + 40 + 40 + 40 reaches past the 200px box: four rows render, and
         // the other twenty-one stand in below at their estimate.
         expect(renderedRowIds()).toEqual(["0", "1", "2", "3"]);
         expect(spacerHeight()).toBe(`${String(21 * 40)}px`);
+      });
+    });
+
+    describe(`endless rows in a box (${kit.name} Angular)`, () => {
+      const PAGE = 12;
+      const HEIGHT = 200;
+      const drawn = (within: ParentNode = document) =>
+        within.querySelectorAll(`${kitSelector("row")}, ${kitSelector("card")}`)
+          .length;
+      const isBox = (element: HTMLElement) =>
+        element.matches('[style*="max-height"]');
+      /** An observer that reports what it watches as soon as it watches it. */
+      const reporting = (entry: object) =>
+        class {
+          #live = true;
+          readonly #report: (entries: object[]) => void;
+          constructor(report: (entries: object[]) => void) {
+            this.#report = report;
+          }
+          observe(target: Element) {
+            setTimeout(() => {
+              if (this.#live) this.#report([{ ...entry, target }]);
+            });
+          }
+          unobserve() {
+            return undefined;
+          }
+          disconnect() {
+            this.#live = false;
+          }
+        };
+
+      beforeEach(() => {
+        // The area below the box never leaves the view.
+        stub(globalThis, "IntersectionObserver", {
+          value: reporting({ isIntersecting: true }),
+        });
+        stub(globalThis, "ResizeObserver", {
+          value: reporting({
+            borderBoxSize: [],
+            contentRect: { width: 0, height: 0 },
+          }),
+        });
+        stub(Element.prototype, "clientHeight", {
+          get(this: HTMLElement) {
+            return isBox(this) ? HEIGHT : 0;
+          },
+        });
+        stub(Element.prototype, "scrollHeight", {
+          get(this: HTMLElement) {
+            return isBox(this) ? drawn(this) * 40 : 0;
+          },
+        });
+      });
+
+      it.each([
+        ["desktop", false],
+        ["phone", true],
+      ])("loads a page as the %s box is scrolled", async (_, forceMobile) => {
+        const fixture = await mount({
+          data: Array.from({ length: 200 }, (_row, index) => ({
+            id: String(index),
+            c0: String(index),
+          })),
+          defaults: { limit: PAGE },
+          maxHeight: HEIGHT,
+          forceMobile,
+        });
+        /** Long enough for a runaway to load every page. */
+        const settle = async () => {
+          await new Promise((resolve) => {
+            setTimeout(resolve, 100);
+          });
+          await fixture.whenStable();
+        };
+        await settle();
+        expect(drawn()).toBe(PAGE);
+
+        const box = [
+          ...document.querySelectorAll<HTMLElement>("[data-adapttable-part]"),
+        ].find(isBox);
+        if (!box) throw new Error("the box is not drawn");
+        box.scrollTop = PAGE * 40 - HEIGHT;
+        box.dispatchEvent(new Event("scroll"));
+        await settle();
+        expect(drawn()).toBe(PAGE * 2);
+      });
+
+      it("stops when a page only adds rows under a closed one", async () => {
+        const fixture = await mount({
+          data: Array.from({ length: 200 }, (_row, index) => ({
+            id: String(index),
+            c0: String(index),
+            parent: index === 0 ? "" : "0",
+          })),
+          defaults: { limit: PAGE },
+          features: [
+            tree<Item>({
+              getParentId: (row) =>
+                row.parent === "" ? undefined : row.parent,
+            }),
+          ],
+        });
+        await new Promise((resolve) => {
+          setTimeout(resolve, 100);
+        });
+        await fixture.whenStable();
+        expect(drawn()).toBe(1);
+        expect(document.querySelector(kitSelector("load-more"))).not.toBeNull();
       });
     });
   });

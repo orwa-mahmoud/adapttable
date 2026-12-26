@@ -1,4 +1,4 @@
-import type { RowPinState } from "@adapttable/react/adapter";
+import { type RowPinState, tintedSurface } from "@adapttable/react/adapter";
 import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -91,7 +91,9 @@ describe("row pinning (chakra)", () => {
     const pinnedActions = part("pinned-top")!.querySelector<HTMLElement>(
       '[data-adapttable-part="actions-cell"]'
     )!;
-    expect(pinnedActions.style.background).toBe("var(--chakra-colors-bg)");
+    expect(pinnedActions.style.background).toBe(
+      tintedSurface("var(--chakra-colors-bg)")
+    );
     const scrollingActions = part("tbody")!.querySelector<HTMLElement>(
       'tr:not([data-row-pin]) [data-adapttable-part="actions-cell"]'
     )!;

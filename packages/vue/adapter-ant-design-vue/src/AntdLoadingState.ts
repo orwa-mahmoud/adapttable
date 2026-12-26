@@ -10,6 +10,7 @@ export const AntdLoadingState = /* @__PURE__ */ withProps(
     readonly rows: number;
     readonly columns: number;
     readonly mobile: boolean;
+    readonly underHeader?: boolean;
     readonly classNames: DataTableClassNames;
   }): VNodeChild {
     const names = props.classNames;
@@ -65,26 +66,28 @@ export const AntdLoadingState = /* @__PURE__ */ withProps(
         "aria-hidden": "true",
       },
       [
-        h("thead", [
-          h(
-            "tr",
-            {
-              "data-adapttable-part": "loading-header-row",
-              class: names.loadingHeaderRow,
-            },
-            columns.map((column) =>
+        props.underHeader
+          ? null
+          : h("thead", [
               h(
-                "th",
+                "tr",
                 {
-                  key: column,
-                  "data-adapttable-part": "loading-header-cell",
-                  class: names.loadingHeaderCell,
+                  "data-adapttable-part": "loading-header-row",
+                  class: names.loadingHeaderRow,
                 },
-                [line(column)]
-              )
-            )
-          ),
-        ]),
+                columns.map((column) =>
+                  h(
+                    "th",
+                    {
+                      key: column,
+                      "data-adapttable-part": "loading-header-cell",
+                      class: names.loadingHeaderCell,
+                    },
+                    [line(column)]
+                  )
+                )
+              ),
+            ]),
         h(
           "tbody",
           rows.map((row) =>
@@ -112,5 +115,5 @@ export const AntdLoadingState = /* @__PURE__ */ withProps(
       ]
     );
   },
-  ["rows", "columns", "mobile", "classNames"]
+  ["rows", "columns", "mobile", "underHeader", "classNames"]
 );

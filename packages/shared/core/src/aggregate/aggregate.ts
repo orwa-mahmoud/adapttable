@@ -480,6 +480,37 @@ export function withDeclaredAggregates<TRow>(
   });
 }
 
+/** The host's own functions behind a mapper the table wrapped around them. */
+const hostFunctions = /* @__PURE__ */ new WeakMap<object, readonly unknown[]>();
+
+/**
+ * Record the host's functions `mapper` answers with: its own mapper, and the
+ * calculations its columns bring.
+ */
+export function withHostAggregates<T extends object>(
+  mapper: T,
+  host: readonly unknown[]
+): T {
+  hostFunctions.set(mapper, host);
+  return mapper;
+}
+
+/** Whether two mappers answer with the same functions of the host. */
+export function sameHostAggregates(
+  a: object | undefined,
+  b: object | undefined
+): boolean {
+  if (a === b) return true;
+  const of = (mapper: object | undefined): readonly unknown[] =>
+    (mapper && hostFunctions.get(mapper)) ?? [mapper];
+  const before = of(a);
+  const after = of(b);
+  return (
+    before.length === after.length &&
+    before.every((held, index) => held === after[index])
+  );
+}
+
 /**
  * Read what a mapper declares, when it came from `aggregate()`.
  *

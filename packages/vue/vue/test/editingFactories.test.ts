@@ -1,5 +1,9 @@
 import { ACTIONS_COLUMN_KEY } from "@adapttable/core";
-import { loadEditConflictStore, slotRender } from "@adapttable/core/binding";
+import {
+  loadEditConflictStore,
+  resetDevWarnings,
+  slotRender,
+} from "@adapttable/core/binding";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
   createApp,
@@ -19,6 +23,7 @@ import {
   EditableCellChrome,
   editableCellSlotKey,
   editHistory,
+  type EditHistoryHandle,
   editHistoryModelKey,
   editing,
   type EditingActionSlots,
@@ -28,11 +33,14 @@ import {
   useEditableCellModel,
   type VueEditableCellProps,
 } from "../src/editing";
+import { editableCellControls } from "../src/editing/editableCellControls";
+import { cards } from "../src/features/cards";
+import { columnLayout } from "../src/features/headlessFactories";
 import { extendFeature, type TableFeature } from "../src/features/tableFeature";
-import {
-  DesktopTableChrome,
-  MobileCardsChrome,
-} from "../src/layout/tableChrome";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
+import { DesktopTableChrome } from "../src/layout/tableChrome";
+import { FILL_HANDLE_CONTROL } from "../src/navigation/contracts";
+import { cellNavigation } from "../src/navigation/features";
 import {
   useDataTableShell,
   type UseDataTableShellResult,
@@ -78,46 +86,29 @@ const Cell = defineComponent({
     return () =>
       EditableCellChrome({
         model: model.value,
-        controls: {
-          Activate: (control) =>
-            h(
-              "button",
-              {
+        controls: editableCellControls<Row>(
+          () => ({}),
+          () => model.value,
+          {
+            button: (attrs, content) => h("button", attrs, [content]),
+            valueClass: "value",
+            editor: (control) =>
+              h("input", {
+                ...control.attrs,
+                value: control.controller.draft,
+                type:
+                  control.controller.editor === "number" ? "number" : "text",
                 ref: (element: unknown) =>
-                  control.activateRef(
-                    element instanceof HTMLButtonElement ? element : null
+                  control.editorRef(
+                    element instanceof HTMLInputElement ? element : null
                   ),
-                onDblclick: control.onDoubleClick,
-                onClick: control.onClick,
+                onInput: (event: Event) =>
+                  control.onChange((event.target as HTMLInputElement).value),
+                onBlur: control.onBlur,
                 onKeydown: control.onKeyDown,
-              },
-              [control.display]
-            ),
-          Editor: (control) =>
-            h("input", {
-              ...control.attrs,
-              value: control.controller.draft,
-              type: control.controller.editor === "number" ? "number" : "text",
-              ref: (element: unknown) =>
-                control.editorRef(
-                  element instanceof HTMLInputElement ? element : null
-                ),
-              onInput: (event: Event) =>
-                control.onChange((event.target as HTMLInputElement).value),
-              onBlur: control.onBlur,
-              onKeydown: control.onKeyDown,
-            }),
-          Button: (control) =>
-            h(
-              "button",
-              {
-                "data-adapttable-part": control.part,
-                onMousedown: control.onMouseDown,
-                onClick: control.onClick,
-              },
-              control.label
-            ),
-        },
+              }),
+          }
+        ),
       });
   },
 });
@@ -144,8 +135,7 @@ function mount(features: readonly TableFeature<Row>[], mobile = false) {
         data: rows,
         columns,
         rowKey: (row) => row.id,
-        features: declared,
-        urlSync: false,
+        features: [cards(), ...declared.value],
         forceMobile: isMobile,
       }));
       const current = shell;
@@ -342,6 +332,43 @@ describe("complete composed editing factories", () => {
     expect(batchHost).not.toHaveBeenCalled();
     view.stop();
   });
+  it("undoes and redoes a fill with the grid's own keys", async () => {
+    const save = vi.fn();
+    const view = mount([
+      native(editing<Row>(save)),
+      editHistory({ depth: 5 }),
+      extendFeature(cellNavigation(), [
+        slotRender(FILL_HANDLE_CONTROL, () => null),
+      ]),
+    ]);
+    view.rows.value = [original, { id: "2", name: "Grace", amount: 2 }];
+    await tick();
+    const grid = view.shell.gridFocus.value!;
+    const press = async (key: string) => {
+      const event = new KeyboardEvent("keydown", {
+        key,
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      view.element
+        .querySelector('[data-adapttable-part="cell"]')!
+        .dispatchEvent(event);
+      await tick();
+      return event.defaultPrevented;
+    };
+    const saved = () =>
+      save.mock.calls.map(([row, column, value]) => [row.id, column, value]);
+    grid.selectRange({ anchor: { row: 0, col: 0 }, head: { row: 1, col: 0 } });
+    expect(await press("d")).toBe(true);
+    expect(saved()).toEqual([["2", "name", "Ada"]]);
+    expect(await press("z")).toBe(true);
+    expect(saved().at(-1)).toEqual(["2", "name", "Grace"]);
+    expect(await press("y")).toBe(true);
+    expect(saved().at(-1)).toEqual(["2", "name", "Ada"]);
+    expect(save).toHaveBeenCalledTimes(3);
+    view.stop();
+  });
   it("preserves unchanged row drafts across callback replacement and revokes removed callbacks", async () => {
     const first = vi.fn();
     const second = vi.fn();
@@ -376,7 +403,7 @@ describe("complete composed editing factories", () => {
     view.stop();
   });
   it.each(["row", "batch"] as const)(
-    "revokes pending %s settlement when its host callback changes",
+    "follows a pending %s save when its host callback changes",
     async (mode) => {
       const response = deferred<void>();
       const first = vi.fn(() => response.promise);
@@ -411,10 +438,19 @@ describe("complete composed editing factories", () => {
       response.resolve();
       await tick();
       if (mode === "row")
-        expect(view.shell.editing.value!.rowEditing!.activeRowId).toBe("1");
-      else expect(view.shell.editing.value!.batch!.pending).toBe(true);
+        expect(view.shell.editing.value!.rowEditing!.activeRowId).toBeNull();
+      else expect(view.shell.editing.value!.batch!.pending).toBe(false);
+      expect(second).not.toHaveBeenCalled();
+      // The next save goes to the callback the table has now.
+      if (mode === "row") {
+        view.click("row-edit-begin");
+        await tick();
+      }
+      view.type(0, "next");
+      await tick();
       view.click(mode === "row" ? "row-edit-save" : "batch-edit-save");
       await tick();
+      expect(first).toHaveBeenCalledOnce();
       expect(second).toHaveBeenCalledOnce();
       view.stop();
     }
@@ -422,7 +458,10 @@ describe("complete composed editing factories", () => {
   it.each([false, true])(
     "respects hidden actions column for native row controls on mobile=%s",
     async (mobile) => {
-      const view = mount([native(rowEditing<Row>(vi.fn()))], mobile);
+      const view = mount(
+        [columnLayout(), native(rowEditing<Row>(vi.fn()))],
+        mobile
+      );
       await tick();
       expect(
         view.element.querySelector('[data-adapttable-part="row-edit-begin"]')
@@ -515,6 +554,34 @@ describe("complete composed editing factories", () => {
     expect(dirty.mock.lastCall?.[0].count).toBe(0);
     view.stop();
   });
+  it.each(["row-edit-cancel", "row-edit-save", "Escape", "Enter"])(
+    "keeps focus in the row when %s ends its editing",
+    async (way) => {
+      const view = mount([native(rowEditing<Row>(() => undefined))]);
+      await tick();
+      const begin = () =>
+        view.element.querySelector('[data-adapttable-part="row-edit-begin"]');
+      view.click("row-edit-begin");
+      await tick();
+      const field = view.element.querySelector("input")!;
+      expect(document.activeElement).toBe(field);
+      if (way.startsWith("row-edit")) {
+        const control = view.element.querySelector<HTMLElement>(
+          `[data-adapttable-part="${way}"]`
+        )!;
+        control.focus();
+        control.click();
+      } else
+        field.dispatchEvent(
+          new KeyboardEvent("keydown", { key: way, bubbles: true })
+        );
+      await tick();
+      await new Promise(requestAnimationFrame);
+      expect(begin()).not.toBeNull();
+      expect(document.activeElement).toBe(begin());
+      view.stop();
+    }
+  );
   it("owns factories added after mount through the table KeepAlive boundary", async () => {
     const gate = deferred<undefined>();
     const host = vi.fn();
@@ -540,7 +607,49 @@ describe("complete composed editing factories", () => {
     );
     view.stop();
   });
-  it("rejects missing row/batch kit controls and history without a replay channel", () => {
+  it.each(["row", "batch"] as const)(
+    "comes back to the saved %s, without a conflict and with its undo",
+    async (unit) => {
+      const save = deferred<void>();
+      const conflict = vi.fn();
+      const options = { onEditConflict: conflict };
+      const view = mount([
+        native(editing<Row>(vi.fn(), options)),
+        native(
+          unit === "row"
+            ? rowEditing<Row>(() => save.promise, options)
+            : batchEditing<Row>(() => save.promise, options)
+        ),
+        editHistory(),
+      ]);
+      await tick();
+      if (unit === "row") {
+        view.click("row-edit-begin");
+        await tick();
+      }
+      view.type(0, "new");
+      await tick();
+      view.click(unit === "row" ? "row-edit-save" : "batch-edit-save");
+      view.shown.value = false;
+      await tick();
+      save.resolve();
+      await tick();
+      // The host stores the name in its own spelling.
+      view.rows.value = [{ ...original, name: "NEW" }];
+      await tick();
+      view.shown.value = true;
+      await tick();
+      const bundle = view.shell.editing.value;
+      expect(bundle?.rowEditing?.activeRowId ?? null).toBeNull();
+      expect(bundle?.batch?.pending ?? false).toBe(false);
+      expect(conflict).not.toHaveBeenCalled();
+      expect(
+        view.shell.state.get(editHistoryModelKey<Row>()).value?.canUndo
+      ).toBe(true);
+      view.stop();
+    }
+  );
+  it("rejects missing row/batch kit controls", () => {
     const create = (feature: TableFeature<Row>) =>
       defineComponent({
         setup() {
@@ -549,7 +658,6 @@ describe("complete composed editing factories", () => {
             columns,
             rowKey: (row) => row.id,
             features: [feature],
-            urlSync: false,
           });
           return () => null;
         },
@@ -563,13 +671,56 @@ describe("complete composed editing factories", () => {
       app.config.warnHandler = () => undefined;
       expect(() => app.mount(div)).toThrow("requires the adapter control slot");
     }
-    const div = document.createElement("div");
-    const app = createApp(
-      create(native(rowEditing<Row>(vi.fn(), { editHistory: true })))
-    );
-    app.config.warnHandler = () => undefined;
-    expect(() => app.mount(div)).toThrow("replay callback");
   });
+});
+it("edits rows without a replay channel, offers no undo and says why", async () => {
+  resetDevWarnings();
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const host = vi.fn();
+  const view = mount([native(rowEditing<Row>(host)), editHistory()]);
+  await tick();
+  view.click("row-edit-begin");
+  await tick();
+  view.type(0, "saved");
+  view.click("row-edit-save");
+  await tick();
+  expect(host).toHaveBeenCalledTimes(1);
+  expect(view.shell.state.get(editHistoryModelKey<Row>()).value).toMatchObject({
+    enabled: false,
+    canUndo: false,
+  });
+  expect(warn.mock.calls.flat().join()).toContain("editHistory()");
+  view.stop();
+  warn.mockRestore();
+});
+it("hands the history to the host once mounted and whenever it can undo or redo", async () => {
+  const onChange = vi.fn((_history: EditHistoryHandle) => undefined);
+  const host = vi.fn();
+  const view = mount([
+    native(editing<Row>(host)),
+    native(rowEditing<Row>(vi.fn())),
+    editHistory({ onChange }),
+  ]);
+  await tick();
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(onChange).toHaveBeenLastCalledWith(
+    expect.objectContaining({ canUndo: false, canRedo: false })
+  );
+  view.click("row-edit-begin");
+  await tick();
+  view.type(0, "saved");
+  view.click("row-edit-save");
+  await tick();
+  expect(onChange).toHaveBeenCalledTimes(2);
+  const history = onChange.mock.lastCall![0];
+  expect(history).toMatchObject({ canUndo: true, canRedo: false });
+  expect(history.undo()).toBe(1);
+  await tick();
+  expect(host).toHaveBeenCalledWith(expect.anything(), "name", original.name);
+  expect(onChange).toHaveBeenLastCalledWith(
+    expect.objectContaining({ canUndo: false, canRedo: true })
+  );
+  view.stop();
 });
 it("removes history replay and clears stale default state without removing editing", async () => {
   const host = vi.fn();

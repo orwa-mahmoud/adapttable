@@ -1,6 +1,7 @@
 /**
  * The React face of the neutral mobile-card model.
  */
+
 import type { MobileCardField, MobileCardModel } from "@adapttable/core";
 import type { ReactNode } from "react";
 

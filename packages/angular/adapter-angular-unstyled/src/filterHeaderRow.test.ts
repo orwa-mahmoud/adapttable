@@ -10,7 +10,7 @@ import {
 } from "@adapttable/angular-unstyled/header-filters";
 import { Component, computed, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { filterHeaderRowTests } from "../../angular/test/kit/suites/filterHeaderRow";
 import { kit } from "../testing/kit";
@@ -132,6 +132,36 @@ async function mountRow(prepare?: (host: RowHost) => void) {
 }
 
 describe("AdaptFilterHeaderRow", () => {
+  it("floats an open checklist above the table and closes it on Escape", async () => {
+    const { element, labeled } = await mountRow();
+    const trigger = labeled("Tags: Any").find(
+      (node) => node.tagName === "SUMMARY"
+    )!;
+    const menu = trigger.closest("details")!;
+    const list = element.querySelector<HTMLElement>(
+      '[data-adapttable-part="filter-header-menu"]'
+    )!;
+    const showPopover = vi.fn();
+    list.showPopover = showPopover;
+    menu.open = true;
+    menu.dispatchEvent(new Event("toggle"));
+    expect(showPopover).toHaveBeenCalled();
+    expect(list.getAttribute("popover")).toBe("manual");
+    expect(list.style.position).toBe("fixed");
+    expect(list.style.top).not.toBe("");
+    list.querySelector("input")!.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        cancelable: true,
+      })
+    );
+    menu.dispatchEvent(new Event("toggle"));
+    expect(menu.open).toBe(false);
+    expect(list.hasAttribute("popover")).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it("writes every compact header widget", async () => {
     const { element, labeled, fixture } = await mountRow();
     expect(
@@ -156,7 +186,9 @@ describe("AdaptFilterHeaderRow", () => {
     await fixture.whenStable();
     expect(team.value).toBe("Web");
 
-    const tags = labeled("Tags").find((node) => node.tagName === "SUMMARY");
+    const tags = labeled("Tags: Any").find(
+      (node) => node.tagName === "SUMMARY"
+    );
     if (!tags) throw new Error("Tags filter trigger was not rendered");
     const box = (caption: string) => {
       const label = [...element.querySelectorAll("label")].find((node) =>

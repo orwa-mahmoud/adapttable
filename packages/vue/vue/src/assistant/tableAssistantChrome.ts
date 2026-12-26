@@ -2,6 +2,8 @@
 import {
   ASSISTANT_CLOSE_ICON,
   ASSISTANT_LABELS,
+  ASSISTANT_LAUNCHER_MARK_STYLE,
+  ASSISTANT_LAUNCHER_WAITING_STYLE,
   ASSISTANT_SETTINGS_ICON,
   assistantBadgeTone,
   assistantFloatingFits,
@@ -13,9 +15,11 @@ import {
   assistantRejoinable,
   assistantWithGreeting,
   assistantWorkingText,
+  isComposingKey,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
 import {
+  computed,
   defineComponent,
   h,
   nextTick,
@@ -30,12 +34,13 @@ import {
   watch,
 } from "vue";
 
+import { coreIcon } from "../layout/coreIcon";
+import { useFullscreenContainer } from "../layout/popupLayer";
 import { scheduleTick } from "../scheduleTick";
 import { useScopeActivity } from "../store";
 import { approvalIdentity } from "./approvalIdentity";
 import { ApprovalReviewChrome } from "./approvalReviewChrome";
-import { AssistantComposer } from "./assistantComposer";
-import { assistantIcon } from "./assistantIcon";
+import { AssistantComposer, assistantTakesTurn } from "./assistantComposer";
 import { AssistantMessage, speakerMark } from "./assistantMessages";
 import type {
   ApprovalReviewSlots,
@@ -65,6 +70,10 @@ interface ChromeState {
   readonly conversation: ShallowRef<HTMLElement | null>;
   readonly unseen: Readonly<ShallowRef<boolean>>;
   readonly reviewExpanded: ShallowRef<boolean>;
+  /** The table while it is in fullscreen, where nothing else is drawn. */
+  readonly container: () => HTMLElement | undefined;
+  /** Runs an example and hands focus to the composer. */
+  readonly runExample: Readonly<ShallowRef<(id: string) => void>>;
   readonly close: () => void;
   readonly jump: () => void;
   readonly onScroll: () => void;
@@ -147,11 +156,13 @@ const ApprovalModalContent = /*#__PURE__*/ defineComponent(
           ref: root,
           tabindex: -1,
           "data-adapttable-part": "assistant-approval-modal-content",
+          // A sheet need not scroll by itself.
+          style: { maxHeight: "100%", overflowY: "auto" },
           onKeydown: (event: KeyboardEvent) => {
             if (
               event.key !== "Escape" ||
               event.defaultPrevented ||
-              event.isComposing
+              isComposingKey(event)
             )
               return;
             event.preventDefault();
@@ -223,27 +234,24 @@ function launcher(
           onClick: () => props.onOpenChange(true),
           iconOnly: true,
           tooltip: copy.assistantOpen,
-          icon: h(
-            "span",
-            { style: { display: "inline-flex", alignItems: "center" } },
-            [
-              speakerMark(
-                props.avatars?.assistant,
-                "assistant",
-                "assistant-launcher-mark"
-              ),
-              pending
-                ? h(
-                    "span",
-                    {
-                      "aria-hidden": "true",
-                      "data-adapttable-part": "assistant-launcher-waiting",
-                    },
-                    "•"
-                  )
-                : null,
-            ]
-          ),
+          icon: h("span", { style: ASSISTANT_LAUNCHER_MARK_STYLE }, [
+            speakerMark(
+              props.avatars?.assistant,
+              "assistant",
+              "assistant-launcher-mark"
+            ),
+            pending
+              ? h(
+                  "span",
+                  {
+                    "aria-hidden": "true",
+                    "data-adapttable-part": "assistant-launcher-waiting",
+                    style: ASSISTANT_LAUNCHER_WAITING_STYLE,
+                  },
+                  "•"
+                )
+              : null,
+          ]),
         })
       : null;
   return h(
@@ -302,7 +310,7 @@ function header(props: TableAssistantChromeProps, state: ChromeState) {
                 label: copy.assistantSettings,
                 tooltip: copy.assistantSettings,
                 part: "assistant-settings",
-                icon: assistantIcon(ASSISTANT_SETTINGS_ICON),
+                icon: coreIcon(ASSISTANT_SETTINGS_ICON),
                 iconOnly: true,
                 variant: "subtle",
                 onClick: props.onSettings,
@@ -312,7 +320,7 @@ function header(props: TableAssistantChromeProps, state: ChromeState) {
             label: copy.assistantClose,
             tooltip: copy.assistantClose,
             part: "assistant-close",
-            icon: assistantIcon(ASSISTANT_CLOSE_ICON),
+            icon: coreIcon(ASSISTANT_CLOSE_ICON),
             iconOnly: true,
             variant: "subtle",
             onClick: state.close,
@@ -349,6 +357,59 @@ function answerDraft(
     void admitQuestionAnswer(admission, owner, { text: draft.trim() }, draft);
   };
 }
+/** The dots rise in turn; where motion is unwelcome they hold still. */
+const WORKING_CSS = `
+@keyframes adapttable-assistant-dot {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-0.15em); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-adapttable-part="assistant-working-dot"] { animation: none !important; opacity: 0.55; }
+}
+`;
+
+/**
+ * A running turn, in the place of its answer and beside the face that will
+ * give it. The status line announces it, so a screen reader is not told twice.
+ */
+function workingLine(face: VNodeChild, word: string): VNodeChild {
+  return h(
+    "li",
+    {
+      "data-adapttable-part": "assistant-working",
+      "aria-hidden": "true",
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: "0.5em",
+        opacity: 0.75,
+        minHeight: "1.5em",
+      },
+    },
+    [
+      h("style", WORKING_CSS),
+      speakerMark(face, "assistant"),
+      h(
+        "span",
+        { style: { display: "inline-flex", gap: "0.25em" } },
+        [0, 1, 2].map((index) =>
+          h("span", {
+            "data-adapttable-part": "assistant-working-dot",
+            style: {
+              width: "0.35em",
+              height: "0.35em",
+              borderRadius: "50%",
+              background: "currentColor",
+              animation: `adapttable-assistant-dot 1.2s ${String(index * 0.16)}s infinite ease-in-out`,
+            },
+          })
+        )
+      ),
+      h("span", { "data-adapttable-part": "assistant-working-text" }, word),
+    ]
+  );
+}
+
 function messages(props: TableAssistantChromeProps, state: ChromeState) {
   const copy = resolveFeatureLabels(props.labels, ASSISTANT_GROUPS);
   const assistant = props.assistant;
@@ -408,25 +469,10 @@ function messages(props: TableAssistantChromeProps, state: ChromeState) {
     [
       ...rows,
       working
-        ? h("li", { "data-adapttable-part": "assistant-working" }, [
-            h("span", {
-              "data-adapttable-part": "assistant-working-dot",
-              "aria-hidden": "true",
-              style: {
-                display: "inline-block",
-                inlineSize: "0.5em",
-                blockSize: "0.5em",
-                borderRadius: "50%",
-                background: "currentColor",
-                marginInlineEnd: "0.5em",
-              },
-            }),
-            h(
-              "span",
-              { "data-adapttable-part": "assistant-working-text" },
-              assistantWorkingText(assistant.progress, copy)
-            ),
-          ])
+        ? workingLine(
+            props.avatars?.assistant,
+            assistantWorkingText(assistant.progress, copy)
+          )
         : null,
     ]
   );
@@ -497,11 +543,20 @@ function status(props: TableAssistantChromeProps) {
 function approval(props: TableAssistantChromeProps, state: ChromeState) {
   if (!props.approval) return null;
   if (props.approval.presentation === "widget")
-    return h("div", { "data-adapttable-part": "assistant-approval" }, [
-      review(props, false, () => {
-        state.reviewExpanded.value = true;
-      }),
-    ]);
+    return h(
+      "div",
+      {
+        "data-adapttable-part": "assistant-approval",
+        // Whole beside the conversation; where the window is lower than that,
+        // it scrolls, so its buttons stay off the composer and in reach.
+        style: { flex: "0 0 auto", maxHeight: "100%", overflowY: "auto" },
+      },
+      [
+        review(props, false, () => {
+          state.reviewExpanded.value = true;
+        }),
+      ]
+    );
   return h(
     "p",
     { "data-adapttable-part": "assistant-approval-elsewhere" },
@@ -527,12 +582,20 @@ function contents(
         "--adapttable-assistant-accent": props.accent,
         display: "flex",
         flexDirection: "column",
+        gap: "0.5em",
         minHeight: 0,
         height: "100%",
+        // A long value or an address in an error wraps.
+        overflowWrap: "break-word",
       },
       onKeydown: (event: KeyboardEvent) => {
         if (!state.active.value) return;
-        if (event.key === "Escape" && !event.defaultPrevented) {
+        // An input method's Escape ends a word, not the conversation.
+        if (
+          event.key === "Escape" &&
+          !event.defaultPrevented &&
+          !isComposingKey(event)
+        ) {
           event.preventDefault();
           if (fullReview) state.reviewExpanded.value = false;
           else state.close();
@@ -585,7 +648,15 @@ function contents(
               ref: state.conversation,
               "data-adapttable-part": "assistant-conversation",
               hidden: fullReview,
-              style: { overflowY: "auto", flex: "1 1 auto", minHeight: 0 },
+              style: {
+                // Holds the hidden speaker names in its own scroll.
+                position: "relative",
+                overflowY: "auto",
+                // Never sideways, for a mark that hangs over the edge.
+                overflowX: "hidden",
+                flex: "1 1 auto",
+                minHeight: 0,
+              },
               onScroll: state.onScroll,
             },
             [
@@ -601,11 +672,17 @@ function contents(
             ]
           ),
           !fullReview && state.unseen.value
-            ? button(
-                props,
-                copy.assistantNewMessages,
-                "assistant-jump-latest",
-                state.jump
+            ? h(
+                "div",
+                { style: { display: "flex", justifyContent: "center" } },
+                [
+                  button(
+                    props,
+                    copy.assistantNewMessages,
+                    "assistant-jump-latest",
+                    state.jump
+                  ),
+                ]
               )
             : null,
           !fullReview ? approval(props, state) : null,
@@ -619,6 +696,7 @@ function contents(
             slots: props.slots,
             speech: props.speech,
             onSend: answerDraft(props, state),
+            onExample: state.runExample.value,
           })
         : null,
       mode === "sheet"
@@ -676,7 +754,7 @@ function draw(
   ];
   const target =
     props.boundary === undefined || props.boundary === "viewport"
-      ? "body"
+      ? (state.container() ?? "body")
       : props.boundary.current;
   return mode === "floating" && state.active.value && target
     ? h(Teleport, { to: target }, [
@@ -716,6 +794,7 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
     const conversation = shallowRef<HTMLElement | null>(null);
     const unseen = shallowRef(false);
     const reviewExpanded = shallowRef(false);
+    const container = useFullscreenContainer();
     watch(
       [
         () => approvalIdentity(props.approval),
@@ -784,8 +863,9 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
           element.value &&
           (previous?.[0] !== true || previous?.[2] !== element.value)
         ) {
+          // A conversation that is open from the start has an opener too.
           if (
-            previous?.[0] !== true &&
+            (previous?.[0] !== true || !previousFocus) &&
             document.activeElement instanceof HTMLElement
           )
             previousFocus = document.activeElement;
@@ -814,6 +894,61 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
       },
       { flush: "post" }
     );
+    const focusComposer = (): void => {
+      if (active.value && props.open)
+        element.value
+          ?.querySelector<HTMLElement>(
+            '[data-adapttable-part="assistant-input"]'
+          )
+          ?.focus();
+    };
+    /**
+     * Hands focus to the composer when what held it is about to go, and the
+     * reader has not moved on by then.
+     */
+    const keepFocus = (parts: string): void => {
+      const held = document.activeElement;
+      if (!element.value?.contains(held) || !held?.closest(parts)) return;
+      scheduleTick(() => {
+        const now = document.activeElement;
+        const lost =
+          now === null || now === document.body || now.matches(":disabled");
+        if (lost) focusComposer();
+      });
+    };
+    // The menu goes with the choice, and its button rests while the turn runs.
+    // A kit's menu closes when this function changes, so it is kept while the
+    // assistant runs its examples the same way: its view is a new object
+    // after every change.
+    const runner = computed(() => props.assistant.runSuggestion);
+    const runExample = computed(() => {
+      const run = runner.value;
+      return (id: string): void => {
+        void run.call(props.assistant, id);
+        scheduleTick(focusComposer);
+      };
+    });
+    // Both run before the redraw, while the control that goes is still there.
+    watch(
+      () => assistantTakesTurn(props.assistant),
+      (busy) => {
+        keepFocus(
+          `[data-adapttable-part="assistant-${busy ? "examples-menu" : "stop"}"]`
+        );
+      }
+    );
+    watch(
+      () => approvalIdentity(props.approval),
+      () => {
+        keepFocus(
+          '[data-adapttable-part="assistant-approval"],[data-adapttable-part="assistant-approval-full"]'
+        );
+        // A proposal takes room from the conversation, whose end stays in view.
+        void nextTick(() => {
+          if (props.open && atBottom) jump();
+        });
+      }
+    );
     const state: ChromeState = {
       active,
       generation,
@@ -823,6 +958,8 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
       conversation,
       unseen,
       reviewExpanded,
+      container,
+      runExample,
       close,
       jump,
       onScroll,

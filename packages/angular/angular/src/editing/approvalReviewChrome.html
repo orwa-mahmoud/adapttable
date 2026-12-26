@@ -28,9 +28,10 @@
         data-adapttable-part="approval-review-operation-arguments"
         style="
           display: grid;
-          grid-template-columns: auto 1fr;
+          grid-template-columns: fit-content(40%) minmax(0, 1fr);
           gap: 0.15em 0.6em;
           margin: 0;
+          overflow-wrap: anywhere;
         "
       >
         @for (pair of pairs(); track $index) {

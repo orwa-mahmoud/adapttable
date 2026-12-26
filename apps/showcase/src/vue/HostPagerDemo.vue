@@ -7,6 +7,10 @@ import "../hostControls.css";
 
 import { usePagination, useTableLink } from "@adapttable/vue/features";
 import { DataTable, PaginationFooter } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
+import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
+import { search as searchField } from "@adapttable/vue-unstyled/search";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 
 import type { HostInvoice } from "../hostControls";
 import {
@@ -29,12 +33,12 @@ const columns = [
 ];
 const search = globalThis.location?.search ?? "";
 const dir = pagerDirection(search);
-const columnLayout = pagerColumnLayout(search);
+const layout = pagerColumnLayout(search);
 const rowKey = (row: HostInvoice) => row.id;
 const defaults = { limit: PAGER_PAGE_SIZE };
 const link = useTableLink<HostInvoice>();
 const pagination = usePagination(link);
-const features = [link.feature];
+const features = layout ? [link.feature, columnLayout()] : [link.feature];
 </script>
 
 <template>
@@ -52,12 +56,16 @@ const features = [link.feature];
         :columns="columns"
         :row-key="rowKey"
         :dir="dir"
-        :default-column-layout="columnLayout"
+        :default-column-layout="layout"
         pagination-mode="paged"
         :pager="false"
-        :url-key="PAGER_URL_KEY"
         :defaults="defaults"
-        :features="features"
+        :features="[
+          urlState({ key: PAGER_URL_KEY }),
+          searchField(),
+          cards(),
+          ...features,
+        ]"
       />
       <footer data-testid="host-pager">
         <PaginationFooter v-bind="pagination" />

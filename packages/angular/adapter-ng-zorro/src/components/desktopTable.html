@@ -16,8 +16,6 @@
   let-inert="inert"
   let-dragging="dragging"
   let-drop="drop"
-  let-onDragOver="onDragOver"
-  let-onDrop="onDrop"
 >
   @if (part === "virtual-spacer") {
     <tr inert data-adapttable-part="virtual-spacer">
@@ -29,8 +27,6 @@
       [attr.inert]="inert ? '' : null"
       [attr.data-dragging]="dragging"
       [attr.data-drop]="drop"
-      (dragover)="onDragOver?.($event)"
-      (drop)="onDrop?.($event)"
     >
       <ng-container *ngTemplateOutlet="content" />
     </tr>
@@ -71,9 +67,6 @@
     <ng-container *ngTemplateOutlet="content" />
   </td>
 </ng-template>
-<ng-template #checkbox let-attrs="attrs">
-  <adapt-selection-checkbox [attrs]="attrs" />
-</ng-template>
 <ng-template
   #sortButton
   let-attrs="attrs"
@@ -82,10 +75,16 @@
   let-active="active"
   let-descending="descending"
 >
-  <button nz-button nzType="text" nzSize="small" [adaptAttrs]="attrs">
+  <button
+    nz-button
+    nzType="text"
+    nzSize="small"
+    data-adapttable-part="sort-button"
+    [adaptAttrs]="attrs"
+  >
     <span [adaptHeader]="column"></span>
     @if (sortIndex) {
-      <span>{{ sortIndex }}</span>
+      <span data-adapttable-part="sort-index">{{ sortIndex }}</span>
     }
     @if (active) {
       <span aria-hidden="true">{{ descending ? "▼" : "▲" }}</span>
@@ -106,43 +105,6 @@
     <ng-container *ngTemplateOutlet="content" />
   </span>
 </ng-template>
-<ng-template
-  #headerRename
-  let-column="column"
-  let-name="name"
-  let-onRename="onRename"
-  let-labels="labels"
-  let-content="content"
->
-  <adapt-column-header-rename
-    [columnKey]="column.key"
-    [name]="name"
-    [onRename]="onRename"
-    [labels]="labels"
-  >
-    <ng-container *ngTemplateOutlet="content" />
-  </adapt-column-header-rename>
-</ng-template>
-<ng-template
-  #rowActions
-  let-row="row"
-  let-actions="actions"
-  let-confirm="confirm"
-  let-labels="labels"
-  let-layout="layout"
-  let-render="render"
-  let-classNames="classNames"
->
-  <adapt-row-actions
-    [row]="row"
-    [actions]="actions"
-    [confirm]="confirm"
-    [labels]="labels"
-    [layout]="layout"
-    [render]="render"
-    [classNames]="classNames"
-  />
-</ng-template>
 <adapt-desktop-structure
   #structure
   [view]="view()"
@@ -157,12 +119,9 @@
     row: row,
     headerCell: headerCell,
     cell: cell,
-    checkbox: checkbox,
     sortButton: sortButton,
     resizeHandle: resizeHandle,
     headerCaption: headerCaption,
-    headerRename: headerRename,
-    rowActions: rowActions,
   }"
 />
 <div #scrollBox data-adapttable-part="scroll-box" [style]="scrollStyle()">

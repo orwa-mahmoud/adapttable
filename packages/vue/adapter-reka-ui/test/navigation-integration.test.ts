@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createApp, h, nextTick } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import {
   cellNavigation,
   columnSelectionCheckbox,
@@ -34,9 +35,9 @@ function mount(extra: Partial<DataTableProps<Row>> = {}) {
           { key: "score", header: "Score" },
         ],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         features: [
+          cards(),
           cellNavigation(),
           columnSelectionCheckbox(),
           selectionStats(),
@@ -131,7 +132,7 @@ it("uses shared keyboard ranges and genuine Reka column checkboxes with one stat
   checkbox.click();
   await flush();
   expect(checkbox.getAttribute("aria-checked")).toBe("false");
-  expect(host.querySelector('[data-status="rows"]')).toBeNull();
+  expect(element(host, '[data-kind="rows"]').textContent).toMatch(/\d/);
 });
 it("opens and dismisses the binding find controller through styled native Reka inputs", async () => {
   const host = mount();

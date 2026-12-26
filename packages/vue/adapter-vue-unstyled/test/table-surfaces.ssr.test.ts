@@ -5,6 +5,7 @@ import { renderToString } from "vue/server-renderer";
 
 import Demo from "../browser/table-surfaces/TableSurfacesDemo.vue";
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 
 describe("table surfaces without browser globals", () => {
   it.each([false, true])(
@@ -18,10 +19,10 @@ describe("table surfaces without browser globals", () => {
               data: [],
               columns: [{ key: "id" }],
               rowKey: (row) => row.id,
+              features: [cards()],
               forceMobile,
               isLoading: true,
               skeletonRows: 2,
-              urlSync: false,
             }),
         })
       );

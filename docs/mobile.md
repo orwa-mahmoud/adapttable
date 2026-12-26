@@ -5,31 +5,49 @@
 <video src="https://adapttable.orwamahmoud.com/media/features/mobile.mp4" poster="https://adapttable.orwamahmoud.com/media/features/mobile-poster.png" aria-label="The same AdaptTable data table as phone cards — scrolling the card list, then switching to the desktop table" controls playsinline preload="none" width="1240" height="758" style="width:100%;height:auto;aspect-ratio:1240/758;border-radius:8px"></video>
 
 Most React data tables answer the phone problem with a horizontal scrollbar.
-AdaptTable answers it with a different layout: below the mobile breakpoint,
-every row renders as a **card** — same columns, same filters, same search,
-same selection, same URL state — and the switch happens by itself. There is
-no second component to build, no `isMobile` plumbing, and nothing to
-configure to get the default behavior.
+AdaptTable answers it with a different layout: compose `cards()`, and below the
+mobile breakpoint every row renders as a **card** — same columns, same filters,
+same search, same selection, same URL state. The switch happens by itself. There
+is no second component to build and no `isMobile` plumbing.
 
 ```tsx
-<DataTable data={rows} columns={columns} rowKey={(r) => r.id} />
+import { DataTable } from "@adapttable/mantine"; // or mui, chakra, antd, radix, base-ui, shadcn, unstyled
+import { cards } from "@adapttable/mantine/cards";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+export function People({ people }: { people: Person[] }) {
+  return (
+    <DataTable
+      data={people}
+      columns={[{ key: "name", sortable: true }, { key: "team" }]}
+      rowKey={(row) => row.id}
+      features={[cards()]}
+    />
+  );
+}
 ```
 
-That is already responsive. On a desktop viewport it renders the full table;
-on a phone it renders the card list. Everything below is tuning.
+On a desktop viewport it renders the full table; on a phone it renders the card
+list. `standardFeatures()` includes `cards()`. A table without it is a table at
+every width, and scrolls sideways on a phone. Everything below is tuning.
 
 ## What changes on mobile — and what deliberately doesn't
 
-| Surface                                                             | Desktop                             | Mobile                                                |
-| ------------------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------- |
-| Rows                                                                | `<table>` rows                      | Cards — one per row, labels from the column headers   |
-| Sorting                                                             | Clickable column headers            | Native sort-by select and ascending/descending button |
-| Pagination                                                          | Pager (or infinite)                 | `paginationMode="auto"` resolves to infinite scroll   |
-| Row actions                                                         | Trailing icon buttons               | Card buttons                                          |
-| Long lists                                                          | Row virtualization (`virtualize()`) | Card virtualization through the same feature          |
-| Filters, chips, search, selection, bulk bar, saved views, URL state | identical                           | identical                                             |
-| Header filter funnels                                               | In column headers                   | Absent on cards; use the Filters panel                |
-| Column menu                                                         | Toolbar button                      | Absent on cards (React)                               |
+| Surface                                                             | Desktop                                 | Mobile                                                                  |
+| ------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------- |
+| Rows                                                                | `<table>` rows                          | Cards — one per row, labels from the column headers                     |
+| Sorting                                                             | Clickable column headers                | Native sort-by select and ascending/descending button                   |
+| Pagination                                                          | Pager (or infinite)                     | `paginationMode="auto"` resolves to infinite scroll                     |
+| Row actions                                                         | Trailing icon buttons                   | Card buttons                                                            |
+| Long lists                                                          | Row window, by itself or `virtualize()` | The same window over cards                                              |
+| Filters, chips, search, selection, bulk bar, saved views, URL state | identical                               | identical                                                               |
+| Header filter funnels                                               | In column headers                       | Absent on cards; the Filters panel holds the fields and the AND/OR tree |
+| Column menu                                                         | Toolbar button                          | Absent on cards (React)                                                 |
 
 The second half of that table is the point: behavior that took real work to
 get right — declarative filters, select-across-pages, shareable URL state —
@@ -38,11 +56,11 @@ layouts.
 
 ## Tuning the cards
 
-The built-in body lays fields out in a grid that responds to the **card's own
-width**. Labels sit above their values; unlabeled fields span the full width.
-This keeps an identity block together while short details sit side by side.
-Narrow cards fall back to one field per line, and long values wrap. Each kit
-supplies its own card, typography, controls and theme colors, including dark
+A card opens with a title line, lists one field to a line with the label beside
+its value, and ends with one line of buttons. The title is the first field
+without a label: give the identity column `mobileLabel: ""`. Long values wrap.
+Where the table is wide enough, as many equal cards as fit share a line. Each
+kit supplies its own card, typography, controls and theme colors, including dark
 mode. Custom `renderCard` bodies retain their own layout.
 
 Use a column renderer to show meaningful kit elements: an Avatar beside a
@@ -59,11 +77,12 @@ keep labels on measurements and other values that need context.
   card layout that should match.
 - **`hideOnMobile`** (per column) — drop a column from cards entirely.
 - **`hideOnDesktop`** (per column) — show a field on cards only.
-- **`sortByOptions`** — the options offered by the mobile sort-by select.
+- **`sortByOptions`** — the options offered by the sort-by select, which then
+  shows on desktop too.
   The direction button is disabled until a column is selected. It keeps the
   selected column while switching ascending/descending order, and uses the
-  same URL and Saved Views state as desktop sorting. Its accessible name
-  describes the next action; its text shows the current direction. All React,
+  same URL and Saved Views state as desktop sorting. Its text and its
+  accessible name say what a press does, such as "Sort descending". All React,
   Angular and Vue kits use their native controls and localized sort labels.
 - **`forceMobile`** — pin either layout regardless of viewport: cards inside a
   desktop dashboard panel, or the full table in a tablet kiosk. The
@@ -102,6 +121,7 @@ its reference or combine several columns into one identity area.
   data={people}
   columns={columns}
   rowKey={(r) => r.id}
+  features={[cards()]}
   renderCard={(row, card) => (
     <article className="person-card">
       <img src={row.avatarUrl} alt="" />
@@ -151,6 +171,7 @@ over. It defaults to 768 — a phone in portrait.
   data={rows}
   columns={columns}
   rowKey={(r) => r.id}
+  features={[cards()]}
   mobileBreakpoint={1024}
 />
 ```
@@ -192,6 +213,9 @@ A dropped column is a fact about the viewport, not a choice the user made: it
 never reaches the layout state, the URL or a saved view, and the column menu
 still lists it.
 
+The budget is the table's alone: a card gives each column a line of its own, so
+it keeps every field.
+
 ## It composes with everything else
 
 - **Grouping** renders group header blocks between cards, with the same
@@ -208,30 +232,23 @@ still lists it.
 
 ## When you still want the table on phones
 
-Set `forceMobile={false}` and the desktop layout renders everywhere —
-sticky header, pinned columns and horizontal scrolling included. The cards
-are the default because thumb-reach beats pinch-zoom for row-by-row work,
-but the choice stays yours per table.
+Leave `cards()` out and the desktop layout renders everywhere — sticky header,
+pinned columns and horizontal scrolling included.
 
 ```tsx
-// Automatic cards on phones: omit forceMobile.
-<DataTable data={rows} columns={columns} rowKey={(row) => row.id} />
+// Cards on phones.
+<DataTable data={rows} columns={columns} rowKey={rowKey} features={[cards()]} />
 
-// Keep the table on phones; wide columns scroll within the table.
-<DataTable
-  data={rows}
-  columns={columns}
-  rowKey={(row) => row.id}
-  forceMobile={false}
-  paginationMode="paged"
-/>
+// A table on phones too; wide columns scroll within it.
+<DataTable data={rows} columns={columns} rowKey={rowKey} paginationMode="paged" />
 ```
 
-`true` always renders cards; `false` always renders the table; omission follows
-the viewport. These choices also affect `paginationMode="auto"`. Set
-`paginationMode` explicitly when loading behavior must stay the same across
-layouts. A horizontally scrolling table is useful for comparing columns across
-rows; cards are useful for reading and acting on one record at a time.
+With `cards()` composed, `forceMobile` picks the layout: `true` always renders
+cards, `false` always renders the table, and omission follows the viewport. These
+choices also affect `paginationMode="auto"`. Set `paginationMode` explicitly when
+loading behavior must stay the same across layouts. A horizontally scrolling table
+is useful for comparing columns across rows; cards are useful for reading and
+acting on one record at a time.
 
 Related: [Getting started](./getting-started.md) ·
 [API reference](./api.md) ·

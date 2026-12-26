@@ -66,6 +66,7 @@ interface AggProps {
   readonly label: string;
   readonly value: AggregateName;
   readonly options: readonly AggregateName[];
+  readonly optionLabels: Readonly<Partial<Record<AggregateName, string>>>;
   readonly onChange: (next: AggregateName) => void;
 }
 
@@ -102,6 +103,27 @@ class AdaptPivotSurface {
       <ng-container [ngTemplateOutlet]="children" />
     }
   </fieldset>`,
+  styles: [
+    `
+      fieldset {
+        box-sizing: border-box;
+        block-size: 100%;
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0.25rem 0.75rem 0.75rem;
+        border: 1px solid var(--tui-border-normal);
+        border-radius: var(--tui-radius-l, 0.75rem);
+      }
+      legend {
+        float: none;
+        inline-size: auto;
+        margin: 0;
+        padding-inline: 0.25rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+      }
+    `,
+  ],
 })
 class AdaptPivotZone {
   /** The zone's caption and its fields. */
@@ -151,6 +173,20 @@ class AdaptPivotZone {
       ✕
     </button>
   </div>`,
+  styles: [
+    `
+      div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem;
+        margin-block-end: 0.5rem;
+      }
+      span {
+        margin-inline-end: auto;
+      }
+    `,
+  ],
 })
 class AdaptPivotField {
   /** The field and the actions on it. */
@@ -203,7 +239,9 @@ class AdaptPivotAdd {
   imports: [...TAIGA_CONTROLS],
   selector: "adapt-pivot-agg",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<tui-textfield [tuiTextfieldCleaner]="false"
+  template: `<tui-textfield
+    [tuiTextfieldCleaner]="false"
+    [stringify]="props().options | taigaLabels: props().optionLabels"
     ><input
       tuiSelect
       [attr.aria-label]="props().label"
@@ -211,10 +249,20 @@ class AdaptPivotAdd {
       (ngModelChange)="change($event)"
     /><tui-data-list *tuiDropdown>
       @for (option of props().options; track option) {
-        <button tuiOption type="button" [value]="option">{{ option }}</button>
+        <button tuiOption type="button" [value]="option">
+          {{ props().optionLabels[option] ?? option }}
+        </button>
       }
     </tui-data-list></tui-textfield
   >`,
+  styles: [
+    `
+      :host {
+        flex: 0 1 7rem;
+        min-inline-size: 5rem;
+      }
+    `,
+  ],
 })
 class AdaptPivotAgg {
   /** The current aggregation and the ones it can become. */

@@ -4,9 +4,11 @@ import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { columnSelectionCheckbox } from "../src/column-selection";
 import { findInTable } from "../src/find-in-table";
+import { selection } from "../src/selection";
 import { selectionStats, statusBar } from "../src/status-bar";
 
 it.each([false, true])(
@@ -17,10 +19,11 @@ it.each([false, true])(
       columns: [{ key: "name", header: "Name" }],
       rowKey: (row: { id: string }) => row.id,
       forceMobile: mobile,
-      urlSync: false,
       searchable: false,
       features: [
+        cards(),
         cellNavigation(),
+        selection(),
         columnSelectionCheckbox(),
         findInTable({ button: true }),
         selectionStats(),

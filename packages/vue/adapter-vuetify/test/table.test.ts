@@ -4,7 +4,9 @@ import { createVuetify } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { grouping } from "../src/grouping";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 interface Person {
   id: string;
@@ -58,8 +60,8 @@ it("uses genuine VTable while preserving native table/header/cell contracts and 
     h(DataTable<Person>, {
       data: people,
       columns,
+      features: [search()],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
       tableLabel: "People",
       density: "compact",
@@ -99,6 +101,7 @@ it("keeps selection host-owned and requests once through a real Vuetify checkbox
   const host = mount(() =>
     h(DataTable<Person>, {
       features: [
+        search(),
         selection({
           onSelectionChange: requested,
           selectedIds: selectedIds.value,
@@ -107,7 +110,6 @@ it("keeps selection host-owned and requests once through a real Vuetify checkbox
       data: people,
       columns,
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
     })
   );
@@ -131,14 +133,14 @@ it("renders mobile rows as genuine Vuetify cards without creating a second row o
       data: people,
       columns,
       rowKey: (row) => row.id,
-      urlSync: false,
+      features: [search(), cards()],
       forceMobile: true,
       classNames: { card: "host-card", cardValue: "host-value" },
     })
   );
   await flush();
-  const cards = [...host.querySelectorAll("article.v-card.host-card")];
-  expect(cards.map((card) => card.getAttribute("data-row-id"))).toEqual([
+  const drawn = [...host.querySelectorAll("article.v-card.host-card")];
+  expect(drawn.map((card) => card.getAttribute("data-row-id"))).toEqual([
     "b",
     "a",
   ]);
@@ -155,8 +157,7 @@ it("preserves binding-owned grouping controls and native group rows", async () =
       data: people,
       columns,
       rowKey: (row) => row.id,
-      features,
-      urlSync: false,
+      features: [search(), features],
       forceMobile: false,
     })
   );
@@ -181,8 +182,8 @@ it("exposes the typed binding handle and preserves search value through unrelate
     h(DataTable<Person>, {
       data: people,
       columns,
+      features: [search()],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
       searchDebounceMs: 0,
       classNames: { root: decoration.value },
@@ -193,16 +194,16 @@ it("exposes the typed binding handle and preserves search value through unrelate
   );
   await flush();
   expect(handle).not.toBeNull();
-  const search = host.querySelector('input[type="search"]');
-  if (!(search instanceof HTMLInputElement))
+  const field = host.querySelector('input[type="search"]');
+  if (!(field instanceof HTMLInputElement))
     throw new Error("Missing search input");
-  search.value = "Alpha";
-  search.dispatchEvent(new Event("input", { bubbles: true }));
+  field.value = "Alpha";
+  field.dispatchEvent(new Event("input", { bubbles: true }));
   await flush();
   expect(host.querySelectorAll("tbody [data-row-id]")).toHaveLength(1);
-  expect(search.value).toBe("Alpha");
+  expect(field.value).toBe("Alpha");
   decoration.value = "second";
   await flush();
-  expect(search.value).toBe("Alpha");
-  expect(host.querySelector('input[type="search"]')).toBe(search);
+  expect(field.value).toBe("Alpha");
+  expect(host.querySelector('input[type="search"]')).toBe(field);
 });

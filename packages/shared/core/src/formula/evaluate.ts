@@ -243,6 +243,22 @@ function shiftDecimal(value: number, places: number): number {
   return Number(`${digits}e${Number(exponent) + places}`);
 }
 
+/** Digits a spreadsheet keeps; a double holds any decimal of this length. */
+const SIGNIFICANT_DIGITS = 15;
+
+/**
+ * Round a magnitude half up on its first 15 digits, which drops the error a
+ * product carries: `4.5 * 0.15` is stored as 0.6749999999999999. A number
+ * with more whole digits than that has no fraction worth dropping.
+ */
+function roundHalfUp(magnitude: number): number {
+  return Math.round(
+    magnitude < 10 ** SIGNIFICANT_DIGITS
+      ? Number(magnitude.toPrecision(SIGNIFICANT_DIGITS))
+      : magnitude
+  );
+}
+
 /**
  * Round to a number of places, propagating either operand's error. Halves go
  * away from zero, as a spreadsheet's do; `Math.round` alone sends -2.5 to -2.
@@ -253,7 +269,7 @@ function round(value: FormulaValue, places: FormulaValue): FormulaValue {
   const b = asNumber(places);
   if (b.kind !== "number") return b;
   const whole = Math.trunc(b.value);
-  const rounded = Math.round(shiftDecimal(Math.abs(a.value), whole));
+  const rounded = roundHalfUp(shiftDecimal(Math.abs(a.value), whole));
   return realResult(Math.sign(a.value) * shiftDecimal(rounded, -whole));
 }
 
@@ -347,8 +363,16 @@ const FUNCTIONS: Record<
     FORMULA_BLANK,
 };
 
+/** Text with nothing in it: `""`, which no number equals. */
+function isEmptyText(value: FormulaValue): boolean {
+  return value.kind === "text" && value.value.trim() === "";
+}
+
 /** Compare two values the way a spreadsheet does — numbers if both are. */
 function compare(left: FormulaValue, right: FormulaValue): number {
+  if (isEmptyText(left) || isEmptyText(right)) {
+    return textOf(left).localeCompare(textOf(right));
+  }
   const a = asNumber(left);
   const b = asNumber(right);
   if (a.kind === "number" && b.kind === "number") return a.value - b.value;

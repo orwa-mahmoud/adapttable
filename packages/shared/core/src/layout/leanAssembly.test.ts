@@ -5,18 +5,21 @@
  * to hold is that they behave — and that a composed feature's own
  * implementation replaces exactly the entry it supplies and nothing else.
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ColumnMetadata } from "../contracts/columns";
+import { resetDevWarnings } from "../utils/devWarn";
 import {
+  type AssemblyFns,
   bodyRowEntries,
+  COLUMN_GROUPS_NEED_FEATURE,
   columnSelectLabel,
   filterDefForColumn,
-  isExtraEntry,
   LEAN_ASSEMBLY,
   pinnedRowPart,
   resolveAssembly,
   rowFlashSignature,
+  rowReorderDropCellStyle,
   rowReorderDropStyle,
 } from "./leanAssembly";
 
@@ -113,6 +116,47 @@ describe("the lean extra-row splicing", () => {
   });
 });
 
+describe("column groups without their feature", () => {
+  beforeEach(() => {
+    resetDevWarnings();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    resetDevWarnings();
+  });
+
+  const plan = (...args: Parameters<AssemblyFns<Row>["groupedHeaderPlan"]>) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    return {
+      header: resolveAssembly<Row>().groupedHeaderPlan(...args),
+      warned: warn.mock.calls.map(([message]) => String(message)),
+    };
+  };
+  const missing = [expect.stringContaining(COLUMN_GROUPS_NEED_FEATURE)];
+
+  it("draw a flat header and say which feature is missing", () => {
+    const grouped = COLUMNS.map((column) => ({ ...column, group: "People" }));
+    expect(plan(grouped)).toEqual({ header: null, warned: missing });
+  });
+
+  it("say so for a column tree too, whose groups are declared apart", () => {
+    const groups = new Map([["people", { align: "start" as const }]]);
+    expect(plan(COLUMNS, [], false, groups)).toEqual({
+      header: null,
+      warned: missing,
+    });
+  });
+
+  it("say nothing when no column is in a group", () => {
+    const ungrouped = COLUMNS.map((column) => ({ ...column, group: "" }));
+    expect(plan(COLUMNS, [], false, new Map())).toEqual({
+      header: null,
+      warned: [],
+    });
+    expect(plan(ungrouped).warned).toEqual([]);
+  });
+});
+
 describe("resolveAssembly", () => {
   it("replaces only what a composed feature supplies", () => {
     const buildBodyCells = () => new Map();
@@ -174,20 +218,26 @@ describe("rowFlashSignature", () => {
   });
 });
 
-describe("isExtraEntry", () => {
-  it("recognises the two host-injected kinds and nothing else", () => {
-    expect(isExtraEntry({ kind: "separator" })).toBe(true);
-    expect(isExtraEntry({ kind: "fullWidth" })).toBe(true);
-    expect(isExtraEntry({ kind: "row" })).toBe(false);
-    expect(isExtraEntry({ key: "r1" })).toBe(false);
-  });
-});
-
 describe("pinnedRowPart", () => {
   it("names the part only for a pinned row", () => {
     expect(pinnedRowPart("top")).toBe("pinned-top");
     expect(pinnedRowPart("bottom")).toBe("pinned-bottom");
     expect(pinnedRowPart(undefined)).toBeUndefined();
+  });
+});
+
+describe("rowReorderDropCellStyle", () => {
+  it("draws the row's drop edge on a cell, and both edges for a drop inside", () => {
+    expect(rowReorderDropCellStyle(undefined)).toBeUndefined();
+    expect(rowReorderDropCellStyle("before")).toEqual({
+      boxShadow: "inset 0 2px 0 0 currentColor",
+    });
+    expect(rowReorderDropCellStyle("after")).toEqual({
+      boxShadow: "inset 0 -2px 0 0 currentColor",
+    });
+    expect(rowReorderDropCellStyle("inside")).toEqual({
+      boxShadow: "inset 0 2px 0 0 currentColor, inset 0 -2px 0 0 currentColor",
+    });
   });
 });
 
@@ -212,10 +262,15 @@ describe("rowReorderDropStyle", () => {
     expect(rowReorderDropStyle({ "data-drop": "inside" }).boxShadow).toBe(
       "inset 0 0 0 2px currentColor"
     );
-    expect(rowReorderDropStyle({})).toEqual({
-      opacity: undefined,
-      boxShadow: undefined,
-    });
+  });
+
+  it("leaves a row's own shadow and opacity alone while nothing is dragged", () => {
+    const own = { boxShadow: "0 0 4px red", opacity: 0.8 };
+    expect({ ...own, ...rowReorderDropStyle({}) }).toEqual(own);
+    expect({
+      ...own,
+      ...rowReorderDropStyle({ "data-drop": "before" }),
+    }).toHaveProperty("opacity", own.opacity);
   });
 });
 

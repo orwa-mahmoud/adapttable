@@ -90,23 +90,6 @@ export function measureItemsPerLine(
 }
 
 /**
- * How many items fit on one line, from the line's width, one item's width and
- * the gap between items, in pixels. For a layout drawn line by line, where
- * the items' tops cannot show it. At least 1.
- *
- * @public
- */
-export function itemsPerLineByWidth(
-  lineWidth: number,
-  itemWidth: number,
-  gap: number
-): number {
-  if (itemWidth <= 0) return 1;
-  const fits = Math.floor((lineWidth + gap + 0.5) / (itemWidth + gap));
-  return Math.max(fits, 1);
-}
-
-/**
  * How many lines `count` items fill at `perLine` a line.
  *
  * @public
@@ -122,6 +105,32 @@ export function lineCount(count: number, perLine: number): number {
  */
 export function lineOfIndex(index: number, perLine: number): number {
   return Math.floor(index / Math.max(perLine, 1));
+}
+
+/**
+ * The one item Tab stops at: the last one focused, else the first item drawn
+ * when a scroll has taken that one out of the window.
+ *
+ * @param last - The item focused last.
+ * @param count - How many items the layout holds.
+ * @param perLine - Items on one line.
+ * @param lines - The lines a windowed layout draws; `undefined` when it draws
+ *   every item.
+ * @returns The item's index.
+ *
+ * @public
+ */
+export function tabStopItem(
+  last: number,
+  count: number,
+  perLine: number,
+  lines: readonly number[] | undefined
+): number {
+  const item = Math.min(last, Math.max(count - 1, 0));
+  const first = lines?.[0];
+  return first === undefined || lines?.includes(lineOfIndex(item, perLine))
+    ? item
+    : first * Math.max(perLine, 1);
 }
 
 /**

@@ -22,9 +22,8 @@ import { attachIncrementalView } from "./incrementalView";
 import { rowPatchLogStartsAt } from "./patch";
 import {
   definedConfigPatch,
-  hasFilter,
-  queryConfigFingerprint,
   rowMatcher,
+  sameQuery,
   sortLevels,
   sortValueReader,
 } from "./rowQuery";
@@ -207,13 +206,47 @@ function compareEntries<TRow>(
 }
 
 /**
+ * `entries` in the order to start sorting them from: the one they had when
+ * `last` sorted the same column first, then the rows it does not place. A
+ * sort that starts close to its result, as when a direction turns or a few
+ * rows change, makes about one comparison a row.
+ */
+function fromLastOrder<TRow>(
+  entries: SortEntry<TRow>[],
+  levels: readonly SortLevel[],
+  last: Evaluation<TRow> | undefined
+): SortEntry<TRow>[] {
+  const before = last?.entries;
+  if (!before || sortLevels(last.config)[0]?.key !== levels[0]?.key) {
+    return entries;
+  }
+  // Fewer rows, or twice as many, are another selection of the data, where
+  // the old positions name other rows.
+  const added = entries.length - before.length;
+  if (added < 0 || added > before.length) return entries;
+  // A patch leaves positions of earlier rows in the kept entries, so one may
+  // be missing, past the end or there twice.
+  const placed = new Uint8Array(entries.length);
+  const ordered: SortEntry<TRow>[] = [];
+  const place = (entry: SortEntry<TRow> | undefined) => {
+    if (!entry || placed[entry.index]) return;
+    placed[entry.index] = 1;
+    ordered.push(entry);
+  };
+  for (const { index } of before) place(entries[index]);
+  entries.forEach(place);
+  return ordered;
+}
+
+/**
  * `filtered` in sorted order, as entries; ties in source order. A one-level
  * sort compares entries as the shared single-key comparator does.
  */
 function sortedEntries<TRow>(
   filtered: readonly TRow[],
   levels: readonly SortLevel[],
-  config: IncrementalViewConfig<TRow>
+  config: IncrementalViewConfig<TRow>,
+  last: Evaluation<TRow> | undefined
 ): SortEntry<TRow>[] {
   const [only] = levels;
   const compare =
@@ -223,9 +256,8 @@ function sortedEntries<TRow>(
       : (a: SortEntry<TRow>, b: SortEntry<TRow>) =>
           compareEntries(levels, a, b) || a.index - b.index;
   const readers = sortReaders(levels, config);
-  return filtered
-    .map((row, index) => entryOf(row, index, readers))
-    .sort(compare);
+  const entries = filtered.map((row, index) => entryOf(row, index, readers));
+  return fromLastOrder(entries, levels, last).sort(compare);
 }
 
 /**
@@ -291,18 +323,23 @@ function mergedEntries<TRow>(
   return merged;
 }
 
-/** Evaluate `rows` under `config` from nothing. */
+/**
+ * Evaluate `rows` under `config` from nothing. `last`, how the table was
+ * evaluated before, only says where a sort starts.
+ */
 export function evaluateRows<TRow>(
   rows: readonly TRow[],
   config: IncrementalViewConfig<TRow>,
-  stage: DerivedStage<TRow> | undefined
+  stage: DerivedStage<TRow> | undefined,
+  last?: Evaluation<TRow>
 ): IncrementalView<TRow> {
-  const filtered = hasFilter(config)
-    ? rows.filter(rowMatcher(config))
-    : [...rows];
+  const matches = rowMatcher(config);
+  const filtered = matches ? rows.filter(matches) : [...rows];
   const levels = sortLevels(config);
   const entries =
-    levels.length > 0 ? sortedEntries(filtered, levels, config) : undefined;
+    levels.length > 0
+      ? sortedEntries(filtered, levels, config, last)
+      : undefined;
   const sorted = entries ? entries.map((entry) => entry.row) : filtered;
   return derivedRecord(rows, filtered, sorted, {
     config,
@@ -409,22 +446,19 @@ export function applyPatchLog<TRow>(
   if (log.events.length === 0) return view;
   const { config, stage } = evaluation;
   if (!rowPatchLogStartsAt(log, view.rows)) {
-    return evaluateRows(log.rows, config, stage);
+    return evaluateRows(log.rows, config, stage, evaluation);
   }
   const rows = log.rows.length;
   if (rows >= SHARE_FROM_ROWS && log.events.length * PATCH_SHARE > rows) {
-    return evaluateRows(log.rows, config, stage);
+    return evaluateRows(log.rows, config, stage, evaluation);
   }
   const changes = netChanges(log);
-  const filtering = hasFilter(config);
-  const { before, after, entered } = changedRows(
-    changes,
-    filtering ? rowMatcher(config) : undefined
-  );
-  const { filtered, left } = filtering
+  const matches = rowMatcher(config);
+  const { before, after, entered } = changedRows(changes, matches);
+  const { filtered, left } = matches
     ? keepFiltered(view.filtered, log.rows, before, after, new Set(entered))
     : { filtered: log.rows, left: [...before] };
-  if (filtering && left.length === 0 && entered.length === 0) {
+  if (matches && left.length === 0 && entered.length === 0) {
     // Only rows the query leaves out changed: the results stand, and their
     // arrays keep pointing at the records that already show them.
     const next = record({ ...view, rows: log.rows }, evaluation);
@@ -512,8 +546,8 @@ export function reconfigureView<TRow>(
   };
   for (const key of cleared) delete merged[key];
   const { stage } = evaluation;
-  if (queryConfigFingerprint(before) !== queryConfigFingerprint(merged)) {
-    return evaluateRows(view.rows, merged, stage);
+  if (!sameQuery(before, merged)) {
+    return evaluateRows(view.rows, merged, stage, evaluation);
   }
   const rederived = stage?.rederive(view, evaluation, merged, mode);
   if (rederived) return rederived;

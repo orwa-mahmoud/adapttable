@@ -21,6 +21,7 @@ export type {
   ContextMenuSlots,
   ContextMenuSurfaceProps,
 } from "./actions/contextMenuContract";
+export { isDangerColor } from "./actions/dangerColor";
 export {
   AGENT_ALWAYS_ALLOW_STATE,
   AGENT_APPROVAL_STATE,
@@ -67,9 +68,13 @@ export {
 } from "./assistant/assistantModel";
 export {
   ASSISTANT_FLOATING_MIN_WIDTH,
+  ASSISTANT_LAUNCHER_MARK_STYLE,
+  ASSISTANT_LAUNCHER_WAITING_STYLE,
+  assistantButtonStyle,
   assistantFloatingFits,
   assistantFloatingStyle,
   assistantLauncherStyle,
+  type TableAssistantControlStyle,
   type TableAssistantPlacement,
 } from "./assistant/assistantPlacement";
 export type {
@@ -213,6 +218,7 @@ export {
   projectFeatureHosts,
   type RegisteredFeature,
 } from "./features/featureRegistration";
+export { createFillsKeeper, type SlotFillMap } from "./features/keptFills";
 export {
   createFeatureHost,
   disposeFeatureHost,
@@ -269,6 +275,7 @@ export {
   FILTER_HEADER,
   FILTER_POPOVER,
   type FilterOverlaySlotProps,
+  FILTERS_CONTROL,
   FILTERS_FORM,
   FIND_BAR,
   type FindLiveSlotProps,
@@ -448,13 +455,13 @@ export {
   cellsForRow,
   columnSelectLabel,
   extraHostFillStyle,
-  isExtraEntry,
   pinnedRowCellStyle,
   pinnedRowPart,
   pinnedRowSticky,
   REORDER_COLUMN_WIDTH,
   resolveRowStyle,
   rowPinSignature,
+  rowReorderDropCellStyle,
   rowReorderDropStyle,
   rowReorderSignature,
   rowSpanSignature,
@@ -494,6 +501,7 @@ export {
   inflateBodyCellRowSpans,
   insertExtraRows,
   insertExtrasBeforeRows,
+  isExtraEntry,
 } from "./rows/extraRows";
 export {
   orderedCardEntries,
@@ -501,6 +509,8 @@ export {
   PINNED_TOP_PART,
   pinnedRowStickyStyle,
 } from "./rows/pinnedRowChrome";
+export type { RowPositions } from "./rows/rowPositions";
+export { rowPositions } from "./rows/rowPositions";
 export { resolveRowHeight } from "./rows/rowPresentation";
 export type {
   RowMoveConfirmationProps,
@@ -681,6 +691,7 @@ export {
   type ColumnMenuOptions,
   coreBatchEditing,
   coreBulkActions,
+  coreCards,
   coreCellNavigation,
   coreCellSpan,
   coreCollapsibleColumnGroups,
@@ -718,17 +729,20 @@ export {
   type CoreRowFeatureRegistrar,
   coreRowPinning,
   coreSavedViews,
+  coreSearch,
   coreSelection,
   coreSelectionStats,
   coreSidePanel,
   coreStatusBar,
   coreTree,
   coreUndoRedoButtons,
+  coreUrlState,
   type FilterPanelOptions,
   type HeaderFilterOptions,
   type PrintOptions,
   type RowDetailOptions,
   type SelectionFeatureOptions,
+  type UrlStateOptions,
   type VirtualizeInput,
 } from "./features/coreFeatures";
 export type {
@@ -768,16 +782,24 @@ export {
   FEATURE_OWNED_OPTION_KEYS,
   type FeatureApplyInput,
   featureLabelsOf,
+  type FeatureLocaleLabels,
+  featureLocaleLabelsOf,
   type FeatureOwnedOptionKey,
   type FeaturePatch,
   getAppliedFeatures,
+  type LocalizedFeature,
   mergeFeaturePatches,
+  type NoCall,
   overlayFeatureOptions,
   type PatchFeature,
   rememberAppliedFeatures,
   resolveFeatureGrouping,
   resolveFeatureIds,
 } from "./features/featurePatch";
+export {
+  missingFeature,
+  type MissingFeatureUse,
+} from "./features/missingFeature";
 export {
   type CommandPaletteContribution,
   type ContextMenuContribution,
@@ -810,7 +832,7 @@ export {
   type FilterOptionsSource,
   type FilterType,
 } from "./filters/filterDefs";
-export type { FilterEngine } from "./filters/filterEngine";
+export type { FilterEngine, FilterRules } from "./filters/filterEngine";
 export type {
   FilterFormSource,
   FilteringContribution,
@@ -867,6 +889,7 @@ export type {
   RowGroupRef,
 } from "./grouping/groupRows";
 export { ACTION_LABELS, type ActionStrings } from "./labelGroups/actionLabels";
+export { aggregationNames } from "./labelGroups/aggregationNames";
 export {
   ASSISTANT_LABELS,
   type AssistantStrings,
@@ -899,6 +922,7 @@ export {
   type DesktopBodySlotsInput,
   desktopEdgeBodyStyle,
   desktopEdgeHeadStyle,
+  desktopFlatBodySlots,
   desktopHeadCellStyle,
   desktopHeaderLeaf,
   type DesktopHeaderLeafContext,
@@ -913,7 +937,6 @@ export {
   type DesktopStickyPlan,
   desktopStickyPlan,
   desktopTableStyle,
-  headerSortDir,
   type LeafColumn,
   type LeafSortProps,
   type WiringReorder,
@@ -949,6 +972,7 @@ export {
   cardSetSize,
   type ChromeBodyRegion,
   chromeBodyRegion,
+  chromeEmptyUnderHeader,
   chromeEmptyVariant,
   chromeFeatureNotices,
   type ChromeFeatureNoticesInput,
@@ -1130,6 +1154,7 @@ export {
   materializeWindowRows,
   measureRowDetailAsPair,
   measureWindowScrollMargin,
+  type MeasuringVirtualizer,
   pendingListSize,
   pinnedScrollRows,
   readColumnViewport,
@@ -1137,13 +1162,23 @@ export {
   RowPairMeasureController,
   rowScrollTarget,
   rowWindow,
+  shownItemSize,
   SummaryCellsCache,
+  trimItemSizes,
   virtualItemMeta,
+  type VirtualizeFeature,
   virtualizeIgnoredOnPage,
   virtualListElement,
+  watchBoxEnd,
+  type WindowableBody,
   type WindowVirtualizer,
   withSourceIndices,
 } from "./virtual/bodyWindow";
+export {
+  drawnItemSize,
+  FIRST_WINDOW_VIEWPORT_PX,
+  firstWindow,
+} from "./virtual/firstWindow";
 export { observeTablePrint } from "./virtual/nativePrint";
 export type {
   KeyedVirtualization,
@@ -1166,6 +1201,12 @@ export type { ColumnSpacerSide } from "./virtual/windowMath";
 // Building blocks every binding shares: column defaults and the data-change
 // test its table engine runs on each render.
 export {
+  cellsDrawnOutside,
+  columnValue,
+  showsNothing,
+  storedValue,
+} from "./columns/columnValue";
+export {
   cellPaintText,
   columnPathText,
   numberCellText,
@@ -1175,6 +1216,7 @@ export {
 } from "./columns/resolveColumns";
 export { isRecord } from "./utils/isRecord";
 export { retainItems, sameItems } from "./utils/sameItems";
+export { toggledItem } from "./utils/toggledItem";
 
 // One contract per feature: the options, store slices, actions, labels and
 // URL params it adds, and the types a table's feature list composes.
@@ -1290,6 +1332,8 @@ export {
   type MenuNavigationKey,
 } from "./actions/menuNavigation";
 export type { EditableColumnLike } from "./editing/cellEditing";
+export { openEditorFromCell } from "./editing/cellGesture";
+export { warnEditableWithoutWriter } from "./editing/editableWithoutWriter";
 export type {
   EditCommitSnapshot,
   EditCommitValidationFailure,
@@ -1317,6 +1361,11 @@ export type { RowPatchStreamStatus } from "./stream/status";
 export type { TableDensity } from "./url/viewStateSlices";
 
 /* ── Machinery the bindings call ── */
+export { controlName, editFieldName } from "./a11y/controlName";
+export {
+  focusAfterRemoval,
+  type FocusAfterRemovalInput,
+} from "./a11y/focusAfterRemoval";
 export type {
   TableStatusAnnouncementOptions,
   TableStatusSignature,
@@ -1404,6 +1453,7 @@ export {
   removeAggregation,
 } from "./aggregate/aggregationModel";
 export { APPROVAL_PREVIEW_LIMIT } from "./approval/approvalReview";
+export type { ColumnKeyAnnouncer } from "./columns/columnAnnouncement";
 export { columnHeaderLabel } from "./columns/columnHeader";
 export { warnDuplicateColumnKeys } from "./columns/columnKeys";
 export type {
@@ -1490,6 +1540,7 @@ export {
   sparklinePoints,
   sparklineSortValue,
 } from "./columns/sparklineGeometry";
+export { warnUnappliedColumnLayout } from "./columns/unappliedColumnLayout";
 export { MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH } from "./columns/widthBounds";
 export {
   DEFAULT_CARD_SIZE_PX,
@@ -1507,6 +1558,7 @@ export {
   isMultiSelectEditor,
   isSelectEditor,
   MULTI_SEPARATOR,
+  parseColumnDraft,
   readEditableCellValue,
   readMultiDraft,
   stepEditableCell,
@@ -1522,6 +1574,7 @@ export {
   dirtyCellView,
   dirtyMarkerView,
 } from "./editing/dirtyCells";
+export { trackDirtyCell } from "./editing/dirtySave";
 export {
   beginCellEdit,
   cellEditingView,
@@ -1599,11 +1652,7 @@ export {
   validationKey,
   validationSignature,
 } from "./editing/editValidation";
-export {
-  parseColumnDraft,
-  rowEditingView,
-  rowEditSignature,
-} from "./editing/rowEditing";
+export { rowEditingView, rowEditSignature } from "./editing/rowEditing";
 export { cellSortValue, resolveColumnPath } from "./engine/cellValue";
 export { engineSearchText } from "./engine/searchText";
 export type {
@@ -1678,10 +1727,18 @@ export {
 } from "./filters/filterDefs";
 export {
   createFilterEngine,
+  createFilterRules,
   FILTER_ENGINE_IMPL,
+  FILTER_RULES,
   filterEngineForDeclared,
   filterEngineForWidgets,
+  filterRulesForDeclared,
 } from "./filters/filterEngine";
+export type { RelativeTokenEditor } from "./filters/filterFieldChoices";
+export {
+  filterOpOptions,
+  relativeTokenEditor,
+} from "./filters/filterFieldChoices";
 export { withFilterType } from "./filters/filterRegistry";
 export { filterTreeConditionChips } from "./filters/filterTreeChips";
 export {
@@ -1729,6 +1786,7 @@ export {
   hasActiveHeaderFilter,
   headerFilterBooleanOptions,
   headerFilterCellKind,
+  headerFilterLabel,
   headerFilterMultiModel,
   headerFilterRangeModel,
   headerFilterSelectModel,
@@ -1747,6 +1805,11 @@ export {
 export type { FilterTypeOps } from "./filters/operators";
 export { FILTER_TYPE_OPS } from "./filters/operators";
 export { readRangeWidget, writeRangeWidget } from "./filters/rangeWidget";
+export {
+  createTableFilters,
+  type TableFilters,
+  treeFilter,
+} from "./filters/tableFilters";
 export type {
   ChordKeyEvent,
   FindBarKeyEvent,
@@ -1762,6 +1825,7 @@ export {
   findMatchRow,
   handleFindBarKey,
   isFindShortcut,
+  listenForFindShortcut,
   scrollCurrentMatchIntoView,
 } from "./find/findBar";
 export type {
@@ -1774,6 +1838,11 @@ export {
   createFindController,
   readFindQuery,
 } from "./find/findController";
+export {
+  createFindFocus,
+  type FindFocusGrid,
+  type FindFocusState,
+} from "./find/findFocus";
 export {
   createFindMatcher,
   type FindMatchesOptions,
@@ -1807,6 +1876,7 @@ export { createGridFocusController } from "./focus/gridFocusController";
 export type {
   GridFocusController,
   GridFocusSnapshot,
+  GridHeaderClick,
   GridKeyEvent,
   PointerReleaseTarget,
 } from "./focus/gridNavigation";
@@ -1814,13 +1884,14 @@ export { createGridNavigation } from "./focus/gridNavigation";
 export { isGridColumnSelected } from "./focus/gridRange";
 export {
   type ItemNavigationLayout,
-  itemsPerLineByWidth,
   lineCount,
   lineItems,
   lineOfIndex,
   measureItemsPerLine,
   moveItemFocus,
+  tabStopItem,
 } from "./focus/itemNavigation";
+export { itemsPerLineByWidth } from "./focus/itemsPerLine";
 export { cellFillHandler, cellPasteHandler } from "./focus/pasteRange";
 export type { StatusBarItemsInput } from "./focus/statusBar";
 export { selectionStatParts, statusBarItems } from "./focus/statusBar";
@@ -1851,9 +1922,11 @@ export {
   removeGroupingKey,
 } from "./grouping/groupingPanelModel";
 export {
+  groupFunctionsAnew,
   groupingCollapseCommands,
   groupingShowMoreAction,
   projectedGroupingSource,
+  rememberedGroupTotals,
 } from "./grouping/groupingProjection";
 export type {
   GroupedRowModelOptions,
@@ -1884,6 +1957,17 @@ export {
 export { groupAggregateNode, groupLeafCount } from "./grouping/groupRowLayout";
 export { applyGroupLeafSelection } from "./grouping/groupSelection";
 export { defaultLabels } from "./labels";
+export {
+  CARD_CELL_STYLE,
+  CARD_COLUMN_STYLE,
+  CARD_GRID_COLUMNS,
+  CARD_GRID_STYLE,
+  CARD_LINE_ATTRIBUTE,
+  CARD_MIN_WIDTH_REM,
+  cardListStyle,
+  FULL_LINE_STYLE,
+  LINE_START_STYLE,
+} from "./layout/cardGrid";
 export {
   DEFAULT_DENSITY,
   requestDensityChange,
@@ -1933,12 +2017,20 @@ export {
 export type { ClickedOpener } from "./overlays/clickedOpener";
 export { watchClickedOpener } from "./overlays/clickedOpener";
 export { isElementShowing, shouldEscapeClose } from "./overlays/escapeClose";
+export type { PlaceFloatingMenu } from "./overlays/floatingMenu";
+export {
+  FLOATING_MENU_STYLE,
+  floatMenu,
+  placeMenuAtPoint,
+} from "./overlays/floatingMenu";
+export { isFromPopup } from "./overlays/popupEvent";
 export { focusWasDropped, restoreFocusSoon } from "./overlays/restoreFocus";
 export {
   computePagination,
   paginationItems,
 } from "./pagination/paginationMath";
 export { PIVOT_ZONES } from "./pivot/pivotConfigModel";
+export { followPivotField } from "./pivot/pivotFieldFocus";
 export { PIVOT_GRAND_TOTAL_KEY } from "./pivot/pivotKeys";
 export type { PivotZoneEntry, PivotZoneModel } from "./pivot/pivotPanelModel";
 export {
@@ -1948,6 +2040,7 @@ export {
   pivotZoneLabel,
 } from "./pivot/pivotPanelModel";
 export type {
+  PivotLeafColumn,
   PivotLeafColumnLayout,
   PivotTableLayout,
 } from "./pivot/pivotTableLayout";
@@ -1957,6 +2050,8 @@ export {
   pivotRowIndentStyle,
   pivotTableLayout,
 } from "./pivot/pivotTableLayout";
+export type { PivotTableParts } from "./pivot/pivotTableParts";
+export { pivotTableParts } from "./pivot/pivotTableParts";
 export { pivotSlice } from "./pivot/pivotUrlSlice";
 export { type BodyRowEntry, preparedBodyEntries } from "./rows/bodyRowEntries";
 export { cellFlashAttr } from "./rows/cellFlashPaint";
@@ -2025,9 +2120,15 @@ export {
 } from "./rows/rowReorderPolicy";
 export { dispatchRowMove, rowMoveView } from "./rows/rowReorderRuntime";
 export { rowStyleArmed } from "./rows/rowStyle";
+export {
+  boundFilter,
+  joinFilters,
+  type RowFilter,
+  type RowTest,
+} from "./rows/rowTest";
 export { compareValues } from "./sort/compare";
-export { nextSort } from "./sort/cycleSort";
 export { deriveSortByOptions, toolbarSortOptions } from "./sort/sortByOptions";
+export { nextSortLevels, singleSort } from "./sort/sortLevels";
 export type {
   DataTier,
   FilterOptionsLoader,
@@ -2103,6 +2204,7 @@ export {
   INACTIVE_TIER_ROWS,
   tierRows,
 } from "./source/tableData";
+export { createViewNotifier, type ViewNotifier } from "./source/viewNotifier";
 export { createControllableStore } from "./state/controllableStore";
 export { fillSlot, tableErrorState } from "./state/errorState";
 export { collectFeatureNotices } from "./state/featureNotices";
@@ -2161,6 +2263,7 @@ export type {
   SavedViewsSnapshot,
 } from "./url/savedViewsController";
 export { createSavedViewsController } from "./url/savedViewsController";
+export { savedViewsErrorText } from "./url/savedViewsErrorText";
 export type {
   SavedViewGlyph,
   SavedViewRenameController,
@@ -2173,6 +2276,7 @@ export {
   SAVED_VIEW_GLYPH_PATHS,
   savedViewRowControls,
 } from "./url/savedViewsPanelModel";
+export { forwardUrlAdapter, givenUrlAdapter } from "./url/screenHolders";
 export { PARAM_SORT } from "./url/urlParams";
 export {
   activeRowSlice,
@@ -2187,12 +2291,22 @@ export {
   createTableViewStore,
   createUrlSliceStore,
 } from "./url/viewStateStore";
+export { isComposingKey } from "./utils/composingKey";
 export { resetDevWarnings } from "./utils/devWarn";
 export { isBrowser, safeLocalStorage } from "./utils/env";
 export { normalizeLocaleTag, resolveLocaleTag } from "./utils/localeTag";
 export { mergeProps } from "./utils/mergeProps";
 export { reportFailure } from "./utils/reportFailure";
 export { safeDecode } from "./utils/safeDecode";
+export {
+  type CoreCustomLayoutItemProps,
+  type CoreCustomLayoutView,
+  type CoreCustomLayoutVirtual,
+  type CustomLayoutLine,
+  measuredItemsPerLine,
+  pageItemsOf,
+  VIEW_ITEM_SELECTOR,
+} from "./views/customLayout";
 export {
   activeViewMode,
   BUILT_IN_VIEW_MODES,
@@ -2211,6 +2325,29 @@ export {
   type ViewsOptions,
 } from "./views/viewModes";
 export {
+  type CardGrid,
+  observeCardGrid,
+  ONE_CARD_PER_LINE,
+  readCardGrid,
+  sameCardGrid,
+} from "./virtual/cardGridReader";
+export {
+  type CardLine,
+  cardLineEstimate,
+  type CardLineItem,
+  cardLineItems,
+  type CardLineMark,
+  cardLineMark,
+  cardLineMeasure,
+  cardLineOf,
+  cardLineOverscan,
+  cardLineWindow,
+  cardRowWindow,
+  lastCardLineItem,
+  planCardLines,
+} from "./virtual/cardLines";
+export { estimateFromRowHeight } from "./virtual/itemSize";
+export {
   bindMobileCardList,
   mobileCardListStyle,
 } from "./virtual/mobileCardList";
@@ -2218,7 +2355,6 @@ export {
   resolveVirtualRows,
   virtualColumnSpan,
 } from "./virtual/virtualTableModel";
-export { estimateFromRowHeight } from "./virtual/windowMath";
 
 /* ── Types and values the binding entry's signatures hand back ── */
 export type {
@@ -2359,7 +2495,10 @@ export {
   TEXT_OPS,
 } from "./filters/operators";
 export type { RangeOp, RangeWidgetState } from "./filters/rangeWidget";
-export type { RelativePreset } from "./filters/relativeDates";
+export type {
+  RELATIVE_PRESET_LABEL_KEYS,
+  RelativePreset,
+} from "./filters/relativeDates";
 export { RELATIVE_NAMED } from "./filters/relativeDates";
 export type { CellEdit } from "./focus/cellEdits";
 export type { CellNavigationChannelsOptions } from "./focus/cellNavigationRuntime";

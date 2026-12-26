@@ -36,7 +36,9 @@ useElementRef(
 </script>
 
 <template>
-  <UCard ref="card" as="article" variant="outline" v-bind="attrs" :ui="cardUi"
-    ><slot
-  /></UCard>
+  <UCard ref="card" as="article" variant="outline" v-bind="attrs" :ui="cardUi">
+    <template v-if="$slots.header" #header><slot name="header" /></template>
+    <slot />
+    <template v-if="$slots.footer" #footer><slot name="footer" /></template>
+  </UCard>
 </template>

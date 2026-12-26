@@ -69,7 +69,12 @@ export interface TreeShape<TRow> {
  *
  * @public
  */
-export interface BuildTreeEntriesOptions<TRow> extends TreeShape<TRow> {
+export interface BuildTreeEntriesOptions<TRow> extends Omit<
+  TreeShape<TRow>,
+  "getParentId"
+> {
+  /** Flat data: a row's parent id; `null` or `undefined` for a root. */
+  getParentId?: (row: TRow) => string | null | undefined;
   /** The rows, nested or flat. */
   rows: readonly TRow[];
   /** Row identity. */
@@ -97,15 +102,22 @@ export interface BuildTreeEntriesOptions<TRow> extends TreeShape<TRow> {
 export function buildTreeEntries<TRow>(
   options: BuildTreeEntriesOptions<TRow>
 ): TreeEntry<TRow>[] {
-  const {
-    rows,
-    getRowId,
-    expandedIds,
-    loadingIds,
-    getChildren,
-    getParentId,
-    hasChildren,
-  } = options;
+  return walkTree(options, (id) => options.expandedIds.has(id));
+}
+
+/** Every loaded row in render order, the rows under a closed parent included. */
+export function everyTreeEntry<TRow>(
+  options: Omit<BuildTreeEntriesOptions<TRow>, "expandedIds">
+): TreeEntry<TRow>[] {
+  return walkTree(options, () => true);
+}
+
+function walkTree<TRow>(
+  options: Omit<BuildTreeEntriesOptions<TRow>, "expandedIds">,
+  isExpanded: (id: string) => boolean
+): TreeEntry<TRow>[] {
+  const { rows, getRowId, loadingIds, getChildren, getParentId, hasChildren } =
+    options;
   // One id per row for this build: the walk, the roots and the subtree
   // lists below all ask for it, and the host's `getRowId` may not be cheap.
   const ids = new Map<TRow, string>();
@@ -123,7 +135,7 @@ export function buildTreeEntries<TRow>(
   const roots = getParentId
     ? rows.filter((row) => {
         const parent = getParentId(row);
-        return parent === undefined || !present?.has(parent);
+        return parent == null || !present?.has(parent);
       })
     : rows;
   const entries: TreeEntry<TRow>[] = [];
@@ -150,7 +162,7 @@ export function buildTreeEntries<TRow>(
       const key = idOf(row);
       const children = childrenOf(row) ?? [];
       const expandable = children.length > 0 || hasChildren?.(row) === true;
-      const expanded = expandable && expandedIds.has(key);
+      const expanded = expandable && isExpanded(key);
       entries.push({
         row,
         key,
@@ -182,14 +194,14 @@ export function buildTreeEntries<TRow>(
  */
 function childrenFromParentIds<TRow>(
   rows: readonly TRow[],
-  getParentId: ((row: TRow) => string | undefined) | undefined,
+  getParentId: BuildTreeEntriesOptions<TRow>["getParentId"],
   getRowId: (row: TRow) => string
 ): (row: TRow) => readonly TRow[] {
   if (!getParentId) return () => [];
   const byParent = new Map<string, TRow[]>();
   for (const row of rows) {
     const parent = getParentId(row);
-    if (parent === undefined) continue;
+    if (parent == null) continue;
     const siblings = byParent.get(parent) ?? [];
     siblings.push(row);
     byParent.set(parent, siblings);
@@ -270,7 +282,8 @@ export function treeCardStyle(level: number): {
 /**
  * The ARIA a table carries while its rows are a tree: a row's level, open
  * state and place among its siblings are only read inside a treegrid, which
- * counts its header row and every entry, shown or not.
+ * counts every entry, shown or not. The header row is left out, as it is from
+ * each row's `aria-rowindex` and from every other table's count.
  *
  * @param entryCount - How many tree entries the table holds; none when its
  *   rows are not a tree.
@@ -284,7 +297,7 @@ export function treeTableAria(entryCount: number | undefined): {
 } {
   return entryCount === undefined
     ? {}
-    : { role: "treegrid", "aria-rowcount": entryCount + 1 };
+    : { role: "treegrid", "aria-rowcount": entryCount };
 }
 
 /**

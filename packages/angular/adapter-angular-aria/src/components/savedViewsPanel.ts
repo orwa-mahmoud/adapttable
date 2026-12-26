@@ -6,8 +6,10 @@
  */
 import type { SavedView, TableLabels } from "@adapttable/angular";
 import {
+  AdaptFieldEscape,
   AdaptSavedViewGlyph,
   AdaptSavedViewsPanelChrome,
+  isComposingKey,
   type SavedViewsPanelSlots,
 } from "@adapttable/angular/adapter";
 import { NgTemplateOutlet } from "@angular/common";
@@ -84,6 +86,7 @@ function nameButtonStyle(isDefault: boolean): Record<string, string> {
   return {
     flex: "1 1 auto",
     minWidth: "0",
+    justifyContent: "flex-start",
     textAlign: "start",
     fontWeight: isDefault ? "600" : "400",
   };
@@ -149,6 +152,14 @@ class AdaptSavedViewsSurface {
   selector: "adapt-saved-views-row",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdaptSavedViewGlyph, NgTemplateOutlet],
+  styles: `
+    @media (max-width: 767px) {
+      [data-adapttable-part="saved-view-controls"] button {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `<div
     data-adapttable-part="saved-view-row"
     [style]="props().layout.row"
@@ -231,6 +242,7 @@ class AdaptSavedViewsRow {
 @Component({
   host: { class: "adapt-aria" },
   selector: "adapt-saved-views-input",
+  imports: [AdaptFieldEscape],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<input
     #box
@@ -238,6 +250,8 @@ class AdaptSavedViewsRow {
     [value]="props().value"
     style="flex: 1 1 auto; min-width: 0"
     (input)="changed($event)"
+    adaptFieldEscape
+    (fieldEscape)="props().onCancel()"
     (keydown)="key($event)"
   />`,
 })
@@ -258,10 +272,13 @@ class AdaptSavedViewsInput {
     this.props().onChange((event.target as HTMLInputElement).value);
   }
 
-  /** Enter keeps the name. Escape puts the old one back. */
+  /**
+   * Enter keeps the name, unless an input method is composing a word. The
+   * field takes Escape itself, ahead of the layers around the panel.
+   */
   protected key(event: KeyboardEvent): void {
+    if (isComposingKey(event)) return;
     if (event.key === "Enter") this.props().onCommit();
-    if (event.key === "Escape") this.props().onCancel();
   }
 }
 
@@ -306,6 +323,7 @@ const SLOTS: SavedViewsPanelSlots = {
     [onRemove]="onRemove()"
     [labels]="labels()"
     [footer]="footer()"
+    [error]="error()"
     [className]="className()"
     [slots]="slots"
   />`,
@@ -334,6 +352,12 @@ export class AdaptSavedViewsPanel {
 
   /** A note under the list. */
   readonly footer = input<TemplateRef<unknown> | string>();
+
+  /**
+   * The `error` of `injectSavedViews`. While there is one, a line under the
+   * views says they could not be updated.
+   */
+  readonly error = input<unknown>();
 
   /** Class on the card. */
   readonly className = input<string>();

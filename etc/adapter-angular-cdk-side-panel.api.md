@@ -7,17 +7,16 @@
 import { AdaptTableFeature } from '@adapttable/angular';
 import * as i0 from '@angular/core';
 import { InputSignal } from '@angular/core';
+import { SidePanelCloseSlotProps } from '@adapttable/angular/adapter';
+import { SidePanelFrameSlotProps } from '@adapttable/angular/adapter';
 import { SidePanelOptions } from '@adapttable/angular/features';
 import { SidePanelSlots } from '@adapttable/angular/adapter';
+import { SidePanelTabSlotProps } from '@adapttable/angular/adapter';
 import { TableLabels } from '@adapttable/angular';
-import { TemplateRef } from '@angular/core';
 
 // @public
 export class AdaptSidePanelClose {
-    readonly props: InputSignal<    {
-    readonly label: string;
-    readonly onClose: () => void;
-    }>;
+    readonly props: InputSignal<SidePanelCloseSlotProps>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptSidePanelClose, "adapt-side-panel-close", never, {
         "props": {
@@ -32,12 +31,7 @@ export class AdaptSidePanelClose {
 
 // @public
 export class AdaptSidePanelFrame {
-    readonly props: InputSignal<    {
-    readonly side: "start" | "end";
-    readonly className?: string;
-    readonly header?: TemplateRef<unknown>;
-    readonly body?: TemplateRef<unknown>;
-    }>;
+    readonly props: InputSignal<SidePanelFrameSlotProps>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptSidePanelFrame, "adapt-side-panel-frame", never, {
         "props": {
@@ -77,21 +71,7 @@ export class AdaptSidePanelLive {
 
 // @public
 export class AdaptSidePanelTab {
-    readonly props: InputSignal<    {
-    readonly panel: {
-    readonly key: string;
-    readonly label?: string;
-    };
-    readonly selected: boolean;
-    readonly buttonProps: {
-    readonly id: string;
-    readonly tabIndex: number;
-    readonly "aria-selected": boolean;
-    readonly "aria-controls": string;
-    readonly onClick: () => void;
-    readonly onKeyDown: (event: KeyboardEvent) => void;
-    };
-    }>;
+    readonly props: InputSignal<SidePanelTabSlotProps>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptSidePanelTab, "adapt-side-panel-tab", never, {
         "props": {

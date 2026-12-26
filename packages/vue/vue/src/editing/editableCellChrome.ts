@@ -4,10 +4,11 @@ import {
   type EditableCellController,
   type EditingBundle,
 } from "@adapttable/core";
-import type {
-  EditableCellActivateProps,
-  EditableCellButtonProps,
-  EditableCellSlotProps,
+import {
+  type EditableCellActivateProps,
+  type EditableCellButtonProps,
+  type EditableCellSlotProps,
+  isComposingKey,
 } from "@adapttable/core/binding";
 import {
   controllerConflictAsk,
@@ -15,6 +16,7 @@ import {
   editorKeyRestoresFocus,
   editorValidationProps,
   focusEditorOnMount,
+  isBooleanEditor,
   isEditActivateKey,
   stopEditKeys,
 } from "@adapttable/core/editing";
@@ -24,7 +26,6 @@ import {
   h,
   type MaybeRefOrGetter,
   onScopeDispose,
-  shallowRef,
   toValue,
   type VNode,
   type VNodeChild,
@@ -33,8 +34,10 @@ import {
 
 import type { ColumnDef } from "../columnDef";
 import { useInstanceId } from "../componentId";
+import { keepRowFocus } from "../keepFocusNear";
 import { scheduleTick } from "../scheduleTick";
 import { useScopeActivity } from "../store";
+import { useClearedValidation, useRevision } from "./cellScope";
 import { editableUnitModel } from "./editableUnitModel";
 import { useEditableCell } from "./editingModels";
 export type VueEditableCellProps<TRow> = EditableCellSlotProps<
@@ -84,41 +87,23 @@ export function useEditableCellModel<TRow>(
     editableUnitModel({ ...toValue(input), controller: cell.value })
   );
   const ctrl = computed(() => unit.value.controller);
-  const revision = shallowRef(0);
   // A target returning A → B → A is a new session, even when the row id matches.
-  watch(
-    () => {
-      const props = toValue(input);
-      const editing = props.editing;
-      return [
-        props.rowId,
-        props.column.key,
-        unit.value.unit,
-        editing?.state.close,
-        unit.value.unit === "cell"
-          ? editing?.state.active
-          : editing?.rowEditing?.activeRowId,
-        editing?.rowEditing?.setDraft,
-        editing?.batch?.setDraft,
-      ];
-    },
-    (next, previous) => {
-      if (next.some((value, index) => !Object.is(value, previous[index])))
-        revision.value++;
-    },
-    { flush: "sync" }
-  );
-  const clearValidation = () => {
+  const revision = useRevision(() => {
     const props = toValue(input);
-    props.editing?.validation?.clear(props.rowId, props.column.key);
-  };
-  watch(
-    active,
-    (enabled) => {
-      if (!enabled) clearValidation();
-    },
-    { flush: "sync" }
-  );
+    const editing = props.editing;
+    return [
+      props.rowId,
+      props.column.key,
+      unit.value.unit,
+      editing?.state.close,
+      unit.value.unit === "cell"
+        ? editing?.state.active
+        : editing?.rowEditing?.activeRowId,
+      editing?.rowEditing?.setDraft,
+      editing?.batch?.setDraft,
+    ];
+  });
+  const clearValidation = useClearedValidation(active, () => toValue(input));
   const prefix = useInstanceId(() => "");
   let activate: HTMLButtonElement | null = null;
   let restore = false;
@@ -173,6 +158,16 @@ export function useEditableCellModel<TRow>(
       scheduleTick(restoreFocus);
     },
     { flush: "post" }
+  );
+  // A row's editors close together, on a key or once a save is done. The field
+  // that holds focus then is still on the page: this runs before the redraw.
+  watch(
+    () => unit.value.unit === "row" && ctrl.value.mode === "editing",
+    (editing) => {
+      if (editing || !(editorNode instanceof Element)) return;
+      const held = editorNode.ownerDocument.activeElement;
+      if (editorNode.contains(held)) keepRowFocus(held);
+    }
   );
   onScopeDispose(() => {
     disposed = true;
@@ -289,7 +284,13 @@ export function useEditableCellModel<TRow>(
           // Refs arrive before mount; only focus itself requires activity.
           if (!disposed && ticket === revision.value) editorRef(node);
         },
-        onChange: controller.setDraft,
+        onChange: (value) => {
+          controller.setDraft(value);
+          // A tick is the whole edit, so it saves as leaving the cell would.
+          if (!isBooleanEditor(controller.editor)) return;
+          if (unit.value.unit === "cell") restore = true;
+          controller.commitOnBlur();
+        },
         onBlur: controller.commitOnBlur,
         onKeyDown: (event) => {
           if (!editingAllowed()) return;
@@ -297,6 +298,8 @@ export function useEditableCellModel<TRow>(
             key: event.key,
             stopPropagation: () => event.stopPropagation?.(),
           });
+          // The input method's Enter ends a word, not the edit.
+          if (isComposingKey(event)) return;
           if (unit.value.unit === "cell" && editorKeyRestoresFocus(event.key))
             restore = true;
           controller.onEditorKeyDown(event);
@@ -420,7 +423,7 @@ function idleCell<TRow>(
   ]);
 }
 function editingFrame(display: VNodeChild, editor: VNodeChild[]): VNodeChild {
-  return h("span", { style: "display: grid; min-width: 0" }, [
+  return h("span", { style: "display: grid; flex: 1 1 auto; min-width: 0" }, [
     h("span", { "aria-hidden": "true", style: EDITING_HOLD }, [display]),
     h(
       "span",
@@ -557,6 +560,8 @@ export function EditableCellChrome<TRow>(props: {
         model.unit === "batch" ? "batch-edit-cell" : undefined,
       "data-changed": model.unit === "batch" && model.changed ? "" : undefined,
       ...rootStyling(model, props.classNames),
+      // The editor takes the cell's width, not only the value's.
+      style: ctrl.mode === "editing" ? { inlineSize: "100%" } : undefined,
     },
     children
   );

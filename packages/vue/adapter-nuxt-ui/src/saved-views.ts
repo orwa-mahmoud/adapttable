@@ -1,14 +1,14 @@
 import type { StaticTableFeature, UseSavedViewsOptions } from "@adapttable/vue";
 import {
+  createKitSavedViewsPanel,
   type DataTableClassNames,
   extendFeature,
   SAVED_VIEWS_CONTROL,
-  SavedViewsPanelChrome,
   type SavedViewsPanelChromeProps,
   slotRender,
 } from "@adapttable/vue/adapter";
 import { savedViews as bindingSavedViews } from "@adapttable/vue/features";
-import { defineComponent, h, type MaybeRefOrGetter, type PropType } from "vue";
+import { h, type MaybeRefOrGetter } from "vue";
 
 import { nuxtSavedViewsPanelSlots } from "./viewControls/nuxtSavedViewsControls";
 import NuxtSavedViewsMenu from "./viewControls/NuxtSavedViewsMenu.vue";
@@ -27,51 +27,10 @@ export interface SavedViewsPanelProps extends Omit<
 }
 
 /** Native Nuxt controls over the binding's rename and ordering model. */
-export const SavedViewsPanel = /*#__PURE__*/ defineComponent(
-  (props: SavedViewsPanelProps) => {
-    const slots = nuxtSavedViewsPanelSlots(() => props.classNames ?? {});
-    return () => {
-      const { classNames, ...panelProps } = props;
-      return h(SavedViewsPanelChrome, {
-        ...panelProps,
-        className: [props.className, classNames?.viewsPanel]
-          .filter(Boolean)
-          .join(" "),
-        slots,
-      });
-    };
-  },
-  {
-    name: "SavedViewsPanel",
-    props: {
-      views: { type: Array as PropType<SavedViewsPanelProps["views"]> },
-      onApply: { type: Function as PropType<SavedViewsPanelProps["onApply"]> },
-      onRename: {
-        type: Function as PropType<SavedViewsPanelProps["onRename"]>,
-      },
-      onMove: { type: Function as PropType<SavedViewsPanelProps["onMove"]> },
-      onSetDefault: {
-        type: Function as PropType<SavedViewsPanelProps["onSetDefault"]>,
-      },
-      onRemove: {
-        type: Function as PropType<SavedViewsPanelProps["onRemove"]>,
-      },
-      labels: { type: Object as PropType<SavedViewsPanelProps["labels"]> },
-      footer: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          SavedViewsPanelProps["footer"]
-        >,
-        default: undefined,
-      },
-      className: {
-        type: String as PropType<SavedViewsPanelProps["className"]>,
-      },
-      classNames: {
-        type: Object as PropType<SavedViewsPanelProps["classNames"]>,
-      },
-    },
-  }
-);
+export const SavedViewsPanel =
+  /* @__PURE__ */ createKitSavedViewsPanel<SavedViewsPanelProps>(
+    nuxtSavedViewsPanelSlots
+  );
 
 /** The feature mounts the shared model once; Nuxt only fills its controls. */
 export function savedViews(

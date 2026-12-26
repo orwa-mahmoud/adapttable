@@ -10,6 +10,7 @@ import {
   type KitCellCheckboxProps,
   type KitCellEditorProps,
   type KitCellInputProps,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import {
   type ReactElement,
@@ -21,6 +22,12 @@ import {
 import { TextField } from "../ui";
 import { editableCellSlots } from "./kitControls";
 import { Checkbox as UiCheckbox, NativeSelect } from "./primitives";
+
+/**
+ * The body-size field in a card, where the stylesheet holds it to a 44 px
+ * touch target; the kit's smallest field in the table.
+ */
+const useFieldSize = (): "1" | "2" => (useMobileTarget() ? "2" : "1");
 
 /** The multi-select editor's options, as Base UI checkboxes. */
 function MultiSelectOption({
@@ -83,7 +90,6 @@ function Checkbox({
   onCheckedChange,
   onKeyDown,
 }: Readonly<KitCellCheckboxProps>) {
-  "use no memo";
   return (
     <UiCheckbox
       aria-label={label}
@@ -99,7 +105,6 @@ function Checkbox({
 
 /** Several choices, as a list of Base UI checkboxes. */
 function MultiSelect({ ctrl, label, onKeyDown }: Readonly<KitCellEditorProps>) {
-  "use no memo";
   return (
     <MultiSelectEditorChrome
       ctrl={ctrl}
@@ -110,18 +115,17 @@ function MultiSelect({ ctrl, label, onKeyDown }: Readonly<KitCellEditorProps>) {
   );
 }
 
-/** One choice: Base UI's select, committed as soon as it is chosen. */
+/** One choice: Base UI's select, committed once chosen or left. */
 function Select({
   ctrl,
   label,
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
   return (
     <FocusOnMount focusRef={ctrl.focusRef}>
       <NativeSelect
-        size="1"
+        size={useFieldSize()}
         width="100%"
         aria-label={label}
         data-adapttable-part="edit-cell-editor"
@@ -129,6 +133,7 @@ function Select({
         value={ctrl.draft}
         options={ctrl.selectOptions}
         onKeyDown={onKeyDown}
+        onLeave={ctrl.commitOnBlur}
         onValueChange={(value) => {
           ctrl.setDraft(value);
           ctrl.commitOnBlur();
@@ -145,14 +150,13 @@ function Input({
   type,
   onKeyDown,
 }: Readonly<KitCellInputProps>) {
-  "use no memo";
   return (
     <FocusOnMount focusRef={ctrl.focusRef}>
       <TextField.Root
         data-adapttable-part="edit-cell-editor"
         {...aria}
         aria-label={label}
-        size="1"
+        size={useFieldSize()}
         type={type}
         value={ctrl.draft}
         onChange={(event) => ctrl.setDraft(event.target.value)}

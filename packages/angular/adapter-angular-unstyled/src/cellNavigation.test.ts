@@ -27,7 +27,12 @@ const CITIES: City[] = [
 ];
 
 const COLUMNS: ColumnDef<City>[] = [
-  { key: "name", header: "Name", accessor: (row) => row.name },
+  {
+    key: "name",
+    header: "Name",
+    sortable: true,
+    accessor: (row) => row.name,
+  },
   { key: "country", header: "Country", accessor: (row) => row.country },
 ];
 
@@ -38,7 +43,6 @@ const COLUMNS: ColumnDef<City>[] = [
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [features]="features()"
     />
   `,
@@ -98,5 +102,28 @@ describe("cellNavigation() (unstyled Angular)", () => {
     press("ArrowDown");
     await settle();
     expect(document.activeElement).toBe(cells()[3]);
+  });
+
+  it("selects a column from its header, and a sorting one with Ctrl held", async () => {
+    const { settle, onRangeChange } = await mount();
+    const headers = document.querySelectorAll<HTMLElement>(
+      '[data-adapttable-part="header-cell"]'
+    );
+    const column = (from: number, to = from) => ({
+      anchor: { row: 0, col: from },
+      head: { row: 2, col: to },
+    });
+    headers[1]!.click();
+    await settle();
+    expect(onRangeChange).toHaveBeenLastCalledWith(column(1));
+    onRangeChange.mockClear();
+    headers[0]!.click();
+    await settle();
+    expect(onRangeChange).not.toHaveBeenCalled();
+    headers[0]!.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, ctrlKey: true })
+    );
+    await settle();
+    expect(onRangeChange).toHaveBeenLastCalledWith(column(1, 0));
   });
 });

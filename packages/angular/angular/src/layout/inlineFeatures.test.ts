@@ -2,11 +2,13 @@
 
 import { rowPinning } from "@adapttable/angular-unstyled/row-pinning";
 import { selection } from "@adapttable/angular-unstyled/selection";
+import type { SelectionContribution } from "@adapttable/core";
 import { Component, computed, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect, it, vi } from "vitest";
 
 import { AdaptDataTable } from "../../../adapter-angular-unstyled/src/dataTable";
+import type { AdaptTableFeature } from "../index";
 
 function checkbox(root: HTMLElement, id: string): HTMLInputElement | null {
   return root.querySelector<HTMLInputElement>(
@@ -26,7 +28,6 @@ it("takes a new controlled selection and keeps pins when inline features are reo
         [data]="rows"
         [columns]="columns"
         [rowKey]="rowKey"
-        [urlSync]="false"
         [forceMobile]="false"
         [features]="features()"
       />
@@ -88,7 +89,6 @@ it("reads a replaced selection declaration without remounting", async () => {
         [data]="rows"
         [columns]="columns"
         [rowKey]="rowKey"
-        [urlSync]="false"
         [forceMobile]="false"
         [features]="features()"
       />
@@ -164,5 +164,48 @@ it("reads a replaced selection declaration without remounting", async () => {
   expect(named).toContain("Ada");
   expect(named).toContain("Grace");
   expect(second).toHaveBeenCalledTimes(1);
+  fixture.destroy();
+});
+
+it("tells the assistant which id each row is selected by", async () => {
+  let selectionOf: () => SelectionContribution | undefined = () => undefined;
+  const reader: AdaptTableFeature = {
+    id: "reader",
+    mount: ({ runtime }) => {
+      selectionOf = () => runtime.view()?.selection;
+    },
+  };
+
+  @Component({
+    imports: [AdaptDataTable],
+    template: `
+      <adapt-data-table
+        [data]="rows"
+        [columns]="[{ key: 'name' }]"
+        [rowKey]="rowKey"
+        [forceMobile]="false"
+        [features]="features"
+      />
+    `,
+  })
+  class Host {
+    readonly rows = [
+      { id: "ada", name: "Ada" },
+      { id: "grace", name: "Grace" },
+    ];
+    readonly rowKey = (row: { id: string }) => row.id;
+    readonly features = [
+      selection({ getId: (row: { name: string }) => row.name }),
+      reader,
+    ];
+  }
+
+  const fixture = TestBed.createComponent(Host);
+  fixture.autoDetectChanges();
+  await fixture.whenStable();
+  const ids = fixture.componentInstance.rows.map((row) =>
+    selectionOf()?.getId?.(row)
+  );
+  expect(ids).toEqual(["Ada", "Grace"]);
   fixture.destroy();
 });

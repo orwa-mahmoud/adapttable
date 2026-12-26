@@ -11,7 +11,6 @@ import {
   createVNode,
   defineComponent,
   h,
-  type PropType,
   type SetupContext,
   shallowRef,
   watch,
@@ -104,45 +103,32 @@ const Multi = defineComponent(
   },
   {
     name: "ShadcnHeaderMulti",
-    props: {
-      label: { type: String as PropType<MultiProps["label"]> },
-      summary: { type: String as PropType<MultiProps["summary"]> },
-      options: { type: Array as PropType<MultiProps["options"]> },
-      selected: { type: Array as PropType<MultiProps["selected"]> },
-      className: { type: String as PropType<MultiProps["className"]> },
-      menuClassName: { type: String as PropType<MultiProps["menuClassName"]> },
-      onToggle: { type: Function as PropType<MultiProps["onToggle"]> },
-      dir: { type: String as PropType<MultiProps["dir"]> },
-    },
+    props: [
+      "label",
+      "summary",
+      "options",
+      "selected",
+      "className",
+      "menuClassName",
+      "onToggle",
+      "dir",
+    ],
   }
 );
-const propNames = {
-  def: { type: Object as PropType<FilterHeaderControlOptions<unknown>["def"]> },
-  source: {
-    type: Object as PropType<FilterHeaderControlOptions<unknown>["source"]>,
-  },
-  labels: {
-    type: Object as PropType<FilterHeaderControlOptions<unknown>["labels"]>,
-  },
-  registry: {
-    type: Object as PropType<FilterHeaderControlOptions<unknown>["registry"]>,
-  },
-  className: {
-    type: String as PropType<FilterHeaderControlOptions<unknown>["className"]>,
-  },
-  menuClassName: {
-    type: String as PropType<
-      FilterHeaderControlOptions<unknown>["menuClassName"]
-    >,
-  },
-  closeOnSelect: {
-    type: Boolean as PropType<
-      FilterHeaderControlOptions<unknown>["closeOnSelect"]
-    >,
-    default: undefined,
-  },
-  dir: { type: String as PropType<FilterHeaderControlOptions<unknown>["dir"]> },
-};
+/** Written bare in a template, a boolean prop is true. */
+const declaredProps = {
+  def: null,
+  source: null,
+  labels: null,
+  registry: null,
+  className: null,
+  menuClassName: null,
+  closeOnSelect: { type: Boolean, default: undefined },
+  dir: null,
+} satisfies Record<keyof FilterHeaderControlOptions<unknown>, unknown>;
+const propNames = Object.keys(
+  declaredProps
+) as (keyof FilterHeaderControlOptions<unknown>)[];
 const HeaderControlPresentation = defineComponent(
   (props: FilterHeaderControlOptions<unknown>) => {
     const model = useFilterHeaderControl(() => props);
@@ -184,7 +170,7 @@ const HeaderControlPresentation = defineComponent(
     };
     return () => FilterHeaderControlChrome({ model: model.value, controls });
   },
-  { name: "ShadcnFilterHeaderControl", props: propNames }
+  { name: "ShadcnFilterHeaderControl", props: declaredProps }
 );
 
 export const FilterHeaderControl = /* @__PURE__ */ withProps(
@@ -197,5 +183,5 @@ export const FilterHeaderControl = /* @__PURE__ */ withProps(
       ...props,
     });
   },
-  Object.keys(propNames) as (keyof FilterHeaderControlOptions<unknown>)[]
+  propNames
 );

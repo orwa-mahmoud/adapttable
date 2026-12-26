@@ -4,7 +4,7 @@ import {
   type QueryFilterGroup,
 } from "@adapttable/core";
 import { withFilterType } from "@adapttable/core/binding";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { type ChangeEvent, useState } from "react";
 import { describe, expect, it } from "vitest";
 
@@ -195,8 +195,10 @@ describe("FilterTreeChrome", () => {
     fireEvent.change(screen.getByLabelText("Relative"), {
       target: { value: "last" },
     });
-    fireEvent.change(screen.getByLabelText("N"), { target: { value: "14" } });
-    expect(screen.getByLabelText("N")).toHaveValue(14);
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Value" }), {
+      target: { value: "14" },
+    });
+    expect(screen.getByRole("spinbutton", { name: "Value" })).toHaveValue(14);
   });
 
   it("starts from Add group and a list operator", () => {
@@ -294,5 +296,32 @@ describe("FilterTreeChrome", () => {
     expect(
       screen.getByRole("option", { name: "soundsLike" })
     ).toBeInTheDocument();
+  });
+});
+
+/** The next frame, by which the focus has settled. */
+const nextFrame = () =>
+  act(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+      })
+  );
+
+describe("the focus after a part of the tree is removed", () => {
+  it("stays in the builder", async () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByText("Advanced"));
+    fireEvent.click(screen.getByRole("button", { name: "Add condition" }));
+    const remove = screen.getByRole("button", { name: "Remove condition" });
+    act(() => remove.focus());
+    fireEvent.click(remove);
+    await nextFrame();
+    expect(remove).not.toBeInTheDocument();
+    expect(
+      document
+        .querySelector('[data-adapttable-part="filter-tree"]')!
+        .contains(document.activeElement)
+    ).toBe(true);
   });
 });

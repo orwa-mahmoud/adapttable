@@ -1,14 +1,12 @@
 <ng-template #launcherContent>
-  <span
-    data-adapttable-part="assistant-launcher-mark"
-    style="display: flex; font-size: 1.85em"
+  <span data-adapttable-part="assistant-launcher-mark" [style]="launcherMark"
     ><adapt-speaker-mark [avatar]="props().avatars?.assistant" />
     @if (props().approval) {
       <span
         data-adapttable-part="assistant-launcher-waiting"
         aria-hidden="true"
-      >
-        •</span
+        [style]="launcherWaiting"
+        >•</span
       >
     }
   </span>
@@ -31,9 +29,6 @@
     }
   }
 </ng-template>
-@if (modalSheet(); as modal) {
-  <ng-container [adaptControl]="slots().Sheet" [adaptControlProps]="modal" />
-}
 <span
   #launcherAnchor
   data-adapttable-part="assistant-launcher-anchor"
@@ -50,6 +45,7 @@
 <ng-template #contents>
   <div
     #surface
+    adaptComposingKeys
     data-adapttable-part="assistant-surface"
     [attr.dir]="props().dir"
     [style.--adapttable-assistant-accent]="props().accent"
@@ -147,7 +143,12 @@
         #conversation
         data-adapttable-part="assistant-conversation"
         [hidden]="!!review() && expanded()"
-        style="height: 100%; overflow-y: auto; overflow-x: hidden"
+        style="
+          position: relative;
+          height: 100%;
+          overflow-y: auto;
+          overflow-x: hidden;
+        "
         (scroll)="scroll.onScroll()"
       >
         <ul
@@ -214,6 +215,9 @@
               data-adapttable-part="assistant-approval"
               style="
                 flex: 0 0 auto;
+                box-sizing: border-box;
+                max-block-size: 70%;
+                overflow-y: auto;
                 border-block-start: 1px solid;
                 border-color: inherit;
                 padding: 0.5em 0;
@@ -246,7 +250,10 @@
           style="
             position: absolute;
             inset-block-end: 0.5em;
-            inset-inline-start: 50%;
+            inset-inline: 0;
+            inline-size: fit-content;
+            max-inline-size: 100%;
+            margin-inline: auto;
           "
           ><ng-container
             [adaptControl]="slots().Button"
@@ -255,7 +262,11 @@
       }
     </div>
     @if (props().assistant.error !== undefined) {
-      <p data-adapttable-part="assistant-error" role="alert">
+      <p
+        data-adapttable-part="assistant-error"
+        role="alert"
+        style="overflow-wrap: anywhere"
+      >
         {{ error() }}
       </p>
     } @else if (rejoinable()) {
@@ -287,4 +298,8 @@
       [adaptControlProps]="surface"
     />
   }
+}
+<!-- Last, so the review stands above a surface that is modal too. -->
+@if (modalSheet(); as modal) {
+  <ng-container [adaptControl]="slots().Sheet" [adaptControlProps]="modal" />
 }

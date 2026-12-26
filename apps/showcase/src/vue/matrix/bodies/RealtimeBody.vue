@@ -8,6 +8,7 @@ import {
   applyRowPatchesWithLog,
   type RowPatchEvent,
   rowPatchLog,
+  type TableQuery,
 } from "@adapttable/core";
 import { useChangedCellFlash, useRowPatchStream } from "@adapttable/vue/stream";
 import { shallowRef } from "vue";
@@ -30,6 +31,7 @@ import {
   rowKey,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 
@@ -46,8 +48,8 @@ const columns = peopleColumns(kit);
 let sortDir: "asc" | "desc" = "desc";
 
 /** Keep the patcher's direction the table's own. */
-function followSort(query: { readonly sortDir?: string }): void {
-  sortDir = query.sortDir === "asc" ? "asc" : "desc";
+function followSort(query: TableQuery): void {
+  sortDir = query.sortLevels[0]?.dir === "asc" ? "asc" : "desc";
 }
 const rows = shallowRef<readonly Person[]>(rosterFor("realtime"));
 const running = shallowRef(realtimeStartsLive());
@@ -108,8 +110,7 @@ function applyNext(): void {
       }}</span>
     </div>
     <div class="mx-demo__body">
-      <component
-        :is="kit.DataTable"
+      <KitTable
         v-bind="TABLE_PRESENTATION"
         table-label="Live people"
         :url-sync="false"

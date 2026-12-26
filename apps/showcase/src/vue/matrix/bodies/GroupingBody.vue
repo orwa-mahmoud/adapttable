@@ -14,9 +14,11 @@ import {
 import {
   PEOPLE_GROUPING,
   peopleColumns,
+  type Person,
   rowKey,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 
@@ -31,7 +33,7 @@ const mobile = shallowRef(false);
 const pageFeatures = [
   kit.groupingPanel([...PEOPLE_GROUP_BY], PEOPLE_GROUPING),
   kit.columnMenu(),
-  kit.exportCsv(GROUPED_XLSX_EXPORT),
+  kit.exportCsv<Person>(GROUPED_XLSX_EXPORT),
 ];
 const chrome = pageChromeFeatures(kit, { urlKey: "grp" });
 const features = [...pageFeatures, ...chrome];
@@ -65,8 +67,7 @@ const features = [...pageFeatures, ...chrome];
     </div>
     <div class="mx-demo__body">
       <div :class="{ 'phone-frame': mobile }">
-        <component
-          :is="kit.DataTable"
+        <KitTable
           v-bind="TABLE_PRESENTATION"
           table-label="People"
           url-key="grp"

@@ -28,7 +28,10 @@ columns rather than one cell. Cells carrying a tab, a newline or a quote are
 quoted the way those applications quote them.
 
 Values resolve exactly as an export's do, `exportValue` included, so a copy and
-a downloaded file cannot disagree about what a cell contains.
+a downloaded file cannot disagree about what a cell contains. A date is copied as
+the day the cell shows, with its time when it has one: `2026-03-15 09:30`.
+Several choices are copied as a list, `New, Hot`, which pastes back as the same
+choices.
 
 **Ctrl/Cmd+X** copies the same text and then calls `cellNavigation({ onCut })` with the range. The table
 clears nothing itself: what "cut" removes is your decision, and a cut that
@@ -67,8 +70,8 @@ import { editing } from "@adapttable/mantine/editing";
 ```
 
 That is the whole wiring: a table that can be edited can be pasted into. Each
-edit is the same thing an inline commit produces — same `parseValue`, same
-shape, same handler — so paste is not a second editing route, and whatever you
+edit is the same thing an inline commit produces — same value, same shape, same
+handler — so paste is not a second editing route, and whatever you
 wrap around a single-cell commit already covers a paste of two hundred.
 
 To take the batch whole instead — one server round trip, one undo entry — set
@@ -91,6 +94,12 @@ focused cell writes 3×2, as every spreadsheet does. Cells landing outside the
 loaded rows or the rendered columns are dropped rather than invented, and a
 column that is not `editable` is skipped — a paste is an edit, and an edit into a
 read-only column is not one.
+
+The text becomes **what typing it would commit**: the column's `parseValue` when
+it has one, else its editor's own type. A number editor receives a number, a
+boolean editor reads `TRUE` and `FALSE`, a multi-select reads its choices by value
+or label, separated by commas. Blank text clears the cell; text the editor cannot
+read, such as a word in a number column, leaves the cell as it is.
 
 The table writes nothing itself. Applying the edits stays yours, which is what
 keeps a paste undoable, validatable and cancellable on your terms. The outcome
@@ -222,8 +231,8 @@ import { selectionStats } from "@adapttable/mantine/selection-stats";
 
 > Count 12 · Sum 1,240.5 · Avg 103.4 · Min 12 · Max 900
 
-Composing `selectionStats()` also adds the row-selection checkbox column. The
-figures need `cellNavigation()`, which is what produces a cell range.
+The figures need `cellNavigation()`, which is what produces a cell range. They
+add no row checkboxes; compose [`selection()`](./selection.md) for those.
 
 The count covers every selected cell; the arithmetic covers the numeric ones,
 so a rectangle spanning a name column and a budget column still has a sum.
@@ -283,8 +292,8 @@ import { columnSelectionCheckbox } from "@adapttable/mantine/column-selection";
 ```
 
 It needs `cellNavigation()`, because that is what makes a selection exist at all;
-without it the header checkboxes do not render, and `columnSelectionCheckbox()`
-alone adds only the row-selection column. Ticking selects the column, unticking clears
+without it the header checkboxes do not render. Row checkboxes are a feature of
+their own, [`selection()`](./selection.md). Ticking selects the column, unticking clears
 — nothing selected is the only state one checkbox can return to, since a
 rectangle cannot lose a column out of its middle. A box reads as checked only
 when the selection is exactly its column: inside a wider rectangle it stays

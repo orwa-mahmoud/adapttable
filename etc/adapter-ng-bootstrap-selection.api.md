@@ -4,9 +4,11 @@
 
 ```ts
 
-import { selection } from '@adapttable/angular/features';
+import { AdaptTableFeature } from '@adapttable/angular';
+import { SelectionFeatureOptions } from '@adapttable/angular/features';
 
-export { selection }
+// @public
+export function selection<TRow = unknown>(options?: SelectionFeatureOptions<TRow>): AdaptTableFeature;
 
 // (No @packageDocumentation comment for this package)
 

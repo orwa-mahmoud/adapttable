@@ -5,10 +5,9 @@ import {
   type KitBulkButtonProps,
   type KitBulkTextProps,
 } from "@adapttable/react/adapter";
-import { isValidElement } from "react";
 
 import { Button as UiButton, Flex, Text as UiText } from "../ui";
-import { Tooltip } from "./primitives";
+import { actionColor } from "./accent";
 
 function Frame({
   count,
@@ -18,17 +17,17 @@ function Frame({
   error,
   ...rest
 }: Readonly<KitBulkBarFrameProps>) {
-  "use no memo";
   return (
     <Flex gap="2" justify="between" wrap="wrap" align="center" {...rest}>
-      {scope ? (
-        <Flex gap="2" wrap="wrap" align="center" {...scope.attributes}>
-          {scope.text}
-          {scope.button}
-        </Flex>
-      ) : (
-        count
-      )}
+      <Flex gap="2" wrap="wrap" align="center">
+        {count}
+        {scope && (
+          <Flex gap="2" wrap="wrap" align="center" {...scope.attributes}>
+            {scope.text}
+            {scope.button}
+          </Flex>
+        )}
+      </Flex>
       <Flex gap="2" wrap="wrap" align="center">
         {clear}
         {actions}
@@ -38,11 +37,12 @@ function Frame({
   );
 }
 
+/** The count is a live `output`, announced as the selection changes. */
 function Text({ kind, ...rest }: Readonly<KitBulkTextProps>) {
-  "use no memo";
-  return (
+  const text = (
     <UiText size="2" color={kind === "error" ? "red" : undefined} {...rest} />
   );
+  return kind === "count" ? <output>{text}</output> : text;
 }
 
 function Button({
@@ -54,7 +54,6 @@ function Button({
   children,
   ...rest
 }: Readonly<KitBulkButtonProps>) {
-  "use no memo";
   if (kind !== "action") {
     return (
       <UiButton
@@ -68,12 +67,10 @@ function Button({
     );
   }
   return (
-    <Tooltip label={reason ?? ""} disabled={!reason}>
-      <UiButton size="1" color={color} {...rest}>
-        {isValidElement(icon) ? icon : null}
-        {children}
-      </UiButton>
-    </Tooltip>
+    <UiButton size="1" color={actionColor(color)} title={reason} {...rest}>
+      {icon}
+      {children}
+    </UiButton>
   );
 }
 

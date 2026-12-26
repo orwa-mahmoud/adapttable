@@ -5,11 +5,12 @@
 ```ts
 
 import { NestedTableFor } from '@adapttable/react';
-import { RowDetailOptions } from '@adapttable/core';
+import { RowDetailOptions } from '@adapttable/react';
+import { RowTypedFactory } from '@adapttable/react';
 import { TableFeature } from '@adapttable/react';
 
 // @public
-export const nestedTable: <TRow>(nested: NestedTableFor<TRow>, options?: RowDetailOptions) => TableFeature<TRow>;
+export const nestedTable: RowTypedFactory<(<TRow>(nested: NestedTableFor<TRow>, options?: RowDetailOptions) => TableFeature<TRow>)>;
 
 // (No @packageDocumentation comment for this package)
 

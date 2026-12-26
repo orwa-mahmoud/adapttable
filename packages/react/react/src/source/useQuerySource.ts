@@ -19,11 +19,9 @@ import {
 
 export type { InfiniteQueryLike, PageSelector } from "@adapttable/core";
 
-import {
-  createQuerySource,
-  type QuerySource,
-  resolvePaginationMode,
-} from "@adapttable/core/binding";
+import { createQuerySource, type QuerySource } from "@adapttable/core/binding";
+
+import { useSourcePaginationMode } from "./useSourcePaginationMode";
 
 /**
  * Options for {@link useQuerySource}.
@@ -69,12 +67,15 @@ export interface UseQuerySourceOptions<
   /**
    * Static params merged into every query call (e.g. a parent scope id).
    * The live table state always wins on collision: `page`, `limit`,
-   * `search`, `sortBy`, `sortDir`, `groupBy` and `filters` come from the
+   * `search`, `sortLevels`, `groupBy` and `filters` come from the
    * table itself and can never be overridden here — seed state through
    * `defaults` instead.
    */
   baseParams?: Partial<TParams>;
-  /** Pagination mode. Defaults to `"auto"` (mobile → infinite). */
+  /**
+   * Pagination mode. Defaults to the `paginationMode` of the table that draws
+   * this source, then to `"auto"` (mobile → infinite).
+   */
   paginationMode?: PaginationMode;
   /** Final scrubber on the merged params before they reach the query. */
   sanitizeParams?: (params: Partial<TParams>) => Partial<TParams>;
@@ -147,15 +148,14 @@ export function useQuerySource<
   TPage = PaginatedResponse<TRow>,
 >(options: UseQuerySourceOptions<TRow, TParams, TPage>): TableSource<TRow> {
   // The source is mutable and must see every render's inputs; its own state
-  // re-renders through the subscription below, and the result is memoized
-  // explicitly, so the compiler's cache would only skip updates.
-  "use no memo";
+  // re-renders through the subscription below. The React Compiler leaves this
+  // hook as it is: `usePaginatedQuery` is the host's own hook, passed by name.
   const {
     usePaginatedQuery,
     selectPage,
     selectorKey,
     baseParams,
-    paginationMode = "auto",
+    paginationMode,
     sanitizeParams,
     forceMobile,
     mobileBreakpoint,
@@ -170,10 +170,14 @@ export function useQuerySource<
 
   const mediaMobile = useIsMobile(mobileBreakpoint);
   const isMobile = forceMobile ?? mediaMobile;
-  const resolvedMode = resolvePaginationMode(paginationMode, isMobile);
+  const {
+    mode: resolvedMode,
+    request: requestPaginationMode,
+    settle,
+  } = useSourcePaginationMode(paginationMode, isMobile);
 
   const state = useTableUrlStateFor(urlOptions, resolvedMode);
-  const { page, limit, search, sortBy, sortDir, groupBy } = state;
+  const { page, limit, search, groupBy } = state;
   const { groupAggregateOverrides, extra } = state;
 
   const [source] = useState<QuerySource<TRow, TParams, TPage>>(
@@ -198,23 +202,22 @@ export function useQuerySource<
   );
   const query = usePaginatedQuery(params);
   const frame = source.update({ query, selectPage, selectorKey });
-  const { rows, total, facets, groupAggregations } = frame;
+  const { rows, total, pageCount, facets, groupAggregations } = frame;
   // Once React accepts the render: record the cursor, restart a stale trail,
   // settle the aggregate operations and clamp a page past the end.
   useEffect(() => {
-    source.commit();
+    if (settle(page, state.setPage)) source.commit();
   });
   const { fetchNextPage, refetch } = source;
 
   // Memoised so the returned source keeps its identity across unrelated
-  // renders — a fresh object every render defeated downstream memoization
-  // (this hook opts out of the React Compiler, so it memoizes by hand).
+  // renders: a fresh object every render defeats downstream memoization.
   // The mutators are destructured because the url-state RESULT object is
   // itself fresh every render; its members are the stable parts.
   const {
     setPage,
     setLimit,
-    setSort,
+    setSortLevels,
     setGroupBy,
     initializeGroupBy,
     setGroupAggregateOverrides,
@@ -231,6 +234,7 @@ export function useQuerySource<
     () => ({
       rows,
       total,
+      pageCount,
       isLoading: query.isLoading,
       isFetching: query.isFetching,
       isFetchingNextPage: frame.isFetchingNextPage,
@@ -239,12 +243,11 @@ export function useQuerySource<
       error: query.error,
       refetch,
       paginationMode: resolvedMode,
+      requestPaginationMode,
       page,
       limit,
       defaultLimit: state.defaultLimit,
       search,
-      sortBy,
-      sortDir,
       groupBy,
       groupAggregateOverrides,
       groupAggregations,
@@ -257,7 +260,7 @@ export function useQuerySource<
       filterTree: state.filterTree,
       setPage,
       setLimit,
-      setSort,
+      setSortLevels,
       setGroupBy,
       initializeGroupBy,
       setGroupAggregateOverrides,
@@ -273,6 +276,7 @@ export function useQuerySource<
     [
       rows,
       total,
+      pageCount,
       query.isLoading,
       query.isFetching,
       frame.isFetchingNextPage,
@@ -281,12 +285,11 @@ export function useQuerySource<
       query.error,
       refetch,
       resolvedMode,
+      requestPaginationMode,
       page,
       limit,
       state.defaultLimit,
       search,
-      sortBy,
-      sortDir,
       groupBy,
       groupAggregateOverrides,
       groupAggregations,
@@ -297,7 +300,7 @@ export function useQuerySource<
       state.filterTree,
       setPage,
       setLimit,
-      setSort,
+      setSortLevels,
       setGroupBy,
       initializeGroupBy,
       setGroupAggregateOverrides,

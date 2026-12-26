@@ -46,6 +46,10 @@
       "types": "./dist/types/adapttable-ng-zorro-bulk-actions.d.ts",
       "default": "./dist/fesm2022/adapttable-ng-zorro-bulk-actions.mjs"
     },
+    "./cards": {
+      "types": "./dist/types/adapttable-ng-zorro-cards.d.ts",
+      "default": "./dist/fesm2022/adapttable-ng-zorro-cards.mjs"
+    },
     "./cell-navigation": {
       "types": "./dist/types/adapttable-ng-zorro-cell-navigation.d.ts",
       "default": "./dist/fesm2022/adapttable-ng-zorro-cell-navigation.mjs"
@@ -109,6 +113,10 @@
     "./fit-columns": {
       "types": "./dist/types/adapttable-ng-zorro-fit-columns.d.ts",
       "default": "./dist/fesm2022/adapttable-ng-zorro-fit-columns.mjs"
+    },
+    "./search": {
+      "types": "./dist/types/adapttable-ng-zorro-search.d.ts",
+      "default": "./dist/fesm2022/adapttable-ng-zorro-search.mjs"
     },
     "./selection": {
       "types": "./dist/types/adapttable-ng-zorro-selection.d.ts",
@@ -198,6 +206,10 @@
       "types": "./dist/types/adapttable-ng-zorro-tree.d.ts",
       "default": "./dist/fesm2022/adapttable-ng-zorro-tree.mjs"
     },
+    "./url-state": {
+      "types": "./dist/types/adapttable-ng-zorro-url-state.d.ts",
+      "default": "./dist/fesm2022/adapttable-ng-zorro-url-state.mjs"
+    },
     "./virtualize": {
       "types": "./dist/types/adapttable-ng-zorro-virtualize.d.ts",
       "default": "./dist/fesm2022/adapttable-ng-zorro-virtualize.mjs"
@@ -209,7 +221,7 @@
     }
   },
   "scripts": {
-    "build": "ng-packagr -p ng-package.json -c tsconfig.build.json && node -e \"require('node:fs').rmSync('dist/package.json')\"",
+    "build": "ng-packagr -p ng-package.json -c tsconfig.build.json && node -e \"require('node:fs').rmSync('dist/package.json')\" && node ../../../scripts/kit-declarations.mjs",
     "test": "vitest run && vitest run -c vitest.ssr.config.ts",
     "test:coverage": "vitest run --coverage && vitest run -c vitest.ssr.config.ts",
     "lint": "eslint .",

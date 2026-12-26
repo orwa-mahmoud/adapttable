@@ -15,12 +15,15 @@ import { AgentViewState } from '@adapttable/core/binding';
 import { ApprovalPresentation } from '@adapttable/core';
 import { BulkAction } from '@adapttable/core';
 import { ColumnMetadata } from '@adapttable/core';
+import { ExtraFilters } from '@adapttable/core';
 import { FeatureStateKey } from '@adapttable/core/binding';
 import { GroupAggregateOverrides } from '@adapttable/core';
 import { QueryAggregate } from '@adapttable/core';
+import { QueryCondition } from '@adapttable/core';
 import { revisionToken } from '@adapttable/core';
 import { RowAction } from '@adapttable/core';
 import { RowPinState } from '@adapttable/core/binding';
+import { SortLevel } from '@adapttable/core';
 import { TableRevisions } from '@adapttable/core';
 import { TableRuntime } from '@adapttable/core/binding';
 import { TableSourceCapabilities } from '@adapttable/core';
@@ -61,6 +64,7 @@ export interface AgentAggregationsPatch {
 export interface AgentApply {
     addRows?(rows: readonly Record<string, unknown>[]): unknown;
     applyView?(viewId: string): void;
+    conditionToExtra?(condition: QueryCondition): ExtraFilters | undefined;
     deleteRows?(keys: readonly string[]): unknown;
     editCells?(edits: readonly AgentCellEdit[]): unknown;
     hideColumn?(key: string, hidden: boolean): void;
@@ -79,7 +83,7 @@ export interface AgentApply {
     setPage?(page: number): void;
     setSearch?(search: string): void;
     setSelection?(ids: readonly string[] | undefined): void;
-    setSort?(key: string | undefined, dir?: "asc" | "desc"): void;
+    setSortLevels?(levels: readonly SortLevel[]): void;
     stageCells?(edits: readonly AgentCellEdit[]): unknown;
 }
 
@@ -189,22 +193,7 @@ export interface AgentContextInputs {
     readonly aggregations?: AgentAggregations;
     readonly filters?: readonly AgentFilter[];
     readonly samples?: Readonly<Record<string, readonly unknown[]>>;
-    readonly view?: {
-        readonly page?: number;
-        readonly limit?: number;
-        readonly search?: string;
-        readonly sortBy?: string;
-        readonly sortDir?: "asc" | "desc";
-        readonly groupBy?: readonly string[];
-        readonly filters?: Readonly<Record<string, unknown>>;
-        readonly pinnedColumns?: Readonly<Record<string, unknown>>;
-        readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
-        readonly hiddenColumns?: readonly string[];
-        readonly columnOrder?: readonly string[];
-        readonly viewMode?: string;
-        readonly activeRowId?: string;
-        readonly pagination?: AgentPagination;
-    };
+    readonly view?: Partial<Omit<AgentContextView, "revision" | "unknown">>;
 }
 
 // @public
@@ -255,16 +244,12 @@ export interface AgentContextView {
     readonly pagination?: AgentPagination;
     // (undocumented)
     readonly pinnedColumns?: Readonly<Record<string, unknown>>;
-    // (undocumented)
-    readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
+    readonly pinnedRows?: RowPinState;
     // (undocumented)
     readonly revision: number;
     // (undocumented)
     readonly search: string;
-    // (undocumented)
-    readonly sortBy?: string;
-    // (undocumented)
-    readonly sortDir?: "asc" | "desc";
+    readonly sortLevels?: readonly SortLevel[];
     readonly unknown?: readonly string[];
     readonly viewMode?: string;
 }
@@ -383,8 +368,7 @@ export interface AgentObservation {
     readonly readMax?: number;
     readonly rowAddressScope: RowAddressScope;
     readonly search: string;
-    readonly sortBy?: string;
-    readonly sortDir?: "asc" | "desc";
+    readonly sortLevels?: readonly SortLevel[];
     readonly source: TableSourceCapabilities;
     readonly tableId: string;
     readonly viewRevision: number;
@@ -805,7 +789,7 @@ export function buildAgentContext(session: AgentSession, options?: AgentContextO
 export function buildManifest(observation: AgentObservation, capabilities?: readonly string[]): AgentManifest;
 
 // @public
-export const CAPABILITY_KEYS: readonly ["columns.describe", "view.describe", "view.setPage", "view.setSort", "view.setSearch", "view.setFilters", "view.setGroupBy", "view.setAggregations", "view.pinColumn", "view.hideColumn", "view.setColumnOrder", "view.pinRow", "view.setSelection", "views.apply", "rows.read", "rows.resolve", "export.run", "edit.cells", "rows.add", "rows.delete", "rows.reorder"];
+export const CAPABILITY_KEYS: readonly ["columns.describe", "view.describe", "view.setPage", "view.setSortLevels", "view.setSearch", "view.setFilters", "view.setGroupBy", "view.setAggregations", "view.pinColumn", "view.hideColumn", "view.setColumnOrder", "view.pinRow", "view.setSelection", "views.apply", "rows.read", "rows.resolve", "export.run", "edit.cells", "rows.add", "rows.delete", "rows.reorder"];
 
 // @public
 export interface CapabilityFamily {
@@ -1103,10 +1087,7 @@ export interface NeutralQueryOverlay {
     };
     // (undocumented)
     readonly search?: string;
-    // (undocumented)
-    readonly sortBy?: string;
-    // (undocumented)
-    readonly sortDir?: "asc" | "desc";
+    readonly sortLevels?: readonly SortLevel[];
 }
 
 // @public
@@ -1170,10 +1151,7 @@ export interface ObservedView {
     };
     // (undocumented)
     readonly search?: string;
-    // (undocumented)
-    readonly sortBy?: string;
-    // (undocumented)
-    readonly sortDir?: "asc" | "desc";
+    readonly sortLevels?: readonly SortLevel[];
 }
 
 // @public
@@ -1399,6 +1377,7 @@ export interface TableActionSource<TRow = unknown> {
     readonly actions: () => DeclaredTableActions<TRow> | undefined;
     readonly rowFor: (rowKey: string) => TRow | undefined;
     readonly selectedIds: () => readonly string[] | undefined;
+    readonly selectionIds?: (rowKeys: readonly string[]) => readonly string[];
 }
 
 // @public

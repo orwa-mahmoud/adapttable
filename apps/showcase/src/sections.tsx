@@ -791,8 +791,12 @@ export function useNavHeight(): number {
   useEffect(() => {
     const nav = document.querySelector(".nav");
     if (!nav) return;
+    let shown = NAV_HEIGHT;
     const observer = new ResizeObserver(() => {
-      setHeight(Math.ceil(nav.getBoundingClientRect().height));
+      const next = Math.ceil(nav.getBoundingClientRect().height);
+      if (next === shown) return;
+      shown = next;
+      setHeight(next);
     });
     observer.observe(nav);
     return () => observer.disconnect();

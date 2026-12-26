@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -155,17 +162,6 @@
       [data-theme="dark"] .at-fallback a {
         color: #a5b4fc;
       }
-      .at-fallback {
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-        overflow-wrap: anywhere;
-      }
-      .at-fallback pre {
-        box-sizing: border-box;
-        max-width: 100%;
-        min-width: 0;
-      }
     </style>
   </head>
   <body>
@@ -177,7 +173,7 @@
         <p class="at-fallback__kicker">AdaptTable for shadcn-vue</p>
         <h1>Rows in shadcn-vue</h1>
         <p>A row is more than a record. Pin it to the top or the bottom from its 3-dot menu, and merge a team that runs down consecutive rows so the name is written once.</p>
-        <p><code>rowPinning()</code>, <code>cellSpan()</code> and a <code>&quot;menu&quot;</code> row-actions layout are what this page turns on. The table holds the pinned rows and keeps them in the URL, so a reload or a shared link keeps them where they were; pass <code>pinnedRowIds</code> to hold them yourself.</p>
+        <p><code>rowPinning()</code>, <code>cellSpan()</code> and a <code>&quot;menu&quot;</code> row-actions layout are what this page turns on. The table holds the pinned rows and <code>urlState()</code> keeps them in the URL, so a reload or a shared link keeps them where they were; pass <code>pinnedRowIds</code> to hold them yourself.</p>
         <p>Grouping and trees refuse pinning: a nested list is not a flat pin stack. The pin keeps a team merge together — the person moves, the team stays one cell.</p>
         <h2>The code</h2>
         <pre><code>&lt;script setup lang=&quot;ts&quot;&gt;
@@ -186,6 +182,7 @@ import { DataTable } from &quot;@adapttable/shadcn-vue&quot;;
 import { cellSpan } from &quot;@adapttable/shadcn-vue/cell-span&quot;;
 import { rowActions } from &quot;@adapttable/shadcn-vue/row-actions&quot;;
 import { rowPinning } from &quot;@adapttable/shadcn-vue/row-pinning&quot;;
+import { urlState } from &quot;@adapttable/shadcn-vue/url-state&quot;;
 
 defineProps&lt;{ rows: readonly Person[] }&gt;();
 
@@ -209,7 +206,12 @@ function spanTeam({
   return rowSpan &gt; 1 ? { rowSpan } : undefined;
 }
 
-const features = [rowPinning(), cellSpan(spanTeam), rowActions&lt;Person&gt;([])];
+const features = [
+  rowPinning(),
+  urlState({ key: &quot;people&quot; }),
+  cellSpan(spanTeam),
+  rowActions&lt;Person&gt;([]),
+];
 &lt;/script&gt;
 
 &lt;template&gt;
@@ -222,7 +224,7 @@ const features = [rowPinning(), cellSpan(spanTeam), rowActions&lt;Person&gt;([])
   /&gt;
 &lt;/template&gt;</code></pre>
         <h2>Install</h2>
-        <pre><code>pnpm add @adapttable/shadcn-vue @adapttable/vue @adapttable/core reka-ui</code></pre>
+        <pre><code>pnpm add @adapttable/shadcn-vue @adapttable/vue @adapttable/core reka-ui@^2.11.0</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/vue/getting-started/">Getting started</a></p>
         <h2>The same feature in the other kits</h2>
         <ul>
@@ -253,7 +255,7 @@ const features = [rowPinning(), cellSpan(spanTeam), rowActions&lt;Person&gt;([])
           <li><a href="/vue/demo/shadcn-vue/export/">CSV export in shadcn-vue</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/vue/demo/shadcn-vue/scale/">Row and column virtualization in shadcn-vue</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/vue/demo/shadcn-vue/tree/">Tree data in shadcn-vue</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/vue/demo/shadcn-vue/mobile-cards/">Mobile cards in shadcn-vue</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/vue/demo/shadcn-vue/mobile-cards/">Mobile cards in shadcn-vue</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/vue/demo/shadcn-vue/pivot/">Pivot tables in shadcn-vue</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/vue/demo/shadcn-vue/saved-views/">Saved views in shadcn-vue</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/vue/demo/shadcn-vue/formulas/">Spreadsheet formulas in shadcn-vue</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

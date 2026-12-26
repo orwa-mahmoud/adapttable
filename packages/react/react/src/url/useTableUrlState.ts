@@ -2,18 +2,18 @@ import {
   type ExtraFilters,
   type ResolvedPaginationMode,
   type TableQueryParams,
-  type TableViewState,
   type TableViewStateConfig,
 } from "@adapttable/core";
 import {
   createTableViewStore,
+  givenUrlAdapter,
   type TableStore,
   type UseTableUrlStateResult,
 } from "@adapttable/core/binding";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect } from "react";
 
 import { type UrlStateAdapter, useResolvedAdapter } from "./adapter";
-import { viewStateResult } from "./viewStateResult";
+import { useViewStore } from "./useViewStore";
 export type { UseTableUrlStateResult } from "@adapttable/core/binding";
 
 /**
@@ -65,7 +65,7 @@ export interface UseTableUrlStateOptions {
  * `defaults` apply only while the URL is silent about a key. When the user
  * explicitly clears a defaulted value (clearing the search, removing a
  * filter chip, clear-all), the hook records the clearing as an EMPTY-valued
- * param (`q=`, `sortBy=`, `f_status=`) so the default does not instantly
+ * param (`q=`, `sort=`, `f_status=`) so the default does not instantly
  * resurrect. Without a default for the key the param is simply deleted, so
  * URLs stay clean in the common case.
  *
@@ -102,17 +102,12 @@ export function useTableUrlStateFor(
     store: tableStore,
   } = options;
   const resolved = useResolvedAdapter(urlAdapter, urlSync ?? true);
-  const config: TableViewStateConfig = {
-    defaults,
-    numberExtraKeys,
-    arrayExtraKeys,
-    paginationMode,
-  };
-  // The store is created once per backend; later configuration reaches it
-  // through `configure`, which keeps every unchanged value's identity.
-  const [initialConfig] = useState(config);
-  const store = useMemo(
-    () =>
+  const explicit = urlAdapter !== undefined;
+  const create = useCallback(
+    (
+      config: TableViewStateConfig,
+      storeOptions: { readonly store?: TableStore }
+    ) =>
       createTableViewStore(
         {
           adapter: resolved,
@@ -122,23 +117,28 @@ export function useTableUrlStateFor(
           // too — the real URL applies right after hydration. An EXPLICIT
           // adapter is assumed to be SSR-consistent (e.g. a router adapter
           // that knows the request URL).
-          serverSearch: () => (urlAdapter ? urlAdapter.getSearch() : ""),
+          serverSearch: () => (explicit ? resolved.getSearch() : ""),
         },
-        initialConfig,
-        { store: tableStore }
+        config,
+        storeOptions
       ),
-    [resolved, urlKey, urlAdapter, initialConfig, tableStore]
+    [resolved, urlKey, explicit]
   );
-  store.configure(config);
-  const state: TableViewState = useSyncExternalStore(
-    store.subscribe,
-    store.getSnapshot,
-    store.getServerSnapshot
+  const result = useViewStore(
+    create,
+    { defaults, numberExtraKeys, arrayExtraKeys, paginationMode },
+    tableStore
   );
 
-  // Two tables on one adapter without distinct urlKeys silently clobber each
-  // other's params — the store warns in development.
-  useEffect(() => store.claimNamespace(), [store]);
+  // Tables are compared by the app's own adapter, which each of them wraps.
+  const given = givenUrlAdapter(resolved);
+  useEffect(() => {
+    if (given === resolved) return undefined;
+    return createTableViewStore(
+      { adapter: given, urlKey, serverSearch: () => "" },
+      {}
+    ).claimNamespace();
+  }, [given, resolved, urlKey]);
 
-  return viewStateResult(state, store);
+  return result;
 }

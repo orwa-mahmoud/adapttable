@@ -9,14 +9,13 @@ import {
   defineComponent,
   h,
   onMounted,
-  type PropType,
   shallowRef,
   Teleport,
   watch,
 } from "vue";
 
 import { useClassNames } from "../classNamesContext";
-import { placeNativeOverlay } from "../overlayPlacement";
+import { placeNativeOverlay, SURFACE_BORDER } from "../overlayPlacement";
 import NativeFilterDialog from "./NativeFilterDialog.vue";
 
 function focusInitialControl(root: HTMLElement): void {
@@ -157,7 +156,13 @@ export const NativeFilterSurface = defineComponent(
             return;
           }
           if (!props.anchor) return;
-          placeNativeOverlay(element, props.anchor, props.dir);
+          placeNativeOverlay(
+            element,
+            props.anchor,
+            props.dir,
+            // A column's filter opens over that column, not beside the table.
+            props.part === "filter-header-cell" ? "start" : "end"
+          );
           position.value = {
             left: element.style.left,
             top: element.style.top,
@@ -312,7 +317,11 @@ export const NativeFilterSurface = defineComponent(
             maxInlineSize: "calc(100vw - 16px)",
             maxBlockSize: "calc(100dvh - 16px)",
             overflow: "hidden",
-            padding: 0,
+            padding: props.part === "filter-header-cell" ? "0.5rem" : 0,
+            border:
+              props.className || names.value.filtersPopover
+                ? undefined
+                : SURFACE_BORDER,
             margin: 0,
             inset: "auto",
             inlineSize: "22rem",
@@ -339,109 +348,18 @@ export const NativeFilterSurface = defineComponent(
   },
   {
     name: "NativeFilterSurface",
-    props: {
-      open: {
-        type: Boolean as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            readonly backdropLabel?: string;
-          })["open"]
-        >,
-        default: undefined,
-      },
-      label: {
-        type: String as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            readonly backdropLabel?: string;
-          })["label"]
-        >,
-      },
-      dir: {
-        type: String as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            readonly backdropLabel?: string;
-          })["dir"]
-        >,
-      },
-      anchor: {
-        type: Object as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            readonly backdropLabel?: string;
-          })["anchor"]
-        >,
-      },
-      children: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            readonly backdropLabel?: string;
-          })["children"]
-        >,
-        default: undefined,
-      },
-      onClose: {
-        type: Function as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            readonly backdropLabel?: string;
-          })["onClose"]
-        >,
-      },
-      modal: {
-        type: Boolean as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            readonly backdropLabel?: string;
-          })["modal"]
-        >,
-        default: undefined,
-      },
-      part: {
-        type: String as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            readonly backdropLabel?: string;
-          })["part"]
-        >,
-      },
-      backdropLabel: {
-        type: String as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            readonly backdropLabel?: string;
-          })["backdropLabel"]
-        >,
-      },
-      container: {
-        type: Object as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            readonly backdropLabel?: string;
-          })["container"]
-        >,
-      },
-      className: {
-        type: String as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            readonly backdropLabel?: string;
-          })["className"]
-        >,
-      },
-    },
+    props: [
+      "open",
+      "label",
+      "dir",
+      "anchor",
+      "children",
+      "onClose",
+      "modal",
+      "part",
+      "backdropLabel",
+      "container",
+      "className",
+    ],
   }
 );

@@ -14,6 +14,20 @@ import {
 import type { GridNavSession } from "./gridNavigation";
 import { pasteRangeEdits } from "./pasteRange";
 
+/**
+ * Watch the rows' ids until the clipboard answers, from what they are now: a
+ * host may have given a saved row its id in place since they were last read.
+ */
+function awaitClipboard<TRow>(session: GridNavSession<TRow>): void {
+  if (session.clipboardPending === 0) {
+    const { getRowId } = session.options;
+    session.clipboardRowIds = session.clipboardRows.map((row) =>
+      getRowId?.(row)
+    );
+  }
+  session.clipboardPending += 1;
+}
+
 /** Ctrl/Cmd+C and Ctrl/Cmd+X — the rectangle, as a spreadsheet reads it. */
 export function copyGridSelection<TRow>(
   session: GridNavSession<TRow>,
@@ -35,7 +49,9 @@ export function copyGridSelection<TRow>(
     );
     return;
   }
+  awaitClipboard(session);
   void writeClipboardText(text).then((ok) => {
+    session.clipboardPending -= 1;
     if (!session.options.enabled || version !== session.clipboardVersion)
       return;
     session.say(
@@ -69,7 +85,9 @@ export function pasteGridSelection<TRow>(
   target: CellRange
 ): void {
   const version = session.clipboardVersion;
+  awaitClipboard(session);
   void readClipboardText().then((text) => {
+    session.clipboardPending -= 1;
     if (!session.options.enabled || version !== session.clipboardVersion)
       return;
     if (text === null) {
@@ -90,7 +108,7 @@ export function pasteGridSelection<TRow>(
           firstRowIndex: session.firstRow(),
         });
         count = edits.length;
-        return session.options.onPaste?.(edits);
+        return count > 0 ? session.options.onPaste?.(edits) : undefined;
       },
       () =>
         session.say(

@@ -137,6 +137,7 @@ URL state come built in:
 
 ```tsx
 import { DataTable } from "@adapttable/mantine"; // or mui, chakra, antd, …
+import { filters } from "@adapttable/mantine/filters";
 
 function PeopleTable({ people }: { people: Person[] }) {
   return (
@@ -147,6 +148,7 @@ function PeopleTable({ people }: { people: Person[] }) {
         { key: "name", sortable: true },
         { key: "role", filter: { type: "select", options: "auto" } },
       ]}
+      features={[filters([])]} // runs the column `filter` declarations
     />
   );
 }
@@ -191,8 +193,8 @@ your table UI — the v7 plugin-hook API doesn't carry over:
 The v7 concepts map cleanly: `useTable({ columns, data })` → `<DataTable
 data={…} columns={…}>`; a v7 column's `Header`/`accessor`/`Cell` →
 AdaptTable's `header`/`key` (or `accessor`)/`Cell`; `useSortBy` → per-column
-`sortable`; `usePagination` → automatic; `useRowSelect` → `bulkActions([…])` /
-`onSelectionChange`; `useExpanded` → `rowDetail(fn)`. Since you must rewrite
+`sortable`; `usePagination` → automatic; `useRowSelect` →
+`selection({ onSelectionChange })`, with `bulkActions([…])` for a bar; `useExpanded` → `rowDetail(fn)`. Since you must rewrite
 anyway, migrating "up" to batteries beats migrating sideways to another
 build-it-yourself engine.
 

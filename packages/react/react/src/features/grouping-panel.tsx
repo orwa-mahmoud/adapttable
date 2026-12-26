@@ -4,6 +4,7 @@
  * This entry owns its drag state, announcements, and the ordinary grouping
  * engine. Importing plain `grouping()` never reaches this module.
  */
+
 import {
   coreGroupingPanel,
   createGroupingPanelController,
@@ -37,7 +38,8 @@ import {
 import { FRONTEND_ROW_MODEL } from "./rowModelKey";
 import { type ChromeExtraDraw, GROUPING_LIVE } from "./slotKeys";
 import { GROUPING_PANEL_VIEW_STATE } from "./stateKeys";
-import type { TableFeature } from "./tableFeature";
+import type { NoCall, RowTypedFeature, TableFeature } from "./tableFeature";
+import { TABLE_RUNTIME_RENDER } from "./tableRuntime";
 
 interface GroupingPanelFeature<TRow> extends TableFeature<TRow> {
   initialGroupBy?: string | readonly string[];
@@ -143,12 +145,26 @@ function GroupingPanelStage<TRow>({
   );
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender<ChromeExtraDraw>(GROUPING_LIVE, (props) => (
+    <LiveGrouping {...props} Panel={GroupingPanelStage} />
+  )),
+  GROUPING_PANEL_RENDER,
+  TABLE_RUNTIME_RENDER,
+];
+
+/** The row is the table's own when the feature is written inside it. @public */
+export function groupingPanel<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Add an interactive grouping panel while retaining the ordinary grouping
  * feature's options and row model.
  *
  * @public
  */
+export function groupingPanel<TRow = unknown>(
+  groupBy?: string | readonly string[],
+  extras?: GroupingExtras<TRow>
+): TableFeature<TRow>;
 export function groupingPanel<TRow = unknown>(
   groupBy?: string | readonly string[],
   extras: GroupingExtras<TRow> = {}
@@ -160,11 +176,6 @@ export function groupingPanel<TRow = unknown>(
     initialGroupBy: groupBy,
     extras,
     provider: { Provider: GroupingPanelProvider },
-    renders: [
-      slotRender<ChromeExtraDraw>(GROUPING_LIVE, (props) => (
-        <LiveGrouping {...props} Panel={GroupingPanelStage} />
-      )),
-      GROUPING_PANEL_RENDER,
-    ],
+    renders: DRAWS,
   } as GroupingPanelFeature<TRow>;
 }

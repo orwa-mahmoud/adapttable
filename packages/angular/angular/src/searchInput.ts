@@ -3,7 +3,11 @@
  * keystroke, and the trimmed term reaches the view state once typing pauses
  * or the box loses focus.
  */
-import { commitSearchOnBlur } from "@adapttable/core/binding";
+import type { TableLabels } from "@adapttable/core";
+import {
+  commitSearchOnBlur,
+  searchInputAttributes,
+} from "@adapttable/core/binding";
 import {
   DestroyRef,
   effect,
@@ -13,15 +17,7 @@ import {
   untracked,
 } from "@angular/core";
 
-/** The live text of a debounced search box, and its setter. */
-export interface SearchInput {
-  /** What the box shows, committed or not. */
-  readonly value: Signal<string>;
-  /** Type into the box; the trimmed term commits after the delay or on blur. */
-  readonly setValue: (next: string) => void;
-  /** Commit a term now, skipping the delay. */
-  readonly commit: (term: string) => void;
-}
+import type { SearchField, SearchInput } from "./searchContracts";
 
 /**
  * Bridge the box to the committed search. An outside change to the committed
@@ -85,5 +81,20 @@ export function createSearchInput(
       });
     },
     commit,
+  };
+}
+
+/** The search box `search()` brings, over a table's committed term. */
+export function createSearchField(
+  committed: Signal<string>,
+  setSearch: (term: string) => void,
+  delayMs: number,
+  labels: Signal<Required<TableLabels>>,
+  injector: Injector
+): SearchField {
+  const input = createSearchInput(committed, setSearch, delayMs, injector);
+  return {
+    ...input,
+    attrs: () => searchInputAttributes(input.value(), labels(), input.setValue),
   };
 }

@@ -1,5 +1,5 @@
-import { rowReorderControlKey, rowReorderModelKey } from "./contracts";
-export { rowReorderControlKey, rowReorderModelKey } from "./contracts";
+import { rowReorderControlKey } from "./contracts";
+export { rowReorderControlKey } from "./contracts";
 /** Vue resource ownership and controls over core's one reorder controller. */
 import {
   type RowDragEvent,
@@ -20,12 +20,18 @@ import {
   isRtlElement,
   ROW_LABELS,
   type RowMoveMenuSlotProps,
+  rowReorderDropStyle,
   type RowReorderHandleSlotProps,
   type RowReorderMoveButtonProps,
   rowReorderRowAttributes,
   rowReorderRuntimeOptions,
 } from "@adapttable/core/binding";
-import type { FeatureMountContext, TableFeature } from "@adapttable/vue";
+import type {
+  FeatureMountContext,
+  NoCall,
+  RowTypedFeature,
+  TableFeature,
+} from "@adapttable/vue";
 import {
   computed,
   h,
@@ -39,6 +45,8 @@ import {
 import type { Attrs } from "../attrs";
 import { projectHeadlessRows } from "../rows/headlessRowsModel";
 import { useExternalStore, useScopeActivity } from "../store";
+import { rowReorderModelKey } from "./rowReordering";
+export { rowReorderModelKey } from "./rowReordering";
 export type {
   RowDragEvent,
   RowKeyEvent,
@@ -60,6 +68,17 @@ export interface VueRowReorderModel<TRow> {
     windowStart: number
   ) => Attrs;
   readonly ownsPending: (row: TRow) => boolean;
+  /** The configuration the callbacks belong to. */
+  readonly session?: object;
+  /**
+   * Whether a row draws the same with `previous`, so it keeps that model while
+   * a drag passes over other rows.
+   */
+  readonly drawsRowAs?: (
+    previous: VueRowReorderModel<TRow>,
+    rowId: string,
+    index: number
+  ) => boolean;
 }
 function dragEvent(event: DragEvent): RowDragEvent | undefined {
   if (!event.dataTransfer) return undefined;
@@ -111,6 +130,30 @@ function sameSourceView<TRow>(
     keys.every((key) => Object.is(previousState[key], nextState[key]))
   );
 }
+/** What the reader asked to see: a new one shows the rows in other places. */
+function viewKey<TRow>(source: TableSource<TRow>): string {
+  return stableKey([
+    source.search,
+    source.sortLevels,
+    source.extra,
+    source.groupBy,
+    source.filterTree,
+    source.paginationMode === "paged" ? source.page : undefined,
+    source.limit,
+  ]);
+}
+/** The marks and the paint of the lifted row and of the row under it. */
+function rowMarks<TRow>(
+  snapshot: RowReorderSnapshot<TRow>,
+  id: string,
+  index: number
+): Attrs {
+  const marks = rowReorderRowAttributes(snapshot, id, index);
+  return marks["data-dragging"] === undefined &&
+    marks["data-drop"] === undefined
+    ? marks
+    : { ...marks, style: rowReorderDropStyle(marks) };
+}
 export function useRowReorder<TRow>(
   input: MaybeRefOrGetter<RowReorderControllerOptions<TRow>>
 ) {
@@ -153,7 +196,16 @@ export function useRowReorder<TRow>(
     const actions = controller.forSession();
     const source = options.value;
     const revision = projectionRevision;
+    const session = configuration.value;
     return {
+      session,
+      drawsRowAs: (previous, id, index) =>
+        previous.session === session &&
+        previous.snapshot.lifted === current.lifted &&
+        previous.snapshot.pendingMove === current.pendingMove &&
+        previous.snapshot.hostConfirmPending === current.hostConfirmPending &&
+        rowReorderRowAttributes(previous.snapshot, id, index)["data-drop"] ===
+          rowReorderRowAttributes(current, id, index)["data-drop"],
       controller: actions,
       snapshot: current,
       enabled,
@@ -166,7 +218,7 @@ export function useRowReorder<TRow>(
       ownsPending: (row) =>
         isRowMovePending(current.pendingMove, row, options.value.getRowId),
       rowAttrs: (id, index, row, windowStart) => ({
-        ...rowReorderRowAttributes(current, id, index),
+        ...rowMarks(current, id, index),
         onDragover: (event: DragEvent) => {
           const value = dragEvent(event);
           if (value) actions.dragOver(value, index);
@@ -192,6 +244,8 @@ export interface RowReorderControlSlots {
   readonly Button: (props: RowReorderMoveButtonProps) => VNodeChild;
   readonly Menu: (props: RowMoveMenuSlotProps) => VNodeChild;
 }
+/** The grip and its move menu share a line in a column as narrow as they are. */
+const ONE_LINE = { display: "inline-flex", alignItems: "center" };
 export function RowReorderChrome<TRow>(
   props: RowReorderControlProps<TRow> & {
     readonly slots: RowReorderControlSlots;
@@ -292,13 +346,21 @@ export function RowReorderChrome<TRow>(
       ];
   return h(
     "span",
-    {
-      class: props.mobile ? props.classNames?.rowReorderButtons : undefined,
-      "data-adapttable-part": props.mobile ? "row-reorder-buttons" : undefined,
-    },
+    props.mobile
+      ? {
+          class: props.classNames?.rowReorderButtons,
+          "data-adapttable-part": "row-reorder-buttons",
+        }
+      : { style: ONE_LINE },
     [...controls, menuNode]
   );
 }
+/** The row is the table's own when the feature is written inside it. @public */
+export function rowReorder<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+export function rowReorder<TRow>(
+  onRowReorder: RowReorderHandler<TRow>,
+  options?: MaybeRefOrGetter<RowReorderOptions<TRow> | undefined>
+): TableFeature<TRow>;
 export function rowReorder<TRow>(
   onRowReorder: RowReorderHandler<TRow>,
   options?: MaybeRefOrGetter<RowReorderOptions<TRow> | undefined>
@@ -338,6 +400,9 @@ export function rowReorder<TRow>(
       };
     };
     let previousSession: ReturnType<typeof readSession> | undefined;
+    // What the interactions in progress belong to.
+    let token = {};
+    let holding = false;
     const session = computed(() => {
       const previous = previousSession;
       const next = readSession();
@@ -355,7 +420,14 @@ export function rowReorder<TRow>(
           ? previous
           : next;
       previousSession = current;
-      return current;
+      // The controller finds a held row by its id, so live rows arriving
+      // under the reader's hand leave it held.
+      const follows =
+        holding &&
+        previous?.active === next.active &&
+        viewKey(previous.source) === viewKey(next.source);
+      if (current !== previous && !follows) token = {};
+      return token;
     });
     const model = useRowReorder(() => ({
       ...rowReorderRuntimeOptions(
@@ -375,7 +447,11 @@ export function rowReorder<TRow>(
     }));
     watch(
       model,
-      (value) => context.state.set(rowReorderModelKey<TRow>(), value),
+      (value) => {
+        const { lifted, pendingMove } = value.snapshot;
+        holding = lifted !== null && pendingMove === null;
+        context.state.set(rowReorderModelKey<TRow>(), value);
+      },
       { immediate: true, flush: "sync" }
     );
   }

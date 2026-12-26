@@ -86,7 +86,6 @@ describe(
               specifier.slice(0, specifier.indexOf("@", 1))
             ),
           ]) {
-            if (name === "unifont") continue; // Exact floor is checked by the installed Nuxt UI host's dependency graph.
             const source = join(repo, "apps/showcase/node_modules", name);
             if (!existsSync(join(root, "node_modules", name)))
               link(root, name, source);

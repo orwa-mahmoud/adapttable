@@ -6,6 +6,7 @@
  * shadcn and any Tailwind app style it through.
  */
 import {
+  assistantButtonStyle,
   createAdapterTableAssistantFeature,
   type TableAssistantBadgeProps,
   type TableAssistantButtonProps,
@@ -41,22 +42,7 @@ function AssistantButton({
       data-adapttable-part={part}
       className={className}
       disabled={disabled}
-      // A corner launcher is round and hand-sized; the header's controls are
-      // neither. Native elements are this kit, so the shape is set here
-      // rather than borrowed from a component.
-      {...(part === "assistant-launcher"
-        ? {
-            style: {
-              inlineSize: 56,
-              blockSize: 56,
-              borderRadius: "50%",
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              padding: 0,
-            },
-          }
-        : {})}
+      style={assistantButtonStyle(part)}
       onClick={onClick}
     >
       {icon}
@@ -213,11 +199,6 @@ function AssistantWindow({
 }
 
 /**
- * Ask this table a question, in native HTML.
- *
- * @public
- */
-/**
  * The dictation language chooser, in native HTML.
  *
  * Drawn only beside a mic that is already there, and only when more than one
@@ -329,6 +310,11 @@ function AssistantMenu({
   );
 }
 
+/**
+ * Ask this table a question, in native HTML.
+ *
+ * @public
+ */
 export function TableAssistant(props: Readonly<TableAssistantProps>) {
   return (
     <TableAssistantChrome

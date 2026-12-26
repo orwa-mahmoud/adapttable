@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { columnSelectionCheckbox } from "../src/column-selection";
 import { editing } from "../src/editing";
@@ -31,7 +32,6 @@ function mount(overrides: Partial<DataTableProps<Row>> = {}) {
       { key: "score", header: "Score", editable: true, editor: "number" },
     ],
     rowKey: (row) => row.id,
-    urlSync: false,
     searchable: false,
     features: [
       cellNavigation(),
@@ -140,7 +140,10 @@ describe("Naive grid controls", () => {
     expect(root.querySelector(part("status-bar"))).toBeNull();
   });
   it("scopes Ctrl+F independently of grid navigation and marks mobile cells", async () => {
-    const { root } = mount({ forceMobile: true, features: [findInTable()] });
+    const { root } = mount({
+      forceMobile: true,
+      features: [cards(), findInTable()],
+    });
     await nextTick();
     const cell = element(root, part("card-value"));
     cell.dispatchEvent(new Event("pointerdown", { bubbles: true }));
@@ -184,7 +187,7 @@ describe("Naive grid controls", () => {
     expect(root.querySelector(part("fill-handle"))).not.toBeNull();
     await key(element(root, '[data-grid-cell="1:1"]'), "d", { ctrlKey: true });
     expect(fill).toHaveBeenCalledWith([
-      { row: rows[1], columnKey: "score", value: "10" },
+      { row: rows[1], columnKey: "score", value: 10 },
     ]);
   });
 });

@@ -7,6 +7,7 @@
  * controls those cells host. The kit's public table keeps the same props
  * and forwards them here.
  */
+
 import type { HtmlGroupedHeaderCell } from "@adapttable/core/binding";
 import { type ElementType, type ReactElement, type ReactNode } from "react";
 
@@ -127,6 +128,8 @@ export interface DesktopTableChromeProps<TRow> {
   readonly renderExtra: (slot: DesktopExtraSlot) => ReactNode;
   /** One virtual spacer. Absent, the window has no spacer row. */
   readonly renderVirtualPad?: (slot: DesktopVirtualPadSlot) => ReactNode;
+  /** Rows after the body's own, such as placeholders while rows load. */
+  readonly bodyEnd?: ReactNode;
   /** The summary row's contents. Absent, the table has no summary row. */
   readonly renderSummary?: () => ReactNode;
 }
@@ -186,12 +189,13 @@ export function DesktopTableChrome<TRow>(
       </Row>
     );
   });
-  const scroll = assembly.scroll;
+  const { bindScrollBox, boxStyle } = assembly.scroll;
+  const { theadRef } = header;
   const scrollBox = (
     <ScrollBox
-      ref={scroll.bindScrollBox}
+      ref={bindScrollBox}
       data-adapttable-part="scroll-box"
-      style={scroll.boxStyle}
+      style={boxStyle}
       {...withClass(names.scrollBox, props.scrollBoxProps)}
     >
       {props.beforeTable}
@@ -203,7 +207,7 @@ export function DesktopTableChrome<TRow>(
         {...withClass(names.table, props.tableProps)}
       >
         <Head
-          ref={header.theadRef}
+          ref={theadRef}
           data-adapttable-part="thead"
           {...withClass(names.thead, props.headProps)}
         >
@@ -214,6 +218,7 @@ export function DesktopTableChrome<TRow>(
           {...withClass(names.tbody, props.bodyProps)}
         >
           {assembly.bodySlots.map((slot) => bodySlot(props, slot))}
+          {props.bodyEnd}
         </Body>
         {props.renderSummary?.() ?? null}
       </Table>

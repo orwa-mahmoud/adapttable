@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createApp, h, nextTick, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { densityChooser } from "../src/density";
 
 const stops: (() => void)[] = [];
@@ -42,13 +43,12 @@ function fixture(mobile: boolean, dir: "ltr" | "rtl", accept: boolean) {
         data: [{ id: "ada", name: "Ada" }],
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: mobile,
         density: density.value,
         onDensityChange: changed,
         dir,
         labels,
-        features: enabled.value ? [densityChooser()] : [],
+        features: [cards(), enabled.value ? [densityChooser()] : []],
       }),
   }).use(ui);
   app.mount(root);

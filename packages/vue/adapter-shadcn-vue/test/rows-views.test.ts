@@ -26,7 +26,6 @@ const base: DataTableProps<Row> = {
   data: rows,
   columns: [{ key: "name" }],
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: false,
 };
 const stops: (() => void)[] = [];
@@ -234,32 +233,55 @@ it("manages saved views with controlled rename, cancellation, read-only and empt
   expect(host.textContent).not.toContain("Stored by your app");
 });
 
-it("rejects a binding row-actions feature when the required kit control was omitted", async () => {
-  const host = document.createElement("div");
-  const app = createApp({
-    render: () =>
-      h(DataTable<Row>, {
-        ...base,
-        features: [
-          bindingRowActions<Row>([
-            { key: "inspect", label: "Inspect", onClick: vi.fn() },
-          ]),
-        ],
-      }),
-  });
-  const failed = vi.fn();
-  app.config.errorHandler = failed;
-  app.mount(host);
-  await flush();
-  expect(failed).toHaveBeenCalledWith(
-    expect.objectContaining({
-      message:
-        "AdaptTable: shadcn-vue row actions require the kit rowActions feature.",
-    }),
-    expect.anything(),
-    expect.any(String)
+it("says what a saved view's buttons do in the kit's own tooltip", async () => {
+  const host = mount(() =>
+    h(SavedViewsPanel, {
+      views: [{ name: "Personal", search: "" }],
+      onApply: vi.fn(),
+      onRename: vi.fn(),
+      onMove: vi.fn(),
+      onSetDefault: vi.fn(),
+      onRemove: vi.fn(),
+    })
   );
-  app.unmount();
+  await flush();
+  const row = element(part("saved-view-row"), host);
+  const [apply, rename] = [
+    ...row.querySelectorAll<HTMLButtonElement>("button"),
+  ];
+  // The view's name stays the button's name; what it does is its description.
+  expect(apply?.textContent).toBe("Personal");
+  expect(apply?.getAttribute("aria-description")).toBeTruthy();
+  const label = rename?.getAttribute("aria-label") ?? "";
+  expect(label).not.toBe("");
+  expect(document.querySelector('[data-slot="tooltip-content"]')).toBeNull();
+  rename?.dispatchEvent(new MouseEvent("pointerenter"));
+  await vi.waitFor(() =>
+    expect(element('[data-slot="tooltip-content"]').textContent).toContain(
+      label
+    )
+  );
+});
+
+it("names the kit's feature where the binding's row actions have no control", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const host = mount(() =>
+    h(DataTable<Row>, {
+      ...base,
+      features: [
+        bindingRowActions<Row>([
+          { key: "inspect", label: "Inspect", onClick: vi.fn() },
+        ]),
+      ],
+    })
+  );
+  await flush();
+  expect(host.querySelectorAll("[data-row-id]").length).toBeGreaterThan(0);
+  expect(
+    host.querySelector('[data-adapttable-part="action-button"]')
+  ).toBeNull();
+  expect(warn.mock.calls.flat().join(" ")).toContain("`rowActions()`");
+  warn.mockRestore();
 });
 
 it.each([false, true])(

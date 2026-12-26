@@ -17,6 +17,20 @@ export type FilterHeaderRowProps<TRow> = NeutralFilterHeaderRowProps<
   /** Explicit presentation direction for the row and portaled kit controls. */
   readonly dir?: "ltr" | "rtl";
 };
+/**
+ * What a kit's header filter row is given when the table leaves a prop out. Vue
+ * reads a missing boolean as `false`; each of these means "not said" instead.
+ *
+ * @public
+ */
+export const HEADER_ROW_PROP_DEFAULTS = {
+  enabled: undefined,
+  expandable: undefined,
+  showReorder: undefined,
+  selection: undefined,
+  showActions: undefined,
+  stickyAttr: undefined,
+};
 /** Each kit supplies a component-owned compact control for each filter. */
 export interface FilterHeaderRowSlots<TRow> {
   readonly Control: (props: FilterHeaderControlOptions<TRow>) => VNodeChild;

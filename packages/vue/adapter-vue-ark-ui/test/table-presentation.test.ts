@@ -11,8 +11,10 @@ import {
 } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import { cellSpan } from "../src/cell-span";
 import DataTable from "../src/DataTable.vue";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 import type { DataTableProps } from "../src/types";
 interface Row {
@@ -31,8 +33,8 @@ const columns: readonly ColumnDef<Row>[] = [
 const base: DataTableProps<Row> = {
   data: rows,
   columns,
+  features: [search()],
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: false,
   searchDebounceMs: 0,
 };
@@ -129,6 +131,7 @@ describe("Ark UI semantic table presentation", () => {
       h(DataTable<Row>, {
         ...base,
         features: [
+          search(),
           selection({
             selectedIds: [],
             onSelectionChange: selected,
@@ -153,7 +156,10 @@ describe("Ark UI semantic table presentation", () => {
     const selectedIds = ref<readonly string[]>([]);
     const { root } = mount(() =>
       h(DataTable<Row>, {
+        ...base,
         features: [
+          search(),
+          cards(),
           selection({
             onSelectionChange: (ids) => {
               selectedIds.value = ids;
@@ -161,7 +167,7 @@ describe("Ark UI semantic table presentation", () => {
             selectedIds: selectedIds.value,
           }),
         ],
-        ...base,
+
         forceMobile: true,
         classNames: {
           card: "host-card",
@@ -196,6 +202,7 @@ describe("Ark UI semantic table presentation", () => {
       h(DataTable<Row>, {
         ...base,
         features: [
+          search(),
           cellSpan<Row>(({ rowIndex, column }) =>
             rowIndex === 0 && column.key === "name" ? { colSpan: 2 } : undefined
           ),

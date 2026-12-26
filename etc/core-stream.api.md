@@ -105,6 +105,15 @@ export type RowPatchStreamStatus =
 "closed";
 
 // @public
+export interface RowPatchUpdater<TRow> {
+    (rows: TRow[]): TRow[];
+    (rows: readonly TRow[]): readonly TRow[];
+}
+
+// @public
+export function rowPatchUpdater<TRow>(patches: readonly RowPatch<TRow>[], getRowId: (row: TRow) => string): RowPatchUpdater<TRow>;
+
+// @public
 export const STREAMED_ROW_PATCHES: RowPatchOptions;
 
 // @public

@@ -11,12 +11,14 @@
  * controlled table's density is the host's business, and a URL that
  * silently overrode it would be a second source of truth.
  */
+
 import { type TableDensity } from "@adapttable/core";
 import {
   densitySlice,
   type UseDensityUrlStateResult,
 } from "@adapttable/core/binding";
 
+import { useKept } from "../hooks/useKept";
 import type { UrlStateAdapter } from "./adapter";
 import { useUrlSlice } from "./useUrlSlice";
 export type { UseDensityUrlStateResult } from "@adapttable/core/binding";
@@ -51,5 +53,5 @@ export function useDensityUrlState(
   const [density, onDensityChange] = useUrlSlice(options, densitySlice, {
     defaultDensity: options.defaultDensity,
   });
-  return { density, onDensityChange };
+  return useKept({ density, onDensityChange });
 }

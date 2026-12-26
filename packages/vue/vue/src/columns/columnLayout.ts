@@ -23,6 +23,8 @@ import type { ColumnDef } from "../columnDef";
 import { scheduleTick } from "../scheduleTick";
 import { type MaybeRefOrGetterOptional, useExternalStore } from "../store";
 import { injectTableStore } from "../tableStore";
+import { COLUMN_MEASURES } from "./columnMeasures";
+import { LAYOUT_MEASURES, type MeasuredLayout } from "./layoutMeasures";
 
 export interface ColumnLayoutOptions {
   /**
@@ -112,7 +114,7 @@ export function useColumnLayout<TRow>(
       collapsibleColumnGroups: collapsible(),
     })
   );
-  return computed(() => {
+  return computed((): ColumnLayout<TRow> & MeasuredLayout => {
     const current = state.value;
     const visible = visibleColumns.value;
     let insets: ReturnType<typeof columnPinInsets> | undefined;
@@ -134,6 +136,7 @@ export function useColumnLayout<TRow>(
       setOrder: controller.setOrder,
       reset: controller.reset,
       toggleColumnGroup: controller.toggleColumnGroup,
+      [LAYOUT_MEASURES]: COLUMN_MEASURES,
     };
   });
 }

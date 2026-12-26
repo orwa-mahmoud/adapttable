@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import {
   cellNavigation,
   columnSelectionCheckbox,
@@ -141,7 +142,7 @@ describe("shadcn navigation presentations", () => {
     expect(handle.getAttribute("aria-hidden")).toBe("true");
     await press(find(root, '[data-grid-cell="1:1"]'), "d", { ctrlKey: true });
     expect(fill).toHaveBeenCalledExactlyOnceWith([
-      { row: rows[1], columnKey: "amount", value: "2" },
+      { row: rows[1], columnKey: "amount", value: 2 },
     ]);
     expect(root.textContent).toContain("8");
   });
@@ -156,10 +157,14 @@ describe("shadcn navigation presentations", () => {
   });
 
   it("scopes mobile find to the active table and removes optional controls live", async () => {
-    const { root, props } = mountFeatures([findInTable(), statusBar()], {
-      data: rows,
-      forceMobile: true,
-    });
+    const { root, props } = mountFeatures(
+      [cards(), findInTable(), statusBar()],
+      {
+        data: rows,
+
+        forceMobile: true,
+      }
+    );
     await tick();
     find(root, part("card-value")).dispatchEvent(
       new Event("pointerdown", { bubbles: true })
@@ -203,7 +208,6 @@ describe("shadcn navigation presentations", () => {
               data: rows,
               columns,
               rowKey: (row) => row.id,
-              urlSync: false,
               searchable: false,
               forceMobile: false,
               features: enabled

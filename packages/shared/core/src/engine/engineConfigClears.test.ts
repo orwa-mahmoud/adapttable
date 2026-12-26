@@ -41,12 +41,12 @@ function groupLabels(rows: readonly Row[]): string[] {
 describe("clearing engine configuration", () => {
   it("clears a sort: the rows return to their source order", () => {
     const engine = engineFor();
-    engine.configure({ sortBy: "amount", sortDir: "asc" });
+    engine.configure({ sortLevels: [{ key: "amount", dir: "asc" }] });
     expect(ids(engine.rows("full"))).toBe("b,c,a");
 
-    engine.configure({ sortBy: undefined, sortDir: undefined });
+    engine.configure({ sortLevels: undefined });
 
-    expect(engine.snapshot().sortBy).toBeUndefined();
+    expect(engine.snapshot().sortLevels).toEqual([]);
     expect(ids(engine.rows("full"))).toBe("a,b,c");
   });
 
@@ -66,7 +66,7 @@ describe("clearing engine configuration", () => {
 
   it("leaves a field alone when the patch does not name it", () => {
     const engine = engineFor();
-    engine.configure({ sortBy: "amount", sortDir: "asc" });
+    engine.configure({ sortLevels: [{ key: "amount", dir: "asc" }] });
     engine.configure({ search: "" });
     expect(ids(engine.rows("full"))).toBe("b,c,a");
   });
@@ -144,12 +144,12 @@ describe("derived configuration values re-derive the view", () => {
 describe("a dropped candidate leaves the committed state usable", () => {
   it("applies a sort after a discarded candidate staged the same sort", () => {
     const engine = engineFor();
-    engine.stageCandidate({ sortBy: "amount", sortDir: "asc" });
+    engine.stageCandidate({ sortLevels: [{ key: "amount", dir: "asc" }] });
     expect(ids(engine.candidate.rows("full"))).toBe("b,c,a");
     engine.discardCandidate();
     expect(ids(engine.rows("full"))).toBe("a,b,c");
 
-    engine.configure({ sortBy: "amount", sortDir: "asc" });
+    engine.configure({ sortLevels: [{ key: "amount", dir: "asc" }] });
 
     expect(ids(engine.rows("full"))).toBe("b,c,a");
   });
@@ -168,7 +168,7 @@ describe("a dropped candidate leaves the committed state usable", () => {
   it("builds one candidate from stages made before a commit", () => {
     const engine = engineFor();
     engine.stageCandidate({}, { data: ROWS.slice(0, 2) });
-    engine.stageCandidate({ sortBy: "amount", sortDir: "asc" });
+    engine.stageCandidate({ sortLevels: [{ key: "amount", dir: "asc" }] });
     engine.commitCandidate();
 
     expect(ids(engine.rows("full"))).toBe("b,a");

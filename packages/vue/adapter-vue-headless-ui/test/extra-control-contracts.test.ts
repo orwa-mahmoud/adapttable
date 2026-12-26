@@ -28,7 +28,6 @@ const base: DataTableProps<Row> = {
   data,
   columns: [{ key: "name" }, { key: "amount" }],
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: false,
 };
 const stops: (() => void)[] = [];

@@ -4,9 +4,10 @@
 
 ```ts
 
-import { fitColumns } from '@adapttable/react/features';
+import { StaticTableFeature } from '@adapttable/react/adapter';
 
-export { fitColumns }
+// @public
+export function fitColumns(): StaticTableFeature;
 
 // (No @packageDocumentation comment for this package)
 

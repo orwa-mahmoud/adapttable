@@ -92,14 +92,17 @@ for (const width of NARROW) {
   }) => {
     await page.setViewportSize({ width, height: 780 });
     await page.goto("/mantine/filtering/");
+    const overflows = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1
+      );
+    // The text the page is served with, then the table that replaces it.
+    await expect(page.locator("main").first()).toBeVisible();
+    expect(await overflows()).toBe(false);
     await expect(
-      page.locator(".mx-shell, .ai-demo, main").first()
+      page.locator('[data-adapttable-part="root"]').first()
     ).toBeVisible();
-
-    const overflows = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth + 1
-    );
-    expect(overflows).toBe(false);
+    expect(await overflows()).toBe(false);
   });
 }
 

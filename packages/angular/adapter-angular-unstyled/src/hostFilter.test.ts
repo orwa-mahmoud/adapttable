@@ -1,9 +1,11 @@
 import {
   ADAPTTABLE_URL_ADAPTER,
   createMemoryAdapter,
+  provideAdaptTableFeatures,
 } from "@adapttable/angular";
 import { injectFilter, injectTableLink } from "@adapttable/angular/features";
 import { filters } from "@adapttable/angular-unstyled/filters";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -28,6 +30,7 @@ const STATUS = {
   key: "status",
   type: "select" as const,
   label: "Status",
+  placeholder: "Any status",
   external: true,
   options: [
     { value: "unpaid", label: "Unpaid" },
@@ -154,7 +157,10 @@ afterEach(() => {
 describe("a host-drawn filter", () => {
   it("narrows the rows, writes the URL and follows a removed chip", async () => {
     TestBed.configureTestingModule({
-      providers: [{ provide: ADAPTTABLE_URL_ADAPTER, useValue: adapter }],
+      providers: [
+        { provide: ADAPTTABLE_URL_ADAPTER, useValue: adapter },
+        provideAdaptTableFeatures(urlState()),
+      ],
     });
     const fixture = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
@@ -178,10 +184,42 @@ describe("a host-drawn filter", () => {
     expect(select.value).toBe("");
   });
 
+  it("describes its filter to the page's own control, and clears it", async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ADAPTTABLE_URL_ADAPTER, useValue: createMemoryAdapter() },
+        provideAdaptTableFeatures(urlState()),
+      ],
+    });
+    const fixture = TestBed.createComponent(Host);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const { status } = fixture.componentInstance;
+    expect(status.key()).toBe("status");
+    expect(status.label()).toBe("Status");
+    expect(status.type()).toBe("select");
+    expect(status.placeholder()).toBe("Any status");
+    expect(status.active()).toBe(false);
+
+    status.set("paid");
+    await fixture.whenStable();
+    expect(status.active()).toBe(true);
+    expect(ids(root)).toEqual(["2"]);
+
+    status.clear();
+    await fixture.whenStable();
+    expect(status.active()).toBe(false);
+    expect(ids(root)).toEqual(["1", "2"]);
+  });
+
   it("loads async options once and sets the two ends of a range", async () => {
     const memory = createMemoryAdapter();
     TestBed.configureTestingModule({
-      providers: [{ provide: ADAPTTABLE_URL_ADAPTER, useValue: memory }],
+      providers: [
+        { provide: ADAPTTABLE_URL_ADAPTER, useValue: memory },
+        provideAdaptTableFeatures(urlState()),
+      ],
     });
     asyncCalls.count = 0;
     const fixture = TestBed.createComponent(AsyncAndRange);

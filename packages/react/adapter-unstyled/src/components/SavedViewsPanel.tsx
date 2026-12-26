@@ -1,5 +1,6 @@
 /** The saved-views management panel, in native HTML. */
 import {
+  commitOrCancelKeys,
   SavedViewsPanelChrome,
   type SavedViewsPanelChromeProps,
   type SavedViewsPanelEmptyProps,
@@ -10,6 +11,7 @@ import {
 } from "@adapttable/react/adapter";
 import type { CSSProperties } from "react";
 
+import { cx } from "../cx";
 import type { DataTableClassNames } from "../types";
 import { ClassNamesProvider, useClassNames } from "./classNamesContext";
 
@@ -40,7 +42,7 @@ function Row({
   layout,
   ...rest
 }: Readonly<SavedViewsPanelRowProps>) {
-  const { viewsRow, viewsItem, viewsDelete } = useClassNames();
+  const { viewsRow, viewsItem, viewsDelete, viewsBadge } = useClassNames();
   return (
     <div className={viewsRow} style={layout.row} {...rest}>
       <div style={layout.caption} data-adapttable-part="saved-view-caption">
@@ -63,12 +65,20 @@ function Row({
           </button>
         )}
         {readOnly && (
-          <span data-adapttable-part="saved-view-readonly">
+          <span
+            className={viewsBadge}
+            data-adapttable-part="saved-view-readonly"
+          >
             {readOnlyLabel}
           </span>
         )}
         {isDefault && (
-          <span data-adapttable-part="saved-view-default">{defaultLabel}</span>
+          <span
+            className={viewsBadge}
+            data-adapttable-part="saved-view-default"
+          >
+            {defaultLabel}
+          </span>
         )}
       </div>
       <div style={layout.controls} data-adapttable-part="saved-view-controls">
@@ -112,10 +122,7 @@ function Input({
       onChange={(event) => {
         onChange(event.target.value);
       }}
-      onKeyDown={(event) => {
-        if (event.key === "Enter") onCommit();
-        if (event.key === "Escape") onCancel();
-      }}
+      onKeyDown={commitOrCancelKeys(onCommit, onCancel)}
     />
   );
 }
@@ -191,12 +198,12 @@ export function SavedViewsPanel(
     }
   >
 ) {
-  const { classNames, ...rest } = props;
+  const { classNames, className, ...rest } = props;
   return (
     <ClassNamesProvider classNames={classNames}>
       <SavedViewsPanelChrome
         {...rest}
-        className={classNames?.viewsPanel}
+        className={cx(classNames?.viewsPanel, className) || undefined}
         slots={slots}
       />
     </ClassNamesProvider>
