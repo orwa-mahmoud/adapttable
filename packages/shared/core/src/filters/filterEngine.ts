@@ -69,6 +69,14 @@ export interface FilterEngine {
   ): FacetMap;
 }
 
+/**
+ * A filter engine's rules alone, for a binding that runs a table's filters
+ * itself: the runtime, the filter tree and facet counts.
+ *
+ * @public
+ */
+export type FilterRules = Omit<FilterEngine, "createTableFilters">;
+
 // Callback identities belong to the optional engine, so plain tables do not
 // carry the authored-filter encoder. Weak keys never keep a callback alive.
 const references = /* @__PURE__ */ new WeakMap<object, number>();
@@ -144,6 +152,24 @@ const TREE_RULE = /* @__PURE__ */ Object.assign(
 );
 
 /**
+ * The rules of a filter engine whose built-in types are `builtIns`. A bundle
+ * that uses them alone holds no code of {@link TableFilters}.
+ *
+ * @param builtIns - The built-in types the table's widgets carry.
+ * @returns The rules.
+ *
+ * @public
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function createFilterRules(builtIns: FilterTypeRegistry): FilterRules {
+  return {
+    buildRuntime: (input) => buildRuntimeOn(builtIns, input),
+    evaluateTree: TREE_RULE,
+    computeFacets: computeFilterFacets,
+  };
+}
+
+/**
  * A filter engine whose built-in types are `builtIns`. Host `filterTypes` and
  * feature registrations layer on top, as on the full engine.
  *
@@ -154,12 +180,7 @@ const TREE_RULE = /* @__PURE__ */ Object.assign(
  */
 /* @__NO_SIDE_EFFECTS__ */
 export function createFilterEngine(builtIns: FilterTypeRegistry): FilterEngine {
-  return {
-    createTableFilters,
-    buildRuntime: (input) => buildRuntimeOn(builtIns, input),
-    evaluateTree: TREE_RULE,
-    computeFacets: computeFilterFacets,
-  };
+  return { ...createFilterRules(builtIns), createTableFilters };
 }
 
 /**
@@ -277,3 +298,13 @@ function buildRuntimeOn<TRow>(
  */
 export const FILTER_ENGINE_IMPL: FilterEngine =
   /* @__PURE__ */ createFilterEngine(defaultFilterRegistry);
+
+/**
+ * The full engine's rules alone: every built-in type, without the filter half
+ * of a table's data controller.
+ *
+ * @public
+ */
+export const FILTER_RULES: FilterRules = /* @__PURE__ */ createFilterRules(
+  defaultFilterRegistry
+);

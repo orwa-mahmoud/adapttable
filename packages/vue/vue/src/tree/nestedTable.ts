@@ -7,11 +7,9 @@ import {
   nestedTableLabel,
 } from "@adapttable/core/binding";
 import { Fragment, h, type VNodeChild } from "vue";
-/** The defaults a nested table takes as props. Its view lives in memory. */
-export type NestedTableProps = Omit<NestedTableDefaults, "urlSync">;
 export interface NestedTable {
   readonly label?: string;
-  readonly table: (defaults: NestedTableProps) => VNodeChild;
+  readonly table: (defaults: NestedTableDefaults) => VNodeChild;
 }
 export type NestedTableFor<TRow> = (row: TRow) => NestedTable | undefined;
 /** Mount the host's kit table with neutral defaults and an accessible region. @public */
@@ -27,14 +25,10 @@ export function nestedTableDetail<TRow>(options: {
       if (!nested)
         return h(Fragment, null, [options.renderRowDetail?.(row) ?? null]);
       const label = nestedTableLabel(nested.label);
-      const { searchable, density, labels, tableLabel } = nestedTableDefaults(
-        label,
-        options.parent
-      );
       return h(
         "section",
         { "data-adapttable-part": "nested-table", "aria-label": label },
-        [nested.table({ searchable, density, labels, tableLabel })]
+        [nested.table(nestedTableDefaults(label, options.parent))]
       );
     };
   return render;
