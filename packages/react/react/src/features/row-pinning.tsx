@@ -26,6 +26,7 @@ import {
   useRowPinning,
 } from "../rows/rowPinning";
 import { useRowPinningUrlState } from "../url/useRowPinningUrlState";
+import { FEATURE_NOTICES_RENDER } from "./featureNotices";
 import { FeatureStateScope, useFeatureState } from "./featureState";
 import { slotRender } from "./providers";
 import {
@@ -138,6 +139,7 @@ const DRAWS = [
   /* @__PURE__ */ slotRender<ChromeExtraDraw>(PINNING_LIVE, (props) => (
     <LivePinning {...props} />
   )),
+  FEATURE_NOTICES_RENDER,
 ];
 
 /**

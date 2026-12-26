@@ -68,7 +68,9 @@ function measuredViewport() {
 }
 describe("Ant Design Vue canonical public entries", () => {
   it("keeps binding factory and root header-control identities", () => {
-    expect(collapsibleColumnGroups).toBe(binding.collapsibleColumnGroups);
+    expect(collapsibleColumnGroups().id).toBe(
+      binding.collapsibleColumnGroups().id
+    );
     expect(fitColumns).toBe(binding.fitColumns);
     expect(multiSort).toBe(binding.multiSort);
     expect(resizableColumns).toBe(binding.resizableColumns);

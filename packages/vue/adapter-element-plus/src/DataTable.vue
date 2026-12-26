@@ -25,10 +25,7 @@ import { getCurrentInstance } from "vue";
 import { provideClassNames } from "./classNamesContext";
 import { elementButton } from "./controls/button";
 import { useElementConfirm } from "./elementConfirm";
-import {
-  elementColumnGroupToggle,
-  elementHierarchyControls,
-} from "./elementHierarchyControls";
+import { elementHierarchyControls } from "./elementHierarchyControls";
 import { ELEMENT_GROUP_ROW } from "./elementHierarchyControlSlots";
 import { elementSurfaceControls } from "./elementSurfaceControls";
 import { useElementPlusLibrary } from "./libraryEnvironment";
@@ -84,7 +81,6 @@ function controls(): TableChromeSlots<TRow> {
       layout: props.rowActionsLayout,
       classNames: names.value,
     })),
-    ColumnGroupToggle: elementColumnGroupToggle,
     ResizeHandle: ({ attrs }) => elementButton(attrs, null),
     ...elementHierarchyControls<TRow>(),
     GroupRow: (props) =>

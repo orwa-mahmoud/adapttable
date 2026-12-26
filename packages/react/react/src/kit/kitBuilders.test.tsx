@@ -151,8 +151,8 @@ describe("the toolbar", () => {
 
   it.each(["anchor", "wrap"] as const)(
     "opens the filters from their button (%s) and says whether they are open",
-    (toolbarKit) => {
-      mount({ toolbarKit, features: [filters(<p>My own fields</p>)] });
+    (popover) => {
+      mount({ features: [filters(<p>My own fields</p>, popover)] });
       const trigger = button(labels.filters);
       expect(trigger).toHaveAttribute("aria-expanded", "false");
       expect(screen.queryByText("My own fields")).toBeNull();

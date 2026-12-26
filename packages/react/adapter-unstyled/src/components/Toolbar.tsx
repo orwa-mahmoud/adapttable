@@ -2,15 +2,14 @@
 import {
   createToolbar,
   type KitButtonProps,
-  type KitFiltersButtonProps,
   type KitRowsPerPageProps,
   type KitToolbarFrameProps,
 } from "@adapttable/react/adapter";
-import { type CSSProperties, forwardRef } from "react";
+import { forwardRef } from "react";
 
 import { useClassNames, useClassOfPart } from "./classNamesContext";
-import { FiltersIcon } from "./icons";
 import { Button as NativeButton } from "./kitPrimitives";
+import { NO_WRAP } from "./noWrap";
 
 /** The regions in order; the toolbar element itself is the table's. */
 function Frame({ start, search, controls }: Readonly<KitToolbarFrameProps>) {
@@ -22,9 +21,6 @@ function Frame({ start, search, controls }: Readonly<KitToolbarFrameProps>) {
     </>
   );
 }
-
-const INLINE_FLEX: CSSProperties = { display: "inline-flex" };
-const NO_WRAP: CSSProperties = { flexShrink: 0, whiteSpace: "nowrap" };
 
 /** The toolbar's buttons; add-row keeps its caption on one line. */
 export const Button = /* @__PURE__ */ forwardRef<
@@ -41,48 +37,6 @@ export const Button = /* @__PURE__ */ forwardRef<
     />
   );
 });
-
-function FiltersButton({
-  elementRef,
-  label,
-  count,
-  expanded,
-  open,
-  onPointerDown,
-  onClick,
-}: Readonly<KitFiltersButtonProps>) {
-  const classNames = useClassNames();
-  return (
-    <button
-      ref={elementRef}
-      type="button"
-      aria-expanded={expanded}
-      data-active={open || undefined}
-      data-adapttable-part="filters-button"
-      className={classNames.filtersButton}
-      style={NO_WRAP}
-      onPointerDown={onPointerDown}
-      onClick={onClick}
-    >
-      <span
-        data-adapttable-part="filters-icon"
-        className={classNames.filtersIcon}
-        style={INLINE_FLEX}
-      >
-        <FiltersIcon />
-      </span>
-      {label}
-      {count > 0 && (
-        <span
-          data-adapttable-part="filters-count"
-          className={classNames.filtersCount}
-        >
-          {count}
-        </span>
-      )}
-    </button>
-  );
-}
 
 /** The rows-per-page choice, labelled. */
 export function RowsPerPage({
@@ -115,7 +69,5 @@ export function RowsPerPage({
 export const Toolbar = /* @__PURE__ */ createToolbar({
   Frame,
   Button,
-  FiltersButton,
-  filtersPopover: "wrap",
   RowsPerPage,
 });
