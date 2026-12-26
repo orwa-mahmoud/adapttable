@@ -5571,7 +5571,7 @@ export function useControlledCheckbox(input: Readonly<Ref<HTMLInputElement | nul
 // @public
 export function useControlRoot(attrs: () => Attrs, isRoot?: (target: object) => target is HTMLElement): ShallowRef<ComponentPublicInstance | undefined>;
 
-// @public (undocumented)
+// @public
 export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<TRow>>): {
     source: ComputedRef<TableSource<TRow>>;
     rows: ComputedRef<readonly TRow[]>;

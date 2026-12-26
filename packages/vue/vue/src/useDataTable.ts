@@ -157,7 +157,14 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
  */
 export const COLLAPSIBLE_GROUPS_WITHOUT_FEATURE =
   "collapsibleColumnGroups is set but the collapsibleColumnGroups() feature is not composed, so the group headers draw no collapse toggle. Add collapsibleColumnGroups() to features.";
-export function useDataTable<TRow>(
+
+/**
+ * The table `useDataTable` and a kit's table build on. Exported as a type, so
+ * `UseDataTableResult` can be named.
+ *
+ * @public
+ */
+export function useDataTableBase<TRow>(
   input: MaybeRefOrGetter<UseDataTableOptions<TRow>>
 ) {
   return useTableModel(input, {
@@ -763,7 +770,9 @@ export function useTableModel<TRow>(
     );
   }
 }
-export type UseDataTableResult<TRow> = ReturnType<typeof useDataTable<TRow>>;
+export type UseDataTableResult<TRow> = ReturnType<
+  typeof useDataTableBase<TRow>
+>;
 
 /**
  * A rail the table draws beside the data columns.

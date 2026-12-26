@@ -44330,7 +44330,8 @@ It delegates caching/value semantics to the [computed-column contract](../column
 ## Headless table, layout and selection
 
 `useDataTable(input: MaybeRefOrGetter<UseDataTableOptions<TRow>>)` returns
-`UseDataTableResult<TRow>`. Required options are reactive `source`, reactive
+`UseDataTableResult<TRow>`, the return type of `useDataTableBase`, which is
+exported as a type alone. Required options are reactive `source`, reactive
 `columns` and ordinary `rowKey(row)`. Optional values include `tableLabel`,
 `labels`, `dir`, `forceMobile`, `mobileBreakpoint`, `locale`, `multiSort`,
 `fitColumns`, `columnWidths`, `collapsibleColumnGroups`, `activeFilterCount`,

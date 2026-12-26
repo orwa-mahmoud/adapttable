@@ -12841,7 +12841,8 @@
       "EditHistoryOptions",
       "FilterRules",
       "NoCall",
-      "serializeTableQuery"
+      "serializeTableQuery",
+      "useDataTableBase"
     ],
     "vue-adapter": [
       "ACTIVE_FILTER_CHIPS",

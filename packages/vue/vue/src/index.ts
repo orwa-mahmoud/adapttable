@@ -232,6 +232,7 @@ export type { UrlSliceOptions } from "./url/useUrlSlice";
 export { useUrlSlice } from "./url/useUrlSlice";
 export type {
   TableRail,
+  useDataTableBase,
   UseDataTableOptions,
   UseDataTableResult,
 } from "./useDataTable";

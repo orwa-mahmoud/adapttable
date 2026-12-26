@@ -1688,6 +1688,7 @@
         "useChecklistFilter": "React and Vue compose `useChecklistFilter`; Angular kits read the checklist through `AdaptFilterWidgetFormModel`",
         "useColumnLayout": "Vue names this `useColumnLayout`; Angular serves `ColumnLayout` from `@adapttable/angular`, each name and entry following its binding's idiom",
         "useColumnLayoutStorageState": "React and Vue keep a column layout in storage with this composable; Angular keeps it with `injectColumnLayoutUrlState` or a host `columnLayout` input",
+        "useDataTableBase": "The type `UseDataTableResult` is read from; React and Angular declare their result as an interface",
         "useEditableCell": "Vue's headless editable-cell composable for a host-drawn cell; React and Angular draw editable cells in their cell chrome",
         "useFilterTree": "Vue's headless filter-tree model for a host's own builder; React and Angular draw the builder through their filter Chrome",
         "useRangeFilterWidget": "React and Vue compose `useRangeFilterWidget`; Angular builds the same widget model as a signal with a plain function (`rangeFilterFor`) that needs no injection context",

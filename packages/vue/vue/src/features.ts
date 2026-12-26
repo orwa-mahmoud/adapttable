@@ -182,7 +182,7 @@ export type { UseSavedViewsOptions } from "./url/useSavedViews";
 export type { UseTableUrlStateOptions } from "./url/useTableUrlState";
 export type {
   TableRail,
-  useDataTable,
+  useDataTableBase as useDataTable,
   UseDataTableOptions,
   UseDataTableResult,
 } from "./useDataTable";

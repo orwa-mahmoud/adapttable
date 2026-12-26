@@ -1288,7 +1288,7 @@ export interface UrlStateFeatureOptions {
     readonly key?: MaybeRefOrGetterOptional<string>;
 }
 
-// @public (undocumented)
+// @public
 export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<TRow>>): {
     source: ComputedRef<TableSource<TRow>>;
     rows: ComputedRef<readonly TRow[]>;

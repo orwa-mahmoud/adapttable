@@ -14,7 +14,7 @@ import {
 
 import { type ColumnLayout, useColumnLayout } from "./columns/columnLayout";
 import {
-  useDataTable as useDataTableBase,
+  useDataTableBase,
   type UseDataTableOptions,
   type UseDataTableResult,
 } from "./useDataTable";

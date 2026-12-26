@@ -741,7 +741,7 @@ export interface TreeCellModel<TRow> {
     readonly toggleAttrs?: Attrs;
 }
 
-// @public (undocumented)
+// @public
 export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<TRow>>): {
     source: ComputedRef<TableSource<TRow>>;
     rows: ComputedRef<readonly TRow[]>;

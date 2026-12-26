@@ -66,7 +66,7 @@ export type { MaybeRefOrGetterOptional } from "./store";
 export type { UseTableUrlStateOptions } from "./url/useTableUrlState";
 export type {
   TableRail,
-  useDataTable,
+  useDataTableBase as useDataTable,
   UseDataTableOptions,
   UseDataTableResult,
 } from "./useDataTable";
