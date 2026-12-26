@@ -30,6 +30,7 @@ import {
 import { rowActions, rowActionsModelKey } from "../src/features/rowActions";
 import { rowPinning } from "../src/features/rowPinning";
 import type { TableFeature } from "../src/features/tableFeature";
+import { urlState } from "../src/features/urlState";
 import {
   COLUMN_RESIZE_MODEL,
   rowPinningModelKey,
@@ -58,7 +59,6 @@ function shell(features: readonly TableFeature<Row>[]) {
       columns,
       rowKey: (row: Row) => row.id,
       features: current,
-      urlSync: false,
     })
   );
   if (!table) throw new Error("scope did not run");
@@ -90,7 +90,6 @@ describe("optional headless factories", () => {
         data: rows,
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         stickyHeader: true,
         stickyTop: 12,
       })
@@ -106,7 +105,6 @@ describe("optional headless factories", () => {
         data: rows,
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         stickyHeader: true,
         stickyTop: 12,
         maxHeight: 240,
@@ -143,7 +141,6 @@ describe("optional headless factories", () => {
         rowKey: (row: Row) => row.id,
         columns: [{ key: "group", header: "Both", children: columns }],
         features: [collapsibleColumnGroups()],
-        urlSync: false,
         onColumnLayoutChange: change,
       })
     );
@@ -151,9 +148,9 @@ describe("optional headless factories", () => {
     expect(table!.table.layout.value.state.collapsedGroups).toContain("group");
     scope.stop();
   });
-  it("warns when collapsibleColumnGroups is set without the feature", () => {
+  it("warns when collapsibleColumnGroups is set without the feature", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const mount = (features: readonly TableFeature<Row>[]) => {
+    const mount = async (features: readonly TableFeature<Row>[]) => {
       resetDevWarnings();
       warn.mockClear();
       const scope = effectScope();
@@ -164,16 +161,16 @@ describe("optional headless factories", () => {
           columns: [{ key: "group", header: "Both", children: columns }],
           features,
           collapsibleColumnGroups: true,
-          urlSync: false,
         })
       );
+      await nextTick();
       scope.stop();
       return warn.mock.calls.map(([message]) => String(message));
     };
-    expect(mount([])).toContain(
+    expect(await mount([])).toContain(
       `[adapttable] ${COLLAPSIBLE_GROUPS_WITHOUT_FEATURE}`
     );
-    expect(mount([collapsibleColumnGroups()])).not.toContain(
+    expect(await mount([collapsibleColumnGroups()])).not.toContain(
       `[adapttable] ${COLLAPSIBLE_GROUPS_WITHOUT_FEATURE}`
     );
     warn.mockRestore();
@@ -191,7 +188,6 @@ describe("optional headless factories", () => {
           columns: [{ key: "group", header: "Both", children: columns }],
           features,
           collapsibleColumnGroups: true,
-          urlSync: false,
         })
       );
       await nextTick();
@@ -325,9 +321,7 @@ describe("optional headless factories", () => {
         data: rows,
         columns,
         rowKey: (row: Row) => row.id,
-        features: [rowPinning()],
-        urlAdapter: adapter,
-        urlKey: "left",
+        features: [urlState({ key: "left", adapter: adapter }), rowPinning()],
       })
     )!;
     const model = table.state.get(rowPinningModelKey<Row>()).value!;
@@ -576,8 +570,8 @@ describe("lifetime and adapter controls", () => {
           data: rows,
           columns,
           rowKey: (row: Row) => row.id,
-          urlAdapter: adapter,
           features: [
+            urlState({ adapter: adapter }),
             rowPinning(),
             resizableColumns(),
             rowActions<Row>([], { onAddRow: () => undefined }),
@@ -613,13 +607,12 @@ describe("suspended feature resources", () => {
     let table: ReturnType<typeof useDataTableShell<Row>> | undefined;
     const Child = {
       setup() {
-        table = useDataTableShell({
+        table = useDataTableShell<Row>(() => ({
           data: rows,
           columns,
-          rowKey: (row: Row) => row.id,
-          features,
-          urlAdapter: adapter,
-        });
+          rowKey: (row) => row.id,
+          features: [urlState({ adapter }), ...features.value],
+        }));
         return () => h("div", "Table");
       },
     };

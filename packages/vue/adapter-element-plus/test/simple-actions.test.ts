@@ -40,7 +40,6 @@ function options(
     columns: [{ key: "name" }],
     rowKey: (row) => row.id,
     searchable: false,
-    urlSync: false,
     forceMobile: false,
     ...rest,
     features: [

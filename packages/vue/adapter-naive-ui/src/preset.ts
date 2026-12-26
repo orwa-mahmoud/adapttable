@@ -17,12 +17,14 @@ import { resizableColumns } from "./resizable-columns";
 import { savedViews } from "./saved-views";
 import { search } from "./search";
 import { statusBar } from "./status-bar";
+import { urlState } from "./url-state";
 
 /** Compose Naive UI features; append a same-ID feature to replace its default. @public */
 export const standardFeatures = /* @__PURE__ */ createKitStandardFeatures(
   () => ({
     cards,
     search,
+    urlState,
     columnMenu,
     densityChooser,
     exportCsv,

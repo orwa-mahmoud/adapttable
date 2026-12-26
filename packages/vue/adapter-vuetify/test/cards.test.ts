@@ -66,7 +66,6 @@ it("draws each row as a Vuetify card: title and select in the header, fields bel
       data: people,
       columns,
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: true,
       features: [
         cards(),
@@ -105,7 +104,6 @@ it("leaves the header out when no column is unlabelled and nothing is selectable
       data: people,
       columns: labelled,
       rowKey: (row) => row.id,
-      urlSync: false,
       features: [cards()],
       forceMobile: true,
     })

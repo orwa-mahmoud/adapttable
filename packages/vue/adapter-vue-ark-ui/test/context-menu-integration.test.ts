@@ -49,7 +49,6 @@ function mount() {
         data: [{ id: "a", name: "Ada" }],
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         dir: "rtl",
         features: [

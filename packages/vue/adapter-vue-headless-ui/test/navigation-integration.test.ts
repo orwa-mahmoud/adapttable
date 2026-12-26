@@ -35,7 +35,6 @@ function mount(extra: Partial<DataTableProps<Row>> = {}) {
           { key: "score", header: "Score" },
         ],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         features: [
           cards(),

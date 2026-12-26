@@ -40,7 +40,6 @@ function table(features: readonly TableFeature<Row>[], extra = {}) {
     data,
     columns,
     rowKey: (row) => row.id,
-    urlSync: false,
     searchable: false,
     forceMobile: false,
     features,

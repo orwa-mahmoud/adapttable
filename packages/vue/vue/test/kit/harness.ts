@@ -52,7 +52,6 @@ export async function mountTable(
         kit.DataTable,
         {
           rowKey: (row: { id: string }) => row.id,
-          urlSync: false,
           forceMobile: false,
           ...current.value,
         },

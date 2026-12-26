@@ -14,8 +14,6 @@ import {
 
 for (const test of lazyRowActionsTests({
   cards,
-  name: "Reka UI",
-  packageName: "@adapttable/reka-ui",
   DataTable,
   rowActions,
   rowPinning,

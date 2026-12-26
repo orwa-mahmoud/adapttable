@@ -16,7 +16,6 @@ import {
   keptAttrs,
   provideDataTableClassNames,
   renderRequiredSlot,
-  rowActionsControlKey,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   useDataTableShell,
@@ -74,20 +73,11 @@ const style = useNaiveTableStyle();
 function controls(): TableChromeSlots<TRow> {
   return {
     ...naiveTableControls<TRow>(),
-    ...featureRowControls(shell),
-    RowActions: ({ controls: actions }) =>
-      renderRequiredSlot(
-        rowActionsControlKey<TRow>(),
-        shell.slotFills.value,
-        {
-          controls: actions,
-          layout: props.rowActionsLayout,
-          label: shell.table.labels.value.rowActionsMenu,
-          dir: shell.table.dir.value,
-          classNames: names.value,
-        },
-        "AdaptTable: Naive UI row actions require rowActions() from @adapttable/naive-ui/row-actions or rowPinning() from @adapttable/naive-ui/row-pinning."
-      ),
+    ...featureRowControls(shell, () => ({
+      layout: props.rowActionsLayout,
+      dir: shell.table.dir.value,
+      classNames: names.value,
+    })),
     GroupRow: (group) =>
       renderRequiredSlot(
         GROUP_ROW,

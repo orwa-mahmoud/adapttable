@@ -83,7 +83,6 @@ export function columnLayoutFeatureTests(
             data: ROWS,
             columns: COLUMNS,
             rowKey: (row: Row) => row.id,
-            urlSync: false,
             forceMobile: mobile,
             features: [kit.cards(), features],
             ...layout,

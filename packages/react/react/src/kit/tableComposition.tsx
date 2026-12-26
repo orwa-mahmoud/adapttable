@@ -42,6 +42,7 @@ import { CARDS_BODY } from "./cardsRegion";
 import { KEPT_HEADER, type KeptHeaderProps, skeletonOf } from "./keptHeader";
 import {
   useCardsWarning,
+  useFiltersWarning,
   useRowActionsWarning,
   useSearchWarning,
   useSelectionWarning,
@@ -430,6 +431,7 @@ export function TableComposition<TRow>({
   const simpleFields = panelDrawsFields(props, useDrawsCards(props));
   useCardsWarning(props);
   useSearchWarning(props);
+  useFiltersWarning(props);
   useUrlStateWarning(props);
   useRowActionsWarning(props);
   useSelectionWarning(props);

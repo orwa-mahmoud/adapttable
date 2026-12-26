@@ -37,7 +37,6 @@ function fixture(overrides: Partial<DataTableProps<Person>> = {}) {
       { key: "score", header: "Score", editable: true, editor: "number" },
     ],
     rowKey: (row) => row.id,
-    urlSync: false,
     forceMobile: false,
     searchable: false,
     features: [
@@ -267,7 +266,6 @@ it("server-renders status controls and hydrates navigation admission without mis
         data: people,
         columns: [{ key: "name", header: "Name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         features: [
           cellNavigation(),

@@ -6,6 +6,7 @@ import {
 import {
   DENSITY_STATE,
   type HeaderGroupCell,
+  resetDevWarnings,
   slotRender,
 } from "@adapttable/core/binding";
 import {
@@ -32,7 +33,9 @@ import { undoRedoButtons } from "../src/editing";
 import { editingModelKey } from "../src/editing/rowEditor";
 import { cards } from "../src/features/cards";
 import {
-  collapsibleColumnGroups,
+  columnGroups,
+  columnLayout,
+  createAdapterCollapsibleColumnGroupsFeature,
   selection,
 } from "../src/features/headlessFactories";
 import {
@@ -82,7 +85,16 @@ const native: TableChromeSlots<Row> = {
         h("button", { ...control.attrs, key: control.key }, control.label)
       )
     ),
-  ColumnGroupToggle: (props) =>
+  GroupRow: (props) =>
+    props.mobile
+      ? h("div", { "data-group": true }, props.slot.entry.label)
+      : h("tr", { "data-group": true }, [
+          h("td", { colspan: props.columnCount }, props.slot.entry.label),
+        ]),
+};
+/** Column groups with the fixture's own toggle. */
+const toggledColumnGroups = createAdapterCollapsibleColumnGroupsFeature(
+  (props) =>
     ColumnGroupToggleChrome({
       ...props,
       slots: {
@@ -98,14 +110,8 @@ const native: TableChromeSlots<Row> = {
             "toggle"
           ),
       },
-    }),
-  GroupRow: (props) =>
-    props.mobile
-      ? h("div", { "data-group": true }, props.slot.entry.label)
-      : h("tr", { "data-group": true }, [
-          h("td", { colspan: props.columnCount }, props.slot.entry.label),
-        ]),
-};
+    })
+);
 function fixture(
   options: () => UseDataTableShellOptions<Row>,
   slots: TableChromeSlots<Row> = native
@@ -233,7 +239,6 @@ it("renders optional editing, filter, resize and row-action channels on semantic
     data,
     columns: columns.map((column) => ({ ...column, editable: true })),
     rowKey: (row) => row.id,
-    urlSync: false,
     features: [cards(), ...features.value],
     forceMobile: mobile,
   }));
@@ -322,7 +327,6 @@ it("renders projected groups, pads, extras and summary rows in desktop/mobile wi
     data,
     columns,
     rowKey: (row) => row.id,
-    urlSync: false,
     forceMobile: mobile,
     features: [
       cards(),
@@ -347,12 +351,32 @@ it("renders projected groups, pads, extras and summary rows in desktop/mobile wi
   expect(current.root.textContent?.match(/Only once/g)).toHaveLength(1);
   current.stop();
 });
-it("uses required adapter group buttons and keeps custom headers out of nested sort buttons", async () => {
+it("names the feature that brings the group toggle when a layout alone is composed", () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  resetDevWarnings();
   const current = fixture(() => ({
-    features: [selection(), collapsibleColumnGroups()],
+    features: [columnGroups(), columnLayout()],
+    collapsibleColumnGroups: true,
     data,
     rowKey: (row) => row.id,
     urlSync: false,
+    columns: [{ header: "Person", children: columns }],
+  }));
+  expect(
+    current.root.querySelector('[data-adapttable-part="header-group-cell"]')
+      ?.textContent
+  ).toBe("Person");
+  expect(warn.mock.calls.flat().join("\n")).toContain(
+    "Add collapsibleColumnGroups() to features"
+  );
+  warn.mockRestore();
+  current.stop();
+});
+it("uses required adapter group buttons and keeps custom headers out of nested sort buttons", async () => {
+  const current = fixture(() => ({
+    features: [selection(), toggledColumnGroups()],
+    data,
+    rowKey: (row) => row.id,
     columns: [
       {
         header: "Person",
@@ -434,7 +458,6 @@ it("rejects missing mandatory controls and hides noncollapsible group buttons", 
       data,
       columns,
       rowKey: (row: Row) => row.id,
-      urlSync: false,
     })
   );
   if (!shell) throw new Error("missing shell");
@@ -454,7 +477,6 @@ it("provides real density updates and typed toolbar renders while retaining cont
       data,
       columns,
       rowKey: (row: Row) => row.id,
-      urlSync: false,
       density: controlled,
       onDensityChange: changed,
       features: [
@@ -501,7 +523,6 @@ it("provides real density updates and typed toolbar renders while retaining cont
       data,
       columns,
       rowKey: (row: Row) => row.id,
-      urlSync: false,
     })
   );
   if (!local) throw new Error("missing shell");
@@ -543,7 +564,6 @@ it("routes confirmation through the adapter and keeps toolbar history callbacks 
       data,
       columns,
       rowKey: (row: Row) => row.id,
-      urlSync: false,
       confirm: confirm.value,
       features: [
         {

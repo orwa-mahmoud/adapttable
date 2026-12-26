@@ -8,6 +8,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createApp, h, nextTick } from "vue";
 
 import { cards } from "../src/features/cards";
+import { grouping } from "../src/features/grouping";
 import { feature } from "../src/features/hostFeature";
 import { createAdapterSearchFeature } from "../src/features/search";
 import { extendFeature } from "../src/features/tableFeature";
@@ -24,7 +25,6 @@ const PROPS: DataTableProps<Row> = {
   data: [{ id: "a" }, { id: "b" }],
   columns: [{ key: "id" }],
   rowKey: (row) => row.id,
-  urlSync: false,
 };
 const cleanup: (() => void)[] = [];
 let warn: ReturnType<typeof vi.spyOn>;
@@ -103,6 +103,22 @@ it("draws the search field and says nothing with search()", async () => {
   expect(said).not.toContain("search()");
 });
 
+it("draws the rows ungrouped and names grouping() for a source that asks for groups", async () => {
+  const { root, said } = await mount({ defaults: { groupBy: ["id"] } });
+  expect(root.querySelectorAll("tr[data-row-id]")).toHaveLength(2);
+  expect(said).toContain("source.groupBy");
+  expect(said).toContain("grouping()");
+  expect(said).toContain("/grouping");
+});
+
+it("says nothing of a source that asks for groups with grouping()", async () => {
+  const { said } = await mount({
+    defaults: { groupBy: ["id"] },
+    features: [grouping("id")],
+  });
+  expect(said).not.toContain("grouping()");
+});
+
 it("names selection() for selected ids passed as a prop", async () => {
   const { said } = await mount({}, { "selected-ids": ["a"] });
   expect(said).toContain("`selectedIds`");
@@ -116,6 +132,13 @@ it("names bulkActions() for bulk actions passed as a prop", async () => {
   expect(said).toContain("`bulkActions()`");
   expect(said).toContain("`/bulk-actions`");
   expect(said).not.toContain("`selection()`");
+});
+
+it("names rowActions() for row actions passed as a prop", async () => {
+  const actions = [{ key: "open", label: "Open", onClick: vi.fn() }];
+  const { said } = await mount({}, { "row-actions": actions });
+  expect(said).toContain("`rowActions()`");
+  expect(said).toContain("`/row-actions`");
 });
 
 it("names bulkActions() for the actions of a feature() patch", async () => {
@@ -165,4 +188,18 @@ it("says nothing of a filter that only types an aggregated column", async () => 
     columns: [{ key: "id", filter: { type: "number" }, aggregatable: true }],
   });
   expect(said).not.toContain("filters()");
+});
+
+it("names urlState() for an address option left on the table", async () => {
+  const props: Record<string, unknown> = { ...PROPS, "url-key": "left" };
+  const Table = surfaceTable<Row>(() => PROPS);
+  const app = createApp({ render: () => h(Table, props) });
+  const root = document.createElement("div");
+  app.mount(root);
+  cleanup.push(() => app.unmount());
+  await nextTick();
+  const said = warn.mock.calls.flat().join("\n");
+  expect(said).toContain("urlKey");
+  expect(said).toContain("urlState()");
+  expect(said).toContain("/url-state");
 });

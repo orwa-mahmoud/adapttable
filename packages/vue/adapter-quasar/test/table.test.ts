@@ -5,6 +5,7 @@ import type {
   TableRowModel,
 } from "@adapttable/vue";
 import {
+  columnGroupHeaders,
   type TableChromeSlots,
   useDataTableShell,
 } from "@adapttable/vue/adapter";
@@ -321,6 +322,7 @@ describe("Quasar prepared table renderer", () => {
       ...model,
       columnCount: 5,
       columnSpacers: { start: 25, end: 40 },
+      headerGroups: columnGroupHeaders,
       headerPlan: [
         [
           { kind: "leaf", key: name.key, columnIndex: 0, rowSpan: 2 },
@@ -615,7 +617,6 @@ describe("Quasar prepared table renderer", () => {
         rowKey: (row: Row) => row.id,
         defaults: { limit: 1 },
         paginationMode: "paged",
-        urlSync: false,
         searchDebounceMs: 0,
         forceMobile: false,
       },
@@ -650,7 +651,6 @@ describe("Quasar prepared table renderer", () => {
         columns,
         features: [search()],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         forceMobile: false,
         classNames: { searchWrapper: "host-search", searchIcon: "host-icon" },
       },
@@ -798,7 +798,6 @@ describe("Quasar prepared table renderer", () => {
         data: rows,
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         forceMobile: true,
         features: [search(), cards(), selectionFeature(), grouping("score")],
       },
@@ -872,7 +871,6 @@ describe("Quasar prepared table renderer", () => {
             data: rows,
             columns,
             rowKey: (row: Row) => row.id,
-            urlSync: false,
             forceMobile: false,
           })
       )
@@ -897,7 +895,6 @@ describe("Quasar prepared table renderer", () => {
         data: rows,
         columns: [{ header: "Identity", children: columns }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         forceMobile: false,
         features: [search(), collapsibleColumnGroups()],
       },
@@ -925,7 +922,6 @@ describe("Quasar prepared table renderer", () => {
         data: rows,
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         forceMobile: false,
         features: [search(), grouping("score")],
       },
@@ -947,7 +943,6 @@ describe("Quasar prepared table renderer", () => {
         data: rows,
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         forceMobile: false,
         rowActionsLayout: "menu",
         features: [
@@ -1006,7 +1001,6 @@ describe("Quasar prepared table renderer", () => {
         columns,
         features: [search()],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         forceMobile: false,
         isLoading: true,
         skeletonRows: 2,
@@ -1048,7 +1042,6 @@ describe("Quasar prepared table renderer", () => {
             columns,
             features: [search()],
             rowKey: (row) => row.id,
-            urlSync: false,
           });
           return () => {
             count = shell.desktop.value.rows.length;

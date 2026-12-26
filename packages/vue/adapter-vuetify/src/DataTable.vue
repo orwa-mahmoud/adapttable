@@ -17,7 +17,6 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
-  rowActionsControlKey,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   useDataTableShell,
@@ -83,19 +82,10 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
 function controls(): TableChromeSlots<TRow> {
   return {
     ...vuetifyTableControls<TRow>(),
-    ...featureRowControls(shell),
-    RowActions: ({ controls: actions }) =>
-      renderRequiredSlot(
-        rowActionsControlKey<TRow>(),
-        shell.slotFills.value,
-        {
-          controls: actions,
-          layout: props.rowActionsLayout,
-          label: table.labels.value.rowActionsMenu,
-          classNames: names.value,
-        },
-        "AdaptTable: Vuetify row actions require rowActions() from @adapttable/vuetify/row-actions or rowPinning() from @adapttable/vuetify/row-pinning."
-      ),
+    ...featureRowControls(shell, () => ({
+      layout: props.rowActionsLayout,
+      classNames: names.value,
+    })),
     GroupRow: (group) =>
       renderRequiredSlot(
         VUETIFY_GROUP_ROW,

@@ -34,7 +34,6 @@ export function sortArrowTests(kit: VueKitTable): readonly ConformanceTest[] {
           { key: "amount", header: "Amount", sortable: true },
         ],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
       });
       const button = (key: string): HTMLElement =>
         find(root, `th[data-column-key="${key}"] ${part("sort-button")}`);

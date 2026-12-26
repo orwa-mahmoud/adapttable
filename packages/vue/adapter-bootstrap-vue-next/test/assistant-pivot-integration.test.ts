@@ -164,7 +164,6 @@ it("uses BootstrapVue Next selects for controlled pivot configuration and mounts
       data: [{ id: "a", team: "Core" }],
       columns: [{ key: "team" }],
       rowKey: (row: { id: string }) => row.id,
-      urlSync: false,
       forceMobile: false,
       features,
     })

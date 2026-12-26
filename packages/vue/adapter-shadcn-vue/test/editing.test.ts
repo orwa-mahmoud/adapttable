@@ -309,7 +309,6 @@ describe("shadcn editing feature fills", () => {
         data: [original],
         columns: [{ key: "name", editable: true }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         features: [batchEditing<Row>(commit)],
       });

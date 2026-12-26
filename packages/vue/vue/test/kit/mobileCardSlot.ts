@@ -69,7 +69,6 @@ export function mobileCardSlotTests(
                 ],
                 rowKey: (row: Row) => row.id,
                 forceMobile: true,
-                urlSync: false,
                 maxHeight: 240,
                 features: [
                   kit.cards(),
@@ -167,7 +166,6 @@ export function mobileCardSlotTests(
                 rowKey: (row: Row) => row.id,
                 features: [kit.cards()],
                 forceMobile: true,
-                urlSync: false,
               },
               custom.value
                 ? {

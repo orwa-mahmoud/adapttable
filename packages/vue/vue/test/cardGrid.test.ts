@@ -80,7 +80,6 @@ function mount(
           data: ROWS,
           columns: COLUMNS,
           rowKey: (row) => row.id,
-          urlSync: false,
           features: [cards()],
           forceMobile: true,
           ...options,

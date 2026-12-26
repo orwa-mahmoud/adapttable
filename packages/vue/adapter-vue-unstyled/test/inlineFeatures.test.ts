@@ -66,7 +66,6 @@ it.each(
           features: [cards(), INLINE[name]!()],
           tableLabel: label.value,
           searchable: false,
-          urlSync: false,
         }),
     });
     app.mixin({

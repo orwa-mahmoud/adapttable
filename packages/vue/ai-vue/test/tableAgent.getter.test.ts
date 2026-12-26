@@ -17,7 +17,6 @@ function mount(input: Parameters<typeof tableAgent>[0]) {
       data: [{ id: "one" }],
       columns: [{ key: "id" }],
       rowKey: (row: { id: string }) => row.id,
-      urlSync: false,
       features: [tableAgent(input)],
     })
   );
@@ -252,7 +251,6 @@ describe("several changes in one turn", () => {
         data,
         columns: [{ key: "name" }, { key: "salary", sortable: true }],
         rowKey: (row: { id: string }) => row.id,
-        urlSync: false,
         features: [
           tableAgent({
             tableId: "staff",

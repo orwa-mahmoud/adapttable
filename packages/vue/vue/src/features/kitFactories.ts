@@ -17,6 +17,7 @@ import {
   filteringFamilyList,
   type NoCall,
   standardFeatureList,
+  type UrlStateOptions,
 } from "@adapttable/core/binding";
 import type { MaybeRefOrGetter } from "vue";
 
@@ -84,6 +85,11 @@ export interface StandardFeatureOptions<TRow> {
   readonly filters?: readonly FilterDef<TRow>[];
   /** Saved-view persistence and naming. */
   readonly savedViews?: UseSavedViewsOptions;
+  /**
+   * The address namespace and adapter of the view. `false` keeps the view in
+   * memory.
+   */
+  readonly urlState?: UrlStateOptions | false;
   /** Show Find in the toolbar; keyboard Find remains available without it. */
   readonly findButton?: boolean;
 }

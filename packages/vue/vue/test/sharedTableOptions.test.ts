@@ -60,7 +60,6 @@ async function mount(
     data,
     columns: [{ key: "id", sortable: true }, { key: "team" }],
     rowKey: (row) => row.id,
-    urlSync: false,
     ...options,
   };
   let shell: UseDataTableShellResult<Row> | undefined;

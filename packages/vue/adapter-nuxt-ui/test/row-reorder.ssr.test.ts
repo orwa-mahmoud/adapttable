@@ -25,7 +25,6 @@ it.each([false, true])(
             ],
             columns: [{ key: "id" }, { key: "team" }],
             rowKey: (row) => row.id,
-            urlSync: false,
             forceMobile,
             dir: "rtl",
             features: [

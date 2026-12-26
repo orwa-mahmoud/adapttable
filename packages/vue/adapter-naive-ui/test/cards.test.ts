@@ -51,7 +51,6 @@ it("draws each row as a Naive card: title and select in the header, the toggle b
       data: people,
       columns,
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: true,
       features: [
         cards(),

@@ -15,6 +15,7 @@ import { ActiveFilterChips } from "./components/ActiveFilterChips";
 import { FILTER_WIDGETS, FilterFields } from "./components/AutoFilterForm";
 import { FilterDrawer } from "./components/FilterDrawer";
 import { FilterPopover } from "./components/FilterPopover";
+import { FiltersControl } from "./components/FiltersControl";
 import { FilterTreeBuilder } from "./components/FilterTreeBuilder";
 
 function ChipsSlot({
@@ -85,6 +86,7 @@ export function filtersWith(
 ): RowTypedFactory<AdapterFiltersFeature> {
   return createAdapterFiltersFeature({
     FiltersForm: filtersFormOf(FilterTreeBuilder, FilterFields, widgets),
+    FiltersControl,
     ActiveFilterChips: ChipsSlot,
     FilterDrawer: DrawerSlot,
     FilterPopover: PopoverSlot,
@@ -111,6 +113,7 @@ export function filtersDeclared(
   return createAdapterFiltersFeatureOn(
     {
       FiltersForm: filtersFormOf(FilterTreeBuilder, FilterFields, widgets),
+      FiltersControl,
       ActiveFilterChips: ChipsSlot,
       FilterDrawer: DrawerSlot,
       FilterPopover: PopoverSlot,

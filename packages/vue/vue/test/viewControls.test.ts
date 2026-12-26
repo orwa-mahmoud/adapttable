@@ -1,8 +1,4 @@
-import {
-  createMemoryAdapter,
-  type SavedView,
-  type TableDensity,
-} from "@adapttable/core";
+import { type SavedView, type TableDensity } from "@adapttable/core";
 import { resolveLabels } from "@adapttable/core/locale";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -76,7 +72,6 @@ const base = {
   data: [{ id: "one" }],
   columns,
   rowKey: (row: { id: string }) => row.id,
-  urlSync: false,
 };
 describe("Vue view-control feature composition", () => {
   it("requires dedicated controls, not any unrelated toolbar slot", () => {
@@ -89,10 +84,8 @@ describe("Vue view-control feature composition", () => {
     scope.stop();
   });
   it("shares the table-local backend for search, density and saved-view capture", () => {
-    const other = createMemoryAdapter("other.q=protected");
     const fixture = shellFixture({
       ...base,
-      urlAdapter: other,
       features: [
         nativeDensity(),
         nativeSavedViews({ storageKey: "views", storage: null }),
@@ -104,7 +97,7 @@ describe("Vue view-control feature composition", () => {
     const saved = fixture.shell.savedViews.value?.views.value[0];
     expect(saved?.search).toContain("q=Ada");
     expect(saved?.search).toContain("density=compact");
-    expect(other.getSearch()).toBe("other.q=protected");
+    expect(window.location.search).toBe("");
     fixture.shell.source.value.setSearch("Grace");
     fixture.shell.setDensity("comfortable");
     fixture.shell.savedViews.value?.apply("Compact");

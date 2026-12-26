@@ -29,7 +29,6 @@ describe("native column group server rendering", () => {
                 },
               ],
               rowKey: (row) => row.id,
-              urlSync: false,
               dir: "rtl",
               features: [collapsibleColumnGroups()],
               defaultColumnLayout: {

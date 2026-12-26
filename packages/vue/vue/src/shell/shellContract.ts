@@ -9,6 +9,7 @@ import {
   type TableDensity,
   type TableQueryListener,
   type TableSource,
+  type UrlStateAdapter,
 } from "@adapttable/core";
 import {
   type ActiveFilterChip,
@@ -31,7 +32,12 @@ import {
   type ComposedFeature,
   type FeatureMountContext,
 } from "../features/tableFeature";
+import type { tableAddress } from "../features/urlState";
 import type { useFilterTier } from "../filters/filterTier";
+import type {
+  ColumnGroupToggleDraw,
+  HeaderGroupsDraw,
+} from "../layout/headerRows";
 import {
   type RowActionControlsProjector,
   type TableBodyProjector,
@@ -41,6 +47,7 @@ import type { RowSelection } from "../selection/selection";
 import type { SelectionParts } from "../selection/tableSelection";
 import { type UseFrontendDataOptions } from "../source/useFrontendData";
 import { type MaybeRefOrGetterOptional } from "../store";
+import type { createUrlViewStores } from "../url/urlViewStores";
 import { type UseDataTableOptions } from "../useDataTable";
 
 export interface DataTableSurface {
@@ -60,7 +67,11 @@ export interface UseDataTableShellOptions<TRow>
     >,
     Omit<
       UseFrontendDataOptions<TRow>,
-      "data" | keyof UseDataTableOptions<TRow>
+      | "data"
+      | "urlAdapter"
+      | "urlSync"
+      | "urlKey"
+      | keyof UseDataTableOptions<TRow>
     > {
   readonly source?: MaybeRefOrGetterOptional<TableSource<TRow>>;
   /** Bound the rendered scroll body; CSS lengths are measured after mount. */
@@ -123,8 +134,20 @@ export interface ResolvedTableOptions<TRow>
     context: FeatureMountContext<TRow>
   ) => void | (() => void);
   readonly bodyModel?: TableBodyProjector<TRow>;
+  /** Set by a column-groups feature: what draws the headers over groups. */
+  readonly headerGroups?: HeaderGroupsDraw;
+  /** Set by `collapsibleColumnGroups()`: the kit's group toggle. */
+  readonly columnGroupToggle?: ColumnGroupToggleDraw;
   /** Set by `cards()`: what draws the rows as cards. */
   readonly cardParts?: CardParts;
+  /** Set by `urlState()`: the table's namespace in the address. */
+  readonly urlKey?: MaybeRefOrGetterOptional<string>;
+  /** Set by `urlState()`: the host's adapter, if it gave one. */
+  readonly urlAdapter?: MaybeRefOrGetterOptional<UrlStateAdapter>;
+  /** Set by `urlState()`: finds the adapter the table writes to. */
+  readonly tableAddress?: typeof tableAddress;
+  /** Set by `urlState()` and `savedViews()`: the stores over a query string. */
+  readonly viewStores?: typeof createUrlViewStores;
   /** Set by `search()`: what keeps the search field's text. */
   readonly searchModel?: typeof useSearchField;
   /** Set by `selection()` and `bulkActions()`: what selects rows. */

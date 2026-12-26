@@ -16,6 +16,7 @@ import {
 } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { urlState } from "../src/features/urlState";
 import { useServerData } from "../src/source/useServerData";
 import { useDataTableShell } from "../src/useDataTableShell";
 
@@ -45,10 +46,10 @@ function pageOf(
       const shell =
         kind === "data"
           ? useDataTableShell<Row>({
+              features: [urlState({ adapter: urlAdapter })],
               ...common,
               data: rows,
               defaults,
-              urlAdapter,
             })
           : useDataTableShell<Row>({
               ...common,

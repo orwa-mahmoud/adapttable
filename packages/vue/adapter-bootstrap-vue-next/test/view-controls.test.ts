@@ -14,7 +14,6 @@ const base = {
   data,
   columns,
   rowKey: (row: (typeof data)[number]) => row.id,
-  urlSync: false,
   forceMobile: false,
   searchable: false,
 };

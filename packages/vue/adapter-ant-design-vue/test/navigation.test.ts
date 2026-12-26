@@ -52,7 +52,6 @@ function fixture(extra: Partial<DataTableProps<Row>> = {}) {
     ],
     rowKey: (row) => row.id,
     forceMobile: false,
-    urlSync: false,
     searchable: false,
     features: [
       cellNavigation(),
@@ -239,7 +238,6 @@ describe("Ant Design Vue grid navigation and status", () => {
                 rowKey: (row) => row.id,
                 forceMobile: false,
                 searchable: false,
-                urlSync: false,
                 features: [cellNavigation({ onFill: fill })],
               })
             : h("span"),

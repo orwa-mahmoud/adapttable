@@ -38,7 +38,6 @@ function mount(options: () => Partial<DataTableProps<Row>>) {
         data: rows,
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         ...options(),
       }),

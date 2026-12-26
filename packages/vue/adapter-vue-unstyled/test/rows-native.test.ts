@@ -57,7 +57,6 @@ function fixture(
     columns,
     rowKey: (row) => row.id,
     forceMobile: false,
-    urlSync: false,
     searchable: false,
     ...extra,
   });
@@ -360,7 +359,6 @@ describe("native optional rows and columns", () => {
       data: rows,
       columns,
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
       features: [
         rowActions<Row>([{ key: "open", label: "Open", onClick: run }]),

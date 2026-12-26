@@ -17,7 +17,6 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
-  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
@@ -34,11 +33,7 @@ import { rekaButton } from "./controls/basic";
 import { provideRekaPortalContainer } from "./controls/portal";
 import { useRekaLibrary } from "./libraryEnvironment";
 import { rekaSurfaceControls } from "./surfaceControls";
-import {
-  rekaColumnGroupToggle,
-  rekaHierarchyControls,
-  rekaResizeHandle,
-} from "./tableControls";
+import { rekaHierarchyControls, rekaResizeHandle } from "./tableControls";
 
 // The binding owns the table state. This component only chooses Reka paint.
 defineOptions({ inheritAttrs: false });
@@ -84,21 +79,11 @@ function controls(): TableChromeSlots<TRow> {
   return {
     SortButton: ({ attrs, content, context }) =>
       rekaButton(attrs, [content, sortGlyph(context.sortDir)]),
-    ...featureRowControls(shell),
-    ColumnGroupToggle: rekaColumnGroupToggle,
+    ...featureRowControls(shell, () => ({
+      layout: props.rowActionsLayout,
+      classNames: names.value,
+    })),
     ResizeHandle: rekaResizeHandle,
-    RowActions: ({ controls: actions }) =>
-      renderRequiredSlot(
-        rowActionsControlKey<TRow>(),
-        shell.slotFills.value,
-        {
-          controls: actions,
-          layout: props.rowActionsLayout,
-          label: shell.table.labels.value.rowActionsMenu,
-          classNames: names.value,
-        },
-        "AdaptTable: Reka UI row actions require rowActions() from @adapttable/reka-ui/row-actions or rowPinning() from @adapttable/reka-ui/row-pinning."
-      ),
     ...rekaHierarchyControls<TRow>(),
     GroupRow: (control) =>
       renderRequiredSlot(

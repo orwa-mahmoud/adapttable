@@ -29,7 +29,6 @@ it.each([
       data: [row],
       columns: [{ key: "name" }],
       rowKey: (value) => value.id,
-      urlSync: false,
       searchable: false,
       forceMobile,
       features: [cards(), rowDetail<Row>(renderDetail)],

@@ -45,7 +45,6 @@ it("retains native card ownership when the prepared mobile model changes its cal
         data: [{ id: "ada", name: "Ada" }],
         columns: [{ key: "name", header: "Name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         features: [cards()],
       });
       return () =>

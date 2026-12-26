@@ -26,7 +26,6 @@ import {
   projectedGroupingSource,
   REORDER_COLUMN_KEY,
   REORDER_COLUMN_WIDTH,
-  resolveUrlAdapter,
   type RuntimeChromeInput,
   scrollResetKeys,
   selectionResetKey,
@@ -74,7 +73,9 @@ import { componentDrawer } from "./drawNow";
 import { type FeatureLifecycle, useFeatureLifecycle } from "./featureLifecycle";
 import { missingCards } from "./features/missingCards";
 import { missingCode, missingFigures } from "./features/missingCode";
+import { missingColumnLayout } from "./features/missingColumnLayout";
 import { missingFilters } from "./features/missingFilters";
+import { missingGrouping } from "./features/missingGrouping";
 import { missingSearch } from "./features/missingSearch";
 import {
   assertRequiredSlots,
@@ -136,6 +137,7 @@ import {
 } from "./navigation/contracts";
 import { keptByRow } from "./rows/keptByRow";
 import { withRowFields } from "./rows/liveRowState";
+import { rowActionsControlKey } from "./rows/rowActionsControl";
 import { SELECTION_CHECKBOX } from "./selection/selectionCheckboxSlot";
 import type {
   DataTableHandle,
@@ -174,6 +176,7 @@ const ROW_SLOTS: ReadonlySet<string> = new Set([
   editableCellSlotKey().id,
   FILL_HANDLE_CONTROL.id,
   rowEditActionsSlotKey().id,
+  rowActionsControlKey().id,
   rowReorderControlKey().id,
   SELECTION_CHECKBOX.id,
 ]);
@@ -230,13 +233,22 @@ export function useDataTableShell<TRow>(
   // Read option by option: a change to one option reaches its readers only.
   const resolved = useOptionFields(() => composed.value);
   const localUrlAdapter = createMemoryAdapter();
-  const urlAdapter = computed(() =>
-    resolveUrlAdapter(
-      toValue(resolved.value.urlAdapter),
-      toValue(resolved.value.urlSync) ?? true,
-      localUrlAdapter
-    )
-  );
+  // Read from the options as a whole: a feature brings the adapter and the
+  // key together, and one without the other is another table's place.
+  const viewPlace = () => {
+    const { tableAddress, urlAdapter: given, urlKey } = composed.value;
+    const key = toValue(urlKey);
+    const adapter =
+      tableAddress?.(toValue(given), localUrlAdapter) ?? localUrlAdapter;
+    return {
+      stores: composed.value.viewStores,
+      adapter,
+      inMemory: adapter === localUrlAdapter,
+      // An empty key is no namespace.
+      key: key === "" ? undefined : key,
+    };
+  };
+  const urlAdapter = computed(() => viewPlace().adapter);
   const root = shallowRef<HTMLElement | null>(null);
   const viewStateFlushers = new Set<() => void>();
   const flushViewState = (): void => {
@@ -265,7 +277,7 @@ export function useDataTableShell<TRow>(
     declarations,
     registered,
     supplied,
-    urlAdapter,
+    viewPlace,
     isMobile,
     tableStore,
     keptPart
@@ -556,6 +568,10 @@ export function useDataTableShell<TRow>(
           showsCards(views.value)
         )
       );
+    if (layoutModel.value === undefined)
+      devWarn(() => missingColumnLayout(resolved.value));
+    if (!composes("grouping", "grouping-panel"))
+      devWarn(() => missingGrouping(source.value));
     devWarn(() => missingFilters(resolved.value, table.allColumns.value));
     devWarn(() => missingFigures(resolved.value, slotFills.value));
   });
@@ -999,6 +1015,8 @@ export function useDataTableShell<TRow>(
       {
         ...windowedBody.value.desktop,
         summary: desktopSummary.value,
+        headerGroups: resolved.value.headerGroups,
+        columnGroupToggle: resolved.value.columnGroupToggle,
         attrs: mergeVueAttrs(
           windowedBody.value.desktop.attrs,
           gridFocus.value?.getGridProps() ?? {}

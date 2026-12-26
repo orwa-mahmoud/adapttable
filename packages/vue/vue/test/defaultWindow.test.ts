@@ -15,7 +15,6 @@ function shell(count: number, forceMobile = false) {
       data: rows(count),
       columns,
       rowKey: (row: { id: string }) => row.id,
-      urlSync: false,
       paginationMode: "infinite",
       defaults: { limit: count },
       features: [cards()],

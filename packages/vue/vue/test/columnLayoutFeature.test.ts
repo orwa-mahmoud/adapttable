@@ -66,7 +66,6 @@ describe("a passed column layout", () => {
         data: rows,
         columns,
         rowKey,
-        urlSync: false,
         forceMobile: false,
         features,
         ...options,
@@ -137,14 +136,19 @@ describe("a passed column layout", () => {
     expect(warned()).not.toContain(NOTICE);
   });
 
-  it("stays quiet for display names, which every table applies", async () => {
-    const made = shell([], {
+  it("keeps the declared names without a layout feature, and names the feature", async () => {
+    const named = {
       defaultColumnLayout: { names: { name: "Account owner" } },
-    });
+    };
+    const bare = shell([], named);
     await nextTick();
 
-    expect(made.table.columns.value[0]?.header).toBe("Account owner");
-    expect(warned()).not.toContain(NOTICE);
+    expect(bare.table.columns.value[0]?.header).not.toBe("Account owner");
+    expect(warned()).toContain("the names of a column layout");
+    expect(warned()).toContain("Add `columnLayout()`");
+
+    const applied = shell([columnLayout()], named);
+    expect(applied.table.columns.value[0]?.header).toBe("Account owner");
   });
 
   it("stays quiet when no layout is passed", async () => {
@@ -163,7 +167,6 @@ describe("a passed column layout", () => {
         data: rows,
         columns,
         rowKey,
-        urlSync: false,
         forceMobile: false,
         defaultColumnLayout: layout,
         features: features.value,

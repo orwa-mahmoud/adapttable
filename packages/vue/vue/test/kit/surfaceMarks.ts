@@ -57,7 +57,6 @@ export function surfaceMarkTests(
             data: rows,
             columns: COLUMNS,
             rowKey: (row: Row) => row.id,
-            urlSync: false,
             forceMobile: false,
             ...props,
           }),

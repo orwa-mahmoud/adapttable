@@ -19,7 +19,6 @@ it("publishes the manifest when a column is hidden, moved or pinned", async () =
       data: [{ id: "1", name: "Ada", team: "A" }],
       columns: [{ key: "id" }, { key: "name" }, { key: "team" }],
       rowKey: (row: { id: string }) => row.id,
-      urlSync: false,
       features: [
         columnLayout(),
         tableAgent({

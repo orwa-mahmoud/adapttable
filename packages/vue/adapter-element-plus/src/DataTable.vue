@@ -12,7 +12,6 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
-  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
@@ -26,10 +25,7 @@ import { getCurrentInstance } from "vue";
 import { provideClassNames } from "./classNamesContext";
 import { elementButton } from "./controls/button";
 import { useElementConfirm } from "./elementConfirm";
-import {
-  elementColumnGroupToggle,
-  elementHierarchyControls,
-} from "./elementHierarchyControls";
+import { elementHierarchyControls } from "./elementHierarchyControls";
 import { ELEMENT_GROUP_ROW } from "./elementHierarchyControlSlots";
 import { elementSurfaceControls } from "./elementSurfaceControls";
 import { useElementPlusLibrary } from "./libraryEnvironment";
@@ -70,7 +66,6 @@ const shell = useDataTableShell<TRow>(() =>
     kit.value
   )
 );
-const { table } = shell;
 const names = keptAttrs(() => ({
   ...props.classNames,
   root: ["adapttable-element-plus", props.classNames?.root]
@@ -82,21 +77,11 @@ function controls(): TableChromeSlots<TRow> {
   return {
     SortButton: ({ attrs, content, context }) =>
       elementButton(attrs, [content, sortGlyph(context.sortDir)]),
-    ...featureRowControls(shell),
-    ColumnGroupToggle: elementColumnGroupToggle,
+    ...featureRowControls(shell, () => ({
+      layout: props.rowActionsLayout,
+      classNames: names.value,
+    })),
     ResizeHandle: ({ attrs }) => elementButton(attrs, null),
-    RowActions: ({ controls: actions }) =>
-      renderRequiredSlot(
-        rowActionsControlKey<TRow>(),
-        shell.slotFills.value,
-        {
-          controls: actions,
-          layout: props.rowActionsLayout,
-          label: table.labels.value.rowActionsMenu,
-          classNames: names.value,
-        },
-        "AdaptTable: Element Plus row actions require rowActions() from @adapttable/element-plus/row-actions or rowPinning() from @adapttable/element-plus/row-pinning."
-      ),
     ...elementHierarchyControls<TRow>(),
     GroupRow: (props) =>
       renderRequiredSlot(

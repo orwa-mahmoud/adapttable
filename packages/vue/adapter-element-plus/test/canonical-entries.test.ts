@@ -68,7 +68,9 @@ function measuredViewport() {
 }
 describe("Element Plus canonical public entries", () => {
   it("keeps binding factory and root header-control identities", () => {
-    expect(collapsibleColumnGroups).toBe(binding.collapsibleColumnGroups);
+    expect(collapsibleColumnGroups().id).toBe(
+      binding.collapsibleColumnGroups().id
+    );
     expect(fitColumns).toBe(binding.fitColumns);
     expect(multiSort).toBe(binding.multiSort);
     expect(resizableColumns).toBe(binding.resizableColumns);
@@ -96,7 +98,6 @@ describe("Element Plus canonical public entries", () => {
           columns: [{ key: "name" }],
           rowKey: (row) => row.id,
           forceMobile: mobile,
-          urlSync: false,
           searchable: false,
           defaults: { limit: 120 },
           paginationMode: "infinite",

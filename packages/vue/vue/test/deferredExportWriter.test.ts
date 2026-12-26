@@ -32,7 +32,6 @@ function mount(writer: ExportWriter | ReturnType<typeof deferredExportWriter>) {
           slotRender(EXPORT_CONTROL, () => null),
         ]),
       ],
-      urlSync: false,
     });
   });
   if (!shell) throw new Error("the table did not mount");

@@ -16,7 +16,6 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
-  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
@@ -34,11 +33,7 @@ import { ArkLocale } from "./controls/direction";
 import { provideArkPortalContainer } from "./controls/portal";
 import { useArkLibrary } from "./libraryEnvironment";
 import { arkSurfaceControls } from "./surfaceControls";
-import {
-  arkColumnGroupToggle,
-  arkHierarchyControls,
-  arkResizeHandle,
-} from "./tableControls";
+import { arkHierarchyControls, arkResizeHandle } from "./tableControls";
 
 // The binding owns the table state. This component only chooses Ark paint.
 defineOptions({ inheritAttrs: false });
@@ -92,21 +87,11 @@ function controls(): TableChromeSlots<TRow> {
   return {
     SortButton: ({ attrs, content, context }) =>
       arkButton(attrs, [content, sortGlyph(context.sortDir)]),
-    ...featureRowControls(shell),
-    ColumnGroupToggle: arkColumnGroupToggle,
+    ...featureRowControls(shell, () => ({
+      layout: props.rowActionsLayout,
+      classNames: names.value,
+    })),
     ResizeHandle: arkResizeHandle,
-    RowActions: ({ controls: actions }) =>
-      renderRequiredSlot(
-        rowActionsControlKey<TRow>(),
-        shell.slotFills.value,
-        {
-          controls: actions,
-          layout: props.rowActionsLayout,
-          label: shell.table.labels.value.rowActionsMenu,
-          classNames: names.value,
-        },
-        "AdaptTable: Ark UI row actions require rowActions() from @adapttable/vue-ark-ui/row-actions or rowPinning() from @adapttable/vue-ark-ui/row-pinning."
-      ),
     ...arkHierarchyControls<TRow>(),
     GroupRow: (control) =>
       renderRequiredSlot(

@@ -22,7 +22,6 @@ const base = {
   data: [{ id: "a", name: "Ada" }],
   columns: [{ key: "name" as const }],
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   forceMobile: false,
   paginationMode: "paged" as const,
 };

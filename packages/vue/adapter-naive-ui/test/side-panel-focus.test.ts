@@ -39,7 +39,6 @@ function fixture(dir: "ltr" | "rtl" = "ltr", accept = true) {
         data: [{ id: "a", name: "Ada" }],
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         searchable: false,
         dir,
         classNames: names.value,

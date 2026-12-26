@@ -155,7 +155,6 @@ it("uses Reka Select for controlled pivot configuration and mounts the complete 
       data: [{ id: "a", team: "Core" }],
       columns: [{ key: "team" }],
       rowKey: (row: { id: string }) => row.id,
-      urlSync: false,
       forceMobile: false,
       features,
     })

@@ -31,7 +31,6 @@ export function tableFixture(
     tableLabel: "People",
     dir: "rtl",
     forceMobile: mobile,
-    urlSync: false,
     searchDebounceMs: 0,
     defaults: { limit: 1 },
     paginationMode: "paged",

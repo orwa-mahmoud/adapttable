@@ -46,7 +46,6 @@ export function filterHydrationTable(
         data: rows,
         columns: [{ key: "name" }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         forceMobile: mobile,
         features: [cards(), features],
       }),

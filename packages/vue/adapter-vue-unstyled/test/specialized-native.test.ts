@@ -59,7 +59,6 @@ const base = {
   columns,
   rowKey: (row: Row) => row.id,
   searchable: false,
-  urlSync: false,
   forceMobile: false,
 };
 describe("native specialized controls", () => {
@@ -256,7 +255,6 @@ describe("native specialized controls", () => {
             features: [pinnedSummaryRows(model.pinnedRows ?? {})],
             forceMobile: false,
             searchable: false,
-            urlSync: false,
           }),
       })
     );

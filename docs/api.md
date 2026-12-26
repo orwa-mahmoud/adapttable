@@ -389,7 +389,10 @@ view. `KEYED_WINDOW_RENDER` is that window as a ready fill, for a kit whose own
 pages from its native virtual table). `@adapttable/react/adapter` and
 `@adapttable/react/window` export `KEYED_WINDOW_RENDER` and
 `useKeyedVirtualization` as the same values. A plain table that does not
-import them does not download the window. Find reaches a match outside the window through `RowScrollContext`: the
+import them does not download the window. `FEATURE_NOTICES_RENDER`, from
+`@adapttable/react/adapter`, raises the notices of features that cannot run; a
+kit whose own `virtualize`, `rowPinning`, `grouping`, `exportCsv` or editing
+feature starts from core's factory adds it to that feature's `renders`. Find reaches a match outside the window through `RowScrollContext`: the
 `virtualize` body provides it, and a kit that renders its own body provides it
 above its find stage with a scroll for its own window.
 A kit dresses a core feature with its own parts through `extendFeature`.
@@ -3625,12 +3628,17 @@ hook returning `KitCardsLook`, the card element's props and the list
 elements; the component takes `KitMobileCardsProps`.
 
 `createToolbar(kit)` builds the toolbar in its fixed order: the host's start
-slot, the field `search()` fills, the sort choice `cards()` fills, the host's toolbar content, the
-filters button and its popover, the saved-views and columns menus, the
-features' extras, add-row, the host's end slot and rows-per-page. A
-`KitToolbar` gives the kit's `Frame` (`KitToolbarFrameProps`), `Button`, `FiltersButton` (`KitFiltersButtonProps`), `RowsPerPage`
-(`KitRowsPerPageProps`), and whether its filters popover anchors to the
-button or wraps it.
+slot, the field `search()` fills, the sort choice `cards()` fills, the host's
+toolbar content, the button and popover `filters()` fills, the saved-views and
+columns menus, the features' extras, add-row, the host's end slot and
+rows-per-page. A `KitToolbar` gives the kit's `Frame` (`KitToolbarFrameProps`),
+`Button` and `RowsPerPage` (`KitRowsPerPageProps`).
+
+`createFiltersControl(kit)` builds the toolbar's filters button and the wiring
+of its popover. A `KitFiltersControl` gives the kit's `FiltersButton`
+(`KitFiltersButtonProps`) and whether its popover anchors to the button or wraps
+it. Pass the result to `createAdapterFiltersFeature` as `FiltersControl`; it
+fills `FILTERS_CONTROL` (`FiltersControlProps`).
 
 `createAdapterSearchFeature(SearchField)` turns the kit's search field
 (`KitToolbarSearchProps`) into `search()`, which fills `SEARCH_FIELD`
@@ -5417,6 +5425,11 @@ table scrolls sideways there.
 `search()`, on each kit's `/search` entry, draws the search field in the toolbar.
 Without it the table draws no field; its source can still be searched, and a set
 `defaults.search` still applies.
+
+`urlState()` (`UrlStateFeatureOptions`), on `@adapttable/vue/features` and each
+kit's `/url-state` entry, keeps the view in the address. `key` is the table's
+namespace there and `adapter` the address to use; each may be a ref or a getter.
+Without it the view lives in memory.
 
 ### Vue UI kits
 

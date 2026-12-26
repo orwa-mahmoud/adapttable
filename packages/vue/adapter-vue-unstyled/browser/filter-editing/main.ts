@@ -143,7 +143,6 @@ export const FilterEditingDemo = defineComponent({
           features: [search(), cards(), features],
           dir: rtl ? "rtl" : "ltr",
           forceMobile: mobile,
-          urlSync: false,
           tableLabel: "People",
           classNames: {
             filterInput: "native-filter",

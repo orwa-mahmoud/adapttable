@@ -75,7 +75,6 @@ export function dirtyMarksTests(
             data: ROWS,
             columns,
             rowKey: (row: Row) => row.id,
-            urlSync: false,
             forceMobile,
             features: [kit.cards(), features],
           }),

@@ -37,7 +37,6 @@ const common = {
   data: hierarchyRows,
   columns: hierarchyColumns,
   rowKey: (row: HierarchyRow) => row.id,
-  urlSync: false,
   searchable: false,
 };
 const native = { attachTo: document.body, global: { plugins: [Quasar] } };

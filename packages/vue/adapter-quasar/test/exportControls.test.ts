@@ -34,7 +34,6 @@ const base = {
   columns: [{ key: "name" }],
   rowKey: (row: Row) => row.id,
   dir: "rtl" as const,
-  urlSync: false,
   searchable: false,
   forceMobile: false,
 };

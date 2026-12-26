@@ -35,7 +35,6 @@ const rowKey = (person: Person): string => person.id;
     :data="people"
     :columns="columns"
     :row-key="rowKey"
-    :url-sync="false"
   >
     <template #cell="{ row, value, column }"
       >{{ row.name }} {{ String(value) }} {{ column.key }}</template

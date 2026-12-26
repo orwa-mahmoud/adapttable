@@ -23,7 +23,6 @@ export function savedViewsFixture(
       data: [{ id: "a" }],
       columns: [{ key: "id" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
       features: [
         search(),

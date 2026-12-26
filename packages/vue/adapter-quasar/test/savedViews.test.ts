@@ -94,7 +94,6 @@ function menuFixture() {
         columns: [{ key: "id" }],
         rowKey: (row) => row.id,
         forceMobile: false,
-        urlSync: false,
         dir: dir.value,
         features,
       })

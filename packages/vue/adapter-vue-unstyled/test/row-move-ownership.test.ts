@@ -35,7 +35,6 @@ function setup() {
         columns: [{ key: "team", groupable: true }, { key: "amount" }],
         rowKey: (row: Row) => row.id,
         searchable: false,
-        urlSync: false,
         forceMobile: mobile.value,
         classNames: {
           reorderHeader: "move-header",

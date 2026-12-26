@@ -35,7 +35,6 @@ it.each([
             data: rows,
             columns,
             rowKey: (row) => row.id,
-            urlSync: false,
             forceMobile: mobile,
             dir: "rtl",
             features: [

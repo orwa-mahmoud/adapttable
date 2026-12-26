@@ -20,7 +20,6 @@ const native = {
 const common = {
   columns: [{ key: "name" }, { key: "score" }],
   rowKey: (row: HierarchyRow) => row.id,
-  urlSync: false,
   searchable: false,
 };
 const part = (name: string) => `[data-adapttable-part="${name}"]`;

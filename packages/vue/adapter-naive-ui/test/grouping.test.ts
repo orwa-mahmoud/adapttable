@@ -26,7 +26,6 @@ it.each([false, true])(
         columns,
         rowKey: (row) => row.id,
         forceMobile,
-        urlSync: false,
         features: [cards(), selection(), grouping("team")],
       })
     );
@@ -58,7 +57,6 @@ it.each([false, true])(
         columns,
         rowKey: (row) => row.id,
         forceMobile,
-        urlSync: false,
         features: [
           cards(),
           selection({

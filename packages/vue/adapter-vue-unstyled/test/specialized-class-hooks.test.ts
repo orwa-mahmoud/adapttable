@@ -31,7 +31,6 @@ const base = {
   columns,
   rowKey: (row: Row) => row.id,
   searchable: false,
-  urlSync: false,
   forceMobile: false,
 };
 const groupingClasses = {

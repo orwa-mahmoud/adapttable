@@ -81,7 +81,6 @@ it("builds row models only for the drawn rows of the active surface", async () =
         data,
         columns,
         rowKey,
-        urlSync: false,
         defaults: { limit: data.length },
         paginationMode: "infinite",
         features: [
@@ -118,7 +117,6 @@ it("hands back the rows a scroll step leaves in place", async () => {
         data,
         columns: [{ key: "id" }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         defaults: { limit: data.length },
         paginationMode: "infinite",
         features: [virtualize({ maxHeight: 400, estimateRowSize: 40 })],
@@ -165,7 +163,6 @@ it("hands back the rows a scroll step leaves in place while columns are windowed
         data,
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         defaults: { limit: data.length },
         paginationMode: "infinite",
         features: [
@@ -220,7 +217,6 @@ it("surfaces an error thrown while a drawn row is measured", async () => {
         data,
         columns: [{ key: "id" }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         paginationMode: "infinite",
         features: [virtualize({ maxHeight: 400, estimateRowSize: 40 })],
       })
@@ -263,7 +259,6 @@ it("numbers a windowed tree's rows in the order they are drawn", async () => {
         data,
         columns: [{ key: "id" }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         defaults: { limit: data.length },
         paginationMode: "infinite",
         features: [
@@ -301,7 +296,6 @@ it("loads the next page once the last loaded row is drawn", async () => {
         })),
         columns: [{ key: "id" }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         defaults: { limit: 30 },
         paginationMode: "infinite",
         features: [virtualize({ maxHeight: 400, estimateRowSize: 40 })],
@@ -343,7 +337,6 @@ it("scrolls a phone's list to a card that is not drawn yet", async () => {
         })),
         columns: [{ key: "id" }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         forceMobile: true,
         defaults: { limit: 200 },
         paginationMode: "infinite",

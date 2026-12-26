@@ -22,7 +22,6 @@ const base = {
   data: [{ id: "a", name: "Ada" }],
   columns: [{ key: "name" as const }],
   rowKey: (row: { id: string }) => row.id,
-  urlSync: false,
   features: [densityChooser()],
 };
 const stops: (() => void)[] = [];

@@ -12,7 +12,6 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
-  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
@@ -24,10 +23,7 @@ import {
 import { getCurrentInstance } from "vue";
 
 import { useBvnConfirm } from "./bvnConfirm";
-import {
-  bvnColumnGroupToggle,
-  bvnHierarchyControls,
-} from "./bvnHierarchyControls";
+import { bvnHierarchyControls } from "./bvnHierarchyControls";
 import { BVN_GROUP_ROW } from "./bvnHierarchyControlSlots";
 import { bvnSurfaceControls } from "./bvnSurfaceControls";
 import { provideClassNames } from "./classNamesContext";
@@ -70,7 +66,6 @@ const shell = useDataTableShell<TRow>(() =>
     kit.value
   )
 );
-const { table } = shell;
 const names = keptAttrs(() => ({
   ...props.classNames,
   root: ["adapttable-bootstrap-vue-next", props.classNames?.root]
@@ -86,21 +81,11 @@ function controls(): TableChromeSlots<TRow> {
   return {
     SortButton: ({ attrs, content, context }) =>
       bvnButton(attrs, [content, sortGlyph(context.sortDir)]),
-    ...featureRowControls(shell),
-    ColumnGroupToggle: bvnColumnGroupToggle,
+    ...featureRowControls(shell, () => ({
+      layout: props.rowActionsLayout,
+      classNames: names.value,
+    })),
     ResizeHandle: ({ attrs }) => bvnButton(attrs, null),
-    RowActions: ({ controls: actions }) =>
-      renderRequiredSlot(
-        rowActionsControlKey<TRow>(),
-        shell.slotFills.value,
-        {
-          controls: actions,
-          layout: props.rowActionsLayout,
-          label: table.labels.value.rowActionsMenu,
-          classNames: names.value,
-        },
-        "AdaptTable: BootstrapVue Next row actions require rowActions() from @adapttable/bootstrap-vue-next/row-actions or rowPinning() from @adapttable/bootstrap-vue-next/row-pinning."
-      ),
     ...bvnHierarchyControls<TRow>(),
     GroupRow: (props) =>
       renderRequiredSlot(

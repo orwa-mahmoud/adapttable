@@ -41,7 +41,6 @@ const base = {
   data: rows,
   columns: [{ key: "name", sortable: true }],
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   searchable: false,
 };
 function required<T>(value: T | undefined): T {
@@ -97,7 +96,6 @@ describe("columns hidden for one layout", () => {
         data,
         columns,
         rowKey: (row: Person) => row.id,
-        urlSync: false,
         forceMobile,
         features: [cards(), features],
       })
@@ -514,7 +512,6 @@ it("gives the file and a cell renderer the value of a key column", async () => {
           { key: "active", cell: ({ value }) => (value ? "on" : "off") },
         ],
         rowKey: (row: Person) => row.id,
-        urlSync: false,
         searchable: false,
         forceMobile: false,
         features: [
@@ -578,7 +575,6 @@ it("names a formula column in words and writes numbers forwards in a right-to-le
           ]).columns,
         ],
         rowKey: (row: Person) => row.id,
-        urlSync: false,
         searchable: false,
         forceMobile: false,
         features: [

@@ -51,7 +51,6 @@ it("draws each row as a shadcn-vue card: title and select in CardHeader, fields 
       data: people,
       columns,
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: true,
       features: [
         cards(),

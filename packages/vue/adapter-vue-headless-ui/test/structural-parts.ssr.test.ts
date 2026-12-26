@@ -25,7 +25,6 @@ describe("structural parts", () => {
           data: [{ id: "ada", name: "Ada" }],
           columns: [{ key: "name", header: "Name", sortable: true }],
           rowKey: (row: { id: string }) => row.id,
-          urlSync: false,
           features: [search()],
         }),
     });

@@ -78,9 +78,14 @@ describe("adapter feature assembly", () => {
 
     // Row controls draw only while row editing is armed, so only row editing
     // fills them; each mode adds its own stage and cell.
-    expect(renderSlots(editing)).toEqual(["editing-live", "editable-cell"]);
+    expect(renderSlots(editing)).toEqual([
+      "editing-live",
+      "feature-notices",
+      "editable-cell",
+    ]);
     expect(renderSlots(rowEditing)).toEqual([
       "editing-live",
+      "feature-notices",
       "row-editing-stage",
       "row-edit-cell",
       "editable-cell",
@@ -88,6 +93,7 @@ describe("adapter feature assembly", () => {
     ]);
     expect(renderSlots(batch)).toEqual([
       "editing-live",
+      "feature-notices",
       "batch-editing-stage",
       "batch-edit-cell",
       "table-bars",
@@ -143,8 +149,9 @@ describe("adapter feature assembly", () => {
     expect(renderSlots(features.undoRedoButtons())).toEqual([]);
   });
 
-  it("keeps filter state providers while adding all four kit surfaces", () => {
+  it("keeps filter state providers while adding all five kit surfaces", () => {
     const filters = createAdapterFiltersFeature({
+      FiltersControl: KitComponent,
       FiltersForm: KitComponent,
       ActiveFilterChips: KitComponent,
       FilterDrawer: KitComponent,
@@ -159,12 +166,14 @@ describe("adapter feature assembly", () => {
       "filter-chips-live",
       "table-bars",
       "table-overlays",
+      "filters-control",
       "filters-form",
       "active-filter-chips",
       "filter-drawer",
       "filter-popover",
     ]);
     expectKitRenders(feature, [
+      "filters-control",
       "filters-form",
       "active-filter-chips",
       "filter-drawer",
@@ -177,6 +186,7 @@ describe("adapter feature assembly", () => {
     const engine = filterEngineForWidgets([]);
     const filters = createAdapterFiltersFeatureOn(
       {
+        FiltersControl: KitComponent,
         FiltersForm: KitComponent,
         ActiveFilterChips: () => <i>chips</i>,
         FilterDrawer: KitComponent,
@@ -226,6 +236,7 @@ describe("adapter feature assembly", () => {
     const groupingFeature = grouping("team");
     expect(renderSlots(groupingFeature)).toEqual([
       "grouping-live",
+      "feature-notices",
       "group-header-row",
       "group-header-card",
     ]);

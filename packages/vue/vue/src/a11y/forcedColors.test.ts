@@ -20,7 +20,6 @@ const options = {
   data: [{ id: "1", name: "Ada" }],
   columns: [{ key: "name" }],
   rowKey: (row: { id: string }) => row.id,
-  urlSync: false,
 };
 
 afterEach(() => {

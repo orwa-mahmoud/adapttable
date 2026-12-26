@@ -21,7 +21,6 @@ function table(extra: Record<string, unknown> = {}) {
     data: rows,
     columns,
     rowKey: (row) => row.id,
-    urlSync: false,
     ...extra,
   });
 }

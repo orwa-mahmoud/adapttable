@@ -15,8 +15,6 @@ import {
 
 for (const test of lazyRowActionsTests({
   cards,
-  name: "Element Plus",
-  packageName: "@adapttable/element-plus",
   DataTable,
   rowActions,
   rowPinning,

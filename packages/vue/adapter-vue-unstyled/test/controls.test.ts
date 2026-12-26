@@ -44,7 +44,6 @@ function mount(
     columns,
     features: [search()],
     rowKey: (row) => row.id,
-    urlSync: false,
     paginationMode: "paged",
     ...initial,
   });

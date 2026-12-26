@@ -3,16 +3,12 @@ import type {
   DesktopTableModel,
   SelectionCheckboxAttrs,
   TableBodySlot,
-  TableHeaderModel,
   TableRowModel,
 } from "@adapttable/vue";
 import {
-  columnGroupCaption,
-  columnGroupHeaderCaption,
   desktopRowContext,
   EXTRA_ROW_PARTS,
   extraUncoveredColSpans,
-  groupedHeaderAlign,
   mergeVueAttrs,
   NO_CLASS_NAMES,
   railCellAttrs,
@@ -23,6 +19,7 @@ import {
   tableCellProps,
   type TableChromeClassNames,
   type TableChromeSlots,
+  tableHeaderRows,
   tableRowView,
 } from "@adapttable/vue/adapter";
 import {
@@ -145,7 +142,9 @@ export function QuasarDesktop<TRow>({
         )
       : null,
   ];
-  const header = (leaf: TableHeaderModel<TRow>, extra: Attrs = {}) => {
+  const header = (key: string, extra: Attrs = {}) => {
+    const leaf = model.headers.find((item) => item.key === key);
+    if (!leaf) return null;
     const label = renderHeader(leaf.context, slots.header);
     const caption =
       leaf.sortAttrs && !leaf.column.headerCell && !slots.header
@@ -214,66 +213,15 @@ export function QuasarDesktop<TRow>({
       ]
     );
   };
-  const plan = model.headerPlan;
-  const headers = plan?.length
-    ? plan.map((row, index) =>
-        part(
-          "row",
-          {
-            ...paint(
-              model.headerRowAttrs,
-              index === plan.length - 1 ? "header-row" : "header-group-row",
-              names.tr
-            ),
-            key: index,
-          },
-          [
-            ...(index === 0 ? utilities(plan.length) : []),
-            ...row.map((cell) => {
-              if (cell.kind === "leaf") {
-                const leaf = model.headers.find(
-                  (item) => item.key === cell.key
-                );
-                return leaf ? header(leaf, { rowspan: cell.rowSpan }) : null;
-              }
-              const toggle = model.groupToggleProps(cell.cell);
-              return part(
-                "header",
-                {
-                  key: cell.key,
-                  scope: "colgroup",
-                  role: "columnheader",
-                  colspan: cell.colSpan,
-                  rowspan: cell.rowSpan,
-                  "data-adapttable-part": "header-group-cell",
-                  style: { textAlign: groupedHeaderAlign(cell.cell.align) },
-                  class: names.columnGroup,
-                },
-                [
-                  columnGroupCaption(
-                    columnGroupHeaderCaption(cell.cell),
-                    toggle
-                      ? requiredControl(
-                          slots.ColumnGroupToggle,
-                          { ...toggle, className: names.columnGroupToggle },
-                          "ColumnGroupToggle"
-                        )
-                      : null
-                  ),
-                ]
-              );
-            }),
-            ...(index === 0 ? trailing(plan.length) : []),
-          ]
-        )
-      )
-    : [
-        part("row", paint(model.headerRowAttrs, "header-row", names.tr), [
-          ...utilities(1),
-          ...model.headers.map((leaf) => header(leaf)),
-          ...trailing(1),
-        ]),
-      ];
+  const headers = tableHeaderRows({
+    model,
+    classNames: names,
+    leading: utilities,
+    trailing,
+    column: header,
+    draw: (tag, attrs, content) =>
+      part(tag === "tr" ? "row" : "header", attrs, content()),
+  });
   const rowDisclosure = (item: TableRowModel<TRow>) =>
     item.detail
       ? requiredControl(

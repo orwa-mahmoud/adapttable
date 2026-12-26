@@ -107,7 +107,6 @@ describe("Naive fullscreen", () => {
         data: [{ id: "a" }],
         columns,
         rowKey: (row: { id: string }) => row.id,
-        urlSync: false,
         forceMobile: false,
         features: [fullscreen()],
       })

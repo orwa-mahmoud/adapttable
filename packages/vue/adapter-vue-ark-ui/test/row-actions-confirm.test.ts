@@ -44,7 +44,6 @@ function table(run: (row: Row) => void, mobile: boolean) {
     data: rows,
     columns: [{ key: "team" }],
     rowKey: (row) => row.id,
-    urlSync: false,
     forceMobile: mobile,
     rowActionsLayout: "menu",
     features: [cards(), removal(run)],

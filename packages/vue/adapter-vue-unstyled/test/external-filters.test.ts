@@ -4,6 +4,7 @@ import { createApp, defineComponent, h, nextTick } from "vue";
 import { DataTable, type DataTableProps } from "../src";
 import { filters } from "../src/filters";
 import { headerFilters } from "../src/header-filters";
+import { urlState } from "../src/url-state";
 
 interface Invoice {
   id: string;
@@ -74,7 +75,6 @@ function mount(props: Partial<DataTableProps<Invoice>>) {
           data: ROWS,
           columns: COLUMNS,
           rowKey: (row: Invoice) => row.id,
-          urlSync: false,
           ...props,
         }),
     })
@@ -127,9 +127,7 @@ describe("external filters", () => {
   it("keeps the chip and the narrowed rows for an external filter read from the URL", async () => {
     const adapter = memorySearch("f_status=unpaid");
     mount({
-      urlSync: true,
-      urlAdapter: adapter,
-      features: [filters(filterDefs(false))],
+      features: [urlState({ adapter: adapter }), filters(filterDefs(false))],
     });
     await nextTick();
     expect(document.body.textContent).toContain("100");

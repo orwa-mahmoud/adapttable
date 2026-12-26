@@ -29,6 +29,7 @@ import {
 import { cards } from "../src/features/cards";
 import { extendFeature } from "../src/features/tableFeature";
 import { FILTERS_PANEL } from "../src/features/toolbarEntries";
+import { urlState } from "../src/features/urlState";
 import type { DataTableProps } from "../src/tableAdapterContracts";
 import { surfaceTable } from "./fixtures/surfaceTable";
 
@@ -166,9 +167,9 @@ describe("views: modes through the table link", () => {
         data: ROWS,
         columns: COLUMNS,
         rowKey: (row) => row.id,
-        urlAdapter: adapter,
         forceMobile: false,
         features: [
+          urlState({ adapter: adapter }),
           cards(),
           selection(),
           views<Invoice>({ modes: [LIST_MODE] }),
@@ -224,9 +225,11 @@ describe("views: modes through the table link", () => {
       data: ROWS,
       columns: COLUMNS,
       rowKey: (row) => row.id,
-      urlAdapter: memorySearch("view=gallery"),
       forceMobile: false,
-      features: [views<Invoice>({ modes: [LIST_MODE] })],
+      features: [
+        urlState({ adapter: memorySearch("view=gallery") }),
+        views<Invoice>({ modes: [LIST_MODE] }),
+      ],
     });
     mount(() => () => h(Table));
     await until(() => document.querySelector("table") !== null);
@@ -256,10 +259,10 @@ describe("views: a host layout", () => {
       data,
       columns: COLUMNS,
       rowKey: (row) => row.id,
-      urlAdapter: memorySearch(search),
       forceMobile: false,
       dir,
       features: [
+        urlState({ adapter: memorySearch(search) }),
         views<Invoice>({
           defaultMode: "list",
           modes: [{ key: "list", label: "List", ...perLine, render }],
@@ -584,12 +587,12 @@ describe("views: a windowed host layout", () => {
       data,
       columns: COLUMNS,
       rowKey: (row) => row.id,
-      urlAdapter: memorySearch(),
       forceMobile: false,
       defaults: limit === undefined ? undefined : { limit },
       paginationMode: paged ? "paged" : "infinite",
       maxHeight: 400,
       features: [
+        urlState({ adapter: memorySearch() }),
         virtualize(),
         views<Invoice>({
           defaultMode: "lines",
@@ -743,9 +746,9 @@ describe("host-drawn controls through a table link", () => {
         data: ROWS.slice(0, 6),
         columns: COLUMNS,
         rowKey: (row) => row.id,
-        urlAdapter: adapter,
         forceMobile: false,
         features: [
+          urlState({ adapter: adapter }),
           withFilterPanel(
             filters<Invoice>([
               {
@@ -846,7 +849,6 @@ describe("pagination through the table link", () => {
         data: ROWS,
         columns: COLUMNS,
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         paginationMode: "paged",
         pager: false,

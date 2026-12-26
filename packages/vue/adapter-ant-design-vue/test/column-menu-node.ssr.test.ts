@@ -21,7 +21,6 @@ describe("Ant Design Vue Columns Node SSR", () => {
           data: [{ id: "a", name: "Ada" }],
           columns: [{ key: "name", header: "Name", renameable: true }],
           rowKey: (row) => row.id,
-          urlSync: false,
           searchable: false,
           forceMobile: mobile,
           dir: "rtl",

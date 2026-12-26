@@ -14,8 +14,6 @@ import {
 
 for (const test of lazyRowActionsTests({
   cards,
-  name: "Ark UI",
-  packageName: "@adapttable/vue-ark-ui",
   DataTable,
   rowActions,
   rowPinning,

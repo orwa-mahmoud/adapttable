@@ -28,7 +28,6 @@ describe("default window row count", () => {
         source,
         columns,
         rowKey: (row: { id: string }) => row.id,
-        urlSync: false,
         paginationMode: "infinite",
       });
     });

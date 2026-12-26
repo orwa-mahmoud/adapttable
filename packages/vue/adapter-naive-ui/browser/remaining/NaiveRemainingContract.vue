@@ -121,7 +121,6 @@ const Table = defineComponent({
       rowKey: (row) => row.id,
       features: features.value,
       forceMobile: mobile.value,
-      urlSync: false,
       searchable: false,
       dir: "rtl",
     }),
