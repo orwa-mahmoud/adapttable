@@ -1,13 +1,12 @@
 import {
+  collapsibleColumnGroupsOver,
   COLUMN_GROUP_TOGGLE,
   extendFeature,
+  NATIVE_PINS_LAYOUT_RENDER,
   slotRender,
   type StaticTableFeature,
 } from "@adapttable/react/adapter";
-import {
-  collapsibleColumnGroups as coreCollapsibleColumnGroups,
-  columnGroups as coreColumnGroups,
-} from "@adapttable/react/features";
+import { columnGroups as coreColumnGroups } from "@adapttable/react/features";
 
 import { withAntdColumnGroups } from "./antdColumnGroups";
 import { ColumnGroupToggle } from "./components/kitControls";
@@ -35,6 +34,6 @@ export function columnGroups(): StaticTableFeature {
  */
 export function collapsibleColumnGroups(): StaticTableFeature {
   return withAntdColumnGroups(
-    extendFeature(coreCollapsibleColumnGroups(), DRAWS)
+    extendFeature(collapsibleColumnGroupsOver(NATIVE_PINS_LAYOUT_RENDER), DRAWS)
   );
 }
