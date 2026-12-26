@@ -263,6 +263,7 @@ function prepareServer(t, packed = true) {
   for (const file of [
     "serve-showcase.mjs",
     "static-files.mjs",
+    "web-fonts.mjs",
     "build-vue-browser-consumer.mjs",
     "packages.mjs",
   ]) {
