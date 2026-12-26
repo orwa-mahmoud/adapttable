@@ -798,8 +798,8 @@ A kit that draws a table of its own hands its header to
 `tableHeaderRows(parts)`. `HeaderRowParts` holds the model, the class names, the
 cells before and after the columns (`leading`, `trailing`), one column's header
 (`column`) and the kit's row and header cell (`draw`). The rows over column groups
-come with the column-group features: they set the model's `headerGroups`, a
-`HeaderGroupsDraw`, to `columnGroupHeaders`.
+come with the column-group features, which draw them with `columnGroupHeaders`, a
+`HeaderGroupsDraw`.
 
 ### Compound side panels and command surfaces
 

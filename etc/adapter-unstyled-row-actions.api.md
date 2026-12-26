@@ -4,10 +4,11 @@
 
 ```ts
 
-import { rowActions } from '@adapttable/react/features';
+import { AdapterRowActionsFeature } from '@adapttable/react/adapter';
 import { RowMutationHandlers } from '@adapttable/react/features';
 
-export { rowActions }
+// @public
+export const rowActions: AdapterRowActionsFeature;
 
 export { RowMutationHandlers }
 

@@ -10,10 +10,15 @@ import { AdaptAutoFilterFormModel } from '@adapttable/angular/adapter';
 import { AdaptColumnMenuModel } from '@adapttable/angular/adapter';
 import { AdaptDataTableShell } from '@adapttable/angular/adapter';
 import { AdaptDesktopTableHost } from '@adapttable/angular/adapter';
+import { AdaptFiltersControlHost } from '@adapttable/angular/adapter';
 import { AdaptGroupHeaderCardModel } from '@adapttable/angular/adapter';
 import { AdaptGroupHeaderRowModel } from '@adapttable/angular/adapter';
 import { AdaptMobileCardsHost } from '@adapttable/angular/adapter';
 import { AdaptPivotRowHeader } from '@adapttable/angular/pivot';
+import { AdaptRowActionsHost } from '@adapttable/angular/adapter';
+import { AdaptSearchHost } from '@adapttable/angular/adapter';
+import { AdaptSelectionCheckboxHost } from '@adapttable/angular/adapter';
+import { AdaptSortChoiceHost } from '@adapttable/angular/adapter';
 import { AdaptTableRegion } from '@adapttable/angular/adapter';
 import { BlockScrollStrategy } from '@angular/cdk/overlay';
 import { BodyCellView } from '@adapttable/angular/adapter';
@@ -28,6 +33,8 @@ import { ColumnDef } from '@adapttable/angular';
 import { ColumnGroupToggleButtonProps } from '@adapttable/angular/adapter';
 import { ColumnGroupToggleProps } from '@adapttable/angular/adapter';
 import { ColumnGroupToggleSlots } from '@adapttable/angular/adapter';
+import { ColumnHeaderRenameSlotProps } from '@adapttable/angular/adapter';
+import { ColumnMenuLabels } from '@adapttable/core';
 import { ColumnRenameEditorState } from '@adapttable/angular/adapter';
 import { ColumnSelectCheckboxChromeProps } from '@adapttable/angular/adapter';
 import { ColumnSelectCheckboxProps } from '@adapttable/angular/adapter';
@@ -78,6 +85,7 @@ import { PivotField } from '@adapttable/angular/pivot';
 import { PivotPanelSlots } from '@adapttable/angular/pivot';
 import { PrintToolbar } from '@adapttable/angular';
 import { readMultiDraft } from '@adapttable/angular/adapter';
+import { RowAction } from '@adapttable/angular';
 import { RowActionsCell } from '@adapttable/angular/adapter';
 import { SavedView } from '@adapttable/angular';
 import { SavedViewsControllerOptions } from '@adapttable/angular';
@@ -242,36 +250,20 @@ export class AdaptColumnGroupToggle {
 
 // @public
 export class AdaptColumnHeaderRename {
-    readonly columnKey: InputSignal<string>;
+    protected readonly caption: Signal<TemplateRef<unknown> | undefined>;
     protected readonly editor: ColumnRenameEditorState;
-    readonly labels: InputSignal<Required<TableLabels>>;
-    readonly name: InputSignal<string>;
-    readonly onRename: InputSignal<(key: string, name: string) => void>;
+    protected readonly labels: Signal<ColumnMenuLabels>;
+    readonly props: InputSignal<ColumnHeaderRenameSlotProps<unknown>>;
     protected readonly renameLabel: Signal<string>;
     protected save(event: Event): void;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptColumnHeaderRename, "adapt-column-header-rename", never, {
-        "columnKey": {
-            "alias": "columnKey";
+        "props": {
+            "alias": "props";
             "required": true;
             "isSignal": true;
         };
-        "name": {
-            "alias": "name";
-            "required": true;
-            "isSignal": true;
-        };
-        "onRename": {
-            "alias": "onRename";
-            "required": true;
-            "isSignal": true;
-        };
-        "labels": {
-            "alias": "labels";
-            "required": true;
-            "isSignal": true;
-        };
-    }, {}, never, ["*"], true, never>;
+    }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptColumnHeaderRename, never>;
 }
@@ -548,6 +540,14 @@ export class AdaptFilterPopover {
 }
 
 // @internal
+export class AdaptFiltersControl<TRow> extends AdaptFiltersControlHost<TRow> {
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptFiltersControl<any>, "adapt-filters-control", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptFiltersControl<any>, never>;
+}
+
+// @internal
 export class AdaptFiltersForm {
     readonly props: InputSignal<FiltersFormSlotProps<unknown>>;
     // (undocumented)
@@ -774,6 +774,16 @@ export class AdaptPrintButton {
 }
 
 // @internal
+export class AdaptRowActions<TRow> extends AdaptRowActionsHost<TRow> {
+    // (undocumented)
+    protected run(event: Event, action: RowAction<TRow>): void;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptRowActions<any>, "adapt-row-actions", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptRowActions<any>, never>;
+}
+
+// @internal
 export class AdaptSavedViewsMenu implements OnInit {
     constructor();
     // (undocumented)
@@ -881,6 +891,30 @@ export class AdaptSavedViewsPanel {
     }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptSavedViewsPanel, never>;
+}
+
+// @internal
+export class AdaptSearchField<TRow> extends AdaptSearchHost<TRow> {
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptSearchField<any>, "adapt-search-field", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptSearchField<any>, never>;
+}
+
+// @internal
+export class AdaptSelectionCheckbox extends AdaptSelectionCheckboxHost {
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptSelectionCheckbox, "adapt-selection-checkbox", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptSelectionCheckbox, never>;
+}
+
+// @internal
+export class AdaptSortChoice<TRow> extends AdaptSortChoiceHost<TRow> {
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptSortChoice<any>, "adapt-sort-choice", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptSortChoice<any>, never>;
 }
 
 export { AdaptTableRegion }

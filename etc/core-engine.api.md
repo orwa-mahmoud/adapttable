@@ -125,8 +125,7 @@ export interface ColumnMenuActionContext<TRow = unknown> {
     onBeginRename?: () => void;
     onFilterColumn?: (key: string) => void;
     onSortColumn?: (key: string, dir: "asc" | "desc") => void;
-    sortBy?: string;
-    sortDir?: "asc" | "desc";
+    sortLevels?: readonly SortLevel[];
 }
 
 // @public
@@ -315,8 +314,6 @@ export interface CreateTableEngineOptions<TRow> {
         readonly page?: number;
         readonly limit?: number;
         readonly search?: string;
-        readonly sortBy?: string;
-        readonly sortDir?: SortDirection;
         readonly extra?: ExtraFilters;
         readonly groupBy?: readonly string[];
         readonly sortLevels?: NonNullable<IncrementalViewConfig<TRow>["sortLevels"]>;
@@ -752,8 +749,6 @@ export interface IncrementalViewConfig<TRow> {
     paging?: GroupPaging;
     rowPageSize?: number;
     search?: string;
-    sortBy?: string;
-    sortDir?: SortDirection;
     sortLevels?: readonly SortLevel[];
     summaryRow?: (rows: readonly TRow[]) => Partial<Record<string, DisplayValue>>;
 }
@@ -1322,9 +1317,8 @@ export interface TableLabels {
 
 // @public
 export type TableOperation = {
-    readonly type: "setSort";
-    readonly key?: string;
-    readonly dir?: SortDirection;
+    readonly type: "setSortLevels";
+    readonly levels: readonly SortLevel[];
 } | {
     readonly type: "setSearch";
     readonly search: string;
@@ -1372,8 +1366,7 @@ export interface TableSnapshot<TRow = unknown> {
     readonly revisions: TableRevisions;
     readonly search: string;
     readonly selectedIds: readonly string[];
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
+    readonly sortLevels: readonly SortLevel[];
     readonly total: number;
 }
 
@@ -1407,8 +1400,6 @@ export interface TableSource<TRow> extends TableStateMutators {
     requestPaginationMode?: (mode: PaginationMode | undefined) => void;
     readonly rows: readonly TRow[];
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly tableEngine?: TableEngine<TRow>;
     readonly total: number;
 }
@@ -1436,7 +1427,7 @@ export interface TableStateMutators {
     setLimit: (next: number) => void;
     setPage: (next: number) => void;
     setSearch: (next: string) => void;
-    setSort: (key: string | undefined, dir?: SortDirection) => void;
+    setSortLevels: (levels: readonly SortLevel[]) => void;
     sortLevels: readonly SortLevel[];
     toggleSortLevel: (key: string) => void;
 }

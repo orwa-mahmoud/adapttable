@@ -115,8 +115,10 @@ export interface ConformanceScenario {
     readonly onQueryChange?: (query: {
         readonly page?: number;
         readonly limit?: number;
-        readonly sortBy?: string;
-        readonly sortDir?: string;
+        readonly sortLevels?: readonly {
+            readonly key: string;
+            readonly dir: string;
+        }[];
     }, info: {
         readonly signal: AbortSignal;
     }) => void;
@@ -125,8 +127,10 @@ export interface ConformanceScenario {
     readonly onViewChange?: (query: {
         readonly page?: number;
         readonly limit?: number;
-        readonly sortBy?: string;
-        readonly sortDir?: string;
+        readonly sortLevels?: readonly {
+            readonly key: string;
+            readonly dir: string;
+        }[];
     }) => void;
     readonly pageSize?: number;
     readonly rows: readonly ConformanceRow[];

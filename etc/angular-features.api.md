@@ -66,6 +66,7 @@ import { TableLink } from '@adapttable/core/binding';
 import { TableRuntime } from '@adapttable/core';
 import { TemplateRef } from '@angular/core';
 import { Type } from '@angular/core';
+import { UrlStateAdapter } from '@adapttable/core';
 import { ViewModeDef } from '@adapttable/core/binding';
 import { ViewsControl } from '@adapttable/core/binding';
 import { ViewsOptions } from '@adapttable/core/binding';
@@ -490,6 +491,12 @@ export function injectViews<TRow>(link: TableLink<TRow>): {
 export type MaybeSignal<T> = T | Signal<T>;
 
 // @public
+export type MaybeSignalOptional<T> = T | Signal<T | undefined>;
+
+// @public
+type MaybeSignalOptional_2<T> = T | Signal<T | undefined>;
+
+// @public
 export function multiSort(): AdaptTableFeature;
 
 // @public
@@ -631,6 +638,15 @@ export interface TreeFeatureOptions<TRow> {
 
 // @public
 export function undoRedoButtons(): AdaptTableFeature;
+
+// @public
+export function urlState(options?: UrlStateFeatureOptions): AdaptTableFeature;
+
+// @public
+export interface UrlStateFeatureOptions {
+    readonly adapter?: MaybeSignalOptional_2<UrlStateAdapter>;
+    readonly key?: MaybeSignalOptional_2<string>;
+}
 
 export { ViewModeDef }
 

@@ -831,8 +831,7 @@ export interface ColumnMenuActionContext<TRow = unknown> {
     onBeginRename?: () => void;
     onFilterColumn?: (key: string) => void;
     onSortColumn?: (key: string, dir: "asc" | "desc") => void;
-    sortBy?: string;
-    sortDir?: "asc" | "desc";
+    sortLevels?: readonly SortLevel[];
 }
 
 // @public
@@ -943,8 +942,7 @@ export interface ColumnMenuSlotProps<TRow> extends ColumnMenuChromeProps<TRow> {
     onFilterColumn?: (key: string) => void;
     onRenameColumn?: (key: string, name: string) => void;
     onSortColumn?: (key: string, dir: "asc" | "desc") => void;
-    sortBy?: string;
-    sortDir?: "asc" | "desc";
+    sortLevels?: readonly SortLevel[];
 }
 
 // @public
@@ -1129,8 +1127,7 @@ export interface ContextMenuModelOptions<TRow> {
     isPinned?: (columnKey: string) => boolean;
     labels: TableLabels;
     rowPins?: readonly RowAction<TRow>[];
-    sortBy?: string;
-    sortDir?: "asc" | "desc";
+    sortLevels?: readonly SortLevel[];
     target: ContextMenuTarget<TRow>;
 }
 
@@ -1270,8 +1267,6 @@ export interface CreateTableEngineOptions<TRow> {
         readonly page?: number;
         readonly limit?: number;
         readonly search?: string;
-        readonly sortBy?: string;
-        readonly sortDir?: SortDirection;
         readonly extra?: ExtraFilters;
         readonly groupBy?: readonly string[];
         readonly sortLevels?: NonNullable<IncrementalViewConfig<TRow>["sortLevels"]>;
@@ -1809,8 +1804,6 @@ export interface ExportAllQuery {
     readonly format: string;
     readonly groupBy: readonly string[];
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly SortLevel[];
     readonly visibleColumns: readonly string[];
 }
@@ -1902,8 +1895,6 @@ export interface ExportQuery {
     limit: number | undefined;
     page: number | undefined;
     search: string;
-    sortBy: string | undefined;
-    sortDir: SortDirection | undefined;
     sortLevels: readonly SortLevel[];
 }
 
@@ -2119,6 +2110,7 @@ export interface FilterEngine {
     }): FilterRuntime<TRow>;
     // (undocumented)
     computeFacets<TRow>(defs: readonly FilterDef<TRow>[], rows: readonly TRow[], extra: ExtraFilters, keep: (row: TRow, extra: ExtraFilters) => boolean, registry: FilterTypeRegistry): FacetMap;
+    createTableFilters<TRow>(notify: () => void): TableFilters<TRow>;
     // (undocumented)
     evaluateTree<TRow>(tree: QueryFilterGroup, row: TRow, defs: readonly FilterDef<TRow>[], registry: FilterTypeRegistry): boolean;
 }
@@ -2790,8 +2782,6 @@ export interface IncrementalViewConfig<TRow> {
     paging?: GroupPaging;
     rowPageSize?: number;
     search?: string;
-    sortBy?: string;
-    sortDir?: SortDirection;
     sortLevels?: readonly SortLevel[];
     summaryRow?: (rows: readonly TRow[]) => Partial<Record<string, DisplayValue>>;
 }
@@ -2923,7 +2913,6 @@ export interface NestedTableDefaults {
     labels: TableLabels | undefined;
     searchable: boolean;
     tableLabel: string;
-    urlSync: false;
 }
 
 // @public
@@ -3292,9 +3281,8 @@ export interface QueryContribution {
     readonly setLimit: (limit: number) => void;
     readonly setPage: (page: number) => void;
     readonly setSearch: (search: string) => void;
-    readonly setSort: (key?: string, dir?: SortDirection) => void;
-    readonly sortBy?: string;
-    readonly sortDir?: SortDirection;
+    readonly setSortLevels: (levels: readonly SortLevel[]) => void;
+    readonly sortLevels?: readonly SortLevel[];
     readonly total?: number;
 }
 
@@ -4426,6 +4414,30 @@ export type TableExtraEntry = {
 };
 
 // @public
+export interface TableFilters<TRow> {
+    readonly loadOptions: (defs: readonly FilterDef<TRow>[]) => () => void;
+    readonly plan: (engine: FilterEngine, config: {
+        readonly columns: readonly ColumnMetadata<TRow>[];
+        readonly data?: readonly TRow[];
+        readonly declaredFilters?: readonly FilterDef<TRow>[];
+        readonly filterTypes?: readonly FilterTypeSpec[];
+        readonly featureHost?: FeatureHostState;
+        readonly locale?: string;
+        readonly filterFn?: (row: TRow, extra: ExtraFilters) => boolean;
+    }) => {
+        readonly engineKey: number;
+        readonly runtime: FilterRuntime<TRow>;
+        readonly filterFn: (row: TRow, extra: ExtraFilters) => boolean;
+        readonly filterTreeFn: (row: TRow, tree: QueryFilterGroup) => boolean;
+    };
+    readonly withFacets: (engine: FilterEngine, source: TableSource<TRow>, plan: {
+        readonly runtime: FilterRuntime<TRow>;
+        readonly filterFn?: (row: TRow, extra: ExtraFilters) => boolean;
+        readonly filterTreeFn?: (row: TRow, tree: QueryFilterGroup) => boolean;
+    }) => TableSource<TRow>;
+}
+
+// @public
 export interface TableLabels {
     actions?: string;
     addGroupingColumn?: string;
@@ -4808,9 +4820,8 @@ export type TableLayout = "desktop" | "mobile";
 
 // @public
 export type TableOperation = {
-    readonly type: "setSort";
-    readonly key?: string;
-    readonly dir?: SortDirection;
+    readonly type: "setSortLevels";
+    readonly levels: readonly SortLevel[];
 } | {
     readonly type: "setSearch";
     readonly search: string;
@@ -4925,8 +4936,6 @@ export interface TableQuery extends QueryExtensions {
     limit: number;
     page: number;
     search: string;
-    sortBy: string | undefined;
-    sortDir: SortDirection | undefined;
     sortLevels: readonly SortLevel[];
 }
 
@@ -4955,8 +4964,6 @@ export interface TableQueryParams {
     limit?: number;
     page?: number;
     search?: string;
-    sortBy?: string;
-    sortDir?: SortDirection;
     sortLevels?: readonly SortLevel[];
 }
 
@@ -5022,7 +5029,7 @@ export interface TableRuntimeView<TRow = unknown> {
     readonly rowLabel: RowCallback<[row: NoInfer<TRow>], string>;
     readonly rows: readonly TRow[];
     readonly selection?: SelectionContribution;
-    readonly sortBy?: string;
+    readonly sortLevels?: readonly SortLevel[];
     readonly sourceCapabilities?: TableSourceCapabilities;
     readonly tree?: TreeContribution<TRow>;
     readonly views?: ViewsContribution;
@@ -5042,8 +5049,7 @@ export interface TableSnapshot<TRow = unknown> {
     readonly revisions: TableRevisions;
     readonly search: string;
     readonly selectedIds: readonly string[];
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
+    readonly sortLevels: readonly SortLevel[];
     readonly total: number;
 }
 
@@ -5077,8 +5083,6 @@ export interface TableSource<TRow> extends TableStateMutators {
     requestPaginationMode?: (mode: PaginationMode | undefined) => void;
     readonly rows: readonly TRow[];
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly tableEngine?: TableEngine<TRow>;
     readonly total: number;
 }
@@ -5106,7 +5110,7 @@ export interface TableStateMutators {
     setLimit: (next: number) => void;
     setPage: (next: number) => void;
     setSearch: (next: string) => void;
-    setSort: (key: string | undefined, dir?: SortDirection) => void;
+    setSortLevels: (levels: readonly SortLevel[]) => void;
     sortLevels: readonly SortLevel[];
     toggleSortLevel: (key: string) => void;
 }
@@ -5136,8 +5140,6 @@ export interface TableViewState {
     readonly limit: number;
     readonly page: number;
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly SortLevel[];
 }
 

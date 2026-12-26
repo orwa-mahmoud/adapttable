@@ -140,6 +140,7 @@ export interface StaticTableFeature {
     readonly rank?: number;
     readonly renders?: readonly FeatureRender<never>[];
     setup?(host: StaticFeatureHost): void;
+    readonly viewProvider?: FeatureProviderContribution;
 }
 
 // @public
@@ -151,6 +152,7 @@ export interface TableFeature<TRow = unknown> extends PatchFeature<TRow> {
     readonly provider?: FeatureProviderContribution;
     readonly renders?: readonly FeatureRender<never>[];
     setup?(host: TableFeatureHost<TRow>): void;
+    readonly viewProvider?: FeatureProviderContribution;
 }
 
 // @public

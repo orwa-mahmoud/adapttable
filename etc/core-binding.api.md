@@ -312,8 +312,6 @@ export function allowsReaderOperation(resolved: ResolvedAggregatable | undefined
 export function appendBaseKey(query: {
     readonly limit: number;
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly SortLevel[];
     readonly filters: ExtraFilters;
 }): string;
@@ -1811,8 +1809,6 @@ export function chromeShowFooter(source: Pick<TableSource<unknown>, "paginationM
 
 // @public
 export interface ChromeSortState {
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly {
         key: string;
         dir: SortDirection;
@@ -1943,7 +1939,7 @@ export interface ColumnAiOptions {
 export function columnAriaSort(column: {
     readonly key: string;
     readonly sortable?: boolean;
-}, sortBy: string | undefined, sortDir: SortDirection | undefined): "ascending" | "descending" | "none" | undefined;
+}, dir: SortDirection | undefined): "ascending" | "descending" | "none" | undefined;
 
 // @public
 export interface ColumnDataTransfer {
@@ -2185,8 +2181,7 @@ export interface ColumnMenuActionContext<TRow = unknown> {
     onBeginRename?: () => void;
     onFilterColumn?: (key: string) => void;
     onSortColumn?: (key: string, dir: "asc" | "desc") => void;
-    sortBy?: string;
-    sortDir?: "asc" | "desc";
+    sortLevels?: readonly SortLevel[];
 }
 
 // @public
@@ -2305,8 +2300,7 @@ export interface ColumnMenuSlotProps<TRow> extends ColumnMenuChromeProps<TRow> {
     onFilterColumn?: (key: string) => void;
     onRenameColumn?: (key: string, name: string) => void;
     onSortColumn?: (key: string, dir: "asc" | "desc") => void;
-    sortBy?: string;
-    sortDir?: "asc" | "desc";
+    sortLevels?: readonly SortLevel[];
 }
 
 // @public
@@ -2827,8 +2821,7 @@ export interface ContextMenuModelOptions<TRow> {
     isPinned?: (columnKey: string) => boolean;
     labels: TableLabels;
     rowPins?: readonly RowAction<TRow>[];
-    sortBy?: string;
-    sortDir?: "asc" | "desc";
+    sortLevels?: readonly SortLevel[];
     target: ContextMenuTarget<TRow>;
 }
 
@@ -3014,6 +3007,9 @@ export function coreBatchEditing<TRow>(onBatchEdit: BatchEditHandler<TRow>, extr
 
 // @public
 export function coreBulkActions(actions: readonly BulkAction[]): CoreFeature;
+
+// @public
+export function coreCards(): CoreFeature;
 
 // @public
 export function coreCellNavigation(options?: {
@@ -3225,6 +3221,9 @@ export function coreRowPinning(options?: FeaturePatch): CoreFeature;
 export function coreSavedViews<TOptions extends object>(options: TOptions): CoreFeature;
 
 // @public
+export function coreSearch(): CoreFeature;
+
+// @public
 export function coreSelection<TRow, TIds = readonly string[]>(options?: SelectionFeatureOptions<TRow, TIds>): CoreFeature<TRow>;
 
 // @public
@@ -3238,6 +3237,7 @@ export function coreSidePanel<TPanel extends SidePanelEntry>(options: {
 // @public
 export interface CoreStandardFeatureFactories<TFeature, TBulk, TFilter, TViews> {
     readonly bulkActions: (actions: readonly TBulk[]) => TFeature;
+    readonly cards?: () => TFeature;
     readonly columnMenu: () => TFeature;
     readonly densityChooser: () => TFeature;
     readonly exportCsv: () => TFeature;
@@ -3252,7 +3252,9 @@ export interface CoreStandardFeatureFactories<TFeature, TBulk, TFilter, TViews> 
     readonly multiSort: () => TFeature;
     readonly resizableColumns: () => TFeature;
     readonly savedViews: (options: TViews) => TFeature;
+    readonly search?: () => TFeature;
     readonly statusBar: () => TFeature;
+    readonly urlState?: (options?: UrlStateOptions) => TFeature;
 }
 
 // @public
@@ -3262,6 +3264,7 @@ export interface CoreStandardFeatureOptions<TBulk, TFilter, TViews> {
     readonly findButton?: boolean;
     readonly grouping?: string | readonly string[];
     readonly savedViews?: TViews;
+    readonly urlState?: UrlStateOptions | false;
 }
 
 // @public
@@ -3272,6 +3275,9 @@ export function coreTree<TRow>(options?: FeaturePatch<TRow>): CoreFeature<TRow>;
 
 // @public
 export function coreUndoRedoButtons(): CoreFeature;
+
+// @public
+export function coreUrlState(options?: UrlStateOptions): CoreFeature;
 
 // @public
 export function coreVirtualize(options?: VirtualizeInput): VirtualizeFeature;
@@ -3356,6 +3362,9 @@ export function createFilterEngine(builtIns: FilterTypeRegistry): FilterEngine;
 
 // @public
 export function createFilterOptionsLoader(): FilterOptionsLoader;
+
+// @public
+export function createFilterRules(builtIns: FilterTypeRegistry): FilterRules;
 
 // @public
 export function createFindController(initial: FindControllerOptions): FindController;
@@ -3449,8 +3458,6 @@ export interface CreateTableEngineOptions<TRow> {
         readonly page?: number;
         readonly limit?: number;
         readonly search?: string;
-        readonly sortBy?: string;
-        readonly sortDir?: SortDirection;
         readonly extra?: ExtraFilters;
         readonly groupBy?: readonly string[];
         readonly sortLevels?: NonNullable<IncrementalViewConfig<TRow>["sortLevels"]>;
@@ -3465,6 +3472,9 @@ export interface CreateTableEngineOptions<TRow> {
     readonly rowKey: RowCallback<[row: NoInfer<TRow>], string>;
     readonly tableId?: string;
 }
+
+// @public
+export function createTableFilters<TRow>(notify: () => void): TableFilters<TRow>;
 
 // @public
 export function createTableLink<TRow>(): TableLinkHandle<TRow>;
@@ -3506,8 +3516,6 @@ export type CursorTrail = readonly (string | undefined)[];
 export function cursorTrailKey(query: {
     readonly limit: number;
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly SortLevel[];
     readonly groupBy: readonly string[];
     readonly groupAggregateOverrides: GroupAggregateOverrides;
@@ -3830,6 +3838,9 @@ export function desktopEdgeHeadPin(side: "start" | "end", active: boolean): Pinn
 export function desktopEdgeHeadStyle(side: "start" | "end", active: boolean, stickyStyle: object | undefined): CssProperties | undefined;
 
 // @public
+export function desktopFlatBodySlots<TRow, TWiring, TNode = unknown, TStyle = unknown>(input: DesktopBodySlotsInput<TRow, TWiring, TStyle>): ChromeBodySlot<TRow, TWiring, TNode, TStyle>[];
+
+// @public
 export function desktopHasPinned(columns: readonly {
     key: string;
 }[], pinOffset: ((key: string) => unknown) | undefined, stickActions: boolean, reorderPinnedLead: boolean): boolean;
@@ -3923,8 +3934,6 @@ export interface DesktopHeaderLeafContext<TRow, TColumn extends LeafColumn, THea
         readonly columns: readonly {
             readonly key: string;
         }[];
-        readonly sortBy?: string;
-        readonly sortDir?: "asc" | "desc";
         readonly source: {
             readonly sortLevels: readonly {
                 key: string;
@@ -4999,8 +5008,6 @@ export interface ExportAllQuery {
     readonly format: string;
     readonly groupBy: readonly string[];
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly SortLevel[];
     readonly visibleColumns: readonly string[];
 }
@@ -5197,8 +5204,6 @@ export interface ExportQuery {
     limit: number | undefined;
     page: number | undefined;
     search: string;
-    sortBy: string | undefined;
-    sortDir: SortDirection | undefined;
     sortLevels: readonly SortLevel[];
 }
 
@@ -5620,6 +5625,9 @@ export const FILTER_POPOVER: FeatureSlotKey<FilterOverlaySlotProps<unknown>>;
 export const FILTER_PREFIX = "f_";
 
 // @public
+export const FILTER_RULES: FilterRules;
+
+// @public
 export const FILTER_TYPE_OPS: Readonly<Record<FilterType, FilterTypeOps>>;
 
 // @public
@@ -5701,6 +5709,7 @@ export interface FilterEngine {
     }): FilterRuntime<TRow>;
     // (undocumented)
     computeFacets<TRow>(defs: readonly FilterDef<TRow>[], rows: readonly TRow[], extra: ExtraFilters, keep: (row: TRow, extra: ExtraFilters) => boolean, registry: FilterTypeRegistry): FacetMap;
+    createTableFilters<TRow>(notify: () => void): TableFilters<TRow>;
     // (undocumented)
     evaluateTree<TRow>(tree: QueryFilterGroup, row: TRow, defs: readonly FilterDef<TRow>[], registry: FilterTypeRegistry): boolean;
 }
@@ -5897,6 +5906,14 @@ export interface FilterRangeControl {
 }
 
 // @public
+export type FilterRules = Omit<FilterEngine, "createTableFilters">;
+
+// @public
+export function filterRulesForDeclared(widgets: readonly {
+    readonly kinds: readonly FilterWidgetKind[];
+}[], specs: readonly FilterTypeSpec[]): FilterRules;
+
+// @public
 export interface FilterRuntime<TRow> {
     arrayExtraKeys: string[];
     defs: readonly FilterDef<TRow>[];
@@ -5906,6 +5923,9 @@ export interface FilterRuntime<TRow> {
     numberExtraKeys: string[];
     registry: FilterTypeRegistry;
 }
+
+// @public
+export const FILTERS_CONTROL: FeatureSlotKey<unknown>;
 
 // @public
 export const FILTERS_FORM: FeatureSlotKey<FiltersFormSlotProps<unknown>>;
@@ -6571,8 +6591,6 @@ export interface FrontendSourceViewState {
     readonly limit: number;
     readonly page: number;
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly SortLevel[];
 }
 
@@ -7851,9 +7869,6 @@ export function headerSelectionOf(visibleIds: readonly string[], selected: Reado
 export type HeaderSelectionState = "all" | "some" | "none";
 
 // @public
-export function headerSortDir(table: Pick<DesktopHeaderLeafContext<unknown, LeafColumn>["table"], "sortBy" | "sortDir" | "source">, key: string): "asc" | "desc" | undefined;
-
-// @public
 export function hideAllColumns<TRow>(rows: readonly ColumnMenuRow<TRow>[], layout: UseColumnLayoutResult<TRow>): void;
 
 // @public
@@ -8013,8 +8028,6 @@ export interface IncrementalViewConfig<TRow> {
     paging?: GroupPaging;
     rowPageSize?: number;
     search?: string;
-    sortBy?: string;
-    sortDir?: SortDirection;
     sortLevels?: readonly SortLevel[];
     summaryRow?: (rows: readonly TRow[]) => Partial<Record<string, DisplayValue>>;
 }
@@ -8584,6 +8597,16 @@ export function mergeProps<T extends Props>(base: T, overrides?: Props): T;
 export const MIN_COLUMN_WIDTH = 60;
 
 // @public
+export function missingFeature(input: MissingFeatureUse): readonly string[];
+
+// @public
+export interface MissingFeatureUse {
+    readonly entry: string;
+    readonly feature: string;
+    readonly uses: Readonly<Record<string, unknown>>;
+}
+
+// @public
 export const MOBILE_BREAKPOINT_PX = 768;
 
 // @public
@@ -8652,7 +8675,6 @@ export interface NestedTableDefaults {
     labels: TableLabels | undefined;
     searchable: boolean;
     tableLabel: string;
-    urlSync: false;
 }
 
 // @public
@@ -8716,7 +8738,7 @@ export function nextCommandIndex(key: string, at: number, count: number): number
 export function nextPinSide(current: PinnedSide): PinnedSide;
 
 // @public
-export function nextSort(current: Partial<SortLevel>, key: string): Partial<SortLevel>;
+export function nextSortLevels(levels: readonly SortLevel[], key: string): readonly SortLevel[];
 
 // @public
 export type NoCall = [never, never, never, never];
@@ -9012,12 +9034,6 @@ export const PARAM_SEARCH = "q";
 
 // @public
 export const PARAM_SORT = "sort";
-
-// @public (undocumented)
-export const PARAM_SORT_BY = "sortBy";
-
-// @public (undocumented)
-export const PARAM_SORT_DIR = "sortDir";
 
 // @public
 export function parseBooleanChoice(value: FilterValue): BooleanChoice;
@@ -9581,9 +9597,8 @@ export interface QueryContribution {
     readonly setLimit: (limit: number) => void;
     readonly setPage: (page: number) => void;
     readonly setSearch: (search: string) => void;
-    readonly setSort: (key?: string, dir?: SortDirection) => void;
-    readonly sortBy?: string;
-    readonly sortDir?: SortDirection;
+    readonly setSortLevels: (levels: readonly SortLevel[]) => void;
+    readonly sortLevels?: readonly SortLevel[];
     readonly total?: number;
 }
 
@@ -9794,13 +9809,7 @@ export function readRangeWidget(extra: ExtraFilters, lowKey: string, highKey: st
 export function readRowPins(params: URLSearchParams, prefix?: string): RowPinState | undefined;
 
 // @public
-export function readSortDir(params: URLSearchParams, prefix?: string): SortDirection | undefined;
-
-// @public
-export function readSortLevels(params: URLSearchParams, prefix?: string): {
-    key: string;
-    dir: SortDirection;
-}[];
+export function readSortLevels(params: URLSearchParams, prefix?: string): SortLevel[] | undefined;
 
 // @public
 export function readStoredColumnLayout(storage: LayoutStorage | undefined, storageKey: string): ColumnLayoutState | null;
@@ -10643,7 +10652,7 @@ export interface RowMoveView<TRow> {
         readonly entries: readonly GroupedFlatEntry<TRow>[];
     };
     readonly rowLabel: (row: TRow) => string;
-    readonly sortBy?: string;
+    readonly sortLevels?: readonly SortLevel[];
     readonly tree?: TreeContribution<TRow>;
 }
 
@@ -11481,7 +11490,7 @@ export const SCROLLED_CELL_STYLE: Readonly<{
 }>;
 
 // @public
-export function scrollResetKeys(source: Pick<TableSource<unknown>, "search" | "sortBy" | "sortDir" | "paginationMode" | "page">, activeFilterCount: number): readonly (string | number)[];
+export function scrollResetKeys(source: Pick<TableSource<unknown>, "search" | "sortLevels" | "paginationMode" | "page">, activeFilterCount: number): readonly (string | number)[];
 
 // @public
 export const SEARCH_DEBOUNCE_MS = 300;
@@ -11722,8 +11731,6 @@ export interface ServerSourceViewState {
     readonly page: number;
     readonly search: string;
     readonly setPage: (page: number) => void;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly SortLevel[];
 }
 
@@ -11955,6 +11962,9 @@ export interface SidePanelTabProps<TPanel extends SidePanelEntry = SidePanelEntr
 }
 
 // @public
+export function singleSort(levels: readonly SortLevel[]): SortLevel | undefined;
+
+// @public
 export interface SliceCell<T> {
     // (undocumented)
     readonly listeners: Set<() => void>;
@@ -12068,7 +12078,7 @@ export type SortDirection = "asc" | "desc";
 export function sortedColumnName(columns: readonly {
     readonly key: string;
     readonly header?: unknown;
-}[], sortBy: string | undefined): string | undefined;
+}[], key: string | undefined): string | undefined;
 
 // @public
 export function sortIndexOf(levels: readonly {
@@ -12110,10 +12120,6 @@ export interface SourceViewKeyInput {
     readonly page: number;
     // (undocumented)
     readonly search: string;
-    // (undocumented)
-    readonly sortBy: string | undefined;
-    // (undocumented)
-    readonly sortDir: string | undefined;
     // (undocumented)
     readonly sortLevels: readonly SortLevel[];
 }
@@ -12846,6 +12852,30 @@ export interface TableErrorState {
 export function tableErrorState<TRow>(source: TableSource<TRow>): TableErrorState | undefined;
 
 // @public
+export interface TableFilters<TRow> {
+    readonly loadOptions: (defs: readonly FilterDef<TRow>[]) => () => void;
+    readonly plan: (engine: FilterEngine, config: {
+        readonly columns: readonly ColumnMetadata<TRow>[];
+        readonly data?: readonly TRow[];
+        readonly declaredFilters?: readonly FilterDef<TRow>[];
+        readonly filterTypes?: readonly FilterTypeSpec[];
+        readonly featureHost?: FeatureHostState;
+        readonly locale?: string;
+        readonly filterFn?: (row: TRow, extra: ExtraFilters) => boolean;
+    }) => {
+        readonly engineKey: number;
+        readonly runtime: FilterRuntime<TRow>;
+        readonly filterFn: (row: TRow, extra: ExtraFilters) => boolean;
+        readonly filterTreeFn: (row: TRow, tree: QueryFilterGroup) => boolean;
+    };
+    readonly withFacets: (engine: FilterEngine, source: TableSource<TRow>, plan: {
+        readonly runtime: FilterRuntime<TRow>;
+        readonly filterFn?: (row: TRow, extra: ExtraFilters) => boolean;
+        readonly filterTreeFn?: (row: TRow, tree: QueryFilterGroup) => boolean;
+    }) => TableSource<TRow>;
+}
+
+// @public
 export interface TableLabels {
     actions?: string;
     addGroupingColumn?: string;
@@ -13251,9 +13281,8 @@ export function tableMinWidth<TRow>(columns: readonly ColumnMetadata<TRow>[], op
 
 // @public
 export type TableOperation = {
-    readonly type: "setSort";
-    readonly key?: string;
-    readonly dir?: SortDirection;
+    readonly type: "setSortLevels";
+    readonly levels: readonly SortLevel[];
 } | {
     readonly type: "setSearch";
     readonly search: string;
@@ -13280,8 +13309,6 @@ export interface TableQuery extends QueryExtensions {
     limit: number;
     page: number;
     search: string;
-    sortBy: string | undefined;
-    sortDir: SortDirection | undefined;
     sortLevels: readonly SortLevel[];
 }
 
@@ -13297,8 +13324,6 @@ export interface TableQueryInput {
     readonly limit: number;
     readonly page: number;
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly SortLevel[];
     readonly supports?: QuerySupport;
 }
@@ -13317,8 +13342,6 @@ export interface TableQueryParams {
     limit?: number;
     page?: number;
     search?: string;
-    sortBy?: string;
-    sortDir?: SortDirection;
     sortLevels?: readonly SortLevel[];
 }
 
@@ -13395,7 +13418,7 @@ export interface TableRuntimeView<TRow = unknown> {
     readonly rowLabel: RowCallback<[row: NoInfer<TRow>], string>;
     readonly rows: readonly TRow[];
     readonly selection?: SelectionContribution;
-    readonly sortBy?: string;
+    readonly sortLevels?: readonly SortLevel[];
     readonly sourceCapabilities?: TableSourceCapabilities;
     readonly tree?: TreeContribution<TRow>;
     readonly views?: ViewsContribution;
@@ -13421,8 +13444,7 @@ export interface TableSnapshot<TRow = unknown> {
     readonly revisions: TableRevisions;
     readonly search: string;
     readonly selectedIds: readonly string[];
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
+    readonly sortLevels: readonly SortLevel[];
     readonly total: number;
 }
 
@@ -13456,8 +13478,6 @@ export interface TableSource<TRow> extends TableStateMutators {
     requestPaginationMode?: (mode: PaginationMode | undefined) => void;
     readonly rows: readonly TRow[];
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly tableEngine?: TableEngine<TRow>;
     readonly total: number;
 }
@@ -13485,7 +13505,7 @@ export interface TableStateMutators {
     setLimit: (next: number) => void;
     setPage: (next: number) => void;
     setSearch: (next: string) => void;
-    setSort: (key: string | undefined, dir?: SortDirection) => void;
+    setSortLevels: (levels: readonly SortLevel[]) => void;
     sortLevels: readonly SortLevel[];
     toggleSortLevel: (key: string) => void;
 }
@@ -13499,9 +13519,6 @@ export interface TableStatusAnnouncementOptions {
     pageCount?: number;
     paged: boolean;
     shown: number;
-    sortBy?: string;
-    sortColumnName?: string;
-    sortDir?: SortDirection;
     sortLevels?: readonly SortLevel[];
     total: number;
 }
@@ -13534,8 +13551,6 @@ export interface TableViewState {
     readonly limit: number;
     readonly page: number;
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly SortLevel[];
 }
 
@@ -13732,7 +13747,7 @@ export interface TreeExpansionState {
 export function treeExportExpandedIds<TRow>(entries: readonly TreeEntry<TRow>[]): Set<string>;
 
 // @public
-export function treeFilter<TRow>(engine: FilterEngine, input: Pick<FilterRuntime<TRow>, "defs" | "registry">): RowFilter<TRow, QueryFilterGroup>;
+export function treeFilter<TRow>(engine: Pick<FilterEngine, "evaluateTree">, input: Pick<FilterRuntime<TRow>, "defs" | "registry">): RowFilter<TRow, QueryFilterGroup>;
 
 // @public
 export function treeRowAria<TRow>(entry: TreeEntry<TRow> | undefined): {
@@ -13832,6 +13847,12 @@ export interface UrlStateAdapter {
 }
 
 // @public
+export interface UrlStateOptions {
+    readonly adapter?: UrlStateAdapter;
+    readonly key?: string;
+}
+
+// @public
 export interface UseColumnLayoutResult<TRow> {
     isHidden: (key: string) => boolean;
     move: (key: string, toIndex: number) => void;
@@ -13916,8 +13937,6 @@ export interface UseTableUrlStateResult extends TableStateMutators {
     limit: number;
     page: number;
     search: string;
-    sortBy: string | undefined;
-    sortDir: SortDirection | undefined;
 }
 
 // @public
@@ -14311,10 +14330,7 @@ export function writeRangeWidget(op: RangeOp | undefined, a: string, b: string, 
 export function writeRowPins(params: URLSearchParams, state: RowPinState, prefix?: string): void;
 
 // @public
-export function writeSortLevels(params: URLSearchParams, levels: readonly {
-    key: string;
-    dir: SortDirection;
-}[], prefix?: string): void;
+export function writeSortLevels(params: URLSearchParams, levels: readonly SortLevel[] | undefined, prefix?: string): void;
 
 // @public
 export function writeStoredColumnLayout(storage: LayoutStorage | undefined, storageKey: string, next: ColumnLayoutState, fallback: ColumnLayoutState): void;

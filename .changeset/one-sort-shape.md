@@ -17,3 +17,4 @@ A table's sort is one list, `sortLevels`, and `setSortLevels` sets it. `setSort`
 - A `FilterEngine` you write by hand adds the member `createTableFilters`, exported from `@adapttable/core/binding`. An engine made by `createFilterEngine` has it.
 - The defaults a nested table is handed (`NestedTableDefaults`) have no `urlSync`: a table keeps its view in memory unless it composes `urlState()`. Remove a binding such as `[urlSync]="d.urlSync"`.
 - `coreColumnSelectionCheckbox()` and `coreSelectionStats()` work on the selected cells and add no row checkboxes. Compose `coreSelection()` or `coreBulkActions()` for them.
+- `@adapttable/core/binding`: `nextSortLevels`, `sortLevelOf` and `readSortLevels` take the place of `nextSort`, `headerSortDir` and `readSortDir`. `PARAM_SORT_BY` and `PARAM_SORT_DIR` are on `@adapttable/core/query`.

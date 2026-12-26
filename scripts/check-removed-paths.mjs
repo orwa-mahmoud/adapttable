@@ -23,11 +23,12 @@ const FEATURES_HOME = new Set([
   "@adapttable/angular",
 ]);
 
-/** How many `@deprecated` paths each file holds until the next major. */
-export const DEPRECATED_SINCE = {
-  // The props whose features now do the work.
-  "packages/vue/vue/src/tableAdapterContracts.ts": 3,
-};
+/**
+ * How many `@deprecated` paths each file holds until the next major.
+ *
+ * @type {Record<string, number>}
+ */
+export const DEPRECATED_SINCE = {};
 
 /**
  * Public names the major deleted. Each one is absent from the API reports;
@@ -47,6 +48,10 @@ export const REMOVED_NAMES = [
   "groupRowSlotKey",
   "groupingAggregateColumn",
   "groupingAggregationDefault",
+  "KitRowActionsProps",
+  "headerSortDir",
+  "nextSort",
+  "readSortDir",
   "hasActionToolbar",
   "mobileIdentityColumns",
   "moveToTopLevel",

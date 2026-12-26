@@ -211,9 +211,6 @@ export interface DataTablePropsBase<TRow> extends Omit<BaseDataTableProps<TRow>,
     size?: "1" | "2" | "3";
     slots?: DataTableSlots;
     source?: TableSource<TRow>;
-    urlAdapter?: UrlStateAdapter;
-    urlKey?: string;
-    urlSync?: boolean;
 }
 
 // @public

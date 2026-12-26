@@ -116,6 +116,7 @@ import { COLUMN_GROUP_STUB_WIDTH } from '@adapttable/core/binding';
 import { COLUMN_GROUP_TOGGLE } from '@adapttable/core/binding';
 import { COLUMN_LAYOUT_LIVE } from '@adapttable/core/binding';
 import { COLUMN_MENU } from '@adapttable/core/binding';
+import { columnAriaSort } from '@adapttable/core/binding';
 import { ColumnDragRowAttrs } from '@adapttable/core';
 import { ColumnFilter } from '@adapttable/core';
 import { columnFlexShares } from '@adapttable/core/binding';
@@ -146,6 +147,7 @@ import { ColumnMenuChoiceOption } from '@adapttable/core';
 import { ColumnMenuChromeProps } from '@adapttable/core';
 import { ColumnMenuItem } from '@adapttable/core';
 import { ColumnMenuLabels } from '@adapttable/core';
+import { ColumnMenuOptions } from '@adapttable/core/binding';
 import { ColumnMenuRow } from '@adapttable/core';
 import { columnMenuRows } from '@adapttable/core/binding';
 import { ColumnMenuSlotProps } from '@adapttable/core';
@@ -657,6 +659,7 @@ import { scalarFilterText } from '@adapttable/core/binding';
 import { SearchInputState } from '@adapttable/core/binding';
 import { selectFilterSpecs } from '@adapttable/core/binding';
 import { SELECTION_LIVE } from '@adapttable/core/binding';
+import { SelectionFeatureOptions } from '@adapttable/core/binding';
 import { SelectionState } from '@adapttable/core/binding';
 import { SelectionStatPart } from '@adapttable/core/binding';
 import { SelectionStats } from '@adapttable/core';
@@ -677,7 +680,9 @@ import { SortableValue } from '@adapttable/core';
 import { sortArrow } from '@adapttable/core/binding';
 import { SortByOption } from '@adapttable/core';
 import { SortDirection } from '@adapttable/core';
+import { sortIndexOf } from '@adapttable/core/binding';
 import { SortLevel } from '@adapttable/core';
+import { sortLevelOf } from '@adapttable/core/binding';
 import { SpeechInputHandle } from '@adapttable/core/binding';
 import { SpeechInputState } from '@adapttable/core/binding';
 import { SpeechInputStatus } from '@adapttable/core/binding';
@@ -733,6 +738,8 @@ import { TableStateMutators } from '@adapttable/core';
 import { TableStatusAnnouncementOptions } from '@adapttable/core/binding';
 import { TableStore } from '@adapttable/core/binding';
 import { TableToolbarSlots } from '@adapttable/core';
+import { TableViewStateConfig } from '@adapttable/core';
+import { TableViewStore } from '@adapttable/core/binding';
 import { TableVirtualization } from '@adapttable/core';
 import { TdHTMLAttributes } from 'react';
 import { textFilterSpecs } from '@adapttable/core/binding';
@@ -759,6 +766,7 @@ import { UndoRedoToolbarProps } from '@adapttable/core/binding';
 import { UNPIN_ROW_ACTION_KEY } from '@adapttable/core/binding';
 import { unpinAllColumns } from '@adapttable/core/binding';
 import { UrlStateAdapter } from '@adapttable/core';
+import { UrlStateOptions } from '@adapttable/core/binding';
 import { UseColumnLayoutResult } from '@adapttable/core';
 import { ValidationCheckResult } from '@adapttable/core';
 import { ValidationTarget } from '@adapttable/core';
@@ -781,6 +789,19 @@ export { ACTIVE_FILTER_CHIPS }
 export { ActiveFilterChip }
 
 export { ActiveFilterChipsSlotProps }
+
+// @public
+export interface AdapterBulkActionsComponents {
+    readonly BulkBar: AdapterFeatureComponent<BulkBarChromeProps>;
+    readonly Checkbox: ComponentType<KitCheckboxProps>;
+    readonly provider?: FeatureProviderContribution;
+}
+
+// @public
+export interface AdapterCardsComponents {
+    readonly Cards: <TRow>(props: CardsBodyProps<TRow>) => ReactNode;
+    readonly SortChoice: (props: Readonly<SortChoiceProps>) => ReactNode;
+}
 
 // @public
 export type AdapterColumnLayoutFamilyFactories = Pick<AdapterStandardFeatureFactories, "columnMenu" | "resizableColumns" | "fitColumns">;
@@ -842,6 +863,7 @@ export interface AdapterFiltersComponents {
     readonly ActiveFilterChips: AdapterFeatureComponent<ActiveFilterChipsSlotProps>;
     readonly FilterDrawer: AdapterFeatureComponent<FilterOverlaySlotProps>;
     readonly FilterPopover: AdapterFeatureComponent<FilterOverlaySlotProps>;
+    readonly FiltersControl: AdapterFeatureComponent<FiltersControlProps>;
     readonly FiltersForm: AdapterFeatureComponent<FiltersFormSlotProps<unknown>>;
 }
 
@@ -885,6 +907,9 @@ export interface AdapterGroupingPanelFeature {
 }
 
 // @public
+export type AdapterRowActionsFeature = RowTypedFactory<(<TRow>(actions?: readonly RowAction<TRow>[], handlers?: RowMutationHandlers<TRow>) => TableFeature<TRow>)>;
+
+// @public
 export interface AdapterRowDetailComponents {
     readonly ExpandToggle: AdapterFeatureComponent<ExpandToggleSlotProps>;
 }
@@ -905,8 +930,19 @@ export interface AdapterRowReorderComponents {
 export type AdapterRowReorderFeature = <TRow>(onRowReorder: RowReorderHandler<TRow>, options?: RowReorderOptions<TRow>) => TableFeature<TRow>;
 
 // @public
+export interface AdapterSelectionFactory {
+    // (undocumented)
+    (options?: Omit<SelectionFeatureOptions, "getId">): StaticTableFeature;
+    <TRow>(...form: NoCall): RowTypedFeature<TRow>;
+    <TRow>(options: SelectionFeatureOptions<TRow> & {
+        readonly getId: (row: TRow) => string;
+    }): TableFeature<TRow>;
+}
+
+// @public
 export interface AdapterStandardFeatureFactories {
     readonly bulkActions: (actions: readonly BulkAction[]) => StaticTableFeature;
+    readonly cards: () => StaticTableFeature;
     readonly columnMenu: () => StaticTableFeature;
     readonly densityChooser: () => StaticTableFeature;
     readonly exportCsv: () => StaticTableFeature;
@@ -921,7 +957,9 @@ export interface AdapterStandardFeatureFactories {
     readonly multiSort: () => StaticTableFeature;
     readonly resizableColumns: () => StaticTableFeature;
     readonly savedViews: (options: UseSavedViewsOptions) => StaticTableFeature;
+    readonly search: () => StaticTableFeature;
     readonly statusBar: () => StaticTableFeature;
+    readonly urlState: (options?: UrlStateOptions) => StaticTableFeature;
 }
 
 // @public
@@ -1117,6 +1155,18 @@ export { CardLineItem }
 
 export { cardListStyle }
 
+// @public
+export const CARDS_BODY: RowSlotKey<CardsBodyDraw>;
+
+// @public
+export type CardsBodyDraw = <TRow>(props: CardsBodyProps<TRow>) => ReactNode;
+
+// @public
+export interface CardsBodyProps<TRow> {
+    readonly props: KitTableProps<TRow>;
+    readonly view: DataTableShellResult<TRow>;
+}
+
 export { CellConflictAsk }
 
 // @public
@@ -1262,11 +1312,10 @@ export function ChromeExtrasGate<TRow, TProps extends ChromeExtraSlotProps<TRow>
 }): ReactNode;
 
 // @public
-export type ChromeExtraSlotProps<TRow = never> = ChromeExtraSlotProps_2<TableChrome<TRow>, ComposedTableProps<TRow> & {
-    urlAdapter?: UrlStateAdapter;
-    urlSync?: boolean;
-    urlKey?: string;
-}, ReactNode>;
+export type ChromeExtraSlotProps<TRow = never> = ChromeExtraSlotProps_2<TableChrome<TRow>, ComposedTableProps<TRow>, ReactNode>;
+
+// @public
+export function collapsibleColumnGroupsOver(layout: ColumnLayoutRender): StaticTableFeature;
 
 export { ColorScheme }
 
@@ -1294,6 +1343,8 @@ export const COLUMN_SELECT: FeatureSlotKey<Omit<ColumnSelectCheckboxChromeProps,
 
 // @public
 export const COLUMN_SIZING_STATE: FeatureStateKey<ColumnSizingState>;
+
+export { columnAriaSort }
 
 // @public
 export interface ColumnDef<TRow> extends ColumnMetadata<TRow> {
@@ -1410,6 +1461,12 @@ export { ColumnInput }
 // @public
 type ColumnInput_2<TRow> = ColumnDef<TRow> | ReactColumnGroupDef<TRow>;
 
+// @public
+export function columnLayoutOver(layout: ColumnLayoutRender): StaticTableFeature;
+
+// @public
+export type ColumnLayoutRender = FeatureRender<never>;
+
 export { ColumnLayoutState }
 
 export { ColumnMenuAction }
@@ -1429,6 +1486,9 @@ export { ColumnMenuChromeProps }
 export { ColumnMenuItem }
 
 export { ColumnMenuLabels }
+
+// @public
+export function columnMenuOver(layout: ColumnLayoutRender, options?: ColumnMenuOptions): StaticTableFeature;
 
 export { ColumnMenuRow }
 
@@ -1615,6 +1675,9 @@ export interface ContextMenuOptions<TRow> {
     items?: (target: ContextMenuTarget<TRow>) => readonly ContextMenuItem[];
 }
 
+// @public
+export function contextMenuOver<TRow>(layout: ColumnLayoutRender, options: boolean | ContextMenuOptions<TRow>): TableFeature<TRow>;
+
 export { ContextMenuPoint }
 
 // @public
@@ -1634,6 +1697,12 @@ export function createAdapterAgentApprovalFeature(AgentApproval: AdapterFeatureC
 export function createAdapterBatchEditing(EditableCell: AdapterEditingComponents["EditableCell"], BatchEditBar: AdapterEditingComponents["BatchEditBar"]): RowTypedEditingFeatures["batchEditing"];
 
 // @public
+export function createAdapterBulkActionsFeature(input: AdapterBulkActionsComponents): (actions: readonly BulkAction[]) => StaticTableFeature;
+
+// @public
+export function createAdapterCardsFeature(input: AdapterCardsComponents): () => StaticTableFeature;
+
+// @public
 export function createAdapterColumnLayoutFamily(factories: AdapterColumnLayoutFamilyFactories): () => readonly StaticTableFeature[];
 
 // @public
@@ -1641,6 +1710,9 @@ export function createAdapterCommandPaletteFeature(CommandPalette: AdapterFeatur
 
 // @public
 export function createAdapterContextMenuFeature(ContextMenu: AdapterFeatureComponent<AdapterContextMenuProps>): RowTypedFactory<AdapterContextMenuFeature>;
+
+// @public
+export function createAdapterContextMenuOver(layout: ColumnLayoutRender, ContextMenu: AdapterFeatureComponent<AdapterContextMenuProps>): RowTypedFactory<AdapterContextMenuFeature>;
 
 // @public
 export function createAdapterEditHistory(UndoRedoButtons?: AdapterEditingComponents["UndoRedoButtons"]): AdapterEditingFeatures["editHistory"];
@@ -1678,13 +1750,28 @@ export function createAdapterGroupingFeature(components: AdapterGroupingComponen
 export function createAdapterGroupingPanelFeature(components: AdapterGroupingPanelComponents): RowTypedFactory<AdapterGroupingPanelFeature>;
 
 // @public
+export function createAdapterRowActionsFeature(RowActions: RowActionsDraw): AdapterRowActionsFeature;
+
+// @public
 export function createAdapterRowDetailFeatures(components: AdapterRowDetailComponents): RowTypedRowDetailFeatures;
 
 // @public
 export function createAdapterRowEditing(EditableCell: AdapterEditingComponents["EditableCell"], RowEditActions: AdapterEditingComponents["RowEditActions"]): RowTypedEditingFeatures["rowEditing"];
 
 // @public
+export function createAdapterRowPinningFeature(RowActions: RowActionsDraw): (options?: {
+    pinnedRowIds?: RowPinState;
+    onPinnedRowIdsChange?: (next: RowPinState) => void;
+}) => StaticTableFeature;
+
+// @public
 export function createAdapterRowReorderFeature(components: AdapterRowReorderComponents): RowTypedFactory<AdapterRowReorderFeature>;
+
+// @public
+export function createAdapterSearchFeature(Search: ComponentType<KitToolbarSearchProps>): () => StaticTableFeature;
+
+// @public
+export function createAdapterSelectionFeature(Checkbox: ComponentType<KitCheckboxProps>, provider?: FeatureProviderContribution): AdapterSelectionFactory;
 
 // @public
 export function createAdapterStandardFeatures(factories: AdapterStandardFeatureFactories): RowTypedFactory<StandardFeaturesFactory>;
@@ -1763,6 +1850,9 @@ export function createFilterHeaderRow(kit: KitFilterHeader): <TRow>(props: Reado
 export { createFilterRegistry }
 
 // @public
+export function createFiltersControl(input: KitFiltersControl): (props: Readonly<FiltersControlProps>) => ReactNode;
+
+// @public
 export function createFindBar(kit: KitPrimitivesOf<"TextInput" | "IconButton">): (props: Readonly<FindBarProps>) => ReactElement;
 
 // @public
@@ -1833,6 +1923,9 @@ export function createSavedViewsMenu(kit: KitPrimitivesOf<"Button" | "IconButton
 }, useLook: () => KitSavedViewsLook): (props: Readonly<SavedViewsSlotProps>) => ReactElement;
 
 // @public
+export function createSortChoice(input: KitSortChoice): (props: Readonly<SortChoiceProps>) => ReactNode;
+
+// @public
 export function createToolbar(kit: KitToolbar): <TRow>(props: Readonly<KitToolbarProps<TRow>>) => ReactElement;
 
 // @public
@@ -1846,6 +1939,11 @@ export function createUndoRedoButtons(Button: ComponentType<KitButtonProps>, Gro
     readonly children: ReactNode;
 }>): (props: Readonly<ToolbarEntrySlotProps>) => ReactElement | null;
 
+// @public
+export type CreateViewStore = (config: TableViewStateConfig, options: {
+    readonly store?: TableStore;
+}) => TableViewStore;
+
 export { CustomCellEditorConflict }
 
 export { CustomCellEditorCtrl }
@@ -1856,7 +1954,6 @@ export { CustomCellEditorRender }
 export type DataTableShellChromeProps<TRow> = DataTableShellProps<TRow> & {
     density: TableDensity;
     onDensityChange: (next: TableDensity) => void;
-    urlAdapter: UrlStateAdapter;
     source: TableSource<TRow>;
     filters: ReactNode;
     filterDefs: readonly FilterDef<TRow>[];
@@ -1870,9 +1967,6 @@ export type DataTableShellProps<TRow> = Omit<ComposedTableProps<TRow>, "source">
     data?: readonly TRow[];
     loading?: boolean;
     error?: Error | null;
-    urlAdapter?: UrlStateAdapter;
-    urlSync?: boolean;
-    urlKey?: string;
 };
 
 // @public
@@ -1903,11 +1997,10 @@ export interface DataTableShellResult<TRow> {
     skipChromeBody: boolean;
     source: TableSource<TRow>;
     statusAnnouncement: string;
-    table: UseDataTableResult<TRow>;
+    table: TableCore<TRow>;
     tableProps: DataTableShellTableProps<TRow>;
     tableStore: TableStore;
     toolbarProps: DataTableShellToolbarProps<TRow>;
-    urlAdapter: UrlStateAdapter;
 }
 
 // @public
@@ -1927,10 +2020,11 @@ export interface DataTableShellToolbarProps<TRow> {
     onAddRow?: () => void;
     onClearFilters: () => void;
     searchable: boolean;
+    searchDebounceMs?: number;
     searchPlaceholder?: string;
     showRowsPerPage: boolean;
     sortByOptions?: SortByOption[];
-    table: UseDataTableResult<TRow>;
+    table: TableCore<TRow>;
     toolbar?: ReactNode;
     toolbarSlots?: ToolbarSlots;
 }
@@ -2084,7 +2178,7 @@ export interface DesktopRowWiring<TRow> {
     showReorder: boolean;
     sourceIndex: number;
     spanSignature: string;
-    table: UseDataTableResult<TRow>;
+    table: TableCore<TRow>;
     treeColumnKey?: string;
     treeEntry?: TreeEntry<TRow>;
     windowStart: number;
@@ -2130,7 +2224,7 @@ export interface DesktopTableAssembly<TRow> {
     };
     showColumnFooter: boolean;
     summary: Partial<Record<string, ReactNode>> | undefined;
-    tableProps: ReturnType<UseDataTableResult<TRow>["getTableProps"]>;
+    tableProps: ReturnType<TableCore<TRow>["getTableProps"]>;
     tableStyle: CSSProperties | undefined;
     widths: Required<Pick<DesktopChromeWidths, "expansion" | "selection" | "actions">> & {
         reorder: number;
@@ -2508,6 +2602,9 @@ export { FacetMap }
 
 export { FailedCellSave }
 
+// @public
+export const FEATURE_NOTICES_RENDER: FeatureRender<ChromeExtraSlotProps<unknown>>;
+
 export { FeatureApplyInput }
 
 // @public
@@ -2632,7 +2729,7 @@ export interface FeatureProviderProps<TRow = unknown> {
 }
 
 // @public
-export function FeatureProviders<TProps extends object & FeatureProviderProps["table"]>(input: {
+export function FeatureProviders<TProps extends object & Pick<FeatureProviderProps["table"], "defaultDensity">>(input: {
     readonly props: TProps;
     readonly children: ReactNode;
 }): ReactNode;
@@ -2787,7 +2884,15 @@ export type FilterOverlaySlotProps = FilterOverlaySlotProps_2<ReactNode>;
 
 export { FilterRuntime }
 
+// @public
+export const FILTERS_CONTROL: FeatureSlotKey<FiltersControlProps>;
+
 export { FILTERS_FORM }
+
+// @public
+export type FiltersControlProps = Pick<KitToolbarProps<unknown>, "hasFilters" | "filtersMode" | "filtersOpen" | "filters" | "onClearFilters" | "onCloseFilters" | "onToggleFilters" | "onFiltersTriggerPointerDown" | "dir"> & {
+    readonly labels: KitToolbarProps<unknown>["table"]["labels"];
+};
 
 // @public
 export type FiltersFormFieldsProps = Pick<FiltersFormSlotProps<unknown>, "defs" | "source" | "labels" | "registry"> & {
@@ -2915,6 +3020,9 @@ export type FindSearchProps = FindSearchProps_2<KeyboardEvent_2<HTMLElement>>;
 
 // @public
 export function finishDataTableShell<TRow>(shell: DataTableShellResult<TRow>, body: ChromeBodyData<TRow>): DataTableShellResult<TRow>;
+
+// @public
+export function fitColumnsOver(layout: ColumnLayoutRender): StaticTableFeature;
 
 export { fittedTableStyle }
 
@@ -3416,6 +3524,11 @@ export interface KitDesktopCellProps extends Omit<TdHTMLAttributes<HTMLTableCell
 }
 
 // @public
+export type KitDesktopGroupCell = Exclude<HtmlGroupedHeaderCell, {
+    readonly kind: "leaf";
+}>;
+
+// @public
 export type KitDesktopHeaderCellKind = "lead" | "leaf" | "group" | "actions";
 
 // @public
@@ -3437,9 +3550,7 @@ export interface KitDesktopPaint {
     readonly captionRow?: (align: ColumnDef<unknown>["align"]) => CSSProperties;
     readonly cell: (pin: CSSProperties | undefined, row: KitDesktopRowState) => CSSProperties | undefined;
     readonly classHighlight?: boolean;
-    readonly group: (cell: Exclude<HtmlGroupedHeaderCell, {
-        readonly kind: "leaf";
-    }>) => CSSProperties;
+    readonly group: (cell: KitDesktopGroupCell, shared: KitGroupHeaderStyle) => CSSProperties;
     readonly headRail: (side: "start" | "end", pinned: boolean, inset: number, pin: DesktopTablePin) => CSSProperties | undefined;
     readonly leaf: (leaf: KitDesktopLeafState, pin: DesktopTablePin) => CSSProperties | undefined;
     readonly rail: (side: "start" | "end", pinned: boolean, inset: number, row: KitDesktopRowState) => CSSProperties | undefined;
@@ -3464,7 +3575,6 @@ export interface KitDesktopRowState {
 // @public
 export interface KitDesktopTable<TExtra> {
     readonly Cell: ComponentType<KitDesktopCellProps>;
-    readonly Checkbox: ComponentType<KitCheckboxProps>;
     readonly Foot: ComponentType<{
         readonly "data-adapttable-part": string;
         readonly children: ReactNode;
@@ -3472,7 +3582,6 @@ export interface KitDesktopTable<TExtra> {
     readonly HeaderCaption?: ComponentType<Pick<KitSortLabelProps, "title" | "children">>;
     readonly HeaderCell: ComponentType<KitDesktopHeaderCellProps>;
     readonly Row: ComponentType<KitDesktopRowProps>;
-    readonly RowActions: <TRow>(props: KitRowActionsProps<TRow>) => ReactNode;
     readonly SortLabel: ComponentType<KitSortLabelProps>;
     readonly useChrome: <TRow>(props: KitDesktopTableProps<TRow, TExtra>, assembly: DesktopTableAssembly<TRow>) => Omit<DesktopTableChromeProps<TRow>, "assembly" | "renderLeading" | "renderTrailing" | "renderPlanCell" | "renderLeaf" | "renderRow" | "renderGroup" | "renderExtra" | "renderVirtualPad" | "renderSummary" | "bodyEnd">;
     readonly usePaint: (stickyHeader: boolean) => KitDesktopPaint;
@@ -3521,6 +3630,12 @@ export interface KitFiltersButtonProps {
 }
 
 // @public
+export interface KitFiltersControl {
+    readonly FiltersButton: ComponentType<KitFiltersButtonProps>;
+    readonly filtersPopover: "anchor" | "wrap";
+}
+
+// @public
 export interface KitGroupCardProps extends KitDataAttributes {
     readonly aggregates: ReactNode;
     readonly compact: boolean;
@@ -3560,6 +3675,9 @@ export interface KitGroupHeaderProps<TRow> {
     readonly onToggleCollapse: (groupKey: string) => void;
     readonly selection: SelectionState | null;
 }
+
+// @public
+export type KitGroupHeaderStyle = (cell: KitDesktopGroupCell, hairline: string) => CSSProperties;
 
 // @public
 export interface KitGroupLook {
@@ -3644,15 +3762,6 @@ export interface KitMobileCards<TExtra> {
     readonly FieldLabel: ComponentType<KitCardTextProps>;
     readonly FieldValue: ComponentType<KitCardTextProps>;
     readonly groupProps?: NonNullable<MobileCardSlotKit<unknown>["groupProps"]>;
-    readonly RowActions: <TRow>(props: {
-        readonly minTargetSize: number;
-        readonly row: TRow;
-        readonly actions: ReturnType<typeof resolveRowEditTrigger<TRow>>["actions"];
-        readonly confirm: MobileCardBodyProps<TRow>["confirm"];
-        readonly labels: MobileCardBodyProps<TRow>["labels"];
-        readonly layout: MobileCardBodyProps<TRow>["rowActionsLayout"];
-        readonly render: MobileCardBodyProps<TRow>["renderRowActions"];
-    }) => ReactNode;
     readonly Select: ComponentType<KitCardSelectProps>;
     readonly splitTitle?: boolean;
     readonly SummaryCard: ComponentType<KitSummaryCardProps>;
@@ -3821,16 +3930,6 @@ export interface KitRowActions {
 }
 
 // @public
-export interface KitRowActionsProps<TRow> {
-    readonly actions: readonly RowAction<TRow>[];
-    readonly confirm: DesktopRowWiring<TRow>["confirm"];
-    readonly labels: DesktopRowWiring<TRow>["labels"];
-    readonly layout: DesktopRowWiring<TRow>["rowActionsLayout"];
-    readonly render: DesktopRowWiring<TRow>["renderRowActions"];
-    readonly row: TRow;
-}
-
-// @public
 export interface KitRowsPerPageProps {
     readonly label: string;
     readonly onValueChange: (value: number) => void;
@@ -3866,6 +3965,12 @@ export interface KitSkeletonShape {
     readonly actions: boolean;
     readonly inTable?: boolean;
     readonly mobile: boolean;
+}
+
+// @public
+export interface KitSortChoice {
+    readonly Button: ComponentType<KitButtonProps>;
+    readonly SortSelect: ComponentType<KitToolbarSortProps>;
 }
 
 // @public
@@ -3995,12 +4100,8 @@ export type KitTone = "neutral" | "primary" | "danger";
 // @public
 export interface KitToolbar {
     readonly Button: ComponentType<KitButtonProps>;
-    readonly FiltersButton: ComponentType<KitFiltersButtonProps>;
-    readonly filtersPopover: "anchor" | "wrap";
     readonly Frame: ComponentType<KitToolbarFrameProps>;
     readonly RowsPerPage: ComponentType<KitRowsPerPageProps>;
-    readonly Search: ComponentType<KitToolbarSearchProps>;
-    readonly SortSelect: ComponentType<KitToolbarSortProps>;
 }
 
 // @public
@@ -4022,7 +4123,7 @@ export interface KitToolbarProps<TRow> extends DataTableShellToolbarProps<TRow> 
 
 // @public
 export interface KitToolbarSearchProps {
-    readonly input: ReturnType<KitToolbarProps<unknown>["table"]["getSearchInputProps"]>;
+    readonly input: SearchInputElementProps;
 }
 
 // @public
@@ -4279,6 +4380,9 @@ export function multiDraftFromSelect(select: HTMLSelectElement): string;
 export { multiSelectFilterSpecs }
 
 // @public
+export const NATIVE_PINS_LAYOUT_RENDER: ColumnLayoutRender;
+
+// @public
 export interface NestedTable {
     label?: string;
     table: (defaults: NestedTableDefaults) => ReactNode;
@@ -4505,6 +4609,9 @@ export function PublishTableRuntime<TRow>(input: {
     readonly children: ReactNode;
 }): ReactNode;
 
+// @public
+export const QUERY_STRING_VIEW: FeatureStateKey<QueryStringView>;
+
 export { QueryAggregate }
 
 export { QueryCondition }
@@ -4514,6 +4621,14 @@ export { QueryExtensions }
 export { QueryFilterGroup }
 
 export { QueryGroupRow }
+
+// @public
+export interface QueryStringView {
+    readonly adapter: UrlStateAdapter;
+    readonly createStore: CreateViewStore;
+    readonly given?: UrlStateAdapter;
+    readonly key?: string;
+}
 
 export { QuerySupport }
 
@@ -4588,6 +4703,9 @@ export { REORDER_COLUMN_WIDTH }
 export { resetColumnLayout }
 
 // @public
+export function resizableColumnsOver(layout: ColumnLayoutRender): StaticTableFeature;
+
+// @public
 export interface ResizableVirtualizer {
     resizeItem: (index: number, size: number) => void;
 }
@@ -4638,10 +4756,16 @@ export { restoreFocusSoon }
 // @public
 export function returnFocus(triggerRef: RefObject<HTMLElement | null>): void;
 
+// @public
+export const ROW_ACTIONS: RowSlotKey<RowActionsDraw>;
+
 export { ROW_ACTIONS_LIVE }
 
 // @public
 export const ROW_ACTIONS_STATE: FeatureStateKey<RowActionsState<unknown>>;
+
+// @public
+export const ROW_CHECKBOX: FeatureSlotKey<KitCheckboxProps>;
 
 // @public
 export const ROW_DETAIL_STATE: FeatureStateKey<RowDetailState<unknown>>;
@@ -4692,6 +4816,9 @@ export interface RowActionGlyphs {
     // (undocumented)
     readonly Unpin: ComponentType;
 }
+
+// @public
+export type RowActionsDraw = <TRow>(props: RowActionButtonsProps<TRow>) => ReactNode;
 
 export { RowActionsLayout }
 
@@ -4837,6 +4964,14 @@ export { RowMoveRequest }
 
 export { RowMoveTarget }
 
+// @public
+export interface RowMutationHandlers<TRow> {
+    confirmDeleteRow?: boolean;
+    onAddRow?: () => unknown;
+    onDeleteRow?: (row: TRow) => unknown;
+    onDuplicateRow?: (row: TRow) => unknown;
+}
+
 export { RowMutationsState }
 
 // @public
@@ -4967,6 +5102,9 @@ export { SavedViewMigration }
 export type SavedViewRowControl = SavedViewRowControl_2<ReactNode>;
 
 // @public
+export function savedViewsOver(layout: ColumnLayoutRender, options: UseSavedViewsOptions): StaticTableFeature;
+
+// @public
 export function SavedViewsPanelChrome(input: Readonly<SavedViewsPanelChromeProps>): JSX.Element;
 
 // @public
@@ -4995,6 +5133,16 @@ export { SavedViewsStore }
 export { SavedViewVisibility }
 
 export { scalarFilterText }
+
+// @public
+export const SEARCH_FIELD: FeatureSlotKey<SearchFieldProps>;
+
+// @public
+export interface SearchFieldProps {
+    readonly debounceMs?: number;
+    readonly placeholder?: string;
+    readonly table: Pick<KitToolbarProps<unknown>["table"], "labels" | "source">;
+}
 
 // @public
 export function SearchIcon(): ReactElement;
@@ -5117,7 +5265,7 @@ export interface SharedTableRenderProps<TRow> {
     stickyHeader?: boolean;
     stickyTop?: number;
     summaryRow?: (rows: readonly TRow[]) => Partial<Record<string, ReactNode>>;
-    table: UseDataTableResult<TRow>;
+    table: TableCore<TRow>;
     tree?: {
         entries: readonly TreeEntry<TRow>[];
         expansion: TreeExpansionState;
@@ -5199,6 +5347,9 @@ export function slotRender<TDraw extends (props: never) => ReactNode>(slot: RowS
     readonly orderAs?: string;
 }): FeatureRender<never>;
 
+// @public
+export const SORT_CHOICE: FeatureSlotKey<SortChoiceProps>;
+
 export { SortableValue }
 
 export { sortArrow }
@@ -5216,9 +5367,19 @@ export interface SortButtonElementProps extends Props {
 
 export { SortByOption }
 
+// @public
+export interface SortChoiceProps {
+    readonly sortByOptions?: readonly SortByOption[];
+    readonly table: Pick<KitToolbarProps<unknown>["table"], "isMobile" | "labels" | "source" | "sortByOptions">;
+}
+
 export { SortDirection }
 
+export { sortIndexOf }
+
 export { SortLevel }
+
+export { sortLevelOf }
 
 export { SpeechInputHandle }
 
@@ -5237,6 +5398,7 @@ export interface StandardFeatureOptions<TRow> {
     readonly findButton?: boolean;
     readonly grouping?: string | readonly string[];
     readonly savedViews?: UseSavedViewsOptions;
+    readonly urlState?: UrlStateOptions | false;
 }
 
 // @public
@@ -5286,6 +5448,7 @@ export interface StaticTableFeature {
     readonly rank?: number;
     readonly renders?: readonly FeatureRender<never>[];
     setup?(host: StaticFeatureHost): void;
+    readonly viewProvider?: FeatureProviderContribution;
 }
 
 // @public
@@ -5315,6 +5478,9 @@ export const TABLE_ASSISTANT: FeatureSlotKey<TableAssistantProps>;
 
 // @public
 export const TABLE_PROPS_STATE: FeatureStateKey<DataTableShellChromeProps<unknown>>;
+
+// @public
+export const TABLE_RUNTIME_RENDER: FeatureRender<never>;
 
 export { TableAssistantAllowanceView }
 
@@ -5401,7 +5567,7 @@ export interface TableChrome<TRow> {
     clearSearchAndFilters: () => void;
     columnGroups: ReadonlyMap<string, ColumnGroupRecord<TRow>>;
     columnLayout: ReactUseColumnLayoutResult<TRow>;
-    columns?: UseDataTableResult<TRow>["columns"];
+    columns?: TableCore<TRow>["columns"];
     confirm: ConfirmHandler;
     droppedColumns: readonly string[];
     editingRows: readonly TRow[];
@@ -5417,7 +5583,7 @@ export interface TableChrome<TRow> {
     rootRef: RefObject<HTMLDivElement | null>;
     showFooter: boolean;
     source: TableSource<TRow>;
-    table: UseDataTableResult<TRow>;
+    table: TableCore<TRow>;
     views?: ViewsContribution;
 }
 
@@ -5455,8 +5621,48 @@ export interface TableContextMenuOptions<TRow> {
     labels: TableLabels;
     rowFor: (rowId: string) => TRow | undefined;
     rowPins?: readonly RowAction<TRow>[];
-    sortBy?: string;
-    sortDir?: "asc" | "desc";
+    sortLevels?: readonly SortLevel[];
+}
+
+// @public
+export interface TableCore<TRow> {
+    columns: ColumnDef<TRow>[];
+    dir: Direction;
+    getCellContent: (column: ColumnDef<TRow>, row: TRow, rowIndex: number) => ReactNode;
+    getCellProps: (column: ColumnDef<TRow>, props?: Props) => CellElementProps;
+    getHeaderCellProps: (column: ColumnDef<TRow>, props?: Props) => CellElementProps;
+    getHeaderRowProps: (props?: Props) => Props;
+    getRowKey: (row: TRow) => string;
+    getRowProps: (row: TRow, index: number, props?: Props) => RowElementProps;
+    getSortButtonProps: (column: ColumnDef<TRow>, props?: Props) => SortButtonElementProps;
+    getTableProps: (props?: Props) => TableElementProps;
+    isEmpty: boolean;
+    isMobile: boolean;
+    labels: Required<TableLabels>;
+    pagination: PaginationInfo;
+    rows: readonly TRow[];
+    selection: SelectionState | null;
+    sortByOptions: SortByOption[];
+    sortLevels: readonly SortLevel[];
+    source: TableSource<TRow>;
+    toggleSort: (key: string) => void;
+}
+
+// @public
+export interface TableCoreOptions<TRow> {
+    columns: ColumnDef<TRow>[];
+    columnWidths?: Readonly<Record<string, number>>;
+    dir?: Direction;
+    featureLabels?: readonly Partial<TableLabels>[];
+    fitColumns?: boolean;
+    forceMobile?: boolean;
+    labels?: TableLabels;
+    locale?: string;
+    multiSort?: boolean;
+    rowKey: (row: TRow) => string;
+    selectionGetId?: (row: TRow) => string;
+    source: TableSource<TRow>;
+    tableLabel?: string;
 }
 
 export { TableDensity }
@@ -5489,6 +5695,7 @@ export interface TableFeature<TRow = unknown> extends PatchFeature<TRow> {
     readonly provider?: FeatureProviderContribution;
     readonly renders?: readonly FeatureRender<never>[];
     setup?(host: TableFeatureHost<TRow>): void;
+    readonly viewProvider?: FeatureProviderContribution;
 }
 
 // @public
@@ -5539,7 +5746,7 @@ export interface TableRenderModel<TRow> {
 
 // @public
 export function tableRenderModel<TRow>(props: Pick<SharedTableRenderProps<TRow>, "rows" | "rowActions" | "getRowId" | "rowEntries" | "renderRowDetail" | "expansion" | "columnWindow" | "editing" | "rowReorder" | "pinnedTopRows" | "pinnedBottomRows" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "getCellSpan" | "pinOffset" | "tree" | "grouping" | "extraRows" | "assembly"> & {
-    readonly table: Pick<UseDataTableResult<TRow>, "columns" | "labels" | "selection">;
+    readonly table: Pick<TableCore<TRow>, "columns" | "labels" | "selection">;
 }): TableRenderModel<TRow>;
 
 export { TableRuntime }
@@ -5742,33 +5949,12 @@ export interface UseCommandPaletteOptions extends TableCommandOptions {
 }
 
 // @public
-export interface UseDataTableResult<TRow> {
+export interface UseDataTableResult<TRow> extends TableCore<TRow> {
     activeFilterCount: number;
-    columns: ColumnDef<TRow>[];
-    dir: Direction;
     filterChips: ActiveFilterChip[];
-    getCellContent: (column: ColumnDef<TRow>, row: TRow, rowIndex: number) => ReactNode;
-    getCellProps: (column: ColumnDef<TRow>, props?: Props) => CellElementProps;
-    getHeaderCellProps: (column: ColumnDef<TRow>, props?: Props) => CellElementProps;
-    getHeaderRowProps: (props?: Props) => Props;
-    getRowKey: (row: TRow) => string;
-    getRowProps: (row: TRow, index: number, props?: Props) => RowElementProps;
     getSearchInputProps: (props?: Props) => SearchInputElementProps;
-    getSortButtonProps: (column: ColumnDef<TRow>, props?: Props) => SortButtonElementProps;
-    getTableProps: (props?: Props) => TableElementProps;
-    isEmpty: boolean;
-    isMobile: boolean;
-    labels: Required<TableLabels>;
-    pagination: PaginationInfo;
-    rows: readonly TRow[];
     searchValue: string;
-    selection: SelectionState | null;
     setSearchValue: (next: string) => void;
-    sortBy: string | undefined;
-    sortByOptions: SortByOption[];
-    sortDir: SortDirection | undefined;
-    source: TableSource<TRow>;
-    toggleSort: (key: string) => void;
 }
 
 // @public

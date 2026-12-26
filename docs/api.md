@@ -3652,6 +3652,10 @@ kit's `SortSelect` (`KitToolbarSortProps`) and `Button`.
 kit's card list into `cards()`, which fills `CARDS_BODY` (`CardsBodyProps`,
 drawn by a `CardsBodyDraw`) and `SORT_CHOICE` (`SortChoiceProps`).
 
+`urlState()` and `savedViews()` keep the view in a query string. They publish it
+under `QUERY_STRING_VIEW` as a `QueryStringView`: the adapter, the table's key and
+what makes its store (`CreateViewStore`). Without them the view is in memory.
+
 A table the binding draws is a `TableCore` (`TableCoreOptions` in):
 `UseDataTableResult` without the search box, which the field holds itself.
 
@@ -3699,7 +3703,8 @@ selected, the count, the offer to extend a full page to every matching row
 the error after a failed run. A `KitBulkBar` gives `Frame`
 (`KitBulkBarFrameProps`), `Text` (`KitBulkTextProps`, `KitBulkTextKind`) and
 `Button` (`KitBulkButtonProps`, `KitBulkButtonKind`). `mergeRefs(...refs)` hands one element to several refs, for a kit control that takes a ref from its overlay and the binding's `elementRef`.
-`createAdapterSelectionFeature(Checkbox)` returns the kit's `selection()` and
+`createAdapterSelectionFeature(Checkbox)` returns the kit's `selection()` (an
+`AdapterSelectionFactory`) and
 `createAdapterBulkActionsFeature` (`AdapterBulkActionsComponents` in) its
 `bulkActions()`. Both fill `ROW_CHECKBOX`, once for each row and the header, and
 take a `provider` for a library that draws the selection column itself.
@@ -4374,7 +4379,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `rowPinning` (`RowPinningImplementation`), `tree` (`TreeImplementation`),
   `virtualize` (`VirtualizeImplementation`), `cards` (`CardsImplementation`:
   the kit's card `list` and its toolbar `sortChoice`) and `search`
-  (`SearchImplementation`: the box's `field`, a `SearchField`, and the kit's
+  (`SearchImplementation`: the box's `field`, a `SearchField`
+  (a `SearchInput` with its element's attributes), and the kit's
   `control`). Functions that run an
   implementation over the table travel under `groupingModel`,
   `groupingPanelModel`, `rowPinningModel`, `rowReorderModel` and `treeModel`.
@@ -5059,7 +5065,7 @@ and renders search, sorting,
 paging, the phone card layout, row selection and keyboard cell navigation
 with the `data-adapttable-part` names every kit shares. `AdaptDesktopTable`
 and `AdaptMobileCards` are the internal desktop body and phone card list;
-`AdaptSortChoice`, `AdaptSelectionCheckbox` and `AdaptRowActions` are what the kit's `cards()`, `selection()` and `rowActions()` draw: the toolbar's sort choice, the row checkbox and the action buttons. `AdaptPaginationFooter` is the kit's pager, fed by `[pagination]` (the table's `paging()` or `injectPagination(link).control()`), `[labels]` and `[dir]`. `injectSelection` (`SelectionInjectOptions`) is row selection outside a table, and `computedColumn` (`AngularComputedColumnSpec`) a derived column. Every `inject*` that runs outside an injection context takes `InjectorOptions`, naming the injector to run in. `AdaptTableSkeleton` is the first-load
+`AdaptSortChoice`, `AdaptSelectionCheckbox`, `AdaptRowActions`, `AdaptSearchField` and `AdaptFiltersControl` are what the kit's `cards()`, `selection()`, `rowActions()`, `search()` and `filters()` draw: the toolbar's sort choice, the row checkbox, the action buttons, the search box and the Filters button. `AdaptPaginationFooter` is the kit's pager, fed by `[pagination]` (the table's `paging()` or `injectPagination(link).control()`), `[labels]` and `[dir]`. `injectSelection` (`SelectionInjectOptions`) is row selection outside a table, and `computedColumn` (`AngularComputedColumnSpec`) a derived column. Every `inject*` that runs outside an injection context takes `InjectorOptions`, naming the injector to run in. `AdaptTableSkeleton` is the first-load
 placeholder (table or cards), `AdaptErrorState` is a failed load with its
 retry, and `AdaptTableRegion` sits a projected side panel beside the body.
 A `#tableFooter` template renders between the rows and the pager; `#loading`,
@@ -5485,6 +5491,8 @@ These runtime helpers come from `@adapttable/vue/adapter`.
 | `DesktopTableChrome`, `MobileCardsChrome`                                                                                                               | Structural Vue renderers taking a model, required control slots and optional class names. The card list also takes `card`, the kit's own card around the row's regions.                                                                                                           |
 | `createAdapterCardsFeature`, `CARDS_BODY`, `CardsBodyProps`, `CardsBodyDraw`                                                                            | Turns a kit's card list into its `cards()`: the function given draws the list from its model, the table's controls and the class names, most simply `MobileCardsChrome` with the kit's `card`. Without a function each row is a plain `article`.                                  |
 | `createAdapterSearchFeature`, `SEARCH_FIELD`, `SearchFieldProps`                                                                                        | Turns a kit's input into its `search()`: the function given draws the field from its attributes, label, value and change callback.                                                                                                                                                |
+| `createAdapterCollapsibleColumnGroupsFeature`, `ColumnGroupToggleDraw`                                                                                  | Turns a kit's toggle into its `collapsibleColumnGroups()`.                                                                                                                                                                                                                        |
+| `tableHeaderRows`, `HeaderRowParts`, `columnGroupHeaders`, `HeaderGroupsDraw`                                                                           | The rows of a table's header in a kit's own elements, and the rows over column groups that the column-group features draw.                                                                                                                                                        |
 | `tableRowView`, `TableRowViewContext`, `desktopRowContext`                                                                                              | Draws one body row or card in a component of its own, so it redraws for its own changes: a new row model, table model, controls or class names, or state it read. `desktopRowContext(controls, model)` is the table model as a desktop row reads it, kept while those values are. |
 | `tableCellProps`                                                                                                                                        | A body cell's props: its attributes under the kit's class, its part and its key. The cells of a column share one props object; never write to it.                                                                                                                                 |
 | `funnelGlyph`, `pinGlyph`, `FUNNEL_PATH`, `PIN_PATH`                                                                                                    | The filter funnel and the pin every Vue kit draws: the `svg` for a kit that draws it itself, the path for a kit icon that takes one.                                                                                                                                              |
@@ -5787,7 +5795,7 @@ behaviour and structure; a kit draws every control. See
 | `useContextMenuSession`, `ContextMenuSession`, `ContextMenuTicket`                                    | A context menu's open session; a late close from an earlier position does nothing.                                 |
 | `useContextMenuFrame`, `ContextMenuParts`                                                             | Draws the context menu of a library that opens it around a trigger.                                                |
 | `rowReorderControls`, `RowReorderKit`                                                                 | The grip, the up and down buttons and the move menu, from a kit's button and menu.                                 |
-| `createAdapterSelectionFeature`, `selectionCheckboxDraw`                                              | A kit's `selection()`, and the fill its `bulkActions()` adds, that draw row checkboxes.                            |
+| `createAdapterSelectionFeature`, `AdapterSelectionFactory`, `selectionCheckboxDraw`                   | A kit's `selection()`, its type, and the fill its `bulkActions()` adds, that draw row checkboxes.                  |
 | `SelectionCheckboxDrawProps`, `featureRowControls`                                                    | What that checkbox is drawn from, and the row controls a table takes from its features.                            |
 | `rowActionsControlKey`, `rowActionsDraw`, `RowActionsControlProps`                                    | The slot of a row's actions, the feature fill that draws it with a kit's component, and what that component takes. |
 | `rowActionAttrs`, `rowActionMenuContent`                                                              | The attributes of a row action's button or menu entry, and what the entry shows.                                   |

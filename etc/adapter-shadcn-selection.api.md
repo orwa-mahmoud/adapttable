@@ -4,9 +4,8 @@
 
 ```ts
 
-import { selection } from '@adapttable/react/features';
 
-export { selection }
+export * from "@adapttable/unstyled/selection";
 
 // (No @packageDocumentation comment for this package)
 

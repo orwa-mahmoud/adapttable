@@ -6,19 +6,12 @@
 
 import { AdaptTableFeature } from '@adapttable/angular';
 import { RowAction } from '@adapttable/angular';
-import { RowActionsLayout } from '@adapttable/angular';
+import { RowActionsFeatureOptions } from '@adapttable/angular/adapter';
 
 // @public
 export function rowActions<TRow>(actions?: readonly RowAction<TRow>[], options?: RowActionsFeatureOptions<TRow>): AdaptTableFeature;
 
-// @public
-export interface RowActionsFeatureOptions<TRow> {
-    readonly confirmDeleteRow?: boolean;
-    readonly layout?: RowActionsLayout;
-    readonly onAddRow?: () => unknown;
-    readonly onDeleteRow?: (row: TRow) => void;
-    readonly onDuplicateRow?: (row: TRow) => void;
-}
+export { RowActionsFeatureOptions }
 
 // (No @packageDocumentation comment for this package)
 

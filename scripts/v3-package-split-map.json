@@ -9883,6 +9883,14 @@
       "behavior": ""
     },
     {
+      "export": "cards",
+      "currentImport": "@adapttable/antd/cards",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/antd/cards",
+      "behavior": ""
+    },
+    {
       "export": "cellNavigation",
       "currentImport": "@adapttable/antd/cell-navigation",
       "kind": "value",
@@ -9900,6 +9908,14 @@
     },
     {
       "export": "collapsibleColumnGroups",
+      "currentImport": "@adapttable/antd/column-groups",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/antd/column-groups",
+      "behavior": ""
+    },
+    {
+      "export": "columnGroups",
       "currentImport": "@adapttable/antd/column-groups",
       "kind": "value",
       "class": "kit-rendering",
@@ -10283,6 +10299,14 @@
       "behavior": ""
     },
     {
+      "export": "search",
+      "currentImport": "@adapttable/antd/search",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/antd/search",
+      "behavior": ""
+    },
+    {
       "export": "selectionStats",
       "currentImport": "@adapttable/antd/selection-stats",
       "kind": "value",
@@ -10328,6 +10352,22 @@
       "kind": "value",
       "class": "kit-rendering",
       "proposedImport": "@adapttable/antd/tree",
+      "behavior": ""
+    },
+    {
+      "export": "urlState",
+      "currentImport": "@adapttable/antd/url-state",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/antd/url-state",
+      "behavior": ""
+    },
+    {
+      "export": "UrlStateOptions",
+      "currentImport": "@adapttable/antd/url-state",
+      "kind": "type",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/antd/url-state",
       "behavior": ""
     },
     {
@@ -10603,6 +10643,14 @@
       "behavior": ""
     },
     {
+      "export": "cards",
+      "currentImport": "@adapttable/base-ui/cards",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/base-ui/cards",
+      "behavior": ""
+    },
+    {
       "export": "cellNavigation",
       "currentImport": "@adapttable/base-ui/cell-navigation",
       "kind": "value",
@@ -10620,6 +10668,14 @@
     },
     {
       "export": "collapsibleColumnGroups",
+      "currentImport": "@adapttable/base-ui/column-groups",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/base-ui/column-groups",
+      "behavior": ""
+    },
+    {
+      "export": "columnGroups",
       "currentImport": "@adapttable/base-ui/column-groups",
       "kind": "value",
       "class": "kit-rendering",
@@ -11003,6 +11059,14 @@
       "behavior": ""
     },
     {
+      "export": "search",
+      "currentImport": "@adapttable/base-ui/search",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/base-ui/search",
+      "behavior": ""
+    },
+    {
       "export": "selectionStats",
       "currentImport": "@adapttable/base-ui/selection-stats",
       "kind": "value",
@@ -11048,6 +11112,22 @@
       "kind": "value",
       "class": "kit-rendering",
       "proposedImport": "@adapttable/base-ui/tree",
+      "behavior": ""
+    },
+    {
+      "export": "urlState",
+      "currentImport": "@adapttable/base-ui/url-state",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/base-ui/url-state",
+      "behavior": ""
+    },
+    {
+      "export": "UrlStateOptions",
+      "currentImport": "@adapttable/base-ui/url-state",
+      "kind": "type",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/base-ui/url-state",
       "behavior": ""
     },
     {
@@ -11331,6 +11411,14 @@
       "behavior": ""
     },
     {
+      "export": "cards",
+      "currentImport": "@adapttable/chakra/cards",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/chakra/cards",
+      "behavior": ""
+    },
+    {
       "export": "cellNavigation",
       "currentImport": "@adapttable/chakra/cell-navigation",
       "kind": "value",
@@ -11348,6 +11436,14 @@
     },
     {
       "export": "collapsibleColumnGroups",
+      "currentImport": "@adapttable/chakra/column-groups",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/chakra/column-groups",
+      "behavior": ""
+    },
+    {
+      "export": "columnGroups",
       "currentImport": "@adapttable/chakra/column-groups",
       "kind": "value",
       "class": "kit-rendering",
@@ -11731,6 +11827,14 @@
       "behavior": ""
     },
     {
+      "export": "search",
+      "currentImport": "@adapttable/chakra/search",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/chakra/search",
+      "behavior": ""
+    },
+    {
       "export": "selectionStats",
       "currentImport": "@adapttable/chakra/selection-stats",
       "kind": "value",
@@ -11776,6 +11880,22 @@
       "kind": "value",
       "class": "kit-rendering",
       "proposedImport": "@adapttable/chakra/tree",
+      "behavior": ""
+    },
+    {
+      "export": "urlState",
+      "currentImport": "@adapttable/chakra/url-state",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/chakra/url-state",
+      "behavior": ""
+    },
+    {
+      "export": "UrlStateOptions",
+      "currentImport": "@adapttable/chakra/url-state",
+      "kind": "type",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/chakra/url-state",
       "behavior": ""
     },
     {
@@ -16147,6 +16267,14 @@
       "behavior": ""
     },
     {
+      "export": "coreCards",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "coreCellNavigation",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -16491,6 +16619,14 @@
       "behavior": ""
     },
     {
+      "export": "coreSearch",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "coreSelection",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -16548,6 +16684,14 @@
     },
     {
       "export": "coreUndoRedoButtons",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "coreUrlState",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
@@ -16724,6 +16868,14 @@
     },
     {
       "export": "createFilterOptionsLoader",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "createFilterRules",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
@@ -16943,6 +17095,14 @@
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
       "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "createTableFilters",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
       "proposedImport": "@adapttable/core/binding",
       "behavior": ""
     },
@@ -17508,6 +17668,14 @@
     },
     {
       "export": "desktopEdgeHeadStyle",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "desktopFlatBodySlots",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
@@ -19323,6 +19491,14 @@
       "behavior": ""
     },
     {
+      "export": "FILTER_RULES",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "FILTER_TYPE_OPS",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -19603,9 +19779,33 @@
       "behavior": ""
     },
     {
+      "export": "FilterRules",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "filterRulesForDeclared",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "FilterRuntime",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "FILTERS_CONTROL",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
       "class": "neutral-model",
       "proposedImport": "@adapttable/core/binding",
       "behavior": ""
@@ -21723,14 +21923,6 @@
       "behavior": ""
     },
     {
-      "export": "headerSortDir",
-      "currentImport": "@adapttable/core/binding",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core/binding",
-      "behavior": ""
-    },
-    {
       "export": "hideAllColumns",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -22771,6 +22963,22 @@
       "behavior": ""
     },
     {
+      "export": "missingFeature",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "MissingFeatureUse",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "MOBILE_BREAKPOINT_PX",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -22939,7 +23147,7 @@
       "behavior": ""
     },
     {
-      "export": "nextSort",
+      "export": "nextSortLevels",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
@@ -23364,22 +23572,6 @@
     },
     {
       "export": "PARAM_SORT",
-      "currentImport": "@adapttable/core/binding",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core/binding",
-      "behavior": ""
-    },
-    {
-      "export": "PARAM_SORT_BY",
-      "currentImport": "@adapttable/core/binding",
-      "kind": "value",
-      "class": "neutral-model",
-      "proposedImport": "@adapttable/core/binding",
-      "behavior": ""
-    },
-    {
-      "export": "PARAM_SORT_DIR",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-model",
@@ -24492,14 +24684,6 @@
     },
     {
       "export": "readRowPins",
-      "currentImport": "@adapttable/core/binding",
-      "kind": "value",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/core/binding",
-      "behavior": ""
-    },
-    {
-      "export": "readSortDir",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
@@ -27179,6 +27363,14 @@
       "behavior": ""
     },
     {
+      "export": "singleSort",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "SliceCell",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -28027,6 +28219,14 @@
       "behavior": ""
     },
     {
+      "export": "TableFilters",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "TableLabels",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -28644,6 +28844,14 @@
     },
     {
       "export": "UrlStateAdapter",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "UrlStateOptions",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
       "class": "neutral-model",
@@ -44395,6 +44603,14 @@
       "behavior": ""
     },
     {
+      "export": "TableFilters",
+      "currentImport": "@adapttable/core",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core",
+      "behavior": ""
+    },
+    {
       "export": "TableLabels",
       "currentImport": "@adapttable/core",
       "kind": "type",
@@ -45179,6 +45395,14 @@
       "behavior": ""
     },
     {
+      "export": "cards",
+      "currentImport": "@adapttable/mantine/cards",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/mantine/cards",
+      "behavior": ""
+    },
+    {
       "export": "cellNavigation",
       "currentImport": "@adapttable/mantine/cell-navigation",
       "kind": "value",
@@ -45196,6 +45420,14 @@
     },
     {
       "export": "collapsibleColumnGroups",
+      "currentImport": "@adapttable/mantine/column-groups",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/mantine/column-groups",
+      "behavior": ""
+    },
+    {
+      "export": "columnGroups",
       "currentImport": "@adapttable/mantine/column-groups",
       "kind": "value",
       "class": "kit-rendering",
@@ -45603,6 +45835,14 @@
       "behavior": ""
     },
     {
+      "export": "search",
+      "currentImport": "@adapttable/mantine/search",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/mantine/search",
+      "behavior": ""
+    },
+    {
       "export": "selectionStats",
       "currentImport": "@adapttable/mantine/selection-stats",
       "kind": "value",
@@ -45648,6 +45888,22 @@
       "kind": "value",
       "class": "kit-rendering",
       "proposedImport": "@adapttable/mantine/tree",
+      "behavior": ""
+    },
+    {
+      "export": "urlState",
+      "currentImport": "@adapttable/mantine/url-state",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/mantine/url-state",
+      "behavior": ""
+    },
+    {
+      "export": "UrlStateOptions",
+      "currentImport": "@adapttable/mantine/url-state",
+      "kind": "type",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/mantine/url-state",
       "behavior": ""
     },
     {
@@ -46027,6 +46283,14 @@
       "behavior": ""
     },
     {
+      "export": "cards",
+      "currentImport": "@adapttable/mui/cards",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/mui/cards",
+      "behavior": ""
+    },
+    {
       "export": "cellNavigation",
       "currentImport": "@adapttable/mui/cell-navigation",
       "kind": "value",
@@ -46044,6 +46308,14 @@
     },
     {
       "export": "collapsibleColumnGroups",
+      "currentImport": "@adapttable/mui/column-groups",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/mui/column-groups",
+      "behavior": ""
+    },
+    {
+      "export": "columnGroups",
       "currentImport": "@adapttable/mui/column-groups",
       "kind": "value",
       "class": "kit-rendering",
@@ -46427,6 +46699,14 @@
       "behavior": ""
     },
     {
+      "export": "search",
+      "currentImport": "@adapttable/mui/search",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/mui/search",
+      "behavior": ""
+    },
+    {
       "export": "selectionStats",
       "currentImport": "@adapttable/mui/selection-stats",
       "kind": "value",
@@ -46472,6 +46752,22 @@
       "kind": "value",
       "class": "kit-rendering",
       "proposedImport": "@adapttable/mui/tree",
+      "behavior": ""
+    },
+    {
+      "export": "urlState",
+      "currentImport": "@adapttable/mui/url-state",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/mui/url-state",
+      "behavior": ""
+    },
+    {
+      "export": "UrlStateOptions",
+      "currentImport": "@adapttable/mui/url-state",
+      "kind": "type",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/mui/url-state",
       "behavior": ""
     },
     {
@@ -46747,6 +47043,14 @@
       "behavior": ""
     },
     {
+      "export": "cards",
+      "currentImport": "@adapttable/radix/cards",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/radix/cards",
+      "behavior": ""
+    },
+    {
       "export": "cellNavigation",
       "currentImport": "@adapttable/radix/cell-navigation",
       "kind": "value",
@@ -46764,6 +47068,14 @@
     },
     {
       "export": "collapsibleColumnGroups",
+      "currentImport": "@adapttable/radix/column-groups",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/radix/column-groups",
+      "behavior": ""
+    },
+    {
+      "export": "columnGroups",
       "currentImport": "@adapttable/radix/column-groups",
       "kind": "value",
       "class": "kit-rendering",
@@ -47155,6 +47467,14 @@
       "behavior": ""
     },
     {
+      "export": "search",
+      "currentImport": "@adapttable/radix/search",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/radix/search",
+      "behavior": ""
+    },
+    {
       "export": "selectionStats",
       "currentImport": "@adapttable/radix/selection-stats",
       "kind": "value",
@@ -47200,6 +47520,22 @@
       "kind": "value",
       "class": "kit-rendering",
       "proposedImport": "@adapttable/radix/tree",
+      "behavior": ""
+    },
+    {
+      "export": "urlState",
+      "currentImport": "@adapttable/radix/url-state",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/radix/url-state",
+      "behavior": ""
+    },
+    {
+      "export": "UrlStateOptions",
+      "currentImport": "@adapttable/radix/url-state",
+      "kind": "type",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/radix/url-state",
       "behavior": ""
     },
     {
@@ -47499,6 +47835,22 @@
       "behavior": ""
     },
     {
+      "export": "AdapterBulkActionsComponents",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "react-chrome",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "AdapterCardsComponents",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "react-chrome",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "AdapterColumnLayoutFamilyFactories",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
@@ -47651,6 +48003,14 @@
       "behavior": ""
     },
     {
+      "export": "AdapterRowActionsFeature",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "AdapterRowDetailComponents",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
@@ -47676,6 +48036,14 @@
     },
     {
       "export": "AdapterRowReorderFeature",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "AdapterSelectionFactory",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
       "class": "neutral-operation",
@@ -48211,6 +48579,30 @@
       "behavior": ""
     },
     {
+      "export": "CARDS_BODY",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "CardsBodyDraw",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "react-chrome",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "CardsBodyProps",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "CellConflictAsk",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
@@ -48587,6 +48979,14 @@
       "behavior": ""
     },
     {
+      "export": "collapsibleColumnGroupsOver",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "ColorScheme",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
@@ -48891,6 +49291,22 @@
       "behavior": ""
     },
     {
+      "export": "columnLayoutOver",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "ColumnLayoutRender",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "react-chrome",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "ColumnLayoutState",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
@@ -48967,6 +49383,14 @@
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
       "class": "react-chrome",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "columnMenuOver",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
       "proposedImport": "@adapttable/react/adapter",
       "behavior": ""
     },
@@ -49371,6 +49795,14 @@
       "behavior": ""
     },
     {
+      "export": "contextMenuOver",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "ContextMenuPoint",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
@@ -49427,6 +49859,22 @@
       "behavior": ""
     },
     {
+      "export": "createAdapterBulkActionsFeature",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "createAdapterCardsFeature",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "createAdapterColumnLayoutFamily",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
@@ -49444,6 +49892,14 @@
     },
     {
       "export": "createAdapterContextMenuFeature",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "createAdapterContextMenuOver",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
       "class": "neutral-operation",
@@ -49539,6 +49995,14 @@
       "behavior": ""
     },
     {
+      "export": "createAdapterRowActionsFeature",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "createAdapterRowDetailFeatures",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
@@ -49555,10 +50019,34 @@
       "behavior": ""
     },
     {
+      "export": "createAdapterRowPinningFeature",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "createAdapterRowReorderFeature",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
       "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "createAdapterSearchFeature",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "react-chrome",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "createAdapterSelectionFeature",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "react-chrome",
       "proposedImport": "@adapttable/react/adapter",
       "behavior": ""
     },
@@ -49739,6 +50227,14 @@
       "behavior": ""
     },
     {
+      "export": "createFiltersControl",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "react-chrome",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "createFindBar",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
@@ -49883,6 +50379,14 @@
       "behavior": ""
     },
     {
+      "export": "createSortChoice",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "react-chrome",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "createToolbar",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
@@ -49911,6 +50415,14 @@
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
       "class": "react-chrome",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "CreateViewStore",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "neutral-operation",
       "proposedImport": "@adapttable/react/adapter",
       "behavior": ""
     },
@@ -51003,6 +51515,14 @@
       "behavior": ""
     },
     {
+      "export": "FEATURE_NOTICES_RENDER",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "FeatureApplyInput",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
@@ -51515,10 +52035,26 @@
       "behavior": ""
     },
     {
+      "export": "FILTERS_CONTROL",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "FILTERS_FORM",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
       "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "FiltersControlProps",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "react-chrome",
       "proposedImport": "@adapttable/react/adapter",
       "behavior": ""
     },
@@ -51852,6 +52388,14 @@
     },
     {
       "export": "finishDataTableShell",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "fitColumnsOver",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
       "class": "neutral-operation",
@@ -52931,6 +53475,14 @@
       "behavior": ""
     },
     {
+      "export": "KitDesktopGroupCell",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "KitDesktopHeaderCellKind",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
@@ -53035,6 +53587,14 @@
       "behavior": ""
     },
     {
+      "export": "KitFiltersControl",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "react-chrome",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "KitGroupCardProps",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
@@ -53055,6 +53615,14 @@
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
       "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "KitGroupHeaderStyle",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "react-chrome",
       "proposedImport": "@adapttable/react/adapter",
       "behavior": ""
     },
@@ -53291,14 +53859,6 @@
       "behavior": ""
     },
     {
-      "export": "KitRowActionsProps",
-      "currentImport": "@adapttable/react/adapter",
-      "kind": "type",
-      "class": "neutral-operation",
-      "proposedImport": "@adapttable/react/adapter",
-      "behavior": ""
-    },
-    {
       "export": "KitRowsPerPageProps",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
@@ -53327,6 +53887,14 @@
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
       "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "KitSortChoice",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "react-chrome",
       "proposedImport": "@adapttable/react/adapter",
       "behavior": ""
     },
@@ -53724,6 +54292,14 @@
     },
     {
       "export": "multiSelectFilterSpecs",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "NATIVE_PINS_LAYOUT_RENDER",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
       "class": "neutral-operation",
@@ -54331,6 +54907,14 @@
       "behavior": ""
     },
     {
+      "export": "QUERY_STRING_VIEW",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "QueryAggregate",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
@@ -54364,6 +54948,14 @@
     },
     {
       "export": "QueryGroupRow",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "QueryStringView",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
       "class": "neutral-operation",
@@ -54547,6 +55139,14 @@
       "behavior": ""
     },
     {
+      "export": "resizableColumnsOver",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "ResizableVirtualizer",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
@@ -54723,6 +55323,14 @@
       "behavior": ""
     },
     {
+      "export": "ROW_ACTIONS",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "ROW_ACTIONS_LIVE",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
@@ -54732,6 +55340,14 @@
     },
     {
       "export": "ROW_ACTIONS_STATE",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "ROW_CHECKBOX",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
       "class": "neutral-operation",
@@ -54828,6 +55444,14 @@
     },
     {
       "export": "RowActionGlyphs",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "react-chrome",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "RowActionsDraw",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
       "class": "react-chrome",
@@ -55187,6 +55811,14 @@
       "behavior": ""
     },
     {
+      "export": "RowMutationHandlers",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "react-chrome",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "RowMutationsState",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
@@ -55523,6 +56155,14 @@
       "behavior": ""
     },
     {
+      "export": "savedViewsOver",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "SavedViewsPanelChrome",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
@@ -55606,6 +56246,22 @@
       "export": "scalarFilterText",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "SEARCH_FIELD",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "SearchFieldProps",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
       "class": "neutral-operation",
       "proposedImport": "@adapttable/react/adapter",
       "behavior": ""
@@ -55875,6 +56531,14 @@
       "behavior": ""
     },
     {
+      "export": "SORT_CHOICE",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "SortableValue",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
@@ -55900,6 +56564,14 @@
     },
     {
       "export": "SortByOption",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "SortChoiceProps",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
       "class": "neutral-operation",
@@ -56084,6 +56756,14 @@
     },
     {
       "export": "TABLE_PROPS_STATE",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "TABLE_RUNTIME_RENDER",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
       "class": "neutral-operation",
@@ -56364,6 +57044,22 @@
     },
     {
       "export": "TableContextMenuOptions",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "TableCore",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "type",
+      "class": "react-chrome",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "TableCoreOptions",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
       "class": "neutral-operation",
@@ -56934,7 +57630,7 @@
       "export": "UseDataTableResult",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
-      "class": "react-chrome",
+      "class": "neutral-operation",
       "proposedImport": "@adapttable/react/adapter",
       "behavior": ""
     },
@@ -59196,6 +59892,14 @@
     },
     {
       "export": "undoRedoButtons",
+      "currentImport": "@adapttable/react/features",
+      "kind": "value",
+      "class": "react-binding",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
+      "export": "urlState",
       "currentImport": "@adapttable/react/features",
       "kind": "value",
       "class": "react-binding",
@@ -63411,6 +64115,22 @@
       "behavior": ""
     },
     {
+      "export": "TableCore",
+      "currentImport": "@adapttable/react",
+      "kind": "type",
+      "class": "react-binding",
+      "proposedImport": "@adapttable/react",
+      "behavior": ""
+    },
+    {
+      "export": "TableCoreOptions",
+      "currentImport": "@adapttable/react",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react",
+      "behavior": ""
+    },
+    {
       "export": "TableDensity",
       "currentImport": "@adapttable/react",
       "kind": "type",
@@ -63806,7 +64526,7 @@
       "export": "UseDataTableResult",
       "currentImport": "@adapttable/react",
       "kind": "type",
-      "class": "react-binding",
+      "class": "neutral-model",
       "proposedImport": "@adapttable/react",
       "behavior": ""
     },
@@ -64595,6 +65315,14 @@
       "behavior": ""
     },
     {
+      "export": "@adapttable/unstyled/cards",
+      "currentImport": "@adapttable/shadcn/cards",
+      "kind": "type",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/shadcn/cards",
+      "behavior": ""
+    },
+    {
       "export": "@adapttable/unstyled/cell-navigation",
       "currentImport": "@adapttable/shadcn/cell-navigation",
       "kind": "type",
@@ -64851,6 +65579,14 @@
       "behavior": ""
     },
     {
+      "export": "@adapttable/unstyled/search",
+      "currentImport": "@adapttable/shadcn/search",
+      "kind": "type",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/shadcn/search",
+      "behavior": ""
+    },
+    {
       "export": "@adapttable/unstyled/selection-stats",
       "currentImport": "@adapttable/shadcn/selection-stats",
       "kind": "type",
@@ -64859,9 +65595,9 @@
       "behavior": ""
     },
     {
-      "export": "selection",
+      "export": "@adapttable/unstyled/selection",
       "currentImport": "@adapttable/shadcn/selection",
-      "kind": "value",
+      "kind": "type",
       "class": "kit-rendering",
       "proposedImport": "@adapttable/shadcn/selection",
       "behavior": ""
@@ -64888,6 +65624,14 @@
       "kind": "type",
       "class": "kit-rendering",
       "proposedImport": "@adapttable/shadcn/tree",
+      "behavior": ""
+    },
+    {
+      "export": "@adapttable/unstyled/url-state",
+      "currentImport": "@adapttable/shadcn/url-state",
+      "kind": "type",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/shadcn/url-state",
       "behavior": ""
     },
     {
@@ -64971,6 +65715,14 @@
       "behavior": ""
     },
     {
+      "export": "cards",
+      "currentImport": "@adapttable/unstyled/cards",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/unstyled/cards",
+      "behavior": ""
+    },
+    {
       "export": "cellNavigation",
       "currentImport": "@adapttable/unstyled/cell-navigation",
       "kind": "value",
@@ -64988,6 +65740,14 @@
     },
     {
       "export": "collapsibleColumnGroups",
+      "currentImport": "@adapttable/unstyled/column-groups",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/unstyled/column-groups",
+      "behavior": ""
+    },
+    {
+      "export": "columnGroups",
       "currentImport": "@adapttable/unstyled/column-groups",
       "kind": "value",
       "class": "kit-rendering",
@@ -65379,6 +66139,14 @@
       "behavior": ""
     },
     {
+      "export": "search",
+      "currentImport": "@adapttable/unstyled/search",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/unstyled/search",
+      "behavior": ""
+    },
+    {
       "export": "selectionStats",
       "currentImport": "@adapttable/unstyled/selection-stats",
       "kind": "value",
@@ -65424,6 +66192,22 @@
       "kind": "value",
       "class": "kit-rendering",
       "proposedImport": "@adapttable/unstyled/tree",
+      "behavior": ""
+    },
+    {
+      "export": "urlState",
+      "currentImport": "@adapttable/unstyled/url-state",
+      "kind": "value",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/unstyled/url-state",
+      "behavior": ""
+    },
+    {
+      "export": "UrlStateOptions",
+      "currentImport": "@adapttable/unstyled/url-state",
+      "kind": "type",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/unstyled/url-state",
       "behavior": ""
     },
     {

@@ -1237,6 +1237,7 @@ export interface StaticTableFeature {
     readonly rank?: number;
     readonly renders?: readonly FeatureRender<never>[];
     setup?(host: StaticFeatureHost): void;
+    readonly viewProvider?: FeatureProviderContribution;
 }
 
 // @public
@@ -1253,7 +1254,7 @@ export interface TableChrome<TRow> {
     clearSearchAndFilters: () => void;
     columnGroups: ReadonlyMap<string, ColumnGroupRecord<TRow>>;
     columnLayout: ReactUseColumnLayoutResult<TRow>;
-    columns?: UseDataTableResult<TRow>["columns"];
+    columns?: TableCore<TRow>["columns"];
     confirm: ConfirmHandler;
     droppedColumns: readonly string[];
     editingRows: readonly TRow[];
@@ -1269,8 +1270,49 @@ export interface TableChrome<TRow> {
     rootRef: RefObject<HTMLDivElement | null>;
     showFooter: boolean;
     source: TableSource<TRow>;
-    table: UseDataTableResult<TRow>;
+    table: TableCore<TRow>;
     views?: ViewsContribution;
+}
+
+// @public
+export interface TableCore<TRow> {
+    columns: ColumnDef<TRow>[];
+    dir: Direction;
+    getCellContent: (column: ColumnDef<TRow>, row: TRow, rowIndex: number) => ReactNode;
+    getCellProps: (column: ColumnDef<TRow>, props?: Props) => CellElementProps;
+    getHeaderCellProps: (column: ColumnDef<TRow>, props?: Props) => CellElementProps;
+    getHeaderRowProps: (props?: Props) => Props;
+    getRowKey: (row: TRow) => string;
+    getRowProps: (row: TRow, index: number, props?: Props) => RowElementProps;
+    getSortButtonProps: (column: ColumnDef<TRow>, props?: Props) => SortButtonElementProps;
+    getTableProps: (props?: Props) => TableElementProps;
+    isEmpty: boolean;
+    isMobile: boolean;
+    labels: Required<TableLabels>;
+    pagination: PaginationInfo;
+    rows: readonly TRow[];
+    selection: SelectionState | null;
+    sortByOptions: SortByOption[];
+    sortLevels: readonly SortLevel[];
+    source: TableSource<TRow>;
+    toggleSort: (key: string) => void;
+}
+
+// @public
+export interface TableCoreOptions<TRow> {
+    columns: ColumnDef<TRow>[];
+    columnWidths?: Readonly<Record<string, number>>;
+    dir?: Direction;
+    featureLabels?: readonly Partial<TableLabels>[];
+    fitColumns?: boolean;
+    forceMobile?: boolean;
+    labels?: TableLabels;
+    locale?: string;
+    multiSort?: boolean;
+    rowKey: (row: TRow) => string;
+    selectionGetId?: (row: TRow) => string;
+    source: TableSource<TRow>;
+    tableLabel?: string;
 }
 
 export { TableDensity }
@@ -1295,6 +1337,7 @@ export interface TableFeature<TRow = unknown> extends PatchFeature<TRow> {
     readonly provider?: FeatureProviderContribution;
     readonly renders?: readonly FeatureRender<never>[];
     setup?(host: TableFeatureHost<TRow>): void;
+    readonly viewProvider?: FeatureProviderContribution;
 }
 
 // @public
@@ -1457,59 +1500,25 @@ export interface UseColumnLayoutUrlStateOptions {
 export { UseColumnLayoutUrlStateResult }
 
 // @public
-export function useDataTable<TRow>(options: UseDataTableOptions<TRow>): UseDataTableResult<TRow>;
+export function useDataTable<TRow>(input: UseDataTableOptions<TRow>): UseDataTableResult<TRow>;
 
 // @public
-export interface UseDataTableOptions<TRow> {
+export interface UseDataTableOptions<TRow> extends TableCoreOptions<TRow> {
     bulkActions?: BulkAction[];
-    columns: ColumnDef<TRow>[];
-    columnWidths?: Readonly<Record<string, number>>;
     defaultSelectedIds?: readonly string[];
-    dir?: Direction;
-    featureLabels?: readonly Partial<TableLabels>[];
     filterLabels?: Readonly<Record<string, ChipLabelResolver>>;
-    fitColumns?: boolean;
-    forceMobile?: boolean;
-    labels?: TableLabels;
-    locale?: string;
-    multiSort?: boolean;
     onSelectedIdsChange?: (selectedIds: string[]) => void;
-    rowKey: (row: TRow) => string;
     searchDebounceMs?: number;
     selectedIds?: readonly string[];
-    selectionGetId?: (row: TRow) => string;
-    source: TableSource<TRow>;
-    tableLabel?: string;
 }
 
 // @public
-export interface UseDataTableResult<TRow> {
+export interface UseDataTableResult<TRow> extends TableCore<TRow> {
     activeFilterCount: number;
-    columns: ColumnDef<TRow>[];
-    dir: Direction;
     filterChips: ActiveFilterChip[];
-    getCellContent: (column: ColumnDef<TRow>, row: TRow, rowIndex: number) => ReactNode;
-    getCellProps: (column: ColumnDef<TRow>, props?: Props) => CellElementProps;
-    getHeaderCellProps: (column: ColumnDef<TRow>, props?: Props) => CellElementProps;
-    getHeaderRowProps: (props?: Props) => Props;
-    getRowKey: (row: TRow) => string;
-    getRowProps: (row: TRow, index: number, props?: Props) => RowElementProps;
     getSearchInputProps: (props?: Props) => SearchInputElementProps;
-    getSortButtonProps: (column: ColumnDef<TRow>, props?: Props) => SortButtonElementProps;
-    getTableProps: (props?: Props) => TableElementProps;
-    isEmpty: boolean;
-    isMobile: boolean;
-    labels: Required<TableLabels>;
-    pagination: PaginationInfo;
-    rows: readonly TRow[];
     searchValue: string;
-    selection: SelectionState | null;
     setSearchValue: (next: string) => void;
-    sortBy: string | undefined;
-    sortByOptions: SortByOption[];
-    sortDir: SortDirection | undefined;
-    source: TableSource<TRow>;
-    toggleSort: (key: string) => void;
 }
 
 // @public

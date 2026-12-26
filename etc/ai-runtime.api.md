@@ -21,6 +21,7 @@ import { QueryAggregate } from '@adapttable/core';
 import { QueryCondition } from '@adapttable/core';
 import { RowAction } from '@adapttable/core';
 import { RowPinState } from '@adapttable/core/binding';
+import { SortLevel } from '@adapttable/core';
 import { TableRevisions } from '@adapttable/core';
 import { TableRuntime } from '@adapttable/core/binding';
 import { TableRuntimeView } from '@adapttable/core/binding';
@@ -81,7 +82,7 @@ export interface AgentApply {
     setPage?(page: number): void;
     setSearch?(search: string): void;
     setSelection?(ids: readonly string[] | undefined): void;
-    setSort?(key: string | undefined, dir?: "asc" | "desc"): void;
+    setSortLevels?(levels: readonly SortLevel[]): void;
     stageCells?(edits: readonly AgentCellEdit[]): unknown;
 }
 
@@ -206,16 +207,12 @@ export interface AgentContextView {
     readonly pagination?: AgentPagination;
     // (undocumented)
     readonly pinnedColumns?: Readonly<Record<string, unknown>>;
-    // (undocumented)
-    readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
+    readonly pinnedRows?: RowPinState;
     // (undocumented)
     readonly revision: number;
     // (undocumented)
     readonly search: string;
-    // (undocumented)
-    readonly sortBy?: string;
-    // (undocumented)
-    readonly sortDir?: "asc" | "desc";
+    readonly sortLevels?: readonly SortLevel[];
     readonly unknown?: readonly string[];
     readonly viewMode?: string;
 }
@@ -337,8 +334,7 @@ export interface AgentObservation {
     readonly readMax?: number;
     readonly rowAddressScope: RowAddressScope;
     readonly search: string;
-    readonly sortBy?: string;
-    readonly sortDir?: "asc" | "desc";
+    readonly sortLevels?: readonly SortLevel[];
     readonly source: TableSourceCapabilities;
     readonly tableId: string;
     readonly viewRevision: number;
@@ -541,7 +537,7 @@ export interface AssistantUndo {
 export function bindLiveSession(inputs: LiveSessionInputs): AgentSession;
 
 // @public
-export const CAPABILITY_KEYS: readonly ["columns.describe", "view.describe", "view.setPage", "view.setSort", "view.setSearch", "view.setFilters", "view.setGroupBy", "view.setAggregations", "view.pinColumn", "view.hideColumn", "view.setColumnOrder", "view.pinRow", "view.setSelection", "views.apply", "rows.read", "rows.resolve", "export.run", "edit.cells", "rows.add", "rows.delete", "rows.reorder"];
+export const CAPABILITY_KEYS: readonly ["columns.describe", "view.describe", "view.setPage", "view.setSortLevels", "view.setSearch", "view.setFilters", "view.setGroupBy", "view.setAggregations", "view.pinColumn", "view.hideColumn", "view.setColumnOrder", "view.pinRow", "view.setSelection", "views.apply", "rows.read", "rows.resolve", "export.run", "edit.cells", "rows.add", "rows.delete", "rows.reorder"];
 
 // @public
 export interface CapabilityFamily {
@@ -803,10 +799,7 @@ export interface NeutralQueryOverlay {
     };
     // (undocumented)
     readonly search?: string;
-    // (undocumented)
-    readonly sortBy?: string;
-    // (undocumented)
-    readonly sortDir?: "asc" | "desc";
+    readonly sortLevels?: readonly SortLevel[];
 }
 
 // @public (undocumented)

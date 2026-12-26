@@ -453,7 +453,10 @@
       "adapter-taiga-ui-tree",
       "adapter-taiga-ui-virtualize",
       "angular-toolbar",
-      "angular/selection"
+      "angular/selection",
+      "angular/cards",
+      "angular/search",
+      "angular/url-state"
     ],
     "react": [
       "adapter-antd",
@@ -615,7 +618,14 @@
       "unstyled/export",
       "unstyled/fullscreen",
       "unstyled/preset",
-      "unstyled/print"
+      "unstyled/print",
+      "kit/cards",
+      "forwards @adapttable/unstyled/cards",
+      "kit/search",
+      "forwards @adapttable/unstyled/search",
+      "kit/url-state",
+      "forwards @adapttable/unstyled/url-state",
+      "forwards @adapttable/unstyled/selection"
     ],
     "vue": [
       "vue",
@@ -1242,7 +1252,10 @@
       "adapter-vuestic-ui-status-bar",
       "adapter-vuestic-ui-tree",
       "adapter-vuestic-ui-virtualize",
-      "adapter-vuestic-ui"
+      "adapter-vuestic-ui",
+      "vue/cards",
+      "vue/search",
+      "vue/url-state"
     ]
   },
   "surfaces": {
@@ -3567,6 +3580,7 @@
       "TableEngineReader",
       "TableErrorState",
       "TableExtraEntry",
+      "TableFilters",
       "TableLabels",
       "TableLayout",
       "TableOperation",
@@ -4802,7 +4816,8 @@
       "cellSpan"
     ],
     "kit/column-groups": [
-      "collapsibleColumnGroups"
+      "collapsibleColumnGroups",
+      "columnGroups"
     ],
     "kit/column-menu": [
       "columnMenu"
@@ -5250,6 +5265,8 @@
       "SummaryRowFn",
       "TableBodyRegion",
       "TableChrome",
+      "TableCore",
+      "TableCoreOptions",
       "TableDensity",
       "TableElementProps",
       "TableEngine",
@@ -5385,6 +5402,8 @@
       "ACTIVE_FILTER_CHIPS",
       "ActiveFilterChip",
       "ActiveFilterChipsSlotProps",
+      "AdapterBulkActionsComponents",
+      "AdapterCardsComponents",
       "AdapterCommandPaletteFeature",
       "AdapterCommandPaletteProps",
       "AdapterCommandPaletteTriggerProps",
@@ -5401,10 +5420,12 @@
       "AdapterGroupingFeature",
       "AdapterGroupingPanelComponents",
       "AdapterGroupingPanelFeature",
+      "AdapterRowActionsFeature",
       "AdapterRowDetailComponents",
       "AdapterRowDetailFeatures",
       "AdapterRowReorderComponents",
       "AdapterRowReorderFeature",
+      "AdapterSelectionFactory",
       "AdapterStandardFeatureFactories",
       "AdapterTreeComponents",
       "AdapterTreeFeature",
@@ -5470,6 +5491,9 @@
       "CARD_MIN_WIDTH_REM",
       "CardLineItem",
       "cardListStyle",
+      "CARDS_BODY",
+      "CardsBodyDraw",
+      "CardsBodyProps",
       "CellConflictAsk",
       "CellEdit",
       "CellEditCommit",
@@ -5513,6 +5537,7 @@
       "ChromeExtraDraw",
       "ChromeExtrasGate",
       "ChromeExtraSlotProps",
+      "collapsibleColumnGroupsOver",
       "ColorScheme",
       "COLUMN_DND_MIME",
       "COLUMN_GROUP_ID_SEP",
@@ -5549,6 +5574,8 @@
       "columnHeaderLabel",
       "ColumnHeaderRenameSlotProps",
       "ColumnInput",
+      "columnLayoutOver",
+      "ColumnLayoutRender",
       "ColumnLayoutState",
       "ColumnMenuAction",
       "ColumnMenuActionContext",
@@ -5559,6 +5586,7 @@
       "ColumnMenuChromeProps",
       "ColumnMenuItem",
       "ColumnMenuLabels",
+      "columnMenuOver",
       "ColumnMenuRow",
       "columnMenuRows",
       "ColumnMenuSlotProps",
@@ -5605,19 +5633,27 @@
       "ContextMenuLiveGate",
       "ContextMenuLiveSlotProps",
       "ContextMenuOptions",
+      "contextMenuOver",
       "ContextMenuPoint",
       "ContextMenuSlots",
       "ContextMenuSurfaceProps",
       "ContextMenuTarget",
       "createAdapterAgentApprovalFeature",
+      "createAdapterBulkActionsFeature",
+      "createAdapterCardsFeature",
       "createAdapterCommandPaletteFeature",
       "createAdapterContextMenuFeature",
       "createAdapterBatchEditing",
+      "createAdapterContextMenuOver",
       "createAdapterEditHistory",
       "createAdapterEditing",
       "createAdapterExportCsvFeature",
       "createAdapterFindInTableFeature",
+      "createAdapterRowActionsFeature",
       "createAdapterRowEditing",
+      "createAdapterRowPinningFeature",
+      "createAdapterSearchFeature",
+      "createAdapterSelectionFeature",
       "createAdapterTreeFeature",
       "createAdapterUndoRedoButtons",
       "createAdapterEditingFeatures",
@@ -5630,7 +5666,10 @@
       "createAdapterTableAssistantFeature",
       "createDesktopRow",
       "createFilterRegistry",
+      "createFiltersControl",
       "createPaginationFooter",
+      "createSortChoice",
+      "CreateViewStore",
       "CustomCellEditorConflict",
       "CustomCellEditorCtrl",
       "CustomCellEditorRender",
@@ -5761,6 +5800,7 @@
       "FacetCounts",
       "FacetMap",
       "FailedCellSave",
+      "FEATURE_NOTICES_RENDER",
       "FeatureApplyInput",
       "featureHostOf",
       "FeatureHostProvider",
@@ -5822,7 +5862,9 @@
       "FilterOptionsSource",
       "FilterOverlaySlotProps",
       "FilterRuntime",
+      "FILTERS_CONTROL",
       "FILTERS_FORM",
+      "FiltersControlProps",
       "FiltersFormSlotProps",
       "FiltersIcon",
       "filterStateKeys",
@@ -5858,6 +5900,7 @@
       "FindInTableState",
       "FindSearchProps",
       "finishDataTableShell",
+      "fitColumnsOver",
       "fittedTableStyle",
       "flattenColumns",
       "flattenColumnTree",
@@ -5965,12 +6008,15 @@
       "KeyedVirtualization",
       "KeyedWindow",
       "KeyedWindowSlotProps",
+      "KitDesktopGroupCell",
       "KitEnvironment",
       "KitErrorProps",
+      "KitFiltersControl",
+      "KitGroupHeaderStyle",
       "KitLoadingProps",
       "KitPivotFieldButtonProps",
       "KitPivotFieldRowProps",
-      "KitRowActionsProps",
+      "KitSortChoice",
       "KitSummaryCardProps",
       "LayoutStorage",
       "LINE_START_STYLE",
@@ -5993,6 +6039,7 @@
       "mobileCardRegionProps",
       "MountStaggerOptions",
       "multiDraftFromSelect",
+      "NATIVE_PINS_LAYOUT_RENDER",
       "NestedTable",
       "nestedTableDefaults",
       "NestedTableDefaults",
@@ -6068,11 +6115,13 @@
       "PrintToolbar",
       "Props",
       "PublishTableRuntime",
+      "QUERY_STRING_VIEW",
       "QueryAggregate",
       "QueryCondition",
       "QueryExtensions",
       "QueryFilterGroup",
       "QueryGroupRow",
+      "QueryStringView",
       "QuerySupport",
       "ReactColumnGroupDef",
       "ReactColumnResizeHandleProps",
@@ -6093,6 +6142,7 @@
       "REORDER_COLUMN_KEY",
       "REORDER_COLUMN_WIDTH",
       "resetColumnLayout",
+      "resizableColumnsOver",
       "ResizableVirtualizer",
       "resolveAssembly",
       "resolveContextTarget",
@@ -6112,8 +6162,10 @@
       "resolveVirtualRows",
       "restoreFocusSoon",
       "returnFocus",
+      "ROW_ACTIONS",
       "ROW_ACTIONS_LIVE",
       "ROW_ACTIONS_STATE",
+      "ROW_CHECKBOX",
       "ROW_DETAIL_STATE",
       "ROW_DND_MIME",
       "ROW_EDIT_ACTIONS",
@@ -6125,6 +6177,7 @@
       "ROW_REORDER_HANDLE",
       "RowAction",
       "RowActionGlyphs",
+      "RowActionsDraw",
       "RowActionsLayout",
       "RowActionsRenderContext",
       "RowActionsRenderer",
@@ -6169,6 +6222,7 @@
       "RowMovePolicy",
       "RowMoveRequest",
       "RowMoveTarget",
+      "RowMutationHandlers",
       "RowMutationsState",
       "RowOf",
       "RowPairMeasurer",
@@ -6211,6 +6265,7 @@
       "SavedViewControlKey",
       "SavedViewMigration",
       "SavedViewRowControl",
+      "savedViewsOver",
       "SavedViewsPanelChrome",
       "SavedViewsPanelChromeProps",
       "SavedViewsPanelEmptyProps",
@@ -6222,6 +6277,8 @@
       "SavedViewsStore",
       "SavedViewVisibility",
       "scalarFilterText",
+      "SEARCH_FIELD",
+      "SearchFieldProps",
       "SearchIcon",
       "SearchInputElementProps",
       "SearchInputState",
@@ -6254,10 +6311,12 @@
       "SidePanelTabProps",
       "Slot",
       "slotRender",
+      "SORT_CHOICE",
       "SortableValue",
       "sortArrow",
       "SortButtonElementProps",
       "SortByOption",
+      "SortChoiceProps",
       "SortDirection",
       "SortLevel",
       "SpeechInputHandle",
@@ -6280,6 +6339,7 @@
       "stopEditKeys",
       "SummaryRowFn",
       "TABLE_ASSISTANT",
+      "TABLE_RUNTIME_RENDER",
       "TableAssistantAllowanceView",
       "TableAssistantAvatars",
       "TableAssistantBadgeProps",
@@ -6314,6 +6374,8 @@
       "TableCommandPalette",
       "TableContextMenu",
       "TableContextMenuOptions",
+      "TableCore",
+      "TableCoreOptions",
       "TableDensity",
       "TableElementProps",
       "TableErrorState",
@@ -6850,6 +6912,7 @@
       "tree",
       "TreeFeatureOptions",
       "undoRedoButtons",
+      "urlState",
       "UrlStateAdapter",
       "UseColumnLayoutResult",
       "useFilter",
@@ -7568,6 +7631,7 @@
       "copyContextMenuTargetCell",
       "coreBatchEditing",
       "coreBulkActions",
+      "coreCards",
       "coreCellNavigation",
       "coreCellSpan",
       "coreCollapsibleColumnGroups",
@@ -7610,6 +7674,7 @@
       "CoreRowFeatureRegistrar",
       "coreRowPinning",
       "coreSavedViews",
+      "coreSearch",
       "coreSelection",
       "coreSelectionStats",
       "coreSidePanel",
@@ -7618,6 +7683,7 @@
       "coreStatusBar",
       "coreTree",
       "coreUndoRedoButtons",
+      "coreUrlState",
       "coreVirtualize",
       "coveredAddressSet",
       "createBulkActionRunner",
@@ -7639,6 +7705,7 @@
       "createFeatureMounts",
       "createFilterEngine",
       "createFilterOptionsLoader",
+      "createFilterRules",
       "createFindController",
       "createFindFocus",
       "createFindMatcher",
@@ -7666,6 +7733,7 @@
       "createShortcutHandler",
       "createTableData",
       "CreateTableEngineOptions",
+      "createTableFilters",
       "createTableLink",
       "createTableStore",
       "createTableViewStore",
@@ -7737,6 +7805,7 @@
       "desktopEdgeBodyStyle",
       "desktopEdgeHeadPin",
       "desktopEdgeHeadStyle",
+      "desktopFlatBodySlots",
       "desktopHasPinned",
       "desktopHeadCellGeometry",
       "DesktopHeadCellGeometry",
@@ -7960,6 +8029,7 @@
       "FILTER_LABELS",
       "FILTER_POPOVER",
       "FILTER_PREFIX",
+      "FILTER_RULES",
       "FILTER_TYPE_OPS",
       "FILTER_TYPES",
       "FilterAiOptions",
@@ -7995,7 +8065,10 @@
       "FilterPanelOptions",
       "filterPredicate",
       "FilterRangeControl",
+      "FilterRules",
+      "filterRulesForDeclared",
       "FilterRuntime",
+      "FILTERS_CONTROL",
       "FILTERS_FORM",
       "FILTERS_ICON",
       "FiltersFormSlotProps",
@@ -8260,7 +8333,6 @@
       "headerRowAttributes",
       "headerSelectionOf",
       "HeaderSelectionState",
-      "headerSortDir",
       "hideAllColumns",
       "HIGHLIGHT_FADE_MS",
       "HIGHLIGHT_STEADY_MS",
@@ -8390,6 +8462,8 @@
       "mergeFilterChips",
       "mergeGroupingContributions",
       "MIN_COLUMN_WIDTH",
+      "missingFeature",
+      "MissingFeatureUse",
       "MOBILE_BREAKPOINT_PX",
       "mobileCardListStyle",
       "MOUNT_STAGGER",
@@ -8411,7 +8485,7 @@
       "nextChecklistViewport",
       "nextCommandIndex",
       "nextPinSide",
-      "nextSort",
+      "nextSortLevels",
       "NoCall",
       "NoFeatureState",
       "normalizeEditorOptions",
@@ -8465,8 +8539,6 @@
       "PARAM_PIVOT",
       "PARAM_SEARCH",
       "PARAM_SORT",
-      "PARAM_SORT_BY",
-      "PARAM_SORT_DIR",
       "parseBooleanChoice",
       "parseChord",
       "parseColumnDraft",
@@ -8606,7 +8678,6 @@
       "readRailWidths",
       "readRangeWidget",
       "readRowPins",
-      "readSortDir",
       "readSortLevels",
       "readStoredColumnLayout",
       "reconcileAggregations",
@@ -8941,6 +9012,7 @@
       "sidePanelTabIndex",
       "SidePanelTabModel",
       "SidePanelTabProps",
+      "singleSort",
       "SliceCell",
       "SliceKey",
       "SliceRead",
@@ -9047,6 +9119,7 @@
       "TableEngineReader",
       "tableErrorState",
       "TableErrorState",
+      "TableFilters",
       "TableLabels",
       "TableLayout",
       "TableLink",
@@ -9125,6 +9198,7 @@
       "UrlSliceSpec",
       "UrlSliceStore",
       "UrlStateAdapter",
+      "UrlStateOptions",
       "UseColumnLayoutResult",
       "UseColumnLayoutStorageStateResult",
       "UseColumnLayoutUrlStateResult",
@@ -9305,6 +9379,7 @@
       "BulkActionOutcome",
       "BulkActionRunnerOptions",
       "BulkActionRunnerState",
+      "CardsImplementation",
       "CellConflictAsk",
       "CellContext",
       "CellEdit",
@@ -9340,8 +9415,10 @@
       "ColumnGroup",
       "ColumnGroupRecord",
       "ColumnGroupShow",
+      "ColumnHeaderEntry",
       "ColumnInput",
       "ColumnLayout",
+      "ColumnLayoutDrawing",
       "columnLayoutFor",
       "ColumnLayoutOptions",
       "ColumnLayoutState",
@@ -9443,11 +9520,13 @@
       "FacetMap",
       "FailedCellSave",
       "FEATURE_IMPLEMENTATIONS",
+      "FEATURE_NOTICES",
       "FeatureHostState",
       "featureImplementation",
       "FeatureMountContext",
       "FeatureNotice",
       "FeatureNoticeKind",
+      "FeatureNoticesImplementation",
       "featureOptionsOf",
       "FeaturePatch",
       "FeatureRender",
@@ -9499,6 +9578,10 @@
       "GroupCollapseState",
       "GroupCollapseUrlState",
       "GroupCollapseUrlStateOptions",
+      "GROUPED_LAYOUT",
+      "groupedHeader",
+      "GroupedLayout",
+      "GroupHeaderEntry",
       "groupHeaders",
       "GroupHeadersInput",
       "GroupHeaderSlots",
@@ -9511,6 +9594,7 @@
       "GroupPagingState",
       "GroupSort",
       "HeaderContext",
+      "HeaderEntry",
       "headerFilterFieldIsComplete",
       "HeaderFilterOpenHost",
       "HeaderSelectionState",
@@ -9579,6 +9663,7 @@
       "injectTableData",
       "injectTableDataLean",
       "injectTableUrlState",
+      "injectTableUrlStateFor",
       "injectTableVirtualization",
       "injectTableVirtualizer",
       "injectTreeExpansion",
@@ -9648,7 +9733,9 @@
       "RowAction",
       "RowActionsContext",
       "RowActionsLayout",
+      "rowActionsModel",
       "RowActionsRenderer",
+      "RowActionsRuntime",
       "RowDetailContext",
       "RowDetailOptions",
       "RowDragEvent",
@@ -9695,7 +9782,11 @@
       "SavedViewsState",
       "SavedViewsStore",
       "SavedViewVisibility",
+      "SearchField",
+      "SearchImplementation",
+      "SearchInput",
       "SelectionInjectOptions",
+      "selectionModel",
       "SelectionState",
       "SelectionStats",
       "serializeTableQuery",
@@ -9712,6 +9803,9 @@
       "SortByOption",
       "SortDirection",
       "SortLevel",
+      "statusStrip",
+      "StatusStripInput",
+      "StatusStripProps",
       "SummaryRowFn",
       "SURFACE_EDITING",
       "SURFACE_GRID",
@@ -9727,6 +9821,7 @@
       "TableAssistantNode",
       "TableAssistantPresentation",
       "TableAssistantProps",
+      "TableDataLeanOptions",
       "TableDataOptions",
       "TableDataResult",
       "TableDensity",
@@ -9755,6 +9850,8 @@
       "TextFieldWidget",
       "textFilterFor",
       "TextOp",
+      "TreeCellRequest",
+      "TreeDrawing",
       "TreeEntry",
       "TreeExpansionOptions",
       "TreeExpansionState",
@@ -12745,6 +12842,7 @@
     ],
     "vue-adapter": [
       "ACTIVE_FILTER_CHIPS",
+      "AdapterSelectionFactory",
       "AGENT_ALWAYS_ALLOW_STATE",
       "AGENT_APPROVAL_STATE",
       "AGENT_PROGRESS_STATE",
@@ -12787,6 +12885,9 @@
       "CARD_MIN_WIDTH_REM",
       "cardListStyle",
       "CardRegions",
+      "CARDS_BODY",
+      "CardsBodyDraw",
+      "CardsBodyProps",
       "CellEditorHost",
       "ChoiceEditor",
       "CollapsibleParts",
@@ -12799,6 +12900,8 @@
       "COLUMN_RESIZE_MODEL",
       "COLUMN_SELECT",
       "columnGroupCaption",
+      "columnGroupHeaders",
+      "ColumnGroupToggleDraw",
       "ColumnMenuClassNames",
       "COMMAND_PALETTE_CONTROL",
       "COMMAND_PALETTE_MODEL",
@@ -12872,6 +12975,10 @@
       "ControlHint",
       "ControlHintTipProps",
       "ControlledCheckbox",
+      "createAdapterCardsFeature",
+      "createAdapterCollapsibleColumnGroupsFeature",
+      "createAdapterSearchFeature",
+      "createAdapterSelectionFeature",
       "createKitBatchEditing",
       "createKitCommandPalette",
       "createKitContextMenu",
@@ -12940,6 +13047,7 @@
       "ExternalStoreOptions",
       "ExtraEntry",
       "ExtraRow",
+      "featureRowControls",
       "fieldOnDemand",
       "FieldOnDemandOptions",
       "fieldPartWidget",
@@ -13071,6 +13179,8 @@
       "HeaderFilterPopup",
       "HeaderFilterPopupOptions",
       "headerFilterTrigger",
+      "HeaderGroupsDraw",
+      "HeaderRowParts",
       "HeadlessBodySlot",
       "HeadlessRowsOptions",
       "hintsOnDemand",
@@ -13183,8 +13293,13 @@
       "SavedViewsPanelClassNames",
       "SavedViewsPanelKit",
       "savedViewsPanelSlots",
+      "SEARCH_FIELD",
+      "SearchFieldProps",
       "searchGlyph",
       "SELECTION_STATS_MODEL",
+      "selectionCheckboxDraw",
+      "SelectionCheckboxDrawProps",
+      "SelectionFeatureOptions",
       "shortcutsKeydown",
       "ShortcutsList",
       "ShortcutsMenu",
@@ -13246,6 +13361,7 @@
       "SurfaceErrorProps",
       "SurfaceRefreshingProps",
       "TABLE_PROP_DEFAULTS",
+      "tableHeaderRows",
       "TableSurfaceRefs",
       "TOOLBAR_EXTRAS",
       "TableAssistantAvatars",
@@ -13538,6 +13654,7 @@
     ],
     "vue-features": [
       "Attrs",
+      "cards",
       "CellContext",
       "CellNavigationOptions",
       "ColumnDef",
@@ -13626,6 +13743,8 @@
       "TreeCellModel",
       "TreeExpansionOptions",
       "TreeFeatureOptions",
+      "urlState",
+      "UrlStateFeatureOptions",
       "UseDataTableOptions",
       "UseDataTableResult",
       "UseDataTableShellOptions",
@@ -14275,6 +14394,7 @@
       "injectTableLink",
       "injectViews",
       "MaybeSignal",
+      "MaybeSignalOptional",
       "NestedTable",
       "NestedTableContext",
       "NestedTableFor",
@@ -14292,6 +14412,8 @@
       "SortControl",
       "TableLink",
       "TreeFeatureOptions",
+      "urlState",
+      "UrlStateFeatureOptions",
       "ViewModeDef",
       "views",
       "ViewsControl",
@@ -14358,12 +14480,17 @@
       "AdaptBootstrapSidePanelFrame",
       "AdaptBootstrapSidePanelTab",
       "AdaptFilterOptionsError",
+      "AdaptFiltersControlHost",
       "AdaptFloatingDetails",
       "AdaptMenuKeys",
       "AdaptNativeExamples",
       "AdaptNativeMoveMenu",
       "AdaptNativeSheet",
       "AdaptPanelFocus",
+      "AdaptRowActionsHost",
+      "AdaptSearchHost",
+      "AdaptSelectionCheckboxHost",
+      "AdaptSortChoiceHost",
       "ADAPTTABLE_CONTEXT_MENU",
       "AdaptAutoFilterFormModel",
       "AdaptBooleanFilterFieldModel",
@@ -14401,6 +14528,8 @@
       "CARD_LINE_ATTRIBUTE",
       "CARD_MIN_WIDTH_REM",
       "cardListStyle",
+      "cardsFeature",
+      "CardsImplementation",
       "cellConflictAsk",
       "CHECKLIST_LIST_HEIGHT",
       "ChecklistButtonProps",
@@ -14418,6 +14547,8 @@
       "columnGroupHeaderCaption",
       "ColumnGroupToggleButtonProps",
       "ColumnGroupToggleProps",
+      "ColumnHeaderEntry",
+      "ColumnLayoutDrawing",
       "columnMenuActions",
       "ColumnMenuChoice",
       "ColumnMenuItem",
@@ -14487,6 +14618,7 @@
       "FilterPanelOptions",
       "FILTERS_FORM",
       "FILTERS_ICON",
+      "FiltersControlParts",
       "FiltersFormSlotProps",
       "FiltersMode",
       "FiltersView",
@@ -14509,10 +14641,12 @@
       "GROUP_HEADER_ROW",
       "groupAggregateEntries",
       "GroupedFlatEntry",
+      "groupedHeader",
       "groupedHeaderCellStyle",
       "groupedHeaderLabelStyle",
       "groupedViewSource",
       "GroupHeaderCardSlotProps",
+      "GroupHeaderEntry",
       "GroupHeaderRowSlotProps",
       "groupIndentStyle",
       "GROUPING_PANEL",
@@ -14530,6 +14664,7 @@
       "groupRowParts",
       "groupSelectionState",
       "hasActiveHeaderFilter",
+      "HeaderEntry",
       "headerFilterInsideSelector",
       "headerFilterLabel",
       "HeaderFilterOptions",
@@ -14592,6 +14727,9 @@
       "ROW_REORDER_HANDLE",
       "rowActionItems",
       "RowActionsCell",
+      "RowActionsDrawn",
+      "rowActionsFeature",
+      "RowActionsFeatureOptions",
       "RowDetailInjectOptions",
       "RowEditButtonFace",
       "RowEditButtonSlotProps",
@@ -14602,6 +14740,10 @@
       "SAVED_VIEWS",
       "SavedViewsSlotProps",
       "SEARCH_ICON",
+      "searchFeature",
+      "SearchField",
+      "SearchImplementation",
+      "SearchInput",
       "showAllColumns",
       "showSimpleFilterFields",
       "SIDE_PANEL",
@@ -14612,6 +14754,7 @@
       "splitRelativeToken",
       "standardFeatureList",
       "STATUS_BAR",
+      "StatusStripProps",
       "TableEmptyContext",
       "TableErrorContext",
       "TableLabels",
@@ -14816,6 +14959,8 @@
       "TREE_TOGGLE",
       "treeCardStyle",
       "TreeCellProps",
+      "TreeCellRequest",
+      "TreeDrawing",
       "TreeOptions",
       "TreeToggleButtonProps",
       "TreeToggleProps",
@@ -14892,6 +15037,7 @@
       "windowGroupedEntries",
       "withCommandPaletteView",
       "withContextMenuView",
+      "withRowActionButtons",
       "withRowMutationActions",
       "CommandPaletteSurfaceProps",
       "resolveRenderer",
@@ -14976,7 +15122,8 @@
       "AdaptFieldEscape",
       "AdaptFilterHeaderControlModel",
       "AdaptFilterHeaderRowModel",
-      "AdaptFindField"
+      "AdaptFindField",
+      "withSelectionCheckbox"
     ],
     "adapter-element-plus-batch-editing": [
       "batchEditing",
@@ -18533,7 +18680,9 @@
     "adapter-bootstrap-vue-next-column-groups": [
       "collapsibleColumnGroups"
     ],
-    "adapter-vuestic-ui-column-groups": [],
+    "adapter-vuestic-ui-column-groups": [
+      "collapsibleColumnGroups"
+    ],
     "adapter-bootstrap-vue-next-column-layout": [
       "columnLayout",
       "columnLayoutFamily"
@@ -18565,7 +18714,9 @@
       "multiSort",
       "resizableColumns"
     ],
-    "adapter-vuestic-ui-columns": [],
+    "adapter-vuestic-ui-columns": [
+      "collapsibleColumnGroups"
+    ],
     "adapter-bootstrap-vue-next-command-palette": [
       "commandPalette",
       "CommandPaletteOptions"
@@ -18950,6 +19101,48 @@
     ],
     "adapter-shadcn-pivot": [
       "PivotPanel"
+    ],
+    "angular/cards": [
+      "cards"
+    ],
+    "angular/search": [
+      "search"
+    ],
+    "angular/url-state": [
+      "urlState",
+      "UrlStateFeatureOptions"
+    ],
+    "vue/cards": [
+      "cards"
+    ],
+    "vue/search": [
+      "search"
+    ],
+    "vue/url-state": [
+      "urlState",
+      "UrlStateFeatureOptions"
+    ],
+    "kit/cards": [
+      "cards"
+    ],
+    "kit/search": [
+      "search"
+    ],
+    "kit/url-state": [
+      "urlState",
+      "UrlStateOptions"
+    ],
+    "forwards @adapttable/unstyled/cards": [
+      "@adapttable/unstyled/cards"
+    ],
+    "forwards @adapttable/unstyled/search": [
+      "@adapttable/unstyled/search"
+    ],
+    "forwards @adapttable/unstyled/url-state": [
+      "@adapttable/unstyled/url-state"
+    ],
+    "forwards @adapttable/unstyled/selection": [
+      "@adapttable/unstyled/selection"
     ]
   },
   "entrypoints": {
@@ -19008,7 +19201,7 @@
       "surface": "kit/find-in-table"
     },
     "adapter-antd-fit-columns.api.md": {
-      "reexport": "kit/fit-columns"
+      "surface": "kit/fit-columns"
     },
     "adapter-antd-fullscreen.api.md": {
       "surface": "antd/fullscreen"
@@ -19041,10 +19234,10 @@
       "surface": "antd/print"
     },
     "adapter-antd-resizable-columns.api.md": {
-      "reexport": "kit/resizable-columns"
+      "surface": "kit/resizable-columns"
     },
     "adapter-antd-row-actions.api.md": {
-      "reexport": "kit/row-actions"
+      "surface": "kit/row-actions"
     },
     "adapter-antd-row-appearance.api.md": {
       "reexport": "kit/row-appearance"
@@ -19053,7 +19246,7 @@
       "surface": "kit/row-detail"
     },
     "adapter-antd-row-pinning.api.md": {
-      "reexport": "kit/row-pinning"
+      "surface": "kit/row-pinning"
     },
     "adapter-antd-row-reorder.api.md": {
       "surface": "kit/row-reorder"
@@ -19062,7 +19255,7 @@
       "surface": "kit/saved-views"
     },
     "adapter-antd-selection.api.md": {
-      "reexport": "kit/selection"
+      "surface": "kit/selection"
     },
     "adapter-antd-selection-stats.api.md": {
       "surface": "kit/selection-stats"
@@ -19173,7 +19366,7 @@
       "reexport": "kit/resizable-columns"
     },
     "adapter-base-ui-row-actions.api.md": {
-      "reexport": "kit/row-actions"
+      "surface": "kit/row-actions"
     },
     "adapter-base-ui-row-appearance.api.md": {
       "reexport": "kit/row-appearance"
@@ -19182,7 +19375,7 @@
       "surface": "kit/row-detail"
     },
     "adapter-base-ui-row-pinning.api.md": {
-      "reexport": "kit/row-pinning"
+      "surface": "kit/row-pinning"
     },
     "adapter-base-ui-row-reorder.api.md": {
       "surface": "kit/row-reorder"
@@ -19191,7 +19384,7 @@
       "surface": "kit/saved-views"
     },
     "adapter-base-ui-selection.api.md": {
-      "reexport": "kit/selection"
+      "surface": "kit/selection"
     },
     "adapter-base-ui-selection-stats.api.md": {
       "surface": "kit/selection-stats"
@@ -19302,7 +19495,7 @@
       "reexport": "kit/resizable-columns"
     },
     "adapter-chakra-row-actions.api.md": {
-      "reexport": "kit/row-actions"
+      "surface": "kit/row-actions"
     },
     "adapter-chakra-row-appearance.api.md": {
       "reexport": "kit/row-appearance"
@@ -19311,7 +19504,7 @@
       "surface": "kit/row-detail"
     },
     "adapter-chakra-row-pinning.api.md": {
-      "reexport": "kit/row-pinning"
+      "surface": "kit/row-pinning"
     },
     "adapter-chakra-row-reorder.api.md": {
       "surface": "kit/row-reorder"
@@ -19320,7 +19513,7 @@
       "surface": "kit/saved-views"
     },
     "adapter-chakra-selection.api.md": {
-      "reexport": "kit/selection"
+      "surface": "kit/selection"
     },
     "adapter-chakra-selection-stats.api.md": {
       "surface": "kit/selection-stats"
@@ -19431,7 +19624,7 @@
       "reexport": "kit/resizable-columns"
     },
     "adapter-mantine-row-actions.api.md": {
-      "reexport": "kit/row-actions"
+      "surface": "kit/row-actions"
     },
     "adapter-mantine-row-appearance.api.md": {
       "reexport": "kit/row-appearance"
@@ -19440,7 +19633,7 @@
       "surface": "kit/row-detail"
     },
     "adapter-mantine-row-pinning.api.md": {
-      "reexport": "kit/row-pinning"
+      "surface": "kit/row-pinning"
     },
     "adapter-mantine-row-reorder.api.md": {
       "surface": "kit/row-reorder"
@@ -19449,7 +19642,7 @@
       "surface": "kit/saved-views"
     },
     "adapter-mantine-selection.api.md": {
-      "reexport": "kit/selection"
+      "surface": "kit/selection"
     },
     "adapter-mantine-selection-stats.api.md": {
       "surface": "kit/selection-stats"
@@ -19560,7 +19753,7 @@
       "reexport": "kit/resizable-columns"
     },
     "adapter-mui-row-actions.api.md": {
-      "reexport": "kit/row-actions"
+      "surface": "kit/row-actions"
     },
     "adapter-mui-row-appearance.api.md": {
       "reexport": "kit/row-appearance"
@@ -19569,7 +19762,7 @@
       "surface": "kit/row-detail"
     },
     "adapter-mui-row-pinning.api.md": {
-      "reexport": "kit/row-pinning"
+      "surface": "kit/row-pinning"
     },
     "adapter-mui-row-reorder.api.md": {
       "surface": "kit/row-reorder"
@@ -19578,7 +19771,7 @@
       "surface": "kit/saved-views"
     },
     "adapter-mui-selection.api.md": {
-      "reexport": "kit/selection"
+      "surface": "kit/selection"
     },
     "adapter-mui-selection-stats.api.md": {
       "surface": "kit/selection-stats"
@@ -19689,7 +19882,7 @@
       "reexport": "kit/resizable-columns"
     },
     "adapter-radix-row-actions.api.md": {
-      "reexport": "kit/row-actions"
+      "surface": "kit/row-actions"
     },
     "adapter-radix-row-appearance.api.md": {
       "reexport": "kit/row-appearance"
@@ -19698,7 +19891,7 @@
       "surface": "kit/row-detail"
     },
     "adapter-radix-row-pinning.api.md": {
-      "reexport": "kit/row-pinning"
+      "surface": "kit/row-pinning"
     },
     "adapter-radix-row-reorder.api.md": {
       "surface": "kit/row-reorder"
@@ -19707,7 +19900,7 @@
       "surface": "kit/saved-views"
     },
     "adapter-radix-selection.api.md": {
-      "reexport": "kit/selection"
+      "surface": "kit/selection"
     },
     "adapter-radix-selection-stats.api.md": {
       "surface": "kit/selection-stats"
@@ -19836,7 +20029,7 @@
       "reexport": "forwards @adapttable/unstyled/saved-views"
     },
     "adapter-shadcn-selection.api.md": {
-      "reexport": "kit/selection"
+      "reexport": "forwards @adapttable/unstyled/selection"
     },
     "adapter-shadcn-selection-stats.api.md": {
       "reexport": "forwards @adapttable/unstyled/selection-stats"
@@ -19947,7 +20140,7 @@
       "reexport": "kit/resizable-columns"
     },
     "adapter-unstyled-row-actions.api.md": {
-      "reexport": "kit/row-actions"
+      "surface": "kit/row-actions"
     },
     "adapter-unstyled-row-appearance.api.md": {
       "reexport": "kit/row-appearance"
@@ -19956,7 +20149,7 @@
       "surface": "kit/row-detail"
     },
     "adapter-unstyled-row-pinning.api.md": {
-      "reexport": "kit/row-pinning"
+      "surface": "kit/row-pinning"
     },
     "adapter-unstyled-row-reorder.api.md": {
       "surface": "kit/row-reorder"
@@ -19965,7 +20158,7 @@
       "surface": "kit/saved-views"
     },
     "adapter-unstyled-selection.api.md": {
-      "reexport": "kit/selection"
+      "surface": "kit/selection"
     },
     "adapter-unstyled-selection-stats.api.md": {
       "surface": "kit/selection-stats"
@@ -20229,7 +20422,7 @@
       "surface": "adapter-angular-unstyled-row-detail"
     },
     "adapter-angular-unstyled-row-pinning.api.md": {
-      "reexport": "adapter-angular-unstyled-row-pinning"
+      "surface": "adapter-angular-unstyled-row-pinning"
     },
     "adapter-angular-unstyled-row-reorder.api.md": {
       "surface": "adapter-angular-unstyled-row-reorder"
@@ -20355,7 +20548,7 @@
       "surface": "adapter-ng-zorro-row-detail"
     },
     "adapter-ng-zorro-row-pinning.api.md": {
-      "reexport": "adapter-ng-zorro-row-pinning"
+      "surface": "adapter-ng-zorro-row-pinning"
     },
     "adapter-ng-zorro-row-reorder.api.md": {
       "surface": "adapter-ng-zorro-row-reorder"
@@ -20481,7 +20674,7 @@
       "surface": "adapter-angular-aria-row-detail"
     },
     "adapter-angular-aria-row-pinning.api.md": {
-      "reexport": "adapter-angular-aria-row-pinning"
+      "surface": "adapter-angular-aria-row-pinning"
     },
     "adapter-angular-aria-row-reorder.api.md": {
       "surface": "adapter-angular-aria-row-reorder"
@@ -20607,7 +20800,7 @@
       "surface": "adapter-angular-cdk-row-detail"
     },
     "adapter-angular-cdk-row-pinning.api.md": {
-      "reexport": "adapter-angular-cdk-row-pinning"
+      "surface": "adapter-angular-cdk-row-pinning"
     },
     "adapter-angular-cdk-row-reorder.api.md": {
       "surface": "adapter-angular-cdk-row-reorder"
@@ -20733,7 +20926,7 @@
       "surface": "adapter-material-row-detail"
     },
     "adapter-material-row-pinning.api.md": {
-      "reexport": "adapter-material-row-pinning"
+      "surface": "adapter-material-row-pinning"
     },
     "adapter-material-row-reorder.api.md": {
       "surface": "adapter-material-row-reorder"
@@ -20859,7 +21052,7 @@
       "surface": "adapter-ng-bootstrap-row-detail"
     },
     "adapter-ng-bootstrap-row-pinning.api.md": {
-      "reexport": "adapter-ng-bootstrap-row-pinning"
+      "surface": "adapter-ng-bootstrap-row-pinning"
     },
     "adapter-ng-bootstrap-row-reorder.api.md": {
       "surface": "adapter-ng-bootstrap-row-reorder"
@@ -20985,7 +21178,7 @@
       "surface": "adapter-ngx-bootstrap-row-detail"
     },
     "adapter-ngx-bootstrap-row-pinning.api.md": {
-      "reexport": "adapter-ngx-bootstrap-row-pinning"
+      "surface": "adapter-ngx-bootstrap-row-pinning"
     },
     "adapter-ngx-bootstrap-row-reorder.api.md": {
       "surface": "adapter-ngx-bootstrap-row-reorder"
@@ -21111,7 +21304,7 @@
       "surface": "adapter-spartan-row-detail"
     },
     "adapter-spartan-row-pinning.api.md": {
-      "reexport": "adapter-spartan-row-pinning"
+      "surface": "adapter-spartan-row-pinning"
     },
     "adapter-spartan-row-reorder.api.md": {
       "surface": "adapter-spartan-row-reorder"
@@ -21237,7 +21430,7 @@
       "surface": "adapter-taiga-ui-row-detail"
     },
     "adapter-taiga-ui-row-pinning.api.md": {
-      "reexport": "adapter-taiga-ui-row-pinning"
+      "surface": "adapter-taiga-ui-row-pinning"
     },
     "adapter-taiga-ui-row-reorder.api.md": {
       "surface": "adapter-taiga-ui-row-reorder"
@@ -22641,25 +22834,25 @@
       "surface": "angular-toolbar"
     },
     "adapter-vue-unstyled-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-element-plus-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-ant-design-vue-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-naive-ui-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-nuxt-ui-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-quasar-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-reka-ui-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-vue-headless-ui-assistant.api.md": {
       "surface": "adapter-vue-headless-ui-assistant"
@@ -22809,40 +23002,40 @@
       "surface": "adapter-vue-headless-ui"
     },
     "adapter-vue-headless-ui-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-shadcn-vue-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-vuetify-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-angular-unstyled-selection.api.md": {
-      "reexport": "angular/selection"
+      "surface": "angular/selection"
     },
     "adapter-angular-aria-selection.api.md": {
-      "reexport": "angular/selection"
+      "surface": "angular/selection"
     },
     "adapter-angular-cdk-selection.api.md": {
-      "reexport": "angular/selection"
+      "surface": "angular/selection"
     },
     "adapter-material-selection.api.md": {
-      "reexport": "angular/selection"
+      "surface": "angular/selection"
     },
     "adapter-ng-bootstrap-selection.api.md": {
-      "reexport": "angular/selection"
+      "surface": "angular/selection"
     },
     "adapter-ng-zorro-selection.api.md": {
-      "reexport": "angular/selection"
+      "surface": "angular/selection"
     },
     "adapter-ngx-bootstrap-selection.api.md": {
-      "reexport": "angular/selection"
+      "surface": "angular/selection"
     },
     "adapter-spartan-selection.api.md": {
-      "reexport": "angular/selection"
+      "surface": "angular/selection"
     },
     "adapter-taiga-ui-selection.api.md": {
-      "reexport": "angular/selection"
+      "surface": "angular/selection"
     },
     "react-window.api.md": {
       "surface": "react-window"
@@ -22992,7 +23185,7 @@
       "surface": "adapter-vue-ark-ui-selection-stats"
     },
     "adapter-vue-ark-ui-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-vue-ark-ui-side-panel.api.md": {
       "surface": "adapter-vue-ark-ui-side-panel"
@@ -23262,10 +23455,10 @@
       "surface": "adapter-vuestic-ui-selection-stats"
     },
     "adapter-bootstrap-vue-next-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-vuestic-ui-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-bootstrap-vue-next-side-panel.api.md": {
       "surface": "adapter-bootstrap-vue-next-side-panel"
@@ -23302,6 +23495,276 @@
     },
     "i18n-assistant-labels.api.md": {
       "surface": "i18n-assistant-labels"
+    },
+    "adapter-angular-aria-cards.api.md": {
+      "surface": "angular/cards"
+    },
+    "adapter-angular-aria-search.api.md": {
+      "surface": "angular/search"
+    },
+    "adapter-angular-aria-url-state.api.md": {
+      "reexport": "angular/url-state"
+    },
+    "adapter-angular-cdk-cards.api.md": {
+      "surface": "angular/cards"
+    },
+    "adapter-angular-cdk-search.api.md": {
+      "surface": "angular/search"
+    },
+    "adapter-angular-cdk-url-state.api.md": {
+      "reexport": "angular/url-state"
+    },
+    "adapter-angular-unstyled-cards.api.md": {
+      "surface": "angular/cards"
+    },
+    "adapter-angular-unstyled-search.api.md": {
+      "surface": "angular/search"
+    },
+    "adapter-angular-unstyled-url-state.api.md": {
+      "reexport": "angular/url-state"
+    },
+    "adapter-ant-design-vue-cards.api.md": {
+      "surface": "vue/cards"
+    },
+    "adapter-ant-design-vue-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-ant-design-vue-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-antd-cards.api.md": {
+      "surface": "kit/cards"
+    },
+    "adapter-antd-search.api.md": {
+      "surface": "kit/search"
+    },
+    "adapter-antd-url-state.api.md": {
+      "reexport": "kit/url-state"
+    },
+    "adapter-base-ui-cards.api.md": {
+      "surface": "kit/cards"
+    },
+    "adapter-base-ui-search.api.md": {
+      "surface": "kit/search"
+    },
+    "adapter-base-ui-url-state.api.md": {
+      "reexport": "kit/url-state"
+    },
+    "adapter-bootstrap-vue-next-cards.api.md": {
+      "surface": "vue/cards"
+    },
+    "adapter-bootstrap-vue-next-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-bootstrap-vue-next-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-chakra-cards.api.md": {
+      "surface": "kit/cards"
+    },
+    "adapter-chakra-search.api.md": {
+      "surface": "kit/search"
+    },
+    "adapter-chakra-url-state.api.md": {
+      "reexport": "kit/url-state"
+    },
+    "adapter-element-plus-cards.api.md": {
+      "surface": "vue/cards"
+    },
+    "adapter-element-plus-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-element-plus-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-mantine-cards.api.md": {
+      "surface": "kit/cards"
+    },
+    "adapter-mantine-search.api.md": {
+      "surface": "kit/search"
+    },
+    "adapter-mantine-url-state.api.md": {
+      "reexport": "kit/url-state"
+    },
+    "adapter-material-cards.api.md": {
+      "surface": "angular/cards"
+    },
+    "adapter-material-search.api.md": {
+      "surface": "angular/search"
+    },
+    "adapter-material-url-state.api.md": {
+      "reexport": "angular/url-state"
+    },
+    "adapter-mui-cards.api.md": {
+      "surface": "kit/cards"
+    },
+    "adapter-mui-search.api.md": {
+      "surface": "kit/search"
+    },
+    "adapter-mui-url-state.api.md": {
+      "reexport": "kit/url-state"
+    },
+    "adapter-naive-ui-cards.api.md": {
+      "surface": "vue/cards"
+    },
+    "adapter-naive-ui-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-naive-ui-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-ng-bootstrap-cards.api.md": {
+      "surface": "angular/cards"
+    },
+    "adapter-ng-bootstrap-search.api.md": {
+      "surface": "angular/search"
+    },
+    "adapter-ng-bootstrap-url-state.api.md": {
+      "reexport": "angular/url-state"
+    },
+    "adapter-ng-zorro-cards.api.md": {
+      "surface": "angular/cards"
+    },
+    "adapter-ng-zorro-search.api.md": {
+      "surface": "angular/search"
+    },
+    "adapter-ng-zorro-url-state.api.md": {
+      "reexport": "angular/url-state"
+    },
+    "adapter-ngx-bootstrap-cards.api.md": {
+      "surface": "angular/cards"
+    },
+    "adapter-ngx-bootstrap-search.api.md": {
+      "surface": "angular/search"
+    },
+    "adapter-ngx-bootstrap-url-state.api.md": {
+      "reexport": "angular/url-state"
+    },
+    "adapter-nuxt-ui-cards.api.md": {
+      "surface": "vue/cards"
+    },
+    "adapter-nuxt-ui-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-nuxt-ui-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-quasar-cards.api.md": {
+      "surface": "vue/cards"
+    },
+    "adapter-quasar-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-quasar-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-radix-cards.api.md": {
+      "surface": "kit/cards"
+    },
+    "adapter-radix-search.api.md": {
+      "surface": "kit/search"
+    },
+    "adapter-radix-url-state.api.md": {
+      "reexport": "kit/url-state"
+    },
+    "adapter-reka-ui-cards.api.md": {
+      "reexport": "vue/cards"
+    },
+    "adapter-reka-ui-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-reka-ui-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-shadcn-cards.api.md": {
+      "reexport": "forwards @adapttable/unstyled/cards"
+    },
+    "adapter-shadcn-search.api.md": {
+      "reexport": "forwards @adapttable/unstyled/search"
+    },
+    "adapter-shadcn-url-state.api.md": {
+      "reexport": "forwards @adapttable/unstyled/url-state"
+    },
+    "adapter-shadcn-vue-cards.api.md": {
+      "surface": "vue/cards"
+    },
+    "adapter-shadcn-vue-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-shadcn-vue-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-spartan-cards.api.md": {
+      "surface": "angular/cards"
+    },
+    "adapter-spartan-search.api.md": {
+      "surface": "angular/search"
+    },
+    "adapter-spartan-url-state.api.md": {
+      "reexport": "angular/url-state"
+    },
+    "adapter-taiga-ui-cards.api.md": {
+      "surface": "angular/cards"
+    },
+    "adapter-taiga-ui-search.api.md": {
+      "surface": "angular/search"
+    },
+    "adapter-taiga-ui-url-state.api.md": {
+      "reexport": "angular/url-state"
+    },
+    "adapter-unstyled-cards.api.md": {
+      "surface": "kit/cards"
+    },
+    "adapter-unstyled-search.api.md": {
+      "surface": "kit/search"
+    },
+    "adapter-unstyled-url-state.api.md": {
+      "reexport": "kit/url-state"
+    },
+    "adapter-vue-ark-ui-cards.api.md": {
+      "reexport": "vue/cards"
+    },
+    "adapter-vue-ark-ui-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-vue-ark-ui-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-vue-headless-ui-cards.api.md": {
+      "reexport": "vue/cards"
+    },
+    "adapter-vue-headless-ui-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-vue-headless-ui-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-vue-unstyled-cards.api.md": {
+      "reexport": "vue/cards"
+    },
+    "adapter-vue-unstyled-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-vue-unstyled-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-vuestic-ui-cards.api.md": {
+      "surface": "vue/cards"
+    },
+    "adapter-vuestic-ui-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-vuestic-ui-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-vuetify-cards.api.md": {
+      "surface": "vue/cards"
+    },
+    "adapter-vuetify-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-vuetify-url-state.api.md": {
+      "reexport": "vue/url-state"
     }
   }
 }

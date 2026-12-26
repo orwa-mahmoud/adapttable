@@ -8,6 +8,7 @@ import { AdaptTableFeature } from '@adapttable/angular';
 import { BulkAction } from '@adapttable/angular';
 import { FilterDef } from '@adapttable/angular';
 import { SavedViewsControllerOptions } from '@adapttable/angular';
+import { UrlStateFeatureOptions } from '@adapttable/angular/features';
 
 // @public
 export interface StandardFeatureOptions<TRow> {
@@ -16,6 +17,7 @@ export interface StandardFeatureOptions<TRow> {
     readonly findButton?: boolean;
     readonly grouping?: string | readonly string[];
     readonly savedViews?: SavedViewsControllerOptions;
+    readonly urlState?: UrlStateFeatureOptions | false;
 }
 
 // @public

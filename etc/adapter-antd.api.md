@@ -200,15 +200,13 @@ export interface DataTableClassNames {
 export type DataTableProps<TRow> = DataTablePropsBase<TRow>;
 
 // @public
-export interface DataTablePropsBase<TRow> extends Omit<BaseDataTableProps<TRow>, "source">, Pick<UseTableDataOptions<TRow>, "source" | "data" | "loading" | "error" | "urlKey"> {
+export interface DataTablePropsBase<TRow> extends Omit<BaseDataTableProps<TRow>, "source">, Pick<UseTableDataOptions<TRow>, "source" | "data" | "loading" | "error"> {
     animate?: boolean;
     bordered?: boolean;
     className?: string;
     classNames?: DataTableClassNames;
     size?: "small" | "middle" | "large";
     slots?: DataTableSlots;
-    urlAdapter?: UrlStateAdapter;
-    urlSync?: boolean;
 }
 
 // @public

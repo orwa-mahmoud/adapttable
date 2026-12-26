@@ -4,9 +4,10 @@
 
 ```ts
 
-import { selection } from '@adapttable/react/features';
+import { AdapterSelectionFactory } from '@adapttable/react/adapter';
 
-export { selection }
+// @public
+export const selection: AdapterSelectionFactory;
 
 // (No @packageDocumentation comment for this package)
 

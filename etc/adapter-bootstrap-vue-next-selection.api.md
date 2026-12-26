@@ -4,9 +4,10 @@
 
 ```ts
 
-import { selection } from '@adapttable/vue/features';
+import { AdapterSelectionFactory } from '@adapttable/vue/adapter';
 
-export { selection }
+// @public
+export const selection: AdapterSelectionFactory;
 
 // (No @packageDocumentation comment for this package)
 

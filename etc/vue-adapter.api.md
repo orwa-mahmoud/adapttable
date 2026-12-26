@@ -166,7 +166,6 @@ import { FillHandleSlotProps } from '@adapttable/core/binding';
 import { FillHandleSlots as FillHandleSlots_2 } from '@adapttable/core/binding';
 import { filterColumnMenuRows } from '@adapttable/core/binding';
 import { FilterDef } from '@adapttable/core';
-import { FilterEngine } from '@adapttable/core/binding';
 import { filterEngineForDeclared } from '@adapttable/core/binding';
 import { FilterFormSource } from '@adapttable/core';
 import { FilterHeaderClassNames } from '@adapttable/core/binding';
@@ -181,6 +180,8 @@ import { FilterHeaderSlots as FilterHeaderSlots_2 } from '@adapttable/core/bindi
 import { filteringFamilyList } from '@adapttable/core/binding';
 import { filterLabel } from '@adapttable/core';
 import { FilterOption } from '@adapttable/core';
+import { FilterRules } from '@adapttable/core/binding';
+import { filterRulesForDeclared } from '@adapttable/core/binding';
 import { FilterRuntime } from '@adapttable/core/binding';
 import { FilterRuntime as FilterRuntime_2 } from '@adapttable/core';
 import { FilterStrings } from '@adapttable/core/binding';
@@ -322,6 +323,7 @@ import { SavedViewsPanelChromeProps as SavedViewsPanelChromeProps_2 } from '@ada
 import { SavedViewsPanelEmptyProps } from '@adapttable/core/binding';
 import { SavedViewsPanelInputProps } from '@adapttable/core/binding';
 import { SavedViewsPanelSlots as SavedViewsPanelSlots_2 } from '@adapttable/core/binding';
+import { SelectionFeatureOptions as SelectionFeatureOptions_2 } from '@adapttable/core/binding';
 import { SelectionState } from '@adapttable/core/binding';
 import { SelectionStatPart } from '@adapttable/core/binding';
 import { SelectionStats } from '@adapttable/core';
@@ -334,10 +336,12 @@ import { showAllColumns } from '@adapttable/core/binding';
 import { SidePanelModel } from '@adapttable/core/binding';
 import { SidePanelSlots as SidePanelSlots_2 } from '@adapttable/core/binding';
 import { SlotFill } from '@adapttable/core/binding';
+import { SlotFillMap } from '@adapttable/core/binding';
 import { slotRender } from '@adapttable/core/binding';
 import { SortableValue } from '@adapttable/core';
 import { SortByOption } from '@adapttable/core';
 import { SortDirection } from '@adapttable/core';
+import { SortLevel } from '@adapttable/core';
 import { SpeechInputHandle } from '@adapttable/core/binding';
 import { standardFeatureList } from '@adapttable/core/binding';
 import { STATUS_BAR } from '@adapttable/core/binding';
@@ -377,6 +381,7 @@ import { UndoRedoToolbarProps } from '@adapttable/core/binding';
 import { UNPIN_ROW_ACTION_KEY } from '@adapttable/core/binding';
 import { unpinAllColumns } from '@adapttable/core/binding';
 import { UrlStateAdapter } from '@adapttable/core';
+import { UrlStateOptions } from '@adapttable/core/binding';
 import { UseColumnLayoutResult } from '@adapttable/core';
 import { VNode } from 'vue';
 import { VNodeChild } from 'vue';
@@ -420,6 +425,16 @@ export { ActiveFilterChipsSlotProps }
 
 // @public
 export type AdapterFiltersFeature = <TRow>(defs?: readonly FilterDef<TRow>[], options?: FiltersOptions) => TableFeature<TRow>;
+
+// @public
+export interface AdapterSelectionFactory {
+    // (undocumented)
+    (options?: Omit<SelectionFeatureOptions, "getId">): StaticTableFeature;
+    <TRow>(...form: NoCall): RowTypedFeature<TRow>;
+    <TRow>(options: SelectionFeatureOptions<TRow> & {
+        readonly getId: (row: TRow) => string;
+    }): TableFeature<TRow>;
+}
 
 export { AGENT_ALWAYS_ALLOW_STATE }
 
@@ -658,6 +673,19 @@ export interface CardRegions<TRow> {
 }
 
 // @public
+export const CARDS_BODY: RowSlotKey<CardsBodyDraw>;
+
+// @public
+export type CardsBodyDraw = <TRow>(props: CardsBodyProps<TRow>) => VNodeChild;
+
+// @public
+export interface CardsBodyProps<TRow> {
+    readonly classNames: DataTableClassNames;
+    readonly model: MobileCardsModel<TRow>;
+    readonly slots: TableChromeSlots<TRow>;
+}
+
+// @public
 export const CELL_EDITOR_PROPS: (keyof EditableCellEditorProps<unknown> | "className")[];
 
 // @public
@@ -824,6 +852,9 @@ export function columnGroupCaption(caption: VNodeChild, toggle: VNodeChild): VNo
 
 export { columnGroupHeaderCaption }
 
+// @public
+export function columnGroupHeaders<TRow>(parts: HeaderRowParts<TRow>): VNode[] | undefined;
+
 export { columnGroupId }
 
 export { columnGroupPath }
@@ -842,6 +873,9 @@ export interface ColumnGroupToggleChromeProps extends ColumnGroupToggleProps {
     // (undocumented)
     readonly slots: ColumnGroupToggleSlots;
 }
+
+// @public
+export type ColumnGroupToggleDraw = (props: ColumnGroupToggleProps) => VNodeChild;
 
 // @public (undocumented)
 export type ColumnGroupToggleSlots = ColumnGroupToggleSlots_2<VNodeChild>;
@@ -1298,6 +1332,18 @@ export interface ControlledCheckbox {
 
 // @public
 export function createAdapterAgentApprovalFeature(render: (props: AgentApprovalProps) => VNodeChild): StaticTableFeature;
+
+// @public
+export function createAdapterCardsFeature(draw?: CardsBodyDraw): () => StaticTableFeature;
+
+// @public
+export function createAdapterCollapsibleColumnGroupsFeature(toggle?: ColumnGroupToggleDraw): () => StaticTableFeature;
+
+// @public
+export function createAdapterSearchFeature(draw: (props: SearchFieldProps) => VNodeChild): () => StaticTableFeature;
+
+// @public
+export function createAdapterSelectionFeature(draw: (props: SelectionCheckboxDrawProps) => VNodeChild): AdapterSelectionFactory;
 
 // @public
 export function createAdapterTableAssistantFeature(render: (props: TableAssistantProps) => VNodeChild): StaticTableFeature;
@@ -1834,8 +1880,6 @@ export interface DataTableProps<TRow> {
     readonly assistant?: TableAssistantProps;
     // (undocumented)
     readonly classNames?: DataTableClassNames;
-    // @deprecated (undocumented)
-    readonly collapsibleColumnGroups?: boolean;
     // (undocumented)
     readonly columnLayout?: ColumnLayoutState;
     // (undocumented)
@@ -1859,8 +1903,6 @@ export interface DataTableProps<TRow> {
     readonly error?: Error | null;
     // (undocumented)
     readonly features?: readonly FeatureListEntry<ComposedFeature<NoInfer<TRow>>>[];
-    // @deprecated (undocumented)
-    readonly fitColumns?: boolean;
     // (undocumented)
     readonly forceMobile?: boolean;
     // (undocumented)
@@ -1877,8 +1919,6 @@ export interface DataTableProps<TRow> {
     readonly maxHeight?: number | string;
     // (undocumented)
     readonly mobileBreakpoint?: number;
-    // @deprecated (undocumented)
-    readonly multiSort?: boolean;
     readonly onClearFilters?: () => void;
     // (undocumented)
     readonly onDensityChange?: (density: TableDensity_2) => void;
@@ -1910,12 +1950,6 @@ export interface DataTableProps<TRow> {
     readonly summaryRow?: SummaryRowFn<TRow>;
     // (undocumented)
     readonly tableLabel?: string;
-    // (undocumented)
-    readonly urlAdapter?: UrlStateAdapter;
-    // (undocumented)
-    readonly urlKey?: string;
-    // (undocumented)
-    readonly urlSync?: boolean;
 }
 
 // @public
@@ -1990,6 +2024,7 @@ export interface DataTableSurfaceSlots<TRow> {
         readonly attrs: Attrs;
         readonly content: VNodeChild;
     }) => VNodeChild;
+    readonly controls: TableChromeSlots<TRow>;
     // (undocumented)
     readonly Desktop: (props: {
         readonly model: UseDataTableShellResult<TRow>["desktop"]["value"];
@@ -2005,20 +2040,7 @@ export interface DataTableSurfaceSlots<TRow> {
         readonly underHeader?: boolean;
         readonly classNames: DataTableClassNames;
     }) => VNodeChild;
-    // (undocumented)
-    readonly Mobile: (props: {
-        readonly model: UseDataTableShellResult<TRow>["mobile"]["value"];
-        readonly classNames: DataTableClassNames;
-    }) => VNodeChild;
     readonly Refreshing?: (props: SurfaceRefreshingProps) => VNodeChild;
-    // (undocumented)
-    readonly Search: (props: {
-        readonly attrs: Attrs;
-        readonly label: string;
-        readonly value: string;
-        readonly onChange: (value: string) => void;
-        readonly classNames: DataTableClassNames;
-    }) => VNodeChild;
     // (undocumented)
     readonly Select: (props: {
         readonly attrs: Attrs;
@@ -2476,6 +2498,9 @@ export interface FeatureMountContext<TRow = unknown> {
 
 // @public
 export function featureOptionsOf<TRow>(features: readonly ComposedFeature<TRow>[]): Readonly<Record<string, unknown>>;
+
+// @public
+export function featureRowControls<TRow>(shell: Pick<UseDataTableShellResult<TRow>, "rowFills" | "table">, look: () => Omit<RowActionsControlProps<TRow>, "controls" | "label">): Pick<TableChromeSlots<TRow>, "SelectionCheckbox" | "RowActions">;
 
 // @public
 export interface FeatureSlotDrawer {
@@ -2936,6 +2961,8 @@ export interface FilterPanelSurfaceProps {
 // @public
 export function filterPanelTrigger(control: Parameters<FilterPanelSlots<unknown>["Trigger"]>[0], names: DataTableClassNames, button: (attrs: Attrs, content: VNodeChild) => VNodeChild): VNodeChild;
 
+export { filterRulesForDeclared }
+
 // @public
 export const FILTERS_PANEL: FeatureSlotKey<Readonly<Record<string, never>>>;
 
@@ -2957,7 +2984,7 @@ export interface FilterSelectProps {
 }
 
 // @public
-export function filtersOn(engine: FilterEngine): RowTypedFactory<AdapterFiltersFeature>;
+export function filtersOn(engine: FilterRules): RowTypedFactory<AdapterFiltersFeature>;
 
 // @public (undocumented)
 export interface FiltersOptions {
@@ -3451,6 +3478,19 @@ export { headerGroupRow }
 export { headerGroupRows }
 
 // @public
+export type HeaderGroupsDraw = <TRow>(parts: HeaderRowParts<TRow>) => VNode[] | undefined;
+
+// @public
+export interface HeaderRowParts<TRow> {
+    readonly classNames: TableChromeClassNames;
+    readonly column: (key: string, attrs?: Attrs) => VNodeChild;
+    readonly draw: (tag: "tr" | "th", attrs: Attrs, content: () => VNodeChild[]) => VNode;
+    readonly leading: (rowspan: number) => readonly VNodeChild[];
+    readonly model: DesktopTableModel<TRow>;
+    readonly trailing: (rowspan: number) => readonly VNodeChild[];
+}
+
+// @public
 export type HeadlessBodySlot<TRow> = TableBodySlot<TRow>;
 
 // @public (undocumented)
@@ -3672,11 +3712,12 @@ export interface MenuTrigger {
 // @public
 export function mergeVueAttrs(binding: Attrs, host: Attrs): Record<string, unknown>;
 
-// @public (undocumented)
+// @public
 export const MobileCardsChrome: (<TRow>(props: {
     readonly model: MobileCardsModel<TRow>;
     readonly slots: TableChromeSlots<TRow>;
     readonly classNames?: TableChromeClassNames;
+    readonly card?: <TCard>(regions: CardRegions<TCard>) => VNodeChild;
 }) => VNodeChild) & {
     props: string[];
 };
@@ -3981,7 +4022,7 @@ export interface ResolvedTableOptions<TRow> extends UseDataTableShellOptions<TRo
     readonly enableColumnMenu?: boolean;
     readonly extraChips?: readonly ActiveFilterChip[];
     // (undocumented)
-    readonly filterEngine?: FilterEngine;
+    readonly filterEngine?: FilterRules;
     readonly filterFields?: boolean;
     readonly filterLabels?: Readonly<Record<string, ChipLabelResolver>>;
     // (undocumented)
@@ -4001,11 +4042,6 @@ export interface ResolvedTableOptions<TRow> extends UseDataTableShellOptions<TRo
     readonly rowActionControls?: RowActionControlsProjector<TRow>;
     // (undocumented)
     readonly rowActions?: readonly RowAction<TRow>[];
-    readonly rowSelectionModel?: <TSelected>(input: () => Pick<ResolvedTableOptions<TSelected>, "rowKey" | "labels" | "selectedIds" | "defaultSelectedIds" | "onSelectionChange"> & {
-        readonly enabled: ComputedRef<boolean>;
-        readonly rows: readonly TSelected[];
-        readonly acrossPages: boolean;
-    }, active?: Readonly<ShallowRef<boolean>>) => RowSelection;
     readonly selectable?: MaybeRefOrGetter<boolean>;
     readonly selectedIds?: MaybeRefOrGetterOptional<readonly string[]>;
     readonly selectionByRowKey?: (selection: RowSelection, input: () => {
@@ -4018,6 +4054,8 @@ export interface ResolvedTableOptions<TRow> extends UseDataTableShellOptions<TRo
     readonly statusBar?: boolean;
     // (undocumented)
     readonly undoRedoButtons?: boolean;
+    readonly urlAdapter?: MaybeRefOrGetterOptional<UrlStateAdapter>;
+    readonly urlKey?: MaybeRefOrGetterOptional<string>;
 }
 
 export { resolveLabels }
@@ -4423,6 +4461,18 @@ export function savedViewsPanelSlots(names: () => DataTableClassNames, kit: Save
 export function scheduleTick(work: () => void | Promise<void>): void;
 
 // @public
+export const SEARCH_FIELD: FeatureSlotKey<SearchFieldProps>;
+
+// @public
+export interface SearchFieldProps {
+    readonly attrs: Attrs;
+    readonly classNames: DataTableClassNames;
+    readonly label: string;
+    readonly onChange: (value: string) => void;
+    readonly value: string;
+}
+
+// @public
 export function searchGlyph(className: string | undefined): VNode;
 
 // @public
@@ -4456,6 +4506,14 @@ export interface SelectionCheckboxControl {
 export function selectionCheckboxControl(attrs: SelectionCheckboxAttrs): SelectionCheckboxControl;
 
 // @public
+export function selectionCheckboxDraw(draw: (props: SelectionCheckboxDrawProps) => VNodeChild): FeatureRender<never, VNodeChild>;
+
+// @public
+export interface SelectionCheckboxDrawProps extends SelectionCheckboxProps {
+    readonly mobile: boolean;
+}
+
+// @public
 export function selectionCheckboxInputAttrs(attrs: Attrs): Attrs;
 
 // @public (undocumented)
@@ -4463,6 +4521,9 @@ export interface SelectionCheckboxProps extends SelectionCheckboxControl {
     // (undocumented)
     readonly header: boolean;
 }
+
+// @public
+export type SelectionFeatureOptions<TRow = unknown> = SelectionFeatureOptions_2<TRow, MaybeRefOrGetterOptional<readonly string[]>>;
 
 export { SelectionStatPart }
 
@@ -4649,6 +4710,7 @@ export interface StandardFeatureOptions<TRow> {
     readonly findButton?: boolean;
     readonly grouping?: string | readonly string[];
     readonly savedViews?: UseSavedViewsOptions;
+    readonly urlState?: UrlStateOptions | false;
 }
 
 // @public
@@ -4811,10 +4873,6 @@ export const TABLE_PROP_DEFAULTS: {
     searchable: boolean;
     pager: boolean;
     forceMobile: undefined;
-    urlSync: undefined;
-    multiSort: undefined;
-    fitColumns: undefined;
-    collapsibleColumnGroups: undefined;
     scrollToTopOnChange: undefined;
     isLoading: undefined;
     isFetching: undefined;
@@ -5047,13 +5105,10 @@ export interface TableChromeClassNames extends ColumnMenuClassNames, TableSummar
 
 // @public (undocumented)
 export interface TableChromeSlots<TRow> {
-    readonly Card?: (regions: CardRegions<TRow>) => VNodeChild;
     // (undocumented)
     readonly card?: NonNullable<DataTableSlots<TRow>["card"]>;
     // (undocumented)
     readonly cell?: (context: CellContext<TRow>) => VNodeChild;
-    // (undocumented)
-    readonly ColumnGroupToggle?: (props: ColumnGroupToggleProps) => VNodeChild;
     // (undocumented)
     readonly footer?: (context: FooterContext<TRow>) => VNodeChild;
     // (undocumented)
@@ -5203,6 +5258,9 @@ export interface TableHeaderModel<TRow> {
     // (undocumented)
     readonly sortAttrs?: Attrs;
 }
+
+// @public
+export function tableHeaderRows<TRow>(parts: HeaderRowParts<TRow>): VNode[];
 
 export { TableLabels }
 
@@ -5439,7 +5497,7 @@ setQuery: (value: string) => void;
 window: ChecklistWindow;
 ref: (value: HTMLElement | null) => void;
 onScroll: () => void;
-labels: Readonly<Pick<Required<TableLabels_2>, "value" | "columns" | "searchPlaceholder" | "search" | "filterTree" | "sortBy" | "clearAll" | "table" | "noData" | "noResults" | "expandRow" | "collapseRow" | "operator" | "from" | "to" | "opEqual" | "opAtLeast" | "opAtMost" | "opBetween" | "opOn" | "opOnOrAfter" | "opOnOrBefore" | "opNotEqual" | "opGreater" | "opLess" | "opContains" | "opNotContains" | "opStartsWith" | "opEndsWith" | "opEmpty" | "opNotEmpty" | "opIn" | "opNotIn" | "opBefore" | "opAfter" | "opRelative" | "relToday" | "relYesterday" | "relTomorrow" | "relThisWeek" | "relThisMonth" | "relPreviousMonth" | "relLastN" | "relNextN" | "filterAll" | "boolAny" | "boolTrue" | "boolFalse" | "applyView" | "pageSelected" | "selectAllMatching" | "allMatchingSelected" | "loading" | "loadMore" | "filters" | "removeFilter" | "filtersDone" | "filterAddCondition" | "filterAddGroup" | "filterCombinatorAnd" | "filterCombinatorOr" | "filterRemoveCondition" | "filterRemoveGroup" | "filterField" | "checklistSearch" | "checklistClear" | "checklistNoValues" | "headerFilters" | "rowsPerPage" | "actions" | "selectAll" | "selectRow" | "selectColumn" | "cancel" | "retry" | "errorTitle" | "errorMessage" | "previousPage" | "nextPage" | "goToPage" | "selectedCount" | "showing" | "pageOf" | "pinStart" | "unpin" | "resizeColumn" | "columnResized" | "hideColumn" | "renameColumn" | "columnName" | "saveColumnName" | "cancelColumnRename" | "columnNameRequired" | "columnRenamed" | "sortAscending" | "sortDescending" | "sortedBy" | "sortingCleared" | "filterColumn" | "exportCsv" | "editCell" | "undoEdit" | "redoEdit" | "sidePanel" | "contextMenu" | "commandPalette" | "print" | "density" | "closePanel" | "editRow" | "saveRow" | "approveProposal" | "rejectProposal" | "addRow" | "rowActionsMenu" | "reorderRow" | "confirmRowMoveTitle" | "confirmRowMoveDescription" | "confirmRowMove" | "pinnedSummaryRow" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "rowSeparator" | "expandColumnGroup" | "collapseColumnGroup" | "selectionCount" | "selectionSum" | "selectionMin" | "selectionMax" | "groupTotal" | "groupCount" | "groupingPanel" | "groupingRemoveAggregation" | "groupingAggregationCustom" | "groupingAverage">>;
+labels: Readonly<Pick<Required<TableLabels_2>, "value" | "columns" | "searchPlaceholder" | "search" | "filterTree" | "clearAll" | "table" | "noData" | "noResults" | "expandRow" | "collapseRow" | "operator" | "from" | "to" | "opEqual" | "opAtLeast" | "opAtMost" | "opBetween" | "opOn" | "opOnOrAfter" | "opOnOrBefore" | "opNotEqual" | "opGreater" | "opLess" | "opContains" | "opNotContains" | "opStartsWith" | "opEndsWith" | "opEmpty" | "opNotEmpty" | "opIn" | "opNotIn" | "opBefore" | "opAfter" | "opRelative" | "relToday" | "relYesterday" | "relTomorrow" | "relThisWeek" | "relThisMonth" | "relPreviousMonth" | "relLastN" | "relNextN" | "filterAll" | "boolAny" | "boolTrue" | "boolFalse" | "applyView" | "pageSelected" | "selectAllMatching" | "allMatchingSelected" | "loading" | "loadMore" | "filters" | "removeFilter" | "filtersDone" | "filterAddCondition" | "filterAddGroup" | "filterCombinatorAnd" | "filterCombinatorOr" | "filterRemoveCondition" | "filterRemoveGroup" | "filterField" | "checklistSearch" | "checklistClear" | "checklistNoValues" | "headerFilters" | "sortBy" | "rowsPerPage" | "actions" | "selectAll" | "selectRow" | "selectColumn" | "cancel" | "retry" | "errorTitle" | "errorMessage" | "previousPage" | "nextPage" | "goToPage" | "selectedCount" | "showing" | "pageOf" | "pinStart" | "unpin" | "resizeColumn" | "columnResized" | "hideColumn" | "renameColumn" | "columnName" | "saveColumnName" | "cancelColumnRename" | "columnNameRequired" | "columnRenamed" | "sortAscending" | "sortDescending" | "sortedBy" | "sortingCleared" | "filterColumn" | "exportCsv" | "editCell" | "undoEdit" | "redoEdit" | "sidePanel" | "contextMenu" | "commandPalette" | "print" | "density" | "closePanel" | "editRow" | "saveRow" | "approveProposal" | "rejectProposal" | "addRow" | "rowActionsMenu" | "reorderRow" | "confirmRowMoveTitle" | "confirmRowMoveDescription" | "confirmRowMove" | "pinnedSummaryRow" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "rowSeparator" | "expandColumnGroup" | "collapseColumnGroup" | "selectionCount" | "selectionSum" | "selectionMin" | "selectionMax" | "groupTotal" | "groupCount" | "groupingPanel" | "groupingRemoveAggregation" | "groupingAggregationCustom" | "groupingAverage">>;
 classNames: ChecklistClassNames | undefined;
 }>;
 
@@ -5524,15 +5582,14 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     dir: ComputedRef<Direction>;
     isMobile: Readonly<ShallowRef<boolean>>;
     groupedHeaderPlan: ComputedRef<(columns: readonly ColumnMetadata<TRow>[], collapsedIds?: readonly string[], collapsible?: boolean, groups?: ReadonlyMap<string, {
-        readonly align?: GroupedHeaderAlign;
+    readonly align?: GroupedHeaderAlign;
     }>) => HtmlGroupedHeaderCell[][] | null>;
     headerPlan: ComputedRef<HtmlGroupedHeaderCell[][] | null>;
     canRenameColumns: ComputedRef<boolean>;
     pagination: ComputedRef<PaginationInfo>;
     pagerSlots: ComputedRef<PaginationSlot[]>;
     pageSizeOptions: ComputedRef<readonly number[]>;
-    sortBy: ComputedRef<string | undefined>;
-    sortDir: ComputedRef<SortDirection | undefined>;
+    sortLevels: ComputedRef<readonly SortLevel[]>;
     sortByOptions: ComputedRef<SortByOption[]>;
     toolbarSortOptions: ComputedRef<readonly SortByOption[]>;
     search: ComputedRef<string>;
@@ -5551,7 +5608,7 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     cellValue: <TValue>(column: ColumnDef<TRow, TValue>, row: TRow) => TValue | undefined;
     toggleSort: (key: string, event?: {
         readonly shiftKey?: boolean;
-    }) => void;
+    } | undefined) => void;
     setSearch: (value: string) => void;
     setSearchValue: (value: string) => void;
     setPage: (page: number) => void;
@@ -5566,17 +5623,17 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     headerRowAttrs: () => {
         ref: VNodeRef | undefined;
     };
-    headerCellAttrs: (column: ColumnDef<TRow>) => Record<string, unknown>;
-    railAttrs: (rail: TableRail, header: boolean) => Record<string, unknown>;
-    sortButtonAttrs: (column: ColumnDef<TRow>) => Record<string, unknown>;
+    headerCellAttrs: (column: ColumnDef<TRow, unknown>) => Record<string, unknown>;
+    railAttrs: (rail: TableRail, header: boolean) => Readonly<Record<string, unknown>>;
+    sortButtonAttrs: (column: ColumnDef<TRow, unknown>) => Record<string, unknown>;
     rowAttrs: (row: TRow, index: number, state?: {
         readonly selected?: boolean;
-    }) => Record<string, unknown>;
+    } | undefined) => Record<string, unknown>;
     isCellFlashing: (row: TRow, columnKey: string) => boolean;
-    cellAttrs: (column: ColumnDef<TRow>) => Record<string, unknown>;
+    cellAttrs: (column: ColumnDef<TRow, unknown>) => Record<string, unknown>;
     cardAttrs: (row: TRow, index: number, state?: {
         readonly selected?: boolean;
-    }) => Record<string, unknown>;
+    } | undefined) => Record<string, unknown>;
     searchInputAttrs: () => Record<string, unknown>;
     loadMoreAttrs: () => {
         ref: VNodeRef | undefined;
@@ -5669,8 +5726,7 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
         pagination: ComputedRef<PaginationInfo>;
         pagerSlots: ComputedRef<PaginationSlot[]>;
         pageSizeOptions: ComputedRef<readonly number[]>;
-        sortBy: ComputedRef<string | undefined>;
-        sortDir: ComputedRef<SortDirection | undefined>;
+        sortLevels: ComputedRef<readonly SortLevel[]>;
         sortByOptions: ComputedRef<SortByOption[]>;
         toolbarSortOptions: ComputedRef<readonly SortByOption[]>;
         search: ComputedRef<string>;
@@ -5705,7 +5761,7 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
             ref: VNodeRef | undefined;
         };
         headerCellAttrs: (column: ColumnDef<TRow, unknown>) => Record<string, unknown>;
-        railAttrs: (rail: TableRail, header: boolean) => Record<string, unknown>;
+        railAttrs: (rail: TableRail, header: boolean) => Readonly<Record<string, unknown>>;
         sortButtonAttrs: (column: ColumnDef<TRow, unknown>) => Record<string, unknown>;
         rowAttrs: (row: TRow, index: number, state?: {
             readonly selected?: boolean;
@@ -5729,9 +5785,11 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
     source: ComputedRef<TableSource<TRow>>;
     selection: ComputedRef<RowSelection | undefined>;
     desktop: ComputedRef<    {
-    summary: TableSummaryModel<TRow> | undefined;
     attrs: Record<string, unknown>;
     headers: TableHeaderModel<TRow>[];
+    headerGroups: HeaderGroupsDraw | undefined;
+    columnGroupToggle: ColumnGroupToggleDraw | undefined;
+    summary: TableSummaryModel<TRow> | undefined;
     headerRowAttrs: Attrs;
     rows: readonly TableRowModel<TRow>[];
     bodySlots?: readonly TableBodySlot<TRow>[] | undefined;
@@ -5795,6 +5853,7 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
     renderGroupingPanel: () => VNodeChild[];
     groupingPanel: Readonly<ShallowRef<GroupingPanelProps<TRow> | undefined>>;
     slotFills: ComputedRef<ReadonlyMap<string, readonly SlotFill<VNodeChild>[]>>;
+    rowFills: ComputedRef<SlotFillMap<VNodeChild>>;
     runtime: TableRuntime<TRow>;
     handle: DataTableHandle<TRow>;
     reconcile: () => void;
@@ -5802,7 +5861,7 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
 };
 
 // @public (undocumented)
-export interface UseDataTableShellOptions<TRow> extends Omit<UseDataTableOptions<TRow>, "source" | "selection" | "onColumnRename" | "liveColumnLayout">, Omit<UseFrontendDataOptions<TRow>, "data" | keyof UseDataTableOptions<TRow>> {
+export interface UseDataTableShellOptions<TRow> extends Omit<UseDataTableOptions<TRow>, "source" | "selection" | "onColumnRename" | "liveColumnLayout">, Omit<UseFrontendDataOptions<TRow>, "data" | "urlAdapter" | "urlSync" | "urlKey" | keyof UseDataTableOptions<TRow>> {
     readonly animate?: MaybeRefOrGetterOptional<boolean>;
     // (undocumented)
     readonly assistant?: MaybeRefOrGetterOptional<TableAssistantProps_2<VNodeChild>>;
@@ -5894,7 +5953,7 @@ export function useFilterSurface(props: FilterPanelSurfaceProps & {
 
 // @public (undocumented)
 export function useFilterTreeModel<TRow>(input: MaybeRefOrGetter<FilterTreeBuilderProps<TRow>>): ComputedRef<    {
-labels: Readonly<Pick<Required<TableLabels_2>, "value" | "columns" | "searchPlaceholder" | "search" | "filterTree" | "sortBy" | "clearAll" | "table" | "noData" | "noResults" | "expandRow" | "collapseRow" | "operator" | "from" | "to" | "opEqual" | "opAtLeast" | "opAtMost" | "opBetween" | "opOn" | "opOnOrAfter" | "opOnOrBefore" | "opNotEqual" | "opGreater" | "opLess" | "opContains" | "opNotContains" | "opStartsWith" | "opEndsWith" | "opEmpty" | "opNotEmpty" | "opIn" | "opNotIn" | "opBefore" | "opAfter" | "opRelative" | "relToday" | "relYesterday" | "relTomorrow" | "relThisWeek" | "relThisMonth" | "relPreviousMonth" | "relLastN" | "relNextN" | "filterAll" | "boolAny" | "boolTrue" | "boolFalse" | "applyView" | "pageSelected" | "selectAllMatching" | "allMatchingSelected" | "loading" | "loadMore" | "filters" | "removeFilter" | "filtersDone" | "filterAddCondition" | "filterAddGroup" | "filterCombinatorAnd" | "filterCombinatorOr" | "filterRemoveCondition" | "filterRemoveGroup" | "filterField" | "checklistSearch" | "checklistClear" | "checklistNoValues" | "headerFilters" | "rowsPerPage" | "actions" | "selectAll" | "selectRow" | "selectColumn" | "cancel" | "retry" | "errorTitle" | "errorMessage" | "previousPage" | "nextPage" | "goToPage" | "selectedCount" | "showing" | "pageOf" | "pinStart" | "unpin" | "resizeColumn" | "columnResized" | "hideColumn" | "renameColumn" | "columnName" | "saveColumnName" | "cancelColumnRename" | "columnNameRequired" | "columnRenamed" | "sortAscending" | "sortDescending" | "sortedBy" | "sortingCleared" | "filterColumn" | "exportCsv" | "editCell" | "undoEdit" | "redoEdit" | "sidePanel" | "contextMenu" | "commandPalette" | "print" | "density" | "closePanel" | "editRow" | "saveRow" | "approveProposal" | "rejectProposal" | "addRow" | "rowActionsMenu" | "reorderRow" | "confirmRowMoveTitle" | "confirmRowMoveDescription" | "confirmRowMove" | "pinnedSummaryRow" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "rowSeparator" | "expandColumnGroup" | "collapseColumnGroup" | "selectionCount" | "selectionSum" | "selectionMin" | "selectionMax" | "groupTotal" | "groupCount" | "groupingPanel" | "groupingRemoveAggregation" | "groupingAggregationCustom" | "groupingAverage">>;
+labels: Readonly<Pick<Required<TableLabels_2>, "value" | "columns" | "searchPlaceholder" | "search" | "filterTree" | "clearAll" | "table" | "noData" | "noResults" | "expandRow" | "collapseRow" | "operator" | "from" | "to" | "opEqual" | "opAtLeast" | "opAtMost" | "opBetween" | "opOn" | "opOnOrAfter" | "opOnOrBefore" | "opNotEqual" | "opGreater" | "opLess" | "opContains" | "opNotContains" | "opStartsWith" | "opEndsWith" | "opEmpty" | "opNotEmpty" | "opIn" | "opNotIn" | "opBefore" | "opAfter" | "opRelative" | "relToday" | "relYesterday" | "relTomorrow" | "relThisWeek" | "relThisMonth" | "relPreviousMonth" | "relLastN" | "relNextN" | "filterAll" | "boolAny" | "boolTrue" | "boolFalse" | "applyView" | "pageSelected" | "selectAllMatching" | "allMatchingSelected" | "loading" | "loadMore" | "filters" | "removeFilter" | "filtersDone" | "filterAddCondition" | "filterAddGroup" | "filterCombinatorAnd" | "filterCombinatorOr" | "filterRemoveCondition" | "filterRemoveGroup" | "filterField" | "checklistSearch" | "checklistClear" | "checklistNoValues" | "headerFilters" | "sortBy" | "rowsPerPage" | "actions" | "selectAll" | "selectRow" | "selectColumn" | "cancel" | "retry" | "errorTitle" | "errorMessage" | "previousPage" | "nextPage" | "goToPage" | "selectedCount" | "showing" | "pageOf" | "pinStart" | "unpin" | "resizeColumn" | "columnResized" | "hideColumn" | "renameColumn" | "columnName" | "saveColumnName" | "cancelColumnRename" | "columnNameRequired" | "columnRenamed" | "sortAscending" | "sortDescending" | "sortedBy" | "sortingCleared" | "filterColumn" | "exportCsv" | "editCell" | "undoEdit" | "redoEdit" | "sidePanel" | "contextMenu" | "commandPalette" | "print" | "density" | "closePanel" | "editRow" | "saveRow" | "approveProposal" | "rejectProposal" | "addRow" | "rowActionsMenu" | "reorderRow" | "confirmRowMoveTitle" | "confirmRowMoveDescription" | "confirmRowMove" | "pinnedSummaryRow" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "rowSeparator" | "expandColumnGroup" | "collapseColumnGroup" | "selectionCount" | "selectionSum" | "selectionMin" | "selectionMax" | "groupTotal" | "groupCount" | "groupingPanel" | "groupingRemoveAggregation" | "groupingAggregationCustom" | "groupingAverage">>;
 registry: FilterTypeRegistry;
 expanded: boolean;
 setExpanded: (value: boolean) => void;

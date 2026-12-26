@@ -167,6 +167,7 @@ import { TableSourceCapabilities } from '@adapttable/core';
 import { TableStateMutators } from '@adapttable/core';
 import { TotalCountCapability } from '@adapttable/core';
 import { UrlStateAdapter } from '@adapttable/core';
+import { UrlStateOptions } from '@adapttable/core/binding';
 import { UseColumnLayoutResult } from '@adapttable/core';
 import { ViewModeDef } from '@adapttable/core/binding';
 import { ViewsControl } from '@adapttable/core/binding';
@@ -960,6 +961,7 @@ export interface StaticTableFeature {
     readonly rank?: number;
     readonly renders?: readonly FeatureRender<never>[];
     setup?(host: StaticFeatureHost): void;
+    readonly viewProvider?: FeatureProviderContribution;
 }
 
 // @public
@@ -976,6 +978,7 @@ export interface TableFeature<TRow = unknown> extends PatchFeature<TRow> {
     readonly provider?: FeatureProviderContribution;
     readonly renders?: readonly FeatureRender<never>[];
     setup?(host: TableFeatureHost<TRow>): void;
+    readonly viewProvider?: FeatureProviderContribution;
 }
 
 // @public
@@ -1025,7 +1028,12 @@ export interface TreeFeatureOptions<TRow> {
 // @public
 export function undoRedoButtons(): StaticTableFeature;
 
+// @public
+export function urlState(options?: UrlStateOptions): StaticTableFeature;
+
 export { UrlStateAdapter }
+
+export { UrlStateOptions }
 
 export { UseColumnLayoutResult }
 
