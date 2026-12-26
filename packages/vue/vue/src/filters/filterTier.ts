@@ -61,8 +61,8 @@ export interface FilterTier<TRow> {
 /**
  * Create the filter half of one table's data.
  *
- * @param input - See {@link FilterTierInput}.
- * @returns See {@link FilterTier}.
+ * @param input - See `FilterTierInput`.
+ * @returns See `FilterTier`.
  */
 export function useFilterTier<TRow>({
   resolved,

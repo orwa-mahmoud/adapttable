@@ -139,7 +139,7 @@ export interface RowActionsFeatureOptions<TRow> {
  *
  * @param drawn - The kit's buttons, and its hint for a blocked action.
  * @param actions - The row actions.
- * @param options - See {@link RowActionsFeatureOptions}.
+ * @param options - See `RowActionsFeatureOptions`.
  * @returns The feature.
  *
  * @public

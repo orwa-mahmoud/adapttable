@@ -426,6 +426,7 @@ export type { CellSpanOptions } from "@adapttable/core";
 export { URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
 
 /* ── The core vocabulary every binding main entry serves ── */
+export type { TableCore, TableCoreOptions } from "./useDataTable/useTableCore";
 export type {
   ActionConfirm,
   AgentApprovalDecision,

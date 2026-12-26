@@ -3,6 +3,7 @@ import { missingFeature } from "@adapttable/core/binding";
 
 import type { ColumnDef } from "../columnDef";
 import type { ResolvedTableOptions } from "../shell/shellContract";
+import { partsOf } from "../shell/tableParts";
 
 /**
  * The notice for filters that no feature applies.
@@ -14,7 +15,7 @@ export function missingFilters<TRow>(
   options: ResolvedTableOptions<TRow>,
   columns: readonly ColumnDef<TRow>[]
 ): readonly string[] {
-  if (options.filterEngine && !options.filterTier)
+  if (options.filterEngine && !partsOf(options).filterTier)
     return [
       "a feature sets `filterEngine` and brings no code to filter with. Compose `filters()` or `headerFilters()` from the kit, or extend one of them.",
     ];

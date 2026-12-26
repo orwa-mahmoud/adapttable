@@ -55,7 +55,7 @@ export interface RowMutationHandlers<TRow> {
   onDuplicateRow?: (row: TRow) => unknown;
   /**
    * Remove a row. Setting this puts a Delete action on every row, behind a
-   * confirmation dialog unless {@link RowMutationHandlers.confirmDeleteRow} is
+   * confirmation dialog unless `RowMutationHandlers.confirmDeleteRow` is
    * `false`.
    */
   onDeleteRow?: (row: TRow) => unknown;

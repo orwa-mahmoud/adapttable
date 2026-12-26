@@ -28,6 +28,7 @@ import { useRequestedPaginationMode } from "../source/sourceLifecycle";
 import { useFrontendDataWith } from "../source/useFrontendData";
 import type { ResolvedTableOptions } from "./shellContract";
 import { shellViewState, type ViewPlace } from "./shellViewState";
+import { partsOf } from "./tableParts";
 
 /**
  * Resolve the active data tier and the filter runtime it filters with. The
@@ -53,7 +54,7 @@ export function useShellDataTier<TRow>(
   keptPart: ReturnType<typeof partKeeper>
 ) {
   const filterTier = keptPart(
-    () => resolved.value.filterTier,
+    () => partsOf(resolved.value).filterTier,
     (useTier) =>
       useTier({
         resolved,

@@ -21,7 +21,7 @@ export type { RowActionsFeatureOptions };
  * table never changes the data: each action is a callback to the host.
  *
  * @param actions - The row actions.
- * @param options - See {@link RowActionsFeatureOptions}.
+ * @param options - See `RowActionsFeatureOptions`.
  *
  * @public
  */

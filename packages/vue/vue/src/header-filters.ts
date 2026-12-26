@@ -13,6 +13,7 @@ import {
   headerFilterModelKey,
   type VueHeaderFilterControlProps,
 } from "./layout/modelChannels";
+import type { TableParts } from "./shell/tableParts";
 import { viewsModelKey } from "./views/contracts";
 function mountHeaderFilters<TRow>(context: FeatureMountContext<TRow>): void {
   const controls = computed(() => {
@@ -77,7 +78,7 @@ export function headerFilters(
     apply: (input) => ({
       ...core.apply?.(input),
       filterEngine: FILTER_RULES,
-      filterTier: useFilterTier,
+      ...({ filterTier: useFilterTier } satisfies TableParts),
     }),
     mount: mountHeaderFilters,
     requiredSlots: [FILTER_HEADER],

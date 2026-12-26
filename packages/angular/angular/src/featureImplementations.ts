@@ -7,6 +7,7 @@
 import type {
   buildTreeEntries,
   KeyedVirtualization,
+  TableLabels,
   TableVirtualization,
 } from "@adapttable/core";
 import {
@@ -32,7 +33,7 @@ import {
   type treeExportExpandedIds,
 } from "@adapttable/core/binding";
 import type { asBatchGesture } from "@adapttable/core/editing";
-import type { Signal, Type } from "@angular/core";
+import type { Injector, Signal, Type } from "@angular/core";
 
 import type { columnLayoutFor } from "./columns/columnLayout";
 import type { groupedHeader } from "./columns/groupedHeader";
@@ -66,7 +67,7 @@ import type { rowActionsModel } from "./rows/rowActionsModel";
 import type { injectRowPinning } from "./rows/rowPinning";
 import type { rowPinningModel } from "./rows/rowPinningModel";
 import type { rowReorderModel } from "./rows/rowReorderModel";
-import type { createSearchField } from "./searchInput";
+import type { SearchField } from "./searchInput";
 import type { selectionModel } from "./selection/selectionModel";
 import type { injectLazyChildren } from "./tree/lazyChildren";
 import type { injectTreeExpansion } from "./tree/treeExpansion";
@@ -271,7 +272,13 @@ export interface CardsImplementation {
  */
 export interface SearchImplementation {
   /** The box over the table's committed term. */
-  readonly field: typeof createSearchField;
+  readonly field: (
+    committed: Signal<string>,
+    setSearch: (term: string) => void,
+    delayMs: number,
+    labels: Signal<Required<TableLabels>>,
+    injector: Injector
+  ) => SearchField;
   /** What draws it. Its input is `view`. */
   readonly control: Type<unknown>;
 }

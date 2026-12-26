@@ -819,4 +819,18 @@ export {
 export { featureStateKey, slotRender } from "@adapttable/core/binding";
 
 /* ── The pager kits draw, fed by the table or by injectPagination ── */
+export type { ColumnLayoutDrawing } from "./columns/columnLayoutDrawing";
+export {
+  type ColumnHeaderEntry,
+  groupedHeader,
+  type GroupHeaderEntry,
+  type HeaderEntry,
+} from "./columns/groupedHeader";
+export type {
+  CardsImplementation,
+  SearchImplementation,
+} from "./featureImplementations";
+export type { StatusStripProps } from "./focus/statusStrip";
+export type { SearchField, SearchInput } from "./searchInput";
+export type { TreeCellRequest, TreeDrawing } from "./tree/treeDrawing";
 export { paginationSlots, resolveTableLabels } from "@adapttable/core/binding";

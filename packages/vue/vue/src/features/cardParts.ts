@@ -2,7 +2,7 @@
  * What the phone cards bring to a table: what its model says of them, their
  * models and their window.
  *
- * `cards()` carries {@link CARD_PARTS} in its patch. A table that composes no
+ * `cards()` carries `CARD_PARTS` in its patch. A table that composes no
  * cards never reaches them.
  */
 import {
@@ -23,5 +23,5 @@ export const CARD_PARTS = {
   window: windowedCards,
 } as const;
 
-/** See {@link CARD_PARTS}. */
+/** See `CARD_PARTS`. */
 export type CardParts = typeof CARD_PARTS;

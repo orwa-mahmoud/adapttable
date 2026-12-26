@@ -190,8 +190,14 @@ export { exportMessages } from "./export/exportMessages";
 export type { FeatureLifecycle } from "./featureLifecycle";
 export { useFeatureLifecycle } from "./featureLifecycle";
 export { createAdapterCardsFeature } from "./features/cards";
-export { createAdapterCollapsibleColumnGroupsFeature } from "./features/headlessFactories";
-export { createAdapterSelectionFeature } from "./features/kitSelection";
+export {
+  createAdapterCollapsibleColumnGroupsFeature,
+  type SelectionFeatureOptions,
+} from "./features/headlessFactories";
+export {
+  type AdapterSelectionFactory,
+  createAdapterSelectionFeature,
+} from "./features/kitSelection";
 export { createAdapterSearchFeature } from "./features/search";
 export {
   assertRequiredSlots,

@@ -29,6 +29,7 @@ import { rowDetail } from "../src/features/rowDetail";
 import { extendFeature } from "../src/features/tableFeature";
 import { GroupRowChrome } from "../src/grouping/groupRowChrome";
 import { MobileCardsChrome } from "../src/layout/cardsChrome";
+import type { HeaderDrawing } from "../src/layout/headerRows";
 import {
   DesktopTableChrome,
   type TableChromeSlots,
@@ -541,7 +542,10 @@ describe("shared virtualized structure", () => {
     expect(window.headerPlan?.length).toBeGreaterThan(1);
     const root = render(() =>
       DesktopTableChrome({
-        model: { ...window, headerGroups: columnGroupHeaders },
+        model: {
+          ...window,
+          ...({ headerGroups: columnGroupHeaders } satisfies HeaderDrawing),
+        },
         slots: tableControls,
       })
     );

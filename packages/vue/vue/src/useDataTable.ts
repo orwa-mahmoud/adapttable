@@ -159,7 +159,7 @@ export const COLLAPSIBLE_GROUPS_WITHOUT_FEATURE =
   "collapsibleColumnGroups is set but the collapsibleColumnGroups() feature is not composed, so the group headers draw no collapse toggle. Add collapsibleColumnGroups() to features.";
 export function useDataTable<TRow>(
   input: MaybeRefOrGetter<UseDataTableOptions<TRow>>
-): UseDataTableResult<TRow> {
+) {
   return useTableModel(input, {
     cards: () => CARD_FACTS,
     applyNames: applyColumnNames,
@@ -763,7 +763,7 @@ export function useTableModel<TRow>(
     );
   }
 }
-export type UseDataTableResult<TRow> = ReturnType<typeof useTableModel<TRow>>;
+export type UseDataTableResult<TRow> = ReturnType<typeof useDataTable<TRow>>;
 
 /**
  * A rail the table draws beside the data columns.

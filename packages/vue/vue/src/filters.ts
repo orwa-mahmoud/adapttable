@@ -38,6 +38,7 @@ export const FILTER_VIEW =
   featureStateKey<FilterPanelModel<unknown>>("vue-filter-view");
 export { filterViewKey } from "./layout/modelChannels";
 import { filterViewKey } from "./layout/modelChannels";
+import type { TableParts } from "./shell/tableParts";
 /**
  * Whether the panel draws the per-field form. Header filters own the fields
  * where there is a header to hold them; the panel then keeps the AND/OR
@@ -245,7 +246,7 @@ export function filtersOn(
       apply: () => ({
         filters: defs,
         filterEngine: engine,
-        filterTier: useFilterTier,
+        ...({ filterTier: useFilterTier } satisfies TableParts),
         filtersMode: options.mode,
         filterTreeBuilder: options.tree,
         filterFields: options.fields,

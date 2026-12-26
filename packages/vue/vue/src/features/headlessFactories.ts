@@ -36,6 +36,7 @@ import {
   ROW_SELECTION_OPTION,
   selectingFeature,
 } from "../selection/selectionFeature";
+import type { TableParts } from "../shell/tableParts";
 import type { MaybeRefOrGetterOptional } from "../store";
 import type {
   NoCall,
@@ -178,7 +179,7 @@ export function columnGroups(): StaticTableFeature {
     ...base,
     apply: (input) => ({
       ...base.apply?.(input),
-      headerGroups: columnGroupHeaders,
+      ...({ headerGroups: columnGroupHeaders } satisfies TableParts),
     }),
   };
 }
@@ -201,8 +202,10 @@ export function createAdapterCollapsibleColumnGroupsFeature(
       ...base,
       apply: (input) => ({
         ...base.apply?.(input),
-        headerGroups: columnGroupHeaders,
-        columnGroupToggle: toggle,
+        ...({
+          headerGroups: columnGroupHeaders,
+          columnGroupToggle: toggle,
+        } satisfies TableParts),
       }),
     };
   };

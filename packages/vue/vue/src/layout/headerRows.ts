@@ -44,6 +44,24 @@ export type ColumnGroupToggleDraw = (
   props: ColumnGroupToggleProps
 ) => VNodeChild;
 
+/** What the column-group features bring to a table's header. */
+export interface HeaderDrawing {
+  /** Draws the headers over groups of columns. */
+  readonly headerGroups?: HeaderGroupsDraw;
+  /** Draws a column group's toggle. */
+  readonly columnGroupToggle?: ColumnGroupToggleDraw;
+}
+
+/**
+ * What the features brought to a header, carried on the table's model beside
+ * what a kit reads there.
+ *
+ * @param model - The table's model.
+ */
+export const headerDrawingOf = <TRow>(
+  model: DesktopTableModel<TRow>
+): HeaderDrawing => model as DesktopTableModel<TRow> & HeaderDrawing;
+
 /**
  * The rows of a table's header, in a kit's own elements.
  *
@@ -54,7 +72,7 @@ export type ColumnGroupToggleDraw = (
 export function tableHeaderRows<TRow>(parts: HeaderRowParts<TRow>): VNode[] {
   const { model, classNames, leading, trailing, column, draw } = parts;
   return (
-    model.headerGroups?.(parts) ?? [
+    headerDrawingOf(model).headerGroups?.(parts) ?? [
       draw(
         "tr",
         mergeVueAttrs(model.headerRowAttrs, {

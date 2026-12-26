@@ -8,6 +8,7 @@ import type { StatusBarChromeProps } from "@adapttable/core/binding";
 import { toValue, type VNodeChild } from "vue";
 
 import type { FeatureMountContext } from "../features/tableFeature";
+import type { TableParts } from "../shell/tableParts";
 import { FEATURE_NOTICES, SELECTION_STATS_MODEL } from "./contracts";
 
 /** What of a table the strip reads. */
@@ -52,4 +53,6 @@ export function statusFigures<TRow>(
 }
 
 /** The option a feature with a status strip sets: what fills the strip. */
-export const STATUS_FIGURES_OPTION = { statusFigures } as const;
+export const STATUS_FIGURES_OPTION = {
+  statusFigures,
+} as const satisfies TableParts;

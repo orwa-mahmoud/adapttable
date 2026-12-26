@@ -14,7 +14,7 @@ import { h, type VNode } from "vue";
 
 import { mergeVueAttrs } from "../attrs";
 import { columnGroupCaption } from "../columnDef";
-import type { HeaderRowParts } from "../layout/headerRows";
+import { headerDrawingOf, type HeaderRowParts } from "../layout/headerRows";
 import { COLLAPSIBLE_GROUPS_WITHOUT_FEATURE } from "../useDataTable";
 import { ColumnGroupToggleChrome } from "./columnGroupToggle";
 
@@ -31,12 +31,13 @@ export function columnGroupHeaders<TRow>(
 ): VNode[] | undefined {
   const { model, classNames, leading, trailing, column, draw } = parts;
   const plan = model.headerPlan;
+  const { columnGroupToggle } = headerDrawingOf(model);
   if (!plan?.length) return undefined;
   const group = (
     item: Exclude<HtmlGroupedHeaderCell, { readonly kind: "leaf" }>
   ): VNode => {
     const toggle = model.groupToggleProps(item.cell);
-    if (toggle && !model.columnGroupToggle)
+    if (toggle && !columnGroupToggle)
       devWarn(COLLAPSIBLE_GROUPS_WITHOUT_FEATURE);
     return draw(
       "th",
@@ -54,7 +55,7 @@ export function columnGroupHeaders<TRow>(
         columnGroupCaption(
           columnGroupHeaderCaption(item.cell),
           toggle &&
-            model.columnGroupToggle?.({
+            columnGroupToggle?.({
               ...toggle,
               className: classNames.columnGroupToggle,
             })

@@ -2,6 +2,7 @@
 import type { UrlStateAdapter } from "@adapttable/core";
 import { coreFeature, resolveUrlAdapter } from "@adapttable/core/binding";
 
+import type { TableParts } from "../shell/tableParts";
 import type { MaybeRefOrGetterOptional } from "../store";
 import { createUrlViewStores } from "../url/movableViewStores";
 import type { StaticTableFeature } from "./tableFeature";
@@ -47,8 +48,10 @@ export function urlState(
     apply: () => ({
       urlKey: options.key,
       urlAdapter: options.adapter,
-      viewStores: createUrlViewStores,
-      tableAddress,
+      ...({
+        viewStores: createUrlViewStores,
+        tableAddress,
+      } satisfies TableParts),
     }),
   };
 }

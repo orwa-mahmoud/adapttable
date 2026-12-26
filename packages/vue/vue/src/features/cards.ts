@@ -10,6 +10,7 @@ import {
   SORT_CHOICE,
   type SortChoiceProps,
 } from "../layout/cardsSlots";
+import type { TableParts } from "../shell/tableParts";
 import { CARD_PARTS } from "./cardParts";
 import type { StaticTableFeature } from "./tableFeature";
 
@@ -86,7 +87,7 @@ export function createAdapterCardsFeature(
 ): () => StaticTableFeature {
   return () => ({
     ...coreCards(),
-    apply: () => ({ cardParts: CARD_PARTS }),
+    apply: () => ({ cardParts: CARD_PARTS }) satisfies TableParts,
     renders: [
       slotRender(CARDS_BODY, draw),
       slotRender(SORT_CHOICE, sortChoice),

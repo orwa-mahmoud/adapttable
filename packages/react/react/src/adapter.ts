@@ -151,6 +151,7 @@ export {
 } from "./adapterFeatures/search";
 export {
   type AdapterBulkActionsComponents,
+  type AdapterSelectionFactory,
   createAdapterBulkActionsFeature,
   createAdapterSelectionFeature,
 } from "./adapterFeatures/selection";
@@ -1634,6 +1635,7 @@ export type { UseScrollToTableTopOptions } from "./hooks/useScrollToTableTop";
 export { useScrollToTableTop } from "./hooks/useScrollToTableTop";
 export type { HorizontalOverflow } from "./layout/useHorizontalOverflow";
 export { useHorizontalOverflow } from "./layout/useHorizontalOverflow";
+export type { RowMutationHandlers } from "./rows/rowMutations";
 export {
   DELETE_ROW_ACTION_KEY,
   DUPLICATE_ROW_ACTION_KEY,

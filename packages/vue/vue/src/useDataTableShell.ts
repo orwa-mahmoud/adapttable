@@ -96,6 +96,7 @@ import {
 } from "./hierarchy/models";
 import { tableRowInventory } from "./hierarchy/rowInventory";
 import { partKeeper } from "./keptPart";
+import type { HeaderDrawing } from "./layout/headerRows";
 import {
   batchEditBarSlotKey,
   COLUMN_RESIZE_MODEL,
@@ -146,6 +147,7 @@ import type {
   UseDataTableShellOptions,
 } from "./shell/shellContract";
 import { useShellDataTier } from "./shell/shellDataTier";
+import { partsOf } from "./shell/tableParts";
 import { useViewportMobile } from "./source/sourceLifecycle";
 import { sourceRows } from "./source/sourceRows";
 import {
@@ -236,12 +238,13 @@ export function useDataTableShell<TRow>(
   // Read from the options as a whole: a feature brings the adapter and the
   // key together, and one without the other is another table's place.
   const viewPlace = () => {
-    const { tableAddress, urlAdapter: given, urlKey } = composed.value;
+    const { urlAdapter: given, urlKey } = composed.value;
+    const { tableAddress, viewStores } = partsOf(composed.value);
     const key = toValue(urlKey);
     const adapter =
       tableAddress?.(toValue(given), localUrlAdapter) ?? localUrlAdapter;
     return {
-      stores: composed.value.viewStores,
+      stores: viewStores,
       adapter,
       inMemory: adapter === localUrlAdapter,
       // An empty key is no namespace.
@@ -259,7 +262,7 @@ export function useDataTableShell<TRow>(
   // `cards` mode is that layout at any width.
   const isMobile = computed(
     () =>
-      resolved.value.cardParts !== undefined &&
+      partsOf(resolved.value).cardParts !== undefined &&
       (showsCards(views.value) || viewportMobile.value)
   );
   const supplied = computed(() => toValue(resolved.value.source));
@@ -351,7 +354,7 @@ export function useDataTableShell<TRow>(
   const setupScope = getCurrentScope();
   const tableActive = shallowRef<Readonly<ShallowRef<boolean>>>();
   const madeSelection = keptPart(
-    () => resolved.value.selectionParts?.use,
+    () => partsOf(resolved.value).selectionParts?.use,
     (useSelection) =>
       withTableStore(tableStore, () =>
         useSelection<TRow>({
@@ -371,7 +374,7 @@ export function useDataTableShell<TRow>(
   const layoutModel = state.get(columnLayoutModelKey<TRow>());
   const liveColumnLayout = () => layoutModel.value?.value;
   const drawnCount = computed(() => tree.value?.entries.length);
-  const cardParts = computed(() => resolved.value.cardParts);
+  const cardParts = computed(() => partsOf(resolved.value).cardParts);
   const table = useTableModel(
     () => ({
       ...resolved.value,
@@ -386,7 +389,8 @@ export function useDataTableShell<TRow>(
     }),
     {
       cards: () => cardParts.value,
-      search: (make) => keptPart(() => resolved.value.searchModel, make),
+      search: (make) =>
+        keptPart(() => partsOf(resolved.value).searchModel, make),
     }
   );
   const gridFocus = state.get(GRID_FOCUS_STATE);
@@ -558,7 +562,7 @@ export function useDataTableShell<TRow>(
       : [];
   // After the render, when every feature has published what it asks for.
   devEffect(() => {
-    if (resolved.value.searchModel === undefined)
+    if (partsOf(resolved.value).searchModel === undefined)
       devWarn(() => missingSearch(resolved.value));
     if (cardParts.value === undefined)
       devWarn(() =>
@@ -706,16 +710,20 @@ export function useDataTableShell<TRow>(
           className: classNames?.findBar,
         })
       : [];
-  const renderNavigationAfter = (
-    classNames?: Readonly<Record<string, string | undefined>>
-  ) => [
-    ...(resolved.value.statusFigures
+  const drawStatusStrip = (className: string | undefined) => {
+    const { statusFigures } = partsOf(resolved.value);
+    return statusFigures
       ? renderFeatureSlot(
           STATUS_BAR,
           slotFills.value,
-          resolved.value.statusFigures(lifecycleInput, classNames?.statusBar)
+          statusFigures(lifecycleInput, className)
         )
-      : []),
+      : [];
+  };
+  const renderNavigationAfter = (
+    classNames?: Readonly<Record<string, string | undefined>>
+  ) => [
+    ...drawStatusStrip(classNames?.statusBar),
     ...(gridFocus.value
       ? renderFeatureSlot(GRID_ANNOUNCER, slotFills.value, {
           focus: gridFocus.value,
@@ -854,7 +862,7 @@ export function useDataTableShell<TRow>(
   // decorates: Vue re-runs it only when something that row's decoration read
   // changes, so a change to one row does not hand every row new props.
   const liveSelection = computed(() =>
-    selection.value ? resolved.value.selectionParts?.live : undefined
+    selection.value ? partsOf(resolved.value).selectionParts?.live : undefined
   );
   const currentSelection = () => rowSelection.value;
   const rowActionList = computed<readonly RowAction<TRow>[] | undefined>(
@@ -1015,8 +1023,10 @@ export function useDataTableShell<TRow>(
       {
         ...windowedBody.value.desktop,
         summary: desktopSummary.value,
-        headerGroups: resolved.value.headerGroups,
-        columnGroupToggle: resolved.value.columnGroupToggle,
+        ...({
+          headerGroups: partsOf(resolved.value).headerGroups,
+          columnGroupToggle: partsOf(resolved.value).columnGroupToggle,
+        } satisfies HeaderDrawing),
         attrs: mergeVueAttrs(
           windowedBody.value.desktop.attrs,
           gridFocus.value?.getGridProps() ?? {}

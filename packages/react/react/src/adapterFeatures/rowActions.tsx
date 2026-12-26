@@ -1,4 +1,4 @@
-import type { RowAction } from "@adapttable/core";
+import { type RowAction, type RowPinState } from "@adapttable/core";
 
 import {
   extendFeature,
@@ -7,7 +7,11 @@ import {
 } from "../features/providers";
 import { rowActions as coreRowActions } from "../features/row-actions";
 import { rowPinning as coreRowPinning } from "../features/row-pinning";
-import type { RowTypedFactory, TableFeature } from "../features/tableFeature";
+import {
+  type RowTypedFactory,
+  type StaticTableFeature,
+  type TableFeature,
+} from "../features/tableFeature";
 import { ROW_ACTIONS, type RowActionsDraw } from "../kit/rowActionsRegion";
 import type { RowMutationHandlers } from "../rows/rowMutations";
 
@@ -64,7 +68,10 @@ export function createAdapterRowActionsFeature(
 /* @__NO_SIDE_EFFECTS__ */
 export function createAdapterRowPinningFeature(
   RowActions: RowActionsDraw
-): typeof coreRowPinning {
+): (options?: {
+  pinnedRowIds?: RowPinState;
+  onPinnedRowIdsChange?: (next: RowPinState) => void;
+}) => StaticTableFeature {
   const renders = drawsOf(RowActions);
   return (options) => extendFeature(coreRowPinning(options), renders);
 }

@@ -112,5 +112,5 @@ export const SELECTION_PARTS = {
   live: withLiveSelection,
 } as const;
 
-/** See {@link SELECTION_PARTS}. */
+/** See `SELECTION_PARTS`. */
 export type SelectionParts = typeof SELECTION_PARTS;

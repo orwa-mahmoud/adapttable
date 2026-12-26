@@ -26,28 +26,17 @@ import { type MaybeRefOrGetter, type VNodeChild } from "vue";
 import type { SummaryRowFn } from "../aggregate/aggregate";
 import { type FooterContext } from "../columnDef";
 import type { TableEditingOptions } from "../editing/editingModels";
-import type { CardParts } from "../features/cardParts";
-import type { useSearchField } from "../features/searchParts";
 import {
   type ComposedFeature,
   type FeatureMountContext,
 } from "../features/tableFeature";
-import type { tableAddress } from "../features/urlState";
-import type { useFilterTier } from "../filters/filterTier";
-import type {
-  ColumnGroupToggleDraw,
-  HeaderGroupsDraw,
-} from "../layout/headerRows";
 import {
   type RowActionControlsProjector,
   type TableBodyProjector,
 } from "../layout/modelChannels";
-import type { statusFigures } from "../navigation/statusFigures";
 import type { RowSelection } from "../selection/selection";
-import type { SelectionParts } from "../selection/tableSelection";
 import { type UseFrontendDataOptions } from "../source/useFrontendData";
 import { type MaybeRefOrGetterOptional } from "../store";
-import type { createUrlViewStores } from "../url/movableViewStores";
 import { type UseDataTableOptions } from "../useDataTable";
 
 export interface DataTableSurface {
@@ -134,24 +123,10 @@ export interface ResolvedTableOptions<TRow>
     context: FeatureMountContext<TRow>
   ) => void | (() => void);
   readonly bodyModel?: TableBodyProjector<TRow>;
-  /** Set by a column-groups feature: what draws the headers over groups. */
-  readonly headerGroups?: HeaderGroupsDraw;
-  /** Set by `collapsibleColumnGroups()`: the kit's group toggle. */
-  readonly columnGroupToggle?: ColumnGroupToggleDraw;
-  /** Set by `cards()`: what draws the rows as cards. */
-  readonly cardParts?: CardParts;
   /** Set by `urlState()`: the table's namespace in the address. */
   readonly urlKey?: MaybeRefOrGetterOptional<string>;
   /** Set by `urlState()`: the host's adapter, if it gave one. */
   readonly urlAdapter?: MaybeRefOrGetterOptional<UrlStateAdapter>;
-  /** Set by `urlState()`: finds the adapter the table writes to. */
-  readonly tableAddress?: typeof tableAddress;
-  /** Set by `urlState()` and `savedViews()`: the stores over a query string. */
-  readonly viewStores?: typeof createUrlViewStores;
-  /** Set by `search()`: what keeps the search field's text. */
-  readonly searchModel?: typeof useSearchField;
-  /** Set by `selection()` and `bulkActions()`: what selects rows. */
-  readonly selectionParts?: SelectionParts;
   /** Set by `selection()`: rows can be selected. */
   readonly selectable?: MaybeRefOrGetter<boolean>;
   /** Set by `selection()`: the host's selection. */
@@ -172,8 +147,6 @@ export interface ResolvedTableOptions<TRow>
     }
   ) => RowSelection;
   readonly filterEngine?: FilterRules;
-  /** Set by a feature with a filter engine: the filter half of the data. */
-  readonly filterTier?: typeof useFilterTier;
   readonly filters?: readonly FilterDef<TRow>[];
   /** Set by `filters()`: whether the panel draws the per-field form. */
   readonly filterFields?: boolean;
@@ -187,8 +160,6 @@ export interface ResolvedTableOptions<TRow>
   readonly columnSelectionCheckbox?: boolean;
   readonly enableColumnMenu?: boolean;
   readonly statusBar?: boolean;
-  /** Set by a feature with a status strip: what the strip prints. */
-  readonly statusFigures?: typeof statusFigures;
   readonly onCellRangeChange?: (range: CellRange | null) => void;
   readonly onCellCut?: (range: CellRange) => void;
   readonly onCellPaste?: (edits: CellEdit<TRow>[]) => unknown;

@@ -3,6 +3,7 @@ import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
 import { type MaybeRefOrGetter, onScopeDispose, toValue } from "vue";
 
 import { layoutFeature } from "../columns/columnLayoutModel";
+import type { TableParts } from "../shell/tableParts";
 import { createUrlViewStores } from "../url/movableViewStores";
 import { useSavedViews, type UseSavedViewsOptions } from "../url/useSavedViews";
 import {
@@ -44,7 +45,7 @@ export function savedViews(
     // the table's own memory without it.
     apply: (input) => ({
       ...base.apply?.(input),
-      viewStores: createUrlViewStores,
+      ...({ viewStores: createUrlViewStores } satisfies TableParts),
     }),
     mount: useSavedViewsMount,
     renders: [

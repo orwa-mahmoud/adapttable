@@ -1,4 +1,8 @@
-import type { SelectionFeatureOptions } from "@adapttable/core/binding";
+import type { BulkAction } from "@adapttable/core";
+import {
+  type NoCall,
+  type SelectionFeatureOptions,
+} from "@adapttable/core/binding";
 import type { ComponentType } from "react";
 
 import type { BulkBarChromeProps } from "../chrome/bulkBarChrome";
@@ -13,9 +17,10 @@ import {
   slotRender,
 } from "../features/providers";
 import { BULK_BAR } from "../features/slotKeys";
-import type {
-  StaticTableFeature,
-  TableFeature,
+import {
+  type RowTypedFeature,
+  type StaticTableFeature,
+  type TableFeature,
 } from "../features/tableFeature";
 import type { KitCheckboxProps } from "../kit/primitives";
 import { ROW_CHECKBOX } from "../kit/rowCheckboxRegion";
@@ -42,6 +47,23 @@ function checkboxDraw(
 }
 
 /**
+ * A kit's `selection`.
+ *
+ * @public
+ */
+export interface AdapterSelectionFactory {
+  (options?: Omit<SelectionFeatureOptions, "getId">): StaticTableFeature;
+  /** The row is the table's own when the feature is written inside it. */
+  <TRow>(...form: NoCall): RowTypedFeature<TRow>;
+  /** Rows are selected by an id other than the row key. */
+  <TRow>(
+    options: SelectionFeatureOptions<TRow> & {
+      readonly getId: (row: TRow) => string;
+    }
+  ): TableFeature<TRow>;
+}
+
+/**
  * Row selection drawn with a kit's own checkbox.
  *
  * @param Checkbox - The kit's selection checkbox.
@@ -55,7 +77,7 @@ function checkboxDraw(
 export function createAdapterSelectionFeature(
   Checkbox: ComponentType<KitCheckboxProps>,
   provider?: FeatureProviderContribution
-): typeof coreSelection {
+): AdapterSelectionFactory {
   const renders = [checkboxDraw(Checkbox)];
   function selection<TRow>({
     getId,
@@ -84,7 +106,9 @@ export function createAdapterBulkActionsFeature({
   Checkbox,
   BulkBar,
   provider,
-}: AdapterBulkActionsComponents): typeof coreBulkActions {
+}: AdapterBulkActionsComponents): (
+  actions: readonly BulkAction[]
+) => StaticTableFeature {
   const renders = [
     checkboxDraw(Checkbox),
     slotRender(BULK_BAR, (props) => <BulkBar {...props} />),

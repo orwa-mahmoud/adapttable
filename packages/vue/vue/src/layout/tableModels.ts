@@ -25,7 +25,6 @@ import { keptByRow } from "../rows/keptByRow";
 import type { SelectionCheckboxAttrs } from "../selection/checkboxControl";
 import type { RowSelection } from "../selection/selection";
 import type { TableRail, UseDataTableResult } from "../useDataTable";
-import type { ColumnGroupToggleDraw, HeaderGroupsDraw } from "./headerRows";
 import type { RowActionControl } from "./modelChannels";
 import type { TableSummaryModel } from "./tableSummaryModel";
 export type TableBodySlot<TRow> = (
@@ -98,10 +97,6 @@ export interface DesktopTableModel<TRow> {
     cell: HeaderGroupCell
   ) => ColumnGroupToggleProps | undefined;
   readonly headerPlan: HtmlGroupedHeaderCell[][] | null;
-  /** Draws the headers over groups of columns, while a feature brings it. */
-  readonly headerGroups?: HeaderGroupsDraw;
-  /** Draws a column group's toggle, while a feature brings it. */
-  readonly columnGroupToggle?: ColumnGroupToggleDraw;
 }
 export interface MobileCardsModel<TRow> {
   readonly summary?: TableSummaryModel<TRow>;

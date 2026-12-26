@@ -39,7 +39,7 @@ import { paintColumn } from "../paintText";
 import type { SelectionState } from "../selection/useSelection";
 
 /**
- * Options for {@link useTableCore}.
+ * Options for `useTableCore`.
  *
  * @public
  */

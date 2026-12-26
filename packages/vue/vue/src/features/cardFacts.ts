@@ -57,5 +57,5 @@ export const CARD_FACTS = {
   toolbarSortOptions,
 } as const;
 
-/** See {@link CARD_FACTS}. */
+/** See `CARD_FACTS`. */
 export type CardFacts = typeof CARD_FACTS;

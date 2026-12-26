@@ -15,6 +15,23 @@ import {
 } from "./tableFeature";
 
 /**
+ * A kit's `selection`.
+ *
+ * @public
+ */
+export interface AdapterSelectionFactory {
+  (options?: Omit<SelectionFeatureOptions, "getId">): StaticTableFeature;
+  /** The row is the table's own when the feature is written inside it. */
+  <TRow>(...form: NoCall): RowTypedFeature<TRow>;
+  /** Rows are selected by an id other than the row key. */
+  <TRow>(
+    options: SelectionFeatureOptions<TRow> & {
+      readonly getId: (row: TRow) => string;
+    }
+  ): TableFeature<TRow>;
+}
+
+/**
  * Row selection drawn with a kit's own checkbox.
  *
  * @param draw - Draws the kit's checkbox, in the header, on a row and on a
@@ -26,7 +43,7 @@ import {
 /* @__NO_SIDE_EFFECTS__ */
 export function createAdapterSelectionFeature(
   draw: (props: SelectionCheckboxDrawProps) => VNodeChild
-): typeof selection {
+): AdapterSelectionFactory {
   const renders = [selectionCheckboxDraw(draw)];
   function kitSelection(
     options?: Omit<SelectionFeatureOptions, "getId">

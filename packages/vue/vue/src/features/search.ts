@@ -3,6 +3,7 @@ import { coreSearch, slotRender } from "@adapttable/core/binding";
 import type { VNodeChild } from "vue";
 
 import { SEARCH_FIELD, type SearchFieldProps } from "../layout/searchSlot";
+import type { TableParts } from "../shell/tableParts";
 import { useSearchField } from "./searchParts";
 import type { StaticTableFeature } from "./tableFeature";
 
@@ -21,7 +22,7 @@ export function createAdapterSearchFeature(
 ): () => StaticTableFeature {
   return () => ({
     ...coreSearch(),
-    apply: () => ({ searchModel: useSearchField }),
+    apply: () => ({ searchModel: useSearchField }) satisfies TableParts,
     renders: [slotRender(SEARCH_FIELD, draw)],
   });
 }
