@@ -32,8 +32,9 @@ With pnpm, write `pnpm add` in place of `npm install`. The kit also uses
 does not install a second Angular runtime or import another adapter. No
 adapter-specific application provider is required.
 
-A table with Material is larger than the 1 MB that `ng new` allows a production
-build; set the [bundle budget](./getting-started.md#bundle-budgets) with it.
+A Material table with a few features passes the 1 MB that `ng new` allows a
+production build; set the [bundle budget](./getting-started.md#bundle-budgets)
+with it.
 
 ## Styling
 

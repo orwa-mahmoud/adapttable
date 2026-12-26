@@ -1121,9 +1121,10 @@ describe("a UI library older than its adapter accepts", () => {
   );
 });
 
-describe("a kit whose first table is over ng new's build budget", () => {
-  // Measured in a new Angular 22 application: these two pass the 1 MB at
-  // which `ng new` stops a production build.
+describe("a kit whose table passes ng new's build budget", () => {
+  // Measured in a new Angular 22 application: NG-ZORRO's first table passes
+  // the 1 MB at which `ng new` stops a production build, and Material's with
+  // a few features.
   it.each(["ng-zorro", "angular-material"] as const)(
     "tells a %s reader which budget to raise, and to what",
     (kit) => {
