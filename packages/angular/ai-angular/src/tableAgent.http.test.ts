@@ -18,7 +18,7 @@ import {
   mountRuntime,
   testAgent as tableAgent,
   waitFor,
-} from "./tableAgent.fixture";
+} from "./tableAgent.test-utils";
 
 type TurnResult = Awaited<ReturnType<typeof runAgentHttpTurn>>;
 type Query = NonNullable<TableRuntimeView["query"]>;

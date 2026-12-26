@@ -21,7 +21,7 @@ import {
   mountRuntime,
   testAgent as tableAgent,
   waitFor,
-} from "./tableAgent.fixture";
+} from "./tableAgent.test-utils";
 
 /** The window inside the provenance envelope a read returns. */
 function windowOf(result: { readonly result?: unknown }): RowWindow {

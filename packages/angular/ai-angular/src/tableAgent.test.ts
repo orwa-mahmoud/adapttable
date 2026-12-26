@@ -18,7 +18,7 @@ import {
   mountRuntime,
   testAgent as tableAgent,
   waitFor,
-} from "./tableAgent.fixture";
+} from "./tableAgent.test-utils";
 
 /** Whether a row object carries a `name` field worth declaring a column for. */
 

@@ -64,7 +64,7 @@ export default defineConfig({
       provider: "istanbul",
       reporter: ["text", "lcov", "html"],
       include: ["src/**/*.ts"],
-      exclude: ["src/**/*.test.ts", "src/**/*.fixture.ts", "src/index.ts"],
+      exclude: ["src/**/*.test.ts", "src/**/*.test-utils.ts", "src/index.ts"],
       thresholds: {
         statements: 100,
         branches: 96,

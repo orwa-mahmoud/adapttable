@@ -26,7 +26,7 @@ import {
   mountRuntime,
   testAgent as tableAgent,
   waitFor,
-} from "./tableAgent.fixture";
+} from "./tableAgent.test-utils";
 
 interface Row {
   id: string;
