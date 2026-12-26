@@ -23,6 +23,7 @@ it.each([false, true])(
       features: [
         cards(),
         cellNavigation(),
+        selection(),
         columnSelectionCheckbox(),
         findInTable({ button: true }),
         selectionStats(),
