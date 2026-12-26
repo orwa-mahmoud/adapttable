@@ -11,6 +11,6 @@
 "@adapttable/unstyled": patch
 ---
 
-Every React table loads less code first: 0.8 to 4.3 KiB gzip less for a plain table (MUI 64.0 → 62.9 KiB), 6.0 to 9.4 KiB less with `standardFeatures()` (MUI 126.2 → 120.1 KiB) and 2.1 KiB less for the headless hooks (21.4 → 19.3 KiB). Rows and cards draw again only when their own data, selection or position changes, and the packages no longer depend on `react-compiler-runtime`.
+A table with `standardFeatures()` loads 9 to 13 KiB gzip less (MUI 126.2 → 116.8 KiB), and the headless hooks 2.3 KiB less (21.4 → 19.1 KiB). Rows and cards draw again only when their own data, selection or position changes, and the packages no longer depend on `react-compiler-runtime`.
 
 A table with `editing()` alone loads 6.8 KiB gzip less (MUI 81.9 → 75.0 KiB): undo history, row editing and batch editing come with their own features.
