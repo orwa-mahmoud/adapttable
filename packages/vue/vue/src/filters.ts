@@ -8,8 +8,8 @@ import {
   coreFilterTypes,
   drawnFilterDefs,
   featureStateKey,
-  FILTER_ENGINE_IMPL,
-  type FilterEngine,
+  FILTER_RULES,
+  type FilterRules,
   filterTreeConditionChips,
   filterTreeSnapshot,
   FilterTriggerToggleState,
@@ -232,7 +232,7 @@ export interface FiltersOptions {
  */
 /* @__NO_SIDE_EFFECTS__ */
 export function filtersOn(
-  engine: FilterEngine
+  engine: FilterRules
 ): RowTypedFactory<AdapterFiltersFeature> {
   const onEngine: AdapterFiltersFeature = <TRow>(
     defs: readonly FilterDef<TRow>[] = [],
@@ -273,7 +273,7 @@ export function filters<TRow>(
   defs: readonly FilterDef<TRow>[] = [],
   options: FiltersOptions = {}
 ): TableFeature<TRow> {
-  return filtersOn(FILTER_ENGINE_IMPL)<TRow>(defs, options);
+  return filtersOn(FILTER_RULES)<TRow>(defs, options);
 }
 export function filterTypes(
   specs: readonly FilterTypeSpec[]

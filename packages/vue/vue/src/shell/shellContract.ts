@@ -15,7 +15,7 @@ import {
   type ActiveFilterChip,
   type ChipLabelResolver,
   type FeatureListEntry,
-  type FilterEngine,
+  type FilterRules,
   type RuntimeChromeInput,
   type TableAssistantProps,
   type TableRuntime,
@@ -47,7 +47,7 @@ import type { RowSelection } from "../selection/selection";
 import type { SelectionParts } from "../selection/tableSelection";
 import { type UseFrontendDataOptions } from "../source/useFrontendData";
 import { type MaybeRefOrGetterOptional } from "../store";
-import type { createUrlViewStores } from "../url/urlViewStores";
+import type { createUrlViewStores } from "../url/movableViewStores";
 import { type UseDataTableOptions } from "../useDataTable";
 
 export interface DataTableSurface {
@@ -171,7 +171,7 @@ export interface ResolvedTableOptions<TRow>
       readonly getId: (row: TRow) => string;
     }
   ) => RowSelection;
-  readonly filterEngine?: FilterEngine;
+  readonly filterEngine?: FilterRules;
   /** Set by a feature with a filter engine: the filter half of the data. */
   readonly filterTier?: typeof useFilterTier;
   readonly filters?: readonly FilterDef<TRow>[];

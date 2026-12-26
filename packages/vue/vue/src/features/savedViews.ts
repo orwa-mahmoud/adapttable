@@ -3,7 +3,7 @@ import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
 import { type MaybeRefOrGetter, onScopeDispose, toValue } from "vue";
 
 import { layoutFeature } from "../columns/columnLayoutModel";
-import { createUrlViewStores } from "../url/urlViewStores";
+import { createUrlViewStores } from "../url/movableViewStores";
 import { useSavedViews, type UseSavedViewsOptions } from "../url/useSavedViews";
 import {
   SAVED_VIEWS_CONTROL,

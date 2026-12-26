@@ -747,6 +747,7 @@ export {
 } from "@adapttable/core/binding";
 export {
   filterEngineForDeclared,
+  filterRulesForDeclared,
   rangeFilterSpecs,
   textFilterSpecs,
 } from "@adapttable/core/binding";

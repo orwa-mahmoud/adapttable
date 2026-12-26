@@ -24,7 +24,10 @@ import {
   watch,
 } from "vue";
 
-import type { createUrlViewStores, UrlViewStores } from "../url/urlViewStores";
+import type {
+  createUrlViewStores,
+  UrlViewStores,
+} from "../url/movableViewStores";
 import type {
   TableUrlState,
   UseTableUrlStateOptions,

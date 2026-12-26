@@ -4,7 +4,7 @@ import {
   type ActiveFilterChipsSlotProps,
   type AdapterFiltersFeature,
   extendFeature,
-  filterEngineForDeclared,
+  filterRulesForDeclared,
   FILTERS_PANEL,
   filtersOn,
   filterViewKey,
@@ -100,7 +100,7 @@ export function filtersDeclared(
 ): RowTypedFactory<AdapterFiltersFeature> {
   return drawFilters(
     widgets,
-    filtersOn(filterEngineForDeclared(widgets, specs))
+    filtersOn(filterRulesForDeclared(widgets, specs))
   );
 }
 

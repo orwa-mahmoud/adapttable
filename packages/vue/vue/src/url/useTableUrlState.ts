@@ -18,7 +18,7 @@ import {
 
 import { type MaybeRefOrGetterOptional, requireScope } from "../store";
 import { injectTableStore } from "../tableStore";
-import { createUrlViewStores } from "./urlViewStores";
+import { urlViewStoreFor } from "./urlViewStores";
 import { useViewStoreProjection } from "./viewStateProjection";
 
 /** Reactive URL configuration. Callback fields are never getter inputs. @public */
@@ -79,9 +79,7 @@ export function useTableUrlStateFor(
   const options = computed(() => toValue(input));
   const enclosing = injectTableStore();
   const local = createMemoryAdapter();
-  const { storeFor } = createUrlViewStores(
-    () => options.value.store ?? enclosing
-  );
+  const storeFor = urlViewStoreFor(() => options.value.store ?? enclosing);
   /** Which URL and namespace the state lives in. */
   const adapter = computed(() =>
     resolveUrlAdapter(

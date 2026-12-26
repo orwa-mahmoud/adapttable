@@ -3,7 +3,7 @@ import {
   ACTIVE_FILTER_CHIPS,
   type AdapterFiltersFeature,
   extendFeature,
-  filterEngineForDeclared,
+  filterRulesForDeclared,
   FILTERS_PANEL,
   filtersOn,
   type FilterWidget,
@@ -62,7 +62,7 @@ export function filtersDeclared(
 ): RowTypedFactory<AdapterFiltersFeature> {
   return drawFilters(
     widgets,
-    filtersOn(filterEngineForDeclared(widgets, specs))
+    filtersOn(filterRulesForDeclared(widgets, specs))
   );
 }
 
