@@ -1,14 +1,12 @@
 /** The toolbar, laid out by the binding and drawn with Chakra's controls. */
 import {
   createToolbar,
-  type KitFiltersButtonProps,
   type KitRowsPerPageProps,
   type KitToolbarFrameProps,
 } from "@adapttable/react/adapter";
-import { Badge, Button as ChakraButton, HStack } from "@chakra-ui/react";
-import { createContext, forwardRef, useContext } from "react";
+import { HStack } from "@chakra-ui/react";
+import { createContext, useContext } from "react";
 
-import { FiltersIcon } from "../icons";
 import { useAccentColor } from "./accent";
 import { buttonOfSize } from "./kitPrimitives";
 import { NativeSelect } from "./primitives";
@@ -42,56 +40,6 @@ function Frame({ start, search, controls }: Readonly<KitToolbarFrameProps>) {
 /** The toolbar's buttons: small; add-row (filled) in the table's accent. */
 export const Button = /* @__PURE__ */ buttonOfSize("sm", useAccentColor);
 
-const INLINE_FLEX = { display: "inline-flex" } as const;
-
-const FiltersButton = /* @__PURE__ */ forwardRef<
-  HTMLButtonElement,
-  KitFiltersButtonProps
->(function FiltersButton(
-  {
-    elementRef: _elementRef,
-    label,
-    count,
-    expanded,
-    open,
-    onPointerDown,
-    onClick,
-    ...target
-  },
-  ref
-) {
-  const accent = useAccentColor();
-  return (
-    <ChakraButton
-      ref={ref}
-      size="sm"
-      variant="outline"
-      colorPalette={accent}
-      aria-expanded={expanded}
-      data-adapttable-part="filters-button"
-      data-active={open || undefined}
-      onPointerDown={onPointerDown}
-      onClick={onClick}
-      {...target}
-    >
-      <span data-adapttable-part="filters-icon" style={INLINE_FLEX}>
-        <FiltersIcon />
-      </span>
-      {label}
-      {count > 0 && (
-        <Badge
-          ms={2}
-          colorPalette={accent}
-          borderRadius="full"
-          data-adapttable-part="filters-count"
-        >
-          {count}
-        </Badge>
-      )}
-    </ChakraButton>
-  );
-});
-
 function RowsPerPage({
   label,
   value,
@@ -120,7 +68,5 @@ function RowsPerPage({
 export const Toolbar = /* @__PURE__ */ createToolbar({
   Frame,
   Button,
-  FiltersButton,
-  filtersPopover: "wrap",
   RowsPerPage,
 });

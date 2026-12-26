@@ -120,10 +120,10 @@ export interface TableChrome<TRow> {
   /** All declared columns (pre layout/device filtering) for the column menu. */
   allColumns: ColumnDef<TRow>[];
   /**
-   * Opted-in features that cannot run. Empty when everything the host
-   * asked for can. Adapters show these on the status bar (when it is
-   * on) and as `data-adapttable-notices` on the root; the matching
-   * control already looks off, disabled, or one-page.
+   * Composed features that cannot run. The features a notice is about raise
+   * them, so a table that composes none has none. Adapters show these on the
+   * status bar (when it is on) and as `data-adapttable-notices` on the root;
+   * the matching control already looks off, disabled, or one-page.
    */
   featureNotices: readonly FeatureNotice[];
 }

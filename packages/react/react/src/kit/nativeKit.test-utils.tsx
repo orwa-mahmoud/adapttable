@@ -118,6 +118,8 @@ import {
   createTreeToggle,
 } from "./controls";
 import { createDesktopTable, type KitDesktopPaint } from "./desktopTable";
+import { createFiltersControl } from "./filtersControl";
+import { FILTERS_CONTROL } from "./filtersRegion";
 import { createGroupHeader } from "./groupHeader";
 import { createMobileCards } from "./mobileCards";
 import { createRowActionButtons } from "./rowActions";
@@ -452,9 +454,37 @@ export const bulkActions = createAdapterBulkActionsFeature({
 /** Select the rows. */
 export const selection = createAdapterSelectionFeature(Checkbox);
 
+/** The toolbar's filters button, its popover anchored to it or around it. */
+const filtersControl = (filtersPopover: "anchor" | "wrap") => {
+  const FiltersControl = createFiltersControl({
+    FiltersButton: ({ elementRef, label, count, expanded, open, ...rest }) => (
+      <button
+        ref={elementRef}
+        type="button"
+        aria-expanded={expanded}
+        data-open={open}
+        data-count={count}
+        {...rest}
+      >
+        {label}
+      </button>
+    ),
+    filtersPopover,
+  });
+  return slotRender(FILTERS_CONTROL, (props) => <FiltersControl {...props} />);
+};
+const FILTERS_CONTROLS = {
+  anchor: filtersControl("anchor"),
+  wrap: filtersControl("wrap"),
+};
+
 /** A hand-built filter form, opened from the toolbar in a native dialog. */
-export const filters = (form: ReactNode): StaticTableFeature =>
+export const filters = (
+  form: ReactNode,
+  popover: "anchor" | "wrap" = "anchor"
+): StaticTableFeature =>
   extendFeature(coreFilters(form), [
+    FILTERS_CONTROLS[popover],
     slotRender(FILTER_POPOVER, (props) => (
       <>
         {props.children}
@@ -485,6 +515,7 @@ export const chipFilters = (
   defs: readonly FilterDef<Person>[]
 ): TableFeature<Person> =>
   extendFeature(coreFilters<Person>(defs), [
+    FILTERS_CONTROLS.anchor,
     slotRender(ACTIVE_FILTER_CHIPS, ({ chips, onClearAll }) => (
       <div data-adapttable-part="chips">
         {chips.map((chip) => (
@@ -755,50 +786,32 @@ export const search = createAdapterSearchFeature(({ input }) => (
   <input {...input} />
 ));
 
-/** The kit's toolbar, its filters popover anchored or wrapped. */
-const toolbarOf = (filtersPopover: "anchor" | "wrap") =>
-  createToolbar({
-    Frame: ({ start, search, controls }) => (
-      <div role="toolbar">
-        {start}
-        {search}
-        {controls}
-      </div>
-    ),
-    Button,
-    FiltersButton: ({ elementRef, label, count, expanded, open, ...rest }) => (
-      <button
-        ref={elementRef}
-        type="button"
-        aria-expanded={expanded}
-        data-open={open}
-        data-count={count}
-        {...rest}
-      >
-        {label}
-      </button>
-    ),
-    filtersPopover,
-    RowsPerPage: ({ label, value, options, onValueChange }) => (
-      <select
-        aria-label={label}
-        value={value}
-        onChange={(event) => onValueChange(Number(event.currentTarget.value))}
-      >
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </select>
-    ),
-  });
+/** The kit's toolbar. */
+const Toolbar = createToolbar({
+  Frame: ({ start, search, controls }) => (
+    <div role="toolbar">
+      {start}
+      {search}
+      {controls}
+    </div>
+  ),
+  Button,
+  RowsPerPage: ({ label, value, options, onValueChange }) => (
+    <select
+      aria-label={label}
+      value={value}
+      onChange={(event) => onValueChange(Number(event.currentTarget.value))}
+    >
+      {options.map((option) => (
+        <option key={option} value={option}>
+          {option}
+        </option>
+      ))}
+    </select>
+  ),
+});
 
-const kitOf = (
-  filtersPopover: "anchor" | "wrap",
-  showRowsPerPage = false
-): KitTable => {
-  const Toolbar = toolbarOf(filtersPopover);
+const kitOf = (showRowsPerPage = false): KitTable => {
   return {
     Frame: ({ rootProps, rootRef, announcers, toolbar, bars, main }) => (
       <div ref={rootRef} {...rootProps}>
@@ -822,10 +835,9 @@ const kitOf = (
 
 /** The ways a kit may set its toolbar up. */
 const KITS = {
-  anchor: kitOf("anchor"),
-  wrap: kitOf("wrap"),
-  paged: kitOf("anchor", true),
-  windowed: { ...kitOf("anchor"), windowsLongLists: true },
+  plain: kitOf(),
+  paged: kitOf(true),
+  windowed: { ...kitOf(), windowsLongLists: true },
 };
 
 /** The row the tests show. */
@@ -849,8 +861,8 @@ export type NativeTableProps = Partial<
   /** The address the table opens at. */
   readonly url?: string;
   /**
-   * Filters anchored to their button, wrapped around it, a page size too, or
-   * a kit that draws a window of a long list.
+   * The toolbar as it is, with a page size too, or a kit that draws a window
+   * of a long list.
    */
   readonly toolbarKit?: keyof typeof KITS;
   /** The columns as the host nests them, in place of {@link columns}. */
@@ -868,7 +880,7 @@ export function NativeTable({
   rows,
   columns,
   url = "",
-  toolbarKit = "anchor",
+  toolbarKit = "plain",
   columnTree,
   isLoading,
   endless,

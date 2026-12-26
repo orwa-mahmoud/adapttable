@@ -21,6 +21,10 @@ import type {
 } from "../features/tableFeature";
 import type { FiltersFormSlotProps } from "../filters/filterForm";
 import type { ActiveFilterChipsSlotProps } from "../filters/useActiveFilterChips";
+import {
+  FILTERS_CONTROL,
+  type FiltersControlProps,
+} from "../kit/filtersRegion";
 import type { AdapterFeatureComponent } from "./component";
 
 /**
@@ -35,6 +39,8 @@ export interface AdapterFiltersComponents {
   readonly ActiveFilterChips: AdapterFeatureComponent<ActiveFilterChipsSlotProps>;
   /** Drawer or sheet used on constrained layouts. */
   readonly FilterDrawer: AdapterFeatureComponent<FilterOverlaySlotProps>;
+  /** The toolbar's button and popover wiring, from `createFiltersControl`. */
+  readonly FiltersControl: AdapterFeatureComponent<FiltersControlProps>;
   /** Popover used beside a toolbar trigger. */
   readonly FilterPopover: AdapterFeatureComponent<FilterOverlaySlotProps>;
 }
@@ -92,6 +98,9 @@ function withFilterChrome(
   ) => TableFeature<TRow>
 ): RowTypedFactory<AdapterFiltersFeature> {
   const renders = [
+    slotRender(FILTERS_CONTROL, (props) =>
+      createElement(components.FiltersControl, props)
+    ),
     slotRender(FILTERS_FORM, (props) =>
       createElement(components.FiltersForm, props)
     ),

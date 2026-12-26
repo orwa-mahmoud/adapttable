@@ -27,6 +27,7 @@ describe("chrome order", () => {
     ).map((stage) => stage.id);
     expect(walk).toEqual([
       "edit-history",
+      "feature-notices",
       "grouping-live",
       "tree-live",
       "pinning-live",

@@ -11,6 +11,7 @@ import {
   type ChromeBodyDraw,
   type ChromeBodySlotProps,
   coreVirtualize,
+  FEATURE_NOTICES_RENDER,
   GROUPING_STATE,
   RowScrollContext,
   slotRender,
@@ -55,6 +56,7 @@ const DRAWS = [
   )),
   KEYED_WINDOW_RENDER,
   ANTD_ROW_WINDOW_RENDER,
+  FEATURE_NOTICES_RENDER,
 ];
 
 /**

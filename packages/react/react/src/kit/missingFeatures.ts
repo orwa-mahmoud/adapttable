@@ -16,6 +16,7 @@ import {
 } from "../features/slotKeys";
 import { QUERY_STRING_VIEW } from "../features/urlStateKey";
 import { CARDS_BODY } from "./cardsRegion";
+import { FILTERS_CONTROL } from "./filtersRegion";
 import { ROW_ACTIONS } from "./rowActionsRegion";
 import { ROW_CHECKBOX } from "./rowCheckboxRegion";
 import { SEARCH_FIELD } from "./searchRegion";
@@ -106,6 +107,32 @@ export function useUrlStateWarning(props: object): void {
             "`urlKey` and `urlAdapter` are not read from the table: pass them to the feature, `urlState({ key, adapter })`.",
           ];
     });
+  }, [composed, props]);
+}
+
+/**
+ * Say in development that a table without the kit's `filters()` was given
+ * filters, and name the feature.
+ *
+ * @param props - The table's props.
+ */
+export function useFiltersWarning<TRow>(props: KitTableProps<TRow>): void {
+  const composed = useFeatureSlotFilled(FILTERS_CONTROL);
+  useEffect(() => {
+    if (composed) return;
+    devWarn(() =>
+      missingFeature({
+        feature: "filters",
+        entry: "/filters",
+        uses: {
+          filters: props.filters,
+          // An aggregatable column's filter also names the totals it offers.
+          "column.filter": flattenColumns(props.columns).leaves.some(
+            (leaf) => leaf.filter && !leaf.aggregatable
+          ),
+        },
+      })
+    );
   }, [composed, props]);
 }
 
