@@ -145,6 +145,30 @@ describe("the NG-ZORRO Angular Columns menu", () => {
     expect(document.activeElement).toBe(button);
   });
 
+  it("closes on an Escape pressed elsewhere in the page", async () => {
+    const { part, open, settle } = await mount();
+    const elsewhere = document.body.appendChild(
+      document.createElement("button")
+    );
+    await open();
+    const button = part<HTMLButtonElement>("column-menu-button")!;
+    elsewhere.focus();
+    elsewhere.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        keyCode: 27,
+        bubbles: true,
+        cancelable: true,
+      })
+    );
+    await settle();
+    expect(part("column-menu-panel")).toBeNull();
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    button.click();
+    await settle();
+    expect(part("column-menu-panel")).not.toBeNull();
+  });
+
   it("closes from a portalled visibility button after hiding and restoring a column", async () => {
     const { element, part, headers, open, item, settle } = await mount();
     const trigger = part<HTMLButtonElement>("column-menu-button")!;

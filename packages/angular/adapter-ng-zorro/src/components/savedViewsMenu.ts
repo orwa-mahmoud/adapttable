@@ -77,6 +77,7 @@ import { OVERLAY_Z } from "./overlayPlacement";
         nz-popover
         [nzPopoverTrigger]="null"
         [nzPopoverVisible]="popover.open()"
+        (nzPopoverVisibleChange)="popover.visibleChange($event)"
         [nzPopoverBackdrop]="false"
         [nzPopoverContent]="content"
         [nzPopoverPlacement]="

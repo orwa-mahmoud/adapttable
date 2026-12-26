@@ -39,6 +39,7 @@ Menus and filter panels open in place and read clearly.
 - In Angular, the command palette opens above the menu, card or drawer it was opened from in Unstyled, Angular Aria, Taiga UI and both Bootstrap kits, an approval dialog above the assistant, and a select's list above the filter drawer in Taiga UI.
 - **Taiga UI and ngx-bootstrap**: menus open while the table is fullscreen.
 - The filter drawer's title and buttons sit on one line in Element Plus, NG-ZORRO, Taiga UI and ngx-bootstrap.
+- In NG-ZORRO, the Columns and saved views buttons open their menu on the first click after an Escape pressed elsewhere in the page closed it.
 - A filter with nothing chosen says so in MUI, Mantine and Ant Design.
 - The Columns menu shows a dash for a column with no total yet, so its first operation can be chosen.
 - A saved view's name starts at the row's edge and keeps its line on a narrow panel, with the delete buttons in one column.
