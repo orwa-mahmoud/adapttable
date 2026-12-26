@@ -6,8 +6,12 @@ export interface WritingStyle {
   readonly signals: boolean;
 }
 
-const DIRECTION = /["'`](?:asc|desc)["'`]$/;
-const STRING = /^(["'`])[^"'`$]*\1$/;
+/** A type written after a value: `"desc" as const`. */
+const TYPED = String.raw`(?:\s+(?:as|satisfies)\s+[\w$.]+)?`;
+const DIRECTION = new RegExp(
+  String.raw`["'\u0060](?:asc|desc)["'\u0060]${TYPED}$`
+);
+const STRING = new RegExp(String.raw`^(["'\u0060])[^"'\u0060$]*\1${TYPED}$`);
 const NOTHING = new Set(["", "undefined", "null", '""', "''", "void 0"]);
 /** A key that can be read twice: names and members. */
 const PATH = /^[\w$]+(?:[?!]?\.[\w$]+|!)*$/;

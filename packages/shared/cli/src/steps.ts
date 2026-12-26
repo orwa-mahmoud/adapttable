@@ -22,6 +22,8 @@ export interface StepResult {
     readonly edit: TextEdit;
   }[];
   readonly open: readonly OpenUsage[];
+  /** How many names it takes from another entry; none when absent. */
+  readonly movedImports?: number;
 }
 
 /** One breaking change's rewrite of a file. */
@@ -92,5 +94,9 @@ export function runSteps(
     return edited === text ? [] : [{ path, code: edited }];
   });
   const changed = code !== source || beside.length > 0;
-  return { code, changed, movedImports: 0, issues, beside };
+  const movedImports = results.reduce(
+    (total, step) => total + (step.movedImports ?? 0),
+    0
+  );
+  return { code, changed, movedImports, issues, beside };
 }

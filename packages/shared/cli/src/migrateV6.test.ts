@@ -494,12 +494,13 @@ import { selection } from "@adapttable/ng-zorro/selection";
   });
 
   it("takes row actions, pins and selection from the React kit the file draws with", () => {
-    const { code, issues } =
+    const { code, issues, movedImports } =
       migrate(`import { rowActions, rowPinning, selection, virtualize } from "@adapttable/react/features";
 import { DataTable } from "@adapttable/mui";
 const table = <DataTable data={PEOPLE} features={[rowActions(ACTIONS), rowPinning(), selection(), virtualize()]} />;
 `);
     expect(issues).toEqual([]);
+    expect(movedImports).toBe(3);
     expect(code)
       .toContain(`import { virtualize } from "@adapttable/react/features";
 import { rowActions } from "@adapttable/mui/row-actions";
@@ -702,6 +703,10 @@ describe("one sort shape", () => {
     [
       'const people = useFrontendData({ defaults: { limit: 10, sortBy: "name", sortDir: "desc" } });',
       'const people = useFrontendData({ defaults: { limit: 10, sortLevels: [{ key: "name", dir: "desc" }] } });',
+    ],
+    [
+      'useFrontendData({ defaults: { sortBy: "name" as const, sortDir: "desc" as const } });',
+      'useFrontendData({ defaults: { sortLevels: [{ key: "name" as const, dir: "desc" as const }] } });',
     ],
     [
       "useServerData({ onQueryChange: async ({ page, sortBy, sortDir }, { signal }) => load(page, sortBy, sortDir) });",

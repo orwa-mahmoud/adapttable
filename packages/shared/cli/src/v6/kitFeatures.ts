@@ -129,7 +129,7 @@ function kitImports(
   binding: string,
   kit: KitImport,
   entries: Entries
-): StepResult["edits"][number]["edit"][] {
+): ReturnType<typeof importEdits> {
   const routes = Object.fromEntries(
     Object.entries(entries).map(([name, entry]) => [
       name,
@@ -137,9 +137,7 @@ function kitImports(
     ])
   );
   const moves: ImportMoves = { redirects: {}, routes: { [binding]: routes } };
-  return importEdits(source, moves)
-    .filter(({ moved }) => moved > 0)
-    .map(({ start, end, text }) => ({ start, end, text }));
+  return importEdits(source, moves).filter(({ moved }) => moved > 0);
 }
 
 /** The binding's imports in a file that does not say which kit draws them. */
@@ -204,16 +202,24 @@ export const kitFeatures: MigrationStep = (host) => {
   const kits = kitsOf(host.imports);
   const edits: StepResult["edits"][number][] = [];
   const open: OpenUsage[] = [];
+  let movedImports = 0;
   for (const framework of FRAMEWORKS) {
     const binding = `${SCOPE}${framework}/features`;
     const drawnBy = kits.filter((each) => each.framework === framework);
     const [kit, ...others] = drawnBy;
     const entries = entriesOf(framework, drawnBy);
     if (own && kit && others.length === 0) {
-      for (const edit of kitImports(host.file.source, binding, kit, entries))
+      for (const { moved, ...edit } of kitImports(
+        host.file.source,
+        binding,
+        kit,
+        entries
+      )) {
         edits.push({ markup: own, edit });
+        movedImports += moved;
+      }
       open.push(...handMade(host, kit));
     } else open.push(...unplacedImports(host, binding, entries));
   }
-  return { edits, open };
+  return { edits, open, movedImports };
 };
