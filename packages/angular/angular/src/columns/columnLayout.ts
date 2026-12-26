@@ -64,7 +64,7 @@ export interface ColumnLayout<TRow> extends UseColumnLayoutResult<TRow> {
 
 /**
  * The column layout for a table's columns. A layout feature brings it to a
- * kit's table; `injectDataTable` calls it with the options it is given.
+ * kit's table, with what draws it there.
  *
  * @param columns - Every declared column.
  * @param options - The host's layout options.
@@ -85,6 +85,23 @@ export function columnLayoutFor<TRow>(
     /** Whether the reader may collapse a group to one column. */
     readonly collapsible: boolean;
   }
+): Signal<ColumnLayout<TRow>> {
+  return drawnColumnLayout(
+    COLUMN_LAYOUT_DRAWING,
+    columns,
+    options,
+    injector,
+    groups
+  );
+}
+
+/** {@link columnLayoutFor}, drawn with `drawing`. */
+export function drawnColumnLayout<TRow>(
+  drawing: ColumnLayoutDrawing,
+  columns: Signal<readonly ColumnDef<TRow>[]>,
+  options: ColumnLayoutOptions,
+  injector: Injector,
+  groups: Parameters<typeof columnLayoutFor<TRow>>[3]
 ): Signal<ColumnLayout<TRow>> {
   const resolvedGroups = groups ?? {
     columnGroups: computed(() => new Map()),
@@ -155,7 +172,7 @@ export function columnLayoutFor<TRow>(
       pinOffset: (key) => insets.get(key),
       reset: controller.reset,
       toggleColumnGroup: controller.toggleColumnGroup,
-      drawing: COLUMN_LAYOUT_DRAWING,
+      drawing,
     };
   });
 }

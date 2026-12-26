@@ -4506,7 +4506,10 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   carries no layout controller. `columnLayoutFor(columns, options, injector,
 groups)` builds that layout; the layout features file it under
   `FEATURE_IMPLEMENTATIONS.columnLayout`. The layout's `drawing`
-  (`ColumnLayoutDrawing`) paints its pins and resize handles and sizes a column to its content.
+  (`ColumnLayoutDrawing`) paints its pins and sizes a column to its content;
+  the one a layout feature brings also draws the resize handles of
+  `AdaptDesktopStructure`, and `injectDataTable`, for markup of your own, leaves
+  them out.
   `groupedHeader(plan, columns, table)` turns a grouped header plan into rows
   of `HeaderEntry` cells (`ColumnHeaderEntry` or `GroupHeaderEntry`); the column-group features file it under
   `FEATURE_IMPLEMENTATIONS.groupedHeader`.

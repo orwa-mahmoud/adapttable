@@ -329,7 +329,7 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
 
   /** A pinned cell's attributes, shifted past the leading rails. */
   protected shiftedPin(attrs: Attrs): Attrs {
-    return this.view().table.layout().drawing?.pastRails(attrs) ?? attrs;
+    return this.view().table.layout().drawing?.pastRails?.(attrs) ?? attrs;
   }
 
   /** Where a leading rail sticks once a data column is pinned to the start. */
