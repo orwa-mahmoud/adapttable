@@ -1,16 +1,26 @@
 <script setup lang="ts">
 import { DataTable } from "@adapttable/bootstrap-vue-next";
+import { cards } from "@adapttable/bootstrap-vue-next/cards";
 import { columnMenu } from "@adapttable/bootstrap-vue-next/column-menu";
 import { densityChooser } from "@adapttable/bootstrap-vue-next/density";
 import { fullscreen } from "@adapttable/bootstrap-vue-next/fullscreen";
+import { search } from "@adapttable/bootstrap-vue-next/search";
 import { selection } from "@adapttable/bootstrap-vue-next/selection";
+import { urlState } from "@adapttable/bootstrap-vue-next/url-state";
 import { BBadge, BButton } from "bootstrap-vue-next";
 import { h } from "vue";
 
 import type { Order } from "../workspace/data";
 import { BootstrapColorMode } from "./bootstrapColorMode";
 import KitShowcase from "./KitShowcase.vue";
-const features = [columnMenu(), densityChooser(), fullscreen()];
+const features = [
+  urlState({ key: "kit-bootstrap-vue-next-orders" }),
+  search(),
+  cards(),
+  columnMenu(),
+  densityChooser(),
+  fullscreen(),
+];
 const statusVariant = {
   Review: "warning",
   Ready: "success",

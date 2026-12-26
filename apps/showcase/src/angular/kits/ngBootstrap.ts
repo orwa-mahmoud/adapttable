@@ -11,6 +11,7 @@ import {
 /** The ng-bootstrap kit used by every Angular showcase body. */
 import { batchEditing } from "@adapttable/ng-bootstrap/batch-editing";
 import { bulkActions } from "@adapttable/ng-bootstrap/bulk-actions";
+import { cards } from "@adapttable/ng-bootstrap/cards";
 import { cellNavigation } from "@adapttable/ng-bootstrap/cell-navigation";
 import { cellSpan } from "@adapttable/ng-bootstrap/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/ng-bootstrap/column-groups";
@@ -49,11 +50,13 @@ import {
   AdaptSavedViewsPanel,
   savedViews,
 } from "@adapttable/ng-bootstrap/saved-views";
+import { search } from "@adapttable/ng-bootstrap/search";
 import { selection } from "@adapttable/ng-bootstrap/selection";
 import { selectionStats } from "@adapttable/ng-bootstrap/selection-stats";
 import { sidePanel } from "@adapttable/ng-bootstrap/side-panel";
 import { statusBar } from "@adapttable/ng-bootstrap/status-bar";
 import { tree } from "@adapttable/ng-bootstrap/tree";
+import { urlState } from "@adapttable/ng-bootstrap/url-state";
 import { virtualize } from "@adapttable/ng-bootstrap/virtualize";
 
 import type { ShowcaseKit } from "../showcaseKit";
@@ -75,6 +78,9 @@ export const kit = {
   connectionField: ShowcaseConnectionField,
   assistantSelect: AdaptAssistantLanguageChip,
   savedViewsPanel: AdaptSavedViewsPanel,
+  cards,
+  search,
+  urlState,
   bulkActions,
   cellNavigation,
   cellSpan,

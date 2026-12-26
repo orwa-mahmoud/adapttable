@@ -175,6 +175,7 @@
   useSavedViews,
 } from &quot;@adapttable/chakra&quot;;
 import { savedViews } from &quot;@adapttable/chakra/saved-views&quot;;
+import { urlState } from &quot;@adapttable/chakra/url-state&quot;;
 
 export function People({ rows, columns }) {
   const views = useSavedViews({
@@ -195,8 +196,10 @@ export function People({ rows, columns }) {
         data={rows}
         columns={columns}
         rowKey={(row) =&gt; row.id}
-        urlKey=&quot;v&quot;
-        features={[savedViews({ storageKey: &quot;people-views&quot; })]}
+        features={[
+          urlState({ key: &quot;v&quot; }),
+          savedViews({ storageKey: &quot;people-views&quot; }),
+        ]}
       /&gt;
     &lt;/&gt;
   );
@@ -230,7 +233,7 @@ export function People({ rows, columns }) {
           <li><a href="/react/demo/chakra/export/">Export and print in Chakra</a> — Browser files or cancellable server jobs — CSV, XLSX and PDF.</li>
           <li><a href="/react/demo/chakra/scale/">Row and column virtualization in Chakra</a> — 100k rows, 40 columns, virtualized rows and columns, sticky chrome.</li>
           <li><a href="/react/demo/chakra/tree/">Tree data in Chakra</a> — Nesting, chevrons, URL expansion, and host-owned tree moves.</li>
-          <li><a href="/react/demo/chakra/mobile-cards/">Mobile cards in Chakra</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/react/demo/chakra/mobile-cards/">Mobile cards in Chakra</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/react/demo/chakra/pivot/">Pivot tables in Chakra</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/react/demo/chakra/formulas/">Spreadsheet formulas in Chakra</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>
           <li><a href="/react/demo/chakra/rtl/">Right-to-left Chakra data table</a> — Arabic strings, a flipped axis, and a popover that opens from the right edge.</li>

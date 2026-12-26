@@ -47,7 +47,6 @@ interface Person {
     [columns]="columns"
     [rowKey]="rowKey"
     [features]="features"
-    [urlSync]="false"
     tableLabel="People"
   />`,
 })

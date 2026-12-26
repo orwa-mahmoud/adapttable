@@ -108,6 +108,10 @@ const primarySidebar = [
     label: "Migrating",
     items: [
       {
+        label: "From AdaptTable v5",
+        slug: "migrate-from-v5",
+      },
+      {
         label: "From AdaptTable v4",
         slug: "migrate-from-v4",
       },
@@ -178,7 +182,8 @@ export const sidebar = [
         ],
       },
       { label: "Vue feature composition", slug: "vue/features" },
-      { label: "Vue table sorting and search", slug: "vue/sorting" },
+      { label: "Vue table sorting", slug: "vue/sorting" },
+      { label: "Vue table search", slug: "vue/search" },
       {
         label: "Vue table pagination and infinite loading",
         slug: "vue/pagination",
@@ -191,6 +196,7 @@ export const sidebar = [
         label: "Responsive Vue tables and mobile cards",
         slug: "vue/mobile-cards",
       },
+      { label: "Vue table URL state", slug: "vue/url-state" },
       {
         label: "Vue reactive data sources and data tiers",
         slug: "vue/data-tiers",

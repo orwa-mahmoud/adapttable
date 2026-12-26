@@ -122,7 +122,7 @@ written by hand.
 #### What the query carries, and how it grows
 
 Every server source receives one consolidated `TableQuery`: `page`, `limit`,
-`search`, `sortBy`, `sortDir`, `sortLevels` and `filters`.
+`search`, `sortLevels` and `filters`.
 
 That is the whole baseline, and it will not change. Capabilities beyond it —
 grouping, aggregates, nested filter trees, facet counts, cursor pagination —
@@ -144,7 +144,7 @@ useServerData({
 });
 ```
 
-Declare nothing and nothing changes: the query arrives with exactly the seven
+Declare nothing and nothing changes: the query arrives with exactly the five
 baseline fields, so an endpoint written before a capability existed keeps
 working untouched. Declare a capability and its field starts arriving.
 
@@ -249,7 +249,7 @@ rows the table shows stay the ones in `data`.
   desktop, infinite scroll on mobile.
 - **Server**: `useServerData` owns page, page size, debounced search, sort,
   and filter state (URL-synced), and emits ONE consolidated `TableQuery` —
-  `{ page, limit, search, sortBy, sortDir, sortLevels, filters }` — per real
+  `{ page, limit, search, sortLevels, filters }` — per real
   change, **including once on mount with the URL-restored values**. Your only
   job is to fetch and hand back `rows` + `total`. The mount query goes out
   while the server engine is still loading.

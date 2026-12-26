@@ -401,8 +401,9 @@ grouping/tree rows, grouping the source cannot perform, `exportCsv()` with
 `FeatureNotice` items (`FeatureNoticeKind` is the union). They live on
 `StatusBarChromeProps.notices` and `TableChrome.featureNotices`, and they
 render in the status strip whenever `statusBar()` or `selectionStats()` is
-composed — row and selected counts need `statusBar()`. The table's root
-element always carries the active kinds in `data-adapttable-notices`.
+composed — row and selected counts need `statusBar()`. The root element of a
+table that composes one of those features carries the active kinds in
+`data-adapttable-notices`.
 
 `print(onPrint, { button: true })` adds a Print button beside the view controls. It needs two
 things, not one: the handler, and `{ button: true }` as the second argument to draw the
@@ -495,7 +496,7 @@ import { standardFeatures } from "@adapttable/mantine/preset";
 `standardFeatures()` includes `densityChooser()` — the toggle works with no
 `density` or `onDensityChange` from the host. The feature owns uncontrolled
 state, starts at `defaultDensity` (`"comfortable"` unless you set it) and keeps
-the choice in the URL beside sort and filters. To control density yourself, pass `density`
+the choice in the URL beside sort and filters when the table composes `urlState()`. To control density yourself, pass `density`
 as the source of truth and `onDensityChange` to observe requests:
 
 ```tsx

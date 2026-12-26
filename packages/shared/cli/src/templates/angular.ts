@@ -2,6 +2,8 @@ import type { Kit, KitInfo } from "../detect";
 import {
   columnRows,
   DOCS_ORIGIN,
+  featureCalls,
+  featureImports,
   type FrameworkTemplate,
   peopleRows,
   personInterface,
@@ -13,7 +15,7 @@ function component(info: KitInfo): string {
 import { Component } from "@angular/core";
 import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "${info.adapter}";
-
+${featureImports(info)}
 ${personInterface()}
 @Component({
   selector: "people-table",
@@ -24,6 +26,7 @@ ${personInterface()}
       [data]="people"
       [columns]="columns"
       [rowKey]="rowKey"
+      [features]="features"
     />
   \`,
 })
@@ -35,6 +38,7 @@ ${peopleRows("    ")}  ];
 ${columnRows("    ")}  ];
 
   readonly rowKey = (row: Person) => row.id;
+  readonly features = [${featureCalls()}];
 }
 `;
 }

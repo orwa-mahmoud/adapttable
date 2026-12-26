@@ -11,6 +11,7 @@ import { Component } from "@angular/core";
 import type { ColumnDef } from "@adapttable/angular";
 import { sparklineColumn } from "@adapttable/angular/sparkline";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { cards } from "@adapttable/angular-unstyled/cards";
 
 interface Service {
   id: string;
@@ -28,10 +29,12 @@ interface Service {
       [columns]="columns"
       [rowKey]="rowKey"
       tableLabel="Service traffic"
+      [features]="features"
     />
   `,
 })
 export class ServiceTable {
+  readonly features = [cards()];
   readonly services: Service[] = [
     { id: "api", name: "API", requests: [20, 26, 19, 34, 42] },
   ];

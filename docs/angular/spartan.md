@@ -60,7 +60,6 @@ interface Person {
     [columns]="columns"
     [rowKey]="rowKey"
     [features]="features"
-    [urlSync]="false"
   />`,
 })
 export class PeopleTable {

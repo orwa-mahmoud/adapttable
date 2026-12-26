@@ -269,7 +269,6 @@ export function AgentApprovalDemo({ dark }: Readonly<{ dark: boolean }>) {
             data={rows}
             columns={COLUMNS}
             rowKey={(row: LabRow) => row.id}
-            urlSync={false}
             features={features}
             classNames={kitClassNames(kit)}
           />

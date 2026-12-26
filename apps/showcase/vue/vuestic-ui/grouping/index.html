@@ -183,6 +183,7 @@
 import type { ColumnDef } from &quot;@adapttable/vue&quot;;
 import { DataTable } from &quot;@adapttable/vuestic-ui&quot;;
 import { groupingPanel } from &quot;@adapttable/vuestic-ui/grouping-panel&quot;;
+import { urlState } from &quot;@adapttable/vuestic-ui/url-state&quot;;
 
 defineProps&lt;{ rows: readonly Person[] }&gt;();
 
@@ -193,7 +194,10 @@ const columns: ColumnDef&lt;Person&gt;[] = [
   { key: &quot;budget&quot;, aggregatable: { operations: [&quot;sum&quot;, &quot;avg&quot;] } },
 ];
 const rowKey = (row: Person) =&gt; row.id;
-const features = [groupingPanel([&quot;team&quot;, &quot;status&quot;])];
+const features = [
+  groupingPanel([&quot;team&quot;, &quot;status&quot;]),
+  urlState({ key: &quot;g&quot; }),
+];
 &lt;/script&gt;
 
 &lt;template&gt;
@@ -201,7 +205,6 @@ const features = [groupingPanel([&quot;team&quot;, &quot;status&quot;])];
     :data=&quot;rows&quot;
     :columns=&quot;columns&quot;
     :row-key=&quot;rowKey&quot;
-    url-key=&quot;g&quot;
     :features=&quot;features&quot;
   /&gt;
 &lt;/template&gt;</code></pre>
@@ -237,7 +240,7 @@ const features = [groupingPanel([&quot;team&quot;, &quot;status&quot;])];
           <li><a href="/vue/demo/vuestic-ui/export/">CSV export in Vuestic UI</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/vue/demo/vuestic-ui/scale/">Row and column virtualization in Vuestic UI</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/vue/demo/vuestic-ui/tree/">Tree data in Vuestic UI</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/vue/demo/vuestic-ui/mobile-cards/">Mobile cards in Vuestic UI</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/vue/demo/vuestic-ui/mobile-cards/">Mobile cards in Vuestic UI</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/vue/demo/vuestic-ui/pivot/">Pivot tables in Vuestic UI</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/vue/demo/vuestic-ui/saved-views/">Saved views in Vuestic UI</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/vue/demo/vuestic-ui/formulas/">Spreadsheet formulas in Vuestic UI</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

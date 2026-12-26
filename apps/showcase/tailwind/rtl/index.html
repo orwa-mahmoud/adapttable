@@ -170,6 +170,7 @@
         <p><code>locale=&quot;ar&quot;</code> sets the strings and the direction. The table and the popover are Tailwind.</p>
         <h2>The code</h2>
         <pre><code>import { DataTable } from &quot;@adapttable/unstyled&quot;;
+import { filters } from &quot;@adapttable/unstyled/filters&quot;;
 
 export function People({ rows, columns }) {
   return (
@@ -178,7 +179,11 @@ export function People({ rows, columns }) {
       columns={columns}
       rowKey={(row) =&gt; row.id}
       locale=&quot;ar&quot;
-      filtersMode=&quot;popover&quot;
+      features={[
+        filters([{ key: &quot;name&quot;, type: &quot;text&quot;, label: &quot;الاسم&quot; }], {
+          mode: &quot;popover&quot;,
+        }),
+      ]}
     /&gt;
   );
 }</code></pre>
@@ -211,7 +216,7 @@ export function People({ rows, columns }) {
           <li><a href="/react/demo/tailwind/export/">Export and print in Tailwind</a> — Browser files or cancellable server jobs — CSV, XLSX and PDF.</li>
           <li><a href="/react/demo/tailwind/scale/">Row and column virtualization in Tailwind</a> — 100k rows, 40 columns, virtualized rows and columns, sticky chrome.</li>
           <li><a href="/react/demo/tailwind/tree/">Tree data in Tailwind</a> — Nesting, chevrons, URL expansion, and host-owned tree moves.</li>
-          <li><a href="/react/demo/tailwind/mobile-cards/">Mobile cards in Tailwind</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/react/demo/tailwind/mobile-cards/">Mobile cards in Tailwind</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/react/demo/tailwind/pivot/">Pivot tables in Tailwind</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/react/demo/tailwind/saved-views/">Saved views in Tailwind</a> — Name an arrangement, share it as a link, manage the list in place.</li>
           <li><a href="/react/demo/tailwind/formulas/">Spreadsheet formulas in Tailwind</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

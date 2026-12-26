@@ -119,13 +119,12 @@ undefined`. It runs for an expanded row and returns that row's nested
 `table` receives a `NestedTableDefaults` — the props a table inside a row
 needs:
 
-| Field        | Value                                  | Why                                                                                              |
-| ------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `urlSync`    | `false`                                | Two tables writing `?page=` to one URL overwrite each other.                                     |
-| `searchable` | `false`                                | A second search box inside a row reads as chrome. Pass `searchable` after the spread to keep it. |
-| `density`    | the parent's `density` prop            | The child matches the parent.                                                                    |
-| `labels`     | the parent's `labels` prop             | The child is localized like the parent.                                                          |
-| `tableLabel` | `label`, or `"Row details"` if omitted | The inner table's accessible name — the same string names the region around it.                  |
+| Field        | Value                                  | Why                                                                                                                       |
+| ------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `searchable` | `false`                                | A second search box inside a row reads as chrome. To keep one, compose `search()` and pass `searchable` after the spread. |
+| `density`    | the parent's `density` prop            | The child matches the parent.                                                                                             |
+| `labels`     | the parent's `labels` prop             | The child is localized like the parent.                                                                                   |
+| `tableLabel` | `label`, or `"Row details"` if omitted | The inner table's accessible name — the same string names the region around it.                                           |
 
 `"Row details"` is a fixed English fallback, not a translated label. Give
 every nested table a `label`, named after the row it belongs to ("Orders
@@ -205,7 +204,7 @@ on a phone. See [mobile cards](./mobile.md).
 
 ## URL state and saved views
 
-The inner table never writes the URL (`urlSync: false`), and its sort,
+The inner table composes no `urlState()`, so it never writes the URL: its sort,
 page and filters are local to that mount. Which rows are expanded is not
 URL state either: `defaultExpandedRowIds` sets the first render, and the
 reader's toggles live in memory unless your app holds them with

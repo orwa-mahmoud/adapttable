@@ -8,6 +8,7 @@ Search and sorting are built into the native Vue table. Mark individual columns 
 <script setup lang="ts">
 import { shallowRef } from "vue";
 import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { multiSort } from "@adapttable/vue-unstyled/multi-sort";
 
 interface Person {
@@ -24,7 +25,7 @@ const columns: ColumnDef<Person>[] = [
   { key: "score", sortable: true },
 ];
 const rowKey = (row: Person) => row.id;
-const features = [multiSort()];
+const features = [urlState({ key: "people" }), multiSort()];
 </script>
 
 <template>
@@ -33,9 +34,8 @@ const features = [multiSort()];
     :columns="columns"
     :row-key="rowKey"
     table-label="People"
-    url-key="people"
     :features="features"
-    :defaults="{ sortBy: 'name', sortDir: 'asc' }"
+    :defaults="{ sortLevels: [{ key: 'name', dir: 'asc' }] }"
   />
 </template>
 ```

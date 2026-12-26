@@ -11,6 +11,9 @@ import {
   DataTable,
   type DataTableHandle,
 } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
+import { search } from "@adapttable/vue-unstyled/search";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 import {
   agentApproval,
   tableAssistant,
@@ -159,8 +162,8 @@ const presentation: TableFeature<Order> = {
       () =>
         JSON.stringify([
           source.value.search,
-          source.value.sortBy,
-          source.value.sortDir,
+          source.value.sortLevels[0]?.key,
+          source.value.sortLevels[0]?.dir,
           source.value.page,
           source.value.limit,
           source.value.groupBy,
@@ -294,6 +297,9 @@ const edit = editing<Order>((original, key, value) => {
   message.value = `${text.value.saved} ${original.id}.`;
 });
 const features = computed(() => [
+  urlState({ key: orderUrlKey }),
+  search(),
+  cards(),
   selection({
     selectedIds: selected,
     onSelectionChange: (ids) => {
@@ -584,8 +590,6 @@ function restore(): void {
         :force-mobile="mobile"
         :defaults="{ limit: 6 }"
         :default-column-layout="{ pinned: { id: 'start', amount: 'end' } }"
-        :url-key="orderUrlKey"
-        :url-sync="true"
         :search-debounce-ms="0"
         :table-label="text.orders"
       >

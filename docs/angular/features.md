@@ -66,6 +66,8 @@ const features = standardFeatures();
 
 The zero-argument preset contains exactly:
 
+- `urlState()`, `search()` and `cards()` — the view in the address bar, the search
+  box and the phone cards
 - `columnMenu()`, `resizableColumns()` and `fitColumns()` — the column-layout
   family
 - `densityChooser()`
@@ -76,7 +78,8 @@ The zero-argument preset contains exactly:
 - `statusBar()`
 - `headerFilters()`
 
-Its optional `grouping`, `bulkActions`, `filters` and `savedViews` options add
+`urlState` takes the options of [`urlState()`](./url-state.md), or `false` for a
+table that keeps its view in memory. Its optional `grouping`, `bulkActions`, `filters` and `savedViews` options add
 the corresponding configured factories; `filters` brings the filtering
 family. For example, `standardFeatures({ grouping: "department" })` adds
 grouping by that column. The preset returns an ordinary array, so append

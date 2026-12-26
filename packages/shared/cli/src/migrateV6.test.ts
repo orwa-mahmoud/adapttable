@@ -23,9 +23,9 @@ export function People() {
 }
 `)
     ).toBe(`import { DataTable, type ColumnDef } from "@adapttable/mantine";
-import { urlState } from "@adapttable/mantine/url-state";
-import { search } from "@adapttable/mantine/search";
 import { cards } from "@adapttable/mantine/cards";
+import { search } from "@adapttable/mantine/search";
+import { urlState } from "@adapttable/mantine/url-state";
 
 export function People() {
   return <DataTable data={PEOPLE} columns={columns} rowKey={(r) => r.id} features={[urlState(), search(), cards()]} />;
@@ -80,8 +80,8 @@ export const People = () => (
 );
 `)
     ).toBe(`import { DataTable } from "@adapttable/mui"; // or antd
-import { urlState } from "@adapttable/mui/url-state";
 import { cards } from "@adapttable/mui/cards";
+import { urlState } from "@adapttable/mui/url-state";
 export const People = () => (
   <DataTable
     data={PEOPLE}
@@ -217,6 +217,93 @@ export const Table = styled(DataTable);
   });
 });
 
+describe("a second run", () => {
+  const PROPS = [
+    ["urlKey", "'left'"],
+    ["urlSync", "false"],
+    ["searchable", "false"],
+    ["forceMobile", "false"],
+    ["source", "source"],
+  ] as const;
+  const LISTS = [
+    "[]",
+    "[selection()]",
+    "[densityChooser()]",
+    "[selectionStats()]",
+    "standardFeatures()",
+    "shared",
+  ];
+  /** Every choice of the props, by the bits of a number, as a tag has them. */
+  const chosen = (write: (name: string, value: string) => string) =>
+    Array.from({ length: 2 ** PROPS.length }, (_, bits) =>
+      PROPS.filter((_prop, index) => (bits >> index) % 2 === 1)
+        .map(([name, value]) => write(name, value))
+        .join(" ")
+    );
+  const jsx = chosen((name, value) => `${name}={${value}}`);
+  const react = (tables: readonly string[]) =>
+    [
+      'import { DataTable } from "@adapttable/mui";',
+      'import { shared } from "./shared";',
+      ...tables.map(
+        (props, index) =>
+          `const t${String(index)} = <DataTable data={PEOPLE} ${props} />;`
+      ),
+      "",
+    ].join("\n");
+  const vue = chosen((name, value) => `:${name}="${value}"`).map(
+    (props) => `<script setup>
+import { DataTable } from "@adapttable/quasar";
+</script>
+<template><DataTable :data="rows" ${props} /></template>
+`
+  );
+  const angular = chosen((name, value) => `[${name}]="${value}"`).map(
+    (props) => `import { AdaptDataTable } from "@adapttable/ng-zorro";
+@Component({ template: \`<adapt-data-table [data]="rows" ${props} />\` })
+export class People {
+  readonly rows = [];
+}
+`
+  );
+
+  it.each([
+    ["a React table", jsx.map((props) => react([props]))],
+    [
+      "a React table with features",
+      LISTS.flatMap((list) =>
+        jsx.map((props) => react([`${props} features={${list}}`]))
+      ),
+    ],
+    [
+      "two React tables",
+      jsx.flatMap((left) => jsx.map((right) => react([left, right]))),
+    ],
+    ["a Vue table", vue],
+    ["an Angular table", angular],
+  ])("changes nothing in %s, whatever the props", (_, sources) => {
+    const unstable = sources.filter((source) => {
+      const { code } = migrate(source);
+      return migrate(code).code !== code;
+    });
+    expect(unstable).toEqual([]);
+  });
+
+  it("finds in the file that a table keeps its view in memory", () => {
+    const { code } = migrate(
+      react(["urlSync={false} searchable={false} forceMobile={false}"])
+    );
+    expect(code).toContain(
+      `from "@adapttable/mui";
+// AdaptTable v6: a table without urlState() keeps its view in memory.
+`
+    );
+    expect(code).toContain(
+      "<DataTable data={PEOPLE} searchable={false} forceMobile={false} />"
+    );
+  });
+});
+
 describe("the features a Vue table gains", () => {
   it("declares the list in the script of a table that had none", () => {
     expect(
@@ -231,10 +318,10 @@ const rows = [];
 `)
     ).toBe(`<script setup lang="ts">
 import { DataTable } from "@adapttable/quasar";
-import { urlState } from "@adapttable/quasar/url-state";
-import { search } from "@adapttable/quasar/search";
 import { cards } from "@adapttable/quasar/cards";
 import { multiSort } from "@adapttable/quasar/multi-sort";
+import { search } from "@adapttable/quasar/search";
+import { urlState } from "@adapttable/quasar/url-state";
 const rows = [];
 const features = [urlState({ key: "left" }), search(), cards(), multiSort()];
 </script>
@@ -257,16 +344,68 @@ const side = ref("left");
     );
   });
 
-  it("names a list in the script that cannot read a ref of the template", () => {
+  it("takes the kit's own selection in place of the binding's", () => {
+    const code = expectSettled(`<script setup>
+import { bulkActions, collapsibleColumnGroups, selection } from "@adapttable/vue/features";
+import { DataTable } from "@adapttable/quasar";
+const features = [selection(), bulkActions([]), collapsibleColumnGroups()];
+</script>
+<template><DataTable :data="rows" :features="features" /></template>
+`);
+    expect(code)
+      .toContain(`import { bulkActions } from "@adapttable/quasar/bulk-actions";
+import { collapsibleColumnGroups } from "@adapttable/quasar/column-groups";
+import { selection } from "@adapttable/quasar/selection";
+`);
+    expect(code).not.toContain("@adapttable/vue/");
+  });
+
+  it("names a feature that uses the strip or the filters without the kit's", () => {
+    const { issues, changed } =
+      migrate(`import { extendFeature, slotRender, STATUS_BAR } from "@adapttable/vue/adapter";
+export const strip = mine([slotRender(STATUS_BAR, draw)]);
+export const beside = extendFeature(statusBar(), [slotRender(STATUS_BAR, draw)]);
+export const engine = { id: "mine", apply: () => ({ filterEngine: own }) };
+`);
+    expect(changed).toBe(false);
+    expect(issues.map(({ line, message }) => [line, message])).toEqual([
+      [2, expect.stringContaining("statusBar()")],
+      [4, expect.stringContaining("filters()")],
+    ]);
+  });
+
+  it("keeps the row checkboxes beside column checkboxes", () => {
+    const code = expectSettled(`<script setup>
+import { DataTable } from "@adapttable/quasar";
+const features = [columnSelectionCheckbox()];
+</script>
+<template><DataTable :data="rows" :features="features" /></template>
+`);
+    expect(code).toContain("cards(), selection(), columnSelectionCheckbox()]");
+  });
+
+  it("hands urlState() a ref the template binds", () => {
+    const code = expectSettled(`<script setup>
+import { DataTable } from "@adapttable/quasar";
+const side = ref("left");
+const { adapter } = useRouterAddress();
+const features = [selection()];
+</script>
+<template><DataTable :data="rows" :url-key="side" :url-adapter="adapter" :features="features" /></template>
+`);
+    expect(code).toContain("urlState({ key: side, adapter })");
+  });
+
+  it("names a preset in the script, whose options read no ref", () => {
     const { issues, changed } = migrate(`<script setup>
 import { DataTable } from "@adapttable/quasar";
 const side = ref("left");
-const features = [selection()];
+const features = standardFeatures();
 </script>
 <template><DataTable :data="rows" :url-key="side" :features="features" /></template>
 `);
     expect(changed).toBe(false);
-    expect(issues[0]?.message).toContain("the value of urlKey cannot be read");
+    expect(issues[0]?.message).toContain("cannot write it there");
   });
 
   it("writes the features of a render call among its props", () => {
@@ -330,6 +469,188 @@ export class People {${body}}
       '<adapt-data-table [data]="rows" [searchable]="defaults().searchable" [features]="features" />'
     );
     expect(code).toContain("features = [cards()];");
+  });
+
+  it("takes the kit's own selection in place of the binding's", () => {
+    const code = expectSettled(`import {
+  type AdaptTableFeature,
+  bulkActions,
+  selection,
+} from "@adapttable/angular/features";
+import { AdaptDataTable } from "@adapttable/ng-zorro";
+@Component({ template: \`<adapt-data-table [data]="rows" [features]="features" />\` })
+export class People {
+  readonly features = [selection(), bulkActions([])];
+}
+`);
+    expect(code)
+      .toContain(`import { type AdaptTableFeature } from "@adapttable/angular/features";
+import { bulkActions } from "@adapttable/ng-zorro/bulk-actions";
+import { selection } from "@adapttable/ng-zorro/selection";
+`);
+    expect(code).toContain(
+      "[urlState(), search(), cards(), selection(), bulkActions([])]"
+    );
+  });
+
+  it("takes row actions, pins and selection from the React kit the file draws with", () => {
+    const { code, issues } =
+      migrate(`import { rowActions, rowPinning, selection, virtualize } from "@adapttable/react/features";
+import { DataTable } from "@adapttable/mui";
+const table = <DataTable data={PEOPLE} features={[rowActions(ACTIONS), rowPinning(), selection(), virtualize()]} />;
+`);
+    expect(issues).toEqual([]);
+    expect(code)
+      .toContain(`import { virtualize } from "@adapttable/react/features";
+import { rowActions } from "@adapttable/mui/row-actions";
+import { rowPinning } from "@adapttable/mui/row-pinning";
+import { selection } from "@adapttable/mui/selection";
+`);
+  });
+
+  it("names the binding's row actions in a file that names no kit", () => {
+    const source = `import { rowActions } from "@adapttable/react/features";
+export const features = [rowActions(ACTIONS)];
+`;
+    const { code, issues } = migrate(source);
+    expect(code).toBe(source);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toContain("@adapttable/<kit>/row-actions");
+  });
+
+  it("takes grouping from antd, and leaves another kit's import alone", () => {
+    const file = (
+      kit: string
+    ) => `import { grouping } from "@adapttable/react/features";
+import { DataTable } from "${kit}";
+const table = <DataTable data={PEOPLE} features={[grouping("team")]} />;
+`;
+    const antd = migrate(file("@adapttable/antd"));
+    expect(antd.issues).toEqual([]);
+    expect(antd.code).toContain(
+      'import { grouping } from "@adapttable/antd/grouping";'
+    );
+    expect(antd.code).not.toContain("@adapttable/react/features");
+    expect(migrate(antd.code).changed).toBe(false);
+    const mui = migrate(file("@adapttable/mui"));
+    expect(mui.code).toContain(
+      'import { grouping } from "@adapttable/react/features";'
+    );
+    expect(mui.issues).toEqual([]);
+  });
+
+  it("takes a Vue table's row actions and pins from its kit", () => {
+    const { code, issues } =
+      migrate(`import { rowActions, rowPinning, virtualize } from "@adapttable/vue/features";
+import { DataTable } from "@adapttable/vuetify";
+const table = h(DataTable, { data, features: [rowActions([]), rowPinning(), virtualize()] });
+`);
+    expect(issues).toEqual([]);
+    expect(code)
+      .toContain(`import { virtualize } from "@adapttable/vue/features";
+import { rowActions } from "@adapttable/vuetify/row-actions";
+import { rowPinning } from "@adapttable/vuetify/row-pinning";
+`);
+  });
+
+  it("names row actions written as props of a Vue table", () => {
+    const messages = (template: string) =>
+      migrate(`<script setup lang="ts">
+import { DataTable } from "@adapttable/quasar";
+</script>
+
+<template>
+  ${template}
+</template>
+`).issues.map(({ line, message }) => [line, message]);
+    expect(
+      messages('<DataTable :data="rows" :on-delete-row="remove" />')
+    ).toEqual([[6, expect.stringContaining("onDeleteRow")]]);
+    expect(messages('<DataTable :data="rows" />')).toEqual([]);
+  });
+
+  it("names the binding's grouping where the kit may be antd", () => {
+    const alone =
+      migrate(`import { groupingPanel } from "@adapttable/react/features";
+export const features = [groupingPanel(["team"])];
+`);
+    expect(alone.issues.map(({ line }) => line)).toEqual([1]);
+    expect(alone.issues[0]?.message).toContain("/grouping-panel");
+  });
+
+  it("names a feature that fills the status strip without the kit's", () => {
+    const source = (
+      feature: string
+    ) => `import { slotRender, STATUS_BAR } from "@adapttable/angular/adapter";
+import { extendFeature } from "@adapttable/angular/features";
+export const strip = ${feature};
+`;
+    const own = migrate(source("mine([slotRender(STATUS_BAR, () => Mine)])"));
+    expect(own.changed).toBe(false);
+    expect(own.issues.map(({ line }) => line)).toEqual([3]);
+    expect(own.issues[0]?.message).toContain("extendFeature(statusBar()");
+    const extended = source(
+      "extendFeature(statusBar(), [slotRender(STATUS_BAR, () => Mine)])"
+    );
+    expect(migrate(extended).issues).toEqual([]);
+  });
+
+  it("names filters set by a patch in a file without the kit's filters", () => {
+    const file = (imports: string) =>
+      migrate(`import { feature } from "@adapttable/angular/features";
+import { AdaptDataTable } from "@adapttable/ng-zorro";
+${imports}
+@Component({ template: \`<adapt-data-table [data]="rows" [features]="features" />\` })
+export class People {
+  readonly features = [feature("mine", { filters: DEFS })];
+}
+`).issues.map(({ message }) => message);
+    expect(file("")).toEqual([
+      expect.stringContaining("filters() from @adapttable/ng-zorro/filters"),
+    ]);
+    expect(
+      file('import { filters } from "@adapttable/ng-zorro/filters";')
+    ).toEqual([]);
+  });
+
+  it("takes the kit's row pins, and names actions written by hand", () => {
+    const { code, issues } =
+      migrate(`import { rowPinning } from "@adapttable/angular/features";
+import { AdaptDataTable } from "@adapttable/ng-zorro";
+const mine = { id: "mine", apply: () => ({ rowActions: ACTIONS }) };
+const plain = { id: "plain", apply: () => ({ density: "compact" }) };
+const open = { id: "row-detail", apply: () => ({ renderRowDetail: draw }) };
+@Component({ template: \`<adapt-data-table [data]="rows" [features]="features" />\` })
+export class People {
+  readonly features = [rowPinning(), mine, plain];
+}
+`);
+    expect(code).toContain(
+      'import { rowPinning } from "@adapttable/ng-zorro/row-pinning";'
+    );
+    expect(issues.map(({ line }) => line)).toEqual([3, 5]);
+    expect(issues[0]?.message).toContain(
+      "rowActions() from @adapttable/ng-zorro/row-actions"
+    );
+    expect(issues[1]?.message).toContain(
+      "rowDetail() from @adapttable/ng-zorro/row-detail"
+    );
+  });
+
+  it("names a hand-made feature that selects rows", () => {
+    const { issues } =
+      migrate(`import { feature } from "@adapttable/angular/features";
+import { AdaptDataTable } from "@adapttable/ng-zorro";
+@Component({ template: \`<adapt-data-table [data]="rows" [features]="features" />\` })
+export class People {
+  readonly features = [feature("pick", { selectable: true })];
+}
+`);
+    expect(issues.map(({ message }) => message)).toEqual([
+      expect.stringContaining(
+        "selection() from @adapttable/ng-zorro/selection"
+      ),
+    ]);
   });
 
   it("reads a member the options name after it is declared", () => {
@@ -399,6 +720,14 @@ describe("one sort shape", () => {
       'const { setSortLevels } = useFrontendData({ data });\nsetSortLevels([{ key: "name", dir: "asc" }]);',
     ],
     [
+      "useTableContextMenu({ sortBy: table.sortBy, sortDir: table.sortDir, labels });",
+      "useTableContextMenu({ sortLevels: table.sortLevels, labels });",
+    ],
+    [
+      "engine.configure({ sortBy: source.value.sortBy, sortDir: source.value.sortDir });",
+      "engine.configure({ sortLevels: source.value.sortLevels });",
+    ],
+    [
       'engine.dispatch({ type: "setSort", key: "name", dir: "desc" });',
       'engine.dispatch({ type: "setSortLevels", levels: [{ key: "name", dir: "desc" }] });',
     ],
@@ -454,6 +783,17 @@ const key = table.sortBy.value ?? source.value.sortBy;
 webMcpTools(session, { exposedTo: ["view.setSort", "rows.read"] });
 `).code
     ).toContain('["view.setSortLevels", "rows.read"]');
+    expect(
+      migrate(`import { toMcpTools } from "@adapttable/ai/mcp";
+const sort = tools.find(({ name }) => name === "orders__view_setSort");
+`).code
+    ).toContain('"orders__view_setSortLevels"');
+  });
+
+  it("renames the capability in a file that imports nothing", () => {
+    const { code } = migrate(`export const READ_ONLY = ["view.setSort"];\n`);
+    expect(code).toBe(`export const READ_ONLY = ["view.setSortLevels"];\n`);
+    expect(migrate(code).changed).toBe(false);
   });
 
   it("leaves the captions and the host's own state alone", () => {

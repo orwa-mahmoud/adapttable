@@ -86,7 +86,7 @@ const features = [
     onCollapsedGroupIdsChange: collapse.onCollapsedGroupIdsChange,
   }),
 ];
-// Use urlKey="people" on the table and its Saved Views configuration too.
+// Use urlState({ key: "people" }) on the table and its Saved Views configuration too.
 ```
 
 `UseGroupCollapseUrlStateOptions` extends `UrlSliceOptions` with optional
@@ -128,6 +128,7 @@ as well: `pnpm add @adapttable/vue`.
 <script setup lang="ts">
 import { useColumnLayoutUrlState } from "@adapttable/vue";
 import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { resizableColumns } from "@adapttable/vue-unstyled/resizable-columns";
 import { savedViews } from "@adapttable/vue-unstyled/saved-views";
 
@@ -143,6 +144,7 @@ const { layout, onLayoutChange, flush } = useColumnLayoutUrlState({
   urlKey: "people",
 });
 const features = [
+  urlState({ key: "people" }),
   resizableColumns(),
   savedViews({ storageKey: "people-views", flushViewState: flush }),
 ];
@@ -155,7 +157,6 @@ const features = [
     :row-key="rowKey"
     :features="features"
     :column-layout="layout"
-    url-key="people"
     @update:column-layout="onLayoutChange"
   />
 </template>

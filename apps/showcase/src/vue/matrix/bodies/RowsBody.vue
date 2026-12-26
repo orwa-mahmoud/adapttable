@@ -12,6 +12,7 @@ import {
   withDuplicatedPerson,
   withoutPerson,
 } from "../../../shared/rowsScenario";
+import { KitTable } from "../KitTable";
 import {
   peopleColumns,
   type Person,
@@ -55,8 +56,7 @@ const features = [...pageFeatures, ...chrome];
       }}</span>
     </div>
     <div class="mx-demo__body mx-scroll">
-      <component
-        :is="kit.DataTable"
+      <KitTable
         v-bind="TABLE_PRESENTATION"
         table-label="People"
         url-key="rows"

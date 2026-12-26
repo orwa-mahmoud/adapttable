@@ -11,6 +11,7 @@ import {
   pinnedTotals,
 } from "../../../shared/aggregationScenario";
 import { PEOPLE_GROUP_BY } from "../../../shared/groupingScenario";
+import { KitTable } from "../KitTable";
 import {
   FILTER_DEFS,
   PEOPLE_GROUPING,
@@ -51,8 +52,7 @@ const features = [...pageFeatures, ...chrome];
       <span class="hint">Filter the set and every total follows</span>
     </div>
     <div class="mx-demo__body">
-      <component
-        :is="kit.DataTable"
+      <KitTable
         v-bind="TABLE_PRESENTATION"
         table-label="People budgets"
         url-key="agg"

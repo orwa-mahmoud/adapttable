@@ -65,6 +65,7 @@ import {
 } from "../../../shared/aiDemo";
 import { demoTransport, UNSUPPORTED_REPLIES } from "../../../shared/aiScenario";
 import { vueHref } from "../routes";
+import { KitTable } from "../KitTable";
 import { useShowcaseKit } from "../showcaseKit";
 import AiConnectDialog from "./ai/AiConnectDialog.vue";
 import AiContextInspector from "./ai/AiContextInspector.vue";
@@ -410,8 +411,7 @@ const otherKits = builtAdapters("vue").map((other) => ({
     <!-- The direction lives on the table and the overlays it owns; the page
          around it stays as it is. -->
     <div class="ai-demo__stage" :dir="dir">
-      <component
-        :is="kit.DataTable"
+      <KitTable
         :key="tableGeneration"
         :data="rows"
         :columns="columns"

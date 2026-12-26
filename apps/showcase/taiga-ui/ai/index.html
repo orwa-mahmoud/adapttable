@@ -195,10 +195,10 @@ const transport: AssistantTransport = {
     if (!text.toLowerCase().includes(&quot;sort&quot;)) {
       return { text: &quot;Try: sort salaries highest first.&quot; };
     }
-    const key = &quot;view.setSort&quot;;
+    const key = &quot;view.setSortLevels&quot;;
     const result = await session.execute(
       key,
-      { key: &quot;salary&quot;, dir: &quot;desc&quot; },
+      { levels: [{ key: &quot;salary&quot;, dir: &quot;desc&quot; }] },
       session.manifest().viewRevision,
       crypto.randomUUID(),
       signal
@@ -217,7 +217,7 @@ const transport: AssistantTransport = {
   template: `
     &lt;adapt-data-table
       [data]=&quot;rows&quot; [columns]=&quot;columns&quot; [rowKey]=&quot;rowKey&quot;
-      [features]=&quot;features&quot; [urlSync]=&quot;false&quot;
+      [features]=&quot;features&quot;
     /&gt;
     &lt;adapt-table-assistant [props]=&quot;props()&quot; /&gt;
   `,
@@ -278,7 +278,7 @@ export class PeopleAssistant {
           <li><a href="/angular/demo/taiga-ui/export/">CSV export in Taiga UI</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/angular/demo/taiga-ui/scale/">Row and column virtualization in Taiga UI</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/angular/demo/taiga-ui/tree/">Tree data in Taiga UI</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/angular/demo/taiga-ui/mobile-cards/">Mobile cards in Taiga UI</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/angular/demo/taiga-ui/mobile-cards/">Mobile cards in Taiga UI</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/angular/demo/taiga-ui/pivot/">Pivot tables in Taiga UI</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/angular/demo/taiga-ui/saved-views/">Saved views in Taiga UI</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/angular/demo/taiga-ui/formulas/">Spreadsheet formulas in Taiga UI</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

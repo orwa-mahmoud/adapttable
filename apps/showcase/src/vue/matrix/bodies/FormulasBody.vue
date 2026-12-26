@@ -17,6 +17,7 @@ import {
   withoutFormula,
   withTypedFormula,
 } from "../../../shared/formulaScenario";
+import { KitTable } from "../KitTable";
 import {
   peopleColumns,
   type Person,
@@ -124,8 +125,7 @@ function add(): void {
       </div>
     </div>
     <div class="mx-demo__body">
-      <component
-        :is="kit.DataTable"
+      <KitTable
         v-bind="TABLE_PRESENTATION"
         table-label="Computed people"
         url-key="fx"

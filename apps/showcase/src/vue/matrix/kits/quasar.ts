@@ -4,6 +4,7 @@ import "@adapttable/quasar/styles.css";
 import { agentApproval, TableAssistant } from "@adapttable/quasar/assistant";
 import { batchEditing } from "@adapttable/quasar/batch-editing";
 import { bulkActions } from "@adapttable/quasar/bulk-actions";
+import { cards } from "@adapttable/quasar/cards";
 import { cellNavigation } from "@adapttable/quasar/cell-navigation";
 import { cellSpan } from "@adapttable/quasar/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/quasar/column-groups";
@@ -35,10 +36,12 @@ import { rowAppearance } from "@adapttable/quasar/row-appearance";
 import { rowPinning } from "@adapttable/quasar/row-pinning";
 import { rowReorder } from "@adapttable/quasar/row-reorder";
 import { savedViews, SavedViewsPanel } from "@adapttable/quasar/saved-views";
+import { search } from "@adapttable/quasar/search";
 import { selection } from "@adapttable/quasar/selection";
 import { selectionStats } from "@adapttable/quasar/selection-stats";
 import { statusBar } from "@adapttable/quasar/status-bar";
 import { tree } from "@adapttable/quasar/tree";
+import { urlState } from "@adapttable/quasar/url-state";
 import { virtualize } from "@adapttable/quasar/virtualize";
 import {
   Dark,
@@ -148,6 +151,9 @@ export const kit: ShowcaseKit = {
       },
     }),
   DataTable,
+  cards,
+  search,
+  urlState,
   PivotPanel,
   SavedViewsPanel,
   TableAssistant,

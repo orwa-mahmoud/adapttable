@@ -177,7 +177,7 @@
         <p class="at-fallback__kicker">AdaptTable for Ark UI</p>
         <h1>Rows in Ark UI</h1>
         <p>A row is more than a record. Pin it to the top or the bottom from its 3-dot menu, and merge a team that runs down consecutive rows so the name is written once.</p>
-        <p><code>rowPinning()</code>, <code>cellSpan()</code> and a <code>&quot;menu&quot;</code> row-actions layout are what this page turns on. The table holds the pinned rows and keeps them in the URL, so a reload or a shared link keeps them where they were; pass <code>pinnedRowIds</code> to hold them yourself.</p>
+        <p><code>rowPinning()</code>, <code>cellSpan()</code> and a <code>&quot;menu&quot;</code> row-actions layout are what this page turns on. The table holds the pinned rows and <code>urlState()</code> keeps them in the URL, so a reload or a shared link keeps them where they were; pass <code>pinnedRowIds</code> to hold them yourself.</p>
         <p>Grouping and trees refuse pinning: a nested list is not a flat pin stack. The pin keeps a team merge together — the person moves, the team stays one cell.</p>
         <h2>The code</h2>
         <pre><code>&lt;script setup lang=&quot;ts&quot;&gt;
@@ -186,6 +186,7 @@ import { DataTable } from &quot;@adapttable/vue-ark-ui&quot;;
 import { cellSpan } from &quot;@adapttable/vue-ark-ui/cell-span&quot;;
 import { rowActions } from &quot;@adapttable/vue-ark-ui/row-actions&quot;;
 import { rowPinning } from &quot;@adapttable/vue-ark-ui/row-pinning&quot;;
+import { urlState } from &quot;@adapttable/vue-ark-ui/url-state&quot;;
 
 defineProps&lt;{ rows: readonly Person[] }&gt;();
 
@@ -209,7 +210,12 @@ function spanTeam({
   return rowSpan &gt; 1 ? { rowSpan } : undefined;
 }
 
-const features = [rowPinning(), cellSpan(spanTeam), rowActions&lt;Person&gt;([])];
+const features = [
+  rowPinning(),
+  urlState({ key: &quot;people&quot; }),
+  cellSpan(spanTeam),
+  rowActions&lt;Person&gt;([]),
+];
 &lt;/script&gt;
 
 &lt;template&gt;
@@ -253,7 +259,7 @@ const features = [rowPinning(), cellSpan(spanTeam), rowActions&lt;Person&gt;([])
           <li><a href="/vue/demo/ark-ui/export/">CSV export in Ark UI</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/vue/demo/ark-ui/scale/">Row and column virtualization in Ark UI</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/vue/demo/ark-ui/tree/">Tree data in Ark UI</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/vue/demo/ark-ui/mobile-cards/">Mobile cards in Ark UI</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/vue/demo/ark-ui/mobile-cards/">Mobile cards in Ark UI</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/vue/demo/ark-ui/pivot/">Pivot tables in Ark UI</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/vue/demo/ark-ui/saved-views/">Saved views in Ark UI</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/vue/demo/ark-ui/formulas/">Spreadsheet formulas in Ark UI</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

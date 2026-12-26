@@ -63,6 +63,8 @@ export const TITLES = {
   "vue/summary-row.md": "Vue summaries and footers",
   "vue/getting-started.md": "Get started with Vue tables",
   "vue/migrating-to-0-13.md": "Migrate Vue tables to 0.13",
+  "vue/url-state.md": "Vue table URL state",
+  "vue/search.md": "Vue table search",
   "vue/ant-design-vue.md": "Ant Design Vue tables",
   "vue/ark-ui.md": "Ark UI Vue tables",
   "vue/bootstrap-vue-next.md": "BootstrapVue Next tables",
@@ -195,6 +197,7 @@ export const TITLES = {
   "faq.md": "FAQ — the free MUI X & ag-Grid alternative",
   "limitations.md": "Limitations — what AdaptTable does not do",
   "comparison.md": "React table comparison — AG Grid, TanStack, MUI",
+  "migrate-from-v5.md": "AdaptTable v5 to v6 migration guide",
   "migrate-from-v4.md": "AdaptTable v4 to v5 migration guide",
   "migrate-from-v3.md": "AdaptTable v3 to v4 migration guide",
   "migrate-from-v2.md": "AdaptTable v2 to v3 migration guide",
@@ -257,7 +260,7 @@ export const DESCRIPTIONS = {
   "vue/saved-views.md":
     "Save Vue table views, share URL state and configure density and fullscreen controls with native AdaptTable adapters.",
   "angular/migrating-to-0-17.md":
-    "Upgrade Angular tables to 0.17: a passed column layout is applied by a layout feature, and one command adds it where a table needs it.",
+    "Upgrade Angular tables to 0.17: run migrate-v6, compose the address, search and phone cards, and read a sort as one list.",
   "angular/migrating-to-0-5.md":
     "Move Angular table imports to their 0.5 root, features and adapter entries. Preserve native kit controls and upgrade independently versioned packages.",
   "vue/actions.md":
@@ -277,7 +280,11 @@ export const DESCRIPTIONS = {
   "vue/assistant.md":
     "Connect Vue agents and conversations with native controls, explicit approval and host-controlled state.",
   "vue/migrating-to-0-13.md":
-    "Upgrade Vue tables to 0.13: a layout feature applies a passed column layout, and a row redraws when its object changes. One command adds the feature.",
+    "Upgrade Vue tables to 0.13: run migrate-v6, compose the address, search and phone cards, and read a sort as one list.",
+  "vue/url-state.md":
+    "Keep a Vue table's page, sort, search and filters in the address bar with urlState(), through the History API or your router.",
+  "vue/search.md":
+    "Add a search box to a Vue table with search(): debounced typing, a term in the address bar, and server sources.",
   "vue/getting-started.md":
     "Build a Vue table with native controls, reactive sources, optional features, controlled state and SSR lifecycle rules.",
   "vue/ant-design-vue.md":
@@ -556,6 +563,8 @@ export const DESCRIPTIONS = {
     "Connect a live AdaptTable to your backend: optional HTTP bridge, the request/response protocol, and a runnable OpenAI/Anthropic/Gemini/DeepSeek example.",
   "tree-data.md":
     "Render hierarchical rows in a React data table — compose tree({ getChildren }) for expandable data with keyboard access and announcements.",
+  "migrate-from-v5.md":
+    "Upgrade AdaptTable v5 to v6: run the migrate-v6 codemod, compose the address, search and phone cards, and read a sort as one list.",
   "migrate-from-v4.md":
     "Upgrade AdaptTable v4 to v5: run the migrate-v5 codemod and import export, label, aggregation, engine and binding values from their entries.",
   "migrate-from-v3.md":

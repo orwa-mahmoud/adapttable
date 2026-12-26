@@ -33,7 +33,6 @@ export class PersonDetail {
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features"
-      [urlSync]="false"
     />
   `,
 })

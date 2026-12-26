@@ -215,7 +215,6 @@ const rowKey = (person: Person) => person.id;
     :data="rows"
     :columns="columns"
     :row-key="rowKey"
-    :url-sync="false"
     table-label="People"
     :class-names="{ table: 'people-table', th: 'people-heading' }"
     :features="[selection({ selectedIds, onSelectionChange: changeSelection })]"
@@ -376,8 +375,8 @@ See [editing and persistence](./features.md#editing-and-host-persistence) for
 validation, conflict handling and undo/redo requirements.
 
 Saved Views capture the state connected to the table's URL backend, including
-filters and density. With `urlSync: false`, the fallback table source and
-installed view features share an in-memory backend. Column layout participates when explicitly wired through
+filters and density. Without `urlState()`, the table and its view features share
+a backend in memory. Column layout participates when explicitly wired through
 `useColumnLayoutUrlState` and its flush callback; selection, tree/detail
 expansion and edit drafts are not captured. See
 [what a view restores](./saved-views.md#what-a-view-restores).
@@ -460,14 +459,14 @@ slots retain the row type but use `unknown` for the column value.
 
 ## Responsive layout, URL state and SSR
 
-The default mobile breakpoint is 768px. Source `paginationMode: "auto"` resolves
+With [`cards()`](./mobile-cards.md), the table shows cards at 768px and below. Source `paginationMode: "auto"` resolves
 to paged on desktop and infinite on mobile. Set `forceMobile` explicitly when
 you need a fixed surface. Supply the same responsive options to a separately
 created source and table to keep their layout and paging behavior aligned.
 
-URL synchronization defaults to enabled where a browser adapter is available.
-Use `urlSync: false` for local-only state or distinct `urlKey` values for separate
-tables. URL actions and namespace changes retain request-local state; no
+A table keeps its view in the address with [`urlState()`](./url-state.md). The
+source composables do so by default: use `urlSync: false` for local-only state, or
+distinct `urlKey` values for separate tables. URL actions and namespace changes retain request-local state; no
 app-global mutable table registry is used.
 
 Call resource-owning composables during component setup or in an active

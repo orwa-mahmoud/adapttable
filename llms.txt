@@ -165,6 +165,7 @@ const {
 - [React data table comparison — AdaptTable vs ag-Grid, MUI X, TanStack](https://adapttable.orwamahmoud.com/react/comparison/): feature-by-feature vs ag-grid, TanStack Table, MUI X DataGrid, mantine-datatable
 - [AdaptTable versioning & stability policy](https://adapttable.orwamahmoud.com/versioning/): SemVer policy, committed-stable API surface, supported UI-kit versions, deprecation policy
 - [Upgrading from v3 to v4](https://adapttable.orwamahmoud.com/react/migrate-from-v3/): the migrate-v4 codemod, every moved import, every removed compatibility path and every changed signature
+- [Upgrading from v5 to v6](https://adapttable.orwamahmoud.com/react/migrate-from-v5/): the migrate-v6 codemod, the address, search and phone cards as features, and one list for a sort
 - [Upgrading from v4 to v5](https://adapttable.orwamahmoud.com/react/migrate-from-v4/): the migrate-v5 codemod and every value that moved off `@adapttable/core`
 - [Upgrading from v2 to v3](https://adapttable.orwamahmoud.com/react/migrate-from-v2/): every removed enabling prop, the feature import that replaces it, and the one-import preset
 - [Migrating from v1 to v2](https://adapttable.orwamahmoud.com/react/migrate-from-v1/): the complete old→new rename table and every v2 behavior change with its rationale
@@ -178,7 +179,7 @@ const {
 ## Angular docs
 
 - [Get started with Angular](https://adapttable.orwamahmoud.com/angular/getting-started/): workspace availability, peers, AdaptDataTable, signals and first table
-- [Migrate to Angular 0.17](https://adapttable.orwamahmoud.com/angular/migrating-to-0-17/): A layout feature applies a passed column layout, and the command that adds it.
+- [Migrate to Angular 0.17](https://adapttable.orwamahmoud.com/angular/migrating-to-0-17/): The migrate-v6 command, the address, search and phone cards as features, one list for a sort, and the feature that applies a column layout.
 - [Migrate to Angular 0.5](https://adapttable.orwamahmoud.com/angular/migrating-to-0-5/): Move binding imports to their canonical root, features and adapter entries.
 - [NG-ZORRO Angular table](https://adapttable.orwamahmoud.com/angular/ng-zorro/): NG-ZORRO components, stylesheet and language setup, and a first table
 - [Unstyled Angular table](https://adapttable.orwamahmoud.com/angular/angular-unstyled/): native HTML with part names for your own CSS, setup and a first table
@@ -237,9 +238,11 @@ const {
 ## Vue docs
 
 - [Vue table sorting and search](https://adapttable.orwamahmoud.com/vue/sorting/): Sort Vue table columns, compose multi-sort and search reactive data with shared query state and native controls.
+- [Vue table search](https://adapttable.orwamahmoud.com/vue/search/): Add a search box to a Vue table with search(): debounced typing, a term in the address bar, and server sources.
 - [Vue table pagination and infinite loading](https://adapttable.orwamahmoud.com/vue/pagination/): Page Vue tables or use infinite loading with reactive sources, synchronized query state and native page controls.
 - [Vue table row selection and bulk actions](https://adapttable.orwamahmoud.com/vue/selection/): Control selected Vue row IDs, retain stable row identity and compose native bulk actions without transferring ownership of data.
 - [Responsive Vue tables and mobile cards](https://adapttable.orwamahmoud.com/vue/mobile-cards/): Render responsive Vue table cards with native controls, shared columns, editing, selection and RTL across every Vue kit.
+- [Vue table URL state](https://adapttable.orwamahmoud.com/vue/url-state/): Keep a Vue table's page, sort, search and filters in the address bar with urlState(), through the History API or your router.
 - [Vue reactive data sources and data tiers](https://adapttable.orwamahmoud.com/vue/data-tiers/): Choose Vue frontend or server data sources, reactive refs and headless controllers with host-owned fetching and query state.
 
 - [Vue table filtering](https://adapttable.orwamahmoud.com/vue/filtering/): Compose native Vue filters with popovers, drawers, checklists and nested AND/OR groups across every Vue kit.
@@ -252,7 +255,7 @@ const {
 - [Vue saved views and table preferences](https://adapttable.orwamahmoud.com/vue/saved-views/): Save Vue table views, share URL state and configure density and fullscreen controls with native AdaptTable adapters.
 
 - [Get started with Vue](https://adapttable.orwamahmoud.com/vue/getting-started/): package availability, Vue 3.5 peers, native first table, reactive sources, controlled state and SSR boundaries
-- [Migrate to Vue 0.13](https://adapttable.orwamahmoud.com/vue/migrating-to-0-13/): a layout feature applies a passed column layout, the command that adds it, and when a row is drawn again
+- [Migrate to Vue 0.13](https://adapttable.orwamahmoud.com/vue/migrating-to-0-13/): the migrate-v6 command, the address, search and phone cards as features, one list for a sort, and when a row is drawn again
 - [Ant Design Vue table](https://adapttable.orwamahmoud.com/vue/ant-design-vue/): Ant Design Vue controls and card surfaces, setup, peers and kit components
 - [Ark UI Vue table](https://adapttable.orwamahmoud.com/vue/ark-ui/): Ark UI components with a neutral theme, setup, peers and kit components
 - [BootstrapVue Next table](https://adapttable.orwamahmoud.com/vue/bootstrap-vue-next/): BootstrapVue Next components, Bootstrap 5 styles and plugin setup, peers and kit components

@@ -43,11 +43,10 @@ state retains the existing URL and Saved Views behavior; the column-search
 query and open submenu are temporary UI state.
 
 A passed layout is applied by a layout feature. `columnLayout()` from the
-kit's `/column-layout` entry applies its hidden columns, order, pins and widths
-and draws no control; `columnMenu()`, `resizableColumns()`, `fitColumns()`,
+kit's `/column-layout` entry applies its hidden columns, order, pins, widths and
+names and draws no control; `columnMenu()`, `resizableColumns()`, `fitColumns()`,
 `collapsibleColumnGroups()`, `contextMenu()` and `savedViews()` apply it too. A
-table with none of them reads only the layout's `names`, and says so in
-development.
+table with none of them draws its columns as they are declared, and says so in development.
 
 ```vue
 <script setup lang="ts">

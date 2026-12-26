@@ -2,15 +2,17 @@
 
 Render responsive Vue table cards with native controls, shared columns, editing, selection and RTL across every Vue kit.
 
-Cards are automatic below `mobileBreakpoint` (768px by default). Omit
-`forceMobile` to follow the viewport, set it to `true` to always show cards, or
-set it to `false` to keep a horizontally scrolling table on phones. Columns,
-selection and query state remain shared across both layouts.
+Compose `cards()` and the table shows one card per row below `mobileBreakpoint`
+(768px by default). `standardFeatures()` includes it. A table without the feature
+is a table at every width, and scrolls sideways on a phone. Columns, selection and
+query state are shared across both layouts.
 
 ```vue
 <script setup lang="ts">
 import { shallowRef } from "vue";
 import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
+import { cards } from "@adapttable/vue-unstyled/cards";
 
 interface Person {
   id: string;
@@ -26,6 +28,7 @@ const columns: ColumnDef<Person>[] = [
   { key: "score", sortable: true },
 ];
 const rowKey = (row: Person) => row.id;
+const features = [urlState({ key: "people" }), cards()];
 </script>
 
 <template>
@@ -34,10 +37,10 @@ const rowKey = (row: Person) => row.id;
     :columns="columns"
     :row-key="rowKey"
     table-label="People"
-    url-key="people"
     :mobile-breakpoint="768"
     locale="ar"
     dir="rtl"
+    :features="features"
   />
 </template>
 ```
@@ -56,22 +59,13 @@ independent of presentation.
 
 ## Keep horizontal scrolling on phones
 
-```vue
-<DataTable
-  :data="rows"
-  :columns="columns"
-  :row-key="rowKey"
-  :force-mobile="false"
-  pagination-mode="paged"
-  table-label="People"
-/>
-```
+Leave `cards()` out, or pick a layout yourself with `forceMobile`: `true` always
+shows cards, `false` always shows the table.
 
 Wide columns scroll inside the table. This presentation suits comparisons
 across rows; cards suit reading and acting on individual records. The mobile
 demo offers Automatic, Phone cards and Scrollable table choices without
-remounting the table. Its initial forced-card preview does not change the
-library's automatic default.
+remounting the table.
 
 Use `locale` for translated labels and `dir` for reading direction; changing direction alone does not translate text. `classNames` exposes semantic card parts in the Unstyled adapter, where the host supplies appearance. Follow the chosen kit’s provider and stylesheet setup for styled adapters. See [getting started](./getting-started.md#choose-a-ui-kit) and [editing](./cell-editing.md).
 
@@ -87,6 +81,7 @@ Vue `value`. Render that value to preserve the column's native cell and editor.
 <script setup lang="ts">
 import type { VNodeChild } from "vue";
 import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
 
 interface Person {
   id: string;
@@ -96,10 +91,16 @@ const rows: Person[] = [{ id: "ada", name: "Ada" }];
 const columns: ColumnDef<Person>[] = [{ key: "name" }];
 const rowKey = (row: Person) => row.id;
 const FieldValue = (props: { value: VNodeChild }) => props.value;
+const features = [cards()];
 </script>
 
 <template>
-  <DataTable :data="rows" :columns="columns" :row-key="rowKey">
+  <DataTable
+    :data="rows"
+    :columns="columns"
+    :row-key="rowKey"
+    :features="features"
+  >
     <template #card="{ fields }">
       <div class="profile-fields">
         <div v-for="field in fields" :key="field.column.key">

@@ -81,7 +81,7 @@ const session = createAgentSession({
     setSearch: (search) => {
       state.search = search;
     },
-    setSort: () => undefined,
+    setSortLevels: () => undefined,
   },
 });
 

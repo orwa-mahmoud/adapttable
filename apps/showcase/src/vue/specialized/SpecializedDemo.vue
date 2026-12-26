@@ -11,6 +11,8 @@ import {
 } from "@adapttable/vue/pivot";
 import { sparklineColumn } from "@adapttable/vue/sparkline";
 import { type ColumnDef, DataTable } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
+import { search } from "@adapttable/vue-unstyled/search";
 import { columnGroups } from "@adapttable/vue-unstyled/column-groups";
 import { groupingPanel } from "@adapttable/vue-unstyled/grouping-panel";
 import { pinnedSummaryRows } from "@adapttable/vue-unstyled/pinned-summary-rows";
@@ -120,13 +122,12 @@ const rowKey = (row: Sale) => row.id;
       :data="rows"
       :columns="columns"
       :row-key="rowKey"
-      :features="features"
+      :features="[search(), cards(), ...features]"
       :defaults="{ limit: 1000 }"
       pagination-mode="infinite"
       :force-mobile="mobile"
       :labels="labels"
       :dir="rtl ? 'rtl' : 'ltr'"
-      :url-sync="false"
       table-label="Virtual sales"
     />
     <h2>Pivot configuration</h2>
@@ -144,12 +145,12 @@ const rowKey = (row: Sale) => row.id;
       :columns="pivotModel.columns"
       :row-key="pivotModel.rowKey"
       :features="[
+        cards(),
         columnGroups(),
         pinnedSummaryRows(pivotModel.pinnedRows ?? {}),
       ]"
       :labels="labels"
       :dir="rtl ? 'rtl' : 'ltr'"
-      :url-sync="false"
       :searchable="false"
       table-label="Pivot sales"
     />

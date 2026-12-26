@@ -96,6 +96,14 @@ const PRESET = "standardFeatures";
 const NEW_FEATURES = ["urlState", "cards", "search"];
 const NEW_ENTRY = new RegExp(`^${SCOPE}[\\w-]+/(?:url-state|cards|search)$`);
 
+/**
+ * What a file says once its tables are upgraded and none gained a feature that
+ * shows it. A table that kept its view in memory reads like one that has not
+ * been upgraded, so the file holds the fact.
+ */
+const IN_MEMORY =
+  "// AdaptTable v6: a table without urlState() keeps its view in memory.";
+
 const TWO_KITS = "this file imports tables from more than one kit";
 
 /** One rule applied to one table. */
@@ -161,6 +169,11 @@ function calledAs(
   return { name, line: `import { ${binding} } from ${from}${end}` };
 }
 
+/** The module an import line reads, which its place in the list follows. */
+function entryOf(line: string): string {
+  return line.slice(line.indexOf(" from "));
+}
+
 /** The calls of the features a table gains, or `undefined`. */
 function callsOf(
   host: TableFile,
@@ -222,6 +235,8 @@ interface Verdict {
   readonly configured: readonly Wanted[];
   /** The features a person decides on. */
   readonly asked: readonly Wanted[];
+  /** Whether it goes without a feature it had by default. */
+  readonly isOff: boolean;
   /** The props that go once it is settled. */
   readonly dropped: readonly Prop[];
 }
@@ -236,6 +251,8 @@ class Composer {
   private readonly declared = new Map<string, string>();
   /** The import lines each kit's first statement gains. */
   private readonly lines = new Map<KitImport, Set<string>>();
+  /** The kit of a table that gave up its address, when one did. */
+  private inMemory?: KitImport;
   private readonly upgraded: boolean;
   private readonly own: Markup;
 
@@ -245,7 +262,9 @@ class Composer {
   ) {
     const { code, source } = host.file;
     this.own = { text: code, source };
-    this.upgraded = host.imports.some(({ from }) => NEW_ENTRY.test(from));
+    this.upgraded =
+      source.includes(IN_MEMORY) ||
+      host.imports.some(({ from }) => NEW_ENTRY.test(from));
   }
 
   /** Read every table of the file. */
@@ -253,13 +272,36 @@ class Composer {
     const { tables, unseen } = this.host;
     for (const table of tables) this.settle(table);
     if (unseen && !this.upgraded) this.nameUnseen(unseen);
+    if (this.inMemory && !this.showsUpgrade())
+      this.importLines(this.inMemory).add(IN_MEMORY);
     for (const [{ statement }, lines] of this.lines) {
       const newline = this.own.source.includes("\r\n") ? "\r\n" : "\n";
-      const text = [...lines].map((line) => newline + line).join("");
+      const text = [...lines]
+        .sort((left, right) => entryOf(left).localeCompare(entryOf(right)))
+        .map((line) => newline + line)
+        .join("");
       const at = afterLineComment(this.own.source, statement.end);
       this.edit({ start: at, end: at, text });
     }
     return { edits: this.edits, open: this.open };
+  }
+
+  /** The lines a kit's first statement gains. */
+  private importLines(kit: KitImport): Set<string> {
+    const lines = this.lines.get(kit) ?? new Set<string>();
+    this.lines.set(kit, lines);
+    return lines;
+  }
+
+  /** Whether the written file tells a second run that it is upgraded. */
+  private showsUpgrade(): boolean {
+    const written = [...this.lines.values()].flatMap((lines) => [...lines]);
+    return (
+      this.upgraded ||
+      written.some((line) =>
+        NEW_FEATURES.some((feature) => line.includes(`{ ${feature} `))
+      )
+    );
   }
 
   /** Edit the text a place is in; the file itself unless another is named. */
@@ -329,6 +371,7 @@ class Composer {
     const lacks = ({ rule, need }: Wanted): boolean =>
       need.add === true && !view.composes(...rule.composedBy);
     return {
+      isOff: decided.some(({ need }) => need.off === true),
       asked: read.filter(({ need }) => need.ask !== undefined),
       missing: decided.filter(lacks),
       configured: decided.filter(
@@ -348,7 +391,7 @@ class Composer {
     const written = featuresText(this.host, table);
     const preset =
       written && callIn(this.host, featureCall(this.host, [PRESET]), written);
-    const { asked, missing, configured, dropped } = this.judge(
+    const { asked, missing, configured, isOff, dropped } = this.judge(
       table,
       preset !== undefined
     );
@@ -376,8 +419,10 @@ class Composer {
       this.leave(table, [], reason);
       return;
     }
-    for (const { whole, markup } of dropped)
-      if (whole.end > whole.start) this.edit({ ...whole, text: "" }, markup);
+    const gone = dropped.filter(({ whole }) => whole.end > whole.start);
+    for (const { whole, markup } of gone)
+      this.edit({ ...whole, text: "" }, markup);
+    if (isOff && !preset && gone.length > 0) this.inMemory ??= kit;
   }
 
   /** Set the preset's option for a feature it brings. */
@@ -442,9 +487,10 @@ class Composer {
       this.leave(table, missing, reason);
       return false;
     }
-    const lines = this.lines.get(kit) ?? new Set();
-    for (const line of found.lines) lines.add(line);
-    if (lines.size > 0) this.lines.set(kit, lines);
+    if (found.lines.length > 0) {
+      const lines = this.importLines(kit);
+      for (const line of found.lines) lines.add(line);
+    }
     return true;
   }
 
@@ -455,11 +501,17 @@ class Composer {
     isInTemplate: boolean
   ): Destination {
     if (place.kind === "declared")
-      return { at: place.range.end, sameScope: false, quote: '"' };
+      return {
+        at: place.range.end,
+        sameScope: false,
+        quote: '"',
+        takesRefs: true,
+      };
     const isInline = place.kind !== "array" || place.inline;
     return {
       at: place.kind === "array" ? place.at : table.start,
       sameScope: isInline,
+      takesRefs: true,
       quote: isInline && isInTemplate ? "'" : '"',
     };
   }

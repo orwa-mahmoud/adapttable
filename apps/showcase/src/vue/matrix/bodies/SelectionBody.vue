@@ -8,6 +8,7 @@ import {
   archivePeople,
   peopleBulkActions,
 } from "../../../shared/peopleActions";
+import { KitTable } from "../KitTable";
 import {
   currentDataLocale,
   peopleColumns,
@@ -44,8 +45,7 @@ const features = [kit.selection(), ...pageFeatures, ...chrome];
       }}</span>
     </div>
     <div class="mx-demo__body">
-      <component
-        :is="kit.DataTable"
+      <KitTable
         v-bind="TABLE_PRESENTATION"
         table-label="People"
         :url-sync="false"

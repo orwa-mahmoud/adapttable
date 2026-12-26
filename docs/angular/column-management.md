@@ -14,6 +14,7 @@ import {
   type ColumnDef,
 } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/ng-zorro";
+import { urlState } from "@adapttable/ng-zorro/url-state";
 import { columnMenu } from "@adapttable/ng-zorro/column-menu";
 import { fitColumns } from "@adapttable/ng-zorro/fit-columns";
 import { resizableColumns } from "@adapttable/ng-zorro/resizable-columns";
@@ -36,7 +37,6 @@ interface Person {
       [features]="features"
       [columnLayout]="layout.layout()"
       (columnLayoutChange)="layout.onLayoutChange($event)"
-      urlKey="people"
       tableLabel="People"
     />
   `,
@@ -54,7 +54,12 @@ export class ManagedPeopleTable {
     urlKey: "people",
     defaultColumnLayout: { pinned: { name: "start" } },
   });
-  readonly features = [columnMenu(), resizableColumns(), fitColumns()];
+  readonly features = [
+    urlState({ key: "people" }),
+    columnMenu(),
+    resizableColumns(),
+    fitColumns(),
+  ];
 }
 ```
 
@@ -71,7 +76,7 @@ the old layout.
 A passed layout is applied by a layout feature: `columnLayout()` from
 `/column-layout`, or `columnMenu()`, `resizableColumns()`, `fitColumns()`,
 `collapsibleColumnGroups()`, `contextMenu()` or `savedViews()`. A table with
-none of them draws its declared columns under the layout's `names`, and says so
+none of them draws its columns as they are declared, and says so
 in development.
 
 ```ts
@@ -115,7 +120,7 @@ export class FixedLayoutTable {
 
 ## What each feature adds
 
-- `columnLayout()` applies the hidden columns, order, pins and widths of a
+- `columnLayout()` applies the hidden columns, order, pins, widths and names of a
   passed layout and draws no control
 - `columnMenu()` exposes visibility, ordering, pinning and auto-size controls
 - `resizableColumns()` adds pointer and keyboard resize handles

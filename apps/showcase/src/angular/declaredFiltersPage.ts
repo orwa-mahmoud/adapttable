@@ -4,10 +4,12 @@
 import type { ColumnDef } from "@adapttable/angular";
 import { textFilterSpecs } from "@adapttable/angular/adapter";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { cards } from "@adapttable/angular-unstyled/cards";
 import {
   filtersDeclared,
   textFilterWidget,
 } from "@adapttable/angular-unstyled/filters";
+import { search } from "@adapttable/angular-unstyled/search";
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 
 interface Person {
@@ -35,7 +37,6 @@ const COLUMNS: ColumnDef<Person>[] = [{ key: "name" }];
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [features]="features"
           tableLabel="People"
         />
@@ -51,6 +52,8 @@ export class AdaptDeclaredFiltersPage {
   protected readonly columns = COLUMNS;
   protected readonly rowKey = (row: Person) => row.id;
   protected readonly features = [
+    search(),
+    cards(),
     filtersDeclared(
       [textFilterWidget],
       textFilterSpecs()

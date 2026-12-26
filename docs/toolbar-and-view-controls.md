@@ -150,7 +150,7 @@ accessible name puts `labels.density` in front of it: "Density: Compact".
 
 Without a `density` prop, the feature owns the value: it starts at
 `defaultDensity`, or `"comfortable"`, and stays in the URL as
-[`density`](#density-in-the-url). Pass `density` to control it;
+[`density`](#density-in-the-url) beside `urlState()`. Pass `density` to control it;
 `onDensityChange` receives every request in both modes, and a controlled table
 changes only when its prop does.
 
@@ -219,10 +219,10 @@ Mantine exports the mapping as `DENSITY_SPACING` (typed
 
 ### Density in the URL
 
-`densityChooser()` keeps the reader's choice in the URL beside sort and
-filters, so a reload, a shared link and a [saved view](./saved-views.md)
-reproduce it. It uses the table's own `urlKey` and `urlAdapter`; with
-`urlSync={false}` the choice lasts until the table unmounts.
+Beside [`urlState()`](./url-state.md), `densityChooser()` keeps the reader's
+choice in the URL with sort and filters, so a reload, a shared link and a
+[saved view](./saved-views.md) reproduce it. Without `urlState()` the choice lasts
+until the table unmounts.
 
 `useDensityUrlState()` from `@adapttable/react` does the same for a density you
 control, so your own code can read or set it:
@@ -420,13 +420,16 @@ Notices reach the page in two ways:
   composed. They render first, as `status-item` parts with
   `data-status="<kind>"` and `data-appearance="<appearance>"`. They show
   without `statusBar()`; the row and selected counts need it.
-- **On the root element** always, as `data-adapttable-notices` — the active
-  kinds separated by spaces, e.g.
+- **On the root element**, as `data-adapttable-notices`, in a table that composes
+  the strip or a feature a notice is about: `virtualize()`, `rowPinning()`,
+  `grouping()`, `exportCsv()`, `editing()`, `rowEditing()` or `batchEditing()`. It
+  holds the active kinds separated by spaces, e.g.
   `data-adapttable-notices="virtualize-paged export-all-page"`. The attribute
   is absent when there are none, so CSS and tests can select on it.
 
-Adapter authors receive the list as `TableChrome.featureNotices` and pass it
-to `StatusBarChromeProps.notices`.
+Adapter authors receive the list as `TableChrome.featureNotices`, which those
+features fill, and pass it to `StatusBarChromeProps.notices`. The strip's own
+features bring the notices to it and leave `featureNotices` empty.
 
 ## Side panel
 

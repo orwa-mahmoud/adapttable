@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { DataTable } from "@adapttable/vuetify";
+import { cards } from "@adapttable/vuetify/cards";
 import { columnMenu } from "@adapttable/vuetify/column-menu";
 import { densityChooser } from "@adapttable/vuetify/density";
 import { fullscreen } from "@adapttable/vuetify/fullscreen";
+import { search } from "@adapttable/vuetify/search";
 import { selection } from "@adapttable/vuetify/selection";
+import { urlState } from "@adapttable/vuetify/url-state";
 import { h } from "vue";
 import { VApp } from "vuetify/components/VApp";
 import { VBtn } from "vuetify/components/VBtn";
@@ -11,7 +14,14 @@ import { VChip } from "vuetify/components/VChip";
 
 import type { Order } from "../workspace/data";
 import KitShowcase from "./KitShowcase.vue";
-const features = [columnMenu(), densityChooser(), fullscreen()];
+const features = [
+  urlState({ key: "kit-vuetify-orders" }),
+  search(),
+  cards(),
+  columnMenu(),
+  densityChooser(),
+  fullscreen(),
+];
 const statusType = {
   Review: "warning",
   Ready: "success",

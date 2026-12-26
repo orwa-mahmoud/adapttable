@@ -89,10 +89,10 @@ export function PeopleTable() {
 - `bulkActions(actions)` is the switch: composing it enables the checkbox
   column, the header tri-state (all / some / none of the visible rows), and
   the bulk bar that appears once at least one row is selected.
-  `selection()`, `selectionStats()` and `columnSelectionCheckbox()` share the
-  same selection state, so any one of them adds the checkbox column; without
-  `bulkActions` there is no bulk bar. The selection's options go in
-  `selection(options)`, from `@adapttable/<kit>/selection`.
+  `selection()` alone adds the checkbox column with no bulk bar, and carries the
+  selection's options: `selection(options)`, from
+  `@adapttable/<kit>/selection`. Cells and columns are selected apart from rows —
+  see [cell navigation](./cell-navigation.md#what-the-selection-adds-up-to).
 - **`RowAction` vs `BulkAction`**: a row action runs on one row
   (`onClick(row)`, `confirm.message(row)`); a bulk action runs on the
   selection (`onClick(ids, context)`, `confirm.message(count)`).

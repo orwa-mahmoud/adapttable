@@ -8,6 +8,7 @@ The native table renders page controls for `paginationMode="paged"`. `defaults.l
 <script setup lang="ts">
 import { shallowRef } from "vue";
 import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 
 interface Person {
   id: string;
@@ -23,6 +24,7 @@ const columns: ColumnDef<Person>[] = [
   { key: "score", sortable: true },
 ];
 const rowKey = (row: Person) => row.id;
+const features = [urlState({ key: "people" })];
 </script>
 
 <template>
@@ -31,9 +33,9 @@ const rowKey = (row: Person) => row.id;
     :columns="columns"
     :row-key="rowKey"
     table-label="People"
-    url-key="people"
     pagination-mode="paged"
     :defaults="{ limit: 10 }"
+    :features="features"
   />
 </template>
 ```
@@ -42,7 +44,7 @@ Use `paginationMode="infinite"` for the infinite layout. A frontend source pages
 
 An endpoint that pages by cursor hands `useServerData` its `nextCursor` and declares `supports: { cursor: true }`. With `total: 0` the pager counts the pages visited plus the next one and shows no row range.
 
-Changing search or filters resets the query to the first page. Give independent tables distinct `urlKey` values, or set `:url-sync="false"` for local-only state. With the default `paginationMode="auto"`, mobile cards use infinite loading in place of the desktop pager; see [mobile cards](./mobile-cards.md) and [data tiers](./data-tiers.md).
+Changing search or filters resets the query to the first page. `urlState({ key })` keeps the page in the address; give independent tables distinct keys, or leave the feature out for local-only state. With `cards()` and the default `paginationMode="auto"`, mobile cards use infinite loading in place of the desktop pager; see [mobile cards](./mobile-cards.md) and [data tiers](./data-tiers.md).
 
 ## Draw your own pager
 

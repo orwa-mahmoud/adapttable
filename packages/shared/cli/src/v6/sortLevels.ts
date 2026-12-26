@@ -41,7 +41,11 @@ const TO_VALUE = /^\]?\s*[:=]\s*["']?\s*/;
 const TYPED = /^\s*:[^=;,{}()]*=\s*/;
 /** A name in JSX braces, or alone. */
 const NAMED = /^(?:\{\s*)?(?:this\.)?([A-Za-z_$][\w$]*)/;
-const CONFIGURE = /\.configure\(\s*(?=\{)/g;
+/** The calls that take a table's sort as an option. */
+const TAKES_SORT =
+  /(?:\.configure|(?<![\w$.])(?:use|inject)TableContextMenu)\(\s*(?=\{)/g;
+/** An old name read from a carrier, which is held with how it is read. */
+const READ = /^([\w$.?!()]+?)\.sort(?:By|Dir)(\(\)|\.value)?$/;
 
 /** A pattern that takes the sort out of a query or a source. */
 const PATTERN =
@@ -52,6 +56,9 @@ const OPTIONAL_QUERY = /^:(?:Partial<|TableQueryParams\b)/;
 const QUERY_CALLBACK = /\b(?:onQueryChange|onViewChange)[:=]\{?(?:async)?\($/;
 const QUERY_TYPE =
   /^:(?:Partial<)?(?:TableQuery|TableQueryParams|TableSource|TableViewState)\b/;
+
+/** The capability's key, and the tool name some clients give it. */
+const CAPABILITY = /(?<![A-Za-z\d])view[._]setSort\b/g;
 
 const HOW_TO_SET =
   "setSort(key, dir) is setSortLevels([{ key, dir }]), and setSortLevels([]) clears the sort";
@@ -302,6 +309,12 @@ class SortStep {
     const dir = propOf(props, "sortDir");
     if (!by) return;
     const isListed = propOf(props, "sortLevels") !== undefined;
+    const handedOn = this.handedOn(by.value, dir?.value);
+    if (handedOn && !isListed) {
+      if (dir) this.replace(markup, dir.whole, "");
+      this.replace(markup, memberRange(by), `sortLevels: ${handedOn}`);
+      return;
+    }
     const list = levelList(
       by.value,
       dir?.value ?? "",
@@ -319,6 +332,14 @@ class SortStep {
     // A list beside the pair already won over it.
     if (isListed) this.replace(markup, by.whole, "");
     else this.replace(markup, memberRange(by), `sortLevels: ${list ?? "[]"}`);
+  }
+
+  /** The list itself, where both old names are read from the same carrier. */
+  private handedOn(by: string, dir: string | undefined): string | undefined {
+    const [, from, unwrap = ""] = READ.exec(by.trim()) ?? [];
+    if (from === undefined || !this.carries(from)) return undefined;
+    const isPair = dir?.trim() === `${from}.sortDir${unwrap}`;
+    return isPair ? `${from}.sortLevels${unwrap}` : undefined;
   }
 
   /** Where the object that `defaults` at `at` is given opens. */
@@ -355,7 +376,7 @@ class SortStep {
       const object = this.defaultsObject(markup, index + found.length);
       if (object) this.pairOnce(object.markup, object.at);
     }
-    for (const { index, 0: found } of text.matchAll(CONFIGURE))
+    for (const { index, 0: found } of text.matchAll(TAKES_SORT))
       this.pairOnce(markup, index + found.length);
   }
 
@@ -510,11 +531,11 @@ class SortStep {
     const { source } = this.host.file;
     if (!this.host.imports.some(({ from }) => from.startsWith(`${SCOPE}ai`)))
       return;
-    for (const { index, 0: found, 1: quote = "" } of source.matchAll(
-      /(["'`])view\.setSort\1/g
-    )) {
-      const text = `${quote}view.setSortLevels${quote}`;
-      this.replace(markup, { start: index, end: index + found.length }, text);
+    const { code } = this.host.file;
+    for (const { index, 0: found } of source.matchAll(CAPABILITY)) {
+      if (code.charAt(index) !== " ") continue;
+      const end = index + found.length;
+      this.replace(markup, { start: end, end }, "Levels");
     }
   }
 
@@ -538,16 +559,10 @@ class SortStep {
   }
 }
 
-export const sortLevels: MigrationStep = (host) => {
-  // Without one of the old names there is nothing to read.
-  const { source } = host.file;
-  const old = new RegExp(
-    ["sortBy", "sortDir", "setSort"]
-      .map((name) => String.raw`\b${literally(name)}\b`)
-      .join("|")
-  );
-  return old.test(source) ||
-    host.markups.some(({ source: text }) => old.test(text))
+/** Any of the old names; a file without one has nothing to read. */
+const OLD_NAME = /sortBy|sortDir|setSort/;
+
+export const sortLevels: MigrationStep = (host) =>
+  host.markups.some(({ source }) => OLD_NAME.test(source))
     ? new SortStep(host).run()
     : { edits: [], open: [] };
-};

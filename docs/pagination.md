@@ -47,8 +47,8 @@ export function People() {
   scrolls into view (`IntersectionObserver`, prefetching early), and also
   renders an explicit **Load more** button as a keyboard- and
   screen-reader-friendly fallback.
-- Page and page size live in the URL (`?page=`, `?limit=`), so reloads and
-  shared links restore the exact view. `defaults={{ limit }}` applies only
+- With [`urlState()`](./url-state.md), page and page size live in the URL
+  (`?page=`, `?limit=`), so reloads and shared links restore the exact view. `defaults={{ limit }}` applies only
   while the URL is silent about a key. The rows-per-page list is 10 / 25 /
   50 / 100 (`PAGE_SIZE_OPTIONS`; `pageSizeOptions()` builds the list, both
   from `@adapttable/core`), plus that default when it isn't already in the

@@ -184,6 +184,7 @@
 import type { ColumnDef } from &quot;@adapttable/vue&quot;;
 import { DataTable } from &quot;@adapttable/vuestic-ui&quot;;
 import { tree } from &quot;@adapttable/vuestic-ui/tree&quot;;
+import { urlState } from &quot;@adapttable/vuestic-ui/url-state&quot;;
 
 interface Employee {
   id: string;
@@ -198,6 +199,7 @@ const columns: ColumnDef&lt;Employee&gt;[] = [{ key: &quot;name&quot; }, { key: 
 const rowKey = (row: Employee) =&gt; row.id;
 const features = [
   tree&lt;Employee&gt;({ getParentId: (row) =&gt; row.managerId, treeColumn: &quot;name&quot; }),
+  urlState({ key: &quot;org&quot; }),
 ];
 &lt;/script&gt;
 
@@ -241,7 +243,7 @@ const features = [
           <li><a href="/vue/demo/vuestic-ui/nested-tables/">Nested tables in Vuestic UI</a> — A real table under a row — same engine, own columns, own keys.</li>
           <li><a href="/vue/demo/vuestic-ui/export/">CSV export in Vuestic UI</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/vue/demo/vuestic-ui/scale/">Row and column virtualization in Vuestic UI</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
-          <li><a href="/vue/demo/vuestic-ui/mobile-cards/">Mobile cards in Vuestic UI</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/vue/demo/vuestic-ui/mobile-cards/">Mobile cards in Vuestic UI</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/vue/demo/vuestic-ui/pivot/">Pivot tables in Vuestic UI</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/vue/demo/vuestic-ui/saved-views/">Saved views in Vuestic UI</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/vue/demo/vuestic-ui/formulas/">Spreadsheet formulas in Vuestic UI</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

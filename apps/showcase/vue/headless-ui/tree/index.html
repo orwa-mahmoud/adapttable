@@ -184,6 +184,7 @@
 import type { ColumnDef } from &quot;@adapttable/vue&quot;;
 import { DataTable } from &quot;@adapttable/vue-headless-ui&quot;;
 import { tree } from &quot;@adapttable/vue-headless-ui/tree&quot;;
+import { urlState } from &quot;@adapttable/vue-headless-ui/url-state&quot;;
 
 interface Employee {
   id: string;
@@ -198,6 +199,7 @@ const columns: ColumnDef&lt;Employee&gt;[] = [{ key: &quot;name&quot; }, { key: 
 const rowKey = (row: Employee) =&gt; row.id;
 const features = [
   tree&lt;Employee&gt;({ getParentId: (row) =&gt; row.managerId, treeColumn: &quot;name&quot; }),
+  urlState({ key: &quot;org&quot; }),
 ];
 &lt;/script&gt;
 
@@ -241,7 +243,7 @@ const features = [
           <li><a href="/vue/demo/headless-ui/nested-tables/">Nested tables in Headless UI</a> — A real table under a row — same engine, own columns, own keys.</li>
           <li><a href="/vue/demo/headless-ui/export/">CSV export in Headless UI</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/vue/demo/headless-ui/scale/">Row and column virtualization in Headless UI</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
-          <li><a href="/vue/demo/headless-ui/mobile-cards/">Mobile cards in Headless UI</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/vue/demo/headless-ui/mobile-cards/">Mobile cards in Headless UI</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/vue/demo/headless-ui/pivot/">Pivot tables in Headless UI</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/vue/demo/headless-ui/saved-views/">Saved views in Headless UI</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/vue/demo/headless-ui/formulas/">Spreadsheet formulas in Headless UI</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

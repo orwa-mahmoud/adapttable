@@ -217,9 +217,7 @@ The child rows keep their own type — the closure holds it, so nothing is erase
 at a prop boundary — and the row gets the same expand chevron `rowDetail()`
 gives it.
 
-`defaults` carries what a table inside a row cannot do without: `urlSync: false`
-(two tables writing `?page=` fight over one URL, and the loser silently resets
-while the reader is using it), `searchable: false` (a second search box inside a
+`defaults` carries what a table inside a row cannot do without: `searchable: false` (a second search box inside a
 row reads as chrome, not as a feature — pass `searchable` after the spread to
 keep it), the parent's `density` and `labels`, and `tableLabel` (the `label` you
 gave, "Row details" when omitted). Spread them first and override anything

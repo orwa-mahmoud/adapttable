@@ -2,6 +2,8 @@ import type { Kit, KitInfo } from "../detect";
 import {
   columnRows,
   DOCS_ORIGIN,
+  featureCalls,
+  featureImports,
   type FrameworkTemplate,
   peopleRows,
   personInterface,
@@ -18,7 +20,7 @@ export const STARTER_PATH = "src/PeopleTable.tsx";
 function component(info: KitInfo): string {
   return `"use client";
 import { DataTable, type ColumnDef } from "${info.adapter}";
-
+${featureImports(info)}
 ${personInterface()}
 const PEOPLE: Person[] = [
 ${peopleRows("  ")}];
@@ -34,7 +36,14 @@ ${columnRows("  ")}];
  * \`@adapttable/react\`, and the rest of the component stays the same.
  */
 export function PeopleTable() {
-  return <DataTable data={PEOPLE} columns={columns} rowKey={(r) => r.id} />;
+  return (
+    <DataTable
+      data={PEOPLE}
+      columns={columns}
+      rowKey={(r) => r.id}
+      features={[${featureCalls()}]}
+    />
+  );
 }
 `;
 }

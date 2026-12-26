@@ -34,7 +34,6 @@ const summaryRow = aggregate<Invoice>({ amount: "sum" });
     :columns="columns"
     :row-key="(row) => row.id"
     :summary-row="summaryRow"
-    :url-sync="false"
   >
     <template #tableFooter><p>Reviewed today.</p></template>
   </DataTable>
@@ -72,7 +71,6 @@ Keep the setup from the first example and use this body inside its `<template>`.
   :columns="columns"
   :row-key="(row) => row.id"
   :summary-row="summaryRow"
-  :url-sync="false"
 >
   <template #footer="{ column, value }">
     <strong v-if="column.key === 'amount'">{{ value }}</strong>

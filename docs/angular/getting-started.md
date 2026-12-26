@@ -5,7 +5,7 @@ controls. Start with `AdaptDataTable`, an array of rows, column definitions and
 a stable row key. Add feature imports when the table needs them.
 
 Upgrading an existing binding? The [0.17 guide](migrating-to-0-17.md) covers
-column layouts, header filters and the Columns menu. Coming from before 0.5, read the
+the `migrate-v6` command and every change. Coming from before 0.5, read the
 [0.5 migration guide](migrating-to-0-5.md) first: the new entry paths require
 that release. Moving
 from core v4 to v5? [Upgrading from v4](../migrate-from-v4.md) lists the Angular
@@ -268,7 +268,6 @@ interface Person {
       [columns]="columns"
       [rowKey]="rowKey"
       tableLabel="People"
-      [urlSync]="false"
     >
       <ng-template adaptCellTemplate="name" let-value="value">
         <strong>{{ value }}</strong>
@@ -293,11 +292,10 @@ Import `PeopleTable` into the consuming standalone component's `imports` and
 render `<people-table />`. For NG-ZORRO, change only the kit import above to
 `@adapttable/ng-zorro` and complete its host setup.
 
-The frontend tier searches, sorts and pages the array. Omit the
-`[urlSync]="false"` binding to keep view state in the URL. Several tables
-sharing a URL need distinct
-`urlKey` values. Narrow screens use cards; `forceMobile` can select that
-layout explicitly.
+The frontend tier sorts and pages the array. Three features round the table
+out: [`search()`](./search.md) draws a search box, [`cards()`](./mobile.md) shows
+one card per row on a narrow screen, and [`urlState()`](./url-state.md) keeps the
+view in the address bar.
 
 ## Add features deliberately
 

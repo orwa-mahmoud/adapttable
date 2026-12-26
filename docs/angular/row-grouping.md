@@ -14,6 +14,7 @@ or the [NG-ZORRO row-grouping demo](https://adapttable.orwamahmoud.com/angular/d
 import { Component } from "@angular/core";
 import { aggregate, type ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { groupingPanel } from "@adapttable/angular-unstyled/grouping-panel";
 
 interface Work {
@@ -29,7 +30,6 @@ interface Work {
   template: `
     <adapt-data-table
       tableLabel="Work by team"
-      urlKey="work"
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
@@ -50,6 +50,7 @@ export class GroupedWork {
     { key: "hours", groupable: false },
   ];
   readonly features = [
+    urlState({ key: "work" }),
     groupingPanel<Work>(["team", "status"], {
       groupAggregates: aggregate<Work>(
         { hours: "sum" },

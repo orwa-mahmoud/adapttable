@@ -5,6 +5,8 @@ import {
   type ColumnDef,
   DataTable,
 } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 import {
   cellNavigation,
   type CellRange,
@@ -14,6 +16,7 @@ import { columnMenu } from "@adapttable/vue-unstyled/column-menu";
 import { editHistory, editing } from "@adapttable/vue-unstyled/editing";
 import { findInTable } from "@adapttable/vue-unstyled/find-in-table";
 import { savedViews } from "@adapttable/vue-unstyled/saved-views";
+import { selection } from "@adapttable/vue-unstyled/selection";
 import { selectionStats, statusBar } from "@adapttable/vue-unstyled/status-bar";
 import { computed, shallowRef } from "vue";
 interface Row {
@@ -67,6 +70,7 @@ const features = computed(() =>
           onFill: fill,
           onPaste: fill,
         }),
+        selection(),
         columnSelectionCheckbox(),
         columnMenu(),
         findInTable({ button: true }),
@@ -102,11 +106,10 @@ function replaceRows(): void {
       :data="rows"
       :columns="columns"
       :row-key="rowKey"
-      :features="features"
+      :features="[urlState({ key: 'navigation' }), cards(), ...features]"
       :searchable="false"
       :labels="labels"
       :dir="rtl ? 'rtl' : 'ltr'"
-      url-key="navigation"
     />
   </main>
 </template>

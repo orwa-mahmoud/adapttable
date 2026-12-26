@@ -170,6 +170,7 @@
         <p>Nothing about the markup changes: it is the same shadcn table, with the rows outside the window absent rather than hidden.</p>
         <h2>The code</h2>
         <pre><code>import { DataTable } from &quot;@adapttable/shadcn&quot;;
+import { columnLayout } from &quot;@adapttable/shadcn/column-layout&quot;;
 import { virtualize } from &quot;@adapttable/shadcn/virtualize&quot;;
 
 export function Ledger({ rows, columns }) {
@@ -178,7 +179,7 @@ export function Ledger({ rows, columns }) {
       data={rows}
       columns={columns}
       rowKey={(row) =&gt; row.id}
-      features={[virtualize({ virtualizeColumns: true })]}
+      features={[columnLayout(), virtualize({ virtualizeColumns: true })]}
       maxHeight={600}
       defaultColumnLayout={{ pinned: { name: &quot;start&quot; } }}
     /&gt;
@@ -212,7 +213,7 @@ export function Ledger({ rows, columns }) {
           <li><a href="/react/demo/shadcn/nested-tables/">Nested tables in shadcn</a> — A real table under a row — same engine, own columns, own keys.</li>
           <li><a href="/react/demo/shadcn/export/">Export and print in shadcn</a> — Browser files or cancellable server jobs — CSV, XLSX and PDF.</li>
           <li><a href="/react/demo/shadcn/tree/">Tree data in shadcn</a> — Nesting, chevrons, URL expansion, and host-owned tree moves.</li>
-          <li><a href="/react/demo/shadcn/mobile-cards/">Mobile cards in shadcn</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/react/demo/shadcn/mobile-cards/">Mobile cards in shadcn</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/react/demo/shadcn/pivot/">Pivot tables in shadcn</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/react/demo/shadcn/saved-views/">Saved views in shadcn</a> — Name an arrangement, share it as a link, manage the list in place.</li>
           <li><a href="/react/demo/shadcn/formulas/">Spreadsheet formulas in shadcn</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

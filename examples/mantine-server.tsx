@@ -1,7 +1,9 @@
 import "@mantine/core/styles.css";
 
 import { DataTable } from "@adapttable/mantine";
+import { cards } from "@adapttable/mantine/cards";
 import { filters } from "@adapttable/mantine/filters";
+import { search } from "@adapttable/mantine/search";
 import {
   type ColumnDef,
   serializeTableQuery,
@@ -88,7 +90,7 @@ export function MantineServerExample() {
         columns={COLUMNS}
         rowKey={(r) => r.id}
         // Composes the Filters control that column `filter` declarations use.
-        features={[filters([])]}
+        features={[search(), cards(), filters([])]}
       />
     </MantineProvider>
   );

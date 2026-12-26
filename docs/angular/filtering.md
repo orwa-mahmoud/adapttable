@@ -14,6 +14,7 @@ installation and kit setup.
 import { Component } from "@angular/core";
 import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { filters } from "@adapttable/angular-unstyled/filters";
 
 interface Person {
@@ -32,7 +33,6 @@ interface Person {
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features"
-      urlKey="people"
     />
   `,
 })
@@ -50,7 +50,7 @@ export class People {
     { key: "budget", filter: "numberRange" },
   ];
   readonly rowKey = (row: Person) => row.id;
-  readonly features = [filters<Person>()];
+  readonly features = [urlState({ key: "people" }), filters<Person>()];
 }
 ```
 

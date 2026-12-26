@@ -39,6 +39,7 @@ import {
   rowKey,
   TABLE_PRESENTATION,
 } from "../matrix/data";
+import { KitTable } from "../matrix/KitTable";
 import { useShowcaseKit } from "../matrix/showcaseKit";
 import { withRowActionIcons } from "../shared/rowActionIcons";
 
@@ -219,8 +220,7 @@ const density = query.get("density") === "compact" ? "compact" : "comfortable";
     :style="{ '--kit': 'var(--brand)', '--c': 'var(--brand)' }"
   >
     <div class="mx-demo__body">
-      <component
-        :is="kit.DataTable"
+      <KitTable
         v-bind="TABLE_PRESENTATION"
         :data="source ? undefined : rows"
         :source="source"

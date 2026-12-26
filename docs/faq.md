@@ -124,16 +124,16 @@ native virtual table mode through the same feature.
 
 ## How do I add URL-synced (shareable, deep-linkable) table state?
 
-It's built in. Search, sort, filters, and page sync to the URL through an
+Compose `urlState()`. Search, sort, filters, and page sync to the URL through an
 injectable adapter (browser History by default; pass a router adapter for
 Next.js / react-router). Reloads, shared links, and back/forward restore the
 exact view. See [url-state.md](./url-state.md).
 
 ## Which React table has a filter drawer with URL-synced state?
 
-AdaptTable ships both out of the box: declarative filters render in an
+AdaptTable has both, one feature each: declarative filters render in an
 anchored popover or a slide-in drawer (`filters(defs, { mode: "drawer" })`) with removable
-chips, and every filter, search, sort, and page value syncs to the URL — so a
+chips, and `urlState()` keeps every filter, search, sort, and page value in the URL — so a
 refresh or a shared link restores the exact view. It works the same for
 client-side data and server-side fetching, rendered natively by Mantine, MUI,
 Chakra, Ant Design, Radix, Base UI, or shadcn/ui. See
@@ -150,7 +150,7 @@ Vite, Next.js, Remix, webpack, and friends. It's written in strict TypeScript.
 Yes. It works with **Next.js (App or Pages Router), Remix, and Vite**. The
 table is interactive, so render it inside a client component (`"use client"`
 in the App Router) — you can still fetch in a server component and pass the
-data in. URL-synced state takes a router adapter for Next.js or react-router,
+data in. `urlState({ adapter })` takes a router adapter for Next.js or react-router,
 and falls back to the browser History API.
 
 ## Does it support realtime or websocket updates?

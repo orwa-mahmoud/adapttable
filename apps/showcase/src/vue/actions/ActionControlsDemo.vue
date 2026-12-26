@@ -6,6 +6,8 @@ import type {
   ExportAllResult,
 } from "@adapttable/vue";
 import { DataTable } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
+import { search } from "@adapttable/vue-unstyled/search";
 import { bulkActions } from "@adapttable/vue-unstyled/bulk-actions";
 import { commandPalette } from "@adapttable/vue-unstyled/command-palette";
 import { contextMenu } from "@adapttable/vue-unstyled/context-menu";
@@ -49,6 +51,8 @@ const note = (value: string) => {
   events.value = [...events.value, value];
 };
 const features = computed(() => [
+  search(),
+  cards(),
   bulkActions([
     {
       key: "archive",
@@ -183,7 +187,6 @@ const features = computed(() => [
         :row-key="(row) => row.id"
         :features="features"
         :defaults="{ limit: 2 }"
-        :url-sync="false"
         :force-mobile="mobile"
         :dir="rtl ? 'rtl' : 'ltr'"
       />

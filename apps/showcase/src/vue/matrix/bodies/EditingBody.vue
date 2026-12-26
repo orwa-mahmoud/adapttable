@@ -7,6 +7,7 @@ import {
   EDITING_DEFAULT_LAYOUT,
   liveNameUpdate,
 } from "../../../shared/peopleTable";
+import { KitTable } from "../KitTable";
 import {
   applyPersonEdit,
   peopleColumns,
@@ -108,8 +109,7 @@ const features = computed(() => [
       </button>
     </div>
     <div class="mx-demo__body">
-      <component
-        :is="kit.DataTable"
+      <KitTable
         v-bind="TABLE_PRESENTATION"
         table-label="People"
         :url-sync="false"

@@ -3,6 +3,8 @@ import "../hostControls.css";
 
 import { textFilterSpecs } from "@adapttable/vue/adapter";
 import { type ColumnInput, DataTable } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
+import { search } from "@adapttable/vue-unstyled/search";
 import {
   filtersDeclared,
   textFilterWidget,
@@ -21,6 +23,8 @@ const rows: Person[] = [
 const columns: ColumnInput<Person>[] = [{ key: "name" }];
 
 const features = [
+  search(),
+  cards(),
   filtersDeclared(
     [textFilterWidget],
     textFilterSpecs()
@@ -39,7 +43,6 @@ const features = [
         :data="rows"
         :columns="columns"
         :row-key="(row: Person) => row.id"
-        :url-sync="false"
         :features="features"
         table-label="People"
       />

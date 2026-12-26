@@ -12,6 +12,7 @@ import {
 } from "@adapttable/taiga-ui/assistant";
 import { batchEditing } from "@adapttable/taiga-ui/batch-editing";
 import { bulkActions } from "@adapttable/taiga-ui/bulk-actions";
+import { cards } from "@adapttable/taiga-ui/cards";
 import { cellNavigation } from "@adapttable/taiga-ui/cell-navigation";
 import { cellSpan } from "@adapttable/taiga-ui/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/taiga-ui/column-groups";
@@ -47,11 +48,13 @@ import {
   AdaptSavedViewsPanel,
   savedViews,
 } from "@adapttable/taiga-ui/saved-views";
+import { search } from "@adapttable/taiga-ui/search";
 import { selection } from "@adapttable/taiga-ui/selection";
 import { selectionStats } from "@adapttable/taiga-ui/selection-stats";
 import { sidePanel } from "@adapttable/taiga-ui/side-panel";
 import { statusBar } from "@adapttable/taiga-ui/status-bar";
 import { tree } from "@adapttable/taiga-ui/tree";
+import { urlState } from "@adapttable/taiga-ui/url-state";
 import { virtualize } from "@adapttable/taiga-ui/virtualize";
 import { inject, signal } from "@angular/core";
 import { TUI_ASSETS_PATH } from "@taiga-ui/core";
@@ -95,6 +98,9 @@ export const kit = {
   connectionField: ShowcaseConnectionField,
   assistantSelect: AdaptAssistantLanguageChip,
   savedViewsPanel: AdaptSavedViewsPanel,
+  cards,
+  search,
+  urlState,
   bulkActions,
   cellNavigation,
   cellSpan,

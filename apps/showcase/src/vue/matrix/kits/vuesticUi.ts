@@ -12,6 +12,7 @@ import {
 } from "@adapttable/vuestic-ui/assistant";
 import { batchEditing } from "@adapttable/vuestic-ui/batch-editing";
 import { bulkActions } from "@adapttable/vuestic-ui/bulk-actions";
+import { cards } from "@adapttable/vuestic-ui/cards";
 import { cellNavigation } from "@adapttable/vuestic-ui/cell-navigation";
 import { cellSpan } from "@adapttable/vuestic-ui/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/vuestic-ui/column-groups";
@@ -46,10 +47,12 @@ import {
   savedViews,
   SavedViewsPanel,
 } from "@adapttable/vuestic-ui/saved-views";
+import { search } from "@adapttable/vuestic-ui/search";
 import { selection } from "@adapttable/vuestic-ui/selection";
 import { selectionStats } from "@adapttable/vuestic-ui/selection-stats";
 import { statusBar } from "@adapttable/vuestic-ui/status-bar";
 import { tree } from "@adapttable/vuestic-ui/tree";
+import { urlState } from "@adapttable/vuestic-ui/url-state";
 import { virtualize } from "@adapttable/vuestic-ui/virtualize";
 import { defineComponent, h, watchEffect } from "vue";
 import {
@@ -171,6 +174,9 @@ export const kit: ShowcaseKit = {
       },
     }),
   DataTable,
+  cards,
+  search,
+  urlState,
   PivotPanel,
   SavedViewsPanel,
   TableAssistant,

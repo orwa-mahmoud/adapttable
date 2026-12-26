@@ -195,9 +195,7 @@ export function PivotTableView<TRow>({
           summaryRow={model.summaryRow}
           labels={labels}
           classNames={kitClassNames(kit)}
-          // Only the live demo writes the address bar. This table must not
-          // add search, paging, or a second namespace beside the pivot.
-          urlSync={false}
+          // The page is about the pivot: no search box beside it.
           searchable={false}
           // A pivot is a shape, not a feed: every line of it is meant to be
           // read together, so the page shows them all. Paged mode with a limit

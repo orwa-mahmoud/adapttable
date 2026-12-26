@@ -10,6 +10,8 @@ export interface Destination {
   readonly sameScope: boolean;
   /** The quote its strings take. */
   readonly quote: string;
+  /** Whether it takes a ref where it takes a value. */
+  readonly takesRefs?: boolean;
 }
 
 /** An option of a feature, and the prop whose value it takes. */
@@ -61,7 +63,7 @@ function movedName(
   host: TableFile,
   { writtenIn }: Prop,
   name: string,
-  at: number
+  { at, takesRefs = false }: Destination
 ): string | undefined {
   if (!PLAIN_NAME.test(name)) return undefined;
   if (isImported(host, name)) return name;
@@ -69,10 +71,12 @@ function movedName(
   const declared = valueOf(code, name);
   if (declared) {
     const isReactive = REACTIVE.test(code.slice(declared.start, declared.end));
-    return !isReactive && reaches(code, declared.start, at) ? name : undefined;
+    return (takesRefs || !isReactive) && reaches(code, declared.start, at)
+      ? name
+      : undefined;
   }
   // What a composable returns may be a ref, which only the template unwraps.
-  if (writtenIn === "vue") return undefined;
+  if (writtenIn === "vue" && !takesRefs) return undefined;
   return reaches(code, destructuredAt(code, name), at) ? name : undefined;
 }
 
@@ -89,7 +93,7 @@ function movedValue(
   if (to.sameScope) return value;
   return prop.writtenIn === "angular"
     ? movedMember(host, value, to.at)
-    : movedName(host, prop, value, to.at);
+    : movedName(host, prop, value, to);
 }
 
 /**

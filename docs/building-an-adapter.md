@@ -26,7 +26,7 @@ page covers the second pattern.
 
 ## Example — the root table
 
-`@acme/ui` stands for your kit. `DesktopTable`, `MobileCards`, `Toolbar` and
+`@acme/ui` stands for your kit. `DesktopTable`, `Toolbar` and
 `Pager` are the adapter's own files (see
 [the worked reference](#the-worked-reference--adapttableunstyled)).
 
@@ -62,9 +62,6 @@ export interface DataTablePropsBase<TRow> extends Omit<
   data?: readonly TRow[];
   loading?: boolean;
   error?: Error | null;
-  urlAdapter?: UrlStateAdapter;
-  urlSync?: boolean;
-  urlKey?: string;
   classNames?: DataTableClassNames;
   slots?: DataTableSlots;
 }
@@ -88,7 +85,6 @@ import {
 } from "@adapttable/react/adapter";
 
 import { DesktopTable } from "./components/DesktopTable";
-import { MobileCards } from "./components/MobileCards";
 import { footer } from "./components/Pager";
 import { Toolbar } from "./components/Toolbar";
 import type { DataTableProps } from "./types";
@@ -147,12 +143,7 @@ const kit: KitTable = {
   windowsLongLists: true,
   Frame,
   toolbar: (props) => <Toolbar {...props} />,
-  body: (view) =>
-    view.chrome.body === "mobile" ? (
-      <MobileCards {...view.tableProps} />
-    ) : (
-      <DesktopTable {...view.tableProps} />
-    ),
+  body: (view) => <DesktopTable {...view.tableProps} />,
   skeleton: (_rows, _columns, labels) => <Spinner label={labels.loading} />,
   empty: (labels, onClear) => (
     <p data-adapttable-part="empty">
@@ -187,12 +178,14 @@ the slots where it wants them:
 
 ```tsx
 // src/DataTable.tsx
-import { Alert, Button, Spinner, TextInput } from "@acme/ui";
+import { Alert, Button, Spinner } from "@acme/ui";
 import {
+  CARDS_BODY,
   DataTableShellView,
   FeatureHostProvider,
   FeatureProviders,
   FeatureSlot,
+  SEARCH_FIELD,
   STATUS_BAR,
   TableStatusAnnouncer,
   TOOLBAR_EXTRAS,
@@ -202,7 +195,6 @@ import {
 import type { ReactNode } from "react";
 
 import { DesktopTable } from "./components/DesktopTable";
-import { MobileCards } from "./components/MobileCards";
 import { Pager } from "./components/Pager";
 import type { DataTableProps } from "./types";
 
@@ -231,7 +223,7 @@ function DataTableContent<TRow>(incoming: Readonly<DataTableProps<TRow>>) {
               </p>
             ),
           desktop: <DesktopTable {...view.tableProps} />,
-          mobile: <MobileCards {...view.tableProps} />,
+          mobile: <FeatureSlot slot={CARDS_BODY} props={{ view, props }} />,
         }[chrome.body];
 
         return (
@@ -250,9 +242,13 @@ function DataTableContent<TRow>(incoming: Readonly<DataTableProps<TRow>>) {
                 className={props.classNames?.toolbar}
               >
                 {props.searchable !== false && (
-                  <TextInput
-                    {...table.getSearchInputProps()}
-                    data-adapttable-part="search"
+                  <FeatureSlot
+                    slot={SEARCH_FIELD}
+                    props={{
+                      table,
+                      placeholder: props.searchPlaceholder,
+                      debounceMs: props.searchDebounceMs,
+                    }}
                   />
                 )}
                 <FeatureSlot
@@ -312,6 +308,10 @@ export function DataTable<TRow>(incoming: Readonly<DataTableProps<TRow>>) {
   );
 }
 ```
+
+`chrome.featureNotices` is filled by the features a notice is about, such as
+`virtualize()` or `editing()`. With `statusBar()` alone it is empty, and the strip
+reads its notices through its own feature.
 
 The skeleton leaves out the filters, saved views, column menu, bulk bar and
 the other root slots; [where the table places slots](#where-the-table-places-slots)
@@ -516,7 +516,13 @@ returns the finished factory.
 
 | Helper                               | Returns                                                                                      | Components you supply                                                                                                                                                                                                              |
 | ------------------------------------ | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createAdapterFiltersFeature`        | `filters`                                                                                    | `FiltersForm`, `ActiveFilterChips`, `FilterDrawer`, `FilterPopover`                                                                                                                                                                |
+| `createAdapterCardsFeature`          | `cards`                                                                                      | `Cards`, `SortChoice`                                                                                                                                                                                                              |
+| `createAdapterSearchFeature`         | `search`                                                                                     | one search field, given the input's attributes                                                                                                                                                                                     |
+| `createAdapterSelectionFeature`      | `selection`                                                                                  | the row checkbox                                                                                                                                                                                                                   |
+| `createAdapterBulkActionsFeature`    | `bulkActions`                                                                                | `Checkbox`, `BulkBar`                                                                                                                                                                                                              |
+| `createAdapterRowActionsFeature`     | `rowActions`                                                                                 | the buttons `createRowActionButtons` returns                                                                                                                                                                                       |
+| `createAdapterRowPinningFeature`     | `rowPinning`                                                                                 | the same buttons                                                                                                                                                                                                                   |
+| `createAdapterFiltersFeature`        | `filters`                                                                                    | `FiltersForm`, `FiltersControl`, `ActiveFilterChips`, `FilterDrawer`, `FilterPopover`                                                                                                                                              |
 | `createAdapterGroupingFeature`       | `grouping`                                                                                   | `GroupHeaderRow`, `GroupHeaderCard`                                                                                                                                                                                                |
 | `createAdapterGroupingPanelFeature`  | `groupingPanel`                                                                              | `GroupHeaderRow`, `GroupHeaderCard`, `GroupingPanel`                                                                                                                                                                               |
 | `createAdapterEditingFeatures`       | `editing`, `rowEditing`, `batchEditing`, `dirtyIndicators`, `editHistory`, `undoRedoButtons` | `EditableCell`, `RowEditActions`, `BatchEditBar`, `UndoRedoButtons`; optional `historyIncludesControls`                                                                                                                            |
@@ -533,18 +539,29 @@ returns the finished factory.
 
 ```tsx
 // src/filters.tsx
-import { createAdapterFiltersFeature } from "@adapttable/react/adapter";
+import {
+  createAdapterFiltersFeature,
+  createFiltersControl,
+} from "@adapttable/react/adapter";
 
 import {
   FilterChips,
   FilterDrawer,
   FilterPopover,
+  FiltersButton,
   FiltersForm,
 } from "./components/filterParts";
+
+/** The Filters button, and the popover anchored to it. */
+const FiltersControl = createFiltersControl({
+  FiltersButton,
+  filtersPopover: "anchor",
+});
 
 /** Declarative filters, drawn with this kit's form, chips and overlays. */
 export const filters = createAdapterFiltersFeature({
   FiltersForm,
+  FiltersControl,
   ActiveFilterChips: FilterChips,
   FilterDrawer,
   FilterPopover,
@@ -569,7 +586,6 @@ kit's render, as in [the fullscreen example](#example--a-feature-entry).
 | `COLUMN_MENU`, `COLUMN_HEADER_RENAME` | `columnMenu`                                         |
 | `COLUMN_GROUP_TOGGLE`                 | `collapsibleColumnGroups`                            |
 | `COLUMN_SELECT`                       | `columnSelectionCheckbox`                            |
-| `BULK_BAR`                            | `bulkActions`                                        |
 | `FIND_BAR`                            | `findInTable`                                        |
 | `FILTER_HEADER`                       | `headerFilters`                                      |
 | `FILL_HANDLE`                         | `cellNavigation`                                     |
@@ -595,10 +611,26 @@ A feature that draws no control of its own is re-exported unchanged:
 export { multiSort } from "@adapttable/react/features";
 ```
 
-`rowPinning`, `pinnedSummaryRows`, `cellSpan`, `extraRows`, `rowAppearance`,
-`rowActions`, `virtualize`, `resizableColumns`, `fitColumns` and `multiSort`
+`pinnedSummaryRows`, `cellSpan`, `extraRows`, `rowAppearance`, `virtualize`, `resizableColumns`, `fitColumns` and `multiSort`
 take this form. The `/pivot` entry exports the kit's `PivotPanel` and
 re-exports `@adapttable/react/pivot`.
+
+### Row actions and row pins
+
+A row's buttons and menu are the kit's. Build them once with
+`createRowActionButtons` and hand them to both features that draw them:
+
+```ts
+// src/row-actions.ts
+import { createAdapterRowActionsFeature } from "@adapttable/react/adapter";
+
+import { RowActions } from "./RowActions";
+
+export const rowActions = createAdapterRowActionsFeature(RowActions);
+```
+
+`rowPinning` is `createAdapterRowPinningFeature(RowActions)`, on its own
+`/row-pinning` entry. With both composed the buttons are drawn once.
 
 ## Where the table places slots
 
@@ -607,13 +639,13 @@ places these in
 [`kit/tableComposition.tsx`](../packages/react/react/src/kit/tableComposition.tsx),
 and a root built by hand places them itself:
 
-| Region          | Slots                                                                                                                                                              |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Announcers      | `GRID_FOCUS_ANNOUNCER`, `ROW_REORDER_ANNOUNCER`                                                                                                                    |
-| Toolbar         | `FIND_BAR`, `FILTERS_CONTROL` (the Filters button), `FILTER_POPOVER` (wrapping the Filters button in popover mode), `SAVED_VIEWS`, `COLUMN_MENU`, `TOOLBAR_EXTRAS` |
-| Above the body  | `FILTER_DRAWER` (drawer mode), `ACTIVE_FILTER_CHIPS`, `BATCH_EDIT_BAR`, `AGENT_APPROVAL`, `BULK_BAR`, `COMMAND_PALETTE_LIVE`, `GROUPING_PANEL`                     |
-| Around the body | `SIDE_PANEL` through `OptionalSidePanel`, then `STATUS_BAR` below the footer                                                                                       |
-| Filter form     | `FILTERS_FORM`, returned from the `renderAutoForm` callback                                                                                                        |
+| Region          | Slots                                                                                                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Announcers      | `GRID_FOCUS_ANNOUNCER`, `ROW_REORDER_ANNOUNCER`                                                                                                                                                   |
+| Toolbar         | `SEARCH_FIELD`, `SORT_CHOICE`, `FIND_BAR`, `FILTERS_CONTROL` (the Filters button), `FILTER_POPOVER` (wrapping the Filters button in popover mode), `SAVED_VIEWS`, `COLUMN_MENU`, `TOOLBAR_EXTRAS` |
+| Above the body  | `FILTER_DRAWER` (drawer mode), `ACTIVE_FILTER_CHIPS`, `BATCH_EDIT_BAR`, `AGENT_APPROVAL`, `BULK_BAR`, `COMMAND_PALETTE_LIVE`, `GROUPING_PANEL`                                                    |
+| Around the body | `CARDS_BODY` in place of the table while the body is cards; `SIDE_PANEL` through `OptionalSidePanel`, then `STATUS_BAR` below the footer                                                          |
+| Filter form     | `FILTERS_FORM`, returned from the `renderAutoForm` callback                                                                                                                                       |
 
 The root is wrapped in `ContextMenuLiveGate`, which spreads the context-menu
 region props onto it. Inside the desktop table and mobile cards, the binding's
@@ -817,7 +849,6 @@ const driver: ConformanceDriver = {
         data={[...scenario.rows]}
         columns={columnsFor(scenario)}
         rowKey={(row) => row.id}
-        urlSync={false}
         tableLabel={scenario.tableLabel}
         dir={scenario.dir}
         forceMobile={scenario.mobile}

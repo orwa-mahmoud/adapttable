@@ -8,7 +8,7 @@
  * and filters stay shared; different people so the same face is not the
  * picture of every feature.
  */
-import type { ColumnLayoutState } from "@adapttable/core";
+import type { ColumnLayoutState, SortLevel } from "@adapttable/core";
 
 import {
   budget,
@@ -490,8 +490,7 @@ export const DEFAULT_PAGE = { limit: 5 } as const;
  */
 export const REALTIME_PAGE = {
   limit: 10,
-  sortBy: "budget",
-  sortDir: "desc",
+  sortLevels: [{ key: "budget", dir: "desc" }],
 } as const;
 
 /**
@@ -503,8 +502,7 @@ export const REALTIME_PAGE = {
  */
 export function pageDefaultsFor(scenario: DemoScenario): {
   readonly limit: number;
-  readonly sortBy?: string;
-  readonly sortDir?: "asc" | "desc";
+  readonly sortLevels?: readonly SortLevel[];
 } {
   if (scenario === "realtime") return REALTIME_PAGE;
   const limit = pageLimitFor(scenario);

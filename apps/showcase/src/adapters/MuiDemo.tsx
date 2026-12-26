@@ -2,6 +2,7 @@ import type { ColumnLayoutState } from "@adapttable/core";
 import { getDirection } from "@adapttable/i18n";
 import { DataTable } from "@adapttable/mui";
 import { bulkActions as bulkActions_ } from "@adapttable/mui/bulk-actions";
+import { cards } from "@adapttable/mui/cards";
 import { cellNavigation as cellNavigation_ } from "@adapttable/mui/cell-navigation";
 import { collapsibleColumnGroups as columnGroups_ } from "@adapttable/mui/column-groups";
 import { columnMenu as columnMenu_ } from "@adapttable/mui/column-menu";
@@ -29,11 +30,14 @@ import { nestedTable as nestedTable_ } from "@adapttable/mui/nested-table";
 import { print as print_ } from "@adapttable/mui/print";
 import { resizableColumns as resizableColumns_ } from "@adapttable/mui/resizable-columns";
 import { rowActions as rowActions_ } from "@adapttable/mui/row-actions";
+import { rowPinning } from "@adapttable/mui/row-pinning";
 import { rowReorder as rowReorder_ } from "@adapttable/mui/row-reorder";
 import { savedViews as savedViews_ } from "@adapttable/mui/saved-views";
+import { search } from "@adapttable/mui/search";
 import { selection as selection_ } from "@adapttable/mui/selection";
 import { sidePanel as sidePanel_ } from "@adapttable/mui/side-panel";
 import { tree as tree_ } from "@adapttable/mui/tree";
+import { urlState } from "@adapttable/mui/url-state";
 import type {
   ColumnDef,
   FeatureProps,
@@ -45,6 +49,9 @@ import { kitChromeFeatures } from "./chromeFeatures";
 
 /** This kit's factories, handed to the shared builder. */
 const KIT_CHROME = {
+  cards,
+  search,
+  urlState,
   cellNavigation: cellNavigation_,
   columnSelectionCheckbox: columnSelection_,
   densityChooser: densityChooser_,
@@ -62,6 +69,7 @@ const KIT_CHROME = {
   print: print_,
   resizableColumns: resizableColumns_,
   rowActions: rowActions_,
+  rowPinning,
   savedViews: savedViews_,
   undoRedoButtons: undoRedoButtons_,
   bulkActions: bulkActions_,
@@ -182,7 +190,7 @@ const nestedOrders = (row: Person) => ({
       data={demoOrders(row)}
       columns={DEMO_ORDER_COLUMNS}
       rowKey={(order) => order.id}
-      features={nestedInnerFeatures<DemoOrder>()}
+      features={[cards(), ...nestedInnerFeatures<DemoOrder>()]}
     />
   ),
 });

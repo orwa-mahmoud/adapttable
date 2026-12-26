@@ -184,6 +184,7 @@ import type { ColumnDef } from &quot;@adapttable/vue&quot;;
 import { DataTable } from &quot;@adapttable/reka-ui&quot;;
 import { filters } from &quot;@adapttable/reka-ui/filters&quot;;
 import { savedViews } from &quot;@adapttable/reka-ui/saved-views&quot;;
+import { urlState } from &quot;@adapttable/reka-ui/url-state&quot;;
 
 defineProps&lt;{ rows: readonly Person[] }&gt;();
 
@@ -195,6 +196,7 @@ const columns: ColumnDef&lt;Person&gt;[] = [
 const rowKey = (row: Person) =&gt; row.id;
 const features = [
   filters&lt;Person&gt;([]),
+  urlState({ key: &quot;people&quot; }),
   savedViews({ storageKey: &quot;people-views&quot;, urlKey: &quot;people&quot; }),
 ];
 &lt;/script&gt;
@@ -204,7 +206,6 @@ const features = [
     :data=&quot;rows&quot;
     :columns=&quot;columns&quot;
     :row-key=&quot;rowKey&quot;
-    url-key=&quot;people&quot;
     :features=&quot;features&quot;
   /&gt;
 &lt;/template&gt;</code></pre>
@@ -241,7 +242,7 @@ const features = [
           <li><a href="/vue/demo/reka-ui/export/">CSV export in Reka UI</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/vue/demo/reka-ui/scale/">Row and column virtualization in Reka UI</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/vue/demo/reka-ui/tree/">Tree data in Reka UI</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/vue/demo/reka-ui/mobile-cards/">Mobile cards in Reka UI</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/vue/demo/reka-ui/mobile-cards/">Mobile cards in Reka UI</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/vue/demo/reka-ui/pivot/">Pivot tables in Reka UI</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/vue/demo/reka-ui/formulas/">Spreadsheet formulas in Reka UI</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>
           <li><a href="/vue/demo/reka-ui/rtl/">Right-to-left Reka UI data table</a> — Arabic strings, a flipped axis, and a popover that opens from the right edge.</li>
@@ -250,7 +251,7 @@ const features = [
           <li><a href="/vue/demo/reka-ui/ai/">AI table assistant in Reka UI Vue</a> — Local sort, questions and approved edits with real table outcomes.</li>
         </ul>
         <p>
-          Reference: <a href="https://adapttable.orwamahmoud.com/vue/saved-views/">saved-views</a>, <a href="https://adapttable.orwamahmoud.com/vue/getting-started/?unavailable=url-state">url-state</a>. More of this kit:
+          Reference: <a href="https://adapttable.orwamahmoud.com/vue/saved-views/">saved-views</a>, <a href="https://adapttable.orwamahmoud.com/vue/url-state/">url-state</a>. More of this kit:
           <a href="/vue/demo/reka-ui/">AdaptTable for Reka UI</a>, or
           <a href="/vue/demo/?kit=reka-ui">the live demo</a>.
         </p>

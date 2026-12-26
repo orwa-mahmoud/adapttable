@@ -80,15 +80,15 @@ const features = [
         data: customer.orders,
         columns: [{ key: "description" }],
         rowKey: (order: Order) => order.id,
-        urlSync: false,
       }),
   })),
 ];
 ```
 
-The host chooses the child kit, data, columns and URL policy.
+The host chooses the child kit, data, columns and features. A child without
+`urlState()` keeps its view in memory.
 `NestedTableDefaults` carries inherited labels/density and the child label,
-with `urlSync: false` and `searchable: false` by default;
+with `searchable: false`;
 `NestedTableParent` describes that inheritance input.
 `nestedTableDetail({ nestedTable?, renderRowDetail?, parent? })` creates the
 accessible region renderer and falls back to ordinary detail content when no

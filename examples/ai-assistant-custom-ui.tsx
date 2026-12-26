@@ -20,6 +20,9 @@ import {
   useTableAssistant,
 } from "@adapttable/ai-react";
 import { DataTable } from "@adapttable/mantine";
+import { cards } from "@adapttable/mantine/cards";
+import { search } from "@adapttable/mantine/search";
+import { urlState } from "@adapttable/mantine/url-state";
 import { MantineProvider } from "@mantine/core";
 import { useMemo, useState } from "react";
 
@@ -206,7 +209,12 @@ export function OrdersWithAssistant() {
   // sibling rather than a child of the table's own tree.
   const [session, setSession] = useState<AgentSession | undefined>(undefined);
   const features = useMemo(
-    () => [tableAgent({ tableId: "orders", bridge: { attach: setSession } })],
+    () => [
+      urlState(),
+      search(),
+      cards(),
+      tableAgent({ tableId: "orders", bridge: { attach: setSession } }),
+    ],
     []
   );
 

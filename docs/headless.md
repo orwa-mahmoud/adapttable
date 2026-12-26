@@ -40,6 +40,7 @@ export function PeopleTable({ people }: { people: Person[] }) {
     paginationMode: "paged",
   });
   const table = useDataTable({ source, columns, rowKey: (row) => row.id });
+  const [sort] = table.sortLevels;
 
   return (
     <div>
@@ -53,8 +54,8 @@ export function PeopleTable({ people }: { people: Person[] }) {
                 {column.sortable ? (
                   <button {...table.getSortButtonProps(column)}>
                     {column.header}
-                    {table.sortBy === column.key &&
-                      (table.sortDir === "asc" ? " ▲" : " ▼")}
+                    {sort?.key === column.key &&
+                      (sort.dir === "asc" ? " ▲" : " ▼")}
                   </button>
                 ) : (
                   column.header
@@ -235,7 +236,7 @@ Query example is in [Data tiers — Full control](./data-tiers.md#3-full-control
 | `labels`                                | Every label, defaults merged with your overrides.                                               |
 | `dir`                                   | The resolved direction.                                                                         |
 | `pagination`                            | `{ totalPages, safePage, fromIndex, toIndex }`; the indices are 1-based and `0` when empty.     |
-| `sortBy` / `sortDir`                    | The primary sort.                                                                               |
+| `sortLevels`                            | The sort, first level first; empty when not sorted.                                             |
 | `toggleSort(key)`                       | Advance a column through ascending → descending → cleared.                                      |
 | `searchValue` / `setSearchValue`        | The input's immediate value and its setter; the source receives it after the debounce.          |
 | `sortByOptions`                         | `{ value, label }` for every sortable column with a text label — the options for a sort select. |
@@ -428,9 +429,13 @@ export function People({ people }: { people: Person[] }) {
       <label>
         {table.labels.sortBy}{" "}
         <select
-          value={table.sortBy ?? ""}
+          value={table.sortLevels[0]?.key ?? ""}
           onChange={(event) =>
-            source.setSort(event.currentTarget.value || undefined, "asc")
+            source.setSortLevels(
+              event.currentTarget.value
+                ? [{ key: event.currentTarget.value, dir: "asc" }]
+                : []
+            )
           }
         >
           <option value="">—</option>

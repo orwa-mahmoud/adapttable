@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { type ColumnDef, DataTable } from "@adapttable/radix";
+import { cards } from "@adapttable/radix/cards";
 import { cellNavigation } from "@adapttable/radix/cell-navigation";
 import { columnMenu } from "@adapttable/radix/column-menu";
 import {
@@ -13,6 +14,8 @@ import { filters } from "@adapttable/radix/filters";
 import { groupingPanel } from "@adapttable/radix/grouping-panel";
 import { multiSort } from "@adapttable/radix/multi-sort";
 import { resizableColumns } from "@adapttable/radix/resizable-columns";
+import { search } from "@adapttable/radix/search";
+import { urlState } from "@adapttable/radix/url-state";
 
 import { type Person, people } from "./data";
 
@@ -64,6 +67,9 @@ export function App() {
       // Each import is the switch: a feature the table never names is a
       // feature it never downloads.
       features={[
+        urlState(),
+        search(),
+        cards(),
         // Arms every column `filter` above: the Filters control, chips and URL.
         filters([]),
         // Drag a header onto the panel to group; starts grouped by role.

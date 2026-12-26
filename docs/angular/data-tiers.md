@@ -14,9 +14,10 @@ host-fetched pages. The columns and visible controls remain the same.
 | `[source]` from anything else      | Your source controls rows, view state and capabilities             |
 
 Provide only the data contract you intend to use. A prebuilt source owns its
-query and URL setup; shell defaults do not reconfigure that source. URL state
-is enabled by default. Use `urlKey` for independent tables or disable it with
-`[urlSync]="false"` / `urlSync: false`.
+query and URL setup; shell defaults do not reconfigure that source. A `[data]`
+table keeps its view in the address when it composes
+[`urlState()`](./url-state.md). A prebuilt source does so by default: give it a
+`urlKey` for independent tables, or `urlSync: false` to stay in memory.
 
 ## Frontend data as a signal
 

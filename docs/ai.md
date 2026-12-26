@@ -227,7 +227,7 @@ session; they do not share revision or idempotency state.
 
 Stable catalog order:
 
-`columns.describe`, `view.describe`, `view.setPage`, `view.setSort`,
+`columns.describe`, `view.describe`, `view.setPage`, `view.setSortLevels`,
 `view.setSearch`, `view.setFilters`, `view.setGroupBy`,
 `view.setAggregations`, `view.pinColumn`,
 `view.hideColumn`, `view.setColumnOrder`,

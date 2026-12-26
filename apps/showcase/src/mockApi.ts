@@ -4,6 +4,7 @@ import {
   type ExtraFilters,
   type FacetMap,
   type QueryFilterGroup,
+  type SortLevel,
 } from "@adapttable/core";
 
 import {
@@ -30,8 +31,7 @@ export interface PeopleParams {
   page?: number;
   limit?: number;
   search?: string;
-  sortBy?: string;
-  sortDir?: "asc" | "desc";
+  sortLevels?: readonly SortLevel[];
   team?: string | string[];
   status?: string | string[];
   startFrom?: string;
@@ -136,15 +136,14 @@ export async function fetchPeople(
         )
       : undefined;
 
-  if (params.sortBy && params.sortDir) {
-    const dir = params.sortDir === "asc" ? 1 : -1;
+  const [sort] = params.sortLevels ?? [];
+  if (sort) {
+    const dir = sort.dir === "asc" ? 1 : -1;
     rows = rows
       .slice()
       .sort(
         (a, b) =>
-          sortValue(a, params.sortBy!).localeCompare(
-            sortValue(b, params.sortBy!)
-          ) * dir
+          sortValue(a, sort.key).localeCompare(sortValue(b, sort.key)) * dir
       );
   }
 

@@ -1,6 +1,9 @@
 import { getDirection } from "@adapttable/i18n";
 import { getLabels } from "@adapttable/i18n/catalog";
 import { type ColumnDef, DataTable } from "@adapttable/unstyled";
+import { cards } from "@adapttable/unstyled/cards";
+import { search } from "@adapttable/unstyled/search";
+import { urlState } from "@adapttable/unstyled/url-state";
 
 interface Product {
   id: string;
@@ -54,6 +57,7 @@ export function UnstyledTailwindExample({
         pageNext: "rounded border px-2 py-1 disabled:opacity-40",
         pageNumber: "rounded border px-2 py-1 disabled:opacity-40",
       }}
+      features={[urlState(), search(), cards()]}
     />
   );
 }

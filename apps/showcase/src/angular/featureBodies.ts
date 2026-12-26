@@ -40,6 +40,7 @@ import {
   applyRowPatchesWithLog,
   type RowPatchEvent,
   rowPatchLog,
+  type TableQuery,
 } from "@adapttable/core";
 import { deferredXlsxWriter } from "@adapttable/core/export";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
@@ -1577,7 +1578,7 @@ class TreeBody {
       [data]="orders()"
       [columns]="columns"
       [rowKey]="orderKey"
-      [urlSync]="d.urlSync"
+      [urlSync]="false"
       [searchable]="d.searchable"
       [density]="d.density"
       [tableLabel]="d.tableLabel"
@@ -2155,8 +2156,8 @@ class RealtimeBody {
   });
 
   /** Keep the patcher's direction the table's own. */
-  readonly followSort = (query: { readonly sortDir?: string }): void => {
-    this.sortDir = query.sortDir === "asc" ? "asc" : "desc";
+  readonly followSort = (query: TableQuery): void => {
+    this.sortDir = query.sortLevels[0]?.dir === "asc" ? "asc" : "desc";
   };
 
   /** The same update the stream applies, applied once by hand. */

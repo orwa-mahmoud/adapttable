@@ -41,7 +41,6 @@ const features = [filters<Person>([{ key: "name", type: "text" }])];
     :columns="columns"
     :row-key="(row) => row.id"
     :features="features"
-    :url-sync="false"
   />
 </template>
 ```

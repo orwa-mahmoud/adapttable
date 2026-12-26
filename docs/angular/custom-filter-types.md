@@ -28,6 +28,7 @@ import type {
 } from "@adapttable/angular";
 import type { FilterWidgetRenderProps } from "@adapttable/angular/adapter";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { filters, filterTypes } from "@adapttable/angular-unstyled/filters";
 import { headerFilters } from "@adapttable/angular-unstyled/header-filters";
 
@@ -126,7 +127,6 @@ export class TeamFilter {
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features"
-      urlKey="teams"
     />
   `,
 })
@@ -153,6 +153,7 @@ export class CustomFilter {
   ];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
+    urlState({ key: "teams" }),
     filterTypes([
       {
         ...caseInsensitiveChoice,

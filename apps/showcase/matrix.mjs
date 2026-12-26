@@ -1075,6 +1075,7 @@ import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "{pkg}";
 import { filters } from "{pkg}/filters";
 import { savedViews } from "{pkg}/saved-views";
+import { urlState } from "{pkg}/url-state";
 
 const columns: ColumnDef<Person>[] = [
   { key: "name", sortable: true },
@@ -1090,7 +1091,6 @@ const columns: ColumnDef<Person>[] = [
       [data]="rows()"
       [columns]="columns"
       [rowKey]="rowKey"
-      urlKey="people"
       [features]="features"
     />
   \`,
@@ -1101,6 +1101,7 @@ export class People {
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
     filters([]),
+    urlState({ key: "people" }),
     savedViews({ storageKey: "people-views", urlKey: "people" }),
   ];
 }`,
@@ -1109,6 +1110,7 @@ import type { ColumnDef } from "{binding}";
 import { DataTable } from "{pkg}";
 import { filters } from "{pkg}/filters";
 import { savedViews } from "{pkg}/saved-views";
+import { urlState } from "{pkg}/url-state";
 
 defineProps<{ rows: readonly Person[] }>();
 
@@ -1120,6 +1122,7 @@ const columns: ColumnDef<Person>[] = [
 const rowKey = (row: Person) => row.id;
 const features = [
   filters<Person>([]),
+  urlState({ key: "people" }),
   savedViews({ storageKey: "people-views", urlKey: "people" }),
 ];
 </script>
@@ -1129,7 +1132,6 @@ const features = [
     :data="rows"
     :columns="columns"
     :row-key="rowKey"
-    url-key="people"
     :features="features"
   />
 </template>`,
@@ -1151,6 +1153,7 @@ const features = [
   useSavedViews,
 } from "{pkg}";
 import { savedViews } from "{pkg}/saved-views";
+import { urlState } from "{pkg}/url-state";
 
 export function People({ rows, columns }) {
   const views = useSavedViews({
@@ -1171,8 +1174,10 @@ export function People({ rows, columns }) {
         data={rows}
         columns={columns}
         rowKey={(row) => row.id}
-        urlKey="v"
-        features={[savedViews({ storageKey: "people-views" })]}
+        features={[
+          urlState({ key: "v" }),
+          savedViews({ storageKey: "people-views" }),
+        ]}
       />
     </>
   );
@@ -1705,6 +1710,7 @@ export class Org {
 import type { ColumnDef } from "{binding}";
 import { DataTable } from "{pkg}";
 import { tree } from "{pkg}/tree";
+import { urlState } from "{pkg}/url-state";
 
 interface Employee {
   id: string;
@@ -1719,6 +1725,7 @@ const columns: ColumnDef<Employee>[] = [{ key: "name" }, { key: "team" }];
 const rowKey = (row: Employee) => row.id;
 const features = [
   tree<Employee>({ getParentId: (row) => row.managerId, treeColumn: "name" }),
+  urlState({ key: "org" }),
 ];
 </script>
 
@@ -1757,6 +1764,7 @@ const features = [
     },
     snippet: `import { DataTable } from "{pkg}";
 import { tree } from "{pkg}/tree";
+import { urlState } from "{pkg}/url-state";
 
 export function Org({ people, columns }) {
   return (
@@ -1766,8 +1774,8 @@ export function Org({ people, columns }) {
       rowKey={(row) => row.id}
       features={[
         tree({ getParentId: (row) => row.managerId, treeColumn: "name" }),
+        urlState({ key: "org" }),
       ]}
-      urlKey="org"
     />
   );
 }`,
@@ -1795,6 +1803,7 @@ export function Org({ people, columns }) {
       angular: `import { Component, input } from "@angular/core";
 import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "{pkg}";
+import { cards } from "{pkg}/cards";
 
 const columns: ColumnDef<Person>[] = [
   { key: "name", mobileLabel: "" },
@@ -1818,11 +1827,12 @@ export class People {
   readonly rows = input.required<readonly Person[]>();
   readonly columns = columns;
   readonly rowKey = (row: Person) => row.id;
-  readonly features = [];
+  readonly features = [cards()];
 }`,
       vue: `<script setup lang="ts">
 import type { ColumnDef } from "{binding}";
 import { DataTable } from "{pkg}";
+import { cards } from "{pkg}/cards";
 
 defineProps<{ rows: readonly Person[] }>();
 
@@ -1832,10 +1842,16 @@ const columns: ColumnDef<Person>[] = [
   { key: "email", hideOnMobile: true },
 ];
 const rowKey = (row: Person) => row.id;
+const features = [cards()];
 </script>
 
 <template>
-  <DataTable :data="rows" :columns="columns" :row-key="rowKey" />
+  <DataTable
+    :data="rows"
+    :columns="columns"
+    :row-key="rowKey"
+    :features="features"
+  />
 </template>`,
     },
     heads: {
@@ -1850,11 +1866,11 @@ const rowKey = (row: Person) => row.id;
     },
     intros: {
       angular: [
-        "Below the mobile breakpoint every row becomes a card — same columns, same row content, same query state. Use Automatic, Phone cards or Scrollable table to compare the same data without remounting.",
+        "Compose `cards()` and every row becomes a card below the mobile breakpoint — same columns, same row content, same query state. Use Automatic, Phone cards or Scrollable table to compare the same data without remounting.",
         "Per column, `mobileLabel` and `hideOnMobile` tune what a card shows, and on a phone the pager gives way to infinite scroll: the next rows load as the list reaches its end. There is no second layout to build.",
       ],
       "ng-zorro": [
-        "Below the mobile breakpoint every row becomes a card — same columns, same row content, same query state. Use Automatic, Phone cards or Scrollable table to compare the same data without remounting.",
+        "Compose `cards()` and every row becomes a card below the mobile breakpoint — same columns, same row content, same query state. Use Automatic, Phone cards or Scrollable table to compare the same data without remounting.",
         "Per column, `mobileLabel` and `hideOnMobile` tune what a card shows, and on a phone the pager gives way to infinite scroll: the next rows load as the list reaches its end. There is no second layout to build.",
       ],
     },
@@ -1864,12 +1880,13 @@ const rowKey = (row: Person) => row.id;
     description:
       "Responsive {kit} tables with automatic mobile cards or horizontal scrolling, native kit cells, readable field groups and shared selection and query state.",
     intro: [
-      "Below the mobile breakpoint every row becomes a {kit} card. Same columns, same row content, same query state — there is nothing to configure and no second layout to build.",
+      "Compose `cards()` and every row becomes a {kit} card below the mobile breakpoint. Same columns, same row content, same query state — there is no second layout to build.",
       '`paginationMode="auto"` resolves to infinite scroll on phones and a pager on desktop. Per column, `mobileLabel` and `hideOnMobile` tune what a card shows.',
-      "Unlabeled identity fields span the card; labeled details share the available width. Column renderers keep native avatars, badges and progress indicators. Set `forceMobile` to false to keep a horizontally scrolling table on phones.",
+      "Unlabeled identity fields span the card; labeled details share the available width. Column renderers keep native avatars, badges and progress indicators. Without `cards()` the table scrolls sideways on a phone.",
     ],
-    card: "Every row becomes a card on phones. Automatically, with the same state.",
+    card: "Every row becomes a card on phones, with the same state.",
     snippet: `import { DataTable } from "{pkg}";
+import { cards } from "{pkg}/cards";
 
 export function People({ rows, columns }) {
   return (
@@ -1877,6 +1894,7 @@ export function People({ rows, columns }) {
       data={rows}
       columns={columns}
       rowKey={(row) => row.id}
+      features={[cards()]}
       paginationMode="auto"
       mobileBreakpoint={768}
     />
@@ -1994,6 +2012,7 @@ const features = [virtualize({ maxHeight: 480 })];
     ],
     card: "100k rows, 40 columns, virtualized rows and columns, sticky chrome.",
     snippet: `import { DataTable } from "{pkg}";
+import { columnLayout } from "{pkg}/column-layout";
 import { virtualize } from "{pkg}/virtualize";
 
 export function Ledger({ rows, columns }) {
@@ -2002,7 +2021,7 @@ export function Ledger({ rows, columns }) {
       data={rows}
       columns={columns}
       rowKey={(row) => row.id}
-      features={[virtualize({ virtualizeColumns: true })]}
+      features={[columnLayout(), virtualize({ virtualizeColumns: true })]}
       maxHeight={600}
       defaultColumnLayout={{ pinned: { name: "start" } }}
     />
@@ -2134,6 +2153,7 @@ import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "{pkg}";
 import { filters } from "{pkg}/filters";
 import { headerFilters } from "{pkg}/header-filters";
+import { urlState } from "{pkg}/url-state";
 
 const columns: ColumnDef<Person>[] = [
   { key: "name", filter: "text" },
@@ -2150,8 +2170,6 @@ const columns: ColumnDef<Person>[] = [
       [data]="rows()"
       [columns]="columns"
       [rowKey]="rowKey"
-      urlKey="f"
-      filtersMode="popover"
       [features]="features"
     />
   \`,
@@ -2160,13 +2178,18 @@ export class People {
   readonly rows = input.required<readonly Person[]>();
   readonly columns = columns;
   readonly rowKey = (row: Person) => row.id;
-  readonly features = [filters([]), headerFilters()];
+  readonly features = [
+    filters([], { mode: "popover" }),
+    headerFilters(),
+    urlState({ key: "f" }),
+  ];
 }`,
       vue: `<script setup lang="ts">
 import type { ColumnDef } from "{binding}";
 import { DataTable } from "{pkg}";
 import { filters } from "{pkg}/filters";
 import { headerFilters } from "{pkg}/header-filters";
+import { urlState } from "{pkg}/url-state";
 
 defineProps<{ rows: readonly Person[] }>();
 
@@ -2177,7 +2200,11 @@ const columns: ColumnDef<Person>[] = [
   { key: "hiredAt", filter: "dateRange" },
 ];
 const rowKey = (row: Person) => row.id;
-const features = [filters<Person>([], { mode: "popover" }), headerFilters()];
+const features = [
+  filters<Person>([], { mode: "popover" }),
+  headerFilters(),
+  urlState({ key: "f" }),
+];
 </script>
 
 <template>
@@ -2185,7 +2212,6 @@ const features = [filters<Person>([], { mode: "popover" }), headerFilters()];
     :data="rows"
     :columns="columns"
     :row-key="rowKey"
-    url-key="f"
     :features="features"
   />
 </template>`,
@@ -2215,6 +2241,7 @@ const features = [filters<Person>([], { mode: "popover" }), headerFilters()];
     card: "Operators, an AND/OR tree, chips, and find in the same URL.",
     snippet: `import { DataTable, type ColumnDef } from "{pkg}";
 import { filters } from "{pkg}/filters";
+import { urlState } from "{pkg}/url-state";
 
 const columns: ColumnDef<Person>[] = [
   { key: "name", filter: "text" },
@@ -2232,9 +2259,7 @@ export function People({ rows }) {
       data={rows}
       columns={columns}
       rowKey={(row) => row.id}
-      features={[filters([])]}
-      filtersMode="popover"
-      urlKey="f"
+      features={[filters([], { mode: "popover" }), urlState({ key: "f" })]}
     />
   );
 }`,
@@ -2569,6 +2594,7 @@ export function People({ rows, columns, onArchive }) {
 import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "{pkg}";
 import { groupingPanel } from "{pkg}/grouping-panel";
+import { urlState } from "{pkg}/url-state";
 
 const columns: ColumnDef<Person>[] = [
   { key: "name" },
@@ -2585,7 +2611,6 @@ const columns: ColumnDef<Person>[] = [
       [data]="rows()"
       [columns]="columns"
       [rowKey]="rowKey"
-      urlKey="g"
       [features]="features"
     />
   \`,
@@ -2594,12 +2619,16 @@ export class People {
   readonly rows = input.required<readonly Person[]>();
   readonly columns = columns;
   readonly rowKey = (row: Person) => row.id;
-  readonly features = [groupingPanel(["team", "status"])];
+  readonly features = [
+    groupingPanel(["team", "status"]),
+    urlState({ key: "g" }),
+  ];
 }`,
       vue: `<script setup lang="ts">
 import type { ColumnDef } from "{binding}";
 import { DataTable } from "{pkg}";
 import { groupingPanel } from "{pkg}/grouping-panel";
+import { urlState } from "{pkg}/url-state";
 
 defineProps<{ rows: readonly Person[] }>();
 
@@ -2610,7 +2639,10 @@ const columns: ColumnDef<Person>[] = [
   { key: "budget", aggregatable: { operations: ["sum", "avg"] } },
 ];
 const rowKey = (row: Person) => row.id;
-const features = [groupingPanel(["team", "status"])];
+const features = [
+  groupingPanel(["team", "status"]),
+  urlState({ key: "g" }),
+];
 </script>
 
 <template>
@@ -2618,7 +2650,6 @@ const features = [groupingPanel(["team", "status"])];
     :data="rows"
     :columns="columns"
     :row-key="rowKey"
-    url-key="g"
     :features="features"
   />
 </template>`,
@@ -2659,6 +2690,7 @@ const features = [groupingPanel(["team", "status"])];
     card: "Drag, keyboard and mobile grouping controls with live aggregation overrides.",
     snippet: `import { DataTable } from "{pkg}";
 import { groupingPanel } from "{pkg}/grouping-panel";
+import { urlState } from "{pkg}/url-state";
 
 export function People({ rows, columns }) {
   return (
@@ -2670,6 +2702,7 @@ export function People({ rows, columns }) {
         groupingPanel(["team", "status"], {
           groupFooters: true,
         }),
+        urlState({ key: "g" }),
       ]}
     />
   );
@@ -2902,7 +2935,6 @@ import { filters } from "{pkg}/filters";
     <adapt-data-table
       [data]="rows()" [columns]="columns()" [rowKey]="rowKey"
       [dir]="dir" [labels]="labels" [features]="features"
-      filtersMode="popover"
     />
   \`,
 })
@@ -2912,7 +2944,11 @@ export class ArabicPeople {
   readonly rowKey = (row: Person) => row.id;
   readonly dir = getDirection("ar");
   readonly labels = getLabels("ar");
-  readonly features = [filters([{ key: "name", type: "text", label: "الاسم" }])];
+  readonly features = [
+    filters([{ key: "name", type: "text", label: "الاسم" }], {
+      mode: "popover",
+    }),
+  ];
 }`,
       vue: `<script setup lang="ts">
 import { getDirection } from "@adapttable/i18n";
@@ -2955,6 +2991,7 @@ const features = [
     ],
     card: "Arabic strings, a flipped axis, and a popover that opens from the right edge.",
     snippet: `import { DataTable } from "{pkg}";
+import { filters } from "{pkg}/filters";
 
 export function People({ rows, columns }) {
   return (
@@ -2963,7 +3000,11 @@ export function People({ rows, columns }) {
       columns={columns}
       rowKey={(row) => row.id}
       locale="ar"
-      filtersMode="popover"
+      features={[
+        filters([{ key: "name", type: "text", label: "الاسم" }], {
+          mode: "popover",
+        }),
+      ]}
     />
   );
 }`,
@@ -3108,6 +3149,7 @@ import { AdaptDataTable } from "{pkg}";
 import { cellSpan } from "{pkg}/cell-span";
 import { rowActions } from "{pkg}/row-actions";
 import { rowPinning } from "{pkg}/row-pinning";
+import { urlState } from "{pkg}/url-state";
 
 const columns: ColumnDef<Person>[] = [{ key: "name" }, { key: "team" }];
 
@@ -3146,6 +3188,7 @@ export class People {
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
     rowPinning(),
+    urlState({ key: "people" }),
     cellSpan(spanTeam),
     rowActions<Person>([], { layout: "menu" }),
   ];
@@ -3156,6 +3199,7 @@ import { DataTable } from "{pkg}";
 import { cellSpan } from "{pkg}/cell-span";
 import { rowActions } from "{pkg}/row-actions";
 import { rowPinning } from "{pkg}/row-pinning";
+import { urlState } from "{pkg}/url-state";
 
 defineProps<{ rows: readonly Person[] }>();
 
@@ -3179,7 +3223,12 @@ function spanTeam({
   return rowSpan > 1 ? { rowSpan } : undefined;
 }
 
-const features = [rowPinning(), cellSpan(spanTeam), rowActions<Person>([])];
+const features = [
+  rowPinning(),
+  urlState({ key: "people" }),
+  cellSpan(spanTeam),
+  rowActions<Person>([]),
+];
 </script>
 
 <template>
@@ -3209,18 +3258,19 @@ const features = [rowPinning(), cellSpan(spanTeam), rowActions<Person>([])];
     intros: {
       angular: [
         "A row is more than a record. Pin it to the top or the bottom from its 3-dot menu, and merge a team that runs down consecutive rows so the name is written once.",
-        '`rowPinning()`, `cellSpan()` and a `"menu"` row-actions layout are what this page turns on. The table holds the pinned rows and keeps them in the URL, so a reload or a shared link keeps them where they were; pass `pinnedRowIds` to hold them yourself.',
+        '`rowPinning()`, `cellSpan()` and a `"menu"` row-actions layout are what this page turns on. The table holds the pinned rows and `urlState()` keeps them in the URL, so a reload or a shared link keeps them where they were; pass `pinnedRowIds` to hold them yourself.',
         "Grouping and trees refuse pinning: a nested list is not a flat pin stack. The pin keeps a team merge together — the person moves, the team stays one cell.",
       ],
       "ng-zorro": [
         "A row is more than a record. Pin it to the top or the bottom from its 3-dot menu, and merge a team that runs down consecutive rows so the name is written once.",
-        '`rowPinning()`, `cellSpan()` and a `"menu"` row-actions layout are what this page turns on. The table holds the pinned rows and keeps them in the URL, so a reload or a shared link keeps them where they were; pass `pinnedRowIds` to hold them yourself.',
+        '`rowPinning()`, `cellSpan()` and a `"menu"` row-actions layout are what this page turns on. The table holds the pinned rows and `urlState()` keeps them in the URL, so a reload or a shared link keeps them where they were; pass `pinnedRowIds` to hold them yourself.',
         "Grouping and trees refuse pinning: a nested list is not a flat pin stack. The pin keeps a team merge together — the person moves, the team stays one cell.",
       ],
     },
     snippet: `import { DataTable } from "{pkg}";
 import { cellSpan } from "{pkg}/cell-span";
 import { rowPinning } from "{pkg}/row-pinning";
+import { urlState } from "{pkg}/url-state";
 
 export function People({ rows, columns, setPinned, spanTeam }) {
   return (
@@ -3232,6 +3282,7 @@ export function People({ rows, columns, setPinned, spanTeam }) {
       features={[
         rowPinning({ onPinnedRowIdsChange: setPinned }),
         cellSpan(spanTeam),
+        urlState({ key: "people" }),
       ]}
     />
   );
@@ -3263,7 +3314,7 @@ export function People({ rows, columns, setPinned, spanTeam }) {
       "Expand a {kit} table row to a nested detail table. Each child has its own columns, row IDs and controls; explore the working {framework} example.",
     intro: [
       "Open a row and the panel holds another {kit} table — the same component, not a hand-built list. Each person has recent orders; the inner table has its own columns and row keys.",
-      "`nestedTable()` mounts the kit's DataTable with defaults that keep the two tables from fighting over the URL. Rows with no nested table can still use `rowDetail()`.",
+      "`nestedTable()` mounts the kit's DataTable with defaults that label it and match its density to the parent. Rows with no nested table can still use `rowDetail()`.",
       "The expand chevron and both tables are {kit}.",
     ],
     card: "A real table under a row — same engine, own columns, own keys.",
@@ -3292,7 +3343,6 @@ interface Customer {
       [data]="row().orders"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="defaults().urlSync"
       [searchable]="defaults().searchable"
       [tableLabel]="defaults().tableLabel"
     />
@@ -3897,10 +3947,10 @@ const transport: AssistantTransport = {
     if (!text.toLowerCase().includes("sort")) {
       return { text: "Try: sort salaries highest first." };
     }
-    const key = "view.setSort";
+    const key = "view.setSortLevels";
     const result = await session.execute(
       key,
-      { key: "salary", dir: "desc" },
+      { levels: [{ key: "salary", dir: "desc" }] },
       session.manifest().viewRevision,
       crypto.randomUUID(),
       signal
@@ -3919,7 +3969,7 @@ const transport: AssistantTransport = {
   template: \`
     <adapt-data-table
       [data]="rows" [columns]="columns" [rowKey]="rowKey"
-      [features]="features" [urlSync]="false"
+      [features]="features"
     />
     <adapt-table-assistant [props]="props()" />
   \`,
@@ -3967,10 +4017,10 @@ const transport: AssistantTransport = {
     if (!text.toLowerCase().includes("sort")) {
       return { text: "Try: sort salaries highest first." };
     }
-    const key = "view.setSort";
+    const key = "view.setSortLevels";
     const result = await session.execute(
       key,
-      { key: "salary", dir: "desc" },
+      { levels: [{ key: "salary", dir: "desc" }] },
       session.manifest().viewRevision,
       crypto.randomUUID(),
       signal
@@ -4012,7 +4062,7 @@ const features = [tableAgent({
 <template>
   <DataTable
     :data="rows" :columns="columns" :row-key="rowKey"
-    :features="features" :url-sync="false"
+    :features="features"
   />
   <TableAssistant
     :assistant="assistant.view.value"

@@ -177,7 +177,7 @@
         <p class="at-fallback__kicker">AdaptTable for Angular Aria</p>
         <h1>Rows in Angular Aria</h1>
         <p>A row is more than a record. Pin it to the top or the bottom from its 3-dot menu, and merge a team that runs down consecutive rows so the name is written once.</p>
-        <p><code>rowPinning()</code>, <code>cellSpan()</code> and a <code>&quot;menu&quot;</code> row-actions layout are what this page turns on. The table holds the pinned rows and keeps them in the URL, so a reload or a shared link keeps them where they were; pass <code>pinnedRowIds</code> to hold them yourself.</p>
+        <p><code>rowPinning()</code>, <code>cellSpan()</code> and a <code>&quot;menu&quot;</code> row-actions layout are what this page turns on. The table holds the pinned rows and <code>urlState()</code> keeps them in the URL, so a reload or a shared link keeps them where they were; pass <code>pinnedRowIds</code> to hold them yourself.</p>
         <p>Grouping and trees refuse pinning: a nested list is not a flat pin stack. The pin keeps a team merge together — the person moves, the team stays one cell.</p>
         <h2>The code</h2>
         <pre><code>import { Component, input } from &quot;@angular/core&quot;;
@@ -186,6 +186,7 @@ import { AdaptDataTable } from &quot;@adapttable/angular-aria&quot;;
 import { cellSpan } from &quot;@adapttable/angular-aria/cell-span&quot;;
 import { rowActions } from &quot;@adapttable/angular-aria/row-actions&quot;;
 import { rowPinning } from &quot;@adapttable/angular-aria/row-pinning&quot;;
+import { urlState } from &quot;@adapttable/angular-aria/url-state&quot;;
 
 const columns: ColumnDef&lt;Person&gt;[] = [{ key: &quot;name&quot; }, { key: &quot;team&quot; }];
 
@@ -224,6 +225,7 @@ export class People {
   readonly rowKey = (row: Person) =&gt; row.id;
   readonly features = [
     rowPinning(),
+    urlState({ key: &quot;people&quot; }),
     cellSpan(spanTeam),
     rowActions&lt;Person&gt;([], { layout: &quot;menu&quot; }),
   ];
@@ -256,7 +258,7 @@ export class People {
           <li><a href="/angular/demo/aria/export/">CSV export in Angular Aria</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/angular/demo/aria/scale/">Row and column virtualization in Angular Aria</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/angular/demo/aria/tree/">Tree data in Angular Aria</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/angular/demo/aria/mobile-cards/">Mobile cards in Angular Aria</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/angular/demo/aria/mobile-cards/">Mobile cards in Angular Aria</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/angular/demo/aria/pivot/">Pivot tables in Angular Aria</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/angular/demo/aria/saved-views/">Saved views in Angular Aria</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/angular/demo/aria/formulas/">Spreadsheet formulas in Angular Aria</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

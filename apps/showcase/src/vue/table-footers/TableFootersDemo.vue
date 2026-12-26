@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { aggregate } from "@adapttable/vue";
 import { type ColumnInput, DataTable } from "@adapttable/vue-unstyled";
+import { cards as phoneCards } from "@adapttable/vue-unstyled/cards";
+import { search as searchField } from "@adapttable/vue-unstyled/search";
 import { columnGroups } from "@adapttable/vue-unstyled/column-groups";
 import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
 import { selection } from "@adapttable/vue-unstyled/selection";
@@ -85,11 +87,16 @@ const visible = shallowRef(true);
         collapsedGroups: [],
       }"
       :defaults="{ limit: 2 }"
-      :url-sync="false"
       :search-debounce-ms="0"
       pagination-mode="paged"
       table-label="Invoice register"
-      :features="[columnGroups(), columnLayout(), selection()]"
+      :features="[
+        searchField(),
+        phoneCards(),
+        columnGroups(),
+        columnLayout(),
+        selection(),
+      ]"
       :class-names="{
         root: 'invoice-table',
         summary: 'totals',

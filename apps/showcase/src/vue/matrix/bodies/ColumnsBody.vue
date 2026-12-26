@@ -6,6 +6,7 @@ import { shallowRef } from "vue";
 
 import { pageDefaultsFor, rosterFor } from "../../../casts";
 import { inWideOrder } from "../../../shared/peopleTable";
+import { KitTable } from "../KitTable";
 import {
   peopleColumns,
   type Person,
@@ -43,7 +44,7 @@ const pageFeatures = [
   kit.columnMenu({ onRename: renameColumn }),
   kit.densityChooser(),
   kit.cellNavigation(),
-  kit.exportCsv({
+  kit.exportCsv<Person>({
     scope: "range",
     writer: xlsxWriter({ sheetName: "People" }),
     filename: "people.xlsx",
@@ -62,8 +63,7 @@ const features = [...pageFeatures, ...chrome];
       <span class="hint">Shift+arrow selects a range to export</span>
     </div>
     <div class="mx-demo__body">
-      <component
-        :is="kit.DataTable"
+      <KitTable
         v-bind="TABLE_PRESENTATION"
         :column-layout="layout"
         table-label="People"

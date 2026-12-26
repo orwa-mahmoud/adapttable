@@ -20,6 +20,7 @@ import {
 import { applyPersonRowEdit } from "../../../shared/peopleTable";
 import { withoutPerson } from "../../../shared/rowsScenario";
 import { withRowActionIcons } from "../../shared/rowActionIcons";
+import { KitTable } from "../KitTable";
 import {
   applyPersonEdit,
   currentDataLocale,
@@ -120,8 +121,7 @@ const features = computed(() => [
       </div>
     </div>
     <div class="mx-demo__body">
-      <component
-        :is="kit.DataTable"
+      <KitTable
         v-bind="TABLE_PRESENTATION"
         table-label="People"
         :url-key="LANDING_URL_KEY"

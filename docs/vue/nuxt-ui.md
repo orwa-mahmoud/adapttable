@@ -115,7 +115,6 @@ const people = [{ id: "ada", name: "Ada", team: "Core" }];
       :columns="[{ key: 'name', sortable: true }, { key: 'team' }]"
       :row-key="(person) => person.id"
       :features="[densityChooser()]"
-      :url-sync="false"
     />
   </UApp>
 </template>

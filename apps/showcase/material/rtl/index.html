@@ -194,7 +194,6 @@ import { filters } from &quot;@adapttable/angular-material/filters&quot;;
     &lt;adapt-data-table
       [data]=&quot;rows()&quot; [columns]=&quot;columns()&quot; [rowKey]=&quot;rowKey&quot;
       [dir]=&quot;dir&quot; [labels]=&quot;labels&quot; [features]=&quot;features&quot;
-      filtersMode=&quot;popover&quot;
     /&gt;
   `,
 })
@@ -204,7 +203,11 @@ export class ArabicPeople {
   readonly rowKey = (row: Person) =&gt; row.id;
   readonly dir = getDirection(&quot;ar&quot;);
   readonly labels = getLabels(&quot;ar&quot;);
-  readonly features = [filters([{ key: &quot;name&quot;, type: &quot;text&quot;, label: &quot;الاسم&quot; }])];
+  readonly features = [
+    filters([{ key: &quot;name&quot;, type: &quot;text&quot;, label: &quot;الاسم&quot; }], {
+      mode: &quot;popover&quot;,
+    }),
+  ];
 }</code></pre>
         <h2>Install</h2>
         <pre><code>pnpm add @adapttable/angular-material @adapttable/angular @angular/material@^22.2.1 @angular/cdk@^22.2.1</code></pre>
@@ -235,7 +238,7 @@ export class ArabicPeople {
           <li><a href="/angular/demo/material/export/">CSV export in Angular Material</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/angular/demo/material/scale/">Row and column virtualization in Angular Material</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/angular/demo/material/tree/">Tree data in Angular Material</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/angular/demo/material/mobile-cards/">Mobile cards in Angular Material</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/angular/demo/material/mobile-cards/">Mobile cards in Angular Material</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/angular/demo/material/pivot/">Pivot tables in Angular Material</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/angular/demo/material/saved-views/">Saved views in Angular Material</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/angular/demo/material/formulas/">Spreadsheet formulas in Angular Material</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>
