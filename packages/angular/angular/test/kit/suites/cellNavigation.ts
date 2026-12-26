@@ -104,6 +104,15 @@ export function cellNavigationTests(
         childList: true,
         subtree: true,
       });
+      // A library may finish a control just after its first draw: the action
+      // comes once a whole turn of the event loop has written nothing.
+      let before: number;
+      do {
+        before = records.length;
+        await settle();
+        await new Promise((resolve) => setTimeout(resolve));
+      } while (records.length > before);
+      records.length = 0;
       act();
       await settle();
       records.push(...observer.takeRecords());
