@@ -225,7 +225,7 @@
     "./styles.css": "./styles.css"
   },
   "scripts": {
-    "build": "node scripts/build-styles.mjs && ng-packagr -p ng-package.json -c tsconfig.build.json && node -e \"require('node:fs').rmSync('dist/package.json')\"",
+    "build": "node scripts/build-styles.mjs && ng-packagr -p ng-package.json -c tsconfig.build.json && node -e \"require('node:fs').rmSync('dist/package.json')\" && node ../../../scripts/kit-declarations.mjs",
     "test": "node --test scripts/styles.test.mjs && vitest run && vitest run -c vitest.ssr.config.ts",
     "test:coverage": "node --test scripts/styles.test.mjs && vitest run --coverage && vitest run -c vitest.ssr.config.ts",
     "lint": "eslint .",

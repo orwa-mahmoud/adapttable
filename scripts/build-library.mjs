@@ -24,6 +24,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import remapping from "@jridgewell/remapping";
 
+import { nameKitDeclarations } from "./kit-declarations.mjs";
+
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
 function declarationExtension(type) {
@@ -383,6 +385,7 @@ export function buildLibrary({
       ]);
     }
     inlineDeclarationSources(outDir, typesDir, packageDir);
+    nameKitDeclarations(packageDir);
     shareMapSources(outDir, packageDir);
   } catch (error) {
     rmSync(outDir, { recursive: true, force: true });
