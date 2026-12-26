@@ -27,10 +27,10 @@ Use Node.js `>=22.12.0`. The binding requires Vue `^3.5.0`; adapters can require
 a newer Vue patch through their UI-kit peers. Choose a styled kit below for its
 installation command, required styles and application providers.
 
-The native table includes search, sorting, paged or infinite loading,
-responsive mobile cards, controlled column layout and loading/error states.
-Optional native features add row selection, multi-sort, grouped column headings,
-filters and header filters, cell/row/batch editing, grouping, tree data, row
+The native table includes sorting, paged or infinite loading and
+loading/error states. Optional native features add the search field, phone
+cards, the view in the address, a column layout, row selection, multi-sort,
+grouped column headings, filters and header filters, cell/row/batch editing, grouping, tree data, row
 details and nested tables, resizing, row presentation and actions, density,
 fullscreen and Saved Views. The [Vue feature guide](./features.md) lists their
 imports, signatures and composition boundaries.
@@ -289,6 +289,7 @@ names, in the application's stylesheet, give the table its lines and spacing:
 }
 
 [data-adapttable-part="header-cell"],
+[data-adapttable-part="selection-cell"],
 [data-adapttable-part="cell"] {
   padding: 0.5rem 0.75rem;
   border-bottom: 1px solid #e5e7eb;

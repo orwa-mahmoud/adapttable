@@ -1,8 +1,9 @@
 # Get started with AdaptTable — React table for your UI kit
 
 AdaptTable is a headless, UI-agnostic React data table. Pick the adapter for
-your design system and you get a styled, sortable, searchable, paginated
-table with URL-synced state, RTL, and dark mode.
+your design system and you get a styled, sortable, paginated table with RTL
+and dark mode. Search, phone cards, URL-synced state and the rest are features
+you add with one import each.
 
 ## Install
 
@@ -262,6 +263,7 @@ has a longer stylesheet:
 }
 
 [data-adapttable-part="header-cell"],
+[data-adapttable-part="selection-cell"],
 [data-adapttable-part="cell"] {
   padding: 0.5rem 0.75rem;
   border-bottom: 1px solid #e5e7eb;

@@ -168,7 +168,7 @@ nothing to window.
 
 ## Responsive cards
 
-Adapters automatically switch from table rows to mobile cards at
+With [`cards()`](./mobile.md), a table turns its rows into cards below
 `mobileBreakpoint` (default 768px); `forceMobile` pins the card layout.
 A card shows every column without `hideOnMobile`, so `hideOnMobile` on the
 low-value columns is what shapes it; `hideOnDesktop` adds a field to cards
@@ -246,8 +246,8 @@ offered a capability the table can no longer perform.
 
 ## Features are imports
 
-A `<DataTable>` with `columns`, `rowKey` and a data tier searches, sorts and
-pages. Everything else — filters, grouping, editing, virtualization, bulk
+A `<DataTable>` with `columns`, `rowKey` and a data tier sorts and pages.
+Everything else — search, phone cards, state in the URL, filters, grouping, editing, virtualization, bulk
 actions, the column menu — is a factory imported from a kit subpath and
 passed in `features`:
 

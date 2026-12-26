@@ -70,7 +70,7 @@ column's accepted display name.
 | Prop                | Type         | Default | Description                                                                                       |
 | ------------------- | ------------ | ------- | ------------------------------------------------------------------------------------------------- |
 | `onClearFilters`    | `() => void` | —       | Clear-filters handler used by the panel + chip strip (built-in `clearExtras` fallback otherwise). |
-| `searchable`        | `boolean`    | `true`  | Render the built-in search box; pass `false` to hide it.                                          |
+| `searchable`        | `boolean`    | `true`  | Whether `search()` draws its box; `false` hides it.                                               |
 | `pager`             | `boolean`    | `true`  | Render the built-in pager; `false` leaves it out while the table keeps paging.                    |
 | `searchPlaceholder` | `string`     | —       | Placeholder for the search input.                                                                 |
 | `searchDebounceMs`  | `number`     | `300`   | Debounce in ms for committing the search input to the source.                                     |

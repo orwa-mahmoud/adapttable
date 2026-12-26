@@ -97,6 +97,7 @@ give the table its lines and spacing:
 }
 
 [data-adapttable-part="header-cell"],
+[data-adapttable-part="selection-cell"],
 [data-adapttable-part="cell"] {
   padding: 0.5rem 0.75rem;
   border-bottom: 1px solid #e5e7eb;
