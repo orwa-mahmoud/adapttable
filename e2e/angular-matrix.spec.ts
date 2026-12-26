@@ -362,9 +362,14 @@ for (const kit of KITS) {
         .locator(`.mx-demo [data-row-id="${String(id)}"]`)
         .getByRole("checkbox");
       await checkAngularCheckbox(kit, selected);
-      await page
-        .getByRole("button", { name: "Apply next update", exact: true })
-        .click();
+      const applyNext = page.getByRole("button", {
+        name: "Apply next update",
+        exact: true,
+      });
+      // Reaching the button below a phone's list loads the last cards above it.
+      await applyNext.scrollIntoViewIfNeeded();
+      if (width === 390) await expect(rows).toHaveCount(12);
+      await applyNext.click();
       const feed = page.getByTestId("realtime-feed").locator("li");
       await expect(feed).toHaveCount(1);
       const moved = (
