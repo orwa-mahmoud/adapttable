@@ -58,13 +58,13 @@ other's view, and a development build warns.
 ## Your router
 
 `routerUrlAdapter` from `@adapttable/core` builds an adapter from a router's
-query string and its navigation; see [your router](../url-state.md#your-router)
+query string and its navigation; see [your router](/react/url-state/#your-router)
 for the shape. The table replaces the history entry unless a write asks for a new
 one.
 
 ## What goes in the address
 
-The [parameter reference](../url-state.md#param-reference) lists every name. The
+The [parameter reference](/react/url-state/#param-reference) lists every name. The
 view itself is page, page size, search, sort, filters and grouping. Density, find,
 row pins and view modes join when their feature is composed. Column layout and
 collapsed groups join when you bind `useColumnLayoutUrlState` or
