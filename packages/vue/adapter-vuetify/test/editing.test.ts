@@ -248,6 +248,8 @@ function dateFixture(commit: (...args: unknown[]) => unknown) {
 }
 /** Opens a date editor and waits for Vuetify's date field in it. */
 async function activateDate(host: ParentNode): Promise<HTMLInputElement> {
+  // The cell loads the field on demand; how long that takes is not the test's.
+  await import("../src/controls/VuetifyDateInput.vue");
   await activate(host);
   return vi.waitFor(() => node<HTMLInputElement>(host, ".v-date-input input"));
 }
@@ -277,11 +279,9 @@ it("closes an open calendar on the first Escape and cancels the date edit on the
   const { host } = dateFixture(commit);
   const input = await activateDate(host);
   input.click();
-  await pause();
-  expect(calendar()).not.toBeNull();
+  await vi.waitFor(() => expect(calendar()).not.toBeNull());
   await key(input, "Escape");
-  await pause();
-  expect(calendar()).toBeNull();
+  await vi.waitFor(() => expect(calendar()).toBeNull());
   expect(host.querySelector(part("edit-cell-editor"))).not.toBeNull();
   await key(input, "Escape");
   expect(host.querySelector(part("edit-cell-editor"))).toBeNull();
