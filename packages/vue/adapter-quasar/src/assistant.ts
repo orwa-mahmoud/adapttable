@@ -4,8 +4,8 @@ import "./assistant/assistant.css";
 import type { StaticTableFeature } from "@adapttable/vue";
 import {
   createKitAssistantEntry,
-  withAssistantLocaleLabels,
   type KitAssistantEntry,
+  withAssistantLocaleLabels,
 } from "@adapttable/vue/adapter";
 
 import {
