@@ -51,6 +51,5 @@ const rows: Person[] = [{ id: "1", name: "Ada" }];
     :columns="[{ key: 'name', accessor: (row) => row.name }]"
     :row-key="(row) => row.id"
     :features="features"
-    :url-sync="false"
   />
 </template>

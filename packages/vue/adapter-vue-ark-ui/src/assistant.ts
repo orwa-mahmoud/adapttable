@@ -3,6 +3,7 @@ import type { StaticTableFeature } from "@adapttable/vue";
 import {
   createKitAssistantEntry,
   withAssistantLocaleLabels,
+  type KitAssistantEntry,
 } from "@adapttable/vue/adapter";
 
 import {
@@ -18,8 +19,10 @@ const entry = createKitAssistantEntry({
   approvalSlots: arkApprovalControls,
 });
 
-export const TableAssistant = entry.TableAssistant;
-export const AgentApproval = entry.AgentApproval;
+export const TableAssistant: KitAssistantEntry["TableAssistant"] =
+  entry.TableAssistant;
+export const AgentApproval: KitAssistantEntry["AgentApproval"] =
+  entry.AgentApproval;
 export const tableAssistant = (): StaticTableFeature =>
   withAssistantLocaleLabels(entry.tableAssistant());
 export const agentApproval = (): StaticTableFeature =>

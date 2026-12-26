@@ -1214,7 +1214,7 @@ forwards `AgentApprovalPending`, `AgentProgress` and `StaticTableFeature`.
 `@adapttable/vue/adapter` exports `TableAssistantChrome` /
 `TableAssistantChromeProps`, `AgentApprovalChrome` / `AgentApprovalChromeProps`,
 and `ApprovalReviewChrome` / `ApprovalReviewChromeProps`. These structural
-components require kit controls. `createKitAssistantEntry` with `KitAssistantEntryOptions` builds a kit assistant entry from its slots; `createAdapterTableAssistantFeature(render)` and
+components require kit controls. `createKitAssistantEntry` with `KitAssistantEntryOptions` builds a `KitAssistantEntry` from its slots; `createAdapterTableAssistantFeature(render)` and
 `createAdapterAgentApprovalFeature(render)` register kit surfaces;
 `tableAssistantSlotKey()` returns the single assistant slot channel.
 

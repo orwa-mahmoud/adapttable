@@ -62,6 +62,31 @@ function named(from, names, typeOnly = false) {
     names: names.map((name) => ({ name, original: name, typeOnly })),
   };
 }
+/** The one list of the types several narrow entries hand back. */
+const SIGNATURE_TYPES = "signatureTypes";
+
+/**
+ * An entry's exports, with the shared list of types read in place: that file
+ * names each type, so forwarding it is as explicit as writing it out.
+ */
+function entryExports(binding, file) {
+  const read = (name) =>
+    sourceExports(readFileSync(join(binding, name), "utf8"));
+  return read(file).flatMap((edge) => {
+    const isShared =
+      edge.names === "*" &&
+      edge.typeOnly &&
+      [`./${SIGNATURE_TYPES}`, `../${SIGNATURE_TYPES}`].includes(edge.from);
+    if (!isShared) return [edge];
+    const shared = read(`${SIGNATURE_TYPES}.ts`);
+    assert.ok(
+      shared.every(({ names, typeOnly }) => names !== "*" && typeOnly),
+      `${SIGNATURE_TYPES}.ts: the shared list names types, one by one`
+    );
+    return shared;
+  });
+}
+
 /** Public binding barrels name their exports explicitly at their canonical role. */
 export function checkExportSources(repository) {
   const binding = join(repository, "packages/vue/vue/src");
@@ -72,7 +97,7 @@ export function checkExportSources(repository) {
   for (const entry of Object.keys(manifest.exports)) {
     if (entry === "./package.json") continue;
     const file = `${entry === "." ? "index" : entry.slice(2)}.ts`;
-    const edges = sourceExports(readFileSync(join(binding, file), "utf8"));
+    const edges = entryExports(binding, file);
     assert.ok(
       edges.every(
         (edge) =>
@@ -150,9 +175,7 @@ export function checkExportSources(repository) {
     const pinned = new Set(
       expected.flatMap((edge) => edge.names.map((name) => name.name))
     );
-    const actual = normalize(
-      sourceExports(readFileSync(join(binding, `${kind}.ts`), "utf8"))
-    );
+    const actual = normalize(entryExports(binding, `${kind}.ts`));
     assert.deepEqual(
       actual.filter((name) => pinned.has(name.name)),
       normalize(expected),

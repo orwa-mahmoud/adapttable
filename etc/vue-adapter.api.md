@@ -438,7 +438,7 @@ export interface AdapterSelectionFactory {
 
 export { AGENT_ALWAYS_ALLOW_STATE }
 
-// @internal
+// @public
 export const AGENT_APPROVAL_ENTRY_PROPS: {
     readonly pending: {
         readonly type: PropType<AgentApprovalProps["pending"]>;
@@ -1352,12 +1352,7 @@ export function createAdapterTableAssistantFeature(render: (props: TableAssistan
 export function createFeatureState(): TableFeatureState;
 
 // @public
-export function createKitAssistantEntry(input: KitAssistantEntryOptions): {
-    TableAssistant: DefineSetupFnComponent<TableAssistantProps, {}, {}, TableAssistantProps & {}, PublicProps>;
-    AgentApproval: DefineSetupFnComponent<AgentApprovalProps, {}, {}, AgentApprovalProps & {}, PublicProps>;
-    tableAssistant(): StaticTableFeature;
-    agentApproval(): StaticTableFeature;
-};
+export function createKitAssistantEntry(input: KitAssistantEntryOptions): KitAssistantEntry;
 
 // @public
 export function createKitBatchEditing(...draws: readonly FeatureRender<never, VNodeChild>[]): RowTypedFactory<BatchEditingFactory>;
@@ -3560,6 +3555,14 @@ export function keepTableControls<TControls extends object>(build: () => TContro
 // @public
 export function keptAttrs<T extends object | undefined>(read: () => T): ComputedRef<T>;
 
+// @public
+export interface KitAssistantEntry {
+    readonly AgentApproval: DefineSetupFnComponent<AgentApprovalProps>;
+    agentApproval(): StaticTableFeature;
+    readonly TableAssistant: DefineSetupFnComponent<TableAssistantProps>;
+    tableAssistant(): StaticTableFeature;
+}
+
 // @public (undocumented)
 export interface KitAssistantEntryOptions {
     // (undocumented)
@@ -4807,7 +4810,7 @@ export interface SurfaceRefreshingProps {
     readonly label: string;
 }
 
-// @internal
+// @public
 export const TABLE_ASSISTANT_ENTRY_PROPS: {
     readonly assistant: {
         readonly type: PropType<TableAssistantProps["assistant"]>;

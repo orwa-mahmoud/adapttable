@@ -2,7 +2,10 @@
 import "./assistant/assistant.css";
 
 import type { StaticTableFeature } from "@adapttable/vue";
-import { createKitAssistantEntry } from "@adapttable/vue/adapter";
+import {
+  createKitAssistantEntry,
+  type KitAssistantEntry,
+} from "@adapttable/vue/adapter";
 
 import {
   bvnApprovalControls,
@@ -17,8 +20,10 @@ const entry = /* @__PURE__ */ createKitAssistantEntry({
   approvalSlots: bvnApprovalControls,
 });
 
-export const TableAssistant = entry.TableAssistant;
-export const AgentApproval = entry.AgentApproval;
+export const TableAssistant: KitAssistantEntry["TableAssistant"] =
+  entry.TableAssistant;
+export const AgentApproval: KitAssistantEntry["AgentApproval"] =
+  entry.AgentApproval;
 export const tableAssistant = (): StaticTableFeature => entry.tableAssistant();
 export const agentApproval = (): StaticTableFeature => entry.agentApproval();
 export type {

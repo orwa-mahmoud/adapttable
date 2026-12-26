@@ -18,7 +18,10 @@ const table = useDataTable({ source, columns, rowKey: (row) => row.id });
 
 <template>
   <article data-custom-layout="headless">
-    <button type="button" @click="source.setSort('name', 'desc')">
+    <button
+      type="button"
+      @click="source.setSortLevels([{ key: 'name', dir: 'desc' }])"
+    >
       Reverse names
     </button>
     <ol>

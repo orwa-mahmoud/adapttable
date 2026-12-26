@@ -183,7 +183,7 @@ for (const forceMobile of [false, true]) {
   const app = createSSRApp({ render: () => h(host.entries[${JSON.stringify(name)}].DataTable, {
     data: [{ id: "proof", name: "Packed Node consumer" }],
     columns: [{ key: "name", header: "Person" }],
-    rowKey: row => row.id, urlSync: false, forceMobile,
+    rowKey: row => row.id, forceMobile,
   }) });
   ${name === "@adapttable/vuetify" ? "app.use(host.createVuetify({ ssr: true }));" : ""}
   const html = await renderToString(app);

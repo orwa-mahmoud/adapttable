@@ -1,6 +1,9 @@
 /** Optional native assistant and approval surfaces; no AI runtime is imported. */
 import { type StaticTableFeature } from "@adapttable/vue";
-import { createKitAssistantEntry } from "@adapttable/vue/adapter";
+import {
+  createKitAssistantEntry,
+  type KitAssistantEntry,
+} from "@adapttable/vue/adapter";
 
 import {
   nativeApprovalSlots,
@@ -26,9 +29,11 @@ const entry = /* @__PURE__ */ createKitAssistantEntry({
 });
 
 /** @public */
-export const TableAssistant = entry.TableAssistant;
+export const TableAssistant: KitAssistantEntry["TableAssistant"] =
+  entry.TableAssistant;
 /** @public */
-export const AgentApproval = entry.AgentApproval;
+export const AgentApproval: KitAssistantEntry["AgentApproval"] =
+  entry.AgentApproval;
 /** @public */
 export const tableAssistant = (): StaticTableFeature => entry.tableAssistant();
 /** @public */

@@ -12838,7 +12838,10 @@
       "useTreeExpansion",
       "useUrlSlice",
       "EditHistoryHandle",
-      "EditHistoryOptions"
+      "EditHistoryOptions",
+      "FilterRules",
+      "NoCall",
+      "serializeTableQuery"
     ],
     "vue-adapter": [
       "ACTIVE_FILTER_CHIPS",
@@ -13188,6 +13191,7 @@
       "HistoryButtonsChromeProps",
       "inOwnPopup",
       "keptAttrs",
+      "KitAssistantEntry",
       "KitAssistantEntryOptions",
       "KitCheckboxProps",
       "KitCommandPaletteParts",
@@ -13626,7 +13630,18 @@
       "AssistantSheet",
       "BatchEditingFactory",
       "CELL_EDITOR_PROPS",
-      "cellEditorFields"
+      "cellEditorFields",
+      "AGENT_APPROVAL_ENTRY_PROPS",
+      "FLOATING_MENU_STYLE",
+      "PlaceFloatingMenu",
+      "TABLE_ASSISTANT_ENTRY_PROPS",
+      "TableAssistantControlStyle",
+      "assistantButtonStyle",
+      "filterRulesForDeclared",
+      "floatMenu",
+      "isComposingKey",
+      "isDangerColor",
+      "placeMenuAtPoint"
     ],
     "adapter-vue-unstyled": [
       "CellContext",
@@ -13809,7 +13824,8 @@
       "virtualize",
       "EditHistoryHandle",
       "EditHistoryOptions",
-      "HeaderFiltersOptions"
+      "HeaderFiltersOptions",
+      "NoCall"
     ],
     "adapter-vue-unstyled-grouping": [
       "GroupCollapseOptions",
@@ -14090,6 +14106,7 @@
       "RowPatchStreamReconnect",
       "RowPatchStreamState",
       "RowPatchStreamStatus",
+      "RowPatchUpdater",
       "StreamSocket",
       "StreamSocketEvent",
       "UpdatePatch",
@@ -14265,7 +14282,8 @@
       "UseDataTableResult",
       "UseDataTableShellOptions",
       "UseFrontendDataOptions",
-      "UseTableUrlStateOptions"
+      "UseTableUrlStateOptions",
+      "NoCall"
     ],
     "vue-xlsx": [
       "EditHistoryHandle",
@@ -14329,7 +14347,8 @@
       "UseDataTableResult",
       "UseDataTableShellOptions",
       "UseFrontendDataOptions",
-      "UseTableUrlStateOptions"
+      "UseTableUrlStateOptions",
+      "NoCall"
     ],
     "adapter-vue-unstyled-export-pdf": [
       "ExportPdfOptions",
