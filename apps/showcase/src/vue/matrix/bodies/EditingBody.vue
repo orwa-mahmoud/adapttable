@@ -7,7 +7,6 @@ import {
   EDITING_DEFAULT_LAYOUT,
   liveNameUpdate,
 } from "../../../shared/peopleTable";
-import { KitTable } from "../KitTable";
 import {
   applyPersonEdit,
   peopleColumns,
@@ -16,6 +15,7 @@ import {
   rowKey,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 

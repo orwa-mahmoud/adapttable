@@ -64,8 +64,8 @@ import {
   withApprovalOverride,
 } from "../../../shared/aiDemo";
 import { demoTransport, UNSUPPORTED_REPLIES } from "../../../shared/aiScenario";
-import { vueHref } from "../routes";
 import { KitTable } from "../KitTable";
+import { vueHref } from "../routes";
 import { useShowcaseKit } from "../showcaseKit";
 import AiConnectDialog from "./ai/AiConnectDialog.vue";
 import AiContextInspector from "./ai/AiContextInspector.vue";

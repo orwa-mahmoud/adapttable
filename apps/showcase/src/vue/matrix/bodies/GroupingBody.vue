@@ -11,7 +11,6 @@ import {
   GROUPED_XLSX_EXPORT,
   PEOPLE_GROUP_BY,
 } from "../../../shared/groupingScenario";
-import { KitTable } from "../KitTable";
 import {
   PEOPLE_GROUPING,
   peopleColumns,
@@ -19,6 +18,7 @@ import {
   rowKey,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 

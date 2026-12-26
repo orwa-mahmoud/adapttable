@@ -4,11 +4,11 @@ import "../hostControls.css";
 import { textFilterSpecs } from "@adapttable/vue/adapter";
 import { type ColumnInput, DataTable } from "@adapttable/vue-unstyled";
 import { cards } from "@adapttable/vue-unstyled/cards";
-import { search } from "@adapttable/vue-unstyled/search";
 import {
   filtersDeclared,
   textFilterWidget,
 } from "@adapttable/vue-unstyled/filters";
+import { search } from "@adapttable/vue-unstyled/search";
 
 interface Person {
   id: string;

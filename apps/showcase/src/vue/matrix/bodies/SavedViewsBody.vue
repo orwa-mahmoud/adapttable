@@ -16,13 +16,13 @@ import {
   SAVED_VIEWS_URL_KEY,
   upgradedFooter,
 } from "../../../shared/savedViewsScenario";
-import { KitTable } from "../KitTable";
 import {
   peopleColumns,
   rowKey,
   SHOWCASE_PRESENTATION,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { useShowcaseKit } from "../showcaseKit";
 
 const kit = useShowcaseKit();

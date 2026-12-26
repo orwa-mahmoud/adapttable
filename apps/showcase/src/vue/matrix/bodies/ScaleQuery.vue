@@ -10,7 +10,6 @@ import {
 } from "@adapttable/vue";
 import { computed, type ShallowRef, shallowRef, watch } from "vue";
 
-import { KitTable } from "../KitTable";
 import {
   fetchPeople,
   peopleColumns,
@@ -21,6 +20,7 @@ import {
   rowKey,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { useShowcaseKit } from "../showcaseKit";
 
 /** The people endpoint as an infinite query, keyed on the table's params. */

@@ -2,9 +2,9 @@
 import { aggregate } from "@adapttable/vue";
 import { type ColumnInput, DataTable } from "@adapttable/vue-unstyled";
 import { cards as phoneCards } from "@adapttable/vue-unstyled/cards";
-import { search as searchField } from "@adapttable/vue-unstyled/search";
 import { columnGroups } from "@adapttable/vue-unstyled/column-groups";
 import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
+import { search as searchField } from "@adapttable/vue-unstyled/search";
 import { selection } from "@adapttable/vue-unstyled/selection";
 import { shallowRef } from "vue";
 

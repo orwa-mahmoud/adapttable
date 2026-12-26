@@ -7,7 +7,6 @@ import { COLUMN_GROUP_HINTS } from "../../../shared/pageHints";
 import { peopleRowActions } from "../../../shared/peopleActions";
 import { withoutPerson } from "../../../shared/rowsScenario";
 import { withRowActionIcons } from "../../shared/rowActionIcons";
-import { KitTable } from "../KitTable";
 import {
   currentDataLocale,
   groupedPeopleColumns,
@@ -15,6 +14,7 @@ import {
   rowKey,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 

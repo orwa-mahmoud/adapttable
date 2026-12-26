@@ -16,7 +16,6 @@ import {
   withPersonMovedToGroup,
   withPersonMovedUnder,
 } from "../../../shared/rowsScenario";
-import { KitTable } from "../KitTable";
 import {
   PEOPLE_GROUPING,
   peopleColumns,
@@ -25,6 +24,7 @@ import {
   SHOWCASE_PRESENTATION,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 

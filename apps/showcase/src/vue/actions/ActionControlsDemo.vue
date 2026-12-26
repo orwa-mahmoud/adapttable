@@ -6,9 +6,8 @@ import type {
   ExportAllResult,
 } from "@adapttable/vue";
 import { DataTable } from "@adapttable/vue-unstyled";
-import { cards } from "@adapttable/vue-unstyled/cards";
-import { search } from "@adapttable/vue-unstyled/search";
 import { bulkActions } from "@adapttable/vue-unstyled/bulk-actions";
+import { cards } from "@adapttable/vue-unstyled/cards";
 import { commandPalette } from "@adapttable/vue-unstyled/command-palette";
 import { contextMenu } from "@adapttable/vue-unstyled/context-menu";
 import {
@@ -18,6 +17,7 @@ import {
 } from "@adapttable/vue-unstyled/editing";
 import { exportCsv } from "@adapttable/vue-unstyled/export";
 import { print } from "@adapttable/vue-unstyled/print";
+import { search } from "@adapttable/vue-unstyled/search";
 import { sidePanel } from "@adapttable/vue-unstyled/side-panel";
 import { computed, ref, shallowRef } from "vue";
 interface Person {

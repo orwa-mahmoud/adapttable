@@ -4,7 +4,6 @@ import { h } from "vue";
 
 import { pageDefaultsFor, pageLayoutFor, rosterFor } from "../../../casts";
 import { NESTED_HINTS } from "../../../shared/pageHints";
-import { KitTable } from "../KitTable";
 import {
   type DemoOrder,
   demoOrders,
@@ -15,6 +14,7 @@ import {
   rowKey,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 

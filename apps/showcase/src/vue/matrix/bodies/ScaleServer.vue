@@ -16,8 +16,8 @@ import {
   scaleRowKey,
   serverSlice,
 } from "../../../shared/scaleScenario";
-import { KitTable } from "../KitTable";
 import { TABLE_PRESENTATION } from "../data";
+import { KitTable } from "../KitTable";
 import { scaleColumns } from "../scaleColumns";
 import { scaleWindowFeatures } from "../scaleWindow";
 import { useShowcaseKit } from "../showcaseKit";

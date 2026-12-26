@@ -17,8 +17,8 @@ import {
 } from "@adapttable/vue/features";
 import { DataTable } from "@adapttable/vue-unstyled";
 import { cards } from "@adapttable/vue-unstyled/cards";
-import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { filters } from "@adapttable/vue-unstyled/filters";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { virtualize } from "@adapttable/vue-unstyled/virtualize";
 import { computed } from "vue";
 

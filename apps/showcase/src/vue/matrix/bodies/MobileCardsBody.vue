@@ -27,7 +27,6 @@ import {
   peopleBulkActions,
 } from "../../../shared/peopleActions";
 import { applyPersonRowEdit } from "../../../shared/peopleTable";
-import { KitTable } from "../KitTable";
 import {
   applyPersonEdit,
   currentDataLocale,
@@ -36,6 +35,7 @@ import {
   rowKey,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 

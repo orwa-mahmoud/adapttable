@@ -12,12 +12,12 @@ import {
   useTableAssistant,
 } from "@adapttable/ai-vue";
 import { DataTable } from "@adapttable/vue-unstyled";
-import { cards } from "@adapttable/vue-unstyled/cards";
-import { search as searchField } from "@adapttable/vue-unstyled/search";
 import {
   agentApproval,
   TableAssistant,
 } from "@adapttable/vue-unstyled/assistant";
+import { cards } from "@adapttable/vue-unstyled/cards";
+import { search as searchField } from "@adapttable/vue-unstyled/search";
 import { selection as selectionFeature } from "@adapttable/vue-unstyled/selection";
 import { computed, shallowRef } from "vue";
 

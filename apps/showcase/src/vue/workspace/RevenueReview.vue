@@ -12,8 +12,6 @@ import {
 import { sparklineColumn } from "@adapttable/vue/sparkline";
 import { type ColumnInput, DataTable } from "@adapttable/vue-unstyled";
 import { cards } from "@adapttable/vue-unstyled/cards";
-import { search } from "@adapttable/vue-unstyled/search";
-import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { cellNavigation } from "@adapttable/vue-unstyled/cell-navigation";
 import { columnGroups } from "@adapttable/vue-unstyled/column-groups";
 import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
@@ -24,8 +22,10 @@ import { useGroupCollapseUrlState } from "@adapttable/vue-unstyled/grouping";
 import { groupingPanel } from "@adapttable/vue-unstyled/grouping-panel";
 import { pinnedSummaryRows } from "@adapttable/vue-unstyled/pinned-summary-rows";
 import { PivotPanel } from "@adapttable/vue-unstyled/pivot";
+import { search } from "@adapttable/vue-unstyled/search";
 import { selection } from "@adapttable/vue-unstyled/selection";
 import { statusBar } from "@adapttable/vue-unstyled/status-bar";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { computed, shallowRef } from "vue";
 
 import { workspaceCopy } from "./copy";

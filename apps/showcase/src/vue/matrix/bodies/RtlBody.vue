@@ -1,7 +1,6 @@
 <script setup lang="ts">
 /** Arabic controls and cell data, through the same filters kit as FilteringBody. */
 import { pageDefaultsFor, pageLayoutFor, rosterFor } from "../../../casts";
-import { KitTable } from "../KitTable";
 import {
   FILTER_DEFS,
   peopleColumns,
@@ -9,6 +8,7 @@ import {
   SHOWCASE_PRESENTATION,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 

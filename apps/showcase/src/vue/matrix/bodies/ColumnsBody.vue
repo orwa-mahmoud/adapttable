@@ -6,13 +6,13 @@ import { shallowRef } from "vue";
 
 import { pageDefaultsFor, rosterFor } from "../../../casts";
 import { inWideOrder } from "../../../shared/peopleTable";
-import { KitTable } from "../KitTable";
 import {
   peopleColumns,
   type Person,
   rowKey,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 

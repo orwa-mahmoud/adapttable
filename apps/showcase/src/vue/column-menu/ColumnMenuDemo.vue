@@ -8,8 +8,8 @@ import {
 import { columnMenu as bindingColumnMenu } from "@adapttable/vue/features";
 import { DataTable } from "@adapttable/vue-unstyled";
 import { cards } from "@adapttable/vue-unstyled/cards";
-import { search } from "@adapttable/vue-unstyled/search";
 import { columnMenu } from "@adapttable/vue-unstyled/column-menu";
+import { search } from "@adapttable/vue-unstyled/search";
 import { computed, defineComponent, h, onErrorCaptured, shallowRef } from "vue";
 
 interface Person {

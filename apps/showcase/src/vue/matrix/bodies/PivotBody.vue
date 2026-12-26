@@ -18,8 +18,8 @@ import {
   pivotCellFormat,
   pivotRowHeader,
 } from "../../../shared/pivotScenario";
-import { KitTable } from "../KitTable";
 import { SHOWCASE_PRESENTATION, TABLE_PRESENTATION } from "../data";
+import { KitTable } from "../KitTable";
 import { useShowcaseKit } from "../showcaseKit";
 
 const kit = useShowcaseKit();

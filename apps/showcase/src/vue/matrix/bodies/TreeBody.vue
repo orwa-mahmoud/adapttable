@@ -5,7 +5,6 @@
  */
 import { pageDefaultsFor, pageLayoutFor, rosterFor } from "../../../casts";
 import { TREE_HINTS, TREE_URL_KEY } from "../../../shared/treeScenario";
-import { KitTable } from "../KitTable";
 import {
   peopleColumns,
   type Person,
@@ -13,6 +12,7 @@ import {
   rowKey,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 

@@ -25,13 +25,13 @@ import {
   realtimeStartsLive,
   streamStatusLabel,
 } from "../../../shared/realtimeScenario";
-import { KitTable } from "../KitTable";
 import {
   peopleColumns,
   type Person,
   rowKey,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 

@@ -8,7 +8,6 @@ import {
   archivePeople,
   peopleBulkActions,
 } from "../../../shared/peopleActions";
-import { KitTable } from "../KitTable";
 import {
   currentDataLocale,
   peopleColumns,
@@ -16,6 +15,7 @@ import {
   rowKey,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 

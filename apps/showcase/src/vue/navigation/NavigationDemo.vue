@@ -6,7 +6,6 @@ import {
   DataTable,
 } from "@adapttable/vue-unstyled";
 import { cards } from "@adapttable/vue-unstyled/cards";
-import { urlState } from "@adapttable/vue-unstyled/url-state";
 import {
   cellNavigation,
   type CellRange,
@@ -18,6 +17,7 @@ import { findInTable } from "@adapttable/vue-unstyled/find-in-table";
 import { savedViews } from "@adapttable/vue-unstyled/saved-views";
 import { selection } from "@adapttable/vue-unstyled/selection";
 import { selectionStats, statusBar } from "@adapttable/vue-unstyled/status-bar";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { computed, shallowRef } from "vue";
 interface Row {
   id: string;

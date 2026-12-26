@@ -12,13 +12,13 @@ import {
 import { sparklineColumn } from "@adapttable/vue/sparkline";
 import { type ColumnDef, DataTable } from "@adapttable/vue-unstyled";
 import { cards } from "@adapttable/vue-unstyled/cards";
-import { search } from "@adapttable/vue-unstyled/search";
 import { columnGroups } from "@adapttable/vue-unstyled/column-groups";
 import { groupingPanel } from "@adapttable/vue-unstyled/grouping-panel";
 import { pinnedSummaryRows } from "@adapttable/vue-unstyled/pinned-summary-rows";
 import { PivotPanel } from "@adapttable/vue-unstyled/pivot";
 import { rowDetail } from "@adapttable/vue-unstyled/row-detail";
 import { rowReorder } from "@adapttable/vue-unstyled/row-reorder";
+import { search } from "@adapttable/vue-unstyled/search";
 import { virtualize } from "@adapttable/vue-unstyled/virtualize";
 import { computed, h, shallowRef } from "vue";
 interface Sale {

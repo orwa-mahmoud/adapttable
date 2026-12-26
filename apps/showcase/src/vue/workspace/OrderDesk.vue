@@ -11,14 +11,12 @@ import {
   DataTable,
   type DataTableHandle,
 } from "@adapttable/vue-unstyled";
-import { cards } from "@adapttable/vue-unstyled/cards";
-import { search } from "@adapttable/vue-unstyled/search";
-import { urlState } from "@adapttable/vue-unstyled/url-state";
 import {
   agentApproval,
   tableAssistant,
 } from "@adapttable/vue-unstyled/assistant";
 import { bulkActions } from "@adapttable/vue-unstyled/bulk-actions";
+import { cards } from "@adapttable/vue-unstyled/cards";
 import {
   cellNavigation,
   type CellRange,
@@ -37,9 +35,11 @@ import {
   savedViews,
   SavedViewsPanel,
 } from "@adapttable/vue-unstyled/saved-views";
+import { search } from "@adapttable/vue-unstyled/search";
 import { selection } from "@adapttable/vue-unstyled/selection";
 import { sidePanel } from "@adapttable/vue-unstyled/side-panel";
 import { statusBar } from "@adapttable/vue-unstyled/status-bar";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { computed, h, shallowRef, watch } from "vue";
 
 import { workspaceCopy } from "./copy";

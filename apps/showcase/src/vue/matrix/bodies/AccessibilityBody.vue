@@ -9,8 +9,8 @@ import {
   TRANSCRIPT_LENGTH,
   TRANSCRIPT_TEXT,
 } from "../../../shared/pageHints";
-import { KitTable } from "../KitTable";
 import { peopleColumns, rowKey, TABLE_PRESENTATION } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 
