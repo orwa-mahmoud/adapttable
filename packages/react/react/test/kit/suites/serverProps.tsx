@@ -5,7 +5,7 @@ import {
 import { type ColumnDef, useServerData } from "@adapttable/react";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 
 import type { ReactKitUnderTest } from "../kit";
 
@@ -75,6 +75,33 @@ export function serverPropsTests(
     }
 
     describe(`server-tier props (${kit.name})`, () => {
+      it("says where the starting page size goes when the table has a source", () => {
+        const warn = vi
+          .spyOn(console, "warn")
+          .mockImplementation(() => undefined);
+        function Misplaced() {
+          const source = useServerData<Row>({
+            rows: ROWS,
+            total: 1,
+            urlSync: false,
+            onQueryChange: () => undefined,
+          });
+          return (
+            <DataTable<Row>
+              source={source}
+              columns={COLS}
+              rowKey={(r) => r.id}
+              defaults={{ limit: 10 }}
+            />
+          );
+        }
+        render(<Misplaced />);
+        expect(warn).toHaveBeenCalledWith(
+          expect.stringContaining("pass it to the source")
+        );
+        warn.mockRestore();
+      });
+
       it("pages a cursor source that has no count", async () => {
         interface Answer {
           readonly rows: Row[];
