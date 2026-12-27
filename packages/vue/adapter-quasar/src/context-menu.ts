@@ -27,6 +27,7 @@ function controls(
             item.danger ? "text-negative" : undefined,
           ],
           "data-adapttable-part": "context-menu-item",
+          "data-danger": item.danger ? "" : undefined,
           onClick: onSelect,
         },
         () => h(QItemSection, {}, () => item.label)

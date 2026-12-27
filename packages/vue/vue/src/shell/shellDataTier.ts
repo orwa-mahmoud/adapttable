@@ -23,6 +23,7 @@ import {
 import { flattenColumns } from "../columnDef";
 import { type ComposedFeature } from "../features/tableFeature";
 import type { partKeeper } from "../keptPart";
+import { useHostRows } from "../source/hostRows";
 import { frontendRowModelOf } from "../source/rowModel";
 import { useRequestedPaginationMode } from "../source/sourceLifecycle";
 import { useFrontendDataWith } from "../source/useFrontendData";
@@ -53,6 +54,7 @@ export function useShellDataTier<TRow>(
   tableStore: TableStore,
   keptPart: ReturnType<typeof partKeeper>
 ) {
+  const data = useHostRows(() => toValue(resolved.value.data));
   const filterTier = keptPart(
     () => partsOf(resolved.value).filterTier,
     (useTier) =>
@@ -60,6 +62,7 @@ export function useShellDataTier<TRow>(
         resolved,
         registered,
         supplied,
+        data: () => data.value,
         source: (): TableSource<TRow> => tierSource.value,
       })
   );
@@ -70,23 +73,17 @@ export function useShellDataTier<TRow>(
     warnDataTierMisuse(supplied.value, toValue(resolved.value.data));
     return !supplied.value;
   });
-  let columnSource: unknown;
-  let columnLeaves: ReturnType<typeof flattenColumns<TRow>>["leaves"] = [];
-  const tierColumns = (live: boolean) => {
-    if (!live) return INACTIVE_TIER_ROWS;
-    const input = toValue(resolved.value.columns);
-    if (input === columnSource) return columnLeaves;
-    columnSource = input;
-    columnLeaves = input ? flattenColumns(input).leaves : [];
-    return columnLeaves;
-  };
+  // Made again when the columns change, and not with the table's other options.
+  const columnLeaves = computed(
+    () => flattenColumns(toValue(resolved.value.columns) ?? []).leaves
+  );
   const frontend = useFrontendDataWith(
     () => ({
       ...resolved.value,
       store: tableStore,
       forceMobile: isMobile,
-      data: tierRows(onFrontend.value, toValue(resolved.value.data)),
-      columns: tierColumns(onFrontend.value),
+      data: tierRows(onFrontend.value, data.value),
+      columns: onFrontend.value ? columnLeaves.value : INACTIVE_TIER_ROWS,
       getRowId: resolved.value.rowKey,
       // Without filters, the host's own predicates are the ones above.
       ...filterTier.value?.options.value,

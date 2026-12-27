@@ -33,6 +33,7 @@ import {
 import { type ColumnInput, flattenColumns } from "../columnDef";
 import { type MaybeRefOrGetterOptional, useExternalStore } from "../store";
 import type { UseTableUrlStateOptions } from "../url/useTableUrlState";
+import { useHostRows } from "./hostRows";
 import {
   type SourceViewportOptions,
   useRequestedPaginationMode,
@@ -125,7 +126,7 @@ export function useTableData<TRow>(
   const columns = computed(
     () => flattenColumns(toValue(options.value.columns)).leaves
   );
-  const data = computed(() => toValue(options.value.data));
+  const data = useHostRows(() => toValue(options.value.data));
   const planInput = computed(() => {
     const current = options.value;
     return {

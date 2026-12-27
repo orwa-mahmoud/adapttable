@@ -109,4 +109,32 @@ describe("Nuxt density presentation", () => {
       }
     }
   );
+  it("repaints the rows of a table whose other options stay the same", async () => {
+    const density = shallowRef<TableDensity>("comfortable");
+    const root = document.createElement("div");
+    document.body.append(root);
+    const props = {
+      data: [{ id: "a", name: "Ada" }],
+      columns: [{ key: "name" as const }],
+      rowKey: (row: { id: string }) => row.id,
+      features: [selection()],
+    };
+    const app = createApp({
+      render: () =>
+        h(DataTable<{ id: string; name: string }>, {
+          ...props,
+          density: density.value,
+        }),
+    }).use(ui);
+    app.mount(root);
+    await settle();
+    density.value = "compact";
+    await settle();
+    for (const part of ["selection-cell", "cell"])
+      expect(
+        element(root, `tbody [data-adapttable-part="${part}"]`).classList
+      ).toContain("py-1.5");
+    app.unmount();
+    root.remove();
+  });
 });

@@ -1,4 +1,7 @@
-import type { FilterPanelSurfaceProps } from "@adapttable/vue/adapter";
+import {
+  type FilterPanelSurfaceProps,
+  useScopeActivity,
+} from "@adapttable/vue/adapter";
 import { defineComponent, h } from "vue";
 
 import { Popover, PopoverAnchor, PopoverContent } from "../components/popover";
@@ -12,6 +15,8 @@ interface PopoverProps extends FilterPanelSurfaceProps {
 /** Reusable copied shadcn surface. Reka owns positioning and the dismiss stack. */
 export const FilterPopover = defineComponent(
   (props: PopoverProps) => {
+    // The panel stands in the document's body, so it goes with its table.
+    const active = useScopeActivity();
     const escape = (event: KeyboardEvent) => {
       event.preventDefault();
       props.onClose("escape");
@@ -29,7 +34,7 @@ export const FilterPopover = defineComponent(
       h(
         Popover,
         {
-          open: props.open,
+          open: props.open && active.value,
         },
         () => [
           h(
