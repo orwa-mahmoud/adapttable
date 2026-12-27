@@ -212,6 +212,51 @@ export function focusAfterRemovalTests(
         expect(moved).not.toHaveBeenCalled();
       });
 
+      it("asks about a move into another group, and goes back to the table when its row leaves", async () => {
+        const moved = vi.fn();
+        const fixture = TestBed.createComponent(Host);
+        fixture.componentRef.setInput("features", [
+          grouping("name"),
+          rowReorder<Row>(vi.fn(), {
+            movePolicy: "confirm",
+            onGroupMove: moved,
+          }),
+        ]);
+        document.body.append(fixture.nativeElement as HTMLElement);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        const press = async (key: string) => {
+          (document.activeElement ?? document.body).dispatchEvent(
+            new KeyboardEvent("keydown", { key, bubbles: true })
+          );
+          await fixture.whenStable();
+        };
+        const handle = first("row-reorder-handle");
+        const held =
+          handle.closest<HTMLElement>("[data-row-id]")!.dataset.rowId;
+        handle.focus();
+        await press(" ");
+        // Past the rows of its own group, into the next one.
+        for (let step = 0; step < 2; step += 1) await press("ArrowDown");
+        await press(" ");
+        await vi.waitFor(() => {
+          expect(all("row-move-confirmation")).toHaveLength(1);
+        });
+        const answers = buttons(first("row-move-confirmation"));
+        answers.at(-1)!.focus();
+        expect(answers).toContain(document.activeElement);
+        fixture.componentRef.setInput(
+          "data",
+          ROWS.filter((row) => row.id !== held)
+        );
+        await fixture.whenStable();
+        await vi.waitFor(() => {
+          expect(all("row-move-confirmation")).toHaveLength(0);
+          expect(inTheTable()).toBe(true);
+        });
+        expect(moved).not.toHaveBeenCalled();
+      });
+
       it("stays among the filter chips, then in the table", async () => {
         const press = await mount(
           [
