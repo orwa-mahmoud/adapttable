@@ -9,6 +9,8 @@
  */
 import { focusAfterRemoval } from "@adapttable/core/binding";
 
+import { ownElements } from "./ownElements";
+
 const part = (name: string): string => `[data-adapttable-part="${name}"]`;
 const OFF = ':disabled,[aria-disabled="true"]';
 /** Where a table's rows and controls are looked for. */
@@ -230,9 +232,8 @@ export function rememberFocusUntilGone(places: readonly string[]): () => void {
   };
 }
 
-const rowsOf = (table: Element | null): readonly Element[] => [
-  ...(table?.querySelectorAll("[data-row-id]") ?? []),
-];
+const rowsOf = (table: Element | null): readonly Element[] =>
+  ownElements(table, "[data-row-id]");
 const idOf = (row: Element | null | undefined) =>
   row?.getAttribute("data-row-id");
 

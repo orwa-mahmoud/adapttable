@@ -28,6 +28,7 @@ import {
   stopCellEditKeyboard,
 } from "@adapttable/core/editing";
 import {
+  ApplicationRef,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -240,6 +241,7 @@ export class AdaptEditableCellGate<TRow> {
   /** Kit activate control and conflict / undo buttons. */
   readonly slots = input.required<EditableCellSlots>();
 
+  private readonly app = inject(ApplicationRef);
   private readonly injector = inject(Injector);
   private readonly restoreFocus = signal(false);
   private activateEl: HTMLButtonElement | null = null;
@@ -286,6 +288,15 @@ export class AdaptEditableCellGate<TRow> {
     () => this.editing()?.conflict?.isRowContested(this.rowId()) === true
   );
 
+  /**
+   * Open the editor and draw it within the press that opened it, so that the
+   * next key, however soon, is typed into the editor.
+   */
+  private open(ctrl: { readonly begin: () => void }): void {
+    ctrl.begin();
+    this.app.tick();
+  }
+
   protected readonly activateProps = computed((): EditableCellActivateProps => {
     const ctrl = this.ctrl();
     return {
@@ -303,11 +314,11 @@ export class AdaptEditableCellGate<TRow> {
       }) => {
         event.preventDefault();
         event.stopPropagation();
-        ctrl.begin();
+        this.open(ctrl);
       },
       onClick: (event: { stopPropagation: () => void }) => {
         event.stopPropagation();
-        if (this.editing()?.activation === "click") ctrl.begin();
+        if (this.editing()?.activation === "click") this.open(ctrl);
       },
       onKeyDown: (event: {
         key: string;
@@ -317,7 +328,7 @@ export class AdaptEditableCellGate<TRow> {
         if (isEditActivateKey(event.key)) {
           event.preventDefault();
           stopCellEditKeyboard(event);
-          ctrl.begin();
+          this.open(ctrl);
         }
       },
     };
@@ -353,6 +364,8 @@ export class AdaptEditableCellGate<TRow> {
             this.restoreFocus.set(true);
           }
           ctrl.onEditorKeyDown(event);
+          // Tab opened the next cell: its first letter may already be on its way.
+          if (event.key === "Tab") this.app.tick();
         },
         commitOnBlur: ctrl.commitOnBlur,
         editor: ctrl.editor!,

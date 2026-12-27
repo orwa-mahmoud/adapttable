@@ -136,6 +136,23 @@ export function focusAfterRemovalTests(
     });
 
     describe(`focus after a control is gone (${kit.name} Angular)`, () => {
+      it("is in the editor within the press that opens it", async () => {
+        await mount([editing<Row>(vi.fn())]);
+        const opener = first("edit-cell-activate");
+        opener.focus();
+        opener.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "Enter",
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+        // The next key may follow before the browser draws again.
+        expect(first("edit-cell-editor").contains(document.activeElement)).toBe(
+          true
+        );
+      });
+
       it("stays in an open editor while live data moves its row, and by it once the row is gone", async () => {
         const fixture = TestBed.createComponent(Host);
         fixture.componentRef.setInput("features", [

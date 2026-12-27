@@ -126,6 +126,18 @@ afterEach(() => {
 });
 
 describe("injectGridFocus tab stop", () => {
+  it("goes on from a cell whose own control took the focus", async () => {
+    const settle = await mount();
+    const cell = document.querySelectorAll<HTMLElement>("td")[3]!;
+    const link = document.createElement("a");
+    link.href = "#there";
+    cell.append(link);
+    link.focus();
+    await settle();
+    expect(cell.tabIndex).toBe(0);
+    expect(document.querySelectorAll("td[tabindex='0']")).toHaveLength(1);
+  });
+
   it("keeps one when the active row leaves the table", async () => {
     const settle = await mount();
     document.querySelector<HTMLElement>('[data-grid-cell="1:1"]')!.focus();

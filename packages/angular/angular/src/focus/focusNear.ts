@@ -1,4 +1,7 @@
-import { focusAfterRemoval } from "@adapttable/core/binding";
+import {
+  focusAfterRemoval,
+  holdFocusThroughMove,
+} from "@adapttable/core/binding";
 import {
   afterNextRender,
   afterRenderEffect,
@@ -276,8 +279,8 @@ export function keepFocusOnMoved(
  * Keep the keyboard in the table while its rows or columns are drawn anew. A
  * browser takes the focus off an editor or a button whose row it moves, and
  * off one whose row left the data: the first takes it back, and the second
- * hands it to the control now in its place. A focused cell is the grid's own
- * to follow.
+ * hands it to the control now in its place. The place of a focused cell is the
+ * grid's own to fill.
  *
  * @param drawn - Reads what is about to be drawn, tracked.
  * @param root - The table's element.
@@ -290,17 +293,28 @@ export function keepHeldFocus(
 ): void {
   if (!onBrowser(injector)) return;
   let held:
-    { element: HTMLElement; places: ReturnType<typeof placesOf> } | undefined;
+    | {
+        element: HTMLElement;
+        places: ReturnType<typeof placesOf>;
+        release: () => void;
+      }
+    | undefined;
   effect(
     () => {
       drawn();
+      held?.release();
+      const table = root();
       const element = focusedElement();
       held =
+        table &&
         element instanceof HTMLElement &&
         element.closest("[data-row-id]") &&
-        !element.matches("td,th") &&
-        root()?.contains(element)
-          ? { element, places: placesOf(element) }
+        table.contains(element)
+          ? {
+              element,
+              places: placesOf(element),
+              release: holdFocusThroughMove(element, table),
+            }
           : undefined;
     },
     { injector }
@@ -310,9 +324,14 @@ export function keepHeldFocus(
       drawn();
       const was = held;
       held = undefined;
-      if (!was || isHeld()) return;
-      if (was.element.isConnected) was.element.focus({ preventScroll: true });
-      else focusBeside(was.element, was.places);
+      was?.release();
+      if (
+        was &&
+        !isHeld() &&
+        !was.element.isConnected &&
+        !was.element.matches("td,th")
+      )
+        focusBeside(was.element, was.places);
     },
     { injector }
   );

@@ -168,6 +168,19 @@ export function useRowReorder<TRow>(
   }));
   const controller = createRowReorderController(configuration.value);
   const snapshot = useExternalStore(controller, { active });
+  // The app applies a move by handing in its rows anew, which starts another
+  // session and clears what the last one said. The result of a finished move
+  // stays to be heard; what was said of a row still held goes with it.
+  let said = "";
+  let finished = false;
+  const announcement = computed(() => {
+    const { announcement: now, lifted, pendingMove } = snapshot.value;
+    if (now !== "") {
+      said = now;
+      finished = lifted === null && pendingMove === null;
+    } else if (!finished) said = "";
+    return said;
+  });
   let projectionRevision = 0;
   let disposed = false;
   watch(
@@ -178,6 +191,17 @@ export function useRowReorder<TRow>(
     },
     {
       flush: "sync",
+    }
+  );
+  // The rows are read when a row is dropped, so a held one that leaves the data
+  // is looked up again as its place changes.
+  watch(
+    () => {
+      const { lifted } = snapshot.value;
+      return lifted && options.value.rowAt(lifted.from);
+    },
+    () => {
+      controller.configure(configuration.value);
     }
   );
   watch(
@@ -194,7 +218,10 @@ export function useRowReorder<TRow>(
   });
   return computed((): VueRowReorderModel<TRow> => {
     const enabled = active.value && options.value.enabled;
-    const current = snapshot.value;
+    const current = {
+      ...snapshot.value,
+      announcement: announcement.value,
+    };
     const actions = controller.forSession();
     const source = options.value;
     const revision = projectionRevision;

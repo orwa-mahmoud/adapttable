@@ -2,8 +2,10 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
+import { applyRowReorder } from "@adapttable/vue";
 import type { cards, rowReorder } from "@adapttable/vue/features";
 import { expect, vi } from "vitest";
+import { defineComponent, h, shallowRef } from "vue";
 
 import { find, mountTable, part, settle, type VueKitTable } from "./harness";
 
@@ -53,6 +55,42 @@ export function reorderHandlerTests(
       await settle();
       expect(second).toHaveBeenCalledExactlyOnceWith(0, 1, "ada");
       expect(first).not.toHaveBeenCalled();
+      unmount();
+    });
+
+    it("says where a row went once the app has moved it", async () => {
+      const rows = shallowRef<readonly Row[]>(
+        ["ada", "bea", "cyd"].map((id) => ({ id, name: id }))
+      );
+      const Moving = defineComponent({
+        inheritAttrs: false,
+        setup(_, { attrs }) {
+          const features = [
+            kit.rowReorder<Row>((from, to) => {
+              rows.value = applyRowReorder(rows.value, from, to);
+            }),
+          ];
+          return () =>
+            h(kit.DataTable, { ...attrs, data: rows.value, features });
+        },
+      });
+      const { root, unmount } = await mountTable(
+        { ...kit, DataTable: Moving },
+        { columns: [{ key: "name", header: "Name" }] }
+      );
+      const grip = find(root, part("row-reorder-handle"));
+      const handle = grip.querySelector<HTMLElement>("button") ?? grip;
+      for (const key of [" ", "ArrowDown", " "]) {
+        handle.dispatchEvent(
+          new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })
+        );
+        await settle();
+      }
+      expect(rows.value.map((row) => row.id)).toEqual(["bea", "ada", "cyd"]);
+      const said = [...root.querySelectorAll('[role="status"],[aria-live]')];
+      expect(said.map((line) => line.textContent).join()).toContain(
+        "Row moved from 1 to 2"
+      );
       unmount();
     });
   });
