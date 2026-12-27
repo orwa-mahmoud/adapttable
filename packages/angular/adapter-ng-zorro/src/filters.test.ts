@@ -330,6 +330,34 @@ describe("the NG-ZORRO Angular filters", () => {
     expect(part("chips")).toBeNull();
   });
 
+  it.each(["Enter", " "])(
+    "opens and closes the Advanced section with %j",
+    async (key) => {
+      const { part, settle, openFilters } = await mount();
+      await openFilters();
+      const header = part("filter-tree")!.querySelector<HTMLElement>(
+        ".ant-collapse-header"
+      )!;
+      const press = async () => {
+        header.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key,
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+        await settle();
+      };
+      expect(header.tabIndex).toBe(0);
+      await press();
+      expect(header.getAttribute("aria-expanded")).toBe("true");
+      expect(part("filter-tree-actions")).not.toBeNull();
+      await press();
+      expect(header.getAttribute("aria-expanded")).toBe("false");
+      expect(part("filter-tree-actions")).toBeNull();
+    }
+  );
+
   it("builds a nested AND/OR filter", async () => {
     const { part, parts, ids, settle, type, openFilters } = await mount();
     await openFilters();
