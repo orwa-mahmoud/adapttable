@@ -114,8 +114,8 @@ export function peopleColumns(
 ): ColumnDef<Person>[] {
   const dataLocale = currentDataLocale();
   const s = strings(dataLocale);
-  return sharedPeopleColumns(dataLocale, options).map(
-    (column): ColumnDef<Person> => {
+  return sharedPeopleColumns(dataLocale, options)
+    .map((column): ColumnDef<Person> => {
       if (column.key === "person" && cells.avatar) {
         const avatar = cells.avatar;
         return {
@@ -188,8 +188,23 @@ export function peopleColumns(
         };
       }
       return column;
-    }
-  );
+    })
+    .map(withoutTotals);
+}
+
+/** A column that leaves a totals row blank, but for its name and its budget. */
+function withoutTotals(column: ColumnDef<Person>): ColumnDef<Person> {
+  const { cell, key } = column;
+  if (typeof cell !== "function" || key === "budget") return column;
+  return {
+    ...column,
+    cell: (context) => {
+      if (!context.row.isTotal) return cell(context);
+      return key === "person"
+        ? h("strong", personName(context.row, currentDataLocale()))
+        : "";
+    },
+  };
 }
 
 /**
