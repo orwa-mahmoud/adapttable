@@ -304,6 +304,30 @@ export function groupingTests(
         }
       );
 
+      it("selects every row a grouped table shows with select all", async () => {
+        const data = Array.from({ length: 40 }, (_, at) => ({
+          ...ROWS[at % ROWS.length]!,
+          id: String(at),
+        }));
+        const settle = await mount([grouping("team")], {
+          data,
+          selectable: true,
+        });
+        expect(all("row")).toHaveLength(40);
+        const box = () =>
+          document.querySelector<HTMLElement>(
+            '[data-adapttable-part="selection-header"] :is(input, button)'
+          )!;
+        const selected = () =>
+          all("row").filter((row) => row.ariaSelected === "true");
+        box().click();
+        await settle();
+        expect(selected()).toHaveLength(40);
+        box().click();
+        await settle();
+        expect(selected()).toHaveLength(0);
+      });
+
       it("hides a group's rows when it collapses and brings them back", async () => {
         const settle = await mount([grouping("team")]);
         const toggle = all("group-toggle")[0]!;

@@ -34,6 +34,11 @@ interface SelectionPatch<TRow> {
 export function selectionModel<TRow>(table: {
   readonly options: Signal<Readonly<Record<string, unknown>>>;
   readonly source: Signal<TableSource<TRow>>;
+  /**
+   * The rows select-all covers, when the table shows more than the source's
+   * page: a grouped table shows every filtered row.
+   */
+  readonly rows?: Signal<readonly TRow[]>;
   readonly rowKey: (row: TRow) => string;
   readonly labels: Signal<TableLabels | undefined>;
   readonly injector: Injector;
@@ -41,7 +46,7 @@ export function selectionModel<TRow>(table: {
   const { source, labels, injector } = table;
   const options = table.options as Signal<SelectionPatch<TRow>>;
   return injectSelection<TRow>({
-    rows: computed(() => source().rows),
+    rows: table.rows ?? computed(() => source().rows),
     rowKey: (row) => (options().selectionGetId ?? table.rowKey)(row),
     selectedIds: computed(() => {
       const ids = options().selectedIds;

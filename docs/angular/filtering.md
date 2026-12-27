@@ -79,8 +79,11 @@ predicate while retaining the kit's controls.
 
 Choice filters accept `{ value, label }[]`, `"auto"`, or a function returning
 `Promise<readonly FilterOption[]>`. Auto options derive sorted distinct values
-from the full frontend dataset, capped at 50. A page from a server is not a
-complete options list: provide choices or an async loader there.
+from the full frontend dataset, capped at 50. A table that reads a `source`
+holds no full dataset, so a `"select"` or `"multiSelect"` with `"auto"` offers
+only "All" there, and a development warning names the filter: provide choices
+or an async loader. A `"checklist"` lists the source's `facets` instead, when
+the server sends them.
 
 Async fields show their loading state until the loader settles. A rejected
 loader leaves an empty list and a development warning; provide your own

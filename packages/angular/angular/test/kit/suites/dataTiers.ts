@@ -11,6 +11,7 @@ import {
   type TableQueryHandler,
   type TableSource,
 } from "@adapttable/angular";
+import { resetDevWarnings } from "@adapttable/core/binding";
 import {
   collectConformanceTests,
   type ConformanceTest,
@@ -321,6 +322,43 @@ export function dataTiersTests(
       });
     }
 
+    /** A server table told its page size on the table, not on the source. */
+    @Component({
+      imports: [AdaptDataTable],
+      template: `
+        <adapt-data-table
+          [source]="source"
+          [columns]="columns"
+          [rowKey]="rowKey"
+          [forceMobile]="false"
+          [defaults]="defaults()"
+          [features]="features"
+        />
+      `,
+    })
+    class ServerDefaultsHost {
+      readonly defaults = signal<{ limit: number } | undefined>(undefined);
+      readonly columns: ColumnDef<City>[] = [
+        {
+          key: "name",
+          filter: { type: "select", options: "auto" },
+          accessor: (row) => row.name,
+        },
+        { key: "id", filter: { type: "checklist", options: "auto" } },
+      ];
+      readonly rowKey = (row: City) => row.id;
+      readonly features = [filters()];
+      readonly source = injectServerData<City>({
+        rows: signal(CITIES),
+        total: CITIES.length,
+        facets: { id: [{ value: "1", label: "1", count: 1 }] },
+        urlSync: false,
+        forceMobile: false,
+        paginationMode: "paged",
+        onQueryChange: () => undefined,
+      });
+    }
+
     async function mount<T>(host: new () => T, configure?: (host: T) => void) {
       const fixture = TestBed.createComponent(host);
       configure?.(fixture.componentInstance);
@@ -371,6 +409,36 @@ export function dataTiersTests(
             document.activeElement
           )
         ).toBe(true);
+      });
+
+      it("says where a server table's defaults go", async () => {
+        resetDevWarnings();
+        const warn = vi
+          .spyOn(console, "warn")
+          .mockImplementation(() => undefined);
+        const told = () =>
+          warn.mock.calls.filter(([text]) =>
+            String(text).includes("Pass `defaults` to injectServerData()")
+          );
+        const { host, settle } = await mount(ServerDefaultsHost);
+        expect(told()).toHaveLength(0);
+        host.defaults.set({ limit: 2 });
+        await settle();
+        expect(told()).toHaveLength(1);
+        expect(told()[0]![0]).toContain("limit");
+      });
+
+      it("says that a server table cannot derive a filter's choices", async () => {
+        resetDevWarnings();
+        const warn = vi
+          .spyOn(console, "warn")
+          .mockImplementation(() => undefined);
+        await mount(ServerDefaultsHost);
+        const said = warn.mock.calls.flat().join(" ");
+        const uses = 'uses options: "auto" on a tier with no full dataset';
+        expect(said).toContain(`filter "name" ${uses}`);
+        // The server counted this one's choices.
+        expect(said).not.toContain(`filter "id" ${uses}`);
       });
 
       it("pages a cursor source that has no count", async () => {
