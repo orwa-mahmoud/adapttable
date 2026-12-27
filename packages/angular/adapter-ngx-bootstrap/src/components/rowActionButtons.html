@@ -45,6 +45,7 @@
       adaptPanelFocus
       adaptMenuKeys
       role="menu"
+      [attr.aria-label]="labels().rowActionsMenu"
       [id]="menuId"
       [class]="classNames().rowActionsList"
       (keydown.escape)="
