@@ -133,7 +133,9 @@ export interface ColumnSelectCheckboxChromeProps extends NeutralColumnSelectChec
 const ColumnSelectStructure = /*#__PURE__*/ defineComponent(
   (props: ColumnSelectCheckboxChromeProps) => {
     const active = useScopeActivity();
-    const canHover = shallowRef(false);
+    // Until the page is live nobody knows, and the box keeps its place unseen:
+    // one that showed would fade away under a mouse.
+    const canHover = shallowRef(true);
     const near = shallowRef(false);
     watch(
       active,
@@ -143,7 +145,7 @@ const ColumnSelectStructure = /*#__PURE__*/ defineComponent(
           typeof window === "undefined" ||
           typeof window.matchMedia !== "function"
         ) {
-          canHover.value = false;
+          canHover.value = !enabled;
           near.value = false;
           return;
         }

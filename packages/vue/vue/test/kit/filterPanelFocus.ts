@@ -40,6 +40,27 @@ export function filterPanelFocusTests(
       for (const stop of cleanup.splice(0)) stop();
     });
 
+    /** Mounts a table whose palette holds one command, named after it. */
+    async function mountPalette(name: string): Promise<HTMLElement> {
+      const { root, unmount } = await mountTable(kit, {
+        data: [{ id: "ada", name: "Ada" }],
+        columns: [{ key: "name", header: "Name", sortable: true }],
+        features: [
+          kit.commandPalette({
+            commands: [
+              {
+                key: name,
+                label: `Only in the ${name}`,
+                onSelect: () => undefined,
+              },
+            ],
+          }),
+        ],
+      });
+      cleanup.push(unmount);
+      return root;
+    }
+
     const panel = `[role="dialog"],${part("filters-panel")},${part("filters-popover")}`;
     for (const [from, trigger] of [
       ["the toolbar", part("filters-button")],
@@ -102,5 +123,39 @@ export function filterPanelFocusTests(
       );
       expect(palettes).toHaveLength(0);
     });
+
+    for (const [place, answers] of [
+      ["outside every table", "first"],
+      ["in the second table", "second"],
+    ] as const)
+      it(`opens the ${answers} table's palette from a control ${place}`, async () => {
+        const [, second] = [
+          await mountPalette("first"),
+          await mountPalette("second"),
+        ];
+        const beside = document.createElement("button");
+        document.body.append(beside);
+        cleanup.push(() => {
+          beside.remove();
+        });
+        const held = answers === "first" ? beside : find(second, "button");
+        held.focus();
+        held.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "k",
+            ctrlKey: true,
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+        await settle();
+        await vi.waitFor(() => {
+          expect(
+            [...document.querySelectorAll<HTMLElement>(part("command-item"))]
+              .map((item) => item.textContent?.trim())
+              .filter((label) => label?.startsWith("Only in"))
+          ).toEqual([`Only in the ${answers}`]);
+        });
+      });
   });
 }

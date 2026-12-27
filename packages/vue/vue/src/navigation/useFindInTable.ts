@@ -13,6 +13,7 @@ import {
   createFindShortcutScope,
   type FindInTableState,
   isFromPopup,
+  listenForFindShortcut,
   scrollCurrentMatchIntoView,
 } from "@adapttable/core/binding";
 import {
@@ -24,6 +25,7 @@ import {
   watch,
 } from "vue";
 
+import { isFromOtherPopup } from "../actions/lifecycle";
 import {
   type ExternalStoreOptions,
   isHydrating,
@@ -43,14 +45,6 @@ export interface FindInTableOptions<TRow> {
   readonly gridNavigation?: boolean;
   readonly scrollToColumn?: (columnIndex: number) => void;
   readonly scrollToRow?: (row: number) => void;
-}
-/** The tables on a page that can be searched, some inside a row of another. */
-const FINDERS = new WeakSet<Node>();
-/** The innermost of them around a place. */
-function nearestFinder(place: Node): Node | null {
-  let at: Node | null = place;
-  while (at && !FINDERS.has(at)) at = at.parentNode;
-  return at;
 }
 export function useFindInTable<TRow>(
   input: MaybeRefOrGetter<FindInTableOptions<TRow>>,
@@ -147,28 +141,21 @@ export function useFindInTable<TRow>(
     ([on, root], _previous, cleanup) => {
       if (!on || !root) return;
       const scope = createFindShortcutScope({
-        contains: (target) =>
-          target instanceof Node &&
-          nearestFinder(target) === root &&
-          !isFromPopup(root, target),
+        contains: (target) => target instanceof Node && root.contains(target),
+        root: () => root,
         openBar,
       });
-      FINDERS.add(root);
-      const pointer = (event: Event) => scope.pointerDown(event.target);
-      const focus = (event: Event) => scope.focusIn(event.target);
-      const key = (event: KeyboardEvent) => {
-        if (!event.defaultPrevented) scope.keyDown(event);
-      };
-      const document = root.ownerDocument;
-      document.addEventListener("pointerdown", pointer, true);
-      document.addEventListener("focusin", focus, true);
-      document.addEventListener("keydown", key, true);
-      cleanup(() => {
-        FINDERS.delete(root);
-        document.removeEventListener("pointerdown", pointer, true);
-        document.removeEventListener("focusin", focus, true);
-        document.removeEventListener("keydown", key, true);
-      });
+      // A panel answers its own keys, and a press in it is not in the table.
+      cleanup(
+        listenForFindShortcut(root.ownerDocument, {
+          ...scope,
+          pointerDown: (target) =>
+            scope.pointerDown(isFromPopup(root, target) ? null : target),
+          keyDown: (event) => {
+            if (!isFromOtherPopup(root, event.target)) scope.keyDown(event);
+          },
+        })
+      );
     },
     { immediate: true, flush: "sync" }
   );

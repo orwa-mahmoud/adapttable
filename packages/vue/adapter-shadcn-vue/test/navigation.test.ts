@@ -225,9 +225,9 @@ describe("shadcn navigation presentations", () => {
     const first = await render(true);
     expect(first).toBe(await render(true));
     expect(first).toContain('data-adapttable-part="find-button"');
-    // Grid navigation is passive before mount; SSR retains semantic table cells.
+    // Grid navigation is passive before mount: the cells stay a plain table's.
     expect(first).toContain('role="table"');
-    expect(first).not.toContain('data-adapttable-part="column-select"');
+    expect(first).toContain('data-adapttable-part="column-select"');
     expect(first).not.toContain('data-adapttable-part="find-input"');
     const disabled = await render(false);
     expect(disabled).not.toContain('data-adapttable-part="status-bar"');

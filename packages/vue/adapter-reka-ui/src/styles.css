@@ -1063,3 +1063,24 @@
   padding: 2px 8px;
   font-size: 0.8125rem;
 }
+
+/* Where the system replaces every colour, an outline shows what a fill shows
+   elsewhere: what is chosen, and which entry the keyboard is on. */
+@media (forced-colors: active) {
+  .at-reka [aria-current="page"],
+  .at-reka-tab[data-state="active"],
+  .at-reka-density-option[aria-pressed="true"],
+  .at-reka-listbox-item[data-state="checked"],
+  .at-reka-button[data-adapttable-part="column-menu-pin"][data-active],
+  .at-reka-group-drop[data-active],
+  .at-reka-group-remove[data-active] {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+  .at-reka-select-item[data-highlighted],
+  .at-reka-menu-item[data-highlighted],
+  .at-reka-listbox-item[data-highlighted] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
