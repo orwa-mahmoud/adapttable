@@ -58,9 +58,8 @@ function focus(): void {
   const element: unknown = panel.value?.$el;
   if (!active.value || !props.open || !(element instanceof HTMLElement)) return;
   const { activeElement, body } = element.ownerDocument;
-  const moved =
-    activeElement && activeElement !== body && activeElement !== props.anchor;
-  if (!moved) element.focus({ preventScroll: true });
+  const kept: readonly (Element | null)[] = [null, body, props.anchor];
+  if (kept.includes(activeElement)) element.focus({ preventScroll: true });
 }
 const menuAttrs = {
   onAfterEnter: focus,

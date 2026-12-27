@@ -32,3 +32,4 @@
 - The keyboard stays in the table once a batch of edits is saved.
 - A row that moves while its cell is edited, as live data arrives, keeps the editor's keyboard focus, and so does any other control of the row.
 - Vuetify: opening a filter panel takes the keyboard into it, from the toolbar and from a column.
+- Quasar: the row actions menu is a named menu, opens on its first action and answers the arrow keys.
