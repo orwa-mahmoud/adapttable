@@ -2359,13 +2359,13 @@ the way you configured it, and these guarantees do not apply.
 
 ## Options
 
-| Prop           | Type                                                                                       | Default | Description                                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------- |
-| `data`         | `readonly TRow[]`                                                                          | —       | Every row; the table pages, sorts and filters them.                                                                 |
-| `loading`      | `boolean`                                                                                  | `false` | The rows of `data` are still arriving (skeleton when there are none yet).                                           |
-| `error`        | `Error \| null`                                                                            | `null`  | A failure to display.                                                                                               |
-| `onViewChange` | `(query: TableQuery, info: { signal: AbortSignal; key: string }) => void \| Promise<void>` | —       | Told of each committed change to the view of a table over `data`, never of the mount.                               |
-| `source`       | `TableSource<TRow>`                                                                        | —       | A prebuilt source in place of `data`: `useServerData`, `useQuerySource`, `useFrontendData` or your own (see below). |
+| Prop           | Type                                                                                       | Default | Description                                                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `data`         | `readonly TRow[]`                                                                          | —       | Every row; the table pages, sorts and filters them.                                                                           |
+| `loading`      | `boolean`                                                                                  | `false` | The rows of `data` are still arriving (skeleton when there are none yet).                                                     |
+| `error`        | `Error \| null`                                                                            | `null`  | A failure to display, in place of the rows. An infinite list that holds rows keeps them, with the error and Retry under them. |
+| `onViewChange` | `(query: TableQuery, info: { signal: AbortSignal; key: string }) => void \| Promise<void>` | —       | Told of each committed change to the view of a table over `data`, never of the mount.                                         |
+| `source`       | `TableSource<TRow>`                                                                        | —       | A prebuilt source in place of `data`: `useServerData`, `useQuerySource`, `useFrontendData` or your own (see below).           |
 
 `useServerData` takes the server side:
 
@@ -10244,7 +10244,9 @@ server-grouped tier is a `TableSource` that sets `groups` from the response.
 The table renders them exactly as it renders local groups — same headers, same collapsing, same footers, same
 selection. **The counts and aggregates are the server's**: a group of 4,000
 whose response carried 20 rows says 4,000, because counting what arrived would
-be a number the user can see is wrong.
+be a number the user can see is wrong. The rows a response carries inside
+its groups are the table's rows: they are selected and edited like any other,
+and "select all" covers them. Leave the response's own row list empty.
 
 A reference endpoint, grouping one level and returning the first page of each
 group's rows:
