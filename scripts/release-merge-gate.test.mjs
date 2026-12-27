@@ -134,11 +134,13 @@ test("changing the root publishing command needs a releaser", async () => {
   );
 });
 
-test("incomplete diffs fail closed", async () => {
-  await assert.rejects(
-    rank([], { count: 1 }),
-    /Incomplete changed-file metadata/
-  );
+test("a change GitHub cannot list in full needs the repository owner", async () => {
+  const needed = await rank([{ filename: "docs/a.md", status: "modified" }], {
+    count: 3001,
+  });
+  assert.equal(needed, OWNER);
+  assert.equal(verdict(needed, { author: "Owner" }).state, "success");
+  assert.equal(verdict(needed, { author: "Rel" }).state, "pending");
 });
 
 test("a maintainer's own ordinary change is authorized by its author", () => {
