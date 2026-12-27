@@ -177,7 +177,7 @@ for the complete entrypoint list and composition rules.
 - Zoneless Angular only: ngx-bootstrap 22 does not support zone.js
 - Bootstrap CSS 5.3.8 is compiled into the kit's scoped stylesheet
 
-This matches [ngx-bootstrap's official compatibility table](https://github.com/ngx-bootstrap/ngx-bootstrap#dependencies).
+This matches [ngx-bootstrap's official compatibility table](https://github.com/valor-software/ngx-bootstrap#compatibility).
 Do not import `bootstrap/dist/css/bootstrap.css`, its RTL variant, or Bootstrap's
 JavaScript bundle for this adapter. ngx-bootstrap owns widget behavior.
 

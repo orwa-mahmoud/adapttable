@@ -1,8 +1,8 @@
 # Angular toolbar and view controls
 
-The table's search and pagination work without a preset. Additional controls are
-opt-in features from the selected kit: density, fullscreen, export, saved
-views, commands and printing. Each contributes its own controls to the toolbar
+The table's sorting and pagination need no feature. Every other control, the
+[search box](./search.md) included, is an opt-in feature from the selected kit:
+density, fullscreen, export, saved views, commands and printing. Each contributes its own controls to the toolbar
 or status area, using native HTML in the unstyled kit and NG-ZORRO in that kit.
 
 ## Compose only the controls you need
@@ -96,9 +96,9 @@ The toolbar keeps them on the card layout too, and its inline order follows
 
 ## Preset and individual entries
 
-`standardFeatures()` from your kit's `/preset` returns these ten features:
-`columnMenu`, `resizableColumns`, `fitColumns`, `densityChooser`, `exportCsv`,
-`findInTable`, `fullscreen`, `multiSort`, `statusBar` and `headerFilters`.
+`standardFeatures()` from your kit's `/preset` returns these thirteen features:
+`urlState`, `search`, `cards`, `columnMenu`, `resizableColumns`, `fitColumns`,
+`densityChooser`, `exportCsv`, `findInTable`, `fullscreen`, `multiSort`, `statusBar` and `headerFilters`.
 Its optional `grouping`, `bulkActions`, `filters` and `savedViews`
 arguments add configured features. It does not automatically include cell
 editing, virtualization, a command palette or every separately available
@@ -110,7 +110,7 @@ graph matters. Angular kits expose individual feature entries and a `/preset`.
 ## State, focus and browser support
 
 - Density switches between comfortable and compact. The choice participates
-  in URL state; use a distinct `urlKey` for independent tables
+  in URL state; give independent tables a distinct `urlState({ key })`
 - Fullscreen is available where the browser supports it and requires a real
   user gesture. The state follows the document, including the browser's Escape
   action; a refused request does not mean the table entered fullscreen

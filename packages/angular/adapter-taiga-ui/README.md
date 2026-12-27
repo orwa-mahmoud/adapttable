@@ -190,8 +190,8 @@ Register it at bootstrap only: route- or component-level providers fail with an
 lets optional assistant windows, pivot panels, and other standalone slots share
 one portal host and theme. It accepts projected children or a `content` template
 for dynamic framework hosts. Set `theme` to `light` or `dark` and `dir` to `ltr`
-or `rtl`; without an explicit theme, the wrapper follows the showcase's dark
-page selector.
+or `rtl`; without an explicit theme, the wrapper follows the page: it is
+dark under `data-theme="dark"` or the class `dark` on `<html>`.
 
 ## Custom cells
 
