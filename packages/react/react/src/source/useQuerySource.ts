@@ -19,7 +19,11 @@ import {
 
 export type { InfiniteQueryLike, PageSelector } from "@adapttable/core";
 
-import { createQuerySource, type QuerySource } from "@adapttable/core/binding";
+import {
+  createQuerySource,
+  type QuerySource,
+  servedCapabilities,
+} from "@adapttable/core/binding";
 
 import { useSourcePaginationMode } from "./useSourcePaginationMode";
 
@@ -255,6 +259,7 @@ export function useQuerySource<
       aggregateOperations: supports?.aggregateOperations,
       honorsAggregates:
         Boolean(supports?.aggregates) || Boolean(supports?.aggregateOperations),
+      capabilities: servedCapabilities(total, supports),
       extra,
       facets,
       filterTree: state.filterTree,

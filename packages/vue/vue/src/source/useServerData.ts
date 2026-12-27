@@ -3,7 +3,6 @@ import {
   type FacetMap,
   type QueryAggregate,
   type QuerySupport,
-  sourceCapabilities,
   type TableQuery,
   type TableSource,
 } from "@adapttable/core";
@@ -11,6 +10,7 @@ import {
   type CachedSnapshot,
   createLazyServerSource,
   sameItems,
+  servedCapabilities,
   sourceViewKey,
 } from "@adapttable/core/binding";
 import {
@@ -193,10 +193,7 @@ export function useServerTier<TRow>(
         honorsAggregates:
           Boolean(supports?.aggregates) ||
           Boolean(supports?.aggregateOperations),
-        // The groups arrive with the answer; that they will is said before it.
-        capabilities: supports?.grouping
-          ? sourceCapabilities({ total }, supports)
-          : undefined,
+        capabilities: servedCapabilities(total, supports),
         facets,
         isLoading: frame.isLoading,
         isFetching: loading,

@@ -85,6 +85,32 @@ export function serverGroupsTests(
         expect(part("group-count")?.textContent).toContain("250");
       });
 
+      it("says nothing of missing groups while they load", () => {
+        const warn = vi.spyOn(console, "warn").mockReturnValue(undefined);
+        function Loading() {
+          const source = useServerData<Row>({
+            rows: [],
+            total: 0,
+            loading: true,
+            supports: { grouping: true },
+            urlSync: false,
+          });
+          return (
+            <DataTable<Row>
+              source={source}
+              columns={COLUMNS}
+              rowKey={(row) => row.id}
+              groupBy="team"
+            />
+          );
+        }
+        render(<Loading />);
+        expect(
+          warn.mock.calls.flat().filter((said) => /groupBy/u.test(String(said)))
+        ).toEqual([]);
+        warn.mockRestore();
+      });
+
       it("selects the rows inside its groups, one and all", async () => {
         const { archive } = mount({
           value: "Core",

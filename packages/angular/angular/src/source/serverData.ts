@@ -14,7 +14,10 @@ import {
   type TableQuery,
   type TableSource,
 } from "@adapttable/core";
-import { createLazyServerSource } from "@adapttable/core/binding";
+import {
+  createLazyServerSource,
+  servedCapabilities,
+} from "@adapttable/core/binding";
 import {
   assertInInjectionContext,
   computed,
@@ -185,6 +188,7 @@ export function injectServerData<TRow>(
       aggregateOperations: support?.aggregateOperations,
       honorsAggregates:
         Boolean(support?.aggregates) || Boolean(support?.aggregateOperations),
+      capabilities: servedCapabilities(readMaybe(options.total), support),
       extra: state.extra,
       facets: readMaybe(options.facets),
       filterTree: state.filterTree,

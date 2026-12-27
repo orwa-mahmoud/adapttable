@@ -12,7 +12,11 @@ import { exportAllFallsBackToPage } from "../export/tableCsv";
 import { groupingComputationKind } from "../grouping/groupingStrategy";
 import { defaultLabels } from "../labels";
 import type { TableLabels } from "../types";
-import { capabilityReason, sourceCapabilities } from "./capabilities";
+import {
+  capabilityReason,
+  servedCapabilities,
+  sourceCapabilities,
+} from "./capabilities";
 
 const ROWS = [{ id: "1", team: "eng" }];
 
@@ -235,5 +239,20 @@ describe("the features that used to guess", () => {
 
   it("leaves a page-scoped export alone", () => {
     expect(exportAllFallsBackToPage({ scope: "page" }, paged)).toBe(false);
+  });
+});
+
+describe("servedCapabilities", () => {
+  it("says a server groups before its groups arrive, and nothing otherwise", () => {
+    expect(servedCapabilities(0, { grouping: true })).toMatchObject({
+      grouping: "server",
+      totalCount: "loaded",
+    });
+    expect(servedCapabilities(250, { grouping: true })).toMatchObject({
+      selectAcrossPages: true,
+      totalCount: "exact",
+    });
+    expect(servedCapabilities(250, { aggregates: true })).toBeUndefined();
+    expect(servedCapabilities(250, undefined)).toBeUndefined();
   });
 });
