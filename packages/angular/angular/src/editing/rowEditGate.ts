@@ -23,7 +23,6 @@ import {
   batchEditErrorId,
   batchEditorControl,
   customEditorConflict,
-  focusEditorOnMount,
   resolveCellEditor,
   rowEditActionsLayout,
   rowEditControls,
@@ -49,6 +48,7 @@ import {
   AdaptEditableCellDisplay,
   AdaptEditingCellFrame,
   type EditableCellSlots,
+  focusNewEditor,
   type LabeledEditableCellEditorCtrl,
 } from "./editableCellShared";
 import {
@@ -385,6 +385,8 @@ export class AdaptRowEditCell<TRow> {
   /** The kit's components, for the notice's buttons. */
   readonly slots = input<EditableCellSlots>();
 
+  private readonly focusEditor = focusNewEditor();
+
   protected readonly resolved = computed(() =>
     resolveCellEditor(this.column(), this.rowEditing().featureHost)
   );
@@ -407,7 +409,7 @@ export class AdaptRowEditCell<TRow> {
         label: this.editLabel(),
         conflict: ask !== undefined,
         errorId: this.errorId(),
-        focusRef: this.takesFocus() ? focusEditorOnMount : () => undefined,
+        focusRef: this.takesFocus() ? this.focusEditor : () => undefined,
       };
     }
   );

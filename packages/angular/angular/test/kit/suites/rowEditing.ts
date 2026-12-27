@@ -135,6 +135,20 @@ export function rowEditingTests(
         );
       });
 
+      it("leaves the focus on the field the reader types in", async () => {
+        const settle = await mount([rowEditing(vi.fn())]);
+        all("row-edit-begin")[0]!.click();
+        await settle();
+        const second = editors()[1]!;
+        second.focus();
+        type(second, "8");
+        await settle();
+        expect(document.activeElement).toBe(second);
+        type(editors()[0]!, "Sail");
+        await settle();
+        expect(document.activeElement).toBe(second);
+      });
+
       it("holds each cell's own edit button under the field, so the row keeps its size", async () => {
         const settle = await mount([editing(vi.fn()), rowEditing(vi.fn())]);
         const idle = all("edit-cell-activate").slice(0, 2);

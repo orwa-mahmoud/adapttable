@@ -23,7 +23,6 @@ import {
   editableCellErrorId,
   editableCellPresentation,
   editorKeyRestoresFocus,
-  focusEditorOnMount,
   isEditActivateKey,
   isFirstEditableColumn,
   stopCellEditKeyboard,
@@ -50,6 +49,7 @@ import {
   AdaptEditableCellDisplay,
   AdaptEditingCellFrame,
   type EditableCellSlots,
+  focusNewEditor,
   type LabeledEditableCellEditorCtrl,
 } from "./editableCellShared";
 import { AdaptBatchEditCell, AdaptRowEditCell } from "./rowEditGate";
@@ -243,6 +243,7 @@ export class AdaptEditableCellGate<TRow> {
   private readonly injector = inject(Injector);
   private readonly restoreFocus = signal(false);
   private activateEl: HTMLButtonElement | null = null;
+  private readonly focusEditor = focusNewEditor();
 
   protected readonly ctrl = computed(() =>
     editableCellController({
@@ -361,7 +362,7 @@ export class AdaptEditableCellGate<TRow> {
         validating: ctrl.validating,
         errorId,
         conflict: ctrl.conflict !== undefined,
-        focusRef: focusEditorOnMount,
+        focusRef: this.focusEditor,
       };
     }
   );

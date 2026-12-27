@@ -10,6 +10,7 @@ import type { EditableCellButtonProps } from "@adapttable/core/binding";
 import {
   booleanDraft,
   type EditableCellEditorCtrl as CoreEditableCellEditorCtrl,
+  focusEditorOnMount,
   formatMultiDraft,
 } from "@adapttable/core/editing";
 import { NgTemplateOutlet } from "@angular/common";
@@ -203,6 +204,22 @@ export class AdaptEditableCellDisplay {
     const content = this.props();
     return content instanceof TemplateRef ? content : null;
   });
+}
+
+/**
+ * An editor's focus ref. A kit hands its field over each time the editor's
+ * controls change, so the field takes the focus once, as it appears: after
+ * that the focus is where the reader puts it.
+ *
+ * @internal
+ */
+export function focusNewEditor(): CoreEditableCellEditorCtrl["focusRef"] {
+  let taken: { focus: () => void } | null = null;
+  return (node) => {
+    if (node === null || node === taken) return;
+    taken = node;
+    focusEditorOnMount(node);
+  };
 }
 
 /** How long a second press still belongs to the gesture that opened the editor. */
