@@ -8,8 +8,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@adapttable/core": "^6.0.0",
-    "@adapttable/shadcn": "^6.0.0",
+    "@adapttable/core": "^6.0.1",
+    "@adapttable/shadcn": "^6.0.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },

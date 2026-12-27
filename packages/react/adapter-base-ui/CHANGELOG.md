@@ -1,5 +1,12 @@
 # @adapttable/base-ui
 
+## 6.0.1
+
+### Patch Changes
+
+- 944f93e: The package pages list every feature with its import and its guide, beside clips of the table at work.
+- @adapttable/react@4.0.1
+
 ## 6.0.0
 
 ### Major Changes

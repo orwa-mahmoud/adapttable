@@ -1,5 +1,11 @@
 # @adapttable/element-plus
 
+## 0.9.1
+
+### Patch Changes
+
+- @adapttable/vue@0.13.1
+
 ## 0.9.0
 
 ### Minor Changes

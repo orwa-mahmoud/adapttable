@@ -1,5 +1,14 @@
 # @adapttable/shadcn
 
+## 6.0.1
+
+### Patch Changes
+
+- 944f93e: The package pages list every feature with its import and its guide, beside clips of the table at work.
+- Updated dependencies [944f93e]
+  - @adapttable/unstyled@6.0.1
+  - @adapttable/react@4.0.1
+
 ## 6.0.0
 
 ### Major Changes

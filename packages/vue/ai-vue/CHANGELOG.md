@@ -1,5 +1,13 @@
 # @adapttable/ai-vue
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [944f93e]
+  - @adapttable/ai@0.11.1
+  - @adapttable/vue@0.13.1
+
 ## 0.2.0
 
 ### Minor Changes

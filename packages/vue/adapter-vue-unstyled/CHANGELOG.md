@@ -1,5 +1,11 @@
 # @adapttable/vue-unstyled
 
+## 0.7.1
+
+### Patch Changes
+
+- @adapttable/vue@0.13.1
+
 ## 0.7.0
 
 ### Minor Changes

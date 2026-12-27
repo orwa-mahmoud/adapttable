@@ -1,5 +1,11 @@
 # @adapttable/reka-ui
 
+## 0.8.1
+
+### Patch Changes
+
+- @adapttable/vue@0.13.1
+
 ## 0.8.0
 
 ### Minor Changes

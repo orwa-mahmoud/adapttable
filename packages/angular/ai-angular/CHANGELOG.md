@@ -1,5 +1,13 @@
 # @adapttable/ai-angular
 
+## 0.3.1
+
+### Patch Changes
+
+- Updated dependencies [944f93e]
+  - @adapttable/ai@0.11.1
+  - @adapttable/angular@0.17.1
+
 ## 0.3.0
 
 ### Minor Changes
