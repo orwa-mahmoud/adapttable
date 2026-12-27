@@ -51,6 +51,7 @@ import {
 import { useFeatureNotice } from "../features/featureNotices";
 import type { TableBodyProjection } from "../layout/modelChannels";
 import { scrollBoxOf } from "../layout/scrollBox";
+import { ownElements } from "../ownElements";
 import {
   projectedRowOpen,
   projectedRowSpans,
@@ -201,7 +202,8 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
         if (nextMargin !== measuredMargin.value)
           measuredMargin.value = nextMargin;
         const leadingWidth = [
-          ...node.querySelectorAll(
+          ...ownElements(
+            node,
             '[data-adapttable-part="expand-header"], [data-adapttable-part="selection-header"], [data-adapttable-part="reorder-header"]'
           ),
         ].reduce(
@@ -210,7 +212,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
         );
         const bounds = node.getBoundingClientRect();
         const trailingWidth = [
-          ...node.querySelectorAll('[data-adapttable-part="actions-header"]'),
+          ...ownElements(node, '[data-adapttable-part="actions-header"]'),
         ].reduce((width, control) => {
           const rect = control.getBoundingClientRect();
           return (

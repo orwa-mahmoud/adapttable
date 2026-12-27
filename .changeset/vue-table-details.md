@@ -35,3 +35,4 @@
 - Quasar: the row actions menu is a named menu, opens on its first action and answers the arrow keys.
 - The side panel's arrow keys take the keyboard to the tab they open when the panel is declared in the template, and Headless UI's follow a right-to-left table.
 - In the assistant's panel, undoing a turn or an action and taking a permission back leave the keyboard in the panel: on the next button of that kind, else in the message box.
+- A table inside a row keeps to itself: Ctrl+F opens the find bar of the table the reader is in, and deleting a row of the outer table leaves the keyboard on its own next row.
