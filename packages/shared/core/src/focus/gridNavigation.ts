@@ -962,14 +962,31 @@ export function composeGridNavigation<TRow>(
           getRowId: session.options.getRowId,
           first: session.firstRow(),
         };
+        const ids = next.rows.map((row) => next.getRowId?.(row));
+        // Live values leave the same rows in the same places, so a drag goes on.
+        const inPlace =
+          next.enabled === session.options.enabled &&
+          (next.firstRowIndex ?? 0) === session.firstRow() &&
+          ids.length === session.clipboardRowIds.length &&
+          ids.every(
+            (id, index) =>
+              id !== undefined && id === session.clipboardRowIds[index]
+          ) &&
+          next.columns.length === session.clipboardColumns.length &&
+          next.columns.every(
+            ({ key }, index) => key === session.clipboardColumns[index]?.key
+          );
         session.clipboardVersion += 1;
         session.clipboardRows = [...next.rows];
-        session.clipboardRowIds = next.rows.map((row) => next.getRowId?.(row));
+        session.clipboardRowIds = ids;
         session.clipboardColumns = next.columns.map(columnIdentity);
-        session.dragging = false;
-        session.filling = false;
-        session.fillTo = null;
-        session.pointerPreviewCancelled = session.snapshot.fillPreview !== null;
+        if (!inPlace) {
+          session.dragging = false;
+          session.filling = false;
+          session.fillTo = null;
+          session.pointerPreviewCancelled =
+            session.snapshot.fillPreview !== null;
+        }
       }
       session.options = { ...next };
     },

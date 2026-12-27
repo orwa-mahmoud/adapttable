@@ -180,6 +180,17 @@ export function useRowReorder<TRow>(
       flush: "sync",
     }
   );
+  // The rows are read when a row is dropped, so a held one that leaves the data
+  // is looked up again as its place changes.
+  watch(
+    () => {
+      const { lifted } = snapshot.value;
+      return lifted && options.value.rowAt(lifted.from);
+    },
+    () => {
+      controller.configure(configuration.value);
+    }
+  );
   watch(
     active,
     (enabled, _previous, cleanup) => {

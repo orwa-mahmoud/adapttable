@@ -46,6 +46,10 @@ export interface GridFocusOptions<
   /** Multi-cell range changes, including the initial null. */
   readonly reportRange?: (range: CellRange | null) => void;
 }
+/** What a press inside a cell is for, rather than for the cell. */
+const CELL_CONTROLS =
+  "button,input,select,textarea,summary,label,a[href],[contenteditable=true],[role=button]";
+const EDITABLE_TEXT = '[data-adapttable-part="edit-cell-activate"]';
 /** How many cell addresses keep their handlers before the set starts over. */
 const CELL_HANDLER_LIMIT = 4096;
 
@@ -193,12 +197,12 @@ export function useGridFocus<TRow>(
       if (cellHandlers.size >= CELL_HANDLER_LIMIT) cellHandlers.clear();
       handlers = {
         onMouseDown: (event: MouseEvent) => {
-          if (
-            !(event.target instanceof Element) ||
-            !event.target.closest(
-              "button,input,select,textarea,summary,label,a[href],[contenteditable=true],[role=button]"
-            )
-          )
+          // The text of an editable cell is a button, and still the cell.
+          const control =
+            event.target instanceof Element
+              ? event.target.closest(CELL_CONTROLS)
+              : null;
+          if (!control || control.matches(EDITABLE_TEXT))
             pressCell(cell, event);
         },
         onMouseEnter: () => enterCell(cell),

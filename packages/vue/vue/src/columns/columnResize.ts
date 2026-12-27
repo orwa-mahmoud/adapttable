@@ -19,11 +19,9 @@ export function mountColumnResize<TRow>(
   context: FeatureMountContext<TRow>
 ): void {
   watch(
-    [
-      context.active,
-      () => context.table.allColumns.value,
-      () => context.table.source.value.tableEngine,
-    ],
+    // A column that goes away in mid-drag is left alone by `setWidth`; new rows
+    // and new columns leave the drag be.
+    context.active,
     (_current, _previous, onCleanup) => {
       if (!context.active.value) {
         context.state.set(COLUMN_RESIZE_MODEL, undefined);
