@@ -211,8 +211,8 @@ export function holdRowFocus(controls: readonly string[]): void {
   });
 }
 
-const ACTION = part("action-button");
-const MENU = part("row-actions-trigger");
+const ACTION = /* @__PURE__ */ part("action-button");
+const MENU = /* @__PURE__ */ part("row-actions-trigger");
 
 /**
  * The control of a row an action was pressed on. A menu may draw its items

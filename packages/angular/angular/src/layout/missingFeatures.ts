@@ -69,7 +69,7 @@ export function warnUnreadDefaults(defaults: object | undefined): void {
   const given = Object.keys(defaults ?? {});
   if (given.length === 0) return;
   devWarn(
-    `the table's \`defaults\` (${given.join(", ")}) start only rows given as \`data\`; a \`source\` starts from its own. Pass \`defaults\` to injectServerData() or the call that makes the source.`
+    `the table's \`defaults\` (${given.join(", ")}) start only rows given as \`data\`; a \`source\` starts from its own. Pass \`defaults\` to the call that makes the source.`
   );
 }
 

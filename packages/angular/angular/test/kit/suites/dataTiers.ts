@@ -418,7 +418,9 @@ export function dataTiersTests(
           .mockImplementation(() => undefined);
         const told = () =>
           warn.mock.calls.filter(([text]) =>
-            String(text).includes("Pass `defaults` to injectServerData()")
+            String(text).includes(
+              "Pass `defaults` to the call that makes the source"
+            )
           );
         const { host, settle } = await mount(ServerDefaultsHost);
         expect(told()).toHaveLength(0);
