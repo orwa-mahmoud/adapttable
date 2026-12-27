@@ -24,6 +24,7 @@ import {
   type VNodeChild,
 } from "vue";
 
+import { holdFocusInPlace } from "../holdFocus";
 import { keepFocusNear } from "../keepFocusNear";
 import { useFilterTree } from "./filterModels";
 
@@ -223,11 +224,17 @@ export function FilterTreeChrome<TRow>(props: {
           [
             controls.Button({
               label: labels.filterAddCondition,
-              onClick: () => model.actions.addCondition(path),
+              onClick: () => {
+                holdFocusInPlace("filter-tree-actions");
+                model.actions.addCondition(path);
+              },
             }),
             controls.Button({
               label: labels.filterAddGroup,
-              onClick: () => model.actions.addGroup(path),
+              onClick: () => {
+                holdFocusInPlace("filter-tree-actions");
+                model.actions.addGroup(path);
+              },
             }),
             path.length
               ? controls.Button({

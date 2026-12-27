@@ -8,6 +8,7 @@ import { h, type VNodeChild } from "vue";
 
 import type { ActionPresentation } from "../actions/contracts";
 import type { ActionButtonSlots } from "../actions/simpleChrome";
+import { holdFocusInPlace } from "../holdFocus";
 
 export type ExportProgressSlots = NeutralSlots<VNodeChild>;
 export type ExportProgressChromeProps = NeutralProps<VNodeChild>;
@@ -65,7 +66,10 @@ export function ExportChrome(props: ExportChromeProps): VNodeChild {
         title: model.exportDisabledReason || undefined,
         "aria-label": model.exportLabel,
         "aria-busy": model.exportBusy,
-        onClick: model.onExportCsv,
+        onClick: () => {
+          holdFocusInPlace("export-csv-button", true);
+          model.onExportCsv?.();
+        },
       },
     }),
     h(
