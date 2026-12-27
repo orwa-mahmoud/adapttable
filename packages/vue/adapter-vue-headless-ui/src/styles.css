@@ -285,12 +285,16 @@
 .at-headless
   :is(
     [data-adapttable-part="bulk-bar"],
-    [data-adapttable-part="select-all-banner"]
+    [data-adapttable-part="select-all-banner"],
+    [data-adapttable-part="find-bar"]
   ) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+}
+.at-headless [data-adapttable-part="find-bar"] {
+  padding: 10px 16px;
 }
 .at-headless [data-adapttable-part="bulk-bar"] {
   padding: 10px 16px;

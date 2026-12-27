@@ -17,9 +17,11 @@
 .adapttable-naive [data-adapttable-part="footer"] {
   padding-block: 0.75rem;
 }
-/* The selection bar lines up with the toolbar and keeps its actions apart. */
+/* The selection bar and the find bar line up with the toolbar and keep their
+   controls apart. */
 .adapttable-naive
   :is(
+    [data-adapttable-part="find-bar"],
     [data-adapttable-part="bulk-bar"],
     [data-adapttable-part="select-all-banner"]
   ) {
@@ -28,8 +30,14 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-.adapttable-naive [data-adapttable-part="bulk-bar"] {
+.adapttable-naive
+  :is([data-adapttable-part="find-bar"], [data-adapttable-part="bulk-bar"]) {
   padding: 0.5rem 0;
+}
+/* The field takes the width it needs, so the count and the buttons stay
+   beside it. */
+.adapttable-naive [data-adapttable-part="find-bar"] > .n-input {
+  flex: 0 1 16rem;
 }
 /* The field pushes the toolbar controls to the end of the row. */
 .adapttable-naive [data-adapttable-part="search-field"] {
