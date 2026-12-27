@@ -104,6 +104,16 @@ afterEach(() => {
 });
 
 describe("grouping (unstyled Angular)", () => {
+  it.each([false, true])(
+    "leaves the group count's strength to the app's color (phone: %s)",
+    async (mobile) => {
+      await mount([grouping("team")], { mobile });
+      const counts = all("group-count");
+      expect(counts).toHaveLength(2);
+      for (const count of counts) expect(count.style.opacity).toBe("");
+    }
+  );
+
   it("names the groups of a source of the host's own in the table's locale", async () => {
     @Component({
       imports: [AdaptDataTable],
