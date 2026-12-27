@@ -2,11 +2,13 @@ import type { DataTableProps } from "@adapttable/vue/adapter";
 import { describe, expect, it, vi } from "vitest";
 import { h, KeepAlive, nextTick, ref, shallowRef } from "vue";
 
+import { cards } from "../src/cards";
 import {
   cellNavigation,
   columnSelectionCheckbox,
 } from "../src/cell-navigation";
 import { cellSpan } from "../src/cell-span";
+import { columnLayout } from "../src/column-layout";
 import DataTable from "../src/DataTable.vue";
 import { findInTable } from "../src/find-in-table";
 import { selectionStats, statusBar } from "../src/status-bar";
@@ -50,7 +52,6 @@ function fixture(extra: Partial<DataTableProps<Row>> = {}) {
     ],
     rowKey: (row) => row.id,
     forceMobile: false,
-    urlSync: false,
     searchable: false,
     features: [
       cellNavigation(),
@@ -102,7 +103,7 @@ describe("Ant Design Vue grid navigation and status", () => {
     expect(
       node(stat, part("selection-stat")).classList.contains("ant-typography")
     ).toBe(true);
-    expect(root.querySelector('[data-status="rows"]')).toBeNull();
+    expect(node(root, '[data-status="rows"]').textContent).toMatch(/\d/);
     expect(node(root, part("grid-announcer")).getAttribute("aria-live")).toBe(
       "polite"
     );
@@ -151,7 +152,7 @@ describe("Ant Design Vue grid navigation and status", () => {
     expect(handle.tabIndex).toBe(-1);
     await key(node<HTMLElement>(root, cell(1, 1)), "d", { ctrlKey: true });
     expect(fill).toHaveBeenCalledExactlyOnceWith([
-      { row: rows[1], columnKey: "score", value: "10" },
+      { row: rows[1], columnKey: "score", value: 10 },
     ]);
     expect(rows[1]?.score).toBe(30);
     expect(node(root, cell(1, 1)).textContent).toContain("30");
@@ -207,6 +208,7 @@ describe("Ant Design Vue grid navigation and status", () => {
     const { root } = fixture({
       forceMobile: true,
       features: [
+        cards(),
         cellNavigation({ onFill: fill }),
         columnSelectionCheckbox(),
         statusBar(),
@@ -236,7 +238,6 @@ describe("Ant Design Vue grid navigation and status", () => {
                 rowKey: (row) => row.id,
                 forceMobile: false,
                 searchable: false,
-                urlSync: false,
                 features: [cellNavigation({ onFill: fill })],
               })
             : h("span"),
@@ -249,7 +250,7 @@ describe("Ant Design Vue grid navigation and status", () => {
     const last = node<HTMLElement>(view.root, cell(1, 0));
     await key(last, "d", { ctrlKey: true });
     expect(fill).toHaveBeenCalledExactlyOnceWith([
-      { row: rows[1], columnKey: "score", value: "10" },
+      { row: rows[1], columnKey: "score", value: 10 },
     ]);
     active.value = false;
     await tick();
@@ -266,7 +267,12 @@ describe("Ant Design Vue grid navigation and status", () => {
   it("computes visible-column statistics after a host hides another column", async () => {
     const { root } = fixture({
       defaultColumnLayout: { hidden: ["name"] },
-      features: [cellNavigation(), columnSelectionCheckbox(), selectionStats()],
+      features: [
+        columnLayout(),
+        cellNavigation(),
+        columnSelectionCheckbox(),
+        selectionStats(),
+      ],
     });
     await tick();
     expect(root.querySelector('td[data-column-key="name"]')).toBeNull();

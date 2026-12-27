@@ -259,13 +259,13 @@ describe("Toolbar clearing the sort-by select", () => {
     );
     expect(adapter.getSearch()).toContain("sortBy=name");
     // The clearable Select renders an (aria-hidden) clear button once a value
-    // is selected; clicking it fires onChange(null) → setSort(undefined, ...).
+    // is selected; clicking it fires onChange(null) → setSortLevels([]).
     const input = screen.getByRole("combobox", { name: defaultLabels.sortBy });
     const wrapper = input.closest(".mantine-Input-wrapper");
     const clearBtn = wrapper?.querySelector<HTMLElement>("button");
     expect(clearBtn).not.toBeNull();
     fireEvent.click(clearBtn!);
-    expect(adapter.getSearch()).not.toContain("sortBy=name");
+    expect(adapter.getSearch()).not.toMatch(/sort(By)?=name/);
   });
 });
 

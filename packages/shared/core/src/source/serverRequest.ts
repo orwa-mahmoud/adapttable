@@ -8,11 +8,7 @@
  * tier reaches this module, so a table on any other tier never loads it.
  */
 
-import type {
-  ColumnMetadata,
-  ExtraFilters,
-  SortDirection,
-} from "../contracts/columns";
+import type { ColumnMetadata, ExtraFilters } from "../contracts/columns";
 import type {
   QueryAggregate,
   QueryFilterGroup,
@@ -85,6 +81,17 @@ export function queryGroupBy(groupBy: readonly string[]): string[] | undefined {
 }
 
 /**
+ * The keys a request asks counts for, or `undefined` when no filter needs any.
+ *
+ * @internal
+ */
+export function queryFacets(
+  facetKeys: readonly string[] | undefined
+): readonly string[] | undefined {
+  return facetKeys && facetKeys.length > 0 ? facetKeys : undefined;
+}
+
+/**
  * Everything a server query is built from.
  *
  * @public
@@ -96,11 +103,7 @@ export interface TableQueryInput {
   readonly limit: number;
   /** Committed search term. */
   readonly search: string;
-  /** Single sort key. */
-  readonly sortBy: string | undefined;
-  /** Single sort direction. */
-  readonly sortDir: SortDirection | undefined;
-  /** Multi-column sort chain. */
+  /** The columns the rows are sorted by, first level first; empty when unsorted. */
   readonly sortLevels: readonly SortLevel[];
   /** The extra-filter bag. */
   readonly filters: ExtraFilters;
@@ -132,8 +135,6 @@ export function buildTableQuery(input: TableQueryInput): TableQuery {
     page: input.page,
     limit: input.limit,
     search: input.search,
-    sortBy: input.sortBy,
-    sortDir: input.sortDir,
     sortLevels: input.sortLevels,
     filters: input.filters,
     ...applyQuerySupport(
@@ -161,8 +162,6 @@ export interface ServerQueryInput {
     readonly page: number;
     readonly limit: number;
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly SortLevel[];
     readonly groupBy: readonly string[];
     readonly extra: ExtraFilters;
@@ -194,8 +193,6 @@ export function serverQuery(input: ServerQueryInput): {
     page: view.page,
     limit: view.limit,
     search: view.search,
-    sortBy: view.sortBy,
-    sortDir: view.sortDir,
     sortLevels: view.sortLevels,
     filters: view.extra,
     groupBy: queryGroupBy(view.groupBy),
@@ -203,7 +200,7 @@ export function serverQuery(input: ServerQueryInput): {
     cursor: input.cursor,
     expandedIds: input.expandedIds,
     filterTree: settledFilterTree(view.filterTree),
-    facets: input.facetKeys,
+    facets: queryFacets(input.facetKeys),
     supports: input.supports,
   });
   // Value-keyed, so an identical query is never sent twice.
@@ -350,6 +347,83 @@ export function canRequestCursorPage(
 }
 
 /**
+ * The pages a reader can reach in a source that cannot count its rows: those
+ * visited, plus the next one once the server hands out its token.
+ *
+ * @param trail - The tokens handed out so far.
+ * @param page - The page on screen.
+ * @param shown - Rows on that page.
+ * @returns The count, or `undefined` while there is nothing to page through.
+ *
+ * @internal
+ */
+export function reachablePages(
+  trail: CursorTrail,
+  page: number,
+  shown: number
+): number | undefined {
+  return shown > 0 || page > 1 ? Math.max(trail.length, page) : undefined;
+}
+
+/**
+ * Whether the page asked for has no token: a restored link, or a remount, in
+ * a source that cannot count its rows. The server can only answer it with the
+ * first page.
+ *
+ * @internal
+ */
+export function isLostPage(trail: CursorTrail, page: number): boolean {
+  return page > 1 && trail[page - 1] === undefined;
+}
+
+/**
+ * The answer whose cursor was last recorded, and the page and query it
+ * answered. When either moves on and this answer is still the one on screen,
+ * its token says nothing about the page now requested.
+ *
+ * @internal
+ */
+export interface RecordedAnswer {
+  /** The host's rows, or the query library's page: compared by identity. */
+  readonly answer: unknown;
+  readonly token: string | null;
+  readonly page: number;
+  /** The query's {@link cursorTrailKey}. */
+  readonly trailKey: string;
+}
+
+/**
+ * Whether the answer on screen was already recorded for another page or query.
+ *
+ * @internal
+ */
+export function isEarlierAnswer(
+  recorded: RecordedAnswer | undefined,
+  current: RecordedAnswer
+): boolean {
+  return (
+    recorded !== undefined &&
+    recorded.answer === current.answer &&
+    recorded.token === current.token &&
+    (recorded.page !== current.page || recorded.trailKey !== current.trailKey)
+  );
+}
+
+/**
+ * The trail with a new answer in it, so the frame that draws the answer
+ * already counts the page its token opens.
+ *
+ * @internal
+ */
+export function trailWith(
+  trail: CursorTrail,
+  answer: RecordedAnswer | undefined
+): CursorTrail {
+  if (answer?.token == null) return trail;
+  return recordCursor(trail, answer.page, answer.token);
+}
+
+/**
  * What a cursor token's position depends on: a change to any of it describes
  * a different result set, so every token already held is meaningless and the
  * trail starts again from page 1. Wider than {@link appendBaseKey} — grouping,
@@ -361,8 +435,6 @@ export function canRequestCursorPage(
 export function cursorTrailKey(query: {
   readonly limit: number;
   readonly search: string;
-  readonly sortBy: string | undefined;
-  readonly sortDir: SortDirection | undefined;
   readonly sortLevels: readonly SortLevel[];
   readonly groupBy: readonly string[];
   readonly groupAggregateOverrides: GroupAggregateOverrides;
@@ -388,16 +460,12 @@ export function cursorTrailKey(query: {
 export function appendBaseKey(query: {
   readonly limit: number;
   readonly search: string;
-  readonly sortBy: string | undefined;
-  readonly sortDir: SortDirection | undefined;
   readonly sortLevels: readonly SortLevel[];
   readonly filters: ExtraFilters;
 }): string {
   return stableKey({
     limit: query.limit,
     search: query.search,
-    sortBy: query.sortBy,
-    sortDir: query.sortDir,
     sortLevels: query.sortLevels,
     filters: query.filters,
   });
@@ -444,7 +512,75 @@ export function appendedRows<TRow>(
   if (rows === stash.prevProp) {
     return { rows: stash.rows, appending: true, pending: true };
   }
+  if (rows.length === 0) {
+    return { rows: stash.rows, appending: true, pending: false };
+  }
   return { rows: [...stash.rows, ...rows], appending: true, pending: false };
+}
+
+/**
+ * An append and how far it got: `"asked"` until the next page answers,
+ * `"landed"` once it did, `"failed"` while the page has to be asked for again.
+ *
+ * @internal
+ */
+export interface TrackedAppend<TRow> extends AppendStash<TRow> {
+  readonly phase: "asked" | "landed" | "failed";
+}
+
+/**
+ * Whether `rows` is the page before with a live change in it: a changed page
+ * keeps the row objects the change left alone, and another page holds none.
+ */
+function isChangedPage<TRow>(
+  before: readonly TRow[],
+  rows: readonly TRow[]
+): boolean {
+  const known = new Set(before);
+  return rows.some((row) => known.has(row));
+}
+
+/**
+ * The append with the host's answer taken in. The same object while nothing
+ * about it changed. Until the next page answers, a live change of the page
+ * before takes that page's place.
+ *
+ * @internal
+ */
+export function trackAppend<TRow>(
+  append: TrackedAppend<TRow>,
+  answer: {
+    readonly rows: readonly TRow[];
+    readonly loading: boolean;
+    readonly failed: boolean;
+  }
+): TrackedAppend<TRow> {
+  const { rows, loading, failed } = answer;
+  const to = (phase: TrackedAppend<TRow>["phase"]) =>
+    phase === append.phase ? append : { ...append, phase };
+  if (rows.length > 0 && rows !== append.prevProp) {
+    const waiting =
+      append.phase === "failed" ||
+      (append.phase === "asked" && (loading || failed));
+    if (!waiting || !isChangedPage(append.prevProp, rows)) return to("landed");
+    const before = append.rows.slice(
+      0,
+      append.rows.length - append.prevProp.length
+    );
+    return {
+      ...append,
+      rows: [...before, ...rows],
+      prevProp: rows,
+      phase: loading ? "asked" : "failed",
+    };
+  }
+  // No rows of the page are in hand: a host keeps the page before, or clears
+  // its rows, both while a request runs and after it failed.
+  if (loading) return append.phase === "landed" ? append : to("asked");
+  if (failed) return to("failed");
+  return append.phase === "asked" && rows !== append.prevProp
+    ? to("landed")
+    : append;
 }
 
 /**

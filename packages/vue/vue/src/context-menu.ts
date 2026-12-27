@@ -9,7 +9,12 @@ import {
   featureStateKey,
   type GridFocusState,
 } from "@adapttable/core/binding";
-import type { FeatureMountContext, TableFeature } from "@adapttable/vue";
+import type {
+  FeatureMountContext,
+  NoCall,
+  RowTypedFeature,
+  TableFeature,
+} from "@adapttable/vue";
 import { computed, onScopeDispose, watch } from "vue";
 
 import {
@@ -22,12 +27,17 @@ import {
   featureActivity,
   ownsTableEvent,
 } from "./actions/lifecycle";
-import { rowPinningModelKey } from "./layout/modelChannels";
+import { COLUMN_LAYOUT_OPTION } from "./columns/columnLayoutModel";
+import { filterViewKey, rowPinningModelKey } from "./layout/modelChannels";
 import { useExternalStore } from "./store";
 export interface ContextMenuOptions<TRow> {
   readonly items?: (
     target: ContextMenuTarget<TRow>
   ) => readonly ContextMenuItem[];
+  /**
+   * What "Filter column" does on a header. Without it, the entry opens the
+   * filter panel when `filters()` is composed.
+   */
   readonly onFilter?: (key: string) => void;
 }
 const GRID_FOCUS_MODEL = featureStateKey<GridFocusState>(
@@ -41,6 +51,7 @@ function useContextMenuMount<TRow>(context: FeatureMountContext<TRow>): void {
   });
   const snapshot = useExternalStore(controller, { active: context.active });
   const focus = context.state.get(GRID_FOCUS_MODEL);
+  const filterPanel = context.state.get(filterViewKey<TRow>());
   const pins = context.state.get(rowPinningModelKey<TRow>());
   connectWhileActive(context, controller.connect);
   watch(
@@ -87,7 +98,8 @@ function useContextMenuMount<TRow>(context: FeatureMountContext<TRow>): void {
             labels: context.table.labels.value,
             actions: {
               onSort: (key, direction) => {
-                if (enabled()) context.source.value.setSort(key, direction);
+                if (enabled())
+                  context.source.value.setSortLevels([{ key, dir: direction }]);
               },
               onHide: (key) => {
                 if (enabled()) context.table.layout.value.setHidden(key, true);
@@ -101,11 +113,15 @@ function useContextMenuMount<TRow>(context: FeatureMountContext<TRow>): void {
                       : "start"
                   );
               },
-              onFilter: config()?.onFilter
-                ? (key) => {
-                    if (enabled()) config()?.onFilter?.(key);
-                  }
-                : undefined,
+              onFilter:
+                config()?.onFilter || filterPanel.value?.openPanel
+                  ? (key) => {
+                      if (!enabled()) return;
+                      const onFilter = config()?.onFilter;
+                      if (onFilter) onFilter(key);
+                      else filterPanel.value?.openPanel?.();
+                    }
+                  : undefined,
               onCopy: (target) => {
                 if (!enabled()) return;
                 if (focus.value?.enabled)
@@ -125,8 +141,7 @@ function useContextMenuMount<TRow>(context: FeatureMountContext<TRow>): void {
                     }
                   : undefined,
             },
-            sortBy: context.source.value.sortBy,
-            sortDir: context.source.value.sortDir,
+            sortLevels: context.source.value.sortLevels,
             isPinned: (key) =>
               Boolean(context.table.layout.value.pinOffset(key)),
             rowPins: pins.value?.actions,
@@ -177,6 +192,11 @@ function useContextMenuMount<TRow>(context: FeatureMountContext<TRow>): void {
     { immediate: true, flush: "sync" }
   );
 }
+/** The row is the table's own when the feature is written inside it. @public */
+export function contextMenu<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+export function contextMenu<TRow>(
+  options?: boolean | ContextMenuOptions<TRow>
+): TableFeature<TRow>;
 export function contextMenu<TRow>(
   options: boolean | ContextMenuOptions<TRow> = true
 ): TableFeature<TRow> {
@@ -184,7 +204,7 @@ export function contextMenu<TRow>(
   return {
     id: core.id,
     labels: core.labels,
-    apply: (input) => core.apply?.(input) ?? {},
+    apply: (input) => ({ ...core.apply?.(input), ...COLUMN_LAYOUT_OPTION }),
     setup: (host) => core.setup?.(host),
     mount: useContextMenuMount,
     requiredSlots: [CONTEXT_MENU_CONTROL],

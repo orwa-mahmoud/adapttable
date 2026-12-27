@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import { pivotRoster } from "./casts";
 import { initialDemoDirection, initialDemoLocale } from "./demoPresentation";
-import { kitPivotPanel, KitProvider } from "./kitProviders";
+import { kitClassNames, kitPivotPanel, KitProvider } from "./kitProviders";
 import type { FeatureBodyProps } from "./matrix/featureBodies";
 import { PivotTableView } from "./PivotTableView";
 import { PIVOT_FIELDS, PIVOT_START } from "./shared/pivotScenario";
@@ -40,6 +40,7 @@ export function PivotDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
               config={config}
               onChange={onConfigChange}
               labels={getLabels(initialDemoLocale())}
+              classNames={kitClassNames(adapter)}
             />
           </Suspense>
           <PivotTableView

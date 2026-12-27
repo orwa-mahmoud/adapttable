@@ -4,6 +4,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { shadcnInput } from "../src/controls";
 import {
   batchEditing,
@@ -53,7 +54,9 @@ describe("shadcn editing feature fills", () => {
     "restores the visible activation control after Escape without writing (mobile=%s)",
     async (forceMobile) => {
       const commit = vi.fn();
-      const view = mountFeatures([editing<Row>(commit)], { forceMobile });
+      const view = mountFeatures([cards(), editing<Row>(commit)], {
+        forceMobile,
+      });
       const input = await activate(view.root);
       await write(
         find<HTMLInputElement>(view.root, part("edit-cell-editor")),
@@ -88,7 +91,7 @@ describe("shadcn editing feature fills", () => {
     expect(view.root.textContent).toContain("Ada");
     expect(view.root.textContent).not.toContain("Draft");
   });
-  it("uses the real checkbox model for boolean drafts", async () => {
+  it("uses the real checkbox model for a boolean and saves its tick at once", async () => {
     const commit = vi.fn();
     const view = mountFeatures([editing<Row>(commit)], {
       columns: [{ key: "active", editable: true, editor: "boolean" }],
@@ -98,9 +101,7 @@ describe("shadcn editing feature fills", () => {
     expect(checkbox.getAttribute("aria-checked")).toBe("true");
     checkbox.click();
     await tick();
-    expect(checkbox.getAttribute("aria-checked")).toBe("false");
-    key(checkbox, "Enter");
-    await tick();
+    expect(checkbox.isConnected).toBe(false);
     expect(commit).toHaveBeenCalledExactlyOnceWith(original, "active", false);
   });
   it("renders controlled single/multiple registry selects and keeps keyboard commit on the semantic target", async () => {
@@ -308,7 +309,6 @@ describe("shadcn editing feature fills", () => {
         data: [original],
         columns: [{ key: "name", editable: true }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         features: [batchEditing<Row>(commit)],
       });

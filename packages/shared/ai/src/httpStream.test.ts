@@ -148,6 +148,22 @@ describe("accumulating a reply", () => {
     expect(finished.askUser?.id).toBe("q1");
   });
 
+  it("keeps only the parts of a reply it can use", () => {
+    const reply = replay([
+      record("text-delta", { text: 7 }),
+      record("text-delta", "loose words"),
+      record("transcript", { text: null }),
+      record("tool-calls", { toolCalls: "view.setPage" }),
+      `id: 9\n${record("text-delta", { text: "Done." })}`,
+      record("done"),
+    ]);
+
+    expect(reply.finish(AGENT_SCHEMA_VERSION)).toEqual({
+      schemaVersion: AGENT_SCHEMA_VERSION,
+      text: "Done.",
+    });
+  });
+
   it("refuses a stream that stopped without saying so", () => {
     const reply = replay([record("text-delta", { text: "half a sen" })]);
 
@@ -168,6 +184,25 @@ describe("accumulating a reply", () => {
     expect(() => reply.finish(AGENT_SCHEMA_VERSION)).toThrow(
       /upstream refused/
     );
+  });
+
+  it("still says a stream failed when the backend gave no reason", () => {
+    const reply = replay([
+      record("text-delta", { text: "Half" }),
+      record("error"),
+    ]);
+
+    let failure: unknown;
+    try {
+      reply.finish(AGENT_SCHEMA_VERSION);
+    } catch (error) {
+      failure = error;
+    }
+    expect(failure).toBeInstanceOf(AgentStreamError);
+    expect(failure).toMatchObject({
+      code: "stream-error",
+      message: "the backend reported a failure mid-stream",
+    });
   });
 
   it("refuses a stream that will not stop", () => {

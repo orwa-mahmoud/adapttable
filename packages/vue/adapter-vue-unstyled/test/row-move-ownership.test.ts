@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, KeepAlive, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { groupingPanel } from "../src/grouping-panel";
 import { NativeRowMoveMenu } from "../src/reorder/NativeRowMoveMenu";
@@ -34,7 +35,6 @@ function setup() {
         columns: [{ key: "team", groupable: true }, { key: "amount" }],
         rowKey: (row: Row) => row.id,
         searchable: false,
-        urlSync: false,
         forceMobile: mobile.value,
         classNames: {
           reorderHeader: "move-header",
@@ -45,6 +45,7 @@ function setup() {
           rowReorderDown: "move-down",
         },
         features: [
+          cards(),
           cellNavigation(),
           groupingPanel<Row>(["team"]),
           virtualize({ maxHeight: 180 }),

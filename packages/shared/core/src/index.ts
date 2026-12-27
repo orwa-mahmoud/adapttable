@@ -454,6 +454,7 @@ export {
   type SavedViewsStore,
   type SavedViewVisibility,
 } from "./url/savedViewsController";
+export { serializeTableQuery } from "./url/tableQueryCodec";
 export type { UrlStateAdapter } from "./url/urlStateAdapter";
 export {
   type TableDensity,
@@ -511,6 +512,7 @@ export {
 export { type SortLevel } from "./sort/compare";
 /* ── Columns ───────────────────────────────────────────────────────── */
 export { autoSizeColumns, measureColumnWidth } from "./columns/autoSizeColumns";
+export type { ColumnKeyAnnouncer } from "./columns/columnAnnouncement";
 export {
   ACTIONS_COLUMN_KEY,
   type ColumnMenuAction,
@@ -812,6 +814,7 @@ export {
   type FullscreenContribution,
   type PrintContribution,
 } from "./features/shellOperations";
+export type { TableFilters } from "./filters/tableFilters";
 export type { BuildGroupedFlatModelOptions } from "./grouping/groupRows";
 export type {
   CellNavigationChannelsOptions,

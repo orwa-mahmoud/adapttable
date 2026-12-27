@@ -42,9 +42,9 @@ export interface ResolvedContextTarget<TRow> {
 }
 
 /** Every part name a rendered data row carries. */
-const ROW_SELECTOR = ["row", "pinned-top", "pinned-bottom", "card"]
-  .map((part) => `[data-adapttable-part="${part}"]`)
-  .join(",");
+const ROW_SELECTOR =
+  '[data-adapttable-part="row"],[data-adapttable-part="pinned-top"],' +
+  '[data-adapttable-part="pinned-bottom"],[data-adapttable-part="card"]';
 
 const ROOT_SELECTOR = '[data-adapttable-part="root"]';
 const CELL_SELECTOR =

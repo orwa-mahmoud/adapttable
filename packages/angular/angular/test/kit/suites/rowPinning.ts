@@ -65,7 +65,6 @@ export function rowPinningTests(
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="mobile"
           [maxHeight]="maxHeight"
           [summaryRow]="summaryRow"

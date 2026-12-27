@@ -4,9 +4,14 @@
 
 ```ts
 
-import { rowPinning } from '@adapttable/react/features';
+import { RowPinState } from '@adapttable/react';
+import { StaticTableFeature } from '@adapttable/react';
 
-export { rowPinning }
+// @public
+export const rowPinning: (options?: {
+    pinnedRowIds?: RowPinState;
+    onPinnedRowIdsChange?: (next: RowPinState) => void;
+}) => StaticTableFeature;
 
 // (No @packageDocumentation comment for this package)
 

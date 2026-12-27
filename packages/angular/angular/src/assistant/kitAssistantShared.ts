@@ -1,24 +1,12 @@
 /** Shared class logic for kit-specific assistant templates. */
 import type { TableAssistantProps } from "@adapttable/angular";
-
-/** Inline layout for the floating launcher control. @internal */
-export const TABLE_ASSISTANT_LAUNCHER_BUTTON_STYLE = {
-  inlineSize: "56px",
-  blockSize: "56px",
-  borderRadius: "50%",
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  padding: 0,
-} as const;
+import { assistantButtonStyle } from "@adapttable/core/binding";
 
 /** Style bound on assistant buttons when the part is the launcher. @public */
 export function tableAssistantButtonInlineStyle(
   part: string
 ): Record<string, string | number> {
-  return part === "assistant-launcher"
-    ? { ...TABLE_ASSISTANT_LAUNCHER_BUTTON_STYLE }
-    : {};
+  return { ...assistantButtonStyle(part) };
 }
 
 /** Accent token every kit assistant chrome expects. @public */

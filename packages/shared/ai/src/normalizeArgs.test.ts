@@ -7,13 +7,7 @@ import { normalizeCapabilityArgs } from "./normalizeArgs";
 const inputOf = (key: CapabilityKey) => guideOf(key).input;
 
 describe("normalizeCapabilityArgs", () => {
-  it("rewrites column to key for sort, group and pin", () => {
-    expect(
-      normalizeCapabilityArgs("view.setSort", {
-        column: "salary",
-        dir: "desc",
-      })
-    ).toEqual({ key: "salary", dir: "desc" });
+  it("rewrites column to key for group, pin and hide", () => {
     expect(
       normalizeCapabilityArgs("view.setGroupBy", { column: "team" })
     ).toEqual({ key: "team" });
@@ -53,51 +47,79 @@ describe("normalizeCapabilityArgs", () => {
     ).toEqual({ key: "person", hidden: true });
   });
 
-  it("rewrites sort / sortBy bags into key and dir", () => {
-    expect(normalizeCapabilityArgs("view.setSort", { sort: "salary" })).toEqual(
-      { key: "salary" }
-    );
-    expect(
-      normalizeCapabilityArgs("view.setSort", {
-        sort: { column: "salary", direction: "descending" },
-      })
-    ).toEqual({ key: "salary", dir: "desc" });
-    expect(
-      normalizeCapabilityArgs("view.setSort", {
-        sortBy: "salary",
-        sortDir: "desc",
-      })
-    ).toEqual({ key: "salary", dir: "desc" });
-    expect(
-      normalizeCapabilityArgs("view.setSort", {
-        key: "salary",
-        dir: "highest",
-      })
-    ).toEqual({ key: "salary", dir: "desc" });
-    expect(
-      normalizeCapabilityArgs("view.setSort", { key: "salary", dir: "lowest" })
-    ).toEqual({ key: "salary", dir: "asc" });
-    expect(
-      normalizeCapabilityArgs("view.setSort", { key: "salary", dir: "ASC" })
-    ).toEqual({ key: "salary", dir: "asc" });
-    expect(
-      normalizeCapabilityArgs("view.setSort", {
-        key: "salary",
-        sort: { direction: "desc" },
-      })
-    ).toEqual({ key: "salary", dir: "desc" });
+  it.each([
+    { levels: [{ key: "salary", dir: "desc" }] },
+    { levels: { key: "salary", dir: "desc" } },
+    { levels: [{ column: "salary", direction: "DESC" }] },
+    { sortLevels: [{ key: "salary", dir: "highest" }] },
+    { key: "salary", dir: "desc" },
+    { column: "salary", order: "descending" },
+    { sortBy: "salary", sortDir: "desc" },
+    { sort: { column: "salary", direction: "descending" } },
+    { sort: [{ field: "salary", order: "desc" }] },
+    { key: "salary", sort: { direction: "desc" } },
+    { key: "salary", dir: null, direction: "desc" },
+  ])("reads %j as one level", (args) => {
+    expect(normalizeCapabilityArgs("view.setSortLevels", args)).toEqual({
+      levels: [{ key: "salary", dir: "desc" }],
+    });
   });
 
-  it("keeps a null key so clear-sort still validates", () => {
-    expect(normalizeCapabilityArgs("view.setSort", { key: null })).toEqual({
-      key: null,
+  it.each([
+    { key: null },
+    { key: "" },
+    { sort: { column: null } },
+    { levels: null },
+  ])("reads %j as no sort", (args) => {
+    expect(normalizeCapabilityArgs("view.setSortLevels", args)).toEqual({
+      levels: [],
     });
+  });
+
+  it("leaves a level it cannot read for the schema to refuse", () => {
+    expect(
+      normalizeCapabilityArgs("view.setSortLevels", { levels: [7] })
+    ).toEqual({ levels: [7] });
+  });
+
+  it("reads bare column names as levels with no direction of their own", () => {
+    for (const args of [
+      { levels: ["team", "salary"] },
+      { sort: ["team", { key: "salary", dir: null }] },
+    ]) {
+      expect(normalizeCapabilityArgs("view.setSortLevels", args)).toEqual({
+        levels: [{ key: "team" }, { key: "salary" }],
+      });
+    }
+    expect(
+      normalizeCapabilityArgs("view.setSortLevels", { sort: "salary" })
+    ).toEqual({ levels: [{ key: "salary" }] });
+  });
+
+  it("reads every way of asking for no sort as an empty list", () => {
+    for (const args of [
+      { levels: [] },
+      { levels: null },
+      { sort: null },
+      { key: null },
+      { key: "", dir: "asc" },
+    ]) {
+      expect(normalizeCapabilityArgs("view.setSortLevels", args)).toEqual({
+        levels: [],
+      });
+    }
   });
 
   it("leaves a truly unknown property for the schema to reject", () => {
-    expect(normalizeCapabilityArgs("view.setSort", { foo: "salary" })).toEqual({
-      foo: "salary",
-    });
+    expect(
+      normalizeCapabilityArgs("view.setSortLevels", { foo: "salary" })
+    ).toEqual({ foo: "salary" });
+    expect(
+      normalizeCapabilityArgs("view.setSortLevels", {
+        levels: [{ key: "salary", nulls: "last" }, 4],
+        foo: 1,
+      })
+    ).toEqual({ levels: [{ key: "salary", nulls: "last" }, 4], foo: 1 });
   });
 });
 
@@ -217,7 +239,7 @@ describe("naming a row with the word this table uses for a column", () => {
 
   it("does not touch a capability whose key really is a column", () => {
     expect(
-      normalizeCapabilityArgs("view.setSort", { key: "salary" })
+      normalizeCapabilityArgs("view.pinColumn", { key: "salary" })
     ).toMatchObject({ key: "salary" });
   });
 });

@@ -6,7 +6,11 @@ import {
   type ContextMenuOptions,
   useTableContextMenu,
 } from "../actions/useTableContextMenu";
-import { contextMenu as coreContextMenu } from "../features/factories";
+import {
+  COLUMN_LAYOUT_LIVE_RENDER,
+  type ColumnLayoutRender,
+} from "../features/column-layout-live";
+import { contextMenuOver } from "../features/layoutFeatures";
 import {
   extendFeature,
   slotRender,
@@ -17,7 +21,7 @@ import {
   type ContextMenuLiveSlotProps,
   GRID_FOCUS_ANNOUNCER,
 } from "../features/slotKeys";
-import type { TableFeature } from "../features/tableFeature";
+import type { RowTypedFactory, TableFeature } from "../features/tableFeature";
 import type { AdapterFeatureComponent } from "./component";
 
 type MenuOptions = Omit<
@@ -63,7 +67,20 @@ export type AdapterContextMenuFeature = <TRow>(
  */
 export function createAdapterContextMenuFeature(
   ContextMenu: AdapterFeatureComponent<AdapterContextMenuProps>
-): AdapterContextMenuFeature {
+): RowTypedFactory<AdapterContextMenuFeature> {
+  return createAdapterContextMenuOver(COLUMN_LAYOUT_LIVE_RENDER, ContextMenu);
+}
+
+/**
+ * {@link createAdapterContextMenuFeature} over a layout render, for a kit
+ * whose own table places pinned columns.
+ *
+ * @public
+ */
+export function createAdapterContextMenuOver(
+  layout: ColumnLayoutRender,
+  ContextMenu: AdapterFeatureComponent<AdapterContextMenuProps>
+): RowTypedFactory<AdapterContextMenuFeature> {
   function LiveContextMenu({
     children,
     container,
@@ -93,8 +110,7 @@ export function createAdapterContextMenuFeature(
     ),
   ];
 
-  return <TRow>(
-    options: boolean | ContextMenuOptions<TRow> = true
-  ): TableFeature<TRow> =>
-    extendFeature(coreContextMenu<TRow>(options), renders);
+  const contextMenu: AdapterContextMenuFeature = (options = true) =>
+    extendFeature(contextMenuOver(layout, options), renders);
+  return contextMenu as RowTypedFactory<AdapterContextMenuFeature>;
 }

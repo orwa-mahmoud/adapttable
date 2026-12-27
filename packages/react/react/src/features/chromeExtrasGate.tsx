@@ -6,26 +6,20 @@
  * The base names none of them. A table that composes none walks nothing and
  * never imports their modules.
  */
+
 import {
   type LiveStage,
-  TableRuntimePublisher,
+  warnUnappliedColumnLayout,
 } from "@adapttable/core/binding";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect } from "react";
 
 import type { TableChrome } from "../chrome/tableChromeContract";
-import type { EditableCellEditing } from "../editing/editableCellController";
+import { featureHostOf, rememberFeatureHost } from "./featureHost";
 import { useFeatureState } from "./featureState";
-import { PublishTableRuntime, useChromeStages } from "./providers";
+import { FeatureSlot, useChromeStages } from "./providers";
 import type { ChromeExtraSlotProps } from "./slotKeys";
-import {
-  COLUMN_SIZING_STATE,
-  EDITING_STATE,
-  GROUPING_STATE,
-  type GroupingState,
-  ROW_PINNING_STATE,
-  TREE_STATE,
-  type TreeState,
-} from "./stateKeys";
+import { COLUMN_SIZING_STATE } from "./stateKeys";
+import { TABLE_RUNTIME } from "./tableRuntimeSlot";
 
 /** The props a chrome stage reads and may hand on. */
 type StageTableProps<TRow> = ChromeExtraSlotProps<TRow>["props"];
@@ -36,7 +30,23 @@ type WalkDone<TRow, TProps> = (
   props: TProps
 ) => ReactNode;
 
-function RuntimePublisher<TRow, TProps extends StageTableProps<TRow>>({
+/**
+ * Say in development that a passed layout is applied by no stage. Every stage
+ * has run by now, so this is known here and nowhere earlier.
+ */
+function useUnappliedLayoutWarning<TRow>({
+  columnLayout,
+  defaultColumnLayout,
+}: StageTableProps<TRow>): void {
+  const live = useFeatureState(COLUMN_SIZING_STATE) !== undefined;
+  const passed = columnLayout ?? defaultColumnLayout;
+  useEffect(() => {
+    if (!live) warnUnappliedColumnLayout(passed);
+  }, [live, passed]);
+}
+
+/** The end of the walk: the table, under the runtime when a feature reads it. */
+function StagesDone<TRow, TProps extends StageTableProps<TRow>>({
   chrome,
   props,
   children,
@@ -45,41 +55,14 @@ function RuntimePublisher<TRow, TProps extends StageTableProps<TRow>>({
   readonly props: TProps;
   readonly children: WalkDone<TRow, TProps>;
 }): ReactNode {
-  "use no memo";
-  // One publisher per table: it keeps the neutral table, and hands it a
-  // binding that reads the latest published view.
-  const [publisher] = useState(() => new TableRuntimePublisher<TRow>());
-  const editing = useFeatureState(EDITING_STATE) as
-    EditableCellEditing<TRow> | undefined;
-  const rowPinning = useFeatureState(ROW_PINNING_STATE);
-  const grouping = useFeatureState(GROUPING_STATE) as
-    GroupingState<TRow> | undefined;
-  const tree = useFeatureState(TREE_STATE) as TreeState<TRow> | undefined;
-  const columnLayoutLive = useFeatureState(COLUMN_SIZING_STATE) !== undefined;
-  publisher.stage(
-    chrome,
-    { rowActions: props.rowActions, bulkActions: props.bulkActions },
-    {
-      filterDefs: props.filterDefs,
-      filterRegistry: props.filterRegistry,
-      editing,
-      rowPinning,
-      grouping,
-      tree,
-      columnLayoutLive,
-    }
-  );
-  const labels = chrome.table.labels;
+  useUnappliedLayoutWarning(props);
+  const table = children(chrome, props);
   return (
-    <PublishTableRuntime<TRow>
-      reader={{
-        rows: () => publisher.visibleRows(),
-        labels: () => labels,
-        view: () => publisher.view(),
-      }}
-    >
-      {children(chrome, props)}
-    </PublishTableRuntime>
+    <FeatureSlot
+      slot={TABLE_RUNTIME}
+      props={{ chrome, props, children: table }}
+      fallback={table}
+    />
   );
 }
 
@@ -101,25 +84,29 @@ function ChromeStageChain<TRow, TProps extends StageTableProps<TRow>>({
   const rest = (
     next: TableChrome<TRow>,
     nextProps: StageTableProps<TRow> | undefined
-  ): ReactNode => (
-    // A stage hands on the props it was given, grown: the same shape.
-    <ChromeStageChain
-      stages={stages}
-      index={index + 1}
-      chrome={next}
-      props={(nextProps ?? props) as TProps}
-    >
-      {children}
-    </ChromeStageChain>
-  );
+  ): ReactNode => {
+    // A stage hands on the props it was given, grown: the same shape, of the
+    // same table. The stages after it read that table's host off them.
+    if (nextProps) rememberFeatureHost(nextProps, featureHostOf(props));
+    return (
+      <ChromeStageChain
+        stages={stages}
+        index={index + 1}
+        chrome={next}
+        props={(nextProps ?? props) as TProps}
+      >
+        {children}
+      </ChromeStageChain>
+    );
+  };
   const run = stage?.render as
     ((props: ChromeExtraSlotProps<TRow>) => ReactNode) | undefined;
   const node: ReactNode = run ? (
     run({ chrome, props, children: rest })
   ) : (
-    <RuntimePublisher chrome={chrome} props={props}>
+    <StagesDone chrome={chrome} props={props}>
       {children}
-    </RuntimePublisher>
+    </StagesDone>
   );
   return node;
 }

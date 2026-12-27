@@ -9,7 +9,11 @@ import { EXPORT_CONTROL, EXPORT_MODEL } from "../src/actions/contracts";
 import { editing } from "../src/editing";
 import { exportCsv } from "../src/export-csv";
 import { grouping } from "../src/features/grouping";
-import { cellSpan, selection } from "../src/features/headlessFactories";
+import {
+  cellSpan,
+  columnLayout,
+  selection,
+} from "../src/features/headlessFactories";
 import { rowPinning } from "../src/features/rowPinning";
 import {
   type ComposedFeature,
@@ -122,10 +126,10 @@ describe("combined projected rows, navigation, actions and body windows", () => 
           },
           rowKey: (row) => row.id,
           dir,
-          urlSync: false,
           paginationMode: "infinite",
           defaults: { limit: 100 },
           features: [
+            columnLayout(),
             navigation(),
             find(),
             virtualize({
@@ -198,6 +202,7 @@ describe("combined projected rows, navigation, actions and body windows", () => 
       ];
       const request = vi.fn();
       const declarations = shallowRef<readonly ComposedFeature<Row>[]>([
+        columnLayout(),
         navigation(),
         find(),
         exporter(request),
@@ -224,7 +229,6 @@ describe("combined projected rows, navigation, actions and body windows", () => 
           columns: [{ key: "team" }, { key: "name" }, { key: "score" }],
           defaultColumnLayout: { hidden: ["team"] },
           rowKey: (row) => row.id,
-          urlSync: false,
           features: declarations,
         })
       )!;
@@ -281,7 +285,6 @@ describe("combined projected rows, navigation, actions and body windows", () => 
         data,
         columns: [{ key: "name", editable: true }],
         rowKey: (row) => row.id,
-        urlSync: false,
         features: [
           selection({ defaultSelectedIds: ["child"] }),
           navigation(),

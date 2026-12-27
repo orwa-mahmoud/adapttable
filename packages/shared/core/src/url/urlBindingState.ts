@@ -5,7 +5,7 @@
  */
 
 import type { ColumnLayoutState } from "../columns/columnLayoutModel";
-import type { ExtraFilters, SortDirection } from "../contracts/columns";
+import type { ExtraFilters } from "../contracts/columns";
 import type { QueryFilterGroup } from "../contracts/query";
 import type { GroupAggregateOverrides } from "../grouping/groupAggregateOverrides";
 import type { RowPinState } from "../rows/rowPinModel";
@@ -111,10 +111,6 @@ export interface UseTableUrlStateResult extends TableStateMutators {
   defaultLimit: number;
   /** Current committed search term. */
   search: string;
-  /** Active sort column key, if any. */
-  sortBy: string | undefined;
-  /** Active sort direction, if any. */
-  sortDir: SortDirection | undefined;
   /** Active row-grouping keys, outermost first; empty when not grouped. */
   groupBy: readonly string[];
   /** Session-level group aggregation choices keyed by column. */

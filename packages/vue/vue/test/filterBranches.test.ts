@@ -240,6 +240,7 @@ describe("complete filter control contracts", () => {
   it("reports loader rejection and accepts static/auto definitions", async () => {
     const scope = effectScope();
     const fail = new Error("Unavailable");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const def = shallowRef<FilterDef<Row>>({
       key: "name",
       type: "select",
@@ -249,6 +250,11 @@ describe("complete filter control contracts", () => {
     await tick();
     await tick();
     expect(result.value.error).toBe(fail);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('options for filter "name" failed to load'),
+      fail
+    );
+    warn.mockRestore();
     def.value = { key: "name", type: "select", options: "auto" };
     expect(result.value).toEqual({ options: [], loading: false });
     scope.stop();
@@ -268,7 +274,6 @@ describe("complete filter control contracts", () => {
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
         features: [feature],
-        urlSync: false,
       })
     )!;
     const panel = shell.state.get(filterViewKey<Row>());
@@ -341,7 +346,6 @@ describe("complete filter control contracts", () => {
         columns: [{ key: "name", filter: { type: "text" } }, { key: "number" }],
         rowKey: (row) => row.id,
         features: features.value,
-        urlSync: false,
         dir: "rtl",
       }))
     )!;
@@ -368,7 +372,6 @@ describe("complete filter control contracts", () => {
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
         features: [filterTypes([spec]), feature],
-        urlSync: false,
       })
     )!;
     expect(shell.filterRuntime.value?.registry.has("custom-text")).toBe(true);

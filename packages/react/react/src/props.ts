@@ -12,6 +12,7 @@ import {
   type RowHeight,
   type RowStyle,
   type SummaryRowFn as NeutralSummaryRowFn,
+  type TableDensity,
   type TableLabels,
   type TableOptions,
   type TableToolbarSlots,
@@ -233,6 +234,14 @@ export interface FeatureProps<TRow> extends Pick<
    * closed.
    */
   defaultExpandedRowIds?: readonly string[];
+  /** The rows whose panel is open, for an app that holds them. */
+  expandedRowIds?: readonly string[];
+  /** Told of the open rows after each change. */
+  onExpandedRowIdsChange?: (ids: string[]) => void;
+  /** The tree branches open at the start, when the table holds them. */
+  defaultExpandedIds?: readonly string[];
+  /** The groups closed at the start, when the table holds them. */
+  defaultCollapsedGroupIds?: readonly string[];
   /**
    * A real table under a row instead of a blank panel. Name it after the row
    * and mount the kit's own `<DataTable>` with the defaults handed in:
@@ -392,8 +401,11 @@ export interface FeatureProps<TRow> extends Pick<
    * renders a flat list exactly as before.
    */
   getChildren?: (row: TRow) => readonly TRow[] | undefined;
-  /** Hierarchical rows the other way round: a flat table with a parent column. */
-  getParentId?: (row: TRow) => string | undefined;
+  /**
+   * Hierarchical rows the other way round: a flat table with a parent column.
+   * A root row returns `null` or `undefined`.
+   */
+  getParentId?: (row: TRow) => string | null | undefined;
   /**
    * Which column carries the chevron and the indent. Defaults to the first
    * rendered column, which is where a reader looks for a tree.
@@ -424,7 +436,8 @@ export interface FeatureProps<TRow> extends Pick<
   /**
    * Column-group headers gain a collapse toggle. Each group decides what
    * remains: an arrow stub, `collapsedKey`, or `collapsedRender`. State
-   * lives on `columnLayout.collapsedGroups` and the URL (`colGroupCollapse`).
+   * lives on `columnLayout.collapsedGroups`, and in the URL
+   * (`colGroupCollapse`) when the layout is bound to `useColumnLayoutUrlState`.
    * Omit and group headers stay static.
    */
   collapsibleColumnGroups?: boolean;
@@ -470,10 +483,11 @@ export interface FeatureProps<TRow> extends Pick<
   filterTypes?: readonly FilterTypeSpec[];
   /**
    * Alias for `filtersMode="header"`: a per-column filter icon on the
-   * header, bound to the same defs and extra bag as the panel. Desktop
-   * only. Hides the toolbar Filters button unless `source.setFilterTree`
-   * is set (the AND/OR tree has no column of its own). Omit the prop and
-   * nothing extra renders.
+   * header, bound to the same defs and extra bag as the panel. Beside the
+   * header cells, the toolbar Filters button hides unless
+   * `source.setFilterTree` is set (the AND/OR tree has no column of its
+   * own); cards have no header cells, so the panel holds the fields. Omit
+   * the prop and nothing extra renders.
    */
   headerFilters?: boolean;
   /** Bulk actions — enabling these turns on row selection. */
@@ -524,6 +538,12 @@ export interface FeatureProps<TRow> extends Pick<
    * reads the separately resolved `density` value.
    */
   densityChooser?: boolean;
+  /**
+   * The density the table starts at when it has no `density` prop. Defaults to
+   * `"comfortable"`. A density in the address, picked with `densityChooser()`,
+   * comes first.
+   */
+  defaultDensity?: TableDensity;
   /**
    * A fullscreen toggle in the toolbar. Defaults to off.
    *
@@ -703,4 +723,10 @@ export interface BaseDataTableProps<TRow> extends Omit<
    * Omit it and the built-in card renders, byte for byte.
    */
   renderCard?: ReactMobileCardRenderer<TRow>;
+  /**
+   * The density the table starts at when it has no `density` prop. Defaults to
+   * `"comfortable"`. A density in the address, picked with `densityChooser()`,
+   * comes first.
+   */
+  defaultDensity?: TableDensity;
 }

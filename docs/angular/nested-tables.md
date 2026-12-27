@@ -8,6 +8,7 @@ mounts the same kit's `AdaptDataTable` and binds those defaults explicitly.
 import { Component, input } from "@angular/core";
 import type { ColumnDef, NestedTableDefaults } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { nestedTable } from "@adapttable/angular-unstyled/nested-table";
 
 interface Order {
@@ -28,7 +29,6 @@ interface Person {
       [data]="row().orders"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="defaults().urlSync"
       [searchable]="defaults().searchable"
       [density]="defaults().density"
       [labels]="defaults().labels"
@@ -52,7 +52,6 @@ export class PersonOrders {
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features"
-      urlKey="people"
     />
   `,
 })
@@ -67,6 +66,7 @@ export class PeopleWithOrders {
   readonly columns: ColumnDef<Person>[] = [{ key: "name" }];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
+    urlState({ key: "people" }),
     nestedTable<Person>((row) => ({
       label: `Orders for ${row.name}`,
       table: PersonOrders,
@@ -81,11 +81,10 @@ feature from its `/nested-table` entry. Install the published kit using
 
 ## What the defaults mean
 
-The defaults set `urlSync: false` and `searchable: false`, carry the parent's
-density and labels, and supply the child's accessible `tableLabel`. Binding
-them prevents parent and child pagination from competing over one URL. You
-can deliberately enable a child search box; if enabling child URL sync,
-assign that child its own stable namespace too.
+The defaults set `searchable: false`, carry the parent's density and labels, and
+supply the child's accessible `tableLabel`. A child without `urlState()` keeps its
+view in memory, so parent and child never compete over one URL. A child that
+composes it needs a `key` of its own.
 
 `dir` is not part of `NestedTableDefaults`. For an RTL parent, bind the same
 direction explicitly on the child. Features are also not inherited: compose
@@ -98,12 +97,13 @@ template-based feature only after the template query is available.
 
 ## Expansion, loading and scope
 
-The second factory argument is an optional array of initially expanded
-parent IDs. Expansion uses the same state as [row detail](./row-expansion.md)
-and works on desktop rows and mobile cards. A returned `undefined` means
-that row has no nested table content; it does not remove the feature's
-disclosure column. A detail renderer can provide fallback content when both
-features are composed.
+The optional second argument names the open parents: `defaultExpandedRowIds` for
+the ones that start open, or `expandedRowIds` with `onExpandedRowIdsChange` to
+hold them in a signal of your own. Expansion uses the same options and state as
+[row detail](./row-expansion.md) and works on desktop rows and mobile cards. A
+returned `undefined` means that row has no nested table content; it does not
+remove the feature's disclosure column. A detail renderer can provide fallback
+content when both features are composed.
 
 The region is named from `label`; name it for the actual parent, such as
 “Orders for Ada,” rather than “Nested table.” Inner row IDs need to be

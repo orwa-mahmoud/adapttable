@@ -23,7 +23,6 @@ const contain = (event: SyntheticEvent): void => {
 };
 
 function Button({ onClick, ...rest }: Readonly<KitButtonProps>) {
-  "use no memo";
   return (
     <MenuButton
       {...rest}
@@ -37,7 +36,6 @@ function Button({ onClick, ...rest }: Readonly<KitButtonProps>) {
 }
 
 function IconButton({ onClick, ...rest }: Readonly<KitIconButtonProps>) {
-  "use no memo";
   return (
     <MenuIconButton
       {...rest}

@@ -37,6 +37,5 @@ const features = [
     :columns="columns"
     :row-key="(row: Row) => row.id"
     :features="features"
-    :url-sync="false"
   /><output>{{ last }}</output>
 </template>

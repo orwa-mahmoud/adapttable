@@ -23,14 +23,14 @@ describe("one store per table", () => {
     expanded.subscribe(heard.expanded);
 
     // The view's starting state came from the URL through the shared store.
-    expect(view.getSnapshot().sortBy).toBe("name");
+    expect(view.getSnapshot().sortLevels[0]?.key).toBe("name");
 
     layout.setWidth("name", 120);
     expect(heard.layout).toHaveBeenCalledTimes(1);
     expect(heard.view).not.toHaveBeenCalled();
     expect(heard.expanded).not.toHaveBeenCalled();
 
-    view.setSort("age", "desc");
+    view.setSortLevels([{ key: "age", dir: "desc" }]);
     expect(heard.view).toHaveBeenCalledTimes(1);
     expect(heard.layout).toHaveBeenCalledTimes(1);
 
@@ -55,7 +55,7 @@ describe("one store per table", () => {
 
     store.batch(() => {
       layout.setWidth("name", 120);
-      view.setSort("age", "desc");
+      view.setSortLevels([{ key: "age", dir: "desc" }]);
       expect(heard).toEqual([]);
     });
     expect(new Set(heard)).toEqual(new Set(["layout", "view"]));
@@ -81,8 +81,8 @@ describe("one store per table", () => {
       {},
       { store }
     );
-    expect(second.getSnapshot().sortBy).toBe("age");
-    expect(first.getSnapshot().sortBy).toBe("name");
+    expect(second.getSnapshot().sortLevels[0]?.key).toBe("age");
+    expect(first.getSnapshot().sortLevels[0]?.key).toBe("name");
     expect(firstHeard).not.toHaveBeenCalled();
     expect(heard).not.toHaveBeenCalled();
   });

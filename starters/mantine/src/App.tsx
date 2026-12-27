@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { type ColumnDef, DataTable } from "@adapttable/mantine";
+import { cards } from "@adapttable/mantine/cards";
 import { cellNavigation } from "@adapttable/mantine/cell-navigation";
 import { columnMenu } from "@adapttable/mantine/column-menu";
 import {
@@ -13,6 +14,8 @@ import { filters } from "@adapttable/mantine/filters";
 import { groupingPanel } from "@adapttable/mantine/grouping-panel";
 import { multiSort } from "@adapttable/mantine/multi-sort";
 import { resizableColumns } from "@adapttable/mantine/resizable-columns";
+import { search } from "@adapttable/mantine/search";
+import { urlState } from "@adapttable/mantine/url-state";
 
 import { type Person, people } from "./data";
 
@@ -64,6 +67,9 @@ export function App() {
       // Each import is the switch: a feature the table never names is a
       // feature it never downloads.
       features={[
+        urlState(),
+        search(),
+        cards(),
         // Arms every column `filter` above: the Filters control, chips and URL.
         filters([]),
         // Drag a header onto the panel to group; starts grouped by role.

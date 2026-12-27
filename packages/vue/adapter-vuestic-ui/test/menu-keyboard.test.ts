@@ -34,7 +34,6 @@ const base = {
   columns: [{ key: "team" }],
   rowKey: (row: Row) => row.id,
   searchable: false,
-  urlSync: false,
   forceMobile: false,
 };
 
@@ -58,9 +57,13 @@ describe("Vuestic UI menu keyboard", () => {
     const trigger = node<HTMLButtonElement>(root, part("row-actions-trigger"));
     trigger.focus();
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    // A menu nobody opened holds its trigger only.
+    const menu = node<HTMLElement>(root, part("row-actions-menu"));
+    expect(menu.querySelector(".va-dropdown")).toBeNull();
     key(trigger, "ArrowDown");
     await tick();
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(menu.querySelector(".va-dropdown")).not.toBeNull();
     const items = [
       ...document.querySelectorAll<HTMLElement>('[role="menuitem"]'),
     ];
@@ -80,8 +83,44 @@ describe("Vuestic UI menu keyboard", () => {
     await tick();
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(trigger);
+    // Once opened, the dropdown stays for the next opening.
+    expect(menu.querySelector(".va-dropdown")).not.toBeNull();
     expect(first).not.toHaveBeenCalled();
     expect(second).not.toHaveBeenCalled();
+  });
+
+  it("closes the row menu on Escape at its button and on a press elsewhere", async () => {
+    const { root } = mount(() =>
+      h(DataTable<Row>, {
+        ...base,
+        rowActionsLayout: "menu",
+        features: [
+          rowActions<Row>([{ key: "one", label: "First", onClick: vi.fn() }]),
+        ],
+      })
+    );
+    await tick();
+    const outer = vi.fn();
+    root.addEventListener("keydown", outer);
+    const trigger = node<HTMLButtonElement>(root, part("row-actions-trigger"));
+    const expanded = () => trigger.getAttribute("aria-expanded");
+    trigger.click();
+    await tick();
+    expect(expanded()).toBe("true");
+    trigger.focus();
+    expect(key(trigger, "Escape").defaultPrevented).toBe(true);
+    await tick();
+    expect(expanded()).toBe("false");
+    // A panel around the table keeps its own Escape for the next one.
+    expect(outer).not.toHaveBeenCalled();
+    key(trigger, "Escape");
+    expect(outer).toHaveBeenCalledOnce();
+    trigger.click();
+    await tick();
+    expect(expanded()).toBe("true");
+    document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    await tick();
+    expect(expanded()).toBe("false");
   });
 
   it("holds Tab inside a modal filter drawer", async () => {

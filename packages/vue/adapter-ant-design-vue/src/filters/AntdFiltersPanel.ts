@@ -4,6 +4,7 @@ import {
   filterViewKey,
   type FilterWidget,
   filterWidgetComponent,
+  funnelGlyph,
   useFeatureState,
 } from "@adapttable/vue/adapter";
 import { Tag } from "ant-design-vue";
@@ -38,21 +39,13 @@ function useAntdFiltersPanel(props: {
               class: names.value.filtersIcon,
               "aria-hidden": "true",
             },
-            h(
-              "svg",
+            funnelGlyph(
               {
-                viewBox: "0 0 24 24",
                 width: "1em",
                 height: "1em",
                 focusable: "false",
               },
-              [
-                h("path", {
-                  d: "M3 4h18l-7 8v7l-4 2v-9z",
-                  fill: "none",
-                  stroke: "currentColor",
-                }),
-              ]
+              {}
             )
           ),
           control.label,

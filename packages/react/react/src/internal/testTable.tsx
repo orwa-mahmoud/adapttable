@@ -3,6 +3,7 @@
  * It runs the binding's own composition with the plainest drawing of every
  * region, so a test reaches real providers, stages and slots.
  */
+
 import type { ReactNode } from "react";
 
 import { useTableFeatures } from "../features/featureHost";

@@ -45,7 +45,6 @@ const labels = resolveLabels(undefined);
     :columns="columns"
     :row-key="(row: Row) => row.id"
     :features="features"
-    :url-sync="false"
   />
   <FilterHeaderControl :def="def" :source="source" :labels="labels" />
   <table>

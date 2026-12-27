@@ -108,12 +108,24 @@ function TriggerHarness({ extra: initial = {} }: { extra?: ExtraFilters }) {
   );
 }
 
-function TreeHarness() {
+function TreeHarness({
+  defs = DEFS,
+  onTree,
+}: {
+  readonly defs?: typeof DEFS;
+  readonly onTree?: (tree: QueryFilterGroup | undefined) => void;
+}) {
   const [filterTree, setFilterTree] = useState<QueryFilterGroup | undefined>();
   return (
     <FilterTreeBuilder
-      defs={DEFS}
-      source={{ filterTree, setFilterTree }}
+      defs={defs}
+      source={{
+        filterTree,
+        setFilterTree: (next) => {
+          onTree?.(next);
+          setFilterTree(next);
+        },
+      }}
       registry={defaultFilterRegistry}
     />
   );
@@ -129,11 +141,17 @@ describe("kit header filters (antd)", () => {
     openSelect("Team");
     fireEvent.click(screen.getByTitle("Core"));
     expect(screen.getByTestId("extra")).toHaveTextContent("Core");
-    fireEvent.click(screen.getByLabelText("Tags"));
+    fireEvent.click(
+      screen.getByRole("button", { name: `Tags: ${defaultLabels.boolAny}` })
+    );
     fireEvent.click(screen.getByRole("checkbox", { name: "A" }));
     expect(screen.getByRole("checkbox", { name: "A" })).toBeChecked();
     fireEvent.click(screen.getByRole("checkbox", { name: "B" }));
-    expect(screen.getByLabelText("Tags")).toHaveTextContent("2");
+    expect(
+      screen.getByRole("button", {
+        name: `Tags: ${defaultLabels.groupCount(2)}`,
+      })
+    ).toHaveTextContent("2");
     openSelect("Core");
     fireEvent.click(screen.getByTitle(defaultLabels.boolTrue));
     expect(screen.getByTestId("extra")).toHaveTextContent("true");
@@ -151,10 +169,10 @@ describe("kit header filters (antd)", () => {
     renderAntd(
       <HeaderHarness extra={{ ageOp: "between", ageMin: "10", ageMax: "40" }} />
     );
-    const bounds = screen.getAllByLabelText("Age");
-    expect(bounds).toHaveLength(2);
-    fireEvent.change(bounds[1]!, { target: { value: "50" } });
-    expect(bounds[1]).toHaveValue(50);
+    expect(screen.getByLabelText("Age From")).toHaveValue(10);
+    const upper = screen.getByLabelText("Age To");
+    fireEvent.change(upper, { target: { value: "50" } });
+    expect(upper).toHaveValue(50);
   });
 
   it("renders a lone header control", () => {
@@ -195,6 +213,26 @@ describe("kit filter tree (antd)", () => {
     const field = screen.getByRole("combobox", { name: "Field" });
     expect(field).toBeInTheDocument();
     expect(screen.getByTitle("Name")).toHaveTextContent("Name");
+  });
+
+  it("empties a number condition when its field is cleared", () => {
+    const onTree = vi.fn();
+    renderAntd(
+      <TreeHarness
+        defs={[{ key: "age", label: "Age", type: "numberRange" }]}
+        onTree={onTree}
+      />
+    );
+    fireEvent.click(screen.getByText("Advanced"));
+    fireEvent.click(screen.getByRole("button", { name: "Add condition" }));
+    const value = screen.getByRole("spinbutton", { name: "Value" });
+    fireEvent.change(value, { target: { value: "30" } });
+    expect(value).toHaveValue("30");
+    expect(JSON.stringify(onTree.mock.lastCall)).toContain("30");
+
+    fireEvent.change(value, { target: { value: "" } });
+    expect(value).toHaveValue("");
+    expect(JSON.stringify(onTree.mock.lastCall)).not.toContain('"null"');
   });
 });
 
@@ -293,7 +331,7 @@ describe("kit header filter trigger (antd)", () => {
 describe("kit multi-select header widget (antd)", () => {
   const openTags = () => {
     renderAntd(<HeaderHarness extra={{ tags: ["a"] }} />);
-    fireEvent.click(screen.getByRole("button", { name: "Tags" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tags: A" }));
   };
 
   it("shows which options are already chosen", () => {

@@ -27,7 +27,10 @@
  *   scoped to the tree that provided it — including a table nested inside
  *   another table's row detail.
  */
+
 import {
+  createFillsKeeper,
+  devWarn,
   drawnSlotFills,
   ensureForcedColorsStyles,
   type FeatureRender as NeutralFeatureRender,
@@ -38,8 +41,10 @@ import {
   type PlainSlotKey,
   type RowSlotKey,
   type SlotFill,
+  type SlotFillMap,
   slotFillsOf,
   slotRender as neutralSlotRender,
+  type TableDensity,
   type TableRuntime,
   type TableRuntimeView,
 } from "@adapttable/core/binding";
@@ -63,6 +68,7 @@ import {
   type StaticTableFeature,
   type TableFeature,
 } from "./tableFeature";
+import { useViewSliceOptions } from "./urlStateKey";
 
 export type {
   FeatureSlotKey,
@@ -91,13 +97,15 @@ export interface FeatureProviderProps<TRow = unknown> {
   /** The table subtree. A provider MUST render this. */
   readonly children: ReactNode;
   /**
-   * Where the table keeps its URL state, for a provider whose state lives in
-   * the URL beside the table's own.
+   * Where the table keeps its view, for a provider whose state belongs to it:
+   * the address with `urlState()`, or memory while `urlSync` is `false`.
    */
   readonly table: {
     readonly urlAdapter?: UrlStateAdapter;
     readonly urlSync?: boolean;
     readonly urlKey?: string;
+    /** The density the table starts at. */
+    readonly defaultDensity?: TableDensity;
   };
 }
 
@@ -131,9 +139,45 @@ function providersOf<TRow>(features: readonly TableFeature<TRow>[]) {
   );
 }
 
+/** The one feature that says where the view is kept, if any does. */
+function viewProviderOf(features: readonly TableFeature[]) {
+  return orderedContributions(
+    features,
+    (feature) => feature.viewProvider?.Provider,
+    "view provider"
+  ).at(-1);
+}
+
+/** The features' providers, handed where this table keeps its view. */
+function NestedProviders({
+  providers,
+  defaultDensity,
+  children,
+}: {
+  readonly providers: ReturnType<typeof providersOf>;
+  readonly defaultDensity: TableDensity | undefined;
+  readonly children: ReactNode;
+}): ReactNode {
+  const { urlAdapter, urlSync, urlKey } = useViewSliceOptions();
+  const table = { urlAdapter, urlSync, urlKey, defaultDensity };
+  return providers.reduceRight<ReactNode>(
+    (inner, { id, contribution: Provider, feature }) => (
+      <Provider key={id} feature={feature} table={table}>
+        {inner}
+      </Provider>
+    ),
+    children
+  );
+}
+
 interface RuntimeCell {
   reader: TableRuntimeReader<unknown>;
   featureIds: readonly string[];
+  /** Whether a provider read the runtime, and whether the table is up. */
+  read?: boolean;
+  mounted?: boolean;
+  /** Who hears a commit; absent until a provider subscribes. */
+  listeners?: Set<() => void>;
 }
 
 /**
@@ -177,7 +221,10 @@ function commitReader(
   reader: TableRuntimeReader<unknown>,
   featureIds: readonly string[]
 ): void {
-  if (cell) cell.current = { reader, featureIds };
+  if (!cell) return;
+  const { listeners } = cell.current;
+  cell.current = { ...cell.current, reader, featureIds };
+  listeners?.forEach((listener) => listener());
 }
 
 /**
@@ -198,7 +245,6 @@ export function PublishTableRuntime<TRow>({
   readonly reader: TableRuntimeReader<TRow>;
   readonly children: ReactNode;
 }): ReactNode {
-  "use no memo";
   const cell = useContext(TableRuntimeContext);
   const featureIds = useContext(FeatureIdsContext);
   const [layered] = useState<RuntimeLayer["layered"]>(() => ({
@@ -216,6 +262,23 @@ export function PublishTableRuntime<TRow>({
       {children}
     </RuntimeLayerContext.Provider>
   );
+}
+
+/** Hold a layer's slot with a reader; the return gives it up. */
+function occupyLayer(
+  { layered }: RuntimeLayer,
+  reader: TableRuntimeReader<unknown>
+): () => void {
+  layered.current = reader;
+  return () => {
+    if (layered.current === reader) layered.current = null;
+  };
+}
+
+/** The cell's listeners, made with the first of them. */
+function listenersOf(cell: RefObject<RuntimeCell>): Set<() => void> {
+  cell.current.listeners ??= new Set();
+  return cell.current.listeners;
 }
 
 /**
@@ -238,10 +301,7 @@ export function usePublishTableRuntime<TRow>(
       commitReader(cell, published, featureIds);
       return undefined;
     }
-    layer.layered.current = published;
-    return () => {
-      if (layer.layered.current === published) layer.layered.current = null;
-    };
+    return occupyLayer(layer, published);
   });
 }
 
@@ -259,24 +319,61 @@ export function useCurrentTableRuntimeReader<TRow>(): TableRuntimeReader<TRow> {
     NO_RUNTIME) as TableRuntimeReader<TRow>;
 }
 
+/** Say in development that a read found no runtime, once the table is up. */
+function warnNoRuntime(cell: RuntimeCell): void {
+  if (cell.mounted !== true || cell.reader !== NO_RUNTIME) return;
+  devWarn(
+    "`useTableRuntime()` reads an empty table: no composed feature brings the table runtime. Add `TABLE_RUNTIME_RENDER` from `@adapttable/react/adapter` to the `renders` of the feature that reads it."
+  );
+}
+
+/** The table is up: a read made while it mounted is judged now. */
+function settle(cell: RefObject<RuntimeCell>): void {
+  cell.current.mounted = true;
+  if (cell.current.read === true) warnNoRuntime(cell.current);
+}
+
+/** The live table behind a provider's cell; inert without one. */
+function runtimeOf<TRow>(
+  cell: RefObject<RuntimeCell> | undefined
+): TableRuntime<TRow> {
+  const read = (): TableRuntimeReader<unknown> | undefined => {
+    if (!cell) return undefined;
+    cell.current.read = true;
+    warnNoRuntime(cell.current);
+    return cell.current.reader;
+  };
+  return {
+    rowAt: (localIndex: number) =>
+      read()?.rows()[localIndex] as TRow | undefined,
+    labels: () => read()?.labels(),
+    view: () => read()?.view?.() as TableRuntimeView<TRow> | undefined,
+    featureIds: () => cell?.current.featureIds ?? [],
+    subscribe: (listener: () => void) => {
+      if (!cell) return () => undefined;
+      const listeners = listenersOf(cell);
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
+
 /**
- * Read the live table from inside a provider.
+ * Read the live table from inside a provider. The feature that brings the
+ * provider brings the runtime too: `TABLE_RUNTIME_RENDER` in its `renders`.
  *
  * @public
  */
 export function useTableRuntime<TRow = unknown>(): TableRuntime<TRow> {
   const cell = useContext(TableRuntimeContext);
-  return useMemo(
-    () => ({
-      rowAt: (localIndex: number) =>
-        cell?.current.reader.rows()[localIndex] as TRow | undefined,
-      labels: () => cell?.current.reader.labels(),
-      view: () =>
-        cell?.current.reader.view?.() as TableRuntimeView<TRow> | undefined,
-      featureIds: () => cell?.current.featureIds ?? [],
-    }),
-    [cell]
-  );
+  // The table below has committed its runtime by now, if it has one: a read
+  // from here on, or one made while mounting, found an empty table.
+  useEffect(() => {
+    if (cell) settle(cell);
+  }, [cell]);
+  return useMemo(() => runtimeOf<TRow>(cell), [cell]);
 }
 
 /**
@@ -358,7 +455,7 @@ export function extendFeature<TRow>(
   };
 }
 
-type RenderMap = ReadonlyMap<string, readonly SlotFill<ReactNode>[]>;
+type RenderMap = SlotFillMap<ReactNode>;
 
 const FeatureRenderContext = createContext<RenderMap>(new Map());
 
@@ -461,11 +558,13 @@ export function useFeatureSlotFilled(slot: { readonly id: string }): boolean {
  *
  * @public
  */
-export function FeatureProviders({
+export function FeatureProviders<
+  TProps extends object & Pick<FeatureProviderProps["table"], "defaultDensity">,
+>({
   props,
   children,
 }: {
-  readonly props: object & FeatureProviderProps["table"];
+  readonly props: TProps;
   readonly children: ReactNode;
 }): ReactNode {
   const features = getAppliedFeatures(props);
@@ -482,7 +581,11 @@ export function FeatureProviders({
   useLayoutEffect(() => {
     cell.current.featureIds = featureIds;
   });
-  const renders = useMemo(() => slotFillsOf(features ?? []), [features]);
+  const [keepFills] = useState(() => createFillsKeeper<ReactNode>());
+  const renders = useMemo(
+    () => keepFills(slotFillsOf(features ?? [])),
+    [features, keepFills]
+  );
   const stages = useMemo(() => liveStagesOf(features ?? []), [features]);
   const chromeStages = useMemo(
     () => liveStagesOf(features ?? [], "chrome"),
@@ -493,13 +596,24 @@ export function FeatureProviders({
   useEffect(() => {
     ensureForcedColorsStyles(features);
   }, [features]);
-  const tree = providers.reduceRight<ReactNode>(
-    (inner, { id, contribution: Provider, feature }) => (
-      <Provider key={id} feature={feature} table={props}>
-        {inner}
-      </Provider>
-    ),
-    children
+  const view = useMemo(() => viewProviderOf(features ?? []), [features]);
+  const nested = (
+    <NestedProviders
+      providers={providers}
+      defaultDensity={props.defaultDensity}
+    >
+      {children}
+    </NestedProviders>
+  );
+  const tree = view ? (
+    <view.contribution
+      feature={view.feature}
+      table={{ defaultDensity: props.defaultDensity }}
+    >
+      {nested}
+    </view.contribution>
+  ) : (
+    nested
   );
   return (
     <TableRuntimeContext.Provider value={cell}>

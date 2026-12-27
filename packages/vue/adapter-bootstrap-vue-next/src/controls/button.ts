@@ -1,25 +1,26 @@
 import type { Attrs } from "@adapttable/vue";
-import { useElementRef } from "@adapttable/vue/adapter";
+import { isDangerColor, useControlRoot } from "@adapttable/vue/adapter";
 import { BButton } from "bootstrap-vue-next";
 import {
-  type ComponentPublicInstance,
   defineComponent,
   h,
   mergeProps,
-  type PropType,
-  shallowRef,
   type VNode,
   type VNodeChild,
 } from "vue";
 
-import { isElementRef } from "./ref";
-
 /**
- * Bootstrap's button variant: `primary` for the tone, a borderless `link`
- * when quiet, and the outlined secondary button everywhere else.
+ * Bootstrap's button variant: `primary` for the tone, the outlined `danger`
+ * for a destructive action, a borderless `link` when quiet, and the outlined
+ * secondary button everywhere else.
  */
-function buttonVariant(attrs: Attrs): "primary" | "link" | "outline-secondary" {
-  if (attrs.tone === "primary") return "primary";
+function buttonVariant(
+  attrs: Attrs
+): "primary" | "link" | "outline-danger" | "outline-secondary" {
+  if (attrs.tone === "primary" || attrs["aria-current"] === "page") {
+    return "primary";
+  }
+  if (isDangerColor(String(attrs["data-color"]))) return "outline-danger";
   return attrs.text === true ? "link" : "outline-secondary";
 }
 
@@ -31,14 +32,9 @@ const BvnButton = defineComponent(
     },
     { attrs }
   ) => {
-    const control = shallowRef<ComponentPublicInstance>();
-    useElementRef(
-      () => {
-        const target: unknown = control.value?.$el;
-        if (target == null) return null;
-        return target instanceof HTMLButtonElement ? target : null;
-      },
-      () => (isElementRef(props.attrs.ref) ? props.attrs.ref : undefined)
+    const control = useControlRoot(
+      () => props.attrs,
+      (target) => target instanceof HTMLButtonElement
     );
     return () => {
       const incoming = mergeProps(props.attrs, attrs);
@@ -67,13 +63,7 @@ const BvnButton = defineComponent(
   },
   {
     name: "BvnButton",
-    props: {
-      attrs: { type: Object as PropType<Attrs> },
-      content: {
-        type: [String, Number, Boolean, Array, Object] as PropType<VNodeChild>,
-        default: undefined,
-      },
-    },
+    props: ["attrs", "content"],
     inheritAttrs: false,
   }
 );

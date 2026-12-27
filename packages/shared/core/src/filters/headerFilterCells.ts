@@ -7,6 +7,7 @@
  * panel. Bindings draw each cell with their kit's Search, Select, range
  * inputs and multi-select menu over these models.
  */
+import { controlName } from "../a11y/controlName";
 import type { TableLabels } from "../types";
 import { defaultFilterRegistry } from "./filterBuiltins";
 import { type FilterDef, filterLabel, filterStateKeys } from "./filterDefs";
@@ -87,6 +88,24 @@ export function hasActiveHeaderFilter<TRow>(
 }
 
 /**
+ * What a column's header filter button and its overlay are called: the
+ * table's Filters label, then the filter's own, as in "Filters: Name". The
+ * column's sort button beside it carries the bare name.
+ *
+ * @param def - The filter definition.
+ * @param labels - The table's labels.
+ * @returns The accessible name.
+ *
+ * @public
+ */
+export function headerFilterLabel(
+  def: Pick<FilterDef, "key" | "label">,
+  labels: Pick<TableLabels, "filters">
+): string {
+  return `${labels.filters}: ${filterLabel(def)}`;
+}
+
+/**
  * One option in a header filter's select or multi menu.
  *
  * @public
@@ -160,7 +179,7 @@ export function headerFilterSelectModel<TRow>(
  * @public
  */
 export interface HeaderFilterMultiModel {
-  /** Accessible name. */
+  /** Accessible name: the filter, and what is chosen. */
   readonly label: string;
   /** What the closed menu reads: any, the one choice, or a count. */
   readonly summary: string;
@@ -197,7 +216,7 @@ export function headerFilterMultiModel<TRow>(
   }
   if (selected.length > 1) summary = labels.groupCount(selected.length);
   return {
-    label: filterLabel(def),
+    label: controlName(filterLabel(def), summary),
     summary,
     options: options.map((option) => ({
       value: option.value,

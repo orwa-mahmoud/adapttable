@@ -12,6 +12,10 @@ const props = defineProps<{
   className?: string;
   borderless?: boolean;
 }>();
+defineSlots<{
+  /** Drawn inside the field, before the text: Quasar's own `prepend`. */
+  prepend?: () => unknown;
+}>();
 const input = shallowRef<InstanceType<typeof QInput> | null>(null);
 const id = `adapttable-quasar-${useId()}`;
 const attrs = computed(() => {
@@ -50,5 +54,9 @@ const { presentation, update } = useQuasarPresentation(
     dense
     hide-bottom-space
     @update:model-value="update"
-  />
+  >
+    <template v-if="$slots.prepend" #prepend>
+      <slot name="prepend" />
+    </template>
+  </QInput>
 </template>

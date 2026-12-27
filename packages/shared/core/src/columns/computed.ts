@@ -3,6 +3,7 @@
  */
 
 import type { ColumnModel, SortableValue } from "../contracts/columns";
+import { columnPathText } from "./resolveColumns";
 
 /**
  * How a computed column is declared.
@@ -82,10 +83,8 @@ export function computedColumn<TRow extends object, TValue = SortableValue>(
 }
 
 function asText(value: unknown): string {
-  if (typeof value === "string") return value;
-  if (typeof value === "number" || typeof value === "boolean") {
-    return String(value);
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? "" : value.toISOString();
   }
-  if (value instanceof Date) return value.toISOString();
-  return "";
+  return columnPathText(value) ?? "";
 }

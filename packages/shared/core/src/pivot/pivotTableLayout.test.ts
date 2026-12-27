@@ -15,6 +15,7 @@ import {
 import {
   PIVOT_ROW_COLUMN_KEY,
   pivotLeafColumnKey,
+  pivotLeafColumns,
   pivotLeafGroup,
   pivotRowCaption,
   pivotRowIndentStyle,
@@ -91,7 +92,7 @@ describe("pivotTableLayout", () => {
     expect(layout.leafColumns[0]).toMatchObject({
       key: "pivot-0",
       index: 0,
-      header: "sum Amount",
+      header: "Sum Amount",
       group: ["Q1"],
     });
     expect(layout.leafColumns.at(-1)?.group).toEqual([labels.pivotTotal]);
@@ -103,13 +104,58 @@ describe("pivotTableLayout", () => {
     expect(layout.summaryCells?.["pivot-0"]).toBe(layout.grandTotal?.cells[0]);
   });
 
+  it("hands each leaf over as a column that reads its own cell", () => {
+    const result = pivot(ROWS, CONFIG);
+    const [first, ...rest] = pivotLeafColumns(
+      pivotTableLayout(result, { fields: FIELDS })
+    );
+    expect(first).toMatchObject({
+      key: "pivot-0",
+      header: "Sum Amount",
+      group: ["Q1"],
+      mobileLabel: "Q1 / Sum Amount",
+      align: "end",
+      meta: { pivotLeaf: result.columnLeaves[0] },
+    });
+    const eu = result.rows.find((row) => row.label === "EU")!;
+    expect([first!, ...rest].map((column) => column.accessor(eu))).toEqual(
+      eu.cells
+    );
+  });
+
   it("keeps every line and no footer without grand totals", () => {
     const result = pivot(ROWS, { ...CONFIG, grandTotals: false });
     const layout = pivotTableLayout(result);
     expect(layout.grandTotal).toBeUndefined();
     expect(layout.summaryCells).toBeUndefined();
     expect(layout.rows).toBe(result.rows);
-    expect(layout.leafColumns[0]?.header).toBe("sum amount");
+    expect(layout.leafColumns[0]?.header).toBe("Sum amount");
+  });
+
+  it("names each aggregation in the table's language", () => {
+    const layout = pivotTableLayout(
+      pivot(ROWS, {
+        rows: ["region"],
+        columns: [],
+        measures: [
+          { key: "amount", agg: "sum" },
+          { key: "amount", agg: "avg" },
+          { key: "amount", agg: "count", label: "Deals" },
+          { key: "amount", agg: () => 1 },
+        ],
+        grandTotals: false,
+      }),
+      {
+        fields: [{ key: "amount", label: "Betrag" }],
+        labels: { selectionSum: "Summe", groupingAverage: "Mittelwert" },
+      }
+    );
+    expect(layout.leafColumns.map((column) => column.header)).toEqual([
+      "Summe Betrag",
+      "Mittelwert Betrag",
+      "Deals",
+      "Betrag",
+    ]);
   });
 });
 

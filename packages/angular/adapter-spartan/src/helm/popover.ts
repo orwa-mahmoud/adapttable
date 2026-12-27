@@ -2,10 +2,12 @@
 import { DOCUMENT } from "@angular/common";
 import {
   afterEveryRender,
-  DestroyRef,
   Directive,
+  effect,
   inject,
+  Injector,
   input,
+  untracked,
 } from "@angular/core";
 import { BrnPopover } from "@spartan-ng/brain/popover";
 
@@ -20,7 +22,6 @@ export class HlmPopoverLabel {
   constructor() {
     const update = (): void => {
       const label = this.label();
-      if (this.popover.stateComputed() !== "open") return;
       const pane = this.document.getElementById(this.popover.id());
       // Native CDK right offsets use the window viewport. A root scrollbar
       // gutter must not make the top-layer containing block narrower.
@@ -51,11 +52,17 @@ export class HlmPopoverLabel {
       if (pane && pane.getAttribute("aria-label") !== label)
         pane.setAttribute("aria-label", label);
     };
-    afterEveryRender(update);
+    const injector = inject(Injector);
     const viewport = this.document.defaultView;
-    viewport?.addEventListener("resize", update);
-    inject(DestroyRef).onDestroy(() =>
-      viewport?.removeEventListener("resize", update)
-    );
+    // Every row menu carries this directive, so only an open one listens.
+    effect((onCleanup) => {
+      if (this.popover.stateComputed() !== "open") return;
+      const rendered = untracked(() => afterEveryRender(update, { injector }));
+      viewport?.addEventListener("resize", update);
+      onCleanup(() => {
+        rendered.destroy();
+        viewport?.removeEventListener("resize", update);
+      });
+    });
   }
 }

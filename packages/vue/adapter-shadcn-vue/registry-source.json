@@ -119,6 +119,26 @@
     {
       "path": "apps/v4/registry/new-york-v4/ui/skeleton/Skeleton.vue",
       "gitBlob": "0dadcef9a230ff272e8f5bebf57624553e8542c2"
+    },
+    {
+      "path": "apps/v4/registry/new-york-v4/ui/tooltip/Tooltip.vue",
+      "gitBlob": "2a393d6dae4aefd2f300ca98e8dc2f38c2934d0d"
+    },
+    {
+      "path": "apps/v4/registry/new-york-v4/ui/tooltip/TooltipContent.vue",
+      "gitBlob": "7954b1470582f2322f0fb633af8a8fceb472157d"
+    },
+    {
+      "path": "apps/v4/registry/new-york-v4/ui/tooltip/TooltipProvider.vue",
+      "gitBlob": "395927d525546b543f83e40a411a53030daa23b0"
+    },
+    {
+      "path": "apps/v4/registry/new-york-v4/ui/tooltip/TooltipTrigger.vue",
+      "gitBlob": "3332950e95d1bc816bdc52092f309bf837c65296"
+    },
+    {
+      "path": "apps/v4/registry/new-york-v4/ui/tooltip/index.ts",
+      "gitBlob": "8f8d514d9efa66dd46c75a89a769b20413b20ccf"
     }
   ]
 }

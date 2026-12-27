@@ -6,6 +6,7 @@
 import type { Attrs } from "@adapttable/angular";
 import {
   afterEveryRender,
+  afterNextRender,
   type AfterRenderRef,
   type AfterViewChecked,
   DestroyRef,
@@ -352,7 +353,26 @@ export class AdaptAttrs implements AfterViewChecked {
       name,
       this.renderer.listen(target, eventName, (event) => {
         this.handlers.get(name)?.(event as Event);
+        if (name === "onChange") this.putBack();
       })
+    );
+  }
+
+  /**
+   * The browser flips a box before the host has agreed. Once the change has
+   * rendered, the box shows what the record holds, refused or not.
+   */
+  private putBack(): void {
+    afterNextRender(
+      () => {
+        const { attrs, target } = this;
+        if (!attrs || !target) return;
+        for (const name of PROPERTIES) {
+          if (name in attrs)
+            this.setProperty(target, name, attrs[name] === true);
+        }
+      },
+      { injector: this.injector }
     );
   }
 }

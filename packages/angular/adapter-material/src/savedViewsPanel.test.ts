@@ -2,8 +2,16 @@
  * The native saved-views panel: the parts, and the actions each row offers.
  */
 import { type SavedView, type TableLabels } from "@adapttable/angular";
-import { Component, signal, type TemplateRef, viewChild } from "@angular/core";
+import {
+  Component,
+  type DebugElement,
+  signal,
+  type TemplateRef,
+  viewChild,
+} from "@angular/core";
 import { TestBed } from "@angular/core/testing";
+import { MatTooltip } from "@angular/material/tooltip";
+import { By } from "@angular/platform-browser";
 import { describe, expect, it, vi } from "vitest";
 
 import { savedViewsPanelTests } from "../../angular/test/kit/suites/savedViewsPanel";
@@ -58,6 +66,7 @@ class Host {
 function mount(): {
   host: Host;
   root: HTMLElement;
+  debug: DebugElement;
   detect: () => void;
 } {
   const fixture = TestBed.createComponent(Host);
@@ -65,6 +74,7 @@ function mount(): {
   return {
     host: fixture.componentInstance,
     root: fixture.nativeElement as HTMLElement,
+    debug: fixture.debugElement,
     detect: () => {
       fixture.detectChanges();
     },
@@ -83,7 +93,7 @@ function controls(root: ParentNode, key: string): HTMLButtonElement[] {
 
 describe("AdaptSavedViewsPanel", () => {
   it("draws the card, the rows and every part", () => {
-    const { root, host } = mount();
+    const { root, host, debug } = mount();
     expect(part(root, "saved-views-panel")?.className).toContain("views");
     expect(part(root, "saved-views-title")?.textContent).toBe("Saved views");
     expect(part(root, "saved-views-footer")?.textContent).toContain(
@@ -111,7 +121,10 @@ describe("AdaptSavedViewsPanel", () => {
       )
     ).toEqual(["rename", "moveUp", "moveDown", "default", "remove"]);
     const name = mine.querySelector("button");
-    expect(name?.getAttribute("title")).toBe("Apply view");
+    // Material's tooltip says what a press on the name does.
+    const hint = debug.query(By.directive(MatTooltip));
+    expect(hint.nativeElement).toBe(name);
+    expect(hint.injector.get(MatTooltip).message).toBe("Apply view");
     expect(name?.style.fontWeight).toBe("400");
     const teamName = rows[1]?.querySelector("button");
     expect(teamName?.style.fontWeight).toBe("600");

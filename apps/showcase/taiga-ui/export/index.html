@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -155,17 +162,6 @@
       [data-theme="dark"] .at-fallback a {
         color: #a5b4fc;
       }
-      .at-fallback {
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-        overflow-wrap: anywhere;
-      }
-      .at-fallback pre {
-        box-sizing: border-box;
-        max-width: 100%;
-        min-width: 0;
-      }
     </style>
   </head>
   <body>
@@ -209,8 +205,7 @@ export class People {
   readonly features = [exportCsv()];
 }</code></pre>
         <h2>Install</h2>
-        <pre><code># Follow the kit setup guide for compatible peers
-pnpm add @adapttable/taiga-ui @adapttable/angular @taiga-ui/core@5.26.0 @taiga-ui/kit@5.26.0 @taiga-ui/cdk@5.26.0 @taiga-ui/i18n@5.26.0 @taiga-ui/styles@5.26.0 @taiga-ui/icons@5.26.0 @taiga-ui/event-plugins@^5 @taiga-ui/design-tokens@~0.320.0 @angular/cdk@^22 @angular/forms@^22 @angular/router@^22 rxjs@^7.8.2</code></pre>
+        <pre><code>pnpm add @adapttable/taiga-ui @adapttable/angular @taiga-ui/core@^5.26.0 @taiga-ui/kit@^5.26.0 @taiga-ui/cdk@^5.26.0 @taiga-ui/i18n@^5.26.0 @taiga-ui/styles@^5.26.0 @taiga-ui/icons@^5.26.0 @taiga-ui/event-plugins@^5 @angular/cdk@^22</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/angular/getting-started/">Getting started</a></p>
         <h2>The same feature in the other kits</h2>
         <ul>
@@ -237,7 +232,7 @@ pnpm add @adapttable/taiga-ui @adapttable/angular @taiga-ui/core@5.26.0 @taiga-u
           <li><a href="/angular/demo/taiga-ui/nested-tables/">Nested tables in Taiga UI</a> — A real table under a row — same engine, own columns, own keys.</li>
           <li><a href="/angular/demo/taiga-ui/scale/">Row and column virtualization in Taiga UI</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/angular/demo/taiga-ui/tree/">Tree data in Taiga UI</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/angular/demo/taiga-ui/mobile-cards/">Mobile cards in Taiga UI</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/angular/demo/taiga-ui/mobile-cards/">Mobile cards in Taiga UI</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/angular/demo/taiga-ui/pivot/">Pivot tables in Taiga UI</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/angular/demo/taiga-ui/saved-views/">Saved views in Taiga UI</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/angular/demo/taiga-ui/formulas/">Spreadsheet formulas in Taiga UI</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

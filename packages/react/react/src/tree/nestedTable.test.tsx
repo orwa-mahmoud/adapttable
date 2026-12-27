@@ -2,9 +2,8 @@
  * A nested table under a row.
  *
  * What these cover is the part a host cannot be trusted to remember: a table
- * inside a row must not write to the URL its parent owns, must not grow a second
- * search box, and must be announced as a region — plus the fall back for rows
- * that have no nested table at all.
+ * inside a row must not grow a second search box, and must be announced as a
+ * region — plus the fall back for rows that have no nested table at all.
  */
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -23,12 +22,6 @@ const region = () =>
   document.querySelector<HTMLElement>('[data-adapttable-part="nested-table"]');
 
 describe("nestedTableDefaults", () => {
-  it("never lets a nested table own the URL", () => {
-    // Two tables writing `?page=` fight over it, and the loser silently resets
-    // while the reader is using it.
-    expect(nestedTableDefaults("Orders").urlSync).toBe(false);
-  });
-
   it("hides the search box, and takes the parent's chrome", () => {
     const defaults = nestedTableDefaults("Orders", {
       density: "compact",
@@ -61,7 +54,7 @@ describe("nestedTableDetail", () => {
         label: `Orders for ${row.name}`,
         table: (defaults) => (
           <table aria-label={defaults.tableLabel}>
-            <caption>{String(defaults.urlSync)}</caption>
+            <caption>{String(defaults.density)}</caption>
             <thead>
               <tr>
                 <th scope="col">Item</th>
@@ -85,7 +78,7 @@ describe("nestedTableDetail", () => {
       "aria-label",
       "Orders for Ada"
     );
-    expect(screen.getByText("false")).toBeInTheDocument();
+    expect(screen.getByText("compact")).toBeInTheDocument();
   });
 
   it("names a nested table that the host did not name", () => {

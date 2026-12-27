@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { type ColumnDef, DataTable } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
 import {
   batchEditing,
   dirtyIndicators,
@@ -50,6 +51,7 @@ const batch = batchEditing<Person>((changes) =>
   )
 );
 const features = [
+  cards(),
   filters<Person>(definitions, { mode: "drawer", tree: true }),
   filterTypes([]),
   headerFilters(),
@@ -68,7 +70,6 @@ const rowKey = (person: Person) => person.id;
     :columns="columns"
     :row-key="rowKey"
     :features="features"
-    :url-sync="false"
     :force-mobile="true"
     dir="rtl"
     :class-names="{

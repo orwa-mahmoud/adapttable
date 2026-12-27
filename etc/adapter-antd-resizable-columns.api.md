@@ -4,9 +4,10 @@
 
 ```ts
 
-import { resizableColumns } from '@adapttable/react/features';
+import { StaticTableFeature } from '@adapttable/react/adapter';
 
-export { resizableColumns }
+// @public
+export function resizableColumns(): StaticTableFeature;
 
 // (No @packageDocumentation comment for this package)
 

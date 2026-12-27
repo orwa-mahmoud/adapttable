@@ -90,12 +90,21 @@ export function routerUrlAdapter({
   search,
   navigate,
 }: RouterUrlAdapterOptions): UrlStateAdapter {
+  // Tolerate a caller who passed the string with its "?" — every router
+  // spells this differently and none of them are wrong.
+  //
+  // A write reads back at once: the router's own search follows with a later
+  // render, and a second change made before it starts from the first one.
+  let current = search.startsWith("?") ? search.slice(1) : search;
   return {
-    // Tolerate a caller who passed the string with its "?" — every router
-    // spells this differently and none of them are wrong.
-    getSearch: () => (search.startsWith("?") ? search.slice(1) : search),
+    getSearch: () => current,
     setSearch: (next, options) => {
-      navigate(next, { push: options?.push === true });
+      const push = options?.push === true;
+      // Replacing the address with itself is still a navigation to a router,
+      // which may load the page's data again for it.
+      if (next === current && !push) return;
+      current = next;
+      navigate(next, { push });
     },
     // See the note at the top of the file: the router's own re-render is the
     // notification, and subscribing would double it.

@@ -484,8 +484,8 @@ describe("handleExampleAgentTurn", () => {
     await handleExampleAgentTurn(
       request("schema", {
         sessionId: first.sessionId,
-        catalog: [{ key: "view.setSort", summary: "Set the sort." }],
-        context: contextWith("view.setSort", "Set the sort."),
+        catalog: [{ key: "view.setSortLevels", summary: "Set the sort." }],
+        context: contextWith("view.setSortLevels", "Set the sort."),
       }),
       () => {
         throw new Error("provider must not run on schema");
@@ -507,7 +507,7 @@ describe("handleExampleAgentTurn", () => {
       },
       new AbortController().signal
     );
-    assert.match(system, /- view\.setSort: Set the sort\./);
+    assert.match(system, /- view\.setSortLevels: Set the sort\./);
     assert.doesNotMatch(system, /- view\.setPage:/);
   });
 
@@ -628,7 +628,12 @@ describe("handleExampleAgentTurn", () => {
       Promise.resolve(
         JSON.stringify({
           text: "And now the sort.",
-          toolCalls: [{ name: "view.setSort", args: { key: "name" } }],
+          toolCalls: [
+            {
+              name: "view.setSortLevels",
+              args: { levels: [{ key: "name", dir: "asc" }] },
+            },
+          ],
         })
       );
     const signal = new AbortController().signal;
@@ -1155,7 +1160,13 @@ async function serve(
 
 const STREAM_REPLY = JSON.stringify({
   text: 'Sorted by total, highest first — and "quoted", é, 😀.',
-  toolCalls: [{ id: "c1", name: "view.setSort", args: { key: "total" } }],
+  toolCalls: [
+    {
+      id: "c1",
+      name: "view.setSortLevels",
+      args: { levels: [{ key: "total", dir: "desc" }] },
+    },
+  ],
 });
 
 describe("streaming a provider's reply", () => {

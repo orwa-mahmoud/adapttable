@@ -5,12 +5,12 @@
 ```ts
 
 import { BatchEditBarProps } from '@adapttable/vue/adapter';
+import { BatchEditingFactory } from '@adapttable/vue/adapter';
 import { BatchEditingState } from '@adapttable/vue';
 import { BatchRowEdit } from '@adapttable/vue';
 import { EditingOptions } from '@adapttable/vue/features';
 import { PublicProps } from 'vue';
-import { TableEditingOptions } from '@adapttable/vue';
-import { TableFeature } from '@adapttable/vue';
+import { RowTypedFactory } from '@adapttable/vue';
 import { VNode } from 'vue';
 
 // @public (undocumented)
@@ -32,8 +32,8 @@ type __VLS_PrettifyLocal$2<T> = (T extends any ? { [K in keyof T]: T[K]; } : { [
 // @public (undocumented)
 export const BatchEditBar: typeof __VLS_export$2;
 
-// @public (undocumented)
-export function batchEditing<TRow>(onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>, extras?: EditingOptions<TRow>): TableFeature<TRow>;
+// @public
+export const batchEditing: RowTypedFactory<BatchEditingFactory>;
 
 export { BatchEditingState }
 

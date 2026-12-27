@@ -91,8 +91,7 @@ export function useColumnLayout<TRow>({
   columnGroups,
 }: UseColumnLayoutOptions<TRow>): ReactUseColumnLayoutResult<TRow> {
   // The controller is mutable and must see every render's columns and
-  // callbacks: the compiler's cache would skip those hand-overs.
-  "use no memo";
+  // callbacks.
   // `onLayoutChange` hears every change, controlled or not. Mutators read
   // the store's latest commit, so two mutations in ONE event handler compose
   // (the second sees the first's result) instead of the last write silently

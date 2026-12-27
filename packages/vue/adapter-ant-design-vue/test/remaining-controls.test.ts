@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { computed, h, nextTick, ref } from "vue";
 
 import { antdPaletteSlots } from "../src/actions/antdRemainingControls";
+import { cards } from "../src/cards";
 import { commandPalette } from "../src/command-palette";
 import { contextMenu } from "../src/context-menu";
 import DataTable from "../src/DataTable.vue";
@@ -37,7 +38,6 @@ const base = {
   data: rows,
   columns,
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   searchable: false,
   forceMobile: false,
 };
@@ -92,6 +92,7 @@ describe("Ant Design Vue remaining feature controls", () => {
           ...base,
           forceMobile: mobile,
           features: [
+            cards(),
             exportCsv(),
             groupingPanel<Row>(["team"], {
               groupAggregates: aggregate<Row>({ amount: "sum" }),
@@ -287,7 +288,10 @@ describe("Ant Design Vue remaining feature controls", () => {
     );
     await tick();
     const first = node<HTMLElement>(view.root, part("saved-view-row"));
-    node<HTMLButtonElement>(first, 'button[title="Rename view"]').click();
+    node<HTMLButtonElement>(
+      first,
+      'button[aria-label="Rename view: First"]'
+    ).click();
     await tick();
     const input = node<HTMLInputElement>(first, "input");
     await write(input, "Renamed");
@@ -308,6 +312,7 @@ describe("Ant Design Vue remaining feature controls", () => {
     const model = {
       views: computed(() => [{ name: "First", search: "" }]),
       defaultView: computed(() => undefined),
+      error: computed(() => undefined),
       save: vi.fn(),
       apply: vi.fn(),
       remove: vi.fn(),
@@ -351,7 +356,11 @@ describe("Ant Design Vue remaining feature controls", () => {
     const mobile = ref(false);
     const features = [rowReorder<Row>(changed)];
     const view = mount(() =>
-      h(DataTable<Row>, { ...base, forceMobile: mobile.value, features })
+      h(DataTable<Row>, {
+        ...base,
+        forceMobile: mobile.value,
+        features: [cards(), features],
+      })
     );
     await tick();
     const grip = node<HTMLButtonElement>(view.root, part("row-reorder-handle"));
@@ -385,7 +394,11 @@ describe("Ant Design Vue remaining feature controls", () => {
         }),
       ];
       const view = mount(() =>
-        h(DataTable<Row>, { ...base, forceMobile: mobile, features })
+        h(DataTable<Row>, {
+          ...base,
+          forceMobile: mobile,
+          features: [cards(), features],
+        })
       );
       await tick();
       const row = node<HTMLElement>(view.root, '[data-row-id="a"]');

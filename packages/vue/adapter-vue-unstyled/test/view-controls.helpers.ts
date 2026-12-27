@@ -13,6 +13,7 @@ import {
 } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { search } from "../src/search";
 
 export interface ViewRow {
   readonly id: string;
@@ -25,8 +26,8 @@ export const viewRows: readonly ViewRow[] = [
 export const viewDefaults: DataTableProps<ViewRow> = {
   data: viewRows,
   columns: [{ key: "name", sortable: true }],
+  features: [search()],
   rowKey: (row) => row.id,
-  urlSync: false,
   searchDebounceMs: 0,
 };
 export function findControl<T extends Element>(

@@ -1,3 +1,4 @@
+import { isComposingKey } from "@adapttable/angular/adapter";
 import { effect, type Injector, type Signal, signal } from "@angular/core";
 
 /**
@@ -58,7 +59,7 @@ export function menuPopover(
       const document = elements.trigger()?.ownerDocument;
       if (!document) return;
       const recordEscape = (event: KeyboardEvent): void => {
-        if (!event.isComposing) restoreFocus = event.key === "Escape";
+        if (!isComposingKey(event)) restoreFocus = event.key === "Escape";
       };
       const pointerdown = () => {
         restoreFocus = false;

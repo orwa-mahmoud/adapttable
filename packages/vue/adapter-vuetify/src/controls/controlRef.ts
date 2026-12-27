@@ -16,6 +16,23 @@ export function useControlRef(
   });
 }
 
+/**
+ * The native input of a field that Vuetify builds on its own text field, such
+ * as a select or a date field. Those hand their `controlRef` on in development
+ * builds only, so the input is read from the field's root element. A select
+ * also holds a hidden input for the form it is in.
+ */
+export function nestedFieldInput(
+  field: { readonly $el: unknown } | null
+): HTMLInputElement | undefined {
+  const root = field?.$el;
+  if (!(root instanceof Element)) return undefined;
+  return (
+    root.querySelector<HTMLInputElement>('input:not([type="hidden"])') ??
+    undefined
+  );
+}
+
 export function controlAttrs(attrs: Attrs): Record<string, unknown> {
   return Object.fromEntries(
     Object.entries(attrs).filter(([key]) => key !== "ref")

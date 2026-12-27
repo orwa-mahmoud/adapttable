@@ -12,11 +12,7 @@
  * adds only its own reactivity and the moment it commits.
  */
 
-import type {
-  ColumnMetadata,
-  ExtraFilters,
-  SortDirection,
-} from "../contracts/columns";
+import type { ColumnMetadata, ExtraFilters } from "../contracts/columns";
 import type {
   QueryAggregate,
   QueryFilterGroup,
@@ -40,7 +36,6 @@ import { createResponseAggregateOps } from "./responseAggregateOps";
 import {
   appendBaseKey,
   appendedRows,
-  type AppendStash,
   canRequestCursorPage,
   clampedPage,
   createFirstLoadLatch,
@@ -50,9 +45,15 @@ import {
   effectiveQueryAggregates,
   EMPTY_CURSOR_TRAIL,
   type FirstLoadLatch,
-  recordCursor,
+  isEarlierAnswer,
+  isLostPage,
+  reachablePages,
+  type RecordedAnswer,
   serverQuery,
   staleAppendStash,
+  trackAppend,
+  type TrackedAppend,
+  trailWith,
 } from "./serverRequest";
 import { createSourceSignal } from "./sourceState";
 
@@ -106,11 +107,7 @@ export interface ServerSourceViewState {
   readonly limit: number;
   /** Committed search term. */
   readonly search: string;
-  /** Active sort column key, if any. */
-  readonly sortBy: string | undefined;
-  /** Active sort direction, if any. */
-  readonly sortDir: SortDirection | undefined;
-  /** The multi-column sort chain. */
+  /** The columns the rows are sorted by, first level first; empty when unsorted. */
   readonly sortLevels: readonly SortLevel[];
   /** Active row-grouping keys, outermost first; empty when not grouped. */
   readonly groupBy: readonly string[];
@@ -136,6 +133,8 @@ export interface ServerSourceFrame<TRow> {
   readonly queryKey: string;
   /** The rows to show: the host's page, or every page so far when appending. */
   readonly rows: readonly TRow[];
+  /** Pages the reader can reach, when a cursor source cannot count its rows. */
+  readonly pageCount?: number;
   /** Whether this is the first load — fetching with nothing shown yet. */
   readonly isLoading: boolean;
   /** Whether an appended page is on its way. */
@@ -198,6 +197,8 @@ interface Latest<TRow> {
   readonly trailKey: string;
   readonly cursorMode: boolean;
   readonly loading: boolean;
+  /** The append this page belongs to, with the answer taken in. */
+  readonly append: TrackedAppend<TRow> | null;
 }
 
 /**
@@ -213,6 +214,14 @@ export interface ServerSourceHandoff {
   /** Refetches already asked for, so the next one is a new request. */
   readonly generation: number;
 }
+
+/** Whether the pages are counted by the tokens: paged, with no row count. */
+const countsByTrail = <TRow>({
+  supports,
+  paginationMode,
+  total,
+}: ServerSourceConfig<TRow>): boolean =>
+  supports?.cursor === true && paginationMode === "paged" && total <= 0;
 
 /**
  * Create one table's server tier.
@@ -244,13 +253,13 @@ export function createServerSourceWith<TRow>(
   const aggregateOps = createResponseAggregateOps();
 
   let cursors: CursorTrail = EMPTY_CURSOR_TRAIL;
-  let stash: AppendStash<TRow> | null = null;
+  let stash: TrackedAppend<TRow> | null = null;
   let generation = handoff.generation;
   let cursorBase: string | undefined;
   let latest: Latest<TRow> | undefined;
 
-  // What the last commit acted on, so each rule runs when its inputs move.
-  let recordedFor: string | undefined;
+  /** The answer whose token the last commit put on the trail. */
+  let recorded: RecordedAnswer | undefined;
 
   function update(
     config: ServerSourceConfig<TRow>,
@@ -285,28 +294,37 @@ export function createServerSourceWith<TRow>(
     // Infinite-append accumulation: `fetchNextPage` stashes the rows already
     // on screen (plus the host's CURRENT rows array) and advances the page;
     // the stashed rows alone stay on screen until the host hands back a NEW
-    // rows array for the advanced page, which is then appended. Any
-    // base-query change, a direct page jump, or an error invalidates the
-    // stash, falling back to replacement.
+    // rows array for the advanced page, which is then appended. A page that
+    // fails leaves them on screen, to be asked for again. Any base-query
+    // change or a direct page jump falls back to replacement.
     const keyed = { ...view, filters: extra };
     const baseKey = appendBaseKey(keyed);
     const trailKey = cursorTrailKey(keyed);
     cursorBase ??= trailKey;
-    const appended = appendedRows(stash, baseKey, page, rows);
+    const append =
+      stash?.key === baseKey && stash.page === page
+        ? trackAppend(stash, { rows, loading, failed: config.error != null })
+        : null;
+    const trail = cursorMode
+      ? trailWith(cursors, newAnswer(config, page, trailKey, append))
+      : cursors;
 
     // Offset mode knows the end from the count; cursor mode only knows there
     // is more because the server said so by returning another token.
     const moreToLoad = cursorMode
-      ? cursorHasMore(cursors, page)
+      ? cursorHasMore(trail, page)
       : page * limit < total;
 
     const frame: ServerSourceFrame<TRow> = {
       query,
       queryKey,
-      rows: appended.rows,
+      rows: appendedRows(append, baseKey, page, rows).rows,
+      pageCount: countsByTrail(config)
+        ? reachablePages(trail, page, rows.length)
+        : undefined,
       isLoading: firstLoad.isLoading(loading, rows.length > 0),
-      isFetchingNextPage: appended.pending,
-      hasNextPage: !paged && moreToLoad,
+      isFetchingNextPage: append?.phase === "asked",
+      hasNextPage: !paged && (moreToLoad || append?.phase === "failed"),
       groupAggregations: aggregateOps.current(),
     };
     latest = {
@@ -318,6 +336,7 @@ export function createServerSourceWith<TRow>(
       trailKey,
       cursorMode,
       loading,
+      append,
     };
     return frame;
   }
@@ -328,25 +347,53 @@ export function createServerSourceWith<TRow>(
   }
 
   /**
-   * Record the token for the page after the one on screen, so "next" has
-   * something to send and a later "back" can retrace the trail. Returns
-   * whether the trail moved.
+   * The answer on screen when it is a new one: settled, for the query now
+   * asked, and not the page before, still shown by a host that reports no
+   * `loading` or whose request failed. A page with no token was answered with the first one, so its
+   * answer counts once the table is back there.
    */
-  function record({
-    config,
-    view,
-    cursorMode,
-    loading,
-  }: Latest<TRow>): boolean {
-    const nextCursor = config.nextCursor ?? null;
-    const key = [cursorMode, loading, nextCursor, view.page].join();
-    if (recordedFor === key) return false;
-    recordedFor = key;
-    if (!cursorMode || loading || nextCursor === null) return false;
-    const next = recordCursor(cursors, view.page, nextCursor);
-    if (next === cursors) return false;
-    cursors = next;
-    return true;
+  function newAnswer(
+    config: ServerSourceConfig<TRow>,
+    page: number,
+    trailKey: string,
+    append: TrackedAppend<TRow> | null
+  ): RecordedAnswer | undefined {
+    if (config.loading || cursorBase !== trailKey) return undefined;
+    if (append && append.phase !== "landed") return undefined;
+    if (countsByTrail(config) && isLostPage(cursors, page)) return undefined;
+    const token = config.nextCursor ?? null;
+    const answer = { answer: config.rows, token, page, trailKey };
+    return isEarlierAnswer(recorded, answer) ? undefined : answer;
+  }
+
+  /**
+   * Put the answer on screen on the trail: "next" sends the token it handed
+   * over, and "back" retraces it. A commit does it, and so does a page move,
+   * which can arrive before the first commit when it waited for this source.
+   */
+  function keepAnswer(shown: Latest<TRow>) {
+    const { config, view, cursorMode, trailKey, append } = shown;
+    const answer = cursorMode && newAnswer(config, view.page, trailKey, append);
+    if (!answer) return;
+    cursors = trailWith(cursors, answer);
+    recorded = answer;
+  }
+
+  /**
+   * Ask for the current query again. Re-sending the query IS this tier's
+   * fetch mechanism — the host runs the request. Without a handler there is
+   * nothing to re-run.
+   */
+  function resend(caller: string): void {
+    if (!latest?.config.onQueryChange) {
+      devWarn(
+        `${caller}() has nothing to re-run without an \`onQueryChange\` handler.`
+      );
+      return;
+    }
+    if (stash?.phase === "failed") stash = { ...stash, phase: "asked" };
+    generation += 1;
+    notify();
   }
 
   function commit(): void {
@@ -375,16 +422,30 @@ export function createServerSourceWith<TRow>(
         ? undefined
         : clampedPage(view.page, view.limit, config.total);
     if (lastPage !== undefined) view.setPage(lastPage);
-    if (record(latest)) changed = true;
-    // A stash for a superseded base query can never apply, and an errored
-    // append stops accumulating.
-    if (staleAppendStash(stash, baseKey, failed)) {
+    if (frame.pageCount !== undefined && isLostPage(cursors, view.page)) {
+      view.setPage(1);
+    }
+    keepAnswer(latest);
+    if (latest.append) stash = latest.append;
+    // A stash for a superseded base query can never apply.
+    if (staleAppendStash(stash, baseKey, false)) {
       stash = null;
       changed = true;
     }
     // A new sort, filter, search, grouping or page size makes every token the
     // server issued meaningless. Drop the trail and start again from page 1.
     if (cursorMode && cursorBase !== trailKey) {
+      // The answer on screen belongs to the query before; none of its tokens
+      // opens a page of this one.
+      const token = config.nextCursor ?? null;
+      if (recorded?.answer !== config.rows || recorded.token !== token) {
+        recorded = {
+          answer: config.rows,
+          token,
+          page: view.page,
+          trailKey: cursorBase ?? "",
+        };
+      }
       cursorBase = trailKey;
       cursors = EMPTY_CURSOR_TRAIL;
       changed = true;
@@ -399,6 +460,7 @@ export function createServerSourceWith<TRow>(
     setPage(next) {
       if (!latest) return;
       const { view, cursorMode } = latest;
+      keepAnswer(latest);
       // Without a token a page cannot be requested at all, so a pager click
       // beyond the trail is ignored rather than silently re-serving page 1.
       if (cursorMode && !canRequestCursorPage(cursors, next)) return;
@@ -415,26 +477,23 @@ export function createServerSourceWith<TRow>(
       ) {
         return;
       }
+      if (latest.append?.phase === "failed") {
+        resend("fetchNextPage");
+        return;
+      }
+      keepAnswer(latest);
       stash = {
         key: baseKey,
         page: view.page + 1,
         rows: frame.rows,
         prevProp: config.rows,
+        phase: "asked",
       };
       notify();
       view.setPage(view.page + 1);
     },
     refetch() {
-      // Re-sending the query IS this tier's fetch mechanism — the host runs
-      // the request. Without a handler there is nothing to re-run.
-      if (!latest?.config.onQueryChange) {
-        devWarn(
-          "refetch() has nothing to re-run without an `onQueryChange` handler."
-        );
-        return;
-      }
-      generation += 1;
-      notify();
+      resend("refetch");
     },
     subscribe: signal.subscribe,
     revision: signal.revision,

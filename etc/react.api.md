@@ -141,6 +141,7 @@ import { FailedCellSave } from '@adapttable/core';
 import { FeatureApplyInput } from '@adapttable/core/binding';
 import { FeatureHostState } from '@adapttable/core';
 import { FeatureListEntry } from '@adapttable/core/binding';
+import { FeatureLocaleLabels } from '@adapttable/core/binding';
 import { FeatureNotice } from '@adapttable/core';
 import { FeatureNoticeKind } from '@adapttable/core';
 import { FeatureOwnedOptionKey } from '@adapttable/core/binding';
@@ -193,6 +194,7 @@ import { MultiSelectEditorSlots as MultiSelectEditorSlots_2 } from '@adapttable/
 import { NestedTableDefaults } from '@adapttable/core';
 import { NestedTableParent } from '@adapttable/core';
 import { NeutralFeatureHost } from '@adapttable/core';
+import { NoCall } from '@adapttable/core/binding';
 import { NumberOp } from '@adapttable/core';
 import { OverlayDismissOptions } from '@adapttable/core';
 import { PageSelector } from '@adapttable/core';
@@ -265,6 +267,7 @@ import { SavedViewVisibility } from '@adapttable/core';
 import { SearchInputState } from '@adapttable/core/binding';
 import { SelectionState } from '@adapttable/core/binding';
 import { SelectionStats } from '@adapttable/core';
+import { serializeTableQuery } from '@adapttable/core';
 import { ServerFilterKeys } from '@adapttable/core';
 import { serverFilterKeys } from '@adapttable/core';
 import { ServerFilterKeysInput } from '@adapttable/core';
@@ -276,6 +279,7 @@ import { SortDirection } from '@adapttable/core';
 import { SortLevel } from '@adapttable/core';
 import { SummaryRowFn as SummaryRowFn_2 } from '@adapttable/core';
 import { TableDensity } from '@adapttable/core';
+import { TableDensity as TableDensity_2 } from '@adapttable/core/binding';
 import { TableEngine } from '@adapttable/core';
 import { TableErrorState } from '@adapttable/core';
 import { TableLabels } from '@adapttable/core';
@@ -306,7 +310,7 @@ import { UseColumnLayoutUrlStateResult } from '@adapttable/core/binding';
 import { UseDensityUrlStateResult } from '@adapttable/core/binding';
 import { UseGroupCollapseUrlStateResult } from '@adapttable/core/binding';
 import { UseRowPinningUrlStateResult } from '@adapttable/core/binding';
-import { UseSavedViewsResult } from '@adapttable/core/binding';
+import { UseSavedViewsResult as UseSavedViewsResult_2 } from '@adapttable/core/binding';
 import { UseTableDataResult } from '@adapttable/core/binding';
 import { UseTableUrlStateResult } from '@adapttable/core/binding';
 import { ValidationCheckResult } from '@adapttable/core';
@@ -335,7 +339,9 @@ export { Aggregatable }
 export { AggregatableConfig }
 
 // @public
-export function aggregate<TRow>(spec: AggregateSpec, options?: AggregateOptions<TRow>): SummaryRowFn<TRow>;
+export function aggregate<TRow>(spec: AggregateSpec, options?: Omit<AggregateOptions<TRow>, "columns"> & {
+    columns?: readonly ColumnDef<TRow>[] | readonly ColumnMetadata<TRow>[];
+}): SummaryRowFn<TRow>;
 
 export { AggregateFormatContext }
 
@@ -364,6 +370,7 @@ export { asGesture }
 // @public
 export interface BaseDataTableProps<TRow> extends Omit<TableOptions<TRow, ReactNode>, FeatureOwnedOptionKey> {
     columns: ColumnInput<TRow>[];
+    defaultDensity?: TableDensity;
     features?: readonly FeatureListEntry<TableFeature<NoInfer<TRow>>>[];
     renderCard?: ReactMobileCardRenderer<TRow>;
 }
@@ -739,12 +746,16 @@ export interface FeatureProps<TRow> extends Pick<TableOptions<TRow, ReactNode>, 
     commandPalette?: boolean | CommandPaletteOptions;
     confirmDeleteRow?: boolean;
     contextMenu?: boolean | ContextMenuOptions<TRow>;
+    defaultCollapsedGroupIds?: readonly string[];
+    defaultDensity?: TableDensity;
+    defaultExpandedIds?: readonly string[];
     defaultExpandedRowIds?: readonly string[];
     defaultSelectedIds?: readonly string[];
     densityChooser?: boolean;
     dirtyIndicators?: boolean;
     editHistory?: boolean | EditHistoryOptions;
     enableColumnMenu?: boolean;
+    expandedRowIds?: readonly string[];
     exportCsv?: boolean | ExportCsvOptions<TRow>;
     extraRows?: readonly ExtraRow[];
     featureLabels?: readonly Partial<TableLabels>[];
@@ -755,7 +766,7 @@ export interface FeatureProps<TRow> extends Pick<TableOptions<TRow, ReactNode>, 
     fullscreen?: boolean;
     getCellSpan?: GetCellSpan<TRow>;
     getChildren?: (row: TRow) => readonly TRow[] | undefined;
-    getParentId?: (row: TRow) => string | undefined;
+    getParentId?: (row: TRow) => string | null | undefined;
     groupBy?: string | readonly string[] | null;
     headerFilters?: boolean;
     multiSort?: boolean;
@@ -767,6 +778,7 @@ export interface FeatureProps<TRow> extends Pick<TableOptions<TRow, ReactNode>, 
     onDeleteRow?: (row: TRow) => unknown;
     onDirtyChange?: (dirty: DirtyEdits) => void;
     onDuplicateRow?: (row: TRow) => unknown;
+    onExpandedRowIdsChange?: (ids: string[]) => void;
     onLoadChildren?: (row: TRow) => void | Promise<void>;
     onPinnedRowIdsChange?: (next: RowPinState) => void;
     onPrint?: () => void;
@@ -809,6 +821,7 @@ export interface FeatureProviderProps<TRow = unknown> {
         readonly urlAdapter?: UrlStateAdapter;
         readonly urlSync?: boolean;
         readonly urlKey?: string;
+        readonly defaultDensity?: TableDensity_2;
     };
 }
 
@@ -943,6 +956,8 @@ export type NestedTableFor<TRow> = (row: TRow) => NestedTable | undefined;
 
 export { NestedTableParent }
 
+export { NoCall }
+
 export { NumberOp }
 
 export { OverlayDismissOptions }
@@ -1035,6 +1050,7 @@ export function resolveColumns<TRow>(columns: readonly ColumnDef<TRow>[], locale
 
 // @public
 export interface ResolvedFilterOptions {
+    error?: unknown;
     loading: boolean;
     options: readonly FilterOption[];
 }
@@ -1108,6 +1124,16 @@ export { RowReorderSnapshot }
 
 export { RowStyle }
 
+// @public
+export type RowTypedFactory<TFactory> =
+/** The row is the table's own when the feature is written inside it. */
+(<TRow>(...form: NoCall) => RowTypedFeature<TRow>) & TFactory;
+
+// @public
+export interface RowTypedFeature<TRow> extends TableFeature<TRow> {
+    (row: TRow): never;
+}
+
 export { RowValidator }
 
 export { SAVED_VIEW_VERSION }
@@ -1141,6 +1167,8 @@ export { SearchInputState }
 export { SelectionState }
 
 export { SelectionStats }
+
+export { serializeTableQuery }
 
 export { ServerFilterKeys }
 
@@ -1203,11 +1231,13 @@ export interface StaticTableFeature {
     readonly contrast?: ContrastRules;
     readonly dependencies?: readonly unknown[];
     readonly id: string;
+    readonly localeLabels?: FeatureLocaleLabels;
     mount?(context: StaticFeatureMountContext): void | (() => void);
     readonly provider?: FeatureProviderContribution;
     readonly rank?: number;
     readonly renders?: readonly FeatureRender<never>[];
     setup?(host: StaticFeatureHost): void;
+    readonly viewProvider?: FeatureProviderContribution;
 }
 
 // @public
@@ -1224,10 +1254,11 @@ export interface TableChrome<TRow> {
     clearSearchAndFilters: () => void;
     columnGroups: ReadonlyMap<string, ColumnGroupRecord<TRow>>;
     columnLayout: ReactUseColumnLayoutResult<TRow>;
-    columns?: UseDataTableResult<TRow>["columns"];
+    columns?: TableCore<TRow>["columns"];
     confirm: ConfirmHandler;
     droppedColumns: readonly string[];
     editingRows: readonly TRow[];
+    emptyUnderHeader?: boolean;
     emptyVariant: "noData" | "noResults";
     errorState?: TableErrorState;
     featureNotices: readonly FeatureNotice[];
@@ -1239,8 +1270,49 @@ export interface TableChrome<TRow> {
     rootRef: RefObject<HTMLDivElement | null>;
     showFooter: boolean;
     source: TableSource<TRow>;
-    table: UseDataTableResult<TRow>;
+    table: TableCore<TRow>;
     views?: ViewsContribution;
+}
+
+// @public
+export interface TableCore<TRow> {
+    columns: ColumnDef<TRow>[];
+    dir: Direction;
+    getCellContent: (column: ColumnDef<TRow>, row: TRow, rowIndex: number) => ReactNode;
+    getCellProps: (column: ColumnDef<TRow>, props?: Props) => CellElementProps;
+    getHeaderCellProps: (column: ColumnDef<TRow>, props?: Props) => CellElementProps;
+    getHeaderRowProps: (props?: Props) => Props;
+    getRowKey: (row: TRow) => string;
+    getRowProps: (row: TRow, index: number, props?: Props) => RowElementProps;
+    getSortButtonProps: (column: ColumnDef<TRow>, props?: Props) => SortButtonElementProps;
+    getTableProps: (props?: Props) => TableElementProps;
+    isEmpty: boolean;
+    isMobile: boolean;
+    labels: Required<TableLabels>;
+    pagination: PaginationInfo;
+    rows: readonly TRow[];
+    selection: SelectionState | null;
+    sortByOptions: SortByOption[];
+    sortLevels: readonly SortLevel[];
+    source: TableSource<TRow>;
+    toggleSort: (key: string) => void;
+}
+
+// @public
+export interface TableCoreOptions<TRow> {
+    columns: ColumnDef<TRow>[];
+    columnWidths?: Readonly<Record<string, number>>;
+    dir?: Direction;
+    featureLabels?: readonly Partial<TableLabels>[];
+    fitColumns?: boolean;
+    forceMobile?: boolean;
+    labels?: TableLabels;
+    locale?: string;
+    multiSort?: boolean;
+    rowKey: (row: TRow) => string;
+    selectionGetId?: (row: TRow) => string;
+    source: TableSource<TRow>;
+    tableLabel?: string;
 }
 
 export { TableDensity }
@@ -1265,6 +1337,7 @@ export interface TableFeature<TRow = unknown> extends PatchFeature<TRow> {
     readonly provider?: FeatureProviderContribution;
     readonly renders?: readonly FeatureRender<never>[];
     setup?(host: TableFeatureHost<TRow>): void;
+    readonly viewProvider?: FeatureProviderContribution;
 }
 
 // @public
@@ -1427,58 +1500,25 @@ export interface UseColumnLayoutUrlStateOptions {
 export { UseColumnLayoutUrlStateResult }
 
 // @public
-export function useDataTable<TRow>(options: UseDataTableOptions<TRow>): UseDataTableResult<TRow>;
+export function useDataTable<TRow>(input: UseDataTableOptions<TRow>): UseDataTableResult<TRow>;
 
 // @public
-export interface UseDataTableOptions<TRow> {
+export interface UseDataTableOptions<TRow> extends TableCoreOptions<TRow> {
     bulkActions?: BulkAction[];
-    columns: ColumnDef<TRow>[];
-    columnWidths?: Readonly<Record<string, number>>;
-    dir?: Direction;
-    featureLabels?: readonly Partial<TableLabels>[];
+    defaultSelectedIds?: readonly string[];
     filterLabels?: Readonly<Record<string, ChipLabelResolver>>;
-    fitColumns?: boolean;
-    forceMobile?: boolean;
-    labels?: TableLabels;
-    locale?: string;
-    multiSort?: boolean;
     onSelectedIdsChange?: (selectedIds: string[]) => void;
-    rowKey: (row: TRow) => string;
     searchDebounceMs?: number;
     selectedIds?: readonly string[];
-    selectionGetId?: (row: TRow) => string;
-    source: TableSource<TRow>;
-    tableLabel?: string;
 }
 
 // @public
-export interface UseDataTableResult<TRow> {
+export interface UseDataTableResult<TRow> extends TableCore<TRow> {
     activeFilterCount: number;
-    columns: ColumnDef<TRow>[];
-    dir: Direction;
     filterChips: ActiveFilterChip[];
-    getCellContent: (column: ColumnDef<TRow>, row: TRow, rowIndex: number) => ReactNode;
-    getCellProps: (column: ColumnDef<TRow>, props?: Props) => CellElementProps;
-    getHeaderCellProps: (column: ColumnDef<TRow>, props?: Props) => CellElementProps;
-    getHeaderRowProps: (props?: Props) => Props;
-    getRowKey: (row: TRow) => string;
-    getRowProps: (row: TRow, index: number, props?: Props) => RowElementProps;
     getSearchInputProps: (props?: Props) => SearchInputElementProps;
-    getSortButtonProps: (column: ColumnDef<TRow>, props?: Props) => SortButtonElementProps;
-    getTableProps: (props?: Props) => TableElementProps;
-    isEmpty: boolean;
-    isMobile: boolean;
-    labels: Required<TableLabels>;
-    pagination: PaginationInfo;
-    rows: readonly TRow[];
     searchValue: string;
-    selection: SelectionState | null;
     setSearchValue: (next: string) => void;
-    sortBy: string | undefined;
-    sortByOptions: SortByOption[];
-    sortDir: SortDirection | undefined;
-    source: TableSource<TRow>;
-    toggleSort: (key: string) => void;
 }
 
 // @public
@@ -1513,6 +1553,7 @@ export interface UseEditHistoryOptions<TRow> {
     columns: readonly ColumnDef<TRow>[];
     depth?: number;
     enabled: boolean;
+    getRowId?: (row: TRow) => string;
     onCellEdit?: (row: TRow, key: string, nextValue: unknown) => unknown;
 }
 
@@ -1590,6 +1631,7 @@ export interface UseGridFocusOptions<TRow> extends GridFocusControllerOptions<TR
 // @public
 export function useGroupCollapse(controlled?: {
     collapsedGroupIds?: readonly string[];
+    defaultCollapsedGroupIds?: readonly string[];
     onCollapsedGroupIdsChange?: (ids: string[]) => void;
 }): GroupCollapseState;
 
@@ -1618,6 +1660,7 @@ export function useHeaderFilterOverlay<TRow>(props: {
 }, options?: {
     nestedSelector?: string;
     pointerDismiss?: boolean;
+    afterEscape?: () => void;
 }): {
     open: boolean;
     setOpen: (open: boolean) => void;
@@ -1716,7 +1759,10 @@ export interface UseRowEditingOptions<TRow> extends Pick<RowEditStoreOptions<TRo
 }
 
 // @public
-export function useRowExpansion(defaultExpandedIds?: readonly string[]): RowExpansionState;
+export function useRowExpansion(defaultExpandedIds?: readonly string[], controlled?: {
+    expandedRowIds?: readonly string[];
+    onExpandedRowIdsChange?: (ids: string[]) => void;
+}): RowExpansionState;
 
 // @public
 export function useRowMutations<TRow>(options: UseRowMutationsOptions<TRow>): RowMutationsState<TRow>;
@@ -1758,7 +1804,10 @@ export interface UseSavedViewsOptions extends Omit<SavedViewsControllerOptions, 
     storage?: LayoutStorage;
 }
 
-export { UseSavedViewsResult }
+// @public
+export interface UseSavedViewsResult extends UseSavedViewsResult_2 {
+    readonly error?: unknown;
+}
 
 // @public
 export function useSearchInput(search: string, setSearch: (next: string) => void, debounceMs?: number): SearchInputState;
@@ -1856,6 +1905,7 @@ export interface UseTableVirtualizationOptions<TRow> {
     enabled?: boolean;
     estimateSize?: number | ((index: number) => number);
     expandable?: boolean;
+    gap?: number;
     getScrollElement?: () => Element | null;
     onEndReached?: () => void;
     overscan?: number;
@@ -1870,6 +1920,7 @@ export function useTextFilterWidget<TRow>(def: FilterDef<TRow>, source: FilterFo
 // @public
 export function useTreeExpansion(controlled?: {
     expandedIds?: readonly string[];
+    defaultExpandedIds?: readonly string[];
     onExpandedIdsChange?: (ids: string[]) => void;
 }): TreeExpansionState;
 

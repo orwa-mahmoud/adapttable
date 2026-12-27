@@ -1,5 +1,6 @@
 import type { ColumnMetadata } from "../contracts/columns";
 import type { CssProperties } from "../style/cssProperties";
+import { toggledItem } from "../utils/toggledItem";
 
 /**
  * Pixel lock for a collapsed arrow stub — chevron only, no leftover strip.
@@ -217,9 +218,7 @@ export function toggleCollapsedColumnGroup(
   collapsedIds: readonly string[],
   id: string
 ): string[] {
-  return collapsedIds.includes(id)
-    ? collapsedIds.filter((one) => one !== id)
-    : [...collapsedIds, id];
+  return toggledItem(collapsedIds, id);
 }
 
 /**

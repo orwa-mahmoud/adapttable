@@ -45,6 +45,9 @@ Render.props = renderProps;
   inline-size: 15rem;
   max-inline-size: 100%;
 }
+.adapttable-bootstrap-vue-next-grouping .btn-link {
+  text-decoration: none;
+}
 .adapttable-bootstrap-vue-next-grouping [data-adapttable-part="grouping-chip"] {
   display: inline-flex;
   align-items: center;
@@ -114,6 +117,15 @@ Render.props = renderProps;
   margin: 0;
   min-inline-size: 1.75rem;
   padding-inline: 0.375rem;
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .adapttable-bootstrap-vue-next-grouping
+    [data-adapttable-part="grouping-chip-remove"],
+  .adapttable-bootstrap-vue-next-grouping
+    [data-adapttable-part="grouping-aggregation-remove"] {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
 }
 
 /* Keep insertion boundaries stable so the target never moves under the pointer. */

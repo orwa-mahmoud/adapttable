@@ -106,7 +106,6 @@ describe("generic native component lifetime", () => {
         columns: columns.value,
         rowKey: (row: Row) => row.id,
         features,
-        urlSync: false,
       })
     );
     const activate = find(view.host, part("edit-cell-activate"));

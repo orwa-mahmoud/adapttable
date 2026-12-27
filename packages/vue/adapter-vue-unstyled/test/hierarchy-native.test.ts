@@ -11,10 +11,12 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { grouping } from "../src/grouping";
 import { nestedTable, rowDetail } from "../src/row-detail";
 import { selection } from "../src/selection";
 import { tree } from "../src/tree";
+import { click, mountNative, tick } from "./filter-editing-helpers";
 interface Row {
   id: string;
   name: string;
@@ -36,7 +38,6 @@ const base = (): DataTableProps<Row> => ({
   data: rows,
   columns,
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: false,
   searchable: false,
 });
@@ -80,6 +81,7 @@ describe("native hierarchy contributions", () => {
       const view = mount({
         forceMobile: mobile,
         features: [
+          cards(),
           selection(),
           grouping<Row>("team", {
             groupFooters: true,
@@ -133,6 +135,7 @@ describe("native hierarchy contributions", () => {
       const view = mount({
         forceMobile: mobile,
         features: [
+          cards(),
           selection({
             selectedIds,
             onSelectionChange: update,
@@ -165,6 +168,7 @@ describe("native hierarchy contributions", () => {
         {
           forceMobile: mobile,
           features: [
+            cards(),
             tree<Row>({ getParentId: (row) => row.parent }),
             rowDetail<Row>((row) => h("aside", `Details for ${row.name}`)),
           ],
@@ -305,7 +309,6 @@ describe("native hierarchy contributions", () => {
                 columns: [{ key: "name" }],
                 data: [{ id: `child-${row.id}`, name: `Child of ${row.name}` }],
                 rowKey: (child) => child.id,
-                urlSync: false,
                 searchable: false,
               }),
           }),
@@ -327,6 +330,7 @@ describe("native hierarchy contributions", () => {
         ...base(),
         forceMobile: mobile,
         features: [
+          cards(),
           grouping("team"),
           rowDetail<Row>((row) => h("p", `Details for ${row.name}`)),
         ],
@@ -370,4 +374,30 @@ it("requires the native grouping contribution instead of drawing a hidden fallba
   );
   app.unmount();
   root.remove();
+});
+
+it("starts from the rows whose parent is null", async () => {
+  interface Folder {
+    readonly id: string;
+    readonly name: string;
+    readonly parentId: string | null;
+  }
+  const folders: readonly Folder[] = [
+    { id: "src", name: "src", parentId: null },
+    { id: "index", name: "index.ts", parentId: "src" },
+  ];
+  const { host } = mountNative(() =>
+    h(DataTable<Folder>, {
+      data: folders,
+      columns: [{ key: "name" }],
+      rowKey: (row: Folder) => row.id,
+      searchable: false,
+      forceMobile: false,
+      features: [tree<Folder>({ getParentId: (row) => row.parentId })],
+    })
+  );
+  await tick();
+  expect(host.querySelectorAll("tbody tr")).toHaveLength(1);
+  await click(host, "tree-toggle");
+  expect(host.querySelectorAll("tbody tr")).toHaveLength(2);
 });

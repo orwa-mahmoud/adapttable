@@ -8,7 +8,13 @@ import {
   type SavedViewsControllerOptions,
   type SavedViewsState,
 } from "@adapttable/angular";
-import type { SavedViewsSlotProps } from "@adapttable/angular/adapter";
+import {
+  AdaptFieldEscape,
+  isComposingKey,
+  keepFocusNear,
+  savedViewsErrorText,
+  type SavedViewsSlotProps,
+} from "@adapttable/angular/adapter";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -30,15 +36,24 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
  * @internal
  */
 @Component({
+  imports: [AdaptFieldEscape],
   selector: "adapt-saved-views-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: `
+    @media (max-width: 767px) {
+      button[data-adapttable-part="views-delete"] {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `
     @let l = props().labels;
     <div #root data-adapttable-part="views-menu" style="position: relative">
       <button
         #trigger
         type="button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         data-adapttable-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
@@ -48,12 +63,19 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         {{ l.savedViews }}
       </button>
       @if (popover.open()) {
-        <div #panel data-adapttable-part="views-panel" [style]="panelStyle">
+        <div
+          #panel
+          role="dialog"
+          [attr.aria-label]="l.savedViews"
+          data-adapttable-part="views-panel"
+          [style]="panelStyle"
+        >
           @for (view of views()?.views() ?? []; track view.name) {
             <div data-adapttable-part="views-row" [style]="rowStyle">
               <button
                 type="button"
                 data-adapttable-part="views-item"
+                style="flex: 1 1 auto; min-width: 0; justify-content: flex-start; text-align: start"
                 (click)="apply(view.name)"
               >
                 {{ view.name }}
@@ -62,13 +84,17 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                 type="button"
                 data-adapttable-part="views-delete"
                 [attr.aria-label]="l.deleteView + ': ' + view.name"
-                (click)="views()?.remove(view.name)"
+                [disabled]="view.readOnly === true"
+                (click)="remove(view.name)"
               >
                 ×
               </button>
             </div>
           }
           <hr data-adapttable-part="views-divider" />
+          @if (errorText(); as text) {
+            <p role="alert" data-adapttable-part="views-error">{{ text }}</p>
+          }
           <div data-adapttable-part="views-save-row" [style]="rowStyle">
             <input
               data-adapttable-part="views-input"
@@ -76,6 +102,9 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
               [attr.placeholder]="l.viewName"
               [value]="name()"
               (input)="name.set($any($event.target).value)"
+              [adaptFieldEscape]="name() !== ''"
+              (fieldEscape)="name.set('')"
+              (keydown.enter)="saveOnEnter($event)"
             />
             <button
               type="button"
@@ -106,6 +135,10 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected readonly trimmed = computed(() => this.name().trim());
   /** The views, once the props say where they are kept. */
   protected readonly views = signal<SavedViewsState | undefined>(undefined);
+  /** Said in the menu while the last change to the views was not kept. */
+  protected readonly errorText = computed(() =>
+    savedViewsErrorText(this.views()?.error(), this.props().labels)
+  );
 
   private readonly injector = inject(Injector);
   private readonly root = viewChild<ElementRef<HTMLElement>>("root");
@@ -132,6 +165,20 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected apply(name: string): void {
     this.views()?.apply(name);
     this.popover.close();
+    // The pressed view goes away with the panel.
+    this.trigger()?.nativeElement.focus();
+  }
+
+  protected remove(name: string): void {
+    keepFocusNear("views-panel", this.injector);
+    this.views()?.remove(name);
+  }
+
+  /** Enter saves, except where it picks a word in an input method. */
+  protected saveOnEnter(event: Event): void {
+    if (isComposingKey(event)) return;
+    event.preventDefault();
+    if (this.trimmed() !== "") this.save();
   }
 
   protected save(): void {

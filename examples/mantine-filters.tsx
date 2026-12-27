@@ -1,7 +1,10 @@
 import "@mantine/core/styles.css";
 
 import { DataTable } from "@adapttable/mantine";
+import { cards } from "@adapttable/mantine/cards";
 import { filters } from "@adapttable/mantine/filters";
+import { search } from "@adapttable/mantine/search";
+import { urlState } from "@adapttable/mantine/url-state";
 import { MantineProvider } from "@mantine/core";
 
 interface Invoice {
@@ -49,6 +52,9 @@ export function MantineFiltersExample() {
         ]}
         rowKey={(r) => r.id}
         features={[
+          urlState(),
+          search(),
+          cards(),
           filters<Invoice>([
             { key: "amount", type: "numberRange", label: "Amount" },
           ]),

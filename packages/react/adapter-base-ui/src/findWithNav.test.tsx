@@ -40,7 +40,7 @@ function table(navigable = true) {
       data={ROWS}
       columns={COLS}
       rowKey={(r) => r.id}
-      urlSync={false}
+
       forceMobile={false}
       tableLabel="People"
       classNames={{ table: "navigation-table" }}

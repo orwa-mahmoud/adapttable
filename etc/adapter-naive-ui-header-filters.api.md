@@ -8,6 +8,7 @@ import { FilterHeaderControlOptions } from '@adapttable/vue/adapter';
 import { FilterHeaderControlProps } from '@adapttable/vue/adapter';
 import { FilterHeaderRowProps } from '@adapttable/vue/adapter';
 import { HeaderFilterOptions } from '@adapttable/vue/adapter';
+import { HeaderFiltersOptions } from '@adapttable/vue/features';
 import { PublicProps } from 'vue';
 import { StaticTableFeature } from '@adapttable/vue';
 import { VNode } from 'vue';
@@ -73,7 +74,9 @@ export const FilterHeaderRow: typeof __VLS_export$1;
 export { FilterHeaderRowProps }
 
 // @public (undocumented)
-export function headerFilters(): StaticTableFeature;
+export function headerFilters(options?: HeaderFiltersOptions): StaticTableFeature;
+
+export { HeaderFiltersOptions }
 
 // @public (undocumented)
 export const NaiveHeaderFilter: typeof __VLS_export;

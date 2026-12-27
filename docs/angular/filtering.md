@@ -14,6 +14,7 @@ installation and kit setup.
 import { Component } from "@angular/core";
 import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { filters } from "@adapttable/angular-unstyled/filters";
 
 interface Person {
@@ -32,7 +33,6 @@ interface Person {
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features"
-      urlKey="people"
     />
   `,
 })
@@ -50,7 +50,7 @@ export class People {
     { key: "budget", filter: "numberRange" },
   ];
   readonly rowKey = (row: Person) => row.id;
-  readonly features = [filters<Person>()];
+  readonly features = [urlState({ key: "people" }), filters<Person>()];
 }
 ```
 
@@ -147,7 +147,7 @@ and the six widgets: `textFilterWidget`, `booleanFilterWidget`,
 `selectFilterWidget`, `multiSelectFilterWidget`, `checklistFilterWidget` and
 `rangeFilterWidget`. A filter whose widget was not composed throws when its
 field draws, naming the filter and the widget to add. A type registered with
-its own `render` draws that, whatever was composed. Measured 2026-11-18 on the
+its own `render` draws that, whatever was composed. Measured 2026-12-26 on the
 native kit, a table with text filters only is 4.8 KiB (min+gzip) lighter than
 one with every widget.
 
@@ -167,12 +167,15 @@ available with mobile cards. Supply `[labels]` and `dir="rtl"` for translated co
 direction-aware placement, and `[locale]` so the choices of an `"auto"`
 select filter read the locale's field.
 
+When no row matches and [header filters](./header-filters.md) are on, the header
+and its open filter stay, with the empty view below them.
+
 Filters, operators and the nested tree participate in [URL state](./url-state.md)
 and [saved views](./saved-views.md). Removing a chip removes its own value;
 Clear all clears both simple filters and the tree. `[onClearFilters]` is told
 after any clear (a chip strip's Clear all, the drawer, or the no-results view)
-once the table has cleared. Feature definitions and
-overlay mode are configured before table initialization.
+once the table has cleared. Bind a new feature list to change the
+definitions or the overlay mode.
 
 Continue with [header filters](./header-filters.md), the
 [AND/OR builder](./filter-tree.md), or

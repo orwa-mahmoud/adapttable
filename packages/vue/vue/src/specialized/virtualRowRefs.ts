@@ -1,4 +1,4 @@
-import type { RowPairMeasureController } from "@adapttable/core/binding";
+import type { RowPairMeasureController } from "@adapttable/core/window";
 
 import type { ElementRef } from "../attrs";
 
@@ -10,6 +10,8 @@ interface RefOwner {
   readonly index: number;
   readonly row: ElementRef<Element>;
   readonly detail: ElementRef<Element>;
+  /** Made while the window measured, so a node it was given is attached. */
+  readonly live: boolean;
   seen: number;
 }
 interface Attachment {
@@ -52,11 +54,16 @@ export class VirtualRowRefs {
   ): ElementRef<Element> {
     const cache = layout === "desktop" ? this.#desktop : this.#mobile;
     let owner = cache.get(key);
-    if (owner?.index !== index) {
+    // A ref handed out before the window measures drops its node, and a kit's
+    // own element calls a ref it already called for no redraw: once the window
+    // is live, the slot takes a new one.
+    const live = this.#active();
+    if (owner?.index !== index || (live && !owner.live)) {
       const next: RefOwner = {
         layout,
         key,
         index,
+        live,
         seen: this.#projection,
         row: (node) => this.#receive(next, "row", node),
         detail: (node) => this.#receive(next, "detail", node),

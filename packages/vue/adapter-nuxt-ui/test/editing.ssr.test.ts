@@ -26,7 +26,6 @@ it.each(["cell", "row", "batch"] as const)(
           data: [{ id: "a", name: "Ada" }],
           columns: [{ key: "name", editable: true }],
           rowKey: (row) => row.id,
-          urlSync: false,
           forceMobile: false,
           dir: "rtl",
           features: [feature],

@@ -19,6 +19,7 @@ import {
   type TableAssistantProps,
 } from "../src/assistant";
 import { shadcnAssistantControls } from "../src/assistant/controls";
+import { cards } from "../src/cards";
 
 const stops: (() => void)[] = [];
 afterEach(() => {
@@ -191,7 +192,6 @@ it("renders the registered assistant feature with the table's class context and 
       columns: [{ key: "name" }],
       rowKey: (row) => row.id,
       forceMobile: false,
-      urlSync: false,
       features: [tableAssistant()],
       assistant: {
         assistant,
@@ -406,6 +406,7 @@ it("keeps a rejected host draft visible, preserves multiline editing, and expose
   await flush();
   const stop = element<HTMLButtonElement>(part("assistant-stop"));
   expect(stop.getAttribute("data-slot")).toBe("button");
+  expect(stop.tagName).toBe("BUTTON");
   stop.click();
   expect(assistant.value.stop).toHaveBeenCalledTimes(1);
   expect(
@@ -462,12 +463,12 @@ it("renders registered approval controls from the table-owned proposal and handl
       columns: [{ key: "name" }],
       rowKey: (row) => row.id,
       forceMobile: true,
-      urlSync: false,
       classNames: {
         agentApproval: "consumer-review",
         agentApprovalButton: "consumer-approval-button",
       },
       features: [
+        cards(),
         agentApproval(),
         {
           id: "host-proposal",
@@ -532,7 +533,12 @@ it("maps assistant variants and icon-only controls to genuine shadcn buttons wit
   expect(primary.getAttribute("data-size")).toBe("icon");
   expect(primary.getAttribute("aria-label")).toBe("Approve");
   expect(primary.getAttribute("aria-expanded")).toBe("true");
-  expect(primary.title).toBe("Approve proposal");
+  primary.dispatchEvent(new MouseEvent("pointerenter"));
+  await vi.waitFor(() =>
+    expect(
+      document.querySelector('[data-slot="tooltip-content"]')?.textContent
+    ).toContain("Approve proposal")
+  );
   expect(primary.textContent).toBe("✓");
   expect(primary.classList.contains("consumer-icon")).toBe(true);
   primary.click();
@@ -544,5 +550,5 @@ it("maps assistant variants and icon-only controls to genuine shadcn buttons wit
   expect(element(part("test-icon-fallback")).textContent).toBe(
     "Fallback label"
   );
-  expect(host.querySelectorAll('[data-slot="button"]')).toHaveLength(3);
+  expect(host.querySelectorAll("button[data-variant]")).toHaveLength(3);
 });

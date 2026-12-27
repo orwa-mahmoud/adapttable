@@ -51,7 +51,6 @@ const action = (_name: string): void => undefined;
     :features="features"
     :class-names="names"
     :searchable="false"
-    :url-sync="false"
     default-density="comfortable"
   />
   <SavedViewsPanel

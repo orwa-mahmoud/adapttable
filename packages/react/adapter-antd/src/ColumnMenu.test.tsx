@@ -240,7 +240,7 @@ describe("antd ColumnMenu", () => {
 
     // The standard eye toggle targets the reserved "actions" layout key.
     const eye = byLabel("Hide column: Actions");
-    expect(eye).toHaveAttribute("aria-pressed", "true");
+    expect(eye).toHaveAttribute("data-active");
     fireEvent.click(eye);
     expect(layout.toggleVisible).toHaveBeenCalledWith("actions");
 
@@ -288,7 +288,7 @@ describe("antd ColumnMenu", () => {
     fireEvent.click(screen.getByRole("button", { name: "Columns" }));
     await screen.findByText("Reset columns");
     const eye = byLabel("Show column: Actions");
-    expect(eye).toHaveAttribute("aria-pressed", "false");
+    expect(eye).not.toHaveAttribute("data-active");
     fireEvent.click(eye);
     expect(layout.toggleVisible).toHaveBeenCalledWith("actions");
   });
@@ -344,12 +344,9 @@ describe("antd ColumnMenu", () => {
 
     // The hidden column's eye toggle offers to show it.
     const hiddenEye = byLabel("Show column: Bravo");
-    expect(hiddenEye).toHaveAttribute("aria-pressed", "false");
+    expect(hiddenEye).not.toHaveAttribute("data-active");
     // A visible column's eye toggle offers to hide it.
-    expect(byLabel("Hide column: Alpha")).toHaveAttribute(
-      "aria-pressed",
-      "true"
-    );
+    expect(byLabel("Hide column: Alpha")).toHaveAttribute("data-active");
 
     fireEvent.click(hiddenEye);
     expect(layout.toggleVisible).toHaveBeenCalledWith("b");

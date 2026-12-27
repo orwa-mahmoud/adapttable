@@ -214,3 +214,35 @@ describe("FilterPanel motion", () => {
     expect(panel()).toBeNull();
   });
 });
+
+describe("a modal over the drawer", () => {
+  it("keeps its own Escape and Tab", () => {
+    const onClose = vi.fn();
+    render(
+      <>
+        <FilterPanel
+          open
+          onClose={onClose}
+          filters={<div>filters</div>}
+          activeFilterCount={0}
+          labels={defaultLabels}
+          classNames={{}}
+        />
+        <div role="dialog" aria-modal="true" aria-label="Over">
+          <input
+            aria-label="over"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") event.preventDefault();
+            }}
+          />
+        </div>
+      </>
+    );
+    const field = document.querySelector<HTMLElement>('[aria-label="over"]')!;
+    act(() => field.focus());
+    fireEvent.keyDown(field, { key: "Tab" });
+    expect(field).toHaveFocus();
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});

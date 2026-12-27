@@ -3,7 +3,9 @@
  * The binding owns destination policy; dismissal cancels only its pending move.
  */
 import {
-  restoreFocusSoon,
+  AdaptMenuKeys,
+  AdaptPanelFocus,
+  injectRowMoveMenuSession,
   type RowMoveMenuSlotProps,
 } from "@adapttable/angular/adapter";
 import { DOCUMENT } from "@angular/common";
@@ -25,7 +27,14 @@ import { NzTypographyModule } from "ng-zorro-antd/typography";
 /** Nested-row destination menu and confirmation, drawn with NG-ZORRO. @public */
 @Component({
   selector: "adapt-row-move-menu",
-  imports: [NzButtonModule, NzCardModule, NzPopoverModule, NzTypographyModule],
+  imports: [
+    AdaptMenuKeys,
+    AdaptPanelFocus,
+    NzButtonModule,
+    NzCardModule,
+    NzPopoverModule,
+    NzTypographyModule,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
@@ -64,6 +73,8 @@ import { NzTypographyModule } from "ng-zorro-antd/typography";
         [attr.role]="p.confirmation ? null : 'menu'"
         [attr.aria-label]="p.confirmation ? null : p.label"
         data-adapttable-part="row-move-menu-content"
+        adaptMenuKeys
+        adaptPanelFocus
         style="display: flex; flex-direction: column; gap: 4px; min-width: 12rem"
         (click)="$event.stopPropagation()"
       >
@@ -78,10 +89,11 @@ import { NzTypographyModule } from "ng-zorro-antd/typography";
             <span nz-typography>{{ confirmation.description }}</span>
             <div style="display: flex; justify-content: flex-end; gap: 8px">
               <button
+                adaptPanelFocus
                 nz-button
                 nzSize="small"
                 type="button"
-                (click)="finish(confirmation.onCancel)"
+                (click)="session.finish(confirmation.onCancel)"
               >
                 <span>{{ confirmation.cancelLabel }} </span>
               </button>
@@ -90,7 +102,7 @@ import { NzTypographyModule } from "ng-zorro-antd/typography";
                 nzSize="small"
                 nzType="primary"
                 type="button"
-                (click)="finish(confirmation.onConfirm)"
+                (click)="session.finish(confirmation.onConfirm)"
               >
                 <span>{{ confirmation.confirmLabel }} </span>
               </button>
@@ -108,7 +120,7 @@ import { NzTypographyModule } from "ng-zorro-antd/typography";
               [attr.title]="item.disabledReason ?? null"
               data-adapttable-part="row-move-menu-item"
               style="display: block; width: 100%; height: auto; min-height: 2.75rem; text-align: start; white-space: normal"
-              (click)="select(item.onSelect)"
+              (click)="session.select(item.onSelect)"
             >
               <span nz-typography>{{ item.label }}</span>
               @if (item.disabledReason; as reason) {
@@ -135,6 +147,17 @@ export class AdaptRowMoveMenu {
     ElementRef<HTMLButtonElement>
   >("trigger", { read: ElementRef });
   private readonly panel = viewChild<ElementRef<HTMLElement>>("panel");
+
+  /** One answer to a question, however the menu closes. */
+  protected readonly session = injectRowMoveMenuSession({
+    props: this.props,
+    close: () => {
+      this.open.set(false);
+    },
+    trigger: () => this.trigger()?.nativeElement,
+    // The open menu hears the key itself, below.
+    takesEscape: () => false,
+  });
 
   constructor() {
     effect(() => {
@@ -173,6 +196,7 @@ export class AdaptRowMoveMenu {
         ? "rtl"
         : "ltr"
     );
+    this.session.openChanged(true);
     this.open.set(true);
   }
 
@@ -185,28 +209,9 @@ export class AdaptRowMoveMenu {
     if (!visible && this.open()) this.dismiss();
   }
 
-  protected select(action: () => void): void {
-    action();
-    setTimeout(() => {
-      if (!this.props().confirmation) this.close();
-    }, 0);
-  }
-
-  protected finish(action: () => void): void {
-    action();
-    this.close();
-  }
-
   private dismiss(): void {
-    this.props().confirmation?.onCancel();
-    this.close();
-  }
-
-  private close(): void {
-    this.open.set(false);
-    const trigger = this.trigger()?.nativeElement ?? null;
-    queueMicrotask(() => {
-      restoreFocusSoon(trigger);
-    });
+    this.session.finish(
+      this.props().confirmation?.onCancel ?? (() => undefined)
+    );
   }
 }

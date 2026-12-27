@@ -4,7 +4,6 @@ import {
   inject,
   type InjectionKey,
   onMounted,
-  type PropType,
   provide,
   shallowRef,
   Teleport,
@@ -45,11 +44,7 @@ const ArkPortal = defineComponent(
   },
   {
     name: "ArkPortal",
-    props: {
-      to: {
-        type: [String, Object] as PropType<(HTMLElement | string) | undefined>,
-      },
-    },
+    props: ["to"],
     inheritAttrs: false,
   }
 );

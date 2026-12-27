@@ -25,7 +25,6 @@ it("uses one guarded shell-and-host flush chain for feature captures and apply",
       data: [{ id: "one" }],
       columns: [{ key: "id" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       features: [
         {
           id: "test-flusher",
@@ -82,7 +81,6 @@ it("does not invoke a host flusher or capture after shell flushing removes the f
       data: [{ id: "one" }],
       columns: [{ key: "id" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       features,
     })
   );

@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * The checklist's native controls: search box, button and checkbox. Native
  * is this kit's kit.

@@ -43,10 +43,30 @@ export function useElementRef<TElement extends Element>(
     active = false;
     release();
   });
-  watch([target, owner], reconcile, { immediate: true, flush: "post" });
-  // Public component roots can change without changing instance identity.
-  if (getCurrentInstance()) {
-    onMounted(reconcile);
-    onUpdated(reconcile);
+  const follow = () =>
+    watch([target, owner], reconcile, { immediate: true, flush: "post" });
+  if (!getCurrentInstance()) {
+    // A bare scope has no update to hear of an owner from.
+    follow();
+    return;
   }
+  // A component's owner arrives with its props, and a change of props ends
+  // in an update. So there is nothing to follow until an owner is there:
+  // a table of many wrapped cells and controls, none of which was asked for
+  // its element, makes no watcher for any of them.
+  let following = false;
+  const update = () => {
+    if (!following && owner()) {
+      following = true;
+      follow();
+    }
+    // Public component roots can change without changing instance identity.
+    reconcile();
+  };
+  if (owner()) {
+    following = true;
+    follow();
+  }
+  onMounted(update);
+  onUpdated(update);
 }

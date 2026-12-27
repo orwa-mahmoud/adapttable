@@ -81,7 +81,6 @@ function stubReorder(
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [defaults]="{ limit: 10 }"
       [features]="features"
       [paginationMode]="paginationMode()"

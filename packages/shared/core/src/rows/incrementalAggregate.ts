@@ -3,8 +3,9 @@
  * would compute, updated from the rows a patch touched instead of a full
  * walk of the set.
  *
- * Custom aggregators and a dirty min/max (the old extremum left the set)
- * fall back to a rescan of the rows the total describes. That is still
+ * Custom aggregators, a dirty min/max (the old extremum left the set) and a
+ * sum of fractions, which subtracting leaves a remainder in, fall back to a
+ * rescan of the rows the total describes. That is still
  * the group or the filtered set, not the unfiltered source.
  */
 import {
@@ -25,13 +26,15 @@ import type { DisplayValue } from "../display";
 interface ColumnAcc {
   kind: AggregateName | "custom";
   sum: number;
+  /** Every number added so far, and their sum, is a whole one held exactly. */
+  exact: boolean;
   numericCount: number;
   presentCount: number;
   min: number | undefined;
   max: number | undefined;
   minResult: AggregateOrderedValue;
   maxResult: AggregateOrderedValue;
-  /** The old min or max left; `read` must rescan. */
+  /** The old min or max left, or the sum is not exact; `read` must rescan. */
   dirty: boolean;
 }
 
@@ -81,6 +84,7 @@ export function createIncrementalAggregate<TRow>(
       acc: {
         kind: kind ?? "custom",
         sum: 0,
+        exact: true,
         numericCount: 0,
         presentCount: 0,
         min: undefined,
@@ -153,6 +157,8 @@ export function movedIncrementalAggregate<TRow>(
   };
   for (const row of left) removeAggregateRow(next, row);
   for (const row of entered) addAggregateRow(next, row);
+  // Rows can enter anywhere, and fractions add up differently in each order.
+  for (const { acc } of next.bindings) acc.dirty ||= !acc.exact;
   return next;
 }
 
@@ -224,10 +230,8 @@ function applyValue(
   if (n === undefined) return;
   acc.sum += sign * n;
   acc.numericCount += sign;
-  if (sign === -1 && acc.numericCount <= 0) {
-    acc.sum = 0;
-    acc.numericCount = 0;
-  }
+  acc.exact &&= Number.isSafeInteger(n) && Number.isSafeInteger(acc.sum);
+  if (sign === -1) acc.dirty ||= !acc.exact;
 }
 
 function applyOrdered(
@@ -266,6 +270,7 @@ function rescan<TRow>(
 ): void {
   for (const { acc } of state.bindings) {
     acc.sum = 0;
+    acc.exact = true;
     acc.numericCount = 0;
     acc.presentCount = 0;
     acc.min = undefined;

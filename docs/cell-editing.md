@@ -65,13 +65,13 @@ export function People() {
 - **Opt-in.** `editing()` is the switch. Without it, cells stay plain display
   (package DNA: nothing is pushed on the developer).
 - **Per-column.** `editable` is `true`, `false`, or `(row) => boolean`. The
-  editor defaults to `"text"`; use `"number"` or
-  `{ type: "select", options }` for the other kits.
-- **Keyboard.** Double-click / Enter / F2 begins; Enter commits; Escape
+  editor defaults to `"text"`; [the editor set](#the-editor-set) lists the
+  others.
+- **Keyboard.** A double-click anywhere in the cell, Enter or F2 begins; Enter commits; Escape
   cancels and restores focus; Tab / Shift+Tab commits and advances to the
   next editable cell.
 - **One click.** `editing(handler, { editActivation: "click" })` opens a
-  cell's editor on the first click, the way a form field does — right for a
+  cell's editor on the first click anywhere in it, the way a form field does — right for a
   table people mostly edit. The default, `"doubleClick"`, keeps a single click
   for selecting the cell. Enter and F2 open the editor either way.
 - **One-way data flow.** The commit payload is
@@ -180,8 +180,8 @@ nine hand-built pickers.
 
 **Dates commit strings, not `Date` objects.** `"2026-08-13"` is a day; a `Date`
 is an instant in a timezone the reader never chose, and converting to one moves
-the day for most of the world. A column storing a `Date` still seeds its editor
-correctly — the local parts are read off it — and `parseValue` turns the committed
+the day for most of the world. A column storing a `Date` seeds its editor with
+the day and time the table shows for it, and `parseValue` turns the committed
 string back into whatever you store.
 
 **A boolean commits on the tick.** A checkbox has one gesture, so waiting for
@@ -324,7 +324,7 @@ with the draft.
 Both levels may be async — "is this SKU real" is a request. The editor stays open
 and carries `aria-busy` while the check runs, and a newer draft supersedes an
 older check, so a stale answer can never mark a value the reader has already
-changed. A column with no validator commits synchronously, exactly as before.
+changed. A column with no validator commits synchronously.
 
 ## Saving, and what happens when it fails
 
@@ -395,7 +395,8 @@ Each row grows an **Edit** control; opening one turns every editable column of
 that row into its editor at once, seeded from the row. **Save** hands over one
 patch of only the fields that actually changed — an untouched row reports
 nothing at all — and **Cancel** throws the drafts away. Enter and Escape do the
-same from any field, because in row mode the unit is the row.
+same from any field, because in row mode the unit is the row. Each field is
+named for its column, such as "Edit cell: Price".
 
 Only one row is open at a time: opening another closes the first. The same
 editors, the same `parseValue`, the same column-level `editable` predicate. The
@@ -625,6 +626,9 @@ import { dirtyIndicators, editing } from "@adapttable/mantine/editing";
 <DataTable {...props} features={[editing(save), dirtyIndicators()]} />;
 ```
 
+A row saved from its form and a batch mark the same way: each cell they change
+is marked when the save starts.
+
 A mark clears when the save **resolves**, and stays when it fails: the value is
 still at risk until the reader undoes it or tries again. A rollback clears it too,
 since the value it belonged to is gone. Nothing clears on a timer — a mark that
@@ -663,8 +667,9 @@ its `title`).
 
 `useCellEditing`, `EditableCellGate` and the `MultiSelectEditor*` exports come
 from `@adapttable/react`; `isCellEditable`, `hasEditableColumns`,
-`parseCellEditValue`, `resolveCellEditor` and `resolveCommitValue` from
-`@adapttable/core`; `editorValidationProps` from `@adapttable/react/adapter`.
+`parseCellEditValue` and `resolveCellEditor` from `@adapttable/core/editing`;
+`resolveCommitValue` from `@adapttable/core/binding`; `editorValidationProps`
+from `@adapttable/react/adapter`.
 
 | Export                                                                                                                   | Purpose                                                                                                   |
 | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
@@ -693,27 +698,43 @@ position, open rows, and sometimes their selection.
 helper is how a [realtime feed](./realtime.md) lands:
 
 ```tsx
-import { applyRowPatches, updateRow, removeRow } from "@adapttable/core";
+import { applyRowPatches, updateRow } from "@adapttable/core";
+import { type ColumnDef, DataTable } from "@adapttable/mantine";
 import { editing } from "@adapttable/mantine/editing";
+import { useState } from "react";
 
-const [rows, setRows] = useState(initial);
+interface Person {
+  id: string;
+  name: string;
+}
+
+const columns: ColumnDef<Person>[] = [{ key: "name", editable: true }];
 const byId = (row: Person) => row.id;
 
-<DataTable
-  data={rows}
-  columns={columns}
-  rowKey={byId}
-  features={[
-    editing((row, key, value) =>
-      setRows((current) =>
-        applyRowPatches(current, [updateRow(byId(row), { [key]: value })], byId)
-      )
-    ),
-  ]}
-/>;
+export function People({ initial }: { initial: Person[] }) {
+  const [rows, setRows] = useState(initial);
+  return (
+    <DataTable
+      data={rows}
+      columns={columns}
+      rowKey={byId}
+      features={[
+        editing((row, key, value) =>
+          setRows((current) =>
+            applyRowPatches(
+              current,
+              [updateRow(byId(row), { [key]: value })],
+              byId
+            )
+          )
+        ),
+      ]}
+    />
+  );
+}
 ```
 
-Four builders — `insertRow`, `updateRow`, `upsertRow`, `removeRow` — and a
+Five builders — `insertRow`, `updateRow`, `upsertRow`, `removeRow`, `rekeyRow` — and a
 batch is just an array, applied in order, so a later patch acts on what an
 earlier one did.
 
@@ -734,8 +755,8 @@ and a patch never changes the id of a row it did not touch.
 your data and this does not make it start.
 
 The patch shapes are exported for code that builds them dynamically:
-`RowPatch` is the union, with `InsertPatch`, `UpdatePatch`, `UpsertPatch` and
-`RemovePatch` as its members.
+`RowPatch` is the union, with `InsertPatch`, `UpdatePatch`, `UpsertPatch`,
+`RemovePatch` and `RekeyPatch` as its members.
 
 ## Notes
 
@@ -777,8 +798,21 @@ toast, whatever you wrapped around editing, all run on the way back exactly as
 they ran on the way out.
 
 **One gesture is one entry.** A paste of two hundred cells undoes in a single
-press, as does a fill; an inline edit is a gesture of one. Fifty gestures are
+press, as does a fill, a row saved with `rowEditing()` or a batch saved with
+`batchEditing()`; an inline edit is a gesture of one. A row or batch save goes
+back cell by cell through `editing()`, so compose it beside them: without it
+their saves are not recorded. Fifty gestures are
 kept by default — pass `{ depth: 200 }` to keep more.
+
+**Only what your handler accepted is recorded.** When the handler returns a
+promise, the edit joins the history once it resolves; a rejected save leaves
+nothing to undo. An undo or redo your handler rejects stays available, so the
+reader can try again. A row that got a new id through
+[`rekeyRow`](./realtime.md#row-identity) keeps its history: the undo is sent with
+the row as it is now.
+
+The value put back is the one the cell was edited from: `editValue` read through
+`parseValue`, else `sortValue`, else the value at the column's `key`.
 
 The keys live on the grid, so they need `cellNavigation()`. For visible
 controls, compose `undoRedoButtons()` beside `editHistory()`: Undo and Redo sit

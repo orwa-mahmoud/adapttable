@@ -7,10 +7,17 @@
  */
 import {
   createNeutralTable,
+  defaultFilterRegistry,
+  type FilterDef,
+  type FilterTypeSpec,
   type NeutralTable,
   revisionToken,
 } from "@adapttable/core";
-import type { TableRuntime, TableRuntimeView } from "@adapttable/core/binding";
+import {
+  type TableRuntime,
+  type TableRuntimeView,
+  withFilterType,
+} from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
 import { describe, expect, it, type Mock, vi } from "vitest";
 
@@ -107,7 +114,7 @@ function wiredQuery(patch: Partial<Query> = {}): Query {
     setPage: vi.fn(),
     setLimit: vi.fn(),
     setSearch: vi.fn(),
-    setSort: vi.fn(),
+    setSortLevels: vi.fn(),
     ...patch,
   };
 }
@@ -122,8 +129,7 @@ function wiredView(patch: Partial<TableRuntimeView> = {}): TableRuntimeView {
       total: 60,
       defaultLimit: 10,
       search: "ada",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
       extra: { team: ["Core"] },
       setExtras: vi.fn(),
       clearExtras: vi.fn(),
@@ -499,8 +505,7 @@ describe("the observation a session reads", () => {
       hasColumnOrder: true,
       hasSelection: true,
       search: "ada",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
       groupBy: ["team"],
       filters: { team: ["Core"] },
       pinnedColumns: { name: "start" },
@@ -573,7 +578,7 @@ describe("the observation a session reads", () => {
       hasEdit: false,
       source: { fullDataset: false, totalCount: "loaded" },
     });
-    expect(observation.sortBy).toBeUndefined();
+    expect(observation.sortLevels).toBeUndefined();
     expect(observation.groupBy).toBeUndefined();
     expect(observation.pinnedColumns).toBeUndefined();
     expect(observation.filters).toBeUndefined();
@@ -664,8 +669,7 @@ describe("the observation a session reads", () => {
       page: 2,
       limit: 25,
       search: "ada",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
       groupBy: ["team"],
       filters: { team: ["Core"] },
       pinnedColumns: { name: "start" },
@@ -861,15 +865,21 @@ describe("view operations through the runtime's own setters", () => {
     );
 
     const search = await run(session, "view.setSearch", { query: "grace" });
-    const sort = await run(session, "view.setSort", {
-      key: "name",
-      dir: "asc",
+    const sort = await run(session, "view.setSortLevels", {
+      levels: [
+        {
+          key: "name",
+          dir: "asc",
+        },
+      ],
     });
     const page = await run(session, "view.setPage", { page: 1, limit: 10 });
 
     expect([search.ok, sort.ok, page.ok]).toEqual([true, true, true]);
     expect(query.setSearch).toHaveBeenCalledWith("grace");
-    expect(query.setSort).toHaveBeenCalledWith("name", "asc");
+    expect(query.setSortLevels).toHaveBeenCalledWith([
+      { key: "name", dir: "asc" },
+    ]);
     expect(query.setLimit).toHaveBeenCalledWith(10);
     expect(query.setPage).toHaveBeenCalledWith(1);
     expect(flush).toHaveBeenCalledTimes(4);
@@ -894,7 +904,12 @@ describe("view operations through the runtime's own setters", () => {
   it("refuses a query operation the runtime does not wire", async () => {
     const { session } = probed({}, bareView());
 
-    for (const member of ["setPage", "setLimit", "setSearch", "setSort"]) {
+    for (const member of [
+      "setPage",
+      "setLimit",
+      "setSearch",
+      "setSortLevels",
+    ]) {
       const result = await callApply(session, member, 1);
       expect(result.ok).toBe(false);
       expect(result.error?.message).toBe(`${member} is not wired`);
@@ -1014,6 +1029,43 @@ describe("filters through the live query", () => {
     expect(flush).toHaveBeenCalled();
   });
 
+  it("writes a condition the way the host's own filter type stores it", async () => {
+    const skills: FilterDef = { key: "skills", type: "tags", label: "Skills" };
+    const tags: FilterTypeSpec = {
+      type: "tags",
+      widget: "text",
+      ops: ["any", "all"],
+      defaultOp: "any",
+      stateKeys: (def) => [def.key, `${def.key}Mode`],
+      match: () => true,
+      chips: () => ({}),
+      conditionToExtra: (def, condition) => ({
+        [def.key]: [condition.value].flat().join(","),
+        [`${def.key}Mode`]: condition.op,
+      }),
+    };
+    const view = wiredView({
+      filterDefs: [skills],
+      filterRegistry: withFilterType(defaultFilterRegistry, tags),
+    });
+    const { session } = probed({}, view, ["filters"]);
+    const stored = { skills: "React,Vue", skillsMode: "all" };
+    const condition = { key: "skills", op: "all", value: ["React", "Vue"] };
+
+    const listed = await run(session, "view.setFilters", {
+      filters: [condition],
+    });
+    const single = await run(session, "view.setFilters", {
+      filters: condition,
+    });
+
+    expect(listed.error).toBeUndefined();
+    expect(listed.result).toMatchObject({ filters: stored });
+    expect(single.result).toMatchObject({ filters: stored });
+    expect(view.query?.setExtras).toHaveBeenNthCalledWith(1, stored);
+    expect(view.query?.setExtras).toHaveBeenNthCalledWith(2, stored);
+  });
+
   it("clears through a query that can only clear", async () => {
     const clearExtras = vi.fn();
     const { session } = probed(
@@ -1125,6 +1177,38 @@ describe("rows read and resolved from the runtime view", () => {
     ]);
   });
 
+  it("reads nested columns, and nothing of a cell its column leaves empty", async () => {
+    const rows = [
+      { id: "1", salary: 170, office: { city: "Paris" } },
+      { id: "2", salary: 150, office: { city: "Lyon" } },
+    ];
+    const columns = [
+      { key: "office.city" },
+      {
+        key: "salary",
+        accessor: (row: unknown) =>
+          fieldOf(row, "id") === "1" ? null : fieldOf(row, "salary"),
+      },
+    ];
+    const { groupingState } = wiredView();
+    const { session } = probed(
+      { columns: { "office.city": {}, salary: {} } },
+      bareView({
+        rows,
+        groupingState: groupingState && { ...groupingState, columns },
+      })
+    );
+
+    const window = valueOf(
+      await callApply(session, "readRows", { offset: 0, limit: 5 })
+    ) as RowWindow;
+
+    expect(window.rows.map((row) => row.cells)).toEqual([
+      { "office.city": "Paris", salary: null },
+      { "office.city": "Lyon", salary: 150 },
+    ]);
+  });
+
   it("reads nothing before there is a view", async () => {
     const { session } = probed({}, undefined);
 
@@ -1156,6 +1240,25 @@ describe("rows read and resolved from the runtime view", () => {
 
     expect(window.rows[0]?.cells.name).toBe("Ada");
     expect(resolved).toEqual({ rowKey: "2", scope: "page", position: 2 });
+  });
+
+  it("reads nothing of a cell its column leaves empty, unless it states one", async () => {
+    const { table } = neutralTable([
+      { key: "name", accessor: () => ({ drawn: true }) },
+      { key: "salary", accessor: () => "" },
+      { key: "team", accessor: () => null, exportValue: (row) => row.team },
+    ]);
+    const { session } = probed({}, bareView({ neutralTable: table }));
+
+    const window = valueOf(
+      await callApply(session, "readRows", { offset: 0, limit: 1 })
+    ) as RowWindow;
+
+    expect(window.rows[0]?.cells).toEqual({
+      name: "Ada",
+      salary: null,
+      team: "Core",
+    });
   });
 
   it("resolves a key or a position in the rendered order", async () => {
@@ -1462,8 +1565,122 @@ describe("the capabilities a session offers", () => {
     );
 
     expect(keysOf(session)).not.toContain("view.setSearch");
-    expect(keysOf(session)).toContain("view.setSort");
-    expect(session.describe("view.setSort").key).toBe("view.setSort");
+    expect(keysOf(session)).toContain("view.setSortLevels");
+    expect(session.describe("view.setSortLevels").key).toBe(
+      "view.setSortLevels"
+    );
+  });
+
+  it("names rows by their keys where the table selects by an id of the host's own", async () => {
+    const skuOf = (row: unknown) => `sku-${textOf(fieldOf(row, "id")) ?? ""}`;
+    const archive = vi.fn();
+    const replace = vi.fn();
+    const view = wiredView({
+      // The second id is of a row on another page: it passes as it is.
+      selection: {
+        selectedIds: new Set(["sku-2", "sku-9"]),
+        replace,
+        getId: skuOf,
+      },
+      actions: {
+        row: [],
+        bulk: [{ key: "archive", label: "Archive", onClick: archive }],
+      },
+    });
+    const { session } = probed({}, view);
+
+    await callApply(session, "setSelection", ["1", "3"]);
+    expect(replace).toHaveBeenCalledWith(["sku-1", "sku-3"]);
+    await callApply(session, "setSelection", undefined);
+    expect(replace).toHaveBeenLastCalledWith(undefined);
+
+    const acting = bind(
+      { tableId: "staff", approval: "never", commit: "immediate" },
+      view
+    );
+    const archived = await run(acting.session, "bulkAction.archive", {
+      rowKeys: ["2", "sku-9"],
+    });
+    expect(archived.ok).toBe(true);
+    expect(archive).toHaveBeenCalledWith(["sku-2", "sku-9"], {
+      allMatching: false,
+      total: 2,
+    });
+  });
+
+  it("never takes a selected id for the key of another row", async () => {
+    const archive = vi.fn();
+    // "2" is what the host calls a row on another page. On this page it is the
+    // key of a row the host calls "sku-2".
+    const { session } = bind(
+      { tableId: "staff", approval: "never", commit: "immediate" },
+      wiredView({
+        selection: {
+          selectedIds: new Set(["2"]),
+          replace: vi.fn(),
+          getId: (row) => `sku-${idOf(row)}`,
+        },
+        actions: {
+          row: [],
+          bulk: [{ key: "archive", label: "Archive", onClick: archive }],
+        },
+      })
+    );
+    const refused = await run(session, "bulkAction.archive", {
+      rowKeys: ["2"],
+    });
+    expect(refused.ok).toBe(false);
+    expect(archive).not.toHaveBeenCalled();
+  });
+
+  it("knows the host's id of a row on another page of the table's own rows", async () => {
+    const archive = vi.fn();
+    const replace = vi.fn();
+    const { table } = neutralTable();
+    const view = wiredView({
+      rows: [ADA],
+      neutralTable: table,
+      selection: {
+        selectedIds: new Set(["sku-3"]),
+        replace,
+        getId: (row) => `sku-${idOf(row)}`,
+      },
+      actions: {
+        row: [],
+        bulk: [{ key: "archive", label: "Archive", onClick: archive }],
+      },
+    });
+    await callApply(probed({}, view).session, "setSelection", ["1", "3"]);
+    expect(replace).toHaveBeenCalledExactlyOnceWith(["sku-1", "sku-3"]);
+
+    const { session } = bind(
+      { tableId: "staff", approval: "never", commit: "immediate" },
+      view
+    );
+    const archived = await run(session, "bulkAction.archive", {
+      rowKeys: ["3"],
+    });
+    expect(archived.ok).toBe(true);
+    expect(archive.mock.calls[0]?.[0]).toEqual(["sku-3"]);
+  });
+
+  it("refuses to select a row whose id it cannot know", async () => {
+    const replace = vi.fn();
+    const selection = { selectedIds: new Set<string>(), replace };
+    const own = probed(
+      {},
+      wiredView({
+        selection: { ...selection, getId: (row) => `sku-${idOf(row)}` },
+      })
+    );
+    const refused = await callApply(own.session, "setSelection", ["1", "9"]);
+    expect(refused.error?.message).toBe('row "9" is not in the current view');
+    expect(replace).not.toHaveBeenCalled();
+
+    // Where rows are selected by their keys, a key is all it takes.
+    const byKey = probed({}, wiredView({ selection }));
+    await callApply(byKey.session, "setSelection", ["1", "9"]);
+    expect(replace).toHaveBeenCalledExactlyOnceWith(["1", "9"]);
   });
 
   it("runs the table's row and bulk actions against the live rows and selection", async () => {
@@ -1547,8 +1764,7 @@ describe("viewInputsFromRuntime", () => {
       page: 2,
       limit: 25,
       search: "ada",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
       groupBy: ["team"],
       filters: { team: ["Core"] },
       pinnedColumns: { name: "start" },
@@ -1636,11 +1852,11 @@ describe("approval helpers", () => {
 
   it("keys an exclusion list regardless of its order", () => {
     expect(exclusionKey(undefined)).toBe("");
-    expect(exclusionKey(["view.setSort", "edit.cells"])).toBe(
-      "edit.cells|view.setSort"
+    expect(exclusionKey(["view.setSortLevels", "edit.cells"])).toBe(
+      "edit.cells|view.setSortLevels"
     );
-    expect(exclusionKey(["edit.cells", "view.setSort"])).toBe(
-      exclusionKey(["view.setSort", "edit.cells"])
+    expect(exclusionKey(["edit.cells", "view.setSortLevels"])).toBe(
+      exclusionKey(["view.setSortLevels", "edit.cells"])
     );
   });
 
@@ -1705,6 +1921,29 @@ describe("readerResolver", () => {
     expect(resolve.readable("name")).toBe(true);
     expect(resolve.columnLabel("name")).toBe("Full name");
     expect(resolve.columnLabel("team")).toBeUndefined();
+  });
+
+  it("shows no value of a cell its column leaves empty", () => {
+    const { table } = neutralTable([
+      { key: "name" },
+      { key: "salary", accessor: () => "" },
+    ]);
+    const { groupingState } = wiredView();
+    const resolve = readerResolver(
+      runtimeOver(
+        bareView({
+          neutralTable: table,
+          groupingState: groupingState && {
+            ...groupingState,
+            columns: table.columns,
+          },
+        })
+      ),
+      undefined
+    );
+
+    expect(resolve.cellValue("1", "name")).toBe("Ada");
+    expect(resolve.cellValue("1", "salary")).toBeUndefined();
   });
 
   it("reads every column as readable when the host restricts none", () => {

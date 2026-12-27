@@ -3,8 +3,7 @@
  *
  * Paste is deliberately NOT its own commit path. It parses what a spreadsheet
  * put on the clipboard, maps it onto the selection, and hands back the same
- * edits an inline edit produces — same `parseValue`, same shape, same host
- * handler. Anything later added to that path (validation, async save states,
+ * edits an inline edit produces — same value, same shape, same host handler. Anything later added to that path (validation, async save states,
  * conflict handling) applies to a paste without paste knowing it exists, which
  * is what stops this becoming a second half-maintained editing route.
  *
@@ -14,7 +13,7 @@
  */
 
 import type { ColumnMetadata } from "../contracts/columns";
-import { isCellEditable } from "../editing/cellEditing";
+import { isCellEditable, parseCellText } from "../editing/cellEditing";
 import { batchEditHandler, type CellEdit } from "./cellEdits";
 import { type CellRange, cellRangeBounds } from "./cellRange";
 
@@ -121,7 +120,8 @@ export interface PasteRangeOptions<TRow> {
  * than invented — a paste must never write into a row the browser has not got.
  *
  * A column that is not editable is skipped: paste is an edit, and an edit into a
- * read-only column is not one.
+ * read-only column is not one. So is a cell whose text the column's editor
+ * cannot read, such as a word in a number column: it keeps its value.
  *
  * @typeParam TRow - The row type.
  * @param options - See {@link PasteRangeOptions}.
@@ -145,12 +145,8 @@ export function pasteRangeEdits<TRow>(
     line.forEach((raw, c) => {
       const column = columns[start.fromCol + c];
       if (!column || !isCellEditable(column, row)) return;
-      edits.push({
-        row,
-        columnKey: column.key,
-        // The column's own parser, so a paste commits what typing would.
-        value: column.parseValue ? column.parseValue(raw, row) : raw,
-      });
+      const parsed = parseCellText(column, raw, row);
+      if (parsed) edits.push({ row, columnKey: column.key, ...parsed });
     });
   });
   return edits;

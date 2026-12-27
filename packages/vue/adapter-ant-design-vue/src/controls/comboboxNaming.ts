@@ -1,6 +1,5 @@
+import { eventHandlers } from "@adapttable/vue/adapter";
 import { onMounted, onUpdated, type Ref, useAttrs } from "vue";
-
-import { eventHandlers } from "./handlers";
 
 /**
  * Ant Design Vue places every fall-through attribute on the select's root

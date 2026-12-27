@@ -12,6 +12,7 @@ import {
 } from "../virtual/virtualTableModel";
 import { pinnedSummaryRowId } from "./pinnedSummaryRows";
 import type { RowPinSide } from "./rowPinModel";
+import { rowPositions } from "./rowPositions";
 
 export {
   pinnedRowCellStyle,
@@ -72,10 +73,9 @@ export function orderedCardEntries<TRow>(
   const pinnedIds = new Set<string>();
   for (const row of pinnedTop) pinnedIds.add(getRowId(row));
   for (const row of pinnedBottom) pinnedIds.add(getRowId(row));
-  const indexById = new Map<string, number>();
-  rows.forEach((row, index) => indexById.set(getRowId(row), index));
+  const positions = rowPositions(rows, getRowId);
   const asEntry = (row: TRow, key = getRowId(row)): VirtualTableRow<TRow> => {
-    const sourceIndex = indexById.get(getRowId(row)) ?? 0;
+    const sourceIndex = positions.find(getRowId(row)) ?? 0;
     return { row, index: sourceIndex, sourceIndex, key };
   };
   const asSummary = (

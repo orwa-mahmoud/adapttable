@@ -1,7 +1,10 @@
 /** Structural Chrome, kit slots, models and live controllers. @packageDocumentation */
 export { AdaptLiveRegion } from "./a11y/liveRegion";
 export { AdaptTableStatusAnnouncer } from "./a11y/tableStatusAnnouncer";
-export { injectBulkBarRunner } from "./actions/bulkBarRunner";
+export {
+  type BulkBarRunner,
+  injectBulkBarRunner,
+} from "./actions/bulkBarRunner";
 export {
   type CommandPaletteInjectOptions,
   injectCommandPalette,
@@ -15,11 +18,18 @@ export {
 } from "./actions/commandPaletteChrome";
 export {
   AdaptContextMenuChrome,
+  type ContextMenuItemSlotProps,
   type ContextMenuRow,
   type ContextMenuSlots,
+  type ContextMenuSurfaceSlotProps,
+  injectMenuAtPoint,
+  injectMenuOutsidePress,
 } from "./actions/contextMenuChrome";
 export {
   AdaptCommandEmpty,
+  AdaptCommandField,
+  type CommandInputSlotProps,
+  type CommandItemSlotProps,
   commandPaletteInputValue,
 } from "./actions/kitCommandPaletteShared";
 export {
@@ -33,6 +43,7 @@ export {
 export { rowActionsFor, type RowActionsOptions } from "./actions/rowActions";
 export {
   ADAPTTABLE_CONTEXT_MENU,
+  injectLiveContextMenu,
   injectTableContextMenu,
   type TableContextMenu,
   type TableContextMenuOptions,
@@ -87,10 +98,42 @@ export {
   tableAssistantButtonInlineStyle,
 } from "./assistant/kitAssistantShared";
 export {
+  AdaptNativeExamples,
+  AdaptNativeSheet,
+} from "./assistant/nativeAssistant";
+export {
+  AdaptAssistantBadge,
+  AdaptAssistantPanel,
+} from "./assistant/plainSurfaces";
+export {
   AdaptTableAssistantChrome,
   type TableAssistantChromeProps,
 } from "./assistant/tableAssistantChrome";
 export { AdaptAttrs } from "./attrs";
+export {
+  AdaptBootstrapAssistantBadge,
+  AdaptBootstrapAssistantPanel,
+  AdaptBootstrapAssistantWindow,
+} from "./bootstrap/assistantSurfaces";
+export {
+  AdaptBootstrapCommandInput,
+  AdaptBootstrapCommandItem,
+  AdaptBootstrapCommandPaletteButton,
+} from "./bootstrap/commandControls";
+export {
+  AdaptBootstrapBatchEditButton,
+  AdaptBootstrapRowEditButton,
+} from "./bootstrap/editButtons";
+export {
+  AdaptBootstrapHeaderFilterRange,
+  AdaptBootstrapHeaderFilterSearch,
+  AdaptBootstrapHeaderFilterSelect,
+} from "./bootstrap/headerFilterControls";
+export {
+  AdaptBootstrapSidePanelClose,
+  AdaptBootstrapSidePanelFrame,
+  AdaptBootstrapSidePanelTab,
+} from "./bootstrap/sidePanel";
 export {
   AdaptCell,
   AdaptFooter,
@@ -166,6 +209,10 @@ export {
   rowEditControls,
   type RowEditControlsOptions,
 } from "./editing/rowEditGate";
+export {
+  type RowEditButtonFace,
+  type RowEditButtonSlotProps,
+} from "./editing/rowEditGlyphs";
 export { rowEditingSignature, rowIsDirty } from "./editing/rowEditingHelpers";
 export { AdaptExportAnnouncer } from "./export/exportAnnouncer";
 export {
@@ -189,10 +236,17 @@ export {
   createFilterFieldId,
 } from "./filters/filterFieldModels";
 export {
+  AdaptFilterHeaderControlModel,
+  AdaptFilterHeaderRowModel,
+  injectTableHostDisplay,
+} from "./filters/filterHeaderModels";
+export {
   AdaptFilterHeaderChrome,
   AdaptFilterHeaderControlChrome,
   type FilterHeaderSlots,
 } from "./filters/filterHeaderRow";
+export { AdaptFilterOptionsError } from "./filters/filterOptionsError";
+export { AdaptFiltersControlHost } from "./filters/filtersControl";
 export {
   AdaptFilterTreeChrome,
   type AngularFilterTreeDisclosureProps,
@@ -206,18 +260,32 @@ export {
   withFilterWidgets,
 } from "./filters/filterWidgets";
 export {
+  type HeaderFilterTrigger,
+  injectHeaderFilterTrigger,
+} from "./filters/headerFilterTrigger";
+export { AdaptUnderTrigger } from "./filters/placeUnderTrigger";
+export {
+  type FiltersControlParts,
   type FiltersMode,
   type FiltersView,
   filtersViewFor,
   type FiltersViewInput,
 } from "./filters/tableFilters";
-export { AdaptFindBarChrome, type FindBarSlots } from "./find/findBar";
+export {
+  AdaptFindBarChrome,
+  AdaptFindField,
+  type FindBarSlots,
+  type FindButtonSlotProps,
+} from "./find/findBar";
 export {
   AdaptColumnSelectCheckboxChrome,
   type ColumnSelectCheckboxProps,
   columnSelectLabel,
   type ColumnSelectSlots,
 } from "./focus/columnSelectCheckbox";
+export { AdaptComposingKeys } from "./focus/composingKeys";
+export { closeOnEscape, injectOutsidePress } from "./focus/dismiss";
+export { AdaptFieldEscape } from "./focus/fieldEscape";
 export {
   AdaptFillHandleChrome,
   type FillHandleChromeProps,
@@ -225,10 +293,13 @@ export {
   type FillHandleSlotProps,
   type FillHandleSlots,
 } from "./focus/fillHandle";
+export { AdaptFloatingDetails } from "./focus/floatingDetails";
 export {
   AdaptGridFocusAnnouncer,
   type GridFocusAnnouncement,
 } from "./focus/gridFocusAnnouncer";
+export { keepFocusNear } from "./focus/keepFocusNear";
+export { AdaptMenuKeys, AdaptPanelFocus } from "./focus/panelFocus";
 export { selectionStatsOf } from "./focus/selectionStats";
 export {
   AdaptSelectionStatsChrome,
@@ -238,6 +309,7 @@ export {
   AdaptStatusBarChrome,
   type StatusBarSlots,
 } from "./focus/statusBarChrome";
+export { AdaptSelectionStatsBar, AdaptStatusBar } from "./focus/statusBarParts";
 export {
   AdaptGroupHeaderCardModel,
   AdaptGroupHeaderRowModel,
@@ -272,6 +344,8 @@ export {
   type BodySlot,
   type DataTableSurface,
   type RowActionsCell,
+  type TableEmptyContext,
+  type TableErrorContext,
   type TableView,
 } from "./layout/dataTableShell";
 export {
@@ -295,11 +369,17 @@ export {
   AdaptMobileStructure,
 } from "./layout/mobileStructure";
 export { injectPopoverSpace } from "./layout/popoverSpace";
+export { AdaptSearchHost } from "./layout/searchHost";
 export {
   AdaptSidePanelChrome,
   AdaptSidePanelLayout,
+  type SidePanelCloseSlotProps,
+  type SidePanelFrameSlotProps,
   type SidePanelSlots,
+  type SidePanelTabSlotProps,
 } from "./layout/sidePanelChrome";
+export { AdaptSortChoiceHost } from "./layout/sortChoice";
+export { AdaptTableRegion } from "./layout/tableRegion";
 export {
   type RuntimeGrouping,
   type RuntimeTableOptions,
@@ -312,7 +392,21 @@ export {
   type TableSurfaceView,
 } from "./layout/tableSurfaceHost";
 export { AdaptExtraRowContent } from "./rows/extraRowContent";
-export { type RowActionIcon, rowActionIcon } from "./rows/rowActionIcon";
+export { AdaptNativeMoveMenu } from "./rows/nativeMoveMenu";
+export {
+  type ActionItem,
+  AdaptActionIcon,
+  bulkActionItems,
+  type RowActionIcon,
+  rowActionIcon,
+  rowActionItems,
+} from "./rows/rowActionIcon";
+export { AdaptRowActionsHost } from "./rows/rowActionsHost";
+export {
+  injectRowMoveMenuSession,
+  type RowMoveMenuSession,
+  type RowMoveMenuSessionOptions,
+} from "./rows/rowMoveMenuSession";
 export {
   injectRowReorder,
   type RowReorderState,
@@ -332,9 +426,10 @@ export {
   injectTableRowPinning,
   type TableRowPinningOptions,
 } from "./rows/tableRowPinning";
+export { AdaptSelectionCheckboxHost } from "./selection/selectionCheckbox";
 export { AdaptSlot } from "./slots";
-export { AdaptRowDetail } from "./tree/nestedTable";
 export {
+  AdaptRowDetail,
   injectRowDetail,
   type RowDetailInjectOptions,
   type TableRowDetail,
@@ -383,7 +478,23 @@ export {
   treeCardStyle,
   windowGroupedEntries,
 } from "@adapttable/core";
+export {
+  FLOATING_MENU_STYLE,
+  floatMenu,
+  type PlaceFloatingMenu,
+  placeMenuAtPoint,
+} from "@adapttable/core/binding";
 export { offersAllMatching } from "@adapttable/core/binding";
+export {
+  CARD_CELL_STYLE,
+  CARD_GRID_COLUMNS,
+  CARD_GRID_STYLE,
+  CARD_LINE_ATTRIBUTE,
+  CARD_MIN_WIDTH_REM,
+  cardListStyle,
+  FULL_LINE_STYLE,
+  LINE_START_STYLE,
+} from "@adapttable/core/binding";
 export {
   approvalReview,
   CHECKLIST_LIST_HEIGHT,
@@ -424,9 +535,11 @@ export {
   chromeRenderModel,
   type ClickedOpener,
   COLUMN_GROUP_TOGGLE,
+  COLUMN_HEADER_RENAME,
   COLUMN_MENU,
   COLUMN_SELECT,
   columnGroupHeaderCaption,
+  type ColumnHeaderRenameSlotProps,
   columnLayoutFamilyList,
   columnMenuActions,
   type ColumnMenuOptions,
@@ -438,8 +551,6 @@ export {
   copyContextMenuSelection,
   coreBulkActions,
   coreColumnMenu,
-  coreDensityChooser,
-  coreFullscreen,
   coreGrouping,
   coreGroupingPanel,
   coreRowActions,
@@ -479,6 +590,7 @@ export {
   type FilterHeaderSelectProps,
   filteringFamilyList,
   type FilterOverlaySlotProps,
+  FILTERS_CONTROL,
   FILTERS_FORM,
   FILTERS_ICON,
   type FiltersFormSlotProps,
@@ -515,6 +627,7 @@ export {
   groupRowParts,
   hasActiveHeaderFilter,
   headerFilterInsideSelector,
+  headerFilterLabel,
   type HeaderGroupCell,
   hideAllColumns,
   type HtmlGroupedHeaderCell,
@@ -522,7 +635,9 @@ export {
   type IconDescriptor,
   insertExtraRows,
   insertExtrasBeforeRows,
+  isComposingKey,
   isCurrentMatchCell,
+  isDangerColor,
   isExtraEntry,
   isMatchedCell,
   isSelectedCell,
@@ -554,6 +669,7 @@ export {
   type RowMoveMenuSlotProps,
   type RowReorderMoveButtonProps,
   SAVED_VIEWS,
+  savedViewsErrorText,
   type SavedViewsSlotProps,
   SEARCH_ICON,
   showAllColumns,
@@ -621,11 +737,20 @@ export { resolveLabels } from "@adapttable/core/locale";
 // Types this entry's own signatures hand back, named from their owning entry.
 export type { FilterPanelOptions, HeaderFilterOptions } from "./kitFeatures";
 export {
+  cardsFeature,
+  coreDensityChooser,
   coreExportCsv,
   coreFilters,
   coreFiltersOn,
   coreFindInTable,
+  coreFullscreen,
   coreHeaderFilters,
+  type RowActionsDrawn,
+  rowActionsFeature,
+  type RowActionsFeatureOptions,
+  searchFeature,
+  withRowActionButtons,
+  withSelectionCheckbox,
 } from "./kitFeatures";
 export type {
   AdaptCellTemplate,
@@ -634,13 +759,16 @@ export type {
   AgentProgress,
   Attrs,
   BulkActionRunnerState,
+  CardsImplementation,
   CellConflictAsk,
   CellContext,
   ColumnDef,
   ColumnDrag,
   ColumnGroup,
+  ColumnHeaderEntry,
   ColumnInput,
   ColumnLayout,
+  ColumnLayoutDrawing,
   DataTable,
   DataTableClassNames,
   editableCellController,
@@ -653,7 +781,10 @@ export type {
   FilterOptionsState,
   FooterContext,
   GridFocus,
+  groupedHeader,
+  GroupHeaderEntry,
   HeaderContext,
+  HeaderEntry,
   InjectorOptions,
   MaybeSignal,
   MaybeSignalOptional,
@@ -669,14 +800,20 @@ export type {
   RowDetailContext,
   RowReorderLabels,
   RowSelection,
+  SearchField,
+  SearchImplementation,
+  SearchInput,
   SlotComponent,
   SlotFills,
   SlotTable,
+  StatusStripProps,
   TableAssistantAvatars,
   TableAssistantNode,
   TableAssistantProps,
   TableLabels,
   TableQueryHandler,
+  TreeCellRequest,
+  TreeDrawing,
   ViewBodyOutlet,
 } from "@adapttable/angular";
 export type {

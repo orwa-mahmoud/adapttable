@@ -12,72 +12,48 @@ import {
   DataTableSurfaceChrome,
   type DataTableSurfaceSlots,
   defaultConfirm,
+  featureRowControls,
+  FULLSCREEN_MODEL,
   keepTableControls,
-  renderFeatureSlot,
+  keptAttrs,
+  renderRequiredSlot,
+  TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   useDataTableShell,
+  useHostSlots,
+  useTableSurface,
   withKitEnvironment,
 } from "@adapttable/vue/adapter";
-import {
-  computed,
-  h,
-  onBeforeUnmount,
-  onBeforeUpdate,
-  shallowRef,
-  watch,
-} from "vue";
-import { VIcon } from "vuetify/components/VIcon";
+import { h } from "vue";
+import { VDefaultsProvider } from "vuetify/components/VDefaultsProvider";
 import { VLocaleProvider } from "vuetify/components/VLocaleProvider";
 
 import { provideClassNames } from "./classNamesContext";
-import VuetifyInput from "./controls/VuetifyInput.vue";
 import { VUETIFY_GROUP_ROW } from "./groupRowSlot";
 import { useVuetifyLibrary } from "./libraryEnvironment";
 import LoadingState from "./LoadingState.vue";
+import { useOverlayDefaults } from "./overlayDefaults";
 import { pagerControls } from "./pagination";
-import { ROW_ACTIONS_CONTROL, rowActionsControlKey } from "./rowActionsSlot";
 import { VuetifyDesktop } from "./table/Desktop";
-import { VuetifyMobile } from "./table/Mobile";
+import { VuetifyEmpty, VuetifyError, VuetifyRefreshing } from "./table/states";
 import { vuetifyTableControls } from "./tableControls";
 
 defineOptions({ inheritAttrs: false });
-const {
-  searchable = true,
-  pager = true,
-  forceMobile = undefined,
-  urlSync = undefined,
-  multiSort = undefined,
-  fitColumns = undefined,
-  collapsibleColumnGroups = undefined,
-  isLoading = undefined,
-  isFetching = undefined,
-  ...props
-} = defineProps<DataTableProps<TRow>>();
+const props = withDefaults(
+  defineProps<DataTableProps<TRow>>(),
+  TABLE_PROP_DEFAULTS
+);
 const emit = defineEmits<{
   "update:columnLayout": [layout: ColumnLayoutState];
   "update:density": [density: TableDensity];
 }>();
 const slots = defineSlots<DataTableSlots<TRow>>();
-const card = shallowRef(slots.card);
-const footer = shallowRef(slots.footer);
-onBeforeUpdate(() => {
-  card.value = slots.card;
-  footer.value = slots.footer;
-});
-const kit = useVuetifyLibrary();
+const { card, footer } = useHostSlots(slots);
+const kit = useVuetifyLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
   withKitEnvironment(
     {
       ...props,
-      searchable,
-      pager,
-      forceMobile,
-      urlSync,
-      multiSort,
-      fitColumns,
-      collapsibleColumnGroups,
-      isLoading,
-      isFetching,
       footer: footer.value,
       confirm: props.confirm ?? defaultConfirm,
       onDensityChange: (density: TableDensity) => {
@@ -91,47 +67,32 @@ const shell = useDataTableShell<TRow>(() =>
   )
 );
 const { table } = shell;
-const names = computed(() => props.classNames ?? {});
+const names = keptAttrs(() => props.classNames ?? {});
 provideClassNames(() => names.value);
-const rootElement = shallowRef<HTMLElement | null>(null);
-const scrollElement = shallowRef<HTMLElement | null>(null);
-const surface = {
-  rootElement: () => rootElement.value,
-  scrollElement: () => scrollElement.value,
-};
-watch([rootElement, scrollElement], () => shell.setSurface(surface), {
-  immediate: true,
-  flush: "sync",
-});
-onBeforeUnmount(() => shell.setSurface(null));
+const fullscreen = shell.state.get(FULLSCREEN_MODEL);
+/**
+ * Where Vuetify mounts the overlays of the table's controls: in the table
+ * while it is in fullscreen, where nothing else on the page is drawn.
+ */
+const overlays = useOverlayDefaults(() => fullscreen.value?.container);
+const { attach, rootRef, scrollRef } = useTableSurface();
+attach(shell);
 defineExpose<DataTableHandle<TRow>>(shell.handle);
 
 function controls(): TableChromeSlots<TRow> {
   return {
     ...vuetifyTableControls<TRow>(),
-    RowActions: ({ controls: actions }) => {
-      if (!shell.slotFills.value.get(ROW_ACTIONS_CONTROL.id)?.length)
-        throw new Error(
-          "AdaptTable: Vuetify row actions require rowActions() or rowPinning() from @adapttable/vuetify."
-        );
-      return renderFeatureSlot(
-        rowActionsControlKey<TRow>(),
+    ...featureRowControls(shell, () => ({
+      layout: props.rowActionsLayout,
+      classNames: names.value,
+    })),
+    GroupRow: (group) =>
+      renderRequiredSlot(
+        VUETIFY_GROUP_ROW,
         shell.slotFills.value,
-        {
-          controls: actions,
-          layout: props.rowActionsLayout,
-          label: table.labels.value.rowActionsMenu,
-          classNames: names.value,
-        }
-      );
-    },
-    GroupRow: (group) => {
-      if (!shell.slotFills.value.get(VUETIFY_GROUP_ROW.id)?.length)
-        throw new Error(
-          "AdaptTable: Vuetify grouping rows require grouping() from @adapttable/vuetify/grouping."
-        );
-      return renderFeatureSlot(VUETIFY_GROUP_ROW, shell.slotFills.value, group);
-    },
+        group,
+        "AdaptTable: Vuetify grouping rows require grouping() from @adapttable/vuetify/grouping."
+      ),
     card: card.value,
     cell: slots.cell,
     header: slots.header,
@@ -140,36 +101,14 @@ function controls(): TableChromeSlots<TRow> {
   };
 }
 /** One controls object while the host's slots stay the same. */
-const tableControls = keepTableControls(controls, (kept) => [
-  kept.card,
-  kept.cell,
-  kept.header,
-  kept.headerActions,
-  kept.footer,
-]);
+const tableControls = keepTableControls(controls);
 function surfaceControls(): DataTableSurfaceSlots<TRow> {
   return {
-    Search: ({ attrs, value, onChange, classNames }) =>
-      h(
-        "div",
-        {
-          "data-adapttable-part": "search-field",
-          class: classNames.searchWrapper,
-        },
-        [
-          h(VIcon, {
-            icon: [
-              "M9.5 3a6.5 6.5 0 1 0 3.98 11.64L19.84 21 21 19.84l-6.36-6.36A6.5 6.5 0 0 0 9.5 3m0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9",
-            ],
-            "aria-hidden": "true",
-            "data-adapttable-part": "search-icon",
-            class: classNames.searchIcon,
-          }),
-          h(VuetifyInput, { attrs, value, type: "search", onChange }),
-        ]
-      ),
     ...pagerControls,
     Loading: (loading) => h(LoadingState, loading),
+    Empty: VuetifyEmpty,
+    Error: VuetifyError,
+    Refreshing: VuetifyRefreshing,
     Desktop: ({ model, classNames }) =>
       h(VuetifyDesktop<TRow>, {
         model,
@@ -177,36 +116,28 @@ function surfaceControls(): DataTableSurfaceSlots<TRow> {
         controls: tableControls(),
         density: shell.density.value,
       }),
-    Mobile: ({ model, classNames }) =>
-      h(VuetifyMobile<TRow>, {
-        model,
-        classNames,
-        controls: tableControls(),
-      }),
+    controls: tableControls(),
   };
-}
-function setRootElement(element: HTMLElement | null): void {
-  rootElement.value = element;
-}
-function setScrollElement(element: HTMLElement | null): void {
-  scrollElement.value = element;
 }
 </script>
 
 <template>
   <VLocaleProvider :rtl="table.dir.value === 'rtl'" :locale="locale">
-    <DataTableSurfaceChrome
-      v-bind="$attrs"
-      class="adapttable-vuetify"
-      :model="shell"
-      :options="{
-        ...props,
-        searchable,
-      }"
-      :slots="surfaceControls()"
-      :content="slots"
-      :root-ref="setRootElement"
-      :scroll-ref="setScrollElement"
-    />
+    <VDefaultsProvider :defaults="overlays">
+      <DataTableSurfaceChrome
+        v-bind="$attrs"
+        class="adapttable-vuetify"
+        :model="shell"
+        :options="{
+          ...props,
+          searchable: props.searchable,
+          classNames: names,
+        }"
+        :slots="surfaceControls()"
+        :content="slots"
+        :root-ref="rootRef"
+        :scroll-ref="scrollRef"
+      />
+    </VDefaultsProvider>
   </VLocaleProvider>
 </template>

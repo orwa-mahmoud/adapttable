@@ -1,5 +1,5 @@
 import { afterEach, expect, it, type MockInstance, vi } from "vitest";
-import { createApp, h, nextTick, shallowRef } from "vue";
+import { createApp, h, KeepAlive, nextTick, shallowRef } from "vue";
 
 import {
   CommandPaletteChrome,
@@ -319,4 +319,118 @@ it("invalidates queued generic focus when its native ref immediately switches th
   expect(targets).toContain(null);
   expect(targets.at(-1)).toBe(host.querySelector("input"));
   expect(targets.at(-1)).not.toBe(first);
+});
+
+it("keeps the highlighted command in view and says when nothing matches", async () => {
+  const slots: CommandPaletteSlots = {
+    ...controls,
+    Surface: (props) => h("section", { role: "dialog" }, [props.children]),
+  };
+  const { host } = mount(() =>
+    h(CommandPaletteChrome, {
+      open: true,
+      onClose: vi.fn(),
+      commands: [
+        { key: "a", label: "Alpha", onSelect: vi.fn() },
+        { key: "b", label: "Beta", onSelect: vi.fn() },
+      ],
+      slots,
+    })
+  );
+  await flush();
+  const shown = vi.fn();
+  for (const item of host.querySelectorAll<HTMLElement>('[role="option"]'))
+    item.scrollIntoView = (options) => {
+      shown(item.textContent, options);
+    };
+  const input = host.querySelector("input")!;
+  input.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })
+  );
+  await flush();
+  expect(shown).toHaveBeenCalledExactlyOnceWith("Beta", { block: "nearest" });
+  const status = host.querySelector("output");
+  expect(status?.textContent).toBe("");
+  input.value = "zzz";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  await flush();
+  expect(host.querySelector("output")).toBe(status);
+  expect(status?.textContent).not.toBe("");
+});
+
+it("takes the focus again when its page comes back, and gives it to the opener once closed", async () => {
+  const opener = document.createElement("button");
+  document.body.append(opener);
+  const open = shallowRef(true);
+  const shown = shallowRef(true);
+  const slots: CommandPaletteSlots = {
+    ...controls,
+    Surface: ({ children }) => h("section", { role: "dialog" }, [children]),
+  };
+  const commands: CommandPaletteChromeProps["commands"] = [];
+  const Page = () =>
+    h(CommandPaletteChrome, {
+      open: open.value,
+      commands,
+      onClose: vi.fn(),
+      slots,
+    });
+  const Palette = { setup: () => Page };
+  const { host } = mount(() =>
+    h(KeepAlive, null, { default: () => (shown.value ? h(Palette) : null) })
+  );
+  await flush();
+  shown.value = false;
+  await flush();
+  opener.focus();
+  shown.value = true;
+  await flush();
+  expect(document.activeElement).toBe(host.querySelector("input"));
+  open.value = false;
+  await flush();
+  expect(document.activeElement).toBe(opener);
+});
+it("runs the highlighted command on Enter and says which control a kit left out", async () => {
+  const select = vi.fn();
+  const close = vi.fn();
+  const slots: CommandPaletteSlots = {
+    ...controls,
+    Surface: ({ children }) => h("section", { role: "dialog" }, [children]),
+  };
+  const { host } = mount(() =>
+    h(CommandPaletteChrome, {
+      open: true,
+      commands: [
+        { key: "a", label: "Alpha", onSelect: vi.fn() },
+        { key: "b", label: "Beta", onSelect: select },
+      ],
+      onClose: close,
+      slots,
+    })
+  );
+  await flush();
+  const options = host.querySelectorAll<HTMLElement>('[role="option"]');
+  options[1]?.dispatchEvent(new MouseEvent("mouseenter"));
+  await flush();
+  expect(options[1]?.getAttribute("aria-selected")).toBe("true");
+  host
+    .querySelector("input")
+    ?.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
+    );
+  await flush();
+  expect(close).toHaveBeenCalledOnce();
+  expect(select).toHaveBeenCalledOnce();
+  const partial = { ...slots, Empty: undefined };
+  vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  expect(() =>
+    mount(() =>
+      h(CommandPaletteChrome, {
+        open: true,
+        commands: [],
+        onClose: close,
+        slots: partial as unknown as CommandPaletteSlots,
+      })
+    )
+  ).toThrow("requires the Empty control slot");
 });

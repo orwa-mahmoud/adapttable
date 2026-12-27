@@ -121,15 +121,17 @@ const pickSelect = (name: string, optionLabel: string) => {
 describe("kit header filters (mui)", () => {
   it("announces the multi-select header as a popup trigger", () => {
     renderMui(<HeaderHarness />);
-    const trigger = screen.getByLabelText("Tags");
+    const trigger = screen.getByRole("button", {
+      name: `Tags: ${defaultLabels.boolAny}`,
+    });
     // Closed: it says a popup exists and that it is shut, and names nothing.
-    expect(trigger).toHaveAttribute("aria-haspopup", "menu");
+    expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     expect(trigger).not.toHaveAttribute("aria-controls");
 
     fireEvent.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
-    // Open: the trigger points at the menu it opened.
+    // Open: the trigger points at the dialog it opened.
     const controls = trigger.getAttribute("aria-controls");
     expect(controls).toBeTruthy();
     expect(document.getElementById(controls!)).not.toBeNull();
@@ -145,11 +147,19 @@ describe("kit header filters (mui)", () => {
     expect(screen.getByRole("combobox", { name: "Team" })).toHaveTextContent(
       "Web"
     );
-    fireEvent.click(screen.getByLabelText("Tags"));
+    fireEvent.click(
+      screen.getByRole("button", { name: `Tags: ${defaultLabels.boolAny}` })
+    );
     fireEvent.click(screen.getByRole("checkbox", { name: "A" }));
     expect(screen.getByRole("checkbox", { name: "A" })).toBeChecked();
     fireEvent.click(screen.getByRole("checkbox", { name: "B" }));
-    expect(screen.getByLabelText("Tags")).toHaveTextContent("2");
+    expect(
+      screen.getByRole("button", {
+        name: `Tags: ${defaultLabels.groupCount(2)}`,
+        // The open popover hides the page behind it.
+        hidden: true,
+      })
+    ).toHaveTextContent("2");
     fireEvent.keyDown(document.activeElement ?? document.body, {
       key: "Escape",
     });
@@ -171,10 +181,10 @@ describe("kit header filters (mui)", () => {
     renderMui(
       <HeaderHarness extra={{ ageOp: "between", ageMin: "10", ageMax: "40" }} />
     );
-    const bounds = screen.getAllByLabelText("Age");
-    expect(bounds).toHaveLength(2);
-    fireEvent.change(bounds[1]!, { target: { value: "50" } });
-    expect(bounds[1]).toHaveValue(50);
+    expect(screen.getByLabelText("Age From")).toHaveValue(10);
+    const upper = screen.getByLabelText("Age To");
+    fireEvent.change(upper, { target: { value: "50" } });
+    expect(upper).toHaveValue(50);
   });
 
   it("renders a lone header control", () => {
@@ -226,8 +236,10 @@ describe("kit filter tree (mui)", () => {
     pickSelect("Field", "Hired");
     pickSelect("Operator", "Relative");
     pickSelect("Relative", "Last N days");
-    fireEvent.change(screen.getByLabelText("N"), { target: { value: "14" } });
-    expect(screen.getByLabelText("N")).toHaveValue(14);
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Value" }), {
+      target: { value: "14" },
+    });
+    expect(screen.getByRole("spinbutton", { name: "Value" })).toHaveValue(14);
   });
 });
 
@@ -293,7 +305,7 @@ describe("kit header filter trigger (mui)", () => {
 describe("kit multi-select header widget (mui)", () => {
   const openTags = () => {
     renderMui(<HeaderHarness extra={{ tags: ["a"] }} />);
-    fireEvent.click(screen.getByRole("button", { name: "Tags" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tags: A" }));
   };
 
   it("shows which options are already chosen", () => {

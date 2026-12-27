@@ -8,15 +8,13 @@
  * ({@link KitTable}) and one frame that lays the finished regions out in its
  * library's surface and spacing.
  */
+
 import {
   type TableDensity,
   type TableErrorState,
   type TableLabels,
 } from "@adapttable/core";
-import {
-  type FiltersFormSlotProps,
-  showSimpleFilterFields,
-} from "@adapttable/core/binding";
+import type { FiltersFormSlotProps } from "@adapttable/core/binding";
 import type { CSSProperties, ReactNode, RefCallback, RefObject } from "react";
 
 import { TableStatusAnnouncer } from "../a11y/TableStatusAnnouncer";
@@ -27,6 +25,8 @@ import { FeatureStateScope } from "../features/featureState";
 import { FeatureSlot } from "../features/providers";
 import { FILTERS_FORM, VIEW_BODY } from "../features/slotKeys";
 import { TABLE_REGION_STATE } from "../features/stateKeys";
+import { panelDrawsFields } from "../filters/panelFields";
+import { useDrawsCards } from "../layout/useDrawsCards";
 import {
   resolveStickyToolbar,
   useStickyToolbarLayout,
@@ -38,6 +38,17 @@ import type {
 } from "../shell/shellContract";
 import { fillSlot, type Slot } from "../state/slots";
 import { useDataTableShell } from "../useDataTableShell";
+import { CARDS_BODY } from "./cardsRegion";
+import { KEPT_HEADER, type KeptHeaderProps, skeletonOf } from "./keptHeader";
+import {
+  useCardsWarning,
+  useFiltersWarning,
+  useRowActionsWarning,
+  useSearchWarning,
+  useSelectionWarning,
+  useUrlStateWarning,
+} from "./missingFeatures";
+import { useGroupingWarning } from "./missingGrouping";
 import {
   ANNOUNCERS_AREA,
   BARS_AREA,
@@ -190,6 +201,44 @@ export interface KitSkeletonShape {
   readonly mobile: boolean;
   /** Rows will have an actions column. */
   readonly actions: boolean;
+  /**
+   * The table's own header is on screen and the placeholder is drawn inside
+   * that table, so it is rows alone, in the table's columns. Only a kit with
+   * `emptyInTable` is asked for this.
+   */
+  readonly inTable?: boolean;
+}
+
+/**
+ * What a kit's first-load placeholder draws.
+ *
+ * @public
+ */
+export interface KitLoadingProps {
+  /** Rows or cards to draw. */
+  readonly rows: number;
+  /** Columns in the table, or lines on a card. */
+  readonly columns: number;
+  /** Screen-reader text announcing the loading state. */
+  readonly loadingLabel?: string;
+  /** The body will be the mobile cards, so the placeholder is cards too. */
+  readonly mobile?: boolean;
+}
+
+/**
+ * What a kit's load-failure view draws.
+ *
+ * @public
+ */
+export interface KitErrorProps {
+  /** The failure to show. */
+  readonly error: Error;
+  /** Fully resolved labels. */
+  readonly labels: Required<TableLabels>;
+  /** Ask the source to try again; absent when it cannot. */
+  readonly onRetry?: () => void;
+  /** A retry is under way, so another cannot start. */
+  readonly retrying?: boolean;
 }
 
 /**
@@ -198,12 +247,31 @@ export interface KitSkeletonShape {
  * @public
  */
 export interface KitTable {
+  /**
+   * The kit's table and cards can draw some of the rows: the ones in
+   * `tableProps.rowEntries`, with `paddingTop` and `paddingBottom` around them
+   * and the scroll and measuring refs attached. The tables that
+   * `createDesktopTable` and `createMobileCards` build do. A long plain list
+   * is then windowed without `virtualize()`. Left out, every row is drawn
+   * until the table composes `virtualize()`.
+   */
+  readonly windowsLongLists?: boolean;
+  /**
+   * Whether the kit's own scroller loads the next rows of this table, so the
+   * page draws no load-more control below it.
+   */
+  readonly loadsItself?: <TRow>(
+    view: DataTableShellResult<TRow>,
+    props: KitTableProps<TRow>
+  ) => boolean;
   /** Lays the finished regions out in the kit's surface and spacing. */
   readonly Frame: (props: KitTableFrameProps) => ReactNode;
   /** The kit's toolbar. */
   readonly toolbar: <TRow>(props: KitToolbarProps<TRow>) => ReactNode;
   /**
-   * The desktop table or the mobile cards, per `view.chrome.body`.
+   * The desktop table; `cards()` draws the cards. Under a header that stays
+   * while there are no rows `view.chrome.body` is `"desktop"`; a kit with
+   * `emptyInTable` is told `"empty"` or `"skeleton"` there.
    *
    * @param view - The finished shell.
    * @param headerOffset - How far a sticky header sits below the toolbar.
@@ -221,6 +289,18 @@ export interface KitTable {
     labels: Required<TableLabels>,
     shape: KitSkeletonShape
   ) => ReactNode;
+  /**
+   * The kit's own table draws the empty view in the place of its rows, so
+   * under a header that stays (`chrome.emptyUnderHeader`) none is added below.
+   * While rows load there, it is handed the skeleton as that view.
+   */
+  readonly emptyInTable?: boolean;
+  /**
+   * One line of the placeholder, as the skeleton draws it in a cell. With it,
+   * a header that stays while rows load has placeholder rows in its own table
+   * and columns; without it, the skeleton stands below the header.
+   */
+  readonly loadingLine?: (width: string) => ReactNode;
   /** The no-data view; `onClear` is set when filters hid every row. */
   readonly empty: (
     labels: Required<TableLabels>,
@@ -269,29 +349,39 @@ function builtInBodyOf<TRow>(
 ): ReactNode {
   const { chrome, labels } = view;
   const { slots } = props;
+  let body: ReactNode;
   if (chrome.body === "skeleton") {
-    return (
-      slots?.skeleton ??
-      kit.skeleton(
-        props.skeletonRows ?? view.source.limit,
-        view.table.columns.length,
-        labels,
-        {
-          mobile: chrome.isMobile,
-          actions: (view.tableProps.rowActions?.length ?? 0) > 0,
-        }
-      )
-    );
-  }
-  if (chrome.body === "empty") {
+    body = skeletonOf(kit, view, props);
+  } else if (chrome.body === "empty") {
     const noResults = chrome.emptyVariant === "noResults";
-    return (
+    body =
       (noResults ? slots?.noResults : undefined) ??
       slots?.empty ??
-      kit.empty(labels, noResults ? chrome.clearSearchAndFilters : undefined)
-    );
+      kit.empty(labels, noResults ? chrome.clearSearchAndFilters : undefined);
+  } else if (chrome.body === "mobile") {
+    body = <FeatureSlot slot={CARDS_BODY} props={{ view, props }} />;
+  } else {
+    body = kit.body(view, headerOffset, props);
   }
-  return kit.body(view, headerOffset, props);
+  // Filters in the header keep it over a table without rows.
+  return (
+    <FeatureSlot
+      slot={KEPT_HEADER}
+      props={
+        { kit, view, props, headerOffset, body } satisfies KeptHeaderProps<TRow>
+      }
+      fallback={body}
+    />
+  );
+}
+
+/** Whether rows are left to load by a control or a marker below the table. */
+function loadsMoreBelow<TRow>(
+  kit: KitTable,
+  view: DataTableShellResult<TRow>,
+  props: KitTableProps<TRow>
+): boolean {
+  return view.canLoadMore && kit.loadsItself?.(view, props) !== true;
 }
 
 function toolbarOf<TRow>(
@@ -301,8 +391,9 @@ function toolbarOf<TRow>(
 ): ReactNode {
   const toolbar = kit.toolbar<TRow>({
     ...view.toolbarProps,
-    filtersMode: props.filtersMode ?? "popover",
-    loadsMore: view.canLoadMore && !view.tableProps.grouping,
+    // Header mode names no container of its own for the panel: the popover.
+    filtersMode: props.filtersMode === "drawer" ? "drawer" : "popover",
+    loadsMore: loadsMoreBelow(kit, view, props) && !view.tableProps.grouping,
     filtersOpen: view.filtersOpen,
     onToggleFilters: view.filtersTrigger.onClick,
     onFiltersTriggerPointerDown: view.filtersTrigger.onPointerDown,
@@ -337,10 +428,13 @@ export function TableComposition<TRow>({
   readonly kit: KitTable;
 }): ReactNode {
   const { classNames, sidePanel } = props;
-  const simpleFields = showSimpleFilterFields(
-    props.headerFilters === true || props.filtersMode === "header",
-    props.filterFields
-  );
+  const simpleFields = panelDrawsFields(props, useDrawsCards(props));
+  useCardsWarning(props);
+  useSearchWarning(props);
+  useFiltersWarning(props);
+  useUrlStateWarning(props);
+  useRowActionsWarning(props);
+  useSelectionWarning(props);
   const shell = useDataTableShell<TRow>(
     props,
     (defs, source, registry, labels) => {
@@ -356,6 +450,7 @@ export function TableComposition<TRow>({
       return <FeatureSlot slot={FILTERS_FORM} props={form} />;
     }
   );
+  useGroupingWarning(props.groupBy, shell.source);
   const sticky = useStickyToolbarLayout(
     resolveStickyToolbar(
       props.stickyHeader,
@@ -366,7 +461,7 @@ export function TableComposition<TRow>({
   );
   const { Frame } = kit;
   return (
-    <DataTableShellView shell={shell}>
+    <DataTableShellView shell={shell} windowsLongLists={kit.windowsLongLists}>
       {(view) => {
         const { chrome, labels, source } = view;
         return (
@@ -409,6 +504,7 @@ export function TableComposition<TRow>({
                       <FeatureSlot slot={MAIN_AREA} props={{ view, props }} />
                       <OptionalSidePanel
                         side={sidePanel?.side}
+                        reserved={sidePanel != null}
                         body={bodyOf(kit, view, sticky.headerOffset, props)}
                         panel={
                           sidePanel?.open != null && (
@@ -422,7 +518,7 @@ export function TableComposition<TRow>({
                     </>
                   }
                   loadMore={
-                    view.canLoadMore && source.hasNextPage
+                    loadsMoreBelow(kit, view, props) && source.hasNextPage
                       ? {
                           ref: view.loadMoreRef,
                           busy: source.isFetchingNextPage,

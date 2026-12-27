@@ -14,7 +14,7 @@ export const testSlots: TableAssistantSlots = {
         title: props.tooltip,
         onClick: props.onClick,
       },
-      [props.children ?? props.label]
+      [props.icon, props.children ?? props.label]
     ),
   Composer: (props) =>
     h("textarea", {

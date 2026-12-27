@@ -60,15 +60,15 @@ const columns: ColumnInput<Person>[] = [
 />;
 ```
 
-| `ColumnGroupDef` field | Type                           | Default | Description                                                    |
-| ---------------------- | ------------------------------ | ------- | -------------------------------------------------------------- |
-| `header`               | `string`                       | —       | Group caption; required.                                       |
-| `children`             | `ColumnInput[]`                | —       | Leaves and nested groups; required.                            |
-| `headerTooltip`        | `string`                       | —       | Native tooltip on the group caption.                           |
-| `align`                | `"start" \| "center" \| "end"` | —       | Alignment of the group caption.                                |
-| `collapsedKey`         | `string`                       | —       | Child that stays visible while collapsed.                      |
-| `collapsedRender`      | `(row) => DisplayValue`        | —       | One cell shown while collapsed; wins over `collapsedKey`.      |
-| `marryChildren`        | `boolean`                      | `true`  | Keep the children together; `false` lets a reorder split them. |
+| `ColumnGroupDef` field | Type                           | Default    | Description                                                    |
+| ---------------------- | ------------------------------ | ---------- | -------------------------------------------------------------- |
+| `header`               | `string`                       | —          | Group caption; required.                                       |
+| `children`             | `ColumnInput[]`                | —          | Leaves and nested groups; required.                            |
+| `headerTooltip`        | `string`                       | —          | Native tooltip on the group caption.                           |
+| `align`                | `"start" \| "center" \| "end"` | `"center"` | Alignment of the group caption.                                |
+| `collapsedKey`         | `string`                       | —          | Child that stays visible while collapsed.                      |
+| `collapsedRender`      | `(row) => DisplayValue`        | —          | One cell shown while collapsed; wins over `collapsedKey`.      |
+| `marryChildren`        | `boolean`                      | `true`     | Keep the children together; `false` lets a reorder split them. |
 
 HTML-table kits (Mantine, MUI, Chakra, Radix, Base UI, unstyled) render the
 same tree with `rowSpan` on ungrouped leaves, so Actions sits beside Delivery
@@ -104,7 +104,9 @@ locked to a chevron width so leftover table space cannot stretch it into a
 blank data column.
 
 `collapsedRender` wins over `collapsedKey`. State lives on
-`columnLayout.collapsedGroups` and the URL (`colGroupCollapse`); group ids are
+`columnLayout.collapsedGroups`. It reaches the URL (`colGroupCollapse`) when
+the layout is bound to `useColumnLayoutUrlState`; see
+[column management](./column-management.md). Group ids are
 `path.join("\u001f")` (`columnGroupId`) so a label may contain `/`.
 
 ## The flat `group` shortcut

@@ -125,6 +125,14 @@ class AdaptGroupingDropZone {
   selector: "adapt-grouping-chip",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
+  styles: `
+    @media (max-width: 767px) {
+      button[data-adapttable-part="grouping-chip-remove"] {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `
     @let p = props();
     <span
@@ -219,15 +227,14 @@ class AdaptGroupingSelect {
         min-block-size: 44px;
         margin: 0;
         padding: 8px 12px;
-        border: 1px dashed #b91c1c;
+        border: 1px dashed #dc2626;
         border-radius: 6px;
-        color: #b91c1c;
         font-size: 0.8125rem;
       }
       fieldset[data-active] {
-        background: color-mix(in srgb, #b91c1c 12%, transparent);
+        background: color-mix(in srgb, #dc2626 12%, transparent);
         border-style: solid;
-        outline: 2px solid #b91c1c;
+        outline: 2px solid #dc2626;
       }
     `,
   ],
@@ -282,6 +289,14 @@ class AdaptGroupingAggregationItem {
   selector: "adapt-grouping-aggregation-remove",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
+  styles: `
+    @media (max-width: 767px) {
+      button[data-adapttable-part] {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `
     @let p = props();
     <button

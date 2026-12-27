@@ -69,7 +69,6 @@ function fixture() {
               rowKey: (row) => row.id,
               features,
               dir: dir.value,
-              urlSync: false,
               searchable: false,
               forceMobile: false,
               classNames: {

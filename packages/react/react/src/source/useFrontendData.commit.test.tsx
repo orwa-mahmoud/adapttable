@@ -47,7 +47,6 @@ function Source({
   limit: number;
   onSource: (source: TableSource<Person>) => void;
 }) {
-  "use no memo";
   const source = useFrontendData<Person>({
     data,
     urlSync: false,
@@ -155,7 +154,6 @@ describe("useFrontendData publishes at commit", () => {
     let source: TableSource<Person> | undefined;
     let renders = 0;
     function Host() {
-      "use no memo";
       const [tick, setTick] = useState(0);
       renders += 1;
       return (

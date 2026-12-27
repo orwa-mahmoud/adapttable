@@ -4,13 +4,13 @@
 
 ```ts
 
-import { columnGroups } from '@adapttable/react/features';
 import { StaticTableFeature } from '@adapttable/react/adapter';
 
 // @public
 export function collapsibleColumnGroups(): StaticTableFeature;
 
-export { columnGroups }
+// @public
+export function columnGroups(): StaticTableFeature;
 
 // (No @packageDocumentation comment for this package)
 

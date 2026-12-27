@@ -57,6 +57,28 @@ describe("createHistoryAdapter", () => {
     spy.mockRestore();
   });
 
+  it("keeps the state a router put in the history entry", () => {
+    const state = { position: 3, scroll: { left: 0, top: 400 } };
+    window.history.replaceState(state, "", "/list");
+    const a = createHistoryAdapter();
+    a.setSearch("page=2");
+    expect(window.location.search).toBe("?page=2");
+    expect(window.history.state).toEqual(state);
+    // A new entry is not the one that state describes.
+    a.setSearch("page=3", { push: true });
+    expect(window.history.state).toBeNull();
+  });
+
+  // The Next.js App Router takes a marked state for its own write and does
+  // not read the address; without the mark it follows it and marks it again.
+  it("leaves the Next.js App Router's mark out, so it follows the address", () => {
+    window.history.replaceState({ __NA: true, kept: 1 }, "", "/list");
+    const spy = vi.spyOn(window.history, "replaceState");
+    createHistoryAdapter().setSearch("page=2");
+    expect(spy).toHaveBeenCalledWith({ kept: 1 }, "", "/list?page=2");
+    spy.mockRestore();
+  });
+
   it("attaches the popstate listener once and detaches only on the last unsubscribe", () => {
     const addSpy = vi.spyOn(window, "addEventListener");
     const removeSpy = vi.spyOn(window, "removeEventListener");

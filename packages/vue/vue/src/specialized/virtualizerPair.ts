@@ -3,8 +3,10 @@
  * one shared seam of the table body window, the keyed window and the headless
  * row window.
  */
+import { shownItemSize, trimItemSizes } from "@adapttable/core/window";
 import {
   elementScroll,
+  measureElement,
   observeElementOffset,
   observeElementRect,
   observeWindowOffset,
@@ -14,6 +16,10 @@ import {
 } from "@tanstack/virtual-core";
 import { type Ref, watch, watchEffect } from "vue";
 
+/** Measures an item, unless its list is not shown; see core's `shownItemSize`. */
+const measureDrawn: typeof measureElement = (element, entry, instance) =>
+  shownItemSize(measureElement(element, entry, instance), element, instance);
+
 /** What {@link useVirtualizerPair} keeps in step. */
 export interface VirtualizerPairInput {
   readonly settings: () => {
@@ -21,6 +27,8 @@ export interface VirtualizerPairInput {
     readonly estimateSize: (index: number) => number;
     readonly getItemKey: (index: number) => string | number;
     readonly overscan: number;
+    /** The space the list's own CSS puts between two items, in pixels. */
+    readonly gap?: number;
   };
   readonly enabled: () => boolean;
   /** Scroll inside a box rather than the page. */
@@ -50,11 +58,15 @@ export function useVirtualizerPair(input: VirtualizerPairInput): {
     ...input.settings(),
     enabled: input.enabled(),
     onChange: input.onChange,
+    measureElement: measureDrawn,
   });
   const elementVirtualizer = new Virtualizer<HTMLElement, Element>({
     ...common(),
     enabled: false,
     getScrollElement: input.scrollElement,
+    // A virtualizer scrolls to its starting offset as it attaches, so it
+    // starts where the reader already is.
+    initialOffset: () => input.scrollElement()?.scrollTop ?? 0,
     observeElementRect,
     observeElementOffset,
     scrollToFn: elementScroll,
@@ -63,6 +75,7 @@ export function useVirtualizerPair(input: VirtualizerPairInput): {
     ...common(),
     enabled: false,
     getScrollElement: () => (typeof window === "undefined" ? null : window),
+    initialOffset: () => (typeof window === "undefined" ? 0 : window.scrollY),
     observeElementRect: observeWindowRect,
     observeElementOffset: observeWindowOffset,
     scrollToFn: windowScroll,
@@ -87,6 +100,11 @@ export function useVirtualizerPair(input: VirtualizerPairInput): {
       });
       elementVirtualizer._willUpdate();
       pageVirtualizer._willUpdate();
+      trimItemSizes<number | string | bigint>(
+        current().itemSizeCache,
+        settings.count,
+        settings.getItemKey
+      );
       input.afterUpdate();
     },
     { flush: "post" }

@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * The grouping strip in native HTML: the binding's Chrome, filled with the
  * browser's own controls.
@@ -131,6 +132,14 @@ class AdaptGroupingDropZone {
   selector: "adapt-grouping-chip",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
+  styles: `
+    @media (max-width: 767px) {
+      button[data-adapttable-part="grouping-chip-remove"] {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `
     @let p = props();
     <span
@@ -287,6 +296,14 @@ class AdaptGroupingAggregationItem {
   selector: "adapt-grouping-aggregation-remove",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
+  styles: `
+    @media (max-width: 767px) {
+      button[data-adapttable-part] {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `
     @let p = props();
     <button

@@ -7,8 +7,14 @@
  */
 import {
   type AdaptTableFeature,
+  columnLayoutFor,
+  FEATURE_IMPLEMENTATIONS,
+  groupedHeader,
+  injectDensity,
+  injectFullscreen,
   type MaybeSignalOptional,
-  withFeatureImplementation,
+  rowActionsModel,
+  selectionModel,
 } from "@adapttable/angular";
 import {
   type BulkAction,
@@ -56,6 +62,13 @@ import {
   type SidePanelEntry,
 } from "@adapttable/core/binding";
 import { type Signal, type TemplateRef } from "@angular/core";
+
+import { withFeatureCode } from "../featureCode";
+import { filtersViewFor } from "../filters/filtersModel";
+import { withFeatureNotices } from "./featureNotices";
+import { withRowDetailCode } from "./rowDetail";
+import { withStatusStrip } from "./statusStrip";
+import { withViewState } from "./urlState";
 
 /**
  * Options for `commandPalette`.
@@ -144,6 +157,85 @@ export interface RowAppearanceOptions<TRow> {
   readonly rowHeight?: RowHeight<TRow>;
 }
 
+/** A feature that turns filters on brings the view the table draws from. */
+function filtersFeature(base: AdaptTableFeature): AdaptTableFeature {
+  return withFeatureCode(
+    base,
+    FEATURE_IMPLEMENTATIONS.filtersView,
+    filtersViewFor
+  );
+}
+
+/** A patch that lists row actions brings what runs them. */
+function rowActionsRun(base: AdaptTableFeature): AdaptTableFeature {
+  return withFeatureCode(
+    base,
+    FEATURE_IMPLEMENTATIONS.rowActions,
+    rowActionsModel
+  );
+}
+
+/** A feature that makes rows selectable brings the selection it runs on. */
+function selectionFeature(base: AdaptTableFeature): AdaptTableFeature {
+  return withFeatureCode(
+    base,
+    FEATURE_IMPLEMENTATIONS.selection,
+    selectionModel
+  );
+}
+
+/** Saved views hold the layout too, and capture the view from a query string. */
+function savedViewsCode(base: AdaptTableFeature): AdaptTableFeature {
+  return withViewState(layoutFeature(base));
+}
+
+/** A feature that lets a reader change the density brings its state. */
+function densityFeature(base: AdaptTableFeature): AdaptTableFeature {
+  return withFeatureCode(base, FEATURE_IMPLEMENTATIONS.density, injectDensity);
+}
+
+/** A feature that adds the fullscreen button brings what it runs. */
+function fullscreenFeature(base: AdaptTableFeature): AdaptTableFeature {
+  return withFeatureCode(
+    base,
+    FEATURE_IMPLEMENTATIONS.fullscreen,
+    injectFullscreen
+  );
+}
+
+/**
+ * The code an option runs on, for a patch that sets the option without its
+ * factory. A filter patch brings no engine: its filters run on the one a
+ * filters feature beside it brings.
+ */
+const OPTION_CODE: Readonly<
+  Record<string, (base: AdaptTableFeature) => AdaptTableFeature>
+> = {
+  filters: filtersFeature,
+  headerFilters: filtersFeature,
+  resizableColumns: layoutFeature,
+  enableColumnMenu: layoutFeature,
+  fitColumns: layoutFeature,
+  collapsibleColumnGroups: layoutFeature,
+  savedViews: savedViewsCode,
+  densityChooser: densityFeature,
+  fullscreen: fullscreenFeature,
+  virtualize: withFeatureNotices,
+  groupBy: withFeatureNotices,
+  pinnedRowIds: withFeatureNotices,
+  onPinnedRowIdsChange: withFeatureNotices,
+  exportCsv: withFeatureNotices,
+  rowEditing: withFeatureNotices,
+  batchEditing: withFeatureNotices,
+  renderRowDetail: withRowDetailCode,
+  nestedTable: withRowDetailCode,
+  statusBar: withStatusStrip,
+  selectionStats: withStatusStrip,
+  rowActions: rowActionsRun,
+  selectable: selectionFeature,
+  bulkActions: selectionFeature,
+};
+
 /**
  * A host plugin or an ad-hoc patch, on the same surface as the built-ins.
  *
@@ -163,7 +255,10 @@ export function feature(
   patch: FeaturePatch = {},
   setup?: AdaptTableFeature["setup"]
 ): AdaptTableFeature {
-  const base: AdaptTableFeature = coreFeature(id, patch);
+  let base: AdaptTableFeature = coreFeature(id, patch);
+  for (const [option, withCode] of Object.entries(OPTION_CODE)) {
+    if (patch[option]) base = withCode(base);
+  }
   return setup ? { ...base, setup } : base;
 }
 
@@ -224,6 +319,24 @@ export function rowAppearance<TRow>(
   return coreRowAppearance<unknown>({ ...options });
 }
 
+/** A feature that reads or changes the column layout brings what applies it. */
+function layoutFeature(base: AdaptTableFeature): AdaptTableFeature {
+  return withFeatureCode(
+    base,
+    FEATURE_IMPLEMENTATIONS.columnLayout,
+    columnLayoutFor
+  );
+}
+
+/** A feature that draws the columns' groups brings their header rows. */
+function groupedFeature(base: AdaptTableFeature): AdaptTableFeature {
+  return withFeatureCode(
+    base,
+    FEATURE_IMPLEMENTATIONS.groupedHeader,
+    groupedHeader
+  );
+}
+
 /**
  * The Columns menu: show, hide, reorder, pin, rename and auto-size columns.
  *
@@ -232,7 +345,27 @@ export function rowAppearance<TRow>(
  * @public
  */
 export function columnMenu(options?: ColumnMenuOptions): AdaptTableFeature {
-  return coreColumnMenu(options);
+  return layoutFeature(coreColumnMenu(options));
+}
+
+/**
+ * Apply the column layout a table is given: the hidden columns, order, pins
+ * and widths of `columnLayout` or `defaultColumnLayout`. It draws no control.
+ *
+ * ```ts
+ * import { columnLayout } from "@adapttable/ng-zorro/column-layout";
+ *
+ * readonly features = [columnLayout()];
+ * readonly layout = { hidden: ["notes"], pinned: { name: "start" } };
+ * // <adapt-data-table [features]="features" [defaultColumnLayout]="layout" />
+ * ```
+ *
+ * @returns The feature.
+ *
+ * @public
+ */
+export function columnLayout(): AdaptTableFeature {
+  return layoutFeature(coreFeature("column-layout"));
 }
 
 /**
@@ -243,7 +376,7 @@ export function columnMenu(options?: ColumnMenuOptions): AdaptTableFeature {
  * @public
  */
 export function resizableColumns(): AdaptTableFeature {
-  return coreResizableColumns();
+  return layoutFeature(coreResizableColumns());
 }
 
 /**
@@ -254,7 +387,7 @@ export function resizableColumns(): AdaptTableFeature {
  * @public
  */
 export function collapsibleColumnGroups(): AdaptTableFeature {
-  return coreCollapsibleColumnGroups();
+  return groupedFeature(layoutFeature(coreCollapsibleColumnGroups()));
 }
 
 /**
@@ -267,7 +400,7 @@ export function collapsibleColumnGroups(): AdaptTableFeature {
  * @public
  */
 export function columnGroups(): AdaptTableFeature {
-  return coreColumnGroups();
+  return groupedFeature(coreColumnGroups());
 }
 
 /**
@@ -298,7 +431,7 @@ export function contextMenu<TRow>(
 ): AdaptTableFeature {
   // An Angular feature is row-agnostic; the row type is checked here, at the
   // factory's signature, as grouping() does.
-  return coreContextMenu<TRow>(options) as AdaptTableFeature;
+  return layoutFeature(coreContextMenu<TRow>(options) as AdaptTableFeature);
 }
 
 /**
@@ -323,7 +456,7 @@ export function sidePanel(options: SidePanelOptions): AdaptTableFeature {
  * @public
  */
 export function bulkActions(actions: readonly BulkAction[]): AdaptTableFeature {
-  return coreBulkActions(actions);
+  return selectionFeature(coreBulkActions(actions));
 }
 
 /**
@@ -345,8 +478,7 @@ export interface SelectionFeatureOptions<TRow = unknown> {
 
 /**
  * Let rows be selected, with the selection the host holds or the table's own.
- * Bulk actions, column selection and selection stats select rows too; this
- * carries the selection's options to all of them.
+ * Bulk actions select rows too; this carries the selection's options to them.
  *
  * @param options - See {@link SelectionFeatureOptions}.
  * @returns The feature.
@@ -357,12 +489,14 @@ export function selection<TRow = unknown>(
   options: SelectionFeatureOptions<TRow> = {}
 ): AdaptTableFeature {
   const { getId, selectedIds, defaultSelectedIds, onSelectionChange } = options;
-  return coreSelection<TRow, MaybeSignalOptional<readonly string[]>>({
-    ...(getId ? { getId } : {}),
-    ...(selectedIds === undefined ? {} : { selectedIds }),
-    ...(defaultSelectedIds ? { defaultSelectedIds } : {}),
-    ...(onSelectionChange ? { onSelectionChange } : {}),
-  });
+  return selectionFeature(
+    coreSelection<TRow, MaybeSignalOptional<readonly string[]>>({
+      ...(getId ? { getId } : {}),
+      ...(selectedIds === undefined ? {} : { selectedIds }),
+      ...(defaultSelectedIds ? { defaultSelectedIds } : {}),
+      ...(onSelectionChange ? { onSelectionChange } : {}),
+    })
+  );
 }
 
 /**
@@ -375,10 +509,12 @@ export function selection<TRow = unknown>(
 export function headerFilters(
   options?: HeaderFilterOptions
 ): AdaptTableFeature {
-  return withFeatureImplementation(
-    coreHeaderFilters(options),
-    FILTER_ENGINE,
-    FILTER_ENGINE_IMPL
+  return filtersFeature(
+    withFeatureCode(
+      coreHeaderFilters(options),
+      FILTER_ENGINE,
+      FILTER_ENGINE_IMPL
+    )
   );
 }
 
@@ -393,7 +529,7 @@ export function headerFilters(
 export function savedViews(
   options: SavedViewsControllerOptions
 ): AdaptTableFeature {
-  return coreSavedViews(options);
+  return savedViewsCode(coreSavedViews(options));
 }
 
 /**
@@ -420,7 +556,7 @@ export function print(
  * @public
  */
 export function statusBar(): AdaptTableFeature {
-  return coreStatusBar();
+  return withStatusStrip<AdaptTableFeature>(coreStatusBar());
 }
 
 /**
@@ -453,7 +589,7 @@ export function multiSort(): AdaptTableFeature {
  * @public
  */
 export function fitColumns(): AdaptTableFeature {
-  return coreFitColumns();
+  return layoutFeature(coreFitColumns());
 }
 
 /**

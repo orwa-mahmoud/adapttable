@@ -3,7 +3,7 @@ export type {
   CellRange,
   GridFocusState,
 } from "./navigation/contracts";
-export { FILL_HANDLE_CONTROL, GRID_FOCUS_MODEL } from "./navigation/contracts";
+export { FILL_HANDLE_CONTROL } from "./navigation/contracts";
 export { cellNavigation, columnSelectionCheckbox } from "./navigation/features";
 export {
   ColumnSelectCheckboxChrome,
@@ -14,6 +14,7 @@ export {
   type FillHandleSlots,
   GridFocusAnnouncer,
 } from "./navigation/navigationChrome";
+export { GRID_FOCUS_MODEL } from "./navigation/rowNavigation";
 export { type GridFocusOptions, useGridFocus } from "./navigation/useGridFocus";
 export type { ExternalStoreOptions } from "./store";
 export type {

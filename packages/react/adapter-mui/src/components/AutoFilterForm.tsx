@@ -9,15 +9,13 @@ import {
   defaultFilterRegistry,
   type FilterDef,
   filterLabel,
-  filterOpLabel,
+  filterOpOptions,
   type FilterTypeRegistry,
   type FilterValue,
   type FilterWidget,
   FilterWidgetField,
-  joinRelativeToken,
-  RELATIVE_PRESET_LABEL_KEYS,
-  RELATIVE_PRESETS,
-  splitRelativeToken,
+  OVERLAY_LAYER,
+  relativeTokenEditor,
   type TableLabels,
   type TableSource,
 } from "@adapttable/react/adapter";
@@ -34,14 +32,16 @@ import type { HTMLAttributes, ReactNode } from "react";
 
 import { ChecklistFilter } from "./ChecklistFilter";
 
-/** Above the filter popover (`zIndex: 10050`) so a MenuItem is clickable. */
+/** Above the filter popover, so a MenuItem is clickable. */
 const FILTER_SELECT_SLOTS = {
   native: false,
-  MenuProps: { sx: { zIndex: 10051 } },
+  // No choice yet still says what the select is for.
+  displayEmpty: true,
+  MenuProps: { sx: { zIndex: OVERLAY_LAYER.list } },
 } as const;
 
 /** Above the filter popover too, so an Autocomplete option is clickable. */
-const FILTER_POPPER_SLOT = { sx: { zIndex: 10051 } } as const;
+const FILTER_POPPER_SLOT = { sx: { zIndex: OVERLAY_LAYER.list } } as const;
 
 /** Keep the select control hook inside the labelled field root. */
 const FILTER_SELECT_DISPLAY_PROPS: HTMLAttributes<HTMLDivElement> & {
@@ -93,7 +93,6 @@ function TextFilter<TRow>({
   source,
   labels,
 }: Readonly<LabeledFieldProps<TRow>>) {
-  "use no memo";
   const { label, ops, opLabelKeys, op, value, needsValue, write } =
     useTextFilterWidget(def, source);
   return (
@@ -122,9 +121,9 @@ function TextFilter<TRow>({
           }}
           sx={{ flex: "0 0 8.5rem", width: "8.5rem" }}
         >
-          {ops.map((choice) => (
-            <MenuItem key={choice} value={choice}>
-              {filterOpLabel(labels, opLabelKeys[choice])}
+          {filterOpOptions(ops, opLabelKeys, labels).map((option) => (
+            <MenuItem key={option.value} value={option.value}>
+              {option.label}
             </MenuItem>
           ))}
         </TextField>
@@ -136,7 +135,7 @@ function TextFilter<TRow>({
             onChange={(e) => write(op, e.target.value)}
             slotProps={{
               htmlInput: {
-                "aria-label": labels.value,
+                "aria-label": label,
                 "data-adapttable-part": "filter-input",
               },
             }}
@@ -153,7 +152,6 @@ function BooleanFilter<TRow>({
   source,
   labels,
 }: Readonly<LabeledFieldProps<TRow>>) {
-  "use no memo";
   const { label, choice, write } = useBooleanFilterWidget(def, source);
   return (
     <TextField
@@ -163,7 +161,7 @@ function BooleanFilter<TRow>({
       value={choice}
       onChange={(e) => {
         const next = e.target.value;
-        if (next === "" || next === "true" || next === "false") write(next);
+        write(next === "true" || next === "false" ? next : "");
       }}
       data-adapttable-part="filter-field"
       slotProps={{
@@ -183,7 +181,6 @@ function SelectFilter<TRow>({
   source,
   labels,
 }: Readonly<LabeledFieldProps<TRow>>) {
-  "use no memo";
   // The options source may be an array OR an async loader — never map it
   // directly. The hook resolves both (and reports loader progress).
   const { options, loading } = useFilterOptions(def);
@@ -216,11 +213,18 @@ function SelectFilter<TRow>({
 }
 
 function MultiSelectFilter<TRow>({ def, source }: Readonly<FieldProps<TRow>>) {
-  "use no memo";
   const label = filterLabel(def);
   const { options, loading } = useFilterOptions(def);
   const selected = listFilterValues(source.extra[def.key]);
-  const chosen = options.filter((option) => selected.includes(option.value));
+  // A value the options do not list, from a link or a saved view, stays chosen
+  // under its own name.
+  const chosen = selected.map(
+    (value) =>
+      options.find((option) => option.value === value) ?? {
+        value,
+        label: value,
+      }
+  );
   return (
     <>
       {loading ? <CircularProgress color="inherit" size={16} /> : null}
@@ -259,39 +263,32 @@ function RelativeTokenField({
   value: string;
   onValue: (next: string) => void;
 }>) {
-  "use no memo";
-  const { preset, n } = splitRelativeToken(value);
-  const counted = preset === "last" || preset === "next";
+  const editor = relativeTokenEditor(value, labels);
   return (
     <>
       <TextField
         select
         size="small"
-        value={preset}
-        onChange={(e) => {
-          const found = RELATIVE_PRESETS.find((p) => p === e.target.value);
-          if (found) onValue(joinRelativeToken(found, n));
-        }}
+        value={editor.preset}
+        onChange={(e) => onValue(editor.writePreset(e.target.value))}
         slotProps={{
           select: FILTER_SELECT_SLOTS,
           htmlInput: { "aria-label": labels.opRelative },
         }}
         sx={{ flex: "1 1 8.5rem", minWidth: "8.5rem" }}
       >
-        {RELATIVE_PRESETS.map((p) => (
-          <MenuItem key={p} value={p}>
-            {labels[RELATIVE_PRESET_LABEL_KEYS[p]]}
+        {editor.options.map((option) => (
+          <MenuItem key={option.value} value={option.value}>
+            {option.label}
           </MenuItem>
         ))}
       </TextField>
-      {counted && (
+      {editor.counted && (
         <TextField
           size="small"
           type="number"
-          value={n}
-          onChange={(e) =>
-            onValue(joinRelativeToken(preset, Number(e.target.value)))
-          }
+          value={editor.n}
+          onChange={(e) => onValue(editor.writeCount(e.target.value))}
           slotProps={{
             htmlInput: { min: 1, "aria-label": labels.value },
           }}
@@ -311,7 +308,6 @@ function RangeFilter<TRow>({
   source,
   labels,
 }: Readonly<LabeledFieldProps<TRow>>) {
-  "use no memo";
   const { label, ops, opLabelKeys, inputType, arity, op, setOp, a, b, write } =
     useRangeFilterWidget(def, source);
   const boundType = inputType === "text" ? "text" : inputType;
@@ -376,13 +372,10 @@ function RangeFilter<TRow>({
           }}
           sx={{ flex: "0 0 8.5rem", width: "8.5rem" }}
         >
-          <MenuItem value="" />
-          {ops.map((candidate) => (
-            <MenuItem key={candidate} value={candidate}>
-              {filterOpLabel(
-                labels,
-                opLabelKeys[candidate as keyof typeof opLabelKeys]
-              )}
+          <MenuItem value="">{labels.operator}</MenuItem>
+          {filterOpOptions(ops, opLabelKeys, labels).map((option) => (
+            <MenuItem key={option.value} value={option.value}>
+              {option.label}
             </MenuItem>
           ))}
         </TextField>
@@ -455,8 +448,6 @@ export function FilterFields({
   registry,
   widgets,
 }: Readonly<FilterFieldsProps>) {
-  // Every field reads the live source, so a cache would miss on each change.
-  "use no memo";
   return (
     <Stack spacing={3}>
       {defs.map((def) => (
@@ -485,7 +476,6 @@ export function AutoFilterForm<TRow>({
   labels,
   registry = defaultFilterRegistry,
 }: Readonly<AutoFilterFormProps<TRow>>) {
-  "use no memo";
   return (
     <FilterFields
       defs={defs}

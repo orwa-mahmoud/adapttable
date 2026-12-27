@@ -2,7 +2,7 @@ import { slotRender } from "@adapttable/core/binding";
 import { describe, expect, it, vi } from "vitest";
 import { effectScope, shallowRef } from "vue";
 
-import { BULK_ACTIONS_MODEL, SIDE_PANEL_MODEL } from "../src/actions/contracts";
+import { BULK_ACTIONS_MODEL, SIDE_PANEL_STATE } from "../src/actions/contracts";
 import { bulkActions } from "../src/bulk-actions";
 import { commandPalette } from "../src/command-palette";
 import { contextMenu } from "../src/context-menu";
@@ -22,7 +22,6 @@ const base = {
   data: [{ id: "a", name: "Ada" }],
   columns: [{ key: "name" }],
   rowKey: (row: Row) => row.id,
-  urlSync: false,
 };
 function required<T>(value: T | undefined): T {
   if (value === undefined) throw new Error("Missing action model");
@@ -76,7 +75,7 @@ describe("UI-free action model ownership and required slots", () => {
     const shell = required(
       scope.run(() => useDataTableShell({ ...base, features }))
     );
-    const model = required(shell.state.get(SIDE_PANEL_MODEL).value);
+    const model = required(shell.state.get(SIDE_PANEL_STATE).value);
     expect(model.panels.map((panel) => panel.label)).toEqual([
       "Override",
       "anonymous",
@@ -87,7 +86,7 @@ describe("UI-free action model ownership and required slots", () => {
     features.value = [features.value[0]].filter(
       (feature): feature is TableFeature<Row> => feature !== undefined
     );
-    expect(shell.state.get(SIDE_PANEL_MODEL).value?.panels).toHaveLength(1);
+    expect(shell.state.get(SIDE_PANEL_STATE).value?.panels).toHaveLength(1);
     scope.stop();
     model.onOpenChange(null);
     expect(change).toHaveBeenCalledOnce();

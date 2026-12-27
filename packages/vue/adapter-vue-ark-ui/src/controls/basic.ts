@@ -1,4 +1,5 @@
 import type { Attrs } from "@adapttable/vue";
+import { isDangerColor } from "@adapttable/vue/adapter";
 import { FieldInput } from "@ark-ui/vue";
 import { ark } from "@ark-ui/vue/factory";
 import { mergeProps, type VNodeChild } from "vue";
@@ -9,7 +10,16 @@ import { arkTarget } from "./target";
 export function arkButton(attrs: Attrs, children: VNodeChild) {
   return arkTarget(
     ark.button,
-    mergeProps({ type: "button", class: "adapttable-ark-ui-button" }, attrs),
+    mergeProps(
+      {
+        type: "button",
+        class: "adapttable-ark-ui-button",
+        "data-danger": isDangerColor(String(attrs["data-color"]))
+          ? ""
+          : undefined,
+      },
+      attrs
+    ),
     { default: () => children }
   );
 }

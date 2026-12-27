@@ -15,6 +15,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { defineComponent, h, KeepAlive, nextTick, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { columnSelectionCheckbox } from "../src/column-selection";
 import { commandPalette } from "../src/command-palette";
@@ -50,7 +51,6 @@ const base = {
   columns,
   rowKey: (row: Row) => row.id,
   searchable: false,
-  urlSync: false,
   forceMobile: false,
 };
 const native = { attachTo: document.body, global: { plugins: [Quasar] } };
@@ -157,7 +157,7 @@ it("uses QCheckbox and a binding-owned range, mirrors RTL navigation and request
   ).toBe("fill-handle-anchor");
   await key(element('[data-grid-cell="1:2"]'), "d", { ctrlKey: true });
   expect(fill).toHaveBeenCalledExactlyOnceWith([
-    { row: rows[1], columnKey: "amount", value: "4" },
+    { row: rows[1], columnKey: "amount", value: 4 },
   ]);
   expect(rows[1]?.amount).toBe(8);
 });
@@ -372,7 +372,7 @@ it.each([false, true])(
         ...base,
         forceMobile: mobile,
         dir: "rtl",
-        features: [feature],
+        features: [cards(), feature],
         classNames: { sidePanelTab: "host-tab", sidePanelBody: "host-body" },
       },
     });
@@ -477,7 +477,7 @@ it.each([false, true])(
       props: {
         ...base,
         forceMobile: mobile,
-        features: [rowReorder<Row>(moved)],
+        features: [cards(), rowReorder<Row>(moved)],
       },
     });
     wrappers.push(wrapper);

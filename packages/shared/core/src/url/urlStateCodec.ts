@@ -130,6 +130,18 @@ function replaceOwnedParams(
 }
 
 /**
+ * What a write to one table's state came to.
+ *
+ * @internal
+ */
+export interface TableUrlWrite {
+  /** The whole query string to navigate to. */
+  readonly search: string;
+  /** Whether it holds the proposal; an oversized one keeps the state before. */
+  readonly accepted: boolean;
+}
+
+/**
  * Update one table's recognized state while preserving every unrelated,
  * unknown, and differently-namespaced parameter.
  *
@@ -142,7 +154,7 @@ function writeTableUrlState(
   namespace: string,
   mutate: (table: URLSearchParams) => void,
   rejectProposal: boolean
-): string {
+): TableUrlWrite {
   const all = new URLSearchParams(search);
   const incoming = inspectTableParams(all, namespace);
   const incomingValid = isCurrentAndWithinLimit(incoming, namespace);
@@ -152,10 +164,9 @@ function writeTableUrlState(
   mutate(proposed);
   proposed.set(namespace + PARAM_URL_STATE_VERSION, CURRENT_URL_STATE_VERSION);
   const proposal = inspectTableParams(proposed, namespace);
-  const next =
-    !rejectProposal && proposal.serializedLength <= MAX_TABLE_URL_STATE_LENGTH
-      ? proposal.canonical
-      : new URLSearchParams(previous);
+  const accepted =
+    !rejectProposal && proposal.serializedLength <= MAX_TABLE_URL_STATE_LENGTH;
+  const next = accepted ? proposal.canonical : new URLSearchParams(previous);
   next.set(namespace + PARAM_URL_STATE_VERSION, CURRENT_URL_STATE_VERSION);
   // An unmarked incoming slice can sit exactly at the cap, leaving no room
   // for the marker. Missing already means v1, so retain that valid slice
@@ -165,7 +176,20 @@ function writeTableUrlState(
   }
 
   replaceOwnedParams(all, next, namespace);
-  return all.toString();
+  return { search: all.toString(), accepted };
+}
+
+/**
+ * {@link updateTableUrlState}, saying whether the URL took the change.
+ *
+ * @internal
+ */
+export function proposeTableUrlState(
+  search: string,
+  namespace: string,
+  mutate: (table: URLSearchParams) => void
+): TableUrlWrite {
+  return writeTableUrlState(search, namespace, mutate, false);
 }
 
 export function updateTableUrlState(
@@ -173,7 +197,58 @@ export function updateTableUrlState(
   namespace: string,
   mutate: (table: URLSearchParams) => void
 ): string {
-  return writeTableUrlState(search, namespace, mutate, false);
+  return proposeTableUrlState(search, namespace, mutate).search;
+}
+
+/** Mark a table's slice as the current version, in place. */
+export function stampTableUrlState(
+  table: URLSearchParams,
+  namespace: string
+): URLSearchParams {
+  table.set(namespace + PARAM_URL_STATE_VERSION, CURRENT_URL_STATE_VERSION);
+  return table;
+}
+
+/**
+ * A saved slice, whatever its length. An unknown version contributes no
+ * recognized state.
+ */
+export function parseSavedTableState(
+  saved: string,
+  namespace: string
+): URLSearchParams {
+  const { canonical } = inspectTableParams(
+    new URLSearchParams(saved),
+    namespace
+  );
+  const marker = canonical.get(namespace + PARAM_URL_STATE_VERSION);
+  return marker === null || marker === CURRENT_URL_STATE_VERSION
+    ? canonical
+    : new URLSearchParams();
+}
+
+/**
+ * A saved slice without its longest parameters, as far as the URL has no room
+ * for them. One that fits comes back as it is.
+ */
+export function fitTableUrlState(saved: string, namespace: string): string {
+  const { canonical } = inspectTableParams(
+    new URLSearchParams(saved),
+    namespace
+  );
+  // The version marker is written with the slice, so it needs its room too.
+  const isTooLong = (): boolean =>
+    stampTableUrlState(new URLSearchParams(canonical), namespace).toString()
+      .length > MAX_TABLE_URL_STATE_LENGTH;
+  if (!isTooLong()) return saved;
+  const longestFirst = [...canonical].sort(
+    ([, a], [, b]) => b.length - a.length
+  );
+  for (const [key] of longestFirst) {
+    canonical.delete(key);
+    if (!isTooLong()) break;
+  }
+  return canonical.toString();
 }
 
 /** Capture a canonical, current-version table slice for Saved Views. */
@@ -218,5 +293,5 @@ export function applyTableUrlState(
       });
     },
     saved.serializedLength > MAX_TABLE_URL_STATE_LENGTH
-  );
+  ).search;
 }

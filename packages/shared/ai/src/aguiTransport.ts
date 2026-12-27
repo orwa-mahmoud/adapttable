@@ -37,6 +37,7 @@ import type {
 import { subjectFor } from "./assistantSubjects";
 import { buildAgentContext } from "./context";
 import type { AgentContextView } from "./contextSnapshot";
+import { turnReply, withDoneWork } from "./doneWork";
 import { createTurnRevision } from "./turnRevision";
 import type { AgentSession } from "./types";
 
@@ -334,13 +335,11 @@ export function aguiTransport(options: AgUiOptions): AssistantTransport {
           : undefined);
       const opening = session.manifest().viewRevision;
       const turn: TurnState = {
-        messages: [
-          ...conversation.map((entry, index) => ({
-            id: `history-${index}`,
-            role: entry.role,
-            content: entry.text,
-          })),
-        ],
+        messages: conversation.map((entry, index) => ({
+          id: `history-${index}`,
+          role: entry.role,
+          content: entry.text,
+        })),
         results: [],
         keys: [],
         subjects: [],
@@ -357,52 +356,52 @@ export function aguiTransport(options: AgUiOptions): AssistantTransport {
       let resume: readonly AgUiResume[] | undefined;
       let unresolved: AssistantUnresolved | undefined;
 
-      for (let attempt = 0; attempt < maxRuns; attempt += 1) {
-        runCounter += 1;
-        const runId = `${threadId}-run-${runCounter}`;
-        // The state this run is actually started with. Its revision is what a
-        // call arriving during the run was planned against.
-        const view = viewOf(session);
-        turn.bound.opens(view.revision);
-        const input: AgUiRunInput = {
-          threadId,
-          runId,
-          messages: [...turn.messages],
-          tools: aguiTools(session),
-          ...stateFor(view),
-          ...(resume ? { resume } : {}),
-        };
-        emit({ type: "MESSAGES_SNAPSHOT", messages: input.messages });
-        const events = await options.connection.run(input, signal);
-        const outcome = await consume(
-          session,
-          turn,
-          runId,
-          events,
-          onPartialText,
-          signal
-        );
-        if (!outcome.interrupt) {
-          return {
-            text: outcome.text,
-            results: turn.results,
-            keys: turn.keys,
-            subjects: turn.subjects,
+      try {
+        for (let attempt = 0; attempt < maxRuns; attempt += 1) {
+          runCounter += 1;
+          const runId = `${threadId}-run-${runCounter}`;
+          // The state this run is actually started with. Its revision is what a
+          // call arriving during the run was planned against.
+          const view = viewOf(session);
+          turn.bound.opens(view.revision);
+          const input: AgUiRunInput = {
+            threadId,
+            runId,
+            messages: [...turn.messages],
+            tools: aguiTools(session),
+            ...stateFor(view),
+            ...(resume ? { resume } : {}),
           };
+          emit({ type: "MESSAGES_SNAPSHOT", messages: input.messages });
+          const events = await options.connection.run(input, signal);
+          const outcome = await consume(
+            session,
+            turn,
+            runId,
+            events,
+            onPartialText,
+            signal
+          );
+          if (!outcome.interrupt) {
+            return {
+              ...turnReply(turn),
+              text: outcome.text,
+            };
+          }
+          const settled = await settle(outcome.interrupt, ask, signal);
+          if ("code" in settled) {
+            unresolved = settled;
+            break;
+          }
+          resume = [settled];
         }
-        const settled = await settle(outcome.interrupt, ask, signal);
-        if ("code" in settled) {
-          unresolved = settled;
-          break;
-        }
-        resume = [settled];
+      } catch (error) {
+        // Calls run as they arrive, so some may have run before it broke.
+        throw withDoneWork(error, turnReply(turn));
       }
 
       return {
-        text: turn.text,
-        results: turn.results,
-        keys: turn.keys,
-        subjects: turn.subjects,
+        ...turnReply(turn),
         unresolved:
           unresolved ??
           unresolvedTurn(

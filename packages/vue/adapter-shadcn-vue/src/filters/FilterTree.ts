@@ -9,7 +9,6 @@ import {
   createVNode,
   defineComponent,
   h,
-  type PropType,
   type SetupContext,
   type VNodeChild,
 } from "vue";
@@ -94,27 +93,18 @@ const controls: FilterTreeSlots<VNodeChild> = {
       ]
     ),
 };
-const propNames = {
-  defs: { type: Array as PropType<FilterTreeBuilderProps<unknown>["defs"]> },
-  source: {
-    type: Object as PropType<FilterTreeBuilderProps<unknown>["source"]>,
-  },
-  labels: {
-    type: Object as PropType<FilterTreeBuilderProps<unknown>["labels"]>,
-  },
-  classNames: {
-    type: Object as PropType<FilterTreeBuilderProps<unknown>["classNames"]>,
-  },
-  registry: {
-    type: Object as PropType<FilterTreeBuilderProps<unknown>["registry"]>,
-  },
-  defaultExpanded: {
-    type: Boolean as PropType<
-      FilterTreeBuilderProps<unknown>["defaultExpanded"]
-    >,
-    default: undefined,
-  },
-};
+/** Written bare in a template, a boolean prop is true. */
+const declaredProps = {
+  defs: null,
+  source: null,
+  labels: null,
+  classNames: null,
+  registry: null,
+  defaultExpanded: { type: Boolean, default: undefined },
+} satisfies Record<keyof FilterTreeBuilderProps<unknown>, unknown>;
+const propNames = Object.keys(
+  declaredProps
+) as (keyof FilterTreeBuilderProps<unknown>)[];
 const FilterTreePresentation = defineComponent(
   (props: FilterTreeBuilderProps<unknown>) => {
     const model = useFilterTreeModel(() => ({
@@ -123,15 +113,12 @@ const FilterTreePresentation = defineComponent(
     }));
     return () => FilterTreeChrome({ model: model.value, controls });
   },
-  { name: "ShadcnFilterTree", props: propNames }
+  { name: "ShadcnFilterTree", props: declaredProps }
 );
 
-export const FilterTree = /* @__PURE__ */ withProps(
-  function FilterTree<TRow>(
-    props: FilterTreeBuilderProps<TRow>,
-    context: Pick<SetupContext, "attrs">
-  ) {
-    return createVNode(FilterTreePresentation, { ...context.attrs, ...props });
-  },
-  Object.keys(propNames) as (keyof FilterTreeBuilderProps<unknown>)[]
-);
+export const FilterTree = /* @__PURE__ */ withProps(function FilterTree<TRow>(
+  props: FilterTreeBuilderProps<TRow>,
+  context: Pick<SetupContext, "attrs">
+) {
+  return createVNode(FilterTreePresentation, { ...context.attrs, ...props });
+}, propNames);

@@ -104,8 +104,9 @@ export interface LiveEditConflictOptions<TRow> extends FromStoreOptions {
  * Reconcile live rows with open cell, row and batch sessions. Core owns the
  * comparisons, policy, incoming values and resolutions; Angular only reads
  * reactive inputs and schedules each reconciliation. Session cancellation
- * clears its question on the next effect pass. A missing cell row is discarded
- * by the cell session without committing or emitting a user-cancel event.
+ * clears its question on the next effect pass. A cell
+ * editor whose row leaves the page closes without committing, and
+ * `onEditCancel` gets the text typed into it.
  *
  * @public
  */

@@ -19,7 +19,6 @@ import {
 } from "react";
 
 function Frame({ rowsPerPage, range, pages }: Readonly<KitPagerFrameProps>) {
-  "use no memo";
   return (
     <Flex justify="space-between" align="center" wrap gap={8}>
       <Flex align="center" gap={8}>
@@ -32,7 +31,6 @@ function Frame({ rowsPerPage, range, pages }: Readonly<KitPagerFrameProps>) {
 }
 
 function Caption({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return <Typography.Text type="secondary">{children}</Typography.Text>;
 }
 
@@ -43,13 +41,13 @@ function RowsPerPage({
   options,
   onValueChange,
 }: Readonly<KitRowsPerPageProps>) {
-  "use no memo";
   return (
     <>
       <Caption>{label}</Caption>
       <Select
         size="small"
         aria-label={label}
+        data-adapttable-part="rows-per-page"
         value={value}
         onChange={(next: number) => onValueChange(next)}
         options={options.map((size) => ({ value: size, label: size }))}
@@ -64,24 +62,30 @@ function itemAttributes(
   type: string,
   page: number,
   labels: KitPagesProps["labels"]
-): Record<string, unknown> | null {
+): Record<string, unknown> {
   if (type === "page") {
     return {
       "aria-label": labels.goToPage(item),
       "aria-current": item === page ? "page" : undefined,
+      "data-adapttable-part": "page-number",
     };
   }
-  if (type === "prev") return { "aria-label": labels.previousPage };
-  if (type === "next") return { "aria-label": labels.nextPage };
-  return null;
+  if (type === "prev")
+    return {
+      "aria-label": labels.previousPage,
+      "data-adapttable-part": "page-prev",
+    };
+  if (type === "next")
+    return {
+      "aria-label": labels.nextPage,
+      "data-adapttable-part": "page-next",
+    };
+  return { "data-adapttable-part": "page-ellipsis" };
 }
 
 /** antd's item, with the attributes it lacks. */
-function named(
-  original: ReactNode,
-  extra: Record<string, unknown> | null
-): ReactNode {
-  return extra && isValidElement(original)
+function named(original: ReactNode, extra: Record<string, unknown>): ReactNode {
+  return isValidElement(original)
     ? cloneElement(original as ReactElement<Record<string, unknown>>, extra)
     : original;
 }
@@ -96,7 +100,6 @@ function Pages({
   onPageChange,
   labels,
 }: Readonly<KitPagesProps>) {
-  "use no memo";
   return (
     <Pagination
       current={page}

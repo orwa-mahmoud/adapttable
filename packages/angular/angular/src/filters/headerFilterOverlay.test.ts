@@ -160,6 +160,34 @@ describe("injectHeaderFilterOverlay", () => {
     fixture.nativeElement.remove();
   });
 
+  it("leaves the focus in a panel opened again before it went back", async () => {
+    const fixture = await mount(LocalHost);
+    const host = fixture.componentInstance;
+    host.closeOnSelect.set(true);
+    const cell = document.createElement("span");
+    cell.setAttribute("data-adapttable-header-filter", host.overlay.sessionId);
+    const funnel = document.createElement("button");
+    const field = document.createElement("input");
+    cell.append(funnel, field);
+    document.body.append(cell);
+    const nextFrame = () =>
+      new Promise((resolve) => requestAnimationFrame(resolve));
+
+    host.overlay.setOpen(true);
+    field.focus();
+    host.overlay.source().setExtra("city", "Amman");
+    await arm();
+    expect(document.activeElement).toBe(funnel);
+
+    host.overlay.setOpen(true);
+    field.focus();
+    await nextFrame();
+    await nextFrame();
+    expect(document.activeElement).toBe(field);
+    cell.remove();
+    fixture.nativeElement.remove();
+  });
+
   it("keeps a shared host's open key and can ignore outside presses", async () => {
     const shared = await mount(SharedHost);
     const host = shared.componentInstance;

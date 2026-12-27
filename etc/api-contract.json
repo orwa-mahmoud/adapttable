@@ -25,6 +25,7 @@
       "core-formula",
       "core-grouping",
       "core-incremental-flat",
+      "core-window",
       "core-locale",
       "core-pdf",
       "core-pivot",
@@ -33,6 +34,7 @@
       "core-stream",
       "core-xlsx",
       "i18n",
+      "i18n-assistant-labels",
       "i18n-catalog",
       "i18n-locales-ar",
       "i18n-locales-cs",
@@ -54,6 +56,7 @@
       "i18n-locales-ur",
       "i18n-locales-zh",
       "i18n-locales-zh-TW",
+      "i18n-table-labels",
       "server",
       "core-export"
     ],
@@ -61,6 +64,7 @@
       "angular",
       "angular-features",
       "angular-virtualize",
+      "angular-window",
       "angular-adapter",
       "angular-formula",
       "angular-pivot",
@@ -449,7 +453,10 @@
       "adapter-taiga-ui-tree",
       "adapter-taiga-ui-virtualize",
       "angular-toolbar",
-      "angular/selection"
+      "angular/selection",
+      "angular/cards",
+      "angular/search",
+      "angular/url-state"
     ],
     "react": [
       "adapter-antd",
@@ -486,6 +493,7 @@
       "adapter-radix-grouping-panel",
       "adapter-radix-pivot",
       "adapter-shadcn",
+      "adapter-shadcn-pivot",
       "adapter-shadcn-assistant",
       "adapter-unstyled",
       "adapter-unstyled-assistant",
@@ -533,7 +541,6 @@
       "forwards @adapttable/unstyled/multi-sort",
       "forwards @adapttable/unstyled/nested-table",
       "forwards @adapttable/unstyled/pinned-summary-rows",
-      "forwards @adapttable/unstyled/pivot",
       "forwards @adapttable/unstyled/print",
       "forwards @adapttable/unstyled/resizable-columns",
       "forwards @adapttable/unstyled/row-actions",
@@ -611,7 +618,14 @@
       "unstyled/export",
       "unstyled/fullscreen",
       "unstyled/preset",
-      "unstyled/print"
+      "unstyled/print",
+      "kit/cards",
+      "forwards @adapttable/unstyled/cards",
+      "kit/search",
+      "forwards @adapttable/unstyled/search",
+      "kit/url-state",
+      "forwards @adapttable/unstyled/url-state",
+      "forwards @adapttable/unstyled/selection"
     ],
     "vue": [
       "vue",
@@ -1238,7 +1252,10 @@
       "adapter-vuestic-ui-status-bar",
       "adapter-vuestic-ui-tree",
       "adapter-vuestic-ui-virtualize",
-      "adapter-vuestic-ui"
+      "adapter-vuestic-ui",
+      "vue/cards",
+      "vue/search",
+      "vue/url-state"
     ]
   },
   "surfaces": {
@@ -1549,6 +1566,7 @@
     ],
     "adapter-shadcn": [
       "DataTable",
+      "PivotPanel",
       "SavedViewsPanel",
       "SavedViewsPanelProps",
       "shadcnClassNames"
@@ -1606,6 +1624,7 @@
       "groupingPanel"
     ],
     "adapter-unstyled-pivot": [
+      "DataTableClassNames",
       "PivotPanel"
     ],
     "ai": [
@@ -1903,6 +1922,7 @@
       "AgentColumn",
       "AgentColumnAuthoring",
       "AgentContextInputs",
+      "AgentContextView",
       "AgentFilter",
       "AgentFilterOption",
       "AgentLimits",
@@ -3051,6 +3071,7 @@
       "ColumnHeaderContext",
       "ColumnHeaderController",
       "ColumnInput",
+      "ColumnKeyAnnouncer",
       "ColumnLayoutContribution",
       "ColumnLayoutState",
       "ColumnMenuAction",
@@ -3522,6 +3543,7 @@
       "SelectionStats",
       "SelectionStatsOptions",
       "serializeFilterTree",
+      "serializeTableQuery",
       "serverFilterKeys",
       "ServerFilterKeys",
       "ServerFilterKeysInput",
@@ -3558,6 +3580,7 @@
       "TableEngineReader",
       "TableErrorState",
       "TableExtraEntry",
+      "TableFilters",
       "TableLabels",
       "TableLayout",
       "TableOperation",
@@ -3844,6 +3867,7 @@
       "MULTI_SEPARATOR",
       "normalizeEditorOptions",
       "observeEdit",
+      "PaginationMode",
       "parseCellEditValue",
       "parseColumnDraft",
       "PinnedSide",
@@ -4026,6 +4050,7 @@
       "IncrementalViewConfig",
       "NeutralTable",
       "NeutralTableBinding",
+      "PaginationMode",
       "PinnedSide",
       "PinOffset",
       "PinSide",
@@ -4224,6 +4249,7 @@
       "HeaderSelectionState",
       "IncrementalView",
       "IncrementalViewConfig",
+      "PaginationMode",
       "parseGroupAggregateOverrides",
       "parseGroupBy",
       "PinnedSide",
@@ -4404,7 +4430,9 @@
       "serverPivotResult",
       "setMeasureAgg",
       "SortableValue",
-      "TableLabels"
+      "TableLabels",
+      "PivotLeafColumn",
+      "pivotLeafColumns"
     ],
     "core-query": [
       "Aggregatable",
@@ -4513,6 +4541,8 @@
       "isValuelessFilterOp",
       "MAX_LIMIT",
       "NUMBER_OPS",
+      "PaginationMode",
+      "PARAM_CURSOR",
       "PARAM_GROUP_AGGREGATES",
       "PARAM_GROUP_BY",
       "PARAM_LIMIT",
@@ -4535,6 +4565,7 @@
       "PivotUrlState",
       "QueryAggregate",
       "QueryCondition",
+      "QueryExtensions",
       "QueryFilterGroup",
       "QueryGroupRow",
       "RANGE_SUFFIXES",
@@ -4548,6 +4579,7 @@
       "serializeFormulaColumns",
       "serializePivot",
       "serializePivotState",
+      "serializeTableQuery",
       "settledFilterTree",
       "SidePanelEntry",
       "SortableValue",
@@ -4560,6 +4592,7 @@
       "TableEngineReader",
       "TableLabels",
       "TableOperation",
+      "TableQuery",
       "TableRevisionAxis",
       "TableRevisions",
       "TableRowScope",
@@ -4594,6 +4627,8 @@
       "RowPatchStreamHandle",
       "RowPatchStreamReconnect",
       "RowPatchStreamStatus",
+      "RowPatchUpdater",
+      "rowPatchUpdater",
       "STREAMED_ROW_PATCHES",
       "StreamSocket",
       "StreamSocketEvent",
@@ -4719,9 +4754,6 @@
     "forwards @adapttable/unstyled/pinned-summary-rows": [
       "@adapttable/unstyled/pinned-summary-rows"
     ],
-    "forwards @adapttable/unstyled/pivot": [
-      "@adapttable/unstyled/pivot"
-    ],
     "forwards @adapttable/unstyled/print": [
       "@adapttable/unstyled/print"
     ],
@@ -4784,12 +4816,14 @@
       "cellSpan"
     ],
     "kit/column-groups": [
-      "collapsibleColumnGroups"
+      "collapsibleColumnGroups",
+      "columnGroups"
     ],
     "kit/column-menu": [
       "columnMenu"
     ],
     "kit/column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "kit/column-selection": [
@@ -5202,6 +5236,8 @@
       "RowReorderSlot",
       "RowReorderSnapshot",
       "RowStyle",
+      "RowTypedFactory",
+      "RowTypedFeature",
       "RowValidator",
       "SAVED_VIEW_VERSION",
       "SavedView",
@@ -5229,6 +5265,8 @@
       "SummaryRowFn",
       "TableBodyRegion",
       "TableChrome",
+      "TableCore",
+      "TableCoreOptions",
       "TableDensity",
       "TableElementProps",
       "TableEngine",
@@ -5364,6 +5402,8 @@
       "ACTIVE_FILTER_CHIPS",
       "ActiveFilterChip",
       "ActiveFilterChipsSlotProps",
+      "AdapterBulkActionsComponents",
+      "AdapterCardsComponents",
       "AdapterCommandPaletteFeature",
       "AdapterCommandPaletteProps",
       "AdapterCommandPaletteTriggerProps",
@@ -5371,6 +5411,7 @@
       "AdapterContextMenuProps",
       "AdapterEditingComponents",
       "AdapterEditingFeatures",
+      "AdapterExportCsvFeature",
       "AdapterFeatureComponent",
       "AdapterFiltersComponents",
       "AdapterFiltersFeature",
@@ -5379,11 +5420,15 @@
       "AdapterGroupingFeature",
       "AdapterGroupingPanelComponents",
       "AdapterGroupingPanelFeature",
+      "AdapterRowActionsFeature",
       "AdapterRowDetailComponents",
       "AdapterRowDetailFeatures",
       "AdapterRowReorderComponents",
       "AdapterRowReorderFeature",
+      "AdapterSelectionFactory",
       "AdapterStandardFeatureFactories",
+      "AdapterTreeComponents",
+      "AdapterTreeFeature",
       "AGENT_ALWAYS_ALLOW_STATE",
       "AGENT_APPROVAL",
       "AGENT_APPROVAL_STATE",
@@ -5439,6 +5484,16 @@
       "bulkActionErrorMessage",
       "BulkBarChromeProps",
       "BulkBarState",
+      "CARD_CELL_STYLE",
+      "CARD_GRID_COLUMNS",
+      "CARD_GRID_STYLE",
+      "CARD_LINE_ATTRIBUTE",
+      "CARD_MIN_WIDTH_REM",
+      "CardLineItem",
+      "cardListStyle",
+      "CARDS_BODY",
+      "CardsBodyDraw",
+      "CardsBodyProps",
       "CellConflictAsk",
       "CellEdit",
       "CellEditCommit",
@@ -5482,6 +5537,7 @@
       "ChromeExtraDraw",
       "ChromeExtrasGate",
       "ChromeExtraSlotProps",
+      "collapsibleColumnGroupsOver",
       "ColorScheme",
       "COLUMN_DND_MIME",
       "COLUMN_GROUP_ID_SEP",
@@ -5518,6 +5574,8 @@
       "columnHeaderLabel",
       "ColumnHeaderRenameSlotProps",
       "ColumnInput",
+      "columnLayoutOver",
+      "ColumnLayoutRender",
       "ColumnLayoutState",
       "ColumnMenuAction",
       "ColumnMenuActionContext",
@@ -5528,6 +5586,7 @@
       "ColumnMenuChromeProps",
       "ColumnMenuItem",
       "ColumnMenuLabels",
+      "columnMenuOver",
       "ColumnMenuRow",
       "columnMenuRows",
       "ColumnMenuSlotProps",
@@ -5574,17 +5633,28 @@
       "ContextMenuLiveGate",
       "ContextMenuLiveSlotProps",
       "ContextMenuOptions",
+      "contextMenuOver",
       "ContextMenuPoint",
       "ContextMenuSlots",
       "ContextMenuSurfaceProps",
       "ContextMenuTarget",
       "createAdapterAgentApprovalFeature",
+      "createAdapterBulkActionsFeature",
+      "createAdapterCardsFeature",
       "createAdapterCommandPaletteFeature",
       "createAdapterContextMenuFeature",
       "createAdapterBatchEditing",
+      "createAdapterContextMenuOver",
       "createAdapterEditHistory",
       "createAdapterEditing",
+      "createAdapterExportCsvFeature",
+      "createAdapterFindInTableFeature",
+      "createAdapterRowActionsFeature",
       "createAdapterRowEditing",
+      "createAdapterRowPinningFeature",
+      "createAdapterSearchFeature",
+      "createAdapterSelectionFeature",
+      "createAdapterTreeFeature",
       "createAdapterUndoRedoButtons",
       "createAdapterEditingFeatures",
       "createAdapterFiltersFeature",
@@ -5596,7 +5666,10 @@
       "createAdapterTableAssistantFeature",
       "createDesktopRow",
       "createFilterRegistry",
+      "createFiltersControl",
       "createPaginationFooter",
+      "createSortChoice",
+      "CreateViewStore",
       "CustomCellEditorConflict",
       "CustomCellEditorCtrl",
       "CustomCellEditorRender",
@@ -5727,6 +5800,7 @@
       "FacetCounts",
       "FacetMap",
       "FailedCellSave",
+      "FEATURE_NOTICES_RENDER",
       "FeatureApplyInput",
       "featureHostOf",
       "FeatureHostProvider",
@@ -5788,7 +5862,9 @@
       "FilterOptionsSource",
       "FilterOverlaySlotProps",
       "FilterRuntime",
+      "FILTERS_CONTROL",
       "FILTERS_FORM",
+      "FiltersControlProps",
       "FiltersFormSlotProps",
       "FiltersIcon",
       "filterStateKeys",
@@ -5820,15 +5896,18 @@
       "FindButtonKind",
       "FindButtonProps",
       "findButtonRender",
+      "FindFollow",
       "FindInTableState",
       "FindSearchProps",
       "finishDataTableShell",
+      "fitColumnsOver",
       "fittedTableStyle",
       "flattenColumns",
       "flattenColumnTree",
       "FlattenedColumns",
       "focusEditorOnMount",
       "formatMultiDraft",
+      "FULL_LINE_STYLE",
       "FullscreenState",
       "GetCellSpan",
       "GetCellSpanArgs",
@@ -5929,11 +6008,23 @@
       "KeyedVirtualization",
       "KeyedWindow",
       "KeyedWindowSlotProps",
+      "KitDesktopGroupCell",
       "KitEnvironment",
-      "KitRowActionsProps",
+      "KitErrorProps",
+      "KitFiltersControl",
+      "KitGroupHeaderStyle",
+      "KitLoadingProps",
+      "KitPivotFieldButtonProps",
+      "KitPivotFieldRowProps",
+      "KitSortChoice",
+      "KitSummaryCardProps",
       "LayoutStorage",
+      "LINE_START_STYLE",
       "LiveRegion",
       "LiveRegionProps",
+      "loadingLineWidth",
+      "LoadingStatus",
+      "MenuKeyboard",
       "MobileCardField",
       "mobileCardListStyle",
       "MobileCardModel",
@@ -5948,6 +6039,7 @@
       "mobileCardRegionProps",
       "MountStaggerOptions",
       "multiDraftFromSelect",
+      "NATIVE_PINS_LAYOUT_RENDER",
       "NestedTable",
       "nestedTableDefaults",
       "NestedTableDefaults",
@@ -5955,10 +6047,12 @@
       "NestedTableFor",
       "NestedTableParent",
       "nextPinSide",
+      "NoCall",
       "normalizeEditorOptions",
       "offersAllMatching",
       "OptionalSidePanel",
       "orderedCardEntries",
+      "OVERLAY_LAYER",
       "OVERLAY_MOTION",
       "OverlayTransition",
       "pageSizeOptions",
@@ -5972,6 +6066,7 @@
       "paginationSlots",
       "parseBooleanChoice",
       "partitionPinnedRows",
+      "pathGlyph",
       "PIN_BOTTOM_ACTION_KEY",
       "PIN_TOP_ACTION_KEY",
       "PIN_Z",
@@ -5997,6 +6092,7 @@
       "pinnedSummaryPart",
       "pinnedSummaryRowId",
       "pinnedSummarySideFromId",
+      "pinnedSurfacePaint",
       "PINNING_LIVE",
       "PinOffset",
       "PinSide",
@@ -6012,15 +6108,20 @@
       "PivotPanelSurfaceProps",
       "PivotZone",
       "PivotZoneProps",
+      "POINTER_TARGET",
+      "PortalContainerProvider",
+      "PressArea",
       "printToolbar",
       "PrintToolbar",
       "Props",
       "PublishTableRuntime",
+      "QUERY_STRING_VIEW",
       "QueryAggregate",
       "QueryCondition",
       "QueryExtensions",
       "QueryFilterGroup",
       "QueryGroupRow",
+      "QueryStringView",
       "QuerySupport",
       "ReactColumnGroupDef",
       "ReactColumnResizeHandleProps",
@@ -6041,6 +6142,7 @@
       "REORDER_COLUMN_KEY",
       "REORDER_COLUMN_WIDTH",
       "resetColumnLayout",
+      "resizableColumnsOver",
       "ResizableVirtualizer",
       "resolveAssembly",
       "resolveContextTarget",
@@ -6059,8 +6161,11 @@
       "resolveTableLabels",
       "resolveVirtualRows",
       "restoreFocusSoon",
+      "returnFocus",
+      "ROW_ACTIONS",
       "ROW_ACTIONS_LIVE",
       "ROW_ACTIONS_STATE",
+      "ROW_CHECKBOX",
       "ROW_DETAIL_STATE",
       "ROW_DND_MIME",
       "ROW_EDIT_ACTIONS",
@@ -6071,12 +6176,15 @@
       "ROW_REORDER_BUTTONS",
       "ROW_REORDER_HANDLE",
       "RowAction",
+      "RowActionGlyphs",
+      "RowActionsDraw",
       "RowActionsLayout",
       "RowActionsRenderContext",
       "RowActionsRenderer",
       "RowActionsState",
       "rowClickProps",
       "RowClickProps",
+      "RowDetailFeatureOptions",
       "RowDetailState",
       "RowDropPosition",
       "RowEditActionsChrome",
@@ -6092,7 +6200,9 @@
       "RowEditControls",
       "RowEditControlsOptions",
       "RowEditDrafts",
+      "RowEditGlyphs",
       "RowEditIcons",
+      "rowEditIconsIn",
       "rowEditingSignature",
       "RowEditingState",
       "RowEditTrigger",
@@ -6112,6 +6222,7 @@
       "RowMovePolicy",
       "RowMoveRequest",
       "RowMoveTarget",
+      "RowMutationHandlers",
       "RowMutationsState",
       "RowOf",
       "RowPairMeasurer",
@@ -6143,6 +6254,10 @@
       "rowStyleSignature",
       "RowTreeMoveHandler",
       "RowTreeParentRef",
+      "RowTypedEditingFeatures",
+      "RowTypedFactory",
+      "RowTypedFeature",
+      "RowTypedRowDetailFeatures",
       "RowValidator",
       "runRowAction",
       "SAVED_VIEWS",
@@ -6150,6 +6265,7 @@
       "SavedViewControlKey",
       "SavedViewMigration",
       "SavedViewRowControl",
+      "savedViewsOver",
       "SavedViewsPanelChrome",
       "SavedViewsPanelChromeProps",
       "SavedViewsPanelEmptyProps",
@@ -6161,9 +6277,12 @@
       "SavedViewsStore",
       "SavedViewVisibility",
       "scalarFilterText",
+      "SEARCH_FIELD",
+      "SearchFieldProps",
       "SearchIcon",
       "SearchInputElementProps",
       "SearchInputState",
+      "selectedRowStyle",
       "SELECTION_LIVE",
       "SelectionState",
       "SelectionStatPart",
@@ -6192,10 +6311,12 @@
       "SidePanelTabProps",
       "Slot",
       "slotRender",
+      "SORT_CHOICE",
       "SortableValue",
       "sortArrow",
       "SortButtonElementProps",
       "SortByOption",
+      "SortChoiceProps",
       "SortDirection",
       "SortLevel",
       "SpeechInputHandle",
@@ -6204,6 +6325,7 @@
       "splitRelativeToken",
       "StandardFeatureOptions",
       "StandardFeaturesFactory",
+      "StaticExportCsvOptions",
       "StaticFeatureHost",
       "StaticFeatureMountContext",
       "StaticGroupingExtras",
@@ -6217,6 +6339,7 @@
       "stopEditKeys",
       "SummaryRowFn",
       "TABLE_ASSISTANT",
+      "TABLE_RUNTIME_RENDER",
       "TableAssistantAllowanceView",
       "TableAssistantAvatars",
       "TableAssistantBadgeProps",
@@ -6251,6 +6374,8 @@
       "TableCommandPalette",
       "TableContextMenu",
       "TableContextMenuOptions",
+      "TableCore",
+      "TableCoreOptions",
       "TableDensity",
       "TableElementProps",
       "TableErrorState",
@@ -6274,6 +6399,7 @@
       "TableStatusAnnouncer",
       "TableStatusAnnouncerProps",
       "TableVirtualization",
+      "tintedSurface",
       "toggleCollapsedColumnGroup",
       "TOOLBAR_EXTRAS",
       "toolbarShowsFilters",
@@ -6290,6 +6416,7 @@
       "TreeCellProps",
       "TreeEntry",
       "TreeExpansionState",
+      "TreeFeatureOptions",
       "treeRowAria",
       "TreeState",
       "treeTableAria",
@@ -6315,6 +6442,7 @@
       "useDataTableShell",
       "useDesktopTableAssembly",
       "useEscapeClose",
+      "useEventCallback",
       "useExportHandler",
       "useFeatureHost",
       "useFeatureSlotFilled",
@@ -6323,10 +6451,14 @@
       "useFindState",
       "useFullscreen",
       "UseGridFocusOptions",
+      "useLatest",
+      "useMenuKeyboard",
       "useMountStagger",
       "useOffsetHeight",
+      "useOpenForQuestion",
       "useOverlayTransition",
       "usePlainChromeBodyData",
+      "usePortalContainer",
       "usePublishTableRuntime",
       "useResolvedAdapter",
       "useResolvedDensity",
@@ -6343,6 +6475,7 @@
       "UseTableVirtualizationOptions",
       "ValidationCheckResult",
       "ValidationTarget",
+      "verticalDotsGlyph",
       "viewControlsToolbar",
       "ViewControlsToolbar",
       "virtualColumnSpan",
@@ -6552,7 +6685,17 @@
       "KEYED_WINDOW_RENDER",
       "useKeyedVirtualization",
       "useTableVirtualization",
-      "useVirtualChromeBodyData"
+      "useVirtualChromeBodyData",
+      "useKitLocaleLabels",
+      "withAssistantLocaleLabels",
+      "commitOrCancelKeys",
+      "createPivotField",
+      "createRowActionIcons",
+      "createRowEditIcons",
+      "dotsGlyph",
+      "FiltersFormFieldsProps",
+      "filtersFormOf",
+      "FiltersFormTreeProps"
     ],
     "react-features": [
       "ActionConfirm",
@@ -6582,6 +6725,7 @@
       "ColumnGroupShow",
       "ColumnHeaderContext",
       "ColumnHeaderController",
+      "columnLayout",
       "ColumnLayoutState",
       "columnMenu",
       "ColumnMenuAction",
@@ -6710,6 +6854,7 @@
       "rowActions",
       "rowAppearance",
       "rowDetail",
+      "RowDetailFeatureOptions",
       "RowEditIcons",
       "rowEditing",
       "RowGroupLevel",
@@ -6731,6 +6876,8 @@
       "RowStyle",
       "RowTreeMoveHandler",
       "RowTreeParentRef",
+      "RowTypedFactory",
+      "RowTypedFeature",
       "SavedView",
       "SavedViewMigration",
       "savedViews",
@@ -6747,6 +6894,7 @@
       "SortControl",
       "SortDirection",
       "SortLevel",
+      "StaticExportCsvOptions",
       "StaticFeatureHost",
       "StaticFeatureMountContext",
       "StaticGroupingExtras",
@@ -6762,7 +6910,9 @@
       "TableStateMutators",
       "TotalCountCapability",
       "tree",
+      "TreeFeatureOptions",
       "undoRedoButtons",
+      "urlState",
       "UrlStateAdapter",
       "UseColumnLayoutResult",
       "useFilter",
@@ -7043,6 +7193,7 @@
       "AggregationItem",
       "AggregationModel",
       "AggregationModelInput",
+      "aggregationNames",
       "AggregationOrigin",
       "aggregationRemovalFocusSelectors",
       "AggregationSourceSupport",
@@ -7151,6 +7302,7 @@
       "BooleanFieldWidget",
       "booleanFilterSpecs",
       "booleanFilterWidget",
+      "boundFilter",
       "buildBodyCells",
       "buildTableQuery",
       "BUILT_IN_VIEW_MODES",
@@ -7174,7 +7326,26 @@
       "canRequestCursorPage",
       "CapabilitySource",
       "captureTableUrlState",
+      "CARD_CELL_STYLE",
+      "CARD_COLUMN_STYLE",
+      "CARD_GRID_COLUMNS",
+      "CARD_GRID_STYLE",
+      "CARD_LINE_ATTRIBUTE",
+      "CARD_MIN_WIDTH_REM",
+      "CardGrid",
+      "CardLine",
+      "cardLineEstimate",
+      "CardLineItem",
+      "cardLineItems",
+      "CardLineMark",
+      "cardLineMark",
+      "cardLineMeasure",
+      "cardLineOf",
+      "cardLineOverscan",
+      "cardLineWindow",
+      "cardListStyle",
       "cardPositionAttributes",
+      "cardRowWindow",
       "cardSetSize",
       "cellAttributes",
       "cellConflictAsk",
@@ -7217,6 +7388,7 @@
       "CellSaveStore",
       "CellSaveStoreOptions",
       "cellSaveView",
+      "cellsDrawnOutside",
       "cellsForRow",
       "cellsOfBatch",
       "cellSortValue",
@@ -7268,6 +7440,7 @@
       "ChromeCellSizing",
       "chromeColumnPlan",
       "ChromeColumnPlan",
+      "chromeEmptyUnderHeader",
       "chromeEmptyVariant",
       "ChromeExtraDraw",
       "ChromeExtraSlot",
@@ -7383,6 +7556,7 @@
       "ColumnSizingOptions",
       "ColumnSpacerSide",
       "columnTextAlign",
+      "columnValue",
       "ColumnViewport",
       "columnWindowPlan",
       "ColumnWindowPlan",
@@ -7457,6 +7631,7 @@
       "copyContextMenuTargetCell",
       "coreBatchEditing",
       "coreBulkActions",
+      "coreCards",
       "coreCellNavigation",
       "coreCellSpan",
       "coreCollapsibleColumnGroups",
@@ -7466,6 +7641,8 @@
       "coreColumnSelectionCheckbox",
       "coreCommandPalette",
       "coreContextMenu",
+      "CoreCustomLayoutItemProps",
+      "CoreCustomLayoutVirtual",
       "coreDensityChooser",
       "coreDirtyIndicators",
       "coreEditHistory",
@@ -7497,6 +7674,7 @@
       "CoreRowFeatureRegistrar",
       "coreRowPinning",
       "coreSavedViews",
+      "coreSearch",
       "coreSelection",
       "coreSelectionStats",
       "coreSidePanel",
@@ -7505,6 +7683,7 @@
       "coreStatusBar",
       "coreTree",
       "coreUndoRedoButtons",
+      "coreUrlState",
       "coreVirtualize",
       "coveredAddressSet",
       "createBulkActionRunner",
@@ -7526,7 +7705,9 @@
       "createFeatureMounts",
       "createFilterEngine",
       "createFilterOptionsLoader",
+      "createFilterRules",
       "createFindController",
+      "createFindFocus",
       "createFindMatcher",
       "createFindShortcutScope",
       "createFirstLoadLatch",
@@ -7552,10 +7733,12 @@
       "createShortcutHandler",
       "createTableData",
       "CreateTableEngineOptions",
+      "createTableFilters",
       "createTableLink",
       "createTableStore",
       "createTableViewStore",
       "createUrlSliceStore",
+      "createViewNotifier",
       "CssProperties",
       "CURRENT_MATCH_CELL_STYLE",
       "currentFeatureHost",
@@ -7568,6 +7751,7 @@
       "CustomCellEditorCtrl",
       "CustomCellEditorRender",
       "customEditorConflict",
+      "CustomLayoutLine",
       "DataTier",
       "DATE_OP_LABEL_KEYS",
       "DATE_OPS",
@@ -7621,6 +7805,7 @@
       "desktopEdgeBodyStyle",
       "desktopEdgeHeadPin",
       "desktopEdgeHeadStyle",
+      "desktopFlatBodySlots",
       "desktopHasPinned",
       "desktopHeadCellGeometry",
       "DesktopHeadCellGeometry",
@@ -7657,6 +7842,7 @@
       "disposeFeatureHost",
       "documentOffsetTop",
       "drawnFilterDefs",
+      "drawnItemSize",
       "drawnSlotFills",
       "dropColumn",
       "DUPLICATE_ROW_ACTION_KEY",
@@ -7843,6 +8029,7 @@
       "FILTER_LABELS",
       "FILTER_POPOVER",
       "FILTER_PREFIX",
+      "FILTER_RULES",
       "FILTER_TYPE_OPS",
       "FILTER_TYPES",
       "FilterAiOptions",
@@ -7870,6 +8057,7 @@
       "FilterOperandPrimitive",
       "FilterOperandSnapshot",
       "filterOpLabel",
+      "filterOpOptions",
       "FilterOption",
       "FilterOptionsLoader",
       "FilterOptionsSource",
@@ -7877,7 +8065,10 @@
       "FilterPanelOptions",
       "filterPredicate",
       "FilterRangeControl",
+      "FilterRules",
+      "filterRulesForDeclared",
       "FilterRuntime",
+      "FILTERS_CONTROL",
       "FILTERS_FORM",
       "FILTERS_ICON",
       "FiltersFormSlotProps",
@@ -7927,6 +8118,8 @@
       "FindContribution",
       "FindController",
       "FindControllerOptions",
+      "FindFocusGrid",
+      "FindFocusState",
       "FindInTableState",
       "FindLiveSlotProps",
       "findMatchCountText",
@@ -7940,16 +8133,23 @@
       "finishShellBody",
       "finishShellLive",
       "finiteSparklineValues",
+      "FIRST_WINDOW_VIEWPORT_PX",
       "FirstLoadLatch",
+      "firstWindow",
       "fittedPinOffset",
       "fittedTableStyle",
       "flattenColumnTree",
       "FlattenedColumns",
       "flattenFeatures",
+      "FLOATING_MENU_STYLE",
+      "floatMenu",
       "focusAfterAggregationRemoval",
+      "focusAfterRemoval",
+      "FocusAfterRemovalInput",
       "focusEditorOnMount",
       "focusExportTrigger",
       "focusWasDropped",
+      "followPivotField",
       "formatGroupBy",
       "FORMULA_ERRORS",
       "FormulaColumnSpec",
@@ -7959,18 +8159,21 @@
       "FormulaScope",
       "formulaSlice",
       "FormulaValue",
+      "forwardUrlAdapter",
       "FrontendEngineFactory",
       "frontendRowModelOf",
       "FrontendSource",
       "FrontendSourceConfig",
       "FrontendSourceFrame",
       "FrontendSourceViewState",
+      "FULL_LINE_STYLE",
       "FullscreenContribution",
       "FullscreenLiveSlotProps",
       "FullscreenState",
       "getAppliedFeatures",
       "GetCellSpan",
       "GetCellSpanArgs",
+      "givenUrlAdapter",
       "GRID_FOCUS_ANNOUNCER",
       "GRID_LABELS",
       "GridCell",
@@ -7986,6 +8189,7 @@
       "GridFocusControllerOptions",
       "GridFocusSnapshot",
       "GridFocusState",
+      "GridHeaderClick",
       "GridKeyEvent",
       "GridKeyPress",
       "gridRowAttributes",
@@ -8016,7 +8220,9 @@
       "groupedRowModel",
       "GroupedRowModel",
       "GroupedRowModelOptions",
+      "GroupedTableView",
       "groupedViewSource",
+      "groupFunctionsAnew",
       "GroupHeaderCardSlotProps",
       "GroupHeaderRowSlotProps",
       "groupIndentStyle",
@@ -8108,6 +8314,7 @@
       "headerFilterCellKind",
       "HeaderFilterCellKind",
       "headerFilterInsideSelector",
+      "headerFilterLabel",
       "headerFilterMultiModel",
       "HeaderFilterMultiModel",
       "HeaderFilterOpenHost",
@@ -8126,7 +8333,6 @@
       "headerRowAttributes",
       "headerSelectionOf",
       "HeaderSelectionState",
-      "headerSortDir",
       "hideAllColumns",
       "HIGHLIGHT_FADE_MS",
       "HIGHLIGHT_STEADY_MS",
@@ -8168,10 +8374,12 @@
       "isColumnGroupStubKey",
       "isColumnGroupSummaryKey",
       "isCommandPaletteArmed",
+      "isComposingKey",
       "isContextMenuArmed",
       "isContextMenuKey",
       "isCurrentMatchCell",
       "isCustomEditor",
+      "isDangerColor",
       "isDeclarativeFilters",
       "isDeferredExportWriter",
       "isDefinedFeature",
@@ -8183,6 +8391,7 @@
       "isFilterTreeConditionSet",
       "isFindShortcut",
       "isFirstEditableColumn",
+      "isFromPopup",
       "isGridColumnSelected",
       "isHeaderFilterOpen",
       "isMatchedCell",
@@ -8196,11 +8405,13 @@
       "isTextEntryTarget",
       "ItemNavigationLayout",
       "itemsPerLineByWidth",
+      "joinFilters",
       "KEYED_WINDOW",
       "KeyedVirtualization",
       "keyedWindow",
       "KeyedWindowSlotProps",
       "KitEnvironment",
+      "lastCardLineItem",
       "LayoutStorage",
       "LazyChildrenController",
       "LazyChildrenOptions",
@@ -8209,9 +8420,11 @@
       "LazyServerSource",
       "LeafColumn",
       "LeafSortProps",
+      "LINE_START_STYLE",
       "lineCount",
       "lineItems",
       "lineOfIndex",
+      "listenForFindShortcut",
       "liveColumnLayout",
       "LiveFeatureHost",
       "livePinning",
@@ -8231,11 +8444,13 @@
       "materializeWindowRows",
       "MAX_COLUMN_WIDTH",
       "MAX_LIMIT",
+      "measuredItemsPerLine",
       "MeasuredRailWidths",
       "measuredToolbarHeight",
       "measureItemsPerLine",
       "measureRowDetailAsPair",
       "measureWindowScrollMargin",
+      "MeasuringVirtualizer",
       "MenuNavigationAction",
       "MenuNavigationController",
       "MenuNavigationItem",
@@ -8247,6 +8462,8 @@
       "mergeFilterChips",
       "mergeGroupingContributions",
       "MIN_COLUMN_WIDTH",
+      "missingFeature",
+      "MissingFeatureUse",
       "MOBILE_BREAKPOINT_PX",
       "mobileCardListStyle",
       "MOUNT_STAGGER",
@@ -8268,7 +8485,8 @@
       "nextChecklistViewport",
       "nextCommandIndex",
       "nextPinSide",
-      "nextSort",
+      "nextSortLevels",
+      "NoCall",
       "NoFeatureState",
       "normalizeEditorOptions",
       "normalizeLocaleTag",
@@ -8277,14 +8495,17 @@
       "NUMBER_OPS",
       "numberCellText",
       "NumberOp",
+      "observeCardGrid",
       "observeEdit",
       "observeRailWidths",
       "observeScrollBoxWidth",
       "offerableOperations",
       "offersAllMatching",
+      "ONE_CARD_PER_LINE",
       "onRowRekeyMoves",
       "onRowRekeys",
       "OPEN_PALETTE_COMMAND",
+      "openEditorFromCell",
       "OpenRowPatchStreamOptions",
       "orderedCardEntries",
       "OrderedContribution",
@@ -8295,6 +8516,7 @@
       "overlayChromeExtras",
       "OverlayDismissOptions",
       "overlayFeatureOptions",
+      "pageItemsOf",
       "PageSelector",
       "PaginatedResponse",
       "PaginationControl",
@@ -8317,8 +8539,6 @@
       "PARAM_PIVOT",
       "PARAM_SEARCH",
       "PARAM_SORT",
-      "PARAM_SORT_BY",
-      "PARAM_SORT_DIR",
       "parseBooleanChoice",
       "parseChord",
       "parseColumnDraft",
@@ -8372,6 +8592,7 @@
       "PivotConfig",
       "PivotField",
       "PivotFieldProps",
+      "PivotLeafColumn",
       "PivotLeafColumnLayout",
       "pivotLeafGroup",
       "PivotMeasure",
@@ -8388,13 +8609,18 @@
       "pivotSlice",
       "pivotTableLayout",
       "PivotTableLayout",
+      "PivotTableParts",
+      "pivotTableParts",
       "PivotUrlState",
       "PivotZone",
       "PivotZoneEntry",
       "pivotZoneLabel",
       "PivotZoneModel",
       "PivotZoneProps",
+      "PlaceFloatingMenu",
+      "placeMenuAtPoint",
       "PlainSlotKey",
+      "planCardLines",
       "planFeatureRegistration",
       "PointerReleaseTarget",
       "preferLastById",
@@ -8437,6 +8663,7 @@
       "RangeOpLabelKeys",
       "RangeWidgetState",
       "readableRowLabel",
+      "readCardGrid",
       "readCollapsedGroups",
       "readColumnLayout",
       "readColumnViewport",
@@ -8451,7 +8678,6 @@
       "readRailWidths",
       "readRangeWidget",
       "readRowPins",
-      "readSortDir",
       "readSortLevels",
       "readStoredColumnLayout",
       "reconcileAggregations",
@@ -8470,10 +8696,14 @@
       "rekeyRowPins",
       "rekeyTableRows",
       "RELATIVE_NAMED",
+      "RELATIVE_PRESET_LABEL_KEYS",
       "RelativePreset",
+      "RelativeTokenEditor",
+      "relativeTokenEditor",
       "REMAINING_FEATURE_OWNERSHIP",
       "RemainingFeatureDomain",
       "rememberAppliedFeatures",
+      "rememberedGroupTotals",
       "removeAggregation",
       "removeFilterTreeNode",
       "removeGroupingKey",
@@ -8579,6 +8809,7 @@
       "RowEditStore",
       "RowEditStoreOptions",
       "RowExpansionState",
+      "RowFilter",
       "rowFlashSignature",
       "RowGroupLevel",
       "RowGroupMoveHandler",
@@ -8625,6 +8856,8 @@
       "rowPinSideOf",
       "rowPinSignature",
       "RowPinState",
+      "RowPositions",
+      "rowPositions",
       "RowRekeyable",
       "RowRekeyHandler",
       "rowRekeyMoves",
@@ -8638,6 +8871,7 @@
       "RowReorderControllerOptions",
       "RowReorderDecision",
       "RowReorderDigest",
+      "rowReorderDropCellStyle",
       "rowReorderDropStyle",
       "rowReorderEnablement",
       "RowReorderHandleProps",
@@ -8662,6 +8896,7 @@
       "RowStyle",
       "rowStyleArmed",
       "rowStyleSignature",
+      "RowTest",
       "RowTreeMoveHandler",
       "RowTreeParentRef",
       "RowValidator",
@@ -8675,6 +8910,7 @@
       "safeDecode",
       "safeLocalStorage",
       "safeSheetName",
+      "sameCardGrid",
       "sameFilterTree",
       "sameItems",
       "sameRowPins",
@@ -8694,6 +8930,7 @@
       "SavedViewRowControlsInput",
       "SavedViewsController",
       "SavedViewsControllerOptions",
+      "savedViewsErrorText",
       "SavedViewsPanelChromeProps",
       "SavedViewsPanelEmptyProps",
       "SavedViewsPanelInputProps",
@@ -8756,8 +8993,10 @@
       "ShortcutKeyEvent",
       "shouldEscapeClose",
       "showAllColumns",
+      "shownItemSize",
       "showsCards",
       "showSimpleFilterFields",
+      "showsNothing",
       "SIDE_PANEL",
       "SidePanelChromeProps",
       "SidePanelCloseProps",
@@ -8773,11 +9012,13 @@
       "sidePanelTabIndex",
       "SidePanelTabModel",
       "SidePanelTabProps",
+      "singleSort",
       "SliceCell",
       "SliceKey",
       "SliceRead",
       "Slot",
       "SlotFill",
+      "SlotFillMap",
       "slotFillsOf",
       "slotRender",
       "SortableValue",
@@ -8826,6 +9067,7 @@
       "StickyToolbarStyle",
       "stopCellEditKeyboard",
       "stopEditKeys",
+      "storedValue",
       "StoreReader",
       "StoreWriter",
       "StreamSocket",
@@ -8843,6 +9085,7 @@
       "TableAssistantButtonProps",
       "TableAssistantComposerProps",
       "TableAssistantComposerState",
+      "TableAssistantControlStyle",
       "TableAssistantFace",
       "TableAssistantLanguageChipProps",
       "TableAssistantMenuItem",
@@ -8876,6 +9119,7 @@
       "TableEngineReader",
       "tableErrorState",
       "TableErrorState",
+      "TableFilters",
       "TableLabels",
       "TableLayout",
       "TableLink",
@@ -8905,6 +9149,7 @@
       "TableViewStateConfig",
       "TableViewStore",
       "TableVirtualization",
+      "tabStopItem",
       "tabTrapTarget",
       "TEXT_OP_LABEL_KEYS",
       "TEXT_OPS",
@@ -8916,6 +9161,7 @@
       "toAggregateInstant",
       "toAggregateOrdered",
       "toggleCollapsedColumnGroup",
+      "toggledItem",
       "toggleId",
       "toggleIds",
       "toggleRowSelected",
@@ -8925,6 +9171,7 @@
       "ToolbarEntrySlotProps",
       "toolbarSortOptions",
       "TotalCountCapability",
+      "trackDirtyCell",
       "TREE_CELL",
       "TREE_LIVE",
       "TREE_TOGGLE",
@@ -8935,12 +9182,14 @@
       "TreeExpansionActions",
       "TreeExpansionState",
       "treeExportExpandedIds",
+      "treeFilter",
       "treeRowAria",
       "TreeShape",
       "treeTableAria",
       "TreeToggleButtonProps",
       "TreeToggleProps",
       "TreeToggleSlots",
+      "trimItemSizes",
       "undoRedoToolbarProps",
       "UndoRedoToolbarProps",
       "UNPIN_ROW_ACTION_KEY",
@@ -8949,6 +9198,7 @@
       "UrlSliceSpec",
       "UrlSliceStore",
       "UrlStateAdapter",
+      "UrlStateOptions",
       "UseColumnLayoutResult",
       "UseColumnLayoutStorageStateResult",
       "UseColumnLayoutUrlStateResult",
@@ -8966,6 +9216,7 @@
       "ValidationTarget",
       "VIEW_BODY",
       "VIEW_CONTROL_LABELS",
+      "VIEW_ITEM_SELECTOR",
       "VIEW_MODE_LABELS",
       "ViewBodyDraw",
       "ViewBodySlotProps",
@@ -8973,6 +9224,7 @@
       "viewFromTreeEntries",
       "ViewModeDef",
       "viewModeSlice",
+      "ViewNotifier",
       "VIEWS_FEATURE",
       "VIEWS_LIVE",
       "VIEWS_STATE",
@@ -8988,6 +9240,7 @@
       "virtualItemMeta",
       "VirtualItemMeta",
       "VIRTUALIZE_LABELS",
+      "VirtualizeFeature",
       "virtualizeIgnoredOnPage",
       "VirtualizeInput",
       "virtualListElement",
@@ -8996,10 +9249,14 @@
       "walkFilterTreeConditions",
       "warnDataTierMisuse",
       "warnDuplicateColumnKeys",
+      "warnEditableWithoutWriter",
+      "warnUnappliedColumnLayout",
+      "watchBoxEnd",
       "watchClickedOpener",
       "watchOverlayDismiss",
       "WidthColumn",
       "WINDOW_ROW_THRESHOLDS",
+      "WindowableBody",
       "WindowBinding",
       "windowByDefault",
       "WindowDefaultInput",
@@ -9029,7 +9286,18 @@
       "writeRangeWidget",
       "writeRowPins",
       "writeSortLevels",
-      "writeStoredColumnLayout"
+      "writeStoredColumnLayout",
+      "FeatureLocaleLabels",
+      "featureLocaleLabelsOf",
+      "LocalizedFeature",
+      "ASSISTANT_LAUNCHER_MARK_STYLE",
+      "ASSISTANT_LAUNCHER_WAITING_STYLE",
+      "assistantButtonStyle",
+      "ColumnKeyAnnouncer",
+      "controlName",
+      "CoreCustomLayoutView",
+      "createFillsKeeper",
+      "editFieldName"
     ],
     "core-conformance": [
       "CaseArgs",
@@ -9051,9 +9319,15 @@
       "ConformanceTest",
       "featureLifecycleConformanceTests",
       "FeatureLifecycleDriver",
+      "LayoutStorage",
       "LifecycleDeclaration",
       "LifecycleHarness",
       "LifecycleObservation",
+      "savedViewConformanceTests",
+      "SavedViewDriver",
+      "SavedViewScenario",
+      "SavedViewState",
+      "SavedViewTable",
       "tableConformanceTests"
     ],
     "angular": [
@@ -9105,6 +9379,7 @@
       "BulkActionOutcome",
       "BulkActionRunnerOptions",
       "BulkActionRunnerState",
+      "CardsImplementation",
       "CellConflictAsk",
       "CellContext",
       "CellEdit",
@@ -9134,13 +9409,17 @@
       "ColumnAiOptions",
       "ColumnDef",
       "ColumnDrag",
+      "ColumnDragOptions",
       "ColumnDragRowAttrs",
       "ColumnFilter",
       "ColumnGroup",
       "ColumnGroupRecord",
       "ColumnGroupShow",
+      "ColumnHeaderEntry",
       "ColumnInput",
       "ColumnLayout",
+      "ColumnLayoutDrawing",
+      "columnLayoutFor",
       "ColumnLayoutOptions",
       "ColumnLayoutState",
       "ColumnLayoutUrlState",
@@ -9169,6 +9448,7 @@
       "datasetIndex",
       "DataTable",
       "DataTableClassNames",
+      "DataTableLeanOptions",
       "DataTableOptions",
       "DateOp",
       "defaultFrontendRowId",
@@ -9206,8 +9486,11 @@
       "EditHistoryImplementation",
       "EditHistoryOptions",
       "EditHistoryState",
+      "EditHistoryWiring",
+      "EDITING_VIEW_CODE",
       "EditingBundle",
       "editingBundleFor",
+      "EditingView",
       "EditLifecycle",
       "EditUnit",
       "EditValidationInjectOptions",
@@ -9237,11 +9520,13 @@
       "FacetMap",
       "FailedCellSave",
       "FEATURE_IMPLEMENTATIONS",
+      "FEATURE_NOTICES",
       "FeatureHostState",
       "featureImplementation",
       "FeatureMountContext",
       "FeatureNotice",
       "FeatureNoticeKind",
+      "FeatureNoticesImplementation",
       "featureOptionsOf",
       "FeaturePatch",
       "FeatureRender",
@@ -9270,6 +9555,7 @@
       "FindInTableOptions",
       "FindInTableState",
       "findMarkAttrs",
+      "FindWiring",
       "flattenColumns",
       "FooterContext",
       "fromStore",
@@ -9292,13 +9578,23 @@
       "GroupCollapseState",
       "GroupCollapseUrlState",
       "GroupCollapseUrlStateOptions",
+      "GROUPED_LAYOUT",
+      "groupedHeader",
+      "GroupedLayout",
+      "GroupHeaderEntry",
+      "groupHeaders",
+      "GroupHeadersInput",
+      "GroupHeaderSlots",
       "GroupingImplementation",
+      "groupingModel",
       "GroupingPanelImplementation",
+      "groupingPanelModel",
       "GroupNode",
       "GroupPagingOptions",
       "GroupPagingState",
       "GroupSort",
       "HeaderContext",
+      "HeaderEntry",
       "headerFilterFieldIsComplete",
       "HeaderFilterOpenHost",
       "HeaderSelectionState",
@@ -9315,6 +9611,7 @@
       "injectColumnLayoutUrlState",
       "injectContextMenu",
       "injectDataTable",
+      "injectDataTableLean",
       "injectDensity",
       "injectDensityToolbar",
       "injectDensityUrlState",
@@ -9364,7 +9661,9 @@
       "injectServerData",
       "injectShortcuts",
       "injectTableData",
+      "injectTableDataLean",
       "injectTableUrlState",
+      "injectTableUrlStateFor",
       "injectTableVirtualization",
       "injectTableVirtualizer",
       "injectTreeExpansion",
@@ -9430,10 +9729,13 @@
       "ResizableVirtualizer",
       "resolveColumns",
       "ResolvedPaginationMode",
+      "reusesServerRender",
       "RowAction",
       "RowActionsContext",
       "RowActionsLayout",
+      "rowActionsModel",
       "RowActionsRenderer",
+      "RowActionsRuntime",
       "RowDetailContext",
       "RowDetailOptions",
       "RowDragEvent",
@@ -9454,6 +9756,7 @@
       "RowPairMeasurerOptions",
       "RowPinLabels",
       "RowPinningImplementation",
+      "rowPinningModel",
       "RowPinningOptions",
       "RowPinningState",
       "RowPinningUrlState",
@@ -9463,6 +9766,7 @@
       "RowReorderHandler",
       "RowReorderImplementation",
       "RowReorderLabels",
+      "rowReorderModel",
       "RowReorderOptions",
       "RowReorderSlot",
       "RowReorderSnapshot",
@@ -9478,9 +9782,14 @@
       "SavedViewsState",
       "SavedViewsStore",
       "SavedViewVisibility",
+      "SearchField",
+      "SearchImplementation",
+      "SearchInput",
       "SelectionInjectOptions",
+      "selectionModel",
       "SelectionState",
       "SelectionStats",
+      "serializeTableQuery",
       "ServerDataOptions",
       "ServerFilterKeys",
       "serverFilterKeys",
@@ -9494,6 +9803,9 @@
       "SortByOption",
       "SortDirection",
       "SortLevel",
+      "statusStrip",
+      "StatusStripInput",
+      "StatusStripProps",
       "SummaryRowFn",
       "SURFACE_EDITING",
       "SURFACE_GRID",
@@ -9509,12 +9821,15 @@
       "TableAssistantNode",
       "TableAssistantPresentation",
       "TableAssistantProps",
+      "TableDataLeanOptions",
       "TableDataOptions",
       "TableDataResult",
       "TableDensity",
       "TableEditHistoryProps",
       "TableEngine",
       "TableErrorState",
+      "tableExport",
+      "TableExportInput",
       "tableFeaturesOf",
       "TableFilters",
       "TableLabels",
@@ -9535,10 +9850,13 @@
       "TextFieldWidget",
       "textFilterFor",
       "TextOp",
+      "TreeCellRequest",
+      "TreeDrawing",
       "TreeEntry",
       "TreeExpansionOptions",
       "TreeExpansionState",
       "TreeImplementation",
+      "treeModel",
       "UNDO_REDO_TOOLBAR_STATE",
       "UndoRedoToolbar",
       "updateRow",
@@ -9815,6 +10133,7 @@
       "columnMenu"
     ],
     "adapter-angular-unstyled-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-angular-unstyled-column-selection": [
@@ -10074,6 +10393,7 @@
       "columnMenu"
     ],
     "adapter-ng-zorro-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-ng-zorro-column-selection": [
@@ -10335,6 +10655,7 @@
       "columnMenu"
     ],
     "adapter-angular-aria-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-angular-aria-column-selection": [
@@ -10598,6 +10919,7 @@
       "columnMenu"
     ],
     "adapter-angular-cdk-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-angular-cdk-column-selection": [
@@ -10857,6 +11179,7 @@
       "columnMenu"
     ],
     "adapter-material-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-material-column-selection": [
@@ -11116,6 +11439,7 @@
       "columnMenu"
     ],
     "adapter-ng-bootstrap-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-ng-bootstrap-column-selection": [
@@ -11375,6 +11699,7 @@
       "columnMenu"
     ],
     "adapter-ngx-bootstrap-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-ngx-bootstrap-column-selection": [
@@ -11634,6 +11959,7 @@
       "columnMenu"
     ],
     "adapter-spartan-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-spartan-column-selection": [
@@ -11897,6 +12223,7 @@
       "columnMenu"
     ],
     "adapter-taiga-ui-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-taiga-ui-column-selection": [
@@ -12339,6 +12666,9 @@
       "RowReorderSnapshot",
       "RowSelection",
       "RowStyle",
+      "RowTypedFactory",
+      "RowTypedFeature",
+      "RowTypedFeatureList",
       "RowValidator",
       "RuntimeChromeInput",
       "SAVED_VIEW_VERSION",
@@ -12506,10 +12836,17 @@
       "useTableUrlState",
       "useTextFilterWidget",
       "useTreeExpansion",
-      "useUrlSlice"
+      "useUrlSlice",
+      "EditHistoryHandle",
+      "EditHistoryOptions",
+      "FilterRules",
+      "NoCall",
+      "serializeTableQuery",
+      "useDataTableBase"
     ],
     "vue-adapter": [
       "ACTIVE_FILTER_CHIPS",
+      "AdapterSelectionFactory",
       "AGENT_ALWAYS_ALLOW_STATE",
       "AGENT_APPROVAL_STATE",
       "AGENT_PROGRESS_STATE",
@@ -12533,6 +12870,7 @@
       "ApprovalReviewChrome",
       "ApprovalReviewChromeProps",
       "ApprovalReviewSlots",
+      "ASSISTANT_MENU_PROPS",
       "Attrs",
       "BASE_LABELS",
       "BULK_ACTIONS_CONTROL",
@@ -12544,6 +12882,19 @@
       "BulkActionsChromeProps",
       "BulkActionsModel",
       "BulkActionsSlots",
+      "CARD_CELL_STYLE",
+      "CARD_GRID_COLUMNS",
+      "CARD_GRID_STYLE",
+      "CARD_LINE_ATTRIBUTE",
+      "CARD_MIN_WIDTH_REM",
+      "cardListStyle",
+      "CardRegions",
+      "CARDS_BODY",
+      "CardsBodyDraw",
+      "CardsBodyProps",
+      "CellEditorHost",
+      "ChoiceEditor",
+      "CollapsibleParts",
       "COLUMN_GROUP_ID_SEP",
       "COLUMN_GROUP_RENDER_PREFIX",
       "COLUMN_GROUP_STUB_PREFIX",
@@ -12552,8 +12903,16 @@
       "COLUMN_MENU",
       "COLUMN_RESIZE_MODEL",
       "COLUMN_SELECT",
+      "columnGroupCaption",
+      "columnGroupHeaders",
+      "ColumnGroupToggleDraw",
+      "ColumnMenuClassNames",
       "COMMAND_PALETTE_CONTROL",
       "COMMAND_PALETTE_MODEL",
+      "commandDialogFrame",
+      "CommandDialogOpener",
+      "commandDialogOpener",
+      "composerInput",
       "CONTEXT_MENU_CONTROL",
       "CONTEXT_MENU_MODEL",
       "CellContext",
@@ -12607,11 +12966,32 @@
       "ComposedFeature",
       "ContextMenuChrome",
       "ContextMenuChromeProps",
+      "ContextMenuFactory",
       "ContextMenuModel",
+      "ContextMenuOptions",
+      "ContextMenuParts",
       "ContextMenuPresentation",
       "ContextMenuPresentationProps",
+      "ContextMenuSession",
       "ContextMenuSlots",
       "ContextMenuSurfaceProps",
+      "ContextMenuTicket",
+      "ControlHint",
+      "ControlHintTipProps",
+      "ControlledCheckbox",
+      "createAdapterCardsFeature",
+      "createAdapterCollapsibleColumnGroupsFeature",
+      "createAdapterSearchFeature",
+      "createAdapterSelectionFeature",
+      "createKitBatchEditing",
+      "createKitCommandPalette",
+      "createKitContextMenu",
+      "createKitEditing",
+      "createKitEditingFamily",
+      "createKitGroupingPanel",
+      "createKitRowEditing",
+      "createKitSavedViewsPanel",
+      "createKitStandardFeatures",
       "createPaginationFooter",
       "DELETE_ROW_ACTION_KEY",
       "DENSITY_CONTROL",
@@ -12626,16 +13006,27 @@
       "DensityChooserChrome",
       "DensityChooserSlots",
       "DensityControlProps",
+      "DensityRadios",
+      "desktopRowContext",
       "DesktopTableChrome",
       "DesktopTableModel",
+      "DialogParts",
       "DirtyEdits",
       "DUPLICATE_ROW_ACTION_KEY",
+      "editableCellControls",
+      "EditableCellKit",
+      "EditHistoryHandle",
+      "EditHistoryOptions",
       "EDITING_CHROME_MODEL",
       "EDITING_MODEL",
       "EDIT_HISTORY_MODEL",
+      "EditingFactory",
+      "EditingFamilyFactory",
+      "EditingOptions",
       "EMPTY_ROW_PIN_STATE",
       "EXPORT_CONTROL",
       "EXPORT_MODEL",
+      "exportMessages",
       "EXTRA_OVER_SPAN_ROW_STYLE",
       "EXTRA_OVER_SPAN_STYLE",
       "EXTRA_ROW_PARTS",
@@ -12660,13 +13051,33 @@
       "ExternalStoreOptions",
       "ExtraEntry",
       "ExtraRow",
+      "featureRowControls",
+      "fieldOnDemand",
+      "FieldOnDemandOptions",
+      "fieldPartWidget",
+      "FieldRef",
       "FILL_HANDLE_CONTROL",
+      "fillHandleDraw",
+      "FilterChipProps",
+      "filterFieldset",
+      "FilteringFamilyFactory",
+      "filterPanelButtonClass",
+      "filterPanelTrigger",
       "FILTERS_PANEL",
       "FILTER_FIELD_PARTS",
       "FILTER_VIEW",
+      "FilterSurface",
+      "FilterSurfacePanel",
+      "filterTreeControls",
+      "filterTreeDisclosure",
+      "FilterTreeKit",
       "FIND_BAR",
       "FIND_BUTTON",
       "FIND_MODEL",
+      "focusFirstMenuItem",
+      "focusMenuOnOpen",
+      "focusWasTaken",
+      "FULL_LINE_STYLE",
       "FULLSCREEN_CONTROL",
       "FULLSCREEN_MODEL",
       "FeatureLifecycle",
@@ -12736,10 +13147,23 @@
       "FullscreenButtonChrome",
       "FullscreenControlProps",
       "FullscreenState",
+      "FUNNEL_PATH",
+      "eventHandlers",
+      "finishOverlayFocus",
+      "firstTabbable",
+      "focusControlRef",
+      "funnelGlyph",
       "GRID_ANNOUNCER",
       "GRID_FOCUS_MODEL",
       "GROUP_ROW",
       "GridFocusAnnouncer",
+      "GroupCollapseOptions",
+      "groupingAggregationItem",
+      "GroupingExtras",
+      "groupingPanel",
+      "GroupingPanelKit",
+      "groupingPanelSlots",
+      "groupingRemoveZone",
       "GroupRowChrome",
       "GroupRowChromeProps",
       "GroupRowDraw",
@@ -12750,41 +13174,74 @@
       "GroupingPanelProps",
       "GroupingPanelSlots",
       "HEADER_FILTER_MODEL",
+      "HEADER_ROW_PROP_DEFAULTS",
       "HeaderContext",
       "HeaderFilterChrome",
       "HeaderFilterChromeSlots",
       "HeaderFilterModel",
       "HeaderFilterOptions",
+      "HeaderFilterPopup",
+      "HeaderFilterPopupOptions",
+      "headerFilterTrigger",
+      "HeaderGroupsDraw",
+      "HeaderRowParts",
       "HeadlessBodySlot",
       "HeadlessRowsOptions",
+      "hintsOnDemand",
       "HistoryButtonsChrome",
       "HistoryButtonsChromeProps",
+      "inOwnPopup",
+      "keptAttrs",
+      "KitAssistantEntry",
       "KitAssistantEntryOptions",
+      "KitCheckboxProps",
+      "KitCommandPaletteParts",
+      "KitContextMenuSlots",
       "KitEnvironment",
+      "kitFilteringFamily",
+      "KitInputProps",
+      "KitSavedViewsPanelProps",
+      "kitStandardFeatures",
+      "KitSurfaceStates",
+      "LINE_START_STYLE",
       "ManagedCommandPaletteSurfaceProps",
       "ManagedOverlayPanelProps",
+      "ManagedPanel",
+      "ManagedPanelOptions",
       "MaybeRefOrGetterOptional",
+      "menuHost",
+      "menuListKey",
       "MenuNavigationAction",
       "MenuNavigationController",
       "MenuNavigationItem",
       "MenuNavigationKey",
+      "MenuTrigger",
       "MobileCardsChrome",
       "MobileCardsModel",
       "MobileSummaryChrome",
       "NO_CLASS_NAMES",
       "NestedTable",
       "NestedTableFor",
+      "NoCall",
+      "OnDemand",
+      "onDemand",
       "OverlayCloseReason",
       "OverlayPanelProps",
       "OverlayPanelSlot",
       "OwnedFeatureState",
       "PaginationFooterControls",
       "PaginationFooterProps",
+      "isElementRef",
       "partitionPinnedRows",
       "PIN_BOTTOM_ACTION_KEY",
+      "PIN_PATH",
       "PIN_TOP_ACTION_KEY",
+      "pinGlyph",
       "PINNED_BOTTOM_PART",
       "PINNED_TOP_PART",
+      "PivotSelect",
+      "pivotSlots",
+      "PopupLayer",
       "PRINT_CONTROL",
       "PRINT_MODEL",
       "PivotPanelChrome",
@@ -12793,33 +13250,77 @@
       "PrintChrome",
       "PrintChromeProps",
       "renderPaginationFooter",
+      "renderRequiredSlot",
       "REORDER_COLUMN_WIDTH",
+      "returnMenuFocus",
       "ROW_ACTIONS_MODEL",
       "ROW_PINNING_MODEL",
       "RenderFunction",
       "Renderer",
       "ResolvedTableOptions",
+      "rowActionAttrs",
       "RowActionContent",
       "RowActionControl",
       "RowActionControlsInput",
       "RowActionControlsProjector",
+      "rowActionMenuContent",
+      "rowActionsControlKey",
+      "RowActionsControlProps",
+      "rowActionsDraw",
       "RowActionsLayout",
       "RowActionsModel",
       "RowDetailModel",
       "RowEditActionsChrome",
       "RowEditActionsProps",
       "RowEditIcons",
+      "RowEditingFactory",
       "RowMoveConfirmationProps",
+      "RowMoveFrame",
+      "RowMoveFrameDraw",
       "RowMoveMenuSlotProps",
+      "RowMoveParts",
+      "RowMoveTicket",
       "RowReorderControlProps",
+      "rowReorderControls",
       "RowReorderControlSlots",
+      "RowReorderFactory",
+      "RowReorderKit",
       "RowSelection",
       "RowSlotKey",
+      "RowTypedFactory",
+      "RowTypedFeature",
+      "RowTypedFeatureList",
+      "RowTypedListFactory",
       "SAVED_VIEWS_CONTROL",
       "SAVED_VIEWS_MODEL",
+      "savedViewNameKeys",
+      "SavedViewsPanelButton",
+      "SavedViewsPanelClassNames",
+      "SavedViewsPanelKit",
+      "savedViewsPanelSlots",
+      "SEARCH_FIELD",
+      "SearchFieldProps",
+      "searchGlyph",
       "SELECTION_STATS_MODEL",
+      "selectionCheckboxDraw",
+      "SelectionCheckboxDrawProps",
+      "SelectionFeatureOptions",
+      "shortcutsKeydown",
+      "ShortcutsList",
+      "ShortcutsMenu",
       "SIDE_PANEL_CONTROL",
       "SIDE_PANEL_MODEL",
+      "sidePanelContent",
+      "SidePanelParts",
+      "sidePanelParts",
+      "skeletonLoading",
+      "SkeletonLoadingProps",
+      "sortGlyph",
+      "StandardFeatureOptions",
+      "StandardFeaturesFactory",
+      "StateButton",
+      "statesOnDemand",
+      "StaticGroupingExtras",
       "STATUS_BAR",
       "SavedViewControlKey",
       "SavedViewsControlProps",
@@ -12860,6 +13361,13 @@
       "StatusBarSlots",
       "SummaryCells",
       "SummaryRowFn",
+      "SurfaceActionProps",
+      "SurfaceEmptyProps",
+      "SurfaceErrorProps",
+      "SurfaceRefreshingProps",
+      "TABLE_PROP_DEFAULTS",
+      "tableHeaderRows",
+      "TableSurfaceRefs",
       "TOOLBAR_EXTRAS",
       "TableAssistantAvatars",
       "TableAssistantBadgeProps",
@@ -12902,16 +13410,41 @@
       "TableSummaryModel",
       "TableTree",
       "ToolbarEntryProps",
+      "touchTarget",
       "TreeCellModel",
       "UNDO_REDO_CONTROL",
       "UndoRedoControlProps",
       "UNPIN_ROW_ACTION_KEY",
+      "useAnchorKeydown",
+      "useAssistantSheet",
+      "useCellEditorHost",
+      "useChoiceEditor",
+      "useContextMenuFrame",
+      "useContextMenuSession",
+      "useControlledCheckbox",
+      "useControlRoot",
       "UseDataTableOptions",
       "UseDataTableResult",
       "UseDataTableShellOptions",
       "UseDataTableShellResult",
+      "useDensityRadios",
+      "useFilterSurface",
       "UseFrontendDataOptions",
+      "useFullscreenContainer",
+      "useHeaderFilterPopup",
+      "useHostSlots",
+      "useInheritedDirection",
+      "useManagedPanel",
+      "useMenuTrigger",
+      "usePopupDirection",
+      "usePopupLayer",
+      "useRowMoveFrame",
+      "useRowMoveSession",
+      "UseSavedViewsOptions",
       "UseSavedViewsResult",
+      "useShortcutsList",
+      "useShortcutsMenu",
+      "useTableSurface",
       "UseTableUrlStateOptions",
       "ViewControlButtonProps",
       "ViewControlPresentation",
@@ -13040,6 +13573,7 @@
       "rowSourceIndex",
       "rowSpanSignature",
       "rowStyleSignature",
+      "rtlScrollbarGutter",
       "scheduleTick",
       "selectFieldPart",
       "selectionCheckboxControl",
@@ -13048,6 +13582,7 @@
       "slotRender",
       "standardFeatureList",
       "tableAssistantSlotKey",
+      "tableCellProps",
       "tableRowView",
       "textFieldPart",
       "textFilterSpecs",
@@ -13055,6 +13590,7 @@
       "toVueStyle",
       "toggleCollapsedColumnGroup",
       "toolbarEntry",
+      "trapTab",
       "treeModelKey",
       "unpinAllColumns",
       "useChecklistModel",
@@ -13066,6 +13602,7 @@
       "useDataTableShell",
       "useDesktopTableModel",
       "useEditableCellModel",
+      "useElementClass",
       "useElementRef",
       "useExternalStore",
       "useFeatureLifecycle",
@@ -13078,12 +13615,34 @@
       "useHeaderFilter",
       "useLocaleLabels",
       "useMobileCardsModel",
+      "useOutsideDismiss",
       "useRegisteredFilterRender",
       "useScopeActivity",
       "useSummaryCells",
       "useTableSummaryModel",
       "withKitEnvironment",
-      "withProps"
+      "withProps",
+      "useKitLocaleLabels",
+      "withAssistantLocaleLabels",
+      "anchoredPanelStyle",
+      "approvalKitControls",
+      "AssistantKit",
+      "assistantKitControls",
+      "AssistantSheet",
+      "BatchEditingFactory",
+      "CELL_EDITOR_PROPS",
+      "cellEditorFields",
+      "AGENT_APPROVAL_ENTRY_PROPS",
+      "FLOATING_MENU_STYLE",
+      "PlaceFloatingMenu",
+      "TABLE_ASSISTANT_ENTRY_PROPS",
+      "TableAssistantControlStyle",
+      "assistantButtonStyle",
+      "filterRulesForDeclared",
+      "floatMenu",
+      "isComposingKey",
+      "isDangerColor",
+      "placeMenuAtPoint"
     ],
     "adapter-vue-unstyled": [
       "CellContext",
@@ -13111,12 +13670,14 @@
     ],
     "vue-features": [
       "Attrs",
+      "cards",
       "CellContext",
       "CellNavigationOptions",
       "ColumnDef",
       "ColumnGroup",
       "columnGroups",
       "ColumnInput",
+      "columnLayout",
       "ColumnLayout",
       "ColumnLayoutOptions",
       "ColumnMenuOptions",
@@ -13163,6 +13724,9 @@
       "RowMutationHandlers",
       "RowPinningFeatureOptions",
       "RowSelection",
+      "RowTypedFactory",
+      "RowTypedFeature",
+      "RowTypedFeatureList",
       "SearchControl",
       "SelectionCheckboxAttrs",
       "SelectionFeatureOptions",
@@ -13195,6 +13759,8 @@
       "TreeCellModel",
       "TreeExpansionOptions",
       "TreeFeatureOptions",
+      "urlState",
+      "UrlStateFeatureOptions",
       "UseDataTableOptions",
       "UseDataTableResult",
       "UseDataTableShellOptions",
@@ -13256,7 +13822,11 @@
       "tree",
       "undoRedoButtons",
       "useDataTable",
-      "virtualize"
+      "virtualize",
+      "EditHistoryHandle",
+      "EditHistoryOptions",
+      "HeaderFiltersOptions",
+      "NoCall"
     ],
     "adapter-vue-unstyled-grouping": [
       "GroupCollapseOptions",
@@ -13537,6 +14107,7 @@
       "RowPatchStreamReconnect",
       "RowPatchStreamState",
       "RowPatchStreamStatus",
+      "RowPatchUpdater",
       "StreamSocket",
       "StreamSocketEvent",
       "UpdatePatch",
@@ -13588,6 +14159,7 @@
       "columnMenu"
     ],
     "adapter-vue-unstyled-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-vue-unstyled-column-selection": [
@@ -13641,6 +14213,8 @@
       "standardFeatures"
     ],
     "vue-pdf": [
+      "EditHistoryHandle",
+      "EditHistoryOptions",
       "ExportPdfOptions",
       "PdfWriterOptions",
       "PrintLayoutOptions",
@@ -13680,6 +14254,7 @@
       "RowActionControlsProjector",
       "RowDetailModel",
       "RowSelection",
+      "RowTypedFeature",
       "SelectionCheckboxAttrs",
       "SourceViewportOptions",
       "StaticFeatureHost",
@@ -13708,12 +14283,16 @@
       "UseDataTableResult",
       "UseDataTableShellOptions",
       "UseFrontendDataOptions",
-      "UseTableUrlStateOptions"
+      "UseTableUrlStateOptions",
+      "NoCall"
     ],
     "vue-xlsx": [
+      "EditHistoryHandle",
+      "EditHistoryOptions",
       "ExportXlsxOptions",
       "buildTableXlsx",
       "exportXlsx",
+      "RowTypedFeature",
       "TableRail",
       "xlsxWriter",
       "Attrs",
@@ -13769,7 +14348,8 @@
       "UseDataTableResult",
       "UseDataTableShellOptions",
       "UseFrontendDataOptions",
-      "UseTableUrlStateOptions"
+      "UseTableUrlStateOptions",
+      "NoCall"
     ],
     "adapter-vue-unstyled-export-pdf": [
       "ExportPdfOptions",
@@ -13804,6 +14384,7 @@
       "CellNavigationOptions",
       "ColumnDef",
       "columnGroups",
+      "columnLayout",
       "CommandPaletteOptions",
       "ContextMenuOptions",
       "CustomLayoutCell",
@@ -13833,6 +14414,7 @@
       "injectTableLink",
       "injectViews",
       "MaybeSignal",
+      "MaybeSignalOptional",
       "NestedTable",
       "NestedTableContext",
       "NestedTableFor",
@@ -13850,6 +14432,8 @@
       "SortControl",
       "TableLink",
       "TreeFeatureOptions",
+      "urlState",
+      "UrlStateFeatureOptions",
       "ViewModeDef",
       "views",
       "ViewsControl",
@@ -13892,12 +14476,41 @@
       "tree",
       "undoRedoButtons",
       "VirtualizeOptions",
-      "virtualize"
+      "virtualize",
+      "RowDetailFeatureOptions"
     ],
     "angular-adapter": [
       "ACTIONS_COLUMN_KEY",
       "ACTIVE_FILTER_CHIPS",
       "ActiveFilterChipsSlotProps",
+      "AdaptAssistantBadge",
+      "AdaptAssistantPanel",
+      "AdaptBootstrapAssistantBadge",
+      "AdaptBootstrapAssistantPanel",
+      "AdaptBootstrapAssistantWindow",
+      "AdaptBootstrapBatchEditButton",
+      "AdaptBootstrapCommandInput",
+      "AdaptBootstrapCommandItem",
+      "AdaptBootstrapCommandPaletteButton",
+      "AdaptBootstrapHeaderFilterRange",
+      "AdaptBootstrapHeaderFilterSearch",
+      "AdaptBootstrapHeaderFilterSelect",
+      "AdaptBootstrapRowEditButton",
+      "AdaptBootstrapSidePanelClose",
+      "AdaptBootstrapSidePanelFrame",
+      "AdaptBootstrapSidePanelTab",
+      "AdaptFilterOptionsError",
+      "AdaptFiltersControlHost",
+      "AdaptFloatingDetails",
+      "AdaptMenuKeys",
+      "AdaptNativeExamples",
+      "AdaptNativeMoveMenu",
+      "AdaptNativeSheet",
+      "AdaptPanelFocus",
+      "AdaptRowActionsHost",
+      "AdaptSearchHost",
+      "AdaptSelectionCheckboxHost",
+      "AdaptSortChoiceHost",
       "ADAPTTABLE_CONTEXT_MENU",
       "AdaptAutoFilterFormModel",
       "AdaptBooleanFilterFieldModel",
@@ -13918,6 +14531,7 @@
       "AdaptRangeFilterFieldModel",
       "AdaptSelectFilterFieldModel",
       "AdaptTextFilterFieldModel",
+      "AdaptUnderTrigger",
       "BATCH_EDIT_BAR",
       "BodyCellView",
       "BodyRow",
@@ -13925,7 +14539,17 @@
       "bodyWindowKind",
       "BULK_BAR",
       "bulkActionErrorMessage",
+      "bulkActionItems",
+      "BulkBarRunner",
       "BulkBarSlotProps",
+      "CARD_CELL_STYLE",
+      "CARD_GRID_COLUMNS",
+      "CARD_GRID_STYLE",
+      "CARD_LINE_ATTRIBUTE",
+      "CARD_MIN_WIDTH_REM",
+      "cardListStyle",
+      "cardsFeature",
+      "CardsImplementation",
       "cellConflictAsk",
       "CHECKLIST_LIST_HEIGHT",
       "ChecklistButtonProps",
@@ -13936,12 +14560,15 @@
       "chromeFeatureNotices",
       "chromeRenderModel",
       "ClickedOpener",
+      "closeOnEscape",
       "COLUMN_GROUP_TOGGLE",
       "COLUMN_MENU",
       "COLUMN_SELECT",
       "columnGroupHeaderCaption",
       "ColumnGroupToggleButtonProps",
       "ColumnGroupToggleProps",
+      "ColumnHeaderEntry",
+      "ColumnLayoutDrawing",
       "columnMenuActions",
       "ColumnMenuChoice",
       "ColumnMenuItem",
@@ -13953,7 +14580,11 @@
       "ColumnSelectCheckboxChromeProps",
       "ColumnSelectCheckboxProps",
       "COMMAND_PALETTE_LIVE",
+      "CommandInputSlotProps",
+      "CommandItemSlotProps",
       "CONTEXT_MENU_LIVE",
+      "ContextMenuItemSlotProps",
+      "ContextMenuSurfaceSlotProps",
       "coreBulkActions",
       "coreColumnMenu",
       "coreDensityChooser",
@@ -14007,6 +14638,7 @@
       "FilterPanelOptions",
       "FILTERS_FORM",
       "FILTERS_ICON",
+      "FiltersControlParts",
       "FiltersFormSlotProps",
       "FiltersMode",
       "FiltersView",
@@ -14021,16 +14653,20 @@
       "FindBarProps",
       "FindButtonKind",
       "FindButtonProps",
+      "FindButtonSlotProps",
       "FindSearchProps",
+      "FULL_LINE_STYLE",
       "GRIP_ICON",
       "GROUP_HEADER_CARD",
       "GROUP_HEADER_ROW",
       "groupAggregateEntries",
       "GroupedFlatEntry",
+      "groupedHeader",
       "groupedHeaderCellStyle",
       "groupedHeaderLabelStyle",
       "groupedViewSource",
       "GroupHeaderCardSlotProps",
+      "GroupHeaderEntry",
       "GroupHeaderRowSlotProps",
       "groupIndentStyle",
       "GROUPING_PANEL",
@@ -14048,14 +14684,24 @@
       "groupRowParts",
       "groupSelectionState",
       "hasActiveHeaderFilter",
+      "HeaderEntry",
       "headerFilterInsideSelector",
+      "headerFilterLabel",
       "HeaderFilterOptions",
+      "HeaderFilterTrigger",
       "HeaderGroupCell",
       "hideAllColumns",
       "HtmlGroupedHeaderCell",
       "htmlGroupedHeaderPlan",
       "IconDescriptor",
+      "injectHeaderFilterTrigger",
+      "injectLiveContextMenu",
+      "injectMenuAtPoint",
+      "injectMenuOutsidePress",
       "InjectorOptions",
+      "injectOutsidePress",
+      "injectRowMoveMenuSession",
+      "injectTableHostDisplay",
       "insertExtraRows",
       "insertExtrasBeforeRows",
       "isBooleanEditor",
@@ -14065,8 +14711,10 @@
       "isMultiSelectEditor",
       "isSelectEditor",
       "joinRelativeToken",
+      "keepFocusNear",
       "KitEnvironment",
       "LabeledEditableCellEditorCtrl",
+      "LINE_START_STYLE",
       "mobileCardListStyle",
       "nextPinSide",
       "offersAllMatching",
@@ -14097,20 +14745,38 @@
       "ROW_REORDER_ANNOUNCER",
       "ROW_REORDER_BUTTONS",
       "ROW_REORDER_HANDLE",
+      "rowActionItems",
       "RowActionsCell",
+      "RowActionsDrawn",
+      "rowActionsFeature",
+      "RowActionsFeatureOptions",
       "RowDetailInjectOptions",
+      "RowEditButtonFace",
+      "RowEditButtonSlotProps",
       "rowEditConflict",
+      "RowMoveMenuSession",
+      "RowMoveMenuSessionOptions",
       "runRowAction",
       "SAVED_VIEWS",
       "SavedViewsSlotProps",
       "SEARCH_ICON",
+      "searchFeature",
+      "SearchField",
+      "SearchImplementation",
+      "SearchInput",
       "showAllColumns",
       "showSimpleFilterFields",
       "SIDE_PANEL",
+      "SidePanelCloseSlotProps",
+      "SidePanelFrameSlotProps",
+      "SidePanelTabSlotProps",
       "slotRender",
       "splitRelativeToken",
       "standardFeatureList",
       "STATUS_BAR",
+      "StatusStripProps",
+      "TableEmptyContext",
+      "TableErrorContext",
       "TableLabels",
       "TableSurfaceView",
       "TableView",
@@ -14173,13 +14839,16 @@
       "AdaptRowReorderHandleChrome",
       "AdaptSavedViewGlyph",
       "AdaptSavedViewsPanelChrome",
+      "AdaptSelectionStatsBar",
       "AdaptSelectionStatsChrome",
       "AdaptSidePanelChrome",
       "AdaptSidePanelLayout",
       "AdaptSlot",
       "AdaptSpeakerMark",
+      "AdaptStatusBar",
       "AdaptStatusBarChrome",
       "AdaptTableAssistantChrome",
+      "AdaptTableRegion",
       "AdaptTableStatusAnnouncer",
       "AdaptTreeCellChrome",
       "AdaptTreeToggleChrome",
@@ -14310,6 +14979,8 @@
       "TREE_TOGGLE",
       "treeCardStyle",
       "TreeCellProps",
+      "TreeCellRequest",
+      "TreeDrawing",
       "TreeOptions",
       "TreeToggleButtonProps",
       "TreeToggleProps",
@@ -14386,6 +15057,7 @@
       "windowGroupedEntries",
       "withCommandPaletteView",
       "withContextMenuView",
+      "withRowActionButtons",
       "withRowMutationActions",
       "CommandPaletteSurfaceProps",
       "resolveRenderer",
@@ -14462,7 +15134,16 @@
       "editingFamilyList",
       "filteringFamilyList",
       "flattenFeatures",
-      "withRowPinActions"
+      "withRowPinActions",
+      "ActionItem",
+      "AdaptActionIcon",
+      "AdaptCommandField",
+      "AdaptComposingKeys",
+      "AdaptFieldEscape",
+      "AdaptFilterHeaderControlModel",
+      "AdaptFilterHeaderRowModel",
+      "AdaptFindField",
+      "withSelectionCheckbox"
     ],
     "adapter-element-plus-batch-editing": [
       "batchEditing",
@@ -14525,9 +15206,11 @@
       "ColumnMenuSlotProps"
     ],
     "adapter-element-plus-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-ant-design-vue-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-element-plus-column-selection": [
@@ -15099,6 +15782,7 @@
       "ColumnMenuSlotProps"
     ],
     "adapter-naive-ui-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-naive-ui-column-selection": [
@@ -15396,6 +16080,7 @@
       "ColumnMenuSlotProps"
     ],
     "adapter-nuxt-ui-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-nuxt-ui-column-selection": [
@@ -15680,6 +16365,7 @@
       "ColumnMenuSlotProps"
     ],
     "adapter-quasar-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-quasar-column-selection": [
@@ -15961,6 +16647,7 @@
       "ColumnMenuSlotProps"
     ],
     "adapter-reka-ui-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-reka-ui-column-selection": [
@@ -16252,6 +16939,7 @@
       "ColumnMenuSlotProps"
     ],
     "adapter-vue-headless-ui-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-vue-headless-ui-column-selection": [
@@ -16542,6 +17230,7 @@
       "ColumnMenuSlotProps"
     ],
     "adapter-shadcn-vue-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-shadcn-vue-column-selection": [
@@ -16837,6 +17526,7 @@
       "ColumnMenuSlotProps"
     ],
     "adapter-vuetify-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-vuetify-column-selection": [
@@ -17129,7 +17819,12 @@
       "PrintPageSize",
       "printStyles",
       "printTable",
+      "RowTypedFeature",
       "SidePanelEntry",
+      "StaticExportCsvOptions",
+      "StaticFeatureHost",
+      "StaticFeatureMountContext",
+      "StaticTableFeature",
       "TableFeature",
       "TableFeatureHost"
     ],
@@ -17141,7 +17836,12 @@
       "FeatureProviderContribution",
       "FeatureProviderProps",
       "FeatureRender",
+      "RowTypedFeature",
       "SidePanelEntry",
+      "StaticExportCsvOptions",
+      "StaticFeatureHost",
+      "StaticFeatureMountContext",
+      "StaticTableFeature",
       "TableFeature",
       "TableFeatureHost",
       "xlsxWriter"
@@ -17244,6 +17944,68 @@
       "COLUMN_MENU_ENTRY",
       "SAVED_VIEWS_ENTRY"
     ],
+    "angular-window": [
+      "KeyedVirtualizationOptions",
+      "ResizableVirtualizer",
+      "RowPairMeasurer",
+      "RowPairMeasurerOptions",
+      "TableVirtualizationOptions",
+      "ensureWindowMath",
+      "injectKeyedVirtualization",
+      "injectKeyedVirtualizer",
+      "injectRowPairMeasurer",
+      "injectTableVirtualization",
+      "injectTableVirtualizer"
+    ],
+    "core-window": [
+      "BodyWindowKind",
+      "CardGrid",
+      "CardLine",
+      "CardLineItem",
+      "CardLineMark",
+      "ColumnViewport",
+      "ColumnWindowPlan",
+      "EndReachedLatch",
+      "KeyedVirtualization",
+      "ONE_CARD_PER_LINE",
+      "RowPairMeasureController",
+      "asSizeEstimator",
+      "bodyWindowKind",
+      "cardLineEstimate",
+      "cardLineMark",
+      "cardLineMeasure",
+      "cardLineOf",
+      "cardLineOverscan",
+      "cardLineWindow",
+      "cardRowWindow",
+      "columnScrollTarget",
+      "columnWindowPlan",
+      "coreVirtualize",
+      "keyedWindow",
+      "lastCardLineItem",
+      "materializeWindowRows",
+      "measureWindowScrollMargin",
+      "observeCardGrid",
+      "planCardLines",
+      "readColumnViewport",
+      "resolveBodyVirtualization",
+      "RowPairMeasurer",
+      "rowWindow",
+      "sameCardGrid",
+      "TableVirtualization",
+      "VirtualItemMeta",
+      "virtualItemMeta",
+      "VirtualizeFeature",
+      "virtualizeIgnoredOnPage",
+      "VirtualizeInput",
+      "VirtualTableRow",
+      "WindowableBody",
+      "windowGroupedEntries",
+      "MeasuringVirtualizer",
+      "shownItemSize",
+      "trimItemSizes",
+      "WindowVirtualizer"
+    ],
     "angular-virtualize": [
       "AdaptTableFeature",
       "FeatureMountContext",
@@ -17317,6 +18079,8 @@
       "ComposedFeature",
       "DesktopTableModel",
       "DirtyEdits",
+      "EditHistoryHandle",
+      "EditHistoryOptions",
       "FeatureMountContext",
       "FeatureState",
       "FooterContext",
@@ -17373,6 +18137,8 @@
       "ComposedFeature",
       "DesktopTableModel",
       "DirtyEdits",
+      "EditHistoryHandle",
+      "EditHistoryOptions",
       "ExtraRow",
       "FeatureMountContext",
       "FeatureState",
@@ -17546,6 +18312,7 @@
       "IncrementalViewConfig",
       "makeExportCsvHandler",
       "matrixToCsv",
+      "PaginationMode",
       "PdfWriterOptions",
       "PinnedSide",
       "PinOffset",
@@ -17621,6 +18388,7 @@
       "collapsibleColumnGroups"
     ],
     "adapter-vue-ark-ui-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-vue-ark-ui-column-menu": [
@@ -17932,11 +18700,15 @@
     "adapter-bootstrap-vue-next-column-groups": [
       "collapsibleColumnGroups"
     ],
-    "adapter-vuestic-ui-column-groups": [],
+    "adapter-vuestic-ui-column-groups": [
+      "collapsibleColumnGroups"
+    ],
     "adapter-bootstrap-vue-next-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-vuestic-ui-column-layout": [
+      "columnLayout",
       "columnLayoutFamily"
     ],
     "adapter-bootstrap-vue-next-column-menu": [
@@ -17962,7 +18734,9 @@
       "multiSort",
       "resizableColumns"
     ],
-    "adapter-vuestic-ui-columns": [],
+    "adapter-vuestic-ui-columns": [
+      "collapsibleColumnGroups"
+    ],
     "adapter-bootstrap-vue-next-command-palette": [
       "commandPalette",
       "CommandPaletteOptions"
@@ -18332,6 +19106,63 @@
       "FilterHeaderControl",
       "FilterHeaderRow",
       "PaginationFooter"
+    ],
+    "i18n-table-labels": [
+      "ASSISTANT_LABELS",
+      "AssistantLocaleLabels",
+      "FeatureLocaleLabels",
+      "loadTableLabels",
+      "TableLocaleLabels"
+    ],
+    "i18n-assistant-labels": [
+      "ASSISTANT_LABELS",
+      "loadAssistantLabels",
+      "AssistantLocaleLabels"
+    ],
+    "adapter-shadcn-pivot": [
+      "PivotPanel"
+    ],
+    "angular/cards": [
+      "cards"
+    ],
+    "angular/search": [
+      "search"
+    ],
+    "angular/url-state": [
+      "urlState",
+      "UrlStateFeatureOptions"
+    ],
+    "vue/cards": [
+      "cards"
+    ],
+    "vue/search": [
+      "search"
+    ],
+    "vue/url-state": [
+      "urlState",
+      "UrlStateFeatureOptions"
+    ],
+    "kit/cards": [
+      "cards"
+    ],
+    "kit/search": [
+      "search"
+    ],
+    "kit/url-state": [
+      "urlState",
+      "UrlStateOptions"
+    ],
+    "forwards @adapttable/unstyled/cards": [
+      "@adapttable/unstyled/cards"
+    ],
+    "forwards @adapttable/unstyled/search": [
+      "@adapttable/unstyled/search"
+    ],
+    "forwards @adapttable/unstyled/url-state": [
+      "@adapttable/unstyled/url-state"
+    ],
+    "forwards @adapttable/unstyled/selection": [
+      "@adapttable/unstyled/selection"
     ]
   },
   "entrypoints": {
@@ -18390,7 +19221,7 @@
       "surface": "kit/find-in-table"
     },
     "adapter-antd-fit-columns.api.md": {
-      "reexport": "kit/fit-columns"
+      "surface": "kit/fit-columns"
     },
     "adapter-antd-fullscreen.api.md": {
       "surface": "antd/fullscreen"
@@ -18423,10 +19254,10 @@
       "surface": "antd/print"
     },
     "adapter-antd-resizable-columns.api.md": {
-      "reexport": "kit/resizable-columns"
+      "surface": "kit/resizable-columns"
     },
     "adapter-antd-row-actions.api.md": {
-      "reexport": "kit/row-actions"
+      "surface": "kit/row-actions"
     },
     "adapter-antd-row-appearance.api.md": {
       "reexport": "kit/row-appearance"
@@ -18435,7 +19266,7 @@
       "surface": "kit/row-detail"
     },
     "adapter-antd-row-pinning.api.md": {
-      "reexport": "kit/row-pinning"
+      "surface": "kit/row-pinning"
     },
     "adapter-antd-row-reorder.api.md": {
       "surface": "kit/row-reorder"
@@ -18444,7 +19275,7 @@
       "surface": "kit/saved-views"
     },
     "adapter-antd-selection.api.md": {
-      "reexport": "kit/selection"
+      "surface": "kit/selection"
     },
     "adapter-antd-selection-stats.api.md": {
       "surface": "kit/selection-stats"
@@ -18555,7 +19386,7 @@
       "reexport": "kit/resizable-columns"
     },
     "adapter-base-ui-row-actions.api.md": {
-      "reexport": "kit/row-actions"
+      "surface": "kit/row-actions"
     },
     "adapter-base-ui-row-appearance.api.md": {
       "reexport": "kit/row-appearance"
@@ -18564,7 +19395,7 @@
       "surface": "kit/row-detail"
     },
     "adapter-base-ui-row-pinning.api.md": {
-      "reexport": "kit/row-pinning"
+      "surface": "kit/row-pinning"
     },
     "adapter-base-ui-row-reorder.api.md": {
       "surface": "kit/row-reorder"
@@ -18573,7 +19404,7 @@
       "surface": "kit/saved-views"
     },
     "adapter-base-ui-selection.api.md": {
-      "reexport": "kit/selection"
+      "surface": "kit/selection"
     },
     "adapter-base-ui-selection-stats.api.md": {
       "surface": "kit/selection-stats"
@@ -18684,7 +19515,7 @@
       "reexport": "kit/resizable-columns"
     },
     "adapter-chakra-row-actions.api.md": {
-      "reexport": "kit/row-actions"
+      "surface": "kit/row-actions"
     },
     "adapter-chakra-row-appearance.api.md": {
       "reexport": "kit/row-appearance"
@@ -18693,7 +19524,7 @@
       "surface": "kit/row-detail"
     },
     "adapter-chakra-row-pinning.api.md": {
-      "reexport": "kit/row-pinning"
+      "surface": "kit/row-pinning"
     },
     "adapter-chakra-row-reorder.api.md": {
       "surface": "kit/row-reorder"
@@ -18702,7 +19533,7 @@
       "surface": "kit/saved-views"
     },
     "adapter-chakra-selection.api.md": {
-      "reexport": "kit/selection"
+      "surface": "kit/selection"
     },
     "adapter-chakra-selection-stats.api.md": {
       "surface": "kit/selection-stats"
@@ -18813,7 +19644,7 @@
       "reexport": "kit/resizable-columns"
     },
     "adapter-mantine-row-actions.api.md": {
-      "reexport": "kit/row-actions"
+      "surface": "kit/row-actions"
     },
     "adapter-mantine-row-appearance.api.md": {
       "reexport": "kit/row-appearance"
@@ -18822,7 +19653,7 @@
       "surface": "kit/row-detail"
     },
     "adapter-mantine-row-pinning.api.md": {
-      "reexport": "kit/row-pinning"
+      "surface": "kit/row-pinning"
     },
     "adapter-mantine-row-reorder.api.md": {
       "surface": "kit/row-reorder"
@@ -18831,7 +19662,7 @@
       "surface": "kit/saved-views"
     },
     "adapter-mantine-selection.api.md": {
-      "reexport": "kit/selection"
+      "surface": "kit/selection"
     },
     "adapter-mantine-selection-stats.api.md": {
       "surface": "kit/selection-stats"
@@ -18942,7 +19773,7 @@
       "reexport": "kit/resizable-columns"
     },
     "adapter-mui-row-actions.api.md": {
-      "reexport": "kit/row-actions"
+      "surface": "kit/row-actions"
     },
     "adapter-mui-row-appearance.api.md": {
       "reexport": "kit/row-appearance"
@@ -18951,7 +19782,7 @@
       "surface": "kit/row-detail"
     },
     "adapter-mui-row-pinning.api.md": {
-      "reexport": "kit/row-pinning"
+      "surface": "kit/row-pinning"
     },
     "adapter-mui-row-reorder.api.md": {
       "surface": "kit/row-reorder"
@@ -18960,7 +19791,7 @@
       "surface": "kit/saved-views"
     },
     "adapter-mui-selection.api.md": {
-      "reexport": "kit/selection"
+      "surface": "kit/selection"
     },
     "adapter-mui-selection-stats.api.md": {
       "surface": "kit/selection-stats"
@@ -19071,7 +19902,7 @@
       "reexport": "kit/resizable-columns"
     },
     "adapter-radix-row-actions.api.md": {
-      "reexport": "kit/row-actions"
+      "surface": "kit/row-actions"
     },
     "adapter-radix-row-appearance.api.md": {
       "reexport": "kit/row-appearance"
@@ -19080,7 +19911,7 @@
       "surface": "kit/row-detail"
     },
     "adapter-radix-row-pinning.api.md": {
-      "reexport": "kit/row-pinning"
+      "surface": "kit/row-pinning"
     },
     "adapter-radix-row-reorder.api.md": {
       "surface": "kit/row-reorder"
@@ -19089,7 +19920,7 @@
       "surface": "kit/saved-views"
     },
     "adapter-radix-selection.api.md": {
-      "reexport": "kit/selection"
+      "surface": "kit/selection"
     },
     "adapter-radix-selection-stats.api.md": {
       "surface": "kit/selection-stats"
@@ -19188,7 +20019,7 @@
       "reexport": "forwards @adapttable/unstyled/pinned-summary-rows"
     },
     "adapter-shadcn-pivot.api.md": {
-      "reexport": "forwards @adapttable/unstyled/pivot"
+      "surface": "adapter-shadcn-pivot"
     },
     "adapter-shadcn-preset.api.md": {
       "surface": "shadcn/preset"
@@ -19218,7 +20049,7 @@
       "reexport": "forwards @adapttable/unstyled/saved-views"
     },
     "adapter-shadcn-selection.api.md": {
-      "reexport": "kit/selection"
+      "reexport": "forwards @adapttable/unstyled/selection"
     },
     "adapter-shadcn-selection-stats.api.md": {
       "reexport": "forwards @adapttable/unstyled/selection-stats"
@@ -19329,7 +20160,7 @@
       "reexport": "kit/resizable-columns"
     },
     "adapter-unstyled-row-actions.api.md": {
-      "reexport": "kit/row-actions"
+      "surface": "kit/row-actions"
     },
     "adapter-unstyled-row-appearance.api.md": {
       "reexport": "kit/row-appearance"
@@ -19338,7 +20169,7 @@
       "surface": "kit/row-detail"
     },
     "adapter-unstyled-row-pinning.api.md": {
-      "reexport": "kit/row-pinning"
+      "surface": "kit/row-pinning"
     },
     "adapter-unstyled-row-reorder.api.md": {
       "surface": "kit/row-reorder"
@@ -19347,7 +20178,7 @@
       "surface": "kit/saved-views"
     },
     "adapter-unstyled-selection.api.md": {
-      "reexport": "kit/selection"
+      "surface": "kit/selection"
     },
     "adapter-unstyled-selection-stats.api.md": {
       "surface": "kit/selection-stats"
@@ -19611,7 +20442,7 @@
       "surface": "adapter-angular-unstyled-row-detail"
     },
     "adapter-angular-unstyled-row-pinning.api.md": {
-      "reexport": "adapter-angular-unstyled-row-pinning"
+      "surface": "adapter-angular-unstyled-row-pinning"
     },
     "adapter-angular-unstyled-row-reorder.api.md": {
       "surface": "adapter-angular-unstyled-row-reorder"
@@ -19737,7 +20568,7 @@
       "surface": "adapter-ng-zorro-row-detail"
     },
     "adapter-ng-zorro-row-pinning.api.md": {
-      "reexport": "adapter-ng-zorro-row-pinning"
+      "surface": "adapter-ng-zorro-row-pinning"
     },
     "adapter-ng-zorro-row-reorder.api.md": {
       "surface": "adapter-ng-zorro-row-reorder"
@@ -19863,7 +20694,7 @@
       "surface": "adapter-angular-aria-row-detail"
     },
     "adapter-angular-aria-row-pinning.api.md": {
-      "reexport": "adapter-angular-aria-row-pinning"
+      "surface": "adapter-angular-aria-row-pinning"
     },
     "adapter-angular-aria-row-reorder.api.md": {
       "surface": "adapter-angular-aria-row-reorder"
@@ -19989,7 +20820,7 @@
       "surface": "adapter-angular-cdk-row-detail"
     },
     "adapter-angular-cdk-row-pinning.api.md": {
-      "reexport": "adapter-angular-cdk-row-pinning"
+      "surface": "adapter-angular-cdk-row-pinning"
     },
     "adapter-angular-cdk-row-reorder.api.md": {
       "surface": "adapter-angular-cdk-row-reorder"
@@ -20115,7 +20946,7 @@
       "surface": "adapter-material-row-detail"
     },
     "adapter-material-row-pinning.api.md": {
-      "reexport": "adapter-material-row-pinning"
+      "surface": "adapter-material-row-pinning"
     },
     "adapter-material-row-reorder.api.md": {
       "surface": "adapter-material-row-reorder"
@@ -20241,7 +21072,7 @@
       "surface": "adapter-ng-bootstrap-row-detail"
     },
     "adapter-ng-bootstrap-row-pinning.api.md": {
-      "reexport": "adapter-ng-bootstrap-row-pinning"
+      "surface": "adapter-ng-bootstrap-row-pinning"
     },
     "adapter-ng-bootstrap-row-reorder.api.md": {
       "surface": "adapter-ng-bootstrap-row-reorder"
@@ -20367,7 +21198,7 @@
       "surface": "adapter-ngx-bootstrap-row-detail"
     },
     "adapter-ngx-bootstrap-row-pinning.api.md": {
-      "reexport": "adapter-ngx-bootstrap-row-pinning"
+      "surface": "adapter-ngx-bootstrap-row-pinning"
     },
     "adapter-ngx-bootstrap-row-reorder.api.md": {
       "surface": "adapter-ngx-bootstrap-row-reorder"
@@ -20493,7 +21324,7 @@
       "surface": "adapter-spartan-row-detail"
     },
     "adapter-spartan-row-pinning.api.md": {
-      "reexport": "adapter-spartan-row-pinning"
+      "surface": "adapter-spartan-row-pinning"
     },
     "adapter-spartan-row-reorder.api.md": {
       "surface": "adapter-spartan-row-reorder"
@@ -20619,7 +21450,7 @@
       "surface": "adapter-taiga-ui-row-detail"
     },
     "adapter-taiga-ui-row-pinning.api.md": {
-      "reexport": "adapter-taiga-ui-row-pinning"
+      "surface": "adapter-taiga-ui-row-pinning"
     },
     "adapter-taiga-ui-row-reorder.api.md": {
       "surface": "adapter-taiga-ui-row-reorder"
@@ -20806,6 +21637,12 @@
     },
     "angular-features.api.md": {
       "surface": "angular-features"
+    },
+    "angular-window.api.md": {
+      "surface": "angular-window"
+    },
+    "core-window.api.md": {
+      "surface": "core-window"
     },
     "angular-virtualize.api.md": {
       "surface": "angular-virtualize"
@@ -22017,25 +22854,25 @@
       "surface": "angular-toolbar"
     },
     "adapter-vue-unstyled-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-element-plus-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-ant-design-vue-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-naive-ui-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-nuxt-ui-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-quasar-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-reka-ui-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-vue-headless-ui-assistant.api.md": {
       "surface": "adapter-vue-headless-ui-assistant"
@@ -22185,40 +23022,40 @@
       "surface": "adapter-vue-headless-ui"
     },
     "adapter-vue-headless-ui-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-shadcn-vue-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-vuetify-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-angular-unstyled-selection.api.md": {
-      "reexport": "angular/selection"
+      "surface": "angular/selection"
     },
     "adapter-angular-aria-selection.api.md": {
-      "reexport": "angular/selection"
+      "surface": "angular/selection"
     },
     "adapter-angular-cdk-selection.api.md": {
-      "reexport": "angular/selection"
+      "surface": "angular/selection"
     },
     "adapter-material-selection.api.md": {
-      "reexport": "angular/selection"
+      "surface": "angular/selection"
     },
     "adapter-ng-bootstrap-selection.api.md": {
-      "reexport": "angular/selection"
+      "surface": "angular/selection"
     },
     "adapter-ng-zorro-selection.api.md": {
-      "reexport": "angular/selection"
+      "surface": "angular/selection"
     },
     "adapter-ngx-bootstrap-selection.api.md": {
-      "reexport": "angular/selection"
+      "surface": "angular/selection"
     },
     "adapter-spartan-selection.api.md": {
-      "reexport": "angular/selection"
+      "surface": "angular/selection"
     },
     "adapter-taiga-ui-selection.api.md": {
-      "reexport": "angular/selection"
+      "surface": "angular/selection"
     },
     "react-window.api.md": {
       "surface": "react-window"
@@ -22368,7 +23205,7 @@
       "surface": "adapter-vue-ark-ui-selection-stats"
     },
     "adapter-vue-ark-ui-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-vue-ark-ui-side-panel.api.md": {
       "surface": "adapter-vue-ark-ui-side-panel"
@@ -22638,10 +23475,10 @@
       "surface": "adapter-vuestic-ui-selection-stats"
     },
     "adapter-bootstrap-vue-next-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-vuestic-ui-selection.api.md": {
-      "reexport": "vue/selection"
+      "surface": "vue/selection"
     },
     "adapter-bootstrap-vue-next-side-panel.api.md": {
       "surface": "adapter-bootstrap-vue-next-side-panel"
@@ -22672,6 +23509,282 @@
     },
     "adapter-vuestic-ui.api.md": {
       "surface": "adapter-vuestic-ui"
+    },
+    "i18n-table-labels.api.md": {
+      "surface": "i18n-table-labels"
+    },
+    "i18n-assistant-labels.api.md": {
+      "surface": "i18n-assistant-labels"
+    },
+    "adapter-angular-aria-cards.api.md": {
+      "surface": "angular/cards"
+    },
+    "adapter-angular-aria-search.api.md": {
+      "surface": "angular/search"
+    },
+    "adapter-angular-aria-url-state.api.md": {
+      "reexport": "angular/url-state"
+    },
+    "adapter-angular-cdk-cards.api.md": {
+      "surface": "angular/cards"
+    },
+    "adapter-angular-cdk-search.api.md": {
+      "surface": "angular/search"
+    },
+    "adapter-angular-cdk-url-state.api.md": {
+      "reexport": "angular/url-state"
+    },
+    "adapter-angular-unstyled-cards.api.md": {
+      "surface": "angular/cards"
+    },
+    "adapter-angular-unstyled-search.api.md": {
+      "surface": "angular/search"
+    },
+    "adapter-angular-unstyled-url-state.api.md": {
+      "reexport": "angular/url-state"
+    },
+    "adapter-ant-design-vue-cards.api.md": {
+      "surface": "vue/cards"
+    },
+    "adapter-ant-design-vue-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-ant-design-vue-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-antd-cards.api.md": {
+      "surface": "kit/cards"
+    },
+    "adapter-antd-search.api.md": {
+      "surface": "kit/search"
+    },
+    "adapter-antd-url-state.api.md": {
+      "reexport": "kit/url-state"
+    },
+    "adapter-base-ui-cards.api.md": {
+      "surface": "kit/cards"
+    },
+    "adapter-base-ui-search.api.md": {
+      "surface": "kit/search"
+    },
+    "adapter-base-ui-url-state.api.md": {
+      "reexport": "kit/url-state"
+    },
+    "adapter-bootstrap-vue-next-cards.api.md": {
+      "surface": "vue/cards"
+    },
+    "adapter-bootstrap-vue-next-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-bootstrap-vue-next-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-chakra-cards.api.md": {
+      "surface": "kit/cards"
+    },
+    "adapter-chakra-search.api.md": {
+      "surface": "kit/search"
+    },
+    "adapter-chakra-url-state.api.md": {
+      "reexport": "kit/url-state"
+    },
+    "adapter-element-plus-cards.api.md": {
+      "surface": "vue/cards"
+    },
+    "adapter-element-plus-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-element-plus-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-mantine-cards.api.md": {
+      "surface": "kit/cards"
+    },
+    "adapter-mantine-search.api.md": {
+      "surface": "kit/search"
+    },
+    "adapter-mantine-url-state.api.md": {
+      "reexport": "kit/url-state"
+    },
+    "adapter-material-cards.api.md": {
+      "surface": "angular/cards"
+    },
+    "adapter-material-search.api.md": {
+      "surface": "angular/search"
+    },
+    "adapter-material-url-state.api.md": {
+      "reexport": "angular/url-state"
+    },
+    "adapter-mui-cards.api.md": {
+      "surface": "kit/cards"
+    },
+    "adapter-mui-search.api.md": {
+      "surface": "kit/search"
+    },
+    "adapter-mui-url-state.api.md": {
+      "reexport": "kit/url-state"
+    },
+    "adapter-naive-ui-cards.api.md": {
+      "surface": "vue/cards"
+    },
+    "adapter-naive-ui-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-naive-ui-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-ng-bootstrap-cards.api.md": {
+      "surface": "angular/cards"
+    },
+    "adapter-ng-bootstrap-search.api.md": {
+      "surface": "angular/search"
+    },
+    "adapter-ng-bootstrap-url-state.api.md": {
+      "reexport": "angular/url-state"
+    },
+    "adapter-ng-zorro-cards.api.md": {
+      "surface": "angular/cards"
+    },
+    "adapter-ng-zorro-search.api.md": {
+      "surface": "angular/search"
+    },
+    "adapter-ng-zorro-url-state.api.md": {
+      "reexport": "angular/url-state"
+    },
+    "adapter-ngx-bootstrap-cards.api.md": {
+      "surface": "angular/cards"
+    },
+    "adapter-ngx-bootstrap-search.api.md": {
+      "surface": "angular/search"
+    },
+    "adapter-ngx-bootstrap-url-state.api.md": {
+      "reexport": "angular/url-state"
+    },
+    "adapter-nuxt-ui-cards.api.md": {
+      "surface": "vue/cards"
+    },
+    "adapter-nuxt-ui-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-nuxt-ui-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-quasar-cards.api.md": {
+      "surface": "vue/cards"
+    },
+    "adapter-quasar-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-quasar-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-radix-cards.api.md": {
+      "surface": "kit/cards"
+    },
+    "adapter-radix-search.api.md": {
+      "surface": "kit/search"
+    },
+    "adapter-radix-url-state.api.md": {
+      "reexport": "kit/url-state"
+    },
+    "adapter-reka-ui-cards.api.md": {
+      "reexport": "vue/cards"
+    },
+    "adapter-reka-ui-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-reka-ui-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-shadcn-cards.api.md": {
+      "reexport": "forwards @adapttable/unstyled/cards"
+    },
+    "adapter-shadcn-search.api.md": {
+      "reexport": "forwards @adapttable/unstyled/search"
+    },
+    "adapter-shadcn-url-state.api.md": {
+      "reexport": "forwards @adapttable/unstyled/url-state"
+    },
+    "adapter-shadcn-vue-cards.api.md": {
+      "surface": "vue/cards"
+    },
+    "adapter-shadcn-vue-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-shadcn-vue-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-spartan-cards.api.md": {
+      "surface": "angular/cards"
+    },
+    "adapter-spartan-search.api.md": {
+      "surface": "angular/search"
+    },
+    "adapter-spartan-url-state.api.md": {
+      "reexport": "angular/url-state"
+    },
+    "adapter-taiga-ui-cards.api.md": {
+      "surface": "angular/cards"
+    },
+    "adapter-taiga-ui-search.api.md": {
+      "surface": "angular/search"
+    },
+    "adapter-taiga-ui-url-state.api.md": {
+      "reexport": "angular/url-state"
+    },
+    "adapter-unstyled-cards.api.md": {
+      "surface": "kit/cards"
+    },
+    "adapter-unstyled-search.api.md": {
+      "surface": "kit/search"
+    },
+    "adapter-unstyled-url-state.api.md": {
+      "reexport": "kit/url-state"
+    },
+    "adapter-vue-ark-ui-cards.api.md": {
+      "reexport": "vue/cards"
+    },
+    "adapter-vue-ark-ui-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-vue-ark-ui-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-vue-headless-ui-cards.api.md": {
+      "reexport": "vue/cards"
+    },
+    "adapter-vue-headless-ui-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-vue-headless-ui-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-vue-unstyled-cards.api.md": {
+      "reexport": "vue/cards"
+    },
+    "adapter-vue-unstyled-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-vue-unstyled-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-vuestic-ui-cards.api.md": {
+      "surface": "vue/cards"
+    },
+    "adapter-vuestic-ui-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-vuestic-ui-url-state.api.md": {
+      "reexport": "vue/url-state"
+    },
+    "adapter-vuetify-cards.api.md": {
+      "surface": "vue/cards"
+    },
+    "adapter-vuetify-search.api.md": {
+      "surface": "vue/search"
+    },
+    "adapter-vuetify-url-state.api.md": {
+      "reexport": "vue/url-state"
     }
   }
 }

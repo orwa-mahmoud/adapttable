@@ -3,6 +3,8 @@
  */
 import { URL_WRITE_DEBOUNCE_MS } from "@adapttable/core";
 import { act, renderHook } from "@testing-library/react";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
@@ -185,6 +187,25 @@ describe("useFindInTable", () => {
     expect(result.current.query).toBe("Ada");
     expect(result.current.index).toBe(0);
     expect(result.current.current).toEqual({ row: 0, col: 0 });
+  });
+
+  it("finds what the address asks for while a server draws the page", () => {
+    const urlAdapter = createMemoryAdapter("find=Gra");
+    function Probe() {
+      const { open, matches } = useFindInTable<Row>({
+        enabled: true,
+        rows: ROWS,
+        columns: COLUMNS,
+        urlAdapter,
+      });
+      return createElement("p", null, JSON.stringify({ open, matches }));
+    }
+    const page = document.createElement("div");
+    page.innerHTML = renderToString(createElement(Probe));
+    expect(JSON.parse(page.textContent ?? "")).toEqual({
+      open: true,
+      matches: [{ row: 2, col: 0 }],
+    });
   });
 
   it("writes the query with replace-state after a short debounce", () => {

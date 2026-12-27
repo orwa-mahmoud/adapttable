@@ -18,6 +18,12 @@ export function vueChoice(scope: Page | Locator, name?: string): Locator {
 const SELECT_ROOT =
   "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' el-select ') or contains(concat(' ', normalize-space(@class), ' '), ' v-field ') or contains(concat(' ', normalize-space(@class), ' '), ' ant-select ')]";
 
+/** What takes the press that opens `field`, a kit select. */
+export async function vueChoiceTrigger(field: Locator): Promise<Locator> {
+  const wrapper = field.locator(SELECT_ROOT).first();
+  return (await wrapper.count()) > 0 ? wrapper : field;
+}
+
 /** The labelled option in the list that `field`, a kit select, opens. */
 export async function vueOption(
   page: Page,
@@ -51,8 +57,7 @@ export async function chooseVueOption(
     await field.selectOption(value);
     return;
   }
-  const nativeRoot = field.locator(SELECT_ROOT).first();
-  const trigger = (await nativeRoot.count()) ? nativeRoot : field;
+  const trigger = await vueChoiceTrigger(field);
   const choice = await vueOption(page, field, option);
   // A write that changes page height can move the wrapper. Finish positioning
   // the control before pressing it, so smooth page scroll cannot move it away

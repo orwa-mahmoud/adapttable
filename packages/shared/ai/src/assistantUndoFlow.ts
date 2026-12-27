@@ -3,6 +3,7 @@
  */
 
 import { type AssistantTransportReply } from "./assistantContracts";
+import { noteFailure } from "./assistantLifecycle";
 import { publish, viewNow } from "./assistantSnapshot";
 import { type AssistantStoreState } from "./assistantState";
 import {
@@ -12,6 +13,7 @@ import {
   UNDO_FIELDS_FOR,
 } from "./assistantUndo";
 import { type AgentContextView } from "./contextSnapshot";
+import { technical, UNDO_FAILED } from "./technicalError";
 import type { AgentSession, ExecuteResult } from "./types";
 
 /**
@@ -84,6 +86,17 @@ export function recordUndo(
   return true;
 }
 
+/**
+ * Why a restoring call was refused. `apply-failed` carries what the host's own
+ * callback said, which is shown as it is; every other refusal is the session's.
+ */
+function undoFailure({ error, ...result }: ExecuteResult): Error {
+  const failure = new Error(error?.message ?? "the undo did not finish", {
+    cause: { ...result, error },
+  });
+  return error?.code === "apply-failed" ? failure : technical(failure);
+}
+
 /** Run one plan and report what went wrong, wherever it came from. */
 export async function runOneUndo(
   s: AssistantStoreState,
@@ -100,10 +113,9 @@ export async function runOneUndo(
       viewNow(s) ?? undefined
     );
     const failed = results.find((result) => !result.ok);
-    if (failed) s.error = failed.error?.message ?? "the undo did not finish";
+    if (failed) noteFailure(s, undoFailure(failed), UNDO_FAILED);
   } catch (cause) {
-    s.error = cause instanceof Error ? cause.message : String(cause);
-    s.errorCode = undefined;
+    noteFailure(s, cause, UNDO_FAILED);
   }
   publish(s);
 }

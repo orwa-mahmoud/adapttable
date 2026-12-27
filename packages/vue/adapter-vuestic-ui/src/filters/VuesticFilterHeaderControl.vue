@@ -3,15 +3,15 @@ import {
   FilterHeaderControlChrome,
   type FilterHeaderControlOptions,
   type FilterHeaderSlots,
-  FULLSCREEN_MODEL,
-  useFeatureState,
   useFilterHeaderControl,
-  useScopeActivity,
+  useHeaderFilterPopup,
+  usePopupLayer,
 } from "@adapttable/vue/adapter";
-import { computed, Fragment, h, shallowRef, watch } from "vue";
+import { Fragment, h, watch } from "vue";
 import { VaDropdownContent } from "vuestic-ui";
 
 import { vuesticButton } from "../controls/button";
+import { vuesticValueField } from "../controls/valueField";
 import VuesticCheckbox from "../controls/VuesticCheckbox.vue";
 import VuesticInput from "../controls/VuesticInput.vue";
 import VuesticSelect from "../controls/VuesticSelect.vue";
@@ -22,47 +22,12 @@ defineOptions({ name: "VuesticFilterHeaderControl" });
 const { closeOnSelect = undefined, ...props } =
   defineProps<FilterHeaderControlOptions<TRow>>();
 const model = useFilterHeaderControl(() => ({ ...props, closeOnSelect }));
-const active = useScopeActivity();
-const fullscreen = useFeatureState(FULLSCREEN_MODEL);
-const open = shallowRef(false);
-// A different definition is a different control, so its popup starts closed.
-watch(
-  () => `${props.def.key}:${props.def.type}`,
-  () => {
-    open.value = false;
-  }
-);
+const { active, open, trigger, setTrigger, direction, readDirection, dismiss } =
+  useHeaderFilterPopup<TRow>(props, { handled: handledInside });
 // A cached control that leaves closes its popup, so it comes back closed.
 watch(active, (isActive) => {
   if (!isActive) open.value = false;
 });
-const trigger = shallowRef<HTMLElement | null>(null);
-const inheritedDirection = shallowRef<"ltr" | "rtl">();
-const popupDirection = computed(() => props.dir ?? inheritedDirection.value);
-const setTrigger = (element: HTMLElement | null) => {
-  trigger.value = element;
-};
-const readInheritedDirection = () => {
-  if (props.dir !== undefined || !trigger.value) return;
-  const target = trigger.value;
-  const direction =
-    target.ownerDocument.defaultView?.getComputedStyle(target).direction;
-  inheritedDirection.value =
-    direction === "rtl" || direction === "ltr" ? direction : undefined;
-};
-const dismiss = (event: KeyboardEvent) => {
-  if (
-    event.key !== "Escape" ||
-    handledInside(event) ||
-    event.isComposing ||
-    trigger.value?.getAttribute("aria-expanded") !== "true"
-  )
-    return;
-  event.preventDefault();
-  event.stopPropagation();
-  open.value = false;
-  if (active.value && trigger.value?.isConnected) trigger.value.focus();
-};
 const renderChoices = (control: Parameters<FilterHeaderSlots["Multi"]>[0]) =>
   control.options.map((option) =>
     h(VuesticCheckbox, {
@@ -73,6 +38,9 @@ const renderChoices = (control: Parameters<FilterHeaderSlots["Multi"]>[0]) =>
       onChange: (checked) => control.onToggle(option.value, checked),
     })
   );
+// A list or a calendar under a header cell mounts outside the scroll box, as the
+// checklist does, so a short table does not clip it.
+const layer = usePopupLayer();
 const controls: FilterHeaderSlots = {
   Search: (control) =>
     h(VuesticInput, {
@@ -83,6 +51,7 @@ const controls: FilterHeaderSlots = {
       "aria-label": control.label,
       placeholder: control.placeholder,
       class: control.className,
+      inputClass: control.className,
       onChange: control.onChange,
     }),
   Select: (control) =>
@@ -94,15 +63,19 @@ const controls: FilterHeaderSlots = {
       "aria-label": control.label,
       class: control.className,
       onChange: control.onChange,
+      ...layer(),
     }),
   Range: (control) =>
-    h(VuesticInput, {
-      value: control.value,
-      type: control.type,
-      dir: props.dir,
-      "aria-label": control.label,
-      onChange: control.onChange,
-    }),
+    vuesticValueField(
+      {
+        value: control.value,
+        type: control.type,
+        dir: props.dir,
+        "aria-label": control.label,
+        onChange: control.onChange,
+      },
+      layer()
+    ),
   Multi: (control) =>
     h(Fragment, { key: `${props.def.key}:${props.def.type}` }, [
       vuesticButton(
@@ -116,7 +89,7 @@ const controls: FilterHeaderSlots = {
           "aria-expanded": open.value,
           onClick: () => {
             // Each opening follows the trigger's direction as it is now.
-            if (!open.value) readInheritedDirection();
+            if (!open.value) readDirection();
             open.value = !open.value;
           },
           onKeydown: dismiss,
@@ -128,12 +101,12 @@ const controls: FilterHeaderSlots = {
         {
           open: open.value,
           anchor: trigger.value,
-          container: fullscreen.value?.container ?? undefined,
+          container: layer().appendTo,
           placement: "bottom-start",
           onOutside: () => {
             open.value = false;
           },
-          afterOpen: readInheritedDirection,
+          afterOpen: readDirection,
         },
         {
           default: () =>
@@ -141,7 +114,7 @@ const controls: FilterHeaderSlots = {
               VaDropdownContent,
               {
                 role: "dialog",
-                dir: popupDirection.value,
+                dir: direction.value,
                 "data-adapttable-part": "filter-header-menu",
                 class: [
                   "adapttable-vuestic-ui-header-menu",

@@ -1,6 +1,4 @@
 /** Nested native Bootstrap controls retain their enclosing color mode. */
-import { readFile } from "node:fs/promises";
-
 import { expect, test } from "@playwright/test";
 
 import { getLabels } from "../packages/shared/i18n/src/catalog";
@@ -10,17 +8,22 @@ for (const kit of ["ng-bootstrap", "ngx-bootstrap"] as const) {
     test(`${kit}: nested controls inherit ${theme} while explicit light stays light`, async ({
       page,
     }) => {
-      const css = await readFile(
-        `packages/angular/adapter-${kit}/styles.css`,
-        "utf8"
-      );
+      // The kit's own sheet, as the demo loads it.
+      await page.goto(`/${kit}/`);
+      await expect(
+        page.locator('[data-adapttable-part="root"]').first()
+      ).toBeVisible();
       const scope = `adapttable-${kit}`;
-      await page.setContent(`<style>${css}</style>
-        <div class="${scope}" data-bs-theme="${theme}">
+      await page.evaluate(
+        (markup) => {
+          document.body.innerHTML = markup;
+        },
+        `<div class="${scope}" data-bs-theme="${theme}">
           <select id="direct" class="form-select"><option>Direct</option></select>
           <div class="${scope}"><select id="nested" class="form-select"><option>Nested</option></select></div>
           <div class="${scope}" data-bs-theme="light"><select id="explicit" class="form-select"><option>Explicit light</option></select></div>
-        </div>`);
+        </div>`
+      );
       const colors = await page.locator("select").evaluateAll((controls) =>
         controls.map((control) => {
           const style = getComputedStyle(control);

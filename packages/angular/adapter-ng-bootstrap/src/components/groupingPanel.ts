@@ -131,6 +131,14 @@ class AdaptGroupingDropZone {
   selector: "adapt-grouping-chip",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
+  styles: `
+    @media (max-width: 767px) {
+      button[data-adapttable-part="grouping-chip-remove"] {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `
     @let p = props();
     <span
@@ -287,6 +295,14 @@ class AdaptGroupingAggregationItem {
   selector: "adapt-grouping-aggregation-remove",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
+  styles: `
+    @media (max-width: 767px) {
+      button[data-adapttable-part] {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `
     @let p = props();
     <button

@@ -25,13 +25,20 @@ import {
 import {
   assertInInjectionContext,
   computed,
+  DestroyRef,
   effect,
   inject,
   Injector,
   type Signal,
 } from "@angular/core";
 
-import { fromStore, type MaybeSignal, readMaybe } from "../store";
+import { keepFocusNear, keepRowFocus } from "../focus/focusNear";
+import {
+  type ExternalStore,
+  fromStore,
+  type MaybeSignal,
+  readMaybe,
+} from "../store";
 import { followRowRekeyMoves, tableStoreOf } from "../tableStore";
 
 export type { BatchRowEdit, CellEditHandler } from "@adapttable/core";
@@ -126,6 +133,25 @@ export interface BatchEditingInjectOptions<TRow> extends Pick<
 }
 
 /**
+ * Run `closing` as a store stops editing, while the page still shows the
+ * editors: the store tells its listeners before Angular draws again.
+ */
+function whenEditingEnds<T>(
+  store: ExternalStore<T>,
+  isEditing: (snapshot: T) => boolean,
+  closing: () => void,
+  injector: Injector
+): void {
+  let editing = isEditing(store.getSnapshot());
+  const stop = store.subscribe(() => {
+    const now = isEditing(store.getSnapshot());
+    if (editing && !now) closing();
+    editing = now;
+  });
+  injector.get(DestroyRef).onDestroy(stop);
+}
+
+/**
  * Headless editing state machine: one active cell, draft value, and the
  * Enter / Escape / Tab keyboard flow.
  *
@@ -195,6 +221,12 @@ export function injectRowEditing<TRow>(
   );
   const snapshot = fromStore(store, { injector });
   followRowRekeyMoves(injector, store);
+  whenEditingEnds(
+    store,
+    (now) => now.activeRowId !== null,
+    () => keepRowFocus(injector),
+    injector
+  );
   return computed(() => rowEditingView(store, snapshot(), options.featureHost));
 }
 
@@ -236,6 +268,12 @@ export function injectBatchEditing<TRow>(
   );
   const snapshot = fromStore(store, { injector });
   followRowRekeyMoves(injector, store);
+  whenEditingEnds(
+    store,
+    (now) => now.entries.length > 0,
+    () => keepFocusNear("batch-edit-bar", injector),
+    injector
+  );
   return computed(() =>
     batchEditingView(store, snapshot(), {
       columns: readMaybe(options.columns),

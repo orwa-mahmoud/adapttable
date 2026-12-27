@@ -52,7 +52,6 @@ const item = (label: string) =>
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="features"
     />
@@ -115,7 +114,9 @@ describe("context menu (unstyled Angular)", () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(part("context-menu-anchor")).not.toBeNull();
-    expect(part("context-menu")?.getAttribute("role")).toBe("menu");
+    const menu = part("context-menu");
+    expect(menu?.getAttribute("role")).toBe("menu");
+    expect([menu?.style.left, menu?.style.top]).toEqual(["20px", "30px"]);
     expect(item("Sort ascending")).toBeTruthy();
     expect(document.activeElement).toBe(item("Sort ascending"));
     part("context-menu")!.dispatchEvent(
@@ -206,7 +207,6 @@ describe("context menu (unstyled Angular)", () => {
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="false"
           [features]="features"
         />
@@ -253,7 +253,6 @@ describe("context menu (unstyled Angular)", () => {
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="false"
         />
       `,

@@ -61,7 +61,6 @@ const item = (label: string) =>
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="features"
     />
@@ -264,7 +263,6 @@ describe("context menu (unstyled Angular)", () => {
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="false"
           [features]="features"
         />
@@ -313,7 +311,6 @@ describe("context menu (unstyled Angular)", () => {
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="false"
         />
       `,

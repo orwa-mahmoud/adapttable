@@ -17,6 +17,15 @@ function ColumnMenuSlot(props: Readonly<ColumnMenuProps<unknown>>) {
   return <ColumnMenu {...props} />;
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(COLUMN_MENU, (props) => (
+    <ColumnMenuSlot {...props} />
+  )),
+  /* @__PURE__ */ slotRender(COLUMN_HEADER_RENAME, (props) => (
+    <ColumnHeaderRename {...props} />
+  )),
+];
+
 /**
  * The Columns menu, drawn with Radix UI's own button and popover.
  *
@@ -26,10 +35,5 @@ function ColumnMenuSlot(props: Readonly<ColumnMenuProps<unknown>>) {
  * @public
  */
 export function columnMenu(options?: ColumnMenuOptions): StaticTableFeature {
-  return extendFeature(core(options), [
-    slotRender(COLUMN_MENU, (props) => <ColumnMenuSlot {...props} />),
-    slotRender(COLUMN_HEADER_RENAME, (props) => (
-      <ColumnHeaderRename {...props} />
-    )),
-  ]);
+  return extendFeature(core(options), DRAWS);
 }

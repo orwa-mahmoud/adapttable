@@ -14,8 +14,15 @@ import { createRequire } from "node:module";
 
 import type { ColumnDef } from "@adapttable/angular";
 import { standardFeatures } from "@adapttable/angular-unstyled/preset";
+import { rowActions } from "@adapttable/angular-unstyled/row-actions";
 import { virtualize } from "@adapttable/angular-unstyled/virtualize";
-import { Component, provideZonelessChangeDetection } from "@angular/core";
+import {
+  afterNextRender,
+  Component,
+  provideEnvironmentInitializer,
+  provideZonelessChangeDetection,
+  type Type,
+} from "@angular/core";
 import {
   bootstrapApplication,
   provideClientHydration,
@@ -24,8 +31,17 @@ import {
   provideServerRendering,
   renderApplication,
 } from "@angular/platform-server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vitest";
 
+import { WINDOW_ROW_THRESHOLDS } from "../../angular/test/kit/core";
 import { AdaptDataTable } from "./dataTable";
 
 interface City {
@@ -67,6 +83,62 @@ class App {
   ];
 }
 
+/** Rows a table windows from here: enough to scroll, few enough to draw twice. */
+const WINDOWED_FROM = 100;
+const MANY: City[] = Array.from({ length: WINDOWED_FROM }, (_, index) => ({
+  id: String(index),
+  name: `City ${String(index)}`,
+}));
+
+/** A table long enough to window its rows without being asked. */
+@Component({
+  selector: "app-root",
+  imports: [AdaptDataTable],
+  template: `
+    <adapt-data-table
+      [data]="cities"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [forceMobile]="false"
+      paginationMode="infinite"
+      [defaults]="{ limit: cities.length }"
+    />
+  `,
+})
+class LongApp {
+  readonly cities = MANY;
+  readonly columns = COLUMNS;
+  readonly rowKey = (row: City) => row.id;
+}
+
+/** A table whose row actions sit behind a menu button. */
+@Component({
+  selector: "app-root",
+  imports: [AdaptDataTable],
+  template: `
+    <adapt-data-table
+      [data]="cities"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [forceMobile]="false"
+      [features]="features"
+    />
+  `,
+})
+class MenuApp {
+  readonly cities = CITIES;
+  readonly columns = COLUMNS;
+  readonly rowKey = (row: City) => row.id;
+  readonly features = [
+    rowActions<City>(
+      [{ key: "visit", label: "Visit", onClick: () => undefined }],
+      {
+        layout: "menu",
+      }
+    ),
+  ];
+}
+
 /**
  * The app's hydration providers. Angular picks the server's or the browser's
  * half when they are created, so each render creates its own.
@@ -94,11 +166,14 @@ const EARLY_EVENTS = "_ejsas";
 const SHELL = `<html><head></head><body><script id="ng-event-dispatch-contract">${CONTRACT}</script><app-root></app-root></body></html>`;
 
 /** Load the server's page at `url`, running its scripts as the browser would. */
-async function loadServerPage(url: string): Promise<void> {
+async function loadServerPage(
+  url: string,
+  component: Type<unknown> = App
+): Promise<void> {
   const html = await renderApplication(
     (context) =>
       bootstrapApplication(
-        App,
+        component,
         { providers: [...hydration(), provideServerRendering()] },
         context
       ),
@@ -225,5 +300,52 @@ describe("the unstyled Angular table hydrating over its server render", () => {
     } finally {
       app.destroy();
     }
+  });
+
+  it("keeps every row the server sent of a table long enough to window", async () => {
+    const thresholds = WINDOW_ROW_THRESHOLDS.angular;
+    const measured = thresholds.desktop;
+    onTestFinished(() => {
+      thresholds.desktop = measured;
+    });
+    thresholds.desktop = WINDOWED_FROM;
+    await loadServerPage("/cities", LongApp);
+    const server = rows();
+    expect(server).toHaveLength(MANY.length);
+    let first: Element[] | undefined;
+    const app = await bootstrapApplication(LongApp, {
+      providers: [
+        ...hydration(),
+        provideEnvironmentInitializer(() => {
+          afterNextRender(() => {
+            first = rows();
+          });
+        }),
+      ],
+    });
+    await app.whenStable();
+    expect(console.error).not.toHaveBeenCalled();
+    expect(first).toHaveLength(server.length);
+    expect(first!.every((row, index) => row === server[index])).toBe(true);
+    app.destroy();
+  });
+
+  it("draws the items of a row menu opened before the table hydrated", async () => {
+    await loadServerPage("/cities", MenuApp);
+    const menu = document.querySelector<HTMLDetailsElement>(
+      '[data-adapttable-part="row-actions-menu"]'
+    )!;
+    menu.open = true;
+    // Its toggle event is over before the application starts.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(menu.textContent).not.toContain("Visit");
+
+    const app = await bootstrapApplication(MenuApp, { providers: hydration() });
+    await app.whenStable();
+    await vi.waitFor(() => {
+      expect(menu.isConnected).toBe(true);
+      expect(menu.textContent).toContain("Visit");
+    });
+    app.destroy();
   });
 });

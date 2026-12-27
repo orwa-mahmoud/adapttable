@@ -10,6 +10,7 @@ import {
 } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { densityChooser } from "../src/density";
 import { exportPdf } from "../src/export-pdf";
 import { exportXlsx } from "../src/export-xlsx";
@@ -28,7 +29,6 @@ const base: DataTableProps<Row> = {
   data: rows,
   columns: [{ key: "name" }],
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: false,
 };
 const stops: (() => void)[] = [];
@@ -85,6 +85,7 @@ it.each([false, true])(
         ...base,
         data: loading.value ? [] : rows,
         isLoading: loading.value,
+        features: [cards()],
         forceMobile: mobile,
         skeletonRows: skeletonRows.value,
         classNames: {

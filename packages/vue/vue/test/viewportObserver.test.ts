@@ -48,7 +48,6 @@ function mount() {
       data: Array.from({ length: 200 }, (_, index) => ({ id: String(index) })),
       columns: [{ key: "id" }],
       rowKey: (row: { id: string }) => row.id,
-      urlSync: false,
       defaults: { limit: 200 },
       paginationMode: "infinite",
       features: [virtualize({ maxHeight: 200 })],

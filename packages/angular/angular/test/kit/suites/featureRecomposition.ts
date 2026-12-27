@@ -69,7 +69,6 @@ export function featureRecompositionTests(
           [rowKey]="rowKey"
           [features]="tableFeatures()"
           [forceMobile]="mobile"
-          [urlSync]="false"
           [density]="rowDensity()"
           (densityChange)="onDensityChange($event)"
           [confirm]="confirmAction()"

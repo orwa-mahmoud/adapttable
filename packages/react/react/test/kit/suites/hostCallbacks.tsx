@@ -8,7 +8,7 @@ import {
   type EditHistoryHandle,
 } from "@adapttable/react";
 import { type CellRange } from "@adapttable/react/adapter";
-import { act, fireEvent } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { expect, vi } from "vitest";
 
 import type { ReactKitUnderTest } from "../kit";
@@ -23,8 +23,16 @@ export function hostCallbacksTests(
   kit: ReactKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: DataTable, render } = kit;
-  const { cellNavigation, dirtyIndicators, editHistory, editing } =
-    kit.features;
+  const {
+    bulkActions,
+    cellNavigation,
+    dirtyIndicators,
+    editHistory,
+    editing,
+    grouping,
+    selection,
+    tree,
+  } = kit.features;
   return collectConformanceTests(({ describe, it }) => {
     /**
      * The host callbacks on the owning features, fired by a real table: the edit
@@ -81,7 +89,7 @@ export function hostCallbacksTests(
           data={ROWS}
           columns={COLS}
           rowKey={(r) => r.id}
-          urlSync={false}
+
           forceMobile={false}
           features={[
             editing<Row>(commit, {
@@ -170,6 +178,103 @@ export function hostCallbacksTests(
           anchor: { row: 0, col: 0 },
           head: { row: 1, col: 1 },
         });
+      });
+
+      const rowBox = (index: number) =>
+        screen.getAllByLabelText("Select row")[index]!;
+
+      it("reports the rows a table that holds its own selection starts with, and each change", () => {
+        const onSelectionChange = vi.fn<(ids: string[]) => void>();
+        render(
+          <DataTable<Row>
+            data={ROWS}
+            columns={COLS}
+            rowKey={(r) => r.id}
+
+            forceMobile={false}
+            features={[
+              selection({ defaultSelectedIds: ["2"], onSelectionChange }),
+            ]}
+          />
+        );
+        expect(onSelectionChange.mock.calls).toEqual([[["2"]]]);
+
+        fireEvent.click(rowBox(0));
+        expect(onSelectionChange).toHaveBeenLastCalledWith(["2", "1"]);
+        fireEvent.click(rowBox(1));
+        expect(onSelectionChange).toHaveBeenLastCalledWith(["1"]);
+        expect(onSelectionChange).toHaveBeenCalledTimes(3);
+      });
+
+      it("reports each selection change once beside bulk actions", () => {
+        const onSelectionChange = vi.fn<(ids: string[]) => void>();
+        render(
+          <DataTable<Row>
+            data={ROWS}
+            columns={COLS}
+            rowKey={(r) => r.id}
+
+            forceMobile={false}
+            features={[
+              selection({ onSelectionChange }),
+              bulkActions([
+                { key: "archive", label: "Archive", onClick: () => undefined },
+              ]),
+            ]}
+          />
+        );
+        fireEvent.click(rowBox(0));
+        expect(onSelectionChange.mock.calls).toEqual([[[]], [["1"]]]);
+      });
+
+      it("reports a folded group when the table holds the folded set", () => {
+        const onCollapsedGroupIdsChange = vi.fn<(ids: string[]) => void>();
+        render(
+          <DataTable<Row>
+            data={ROWS}
+            columns={COLS}
+            rowKey={(r) => r.id}
+
+            forceMobile={false}
+            features={[grouping<Row>("name", { onCollapsedGroupIdsChange })]}
+          />
+        );
+        const toggle = () =>
+          document.querySelector<HTMLElement>(
+            '[data-adapttable-part="group-toggle"]'
+          )!;
+        fireEvent.click(toggle());
+        expect(onCollapsedGroupIdsChange.mock.lastCall?.[0]).toHaveLength(1);
+        fireEvent.click(toggle());
+        expect(onCollapsedGroupIdsChange).toHaveBeenLastCalledWith([]);
+      });
+
+      it("reports an opened branch when the table holds the open set", () => {
+        const onExpandedIdsChange = vi.fn<(ids: string[]) => void>();
+        const children: Readonly<Record<string, Row[]>> = {
+          "1": [{ id: "1a", name: "Augusta" }],
+        };
+        render(
+          <DataTable<Row>
+            data={ROWS}
+            columns={COLS}
+            rowKey={(r) => r.id}
+
+            forceMobile={false}
+            features={[
+              tree<Row>({
+                getChildren: (row) => children[row.id],
+                onExpandedIdsChange,
+              }),
+            ]}
+          />
+        );
+        fireEvent.click(
+          document.querySelector<HTMLElement>(
+            '[data-adapttable-part="tree-toggle"]'
+          )!
+        );
+        expect(onExpandedIdsChange).toHaveBeenLastCalledWith(["1"]);
       });
     });
   });

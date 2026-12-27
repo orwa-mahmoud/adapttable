@@ -98,7 +98,6 @@ export default defineComponent({
           rowKey: (row) => row.id,
           features: features.value,
           dir: dir.value,
-          urlSync: false,
         }),
       ]);
   },

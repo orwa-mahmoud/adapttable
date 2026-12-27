@@ -4,6 +4,7 @@ import { createSSRApp, defineComponent, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 describe("server rendering without browser globals", () => {
   it("has isolated request state and no browser requirements on import or render", async () => {
     expect(typeof window).toBe("undefined");
@@ -17,7 +18,6 @@ describe("server rendering without browser globals", () => {
                 data: [{ id: name, name }],
                 columns: [{ key: "name", sortable: true }],
                 rowKey: (row: { id: string }) => row.id,
-                urlSync: false,
                 tableLabel: name,
               }),
           })
@@ -49,10 +49,10 @@ describe("server-rendered native states", () => {
               { key: "score", sortable: true, accessor: (row) => row.score },
             ],
             rowKey: (row) => row.id,
-            urlSync: false,
+            features: [cards()],
             forceMobile: true,
             paginationMode: "infinite",
-            defaults: { limit: 1, sortBy: "score", sortDir: "desc" },
+            defaults: { limit: 1, sortLevels: [{ key: "score", dir: "desc" }] },
             error: new Error("offline"),
             refetch: () => undefined,
             isFetching: true,
@@ -74,7 +74,7 @@ describe("server-rendered native states", () => {
               { key: "score", sortable: true, accessor: (row) => row.score },
             ],
             rowKey: (row) => row.id,
-            urlSync: false,
+            features: [cards()],
             forceMobile: true,
             paginationMode: "infinite",
             defaults: { limit: 1 },
@@ -94,7 +94,6 @@ describe("server-rendered native states", () => {
             data,
             columns: [{ key: "id" }],
             rowKey: (row) => row.id,
-            urlSync: false,
             paginationMode: "paged",
             defaults: { limit: 1, page: 2 },
           }),

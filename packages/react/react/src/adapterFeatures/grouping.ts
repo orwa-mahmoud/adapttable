@@ -5,7 +5,11 @@ import {
   type GroupingExtras,
   type StaticGroupingExtras,
 } from "../features/grouping";
-import { extendFeature, slotRender } from "../features/providers";
+import {
+  extendFeature,
+  type FeatureRender,
+  slotRender,
+} from "../features/providers";
 import {
   GROUP_HEADER_CARD,
   GROUP_HEADER_ROW,
@@ -13,6 +17,7 @@ import {
   type GroupHeaderRowSlotProps,
 } from "../features/slotKeys";
 import type {
+  RowTypedFactory,
   StaticTableFeature,
   TableFeature,
 } from "../features/tableFeature";
@@ -32,6 +37,8 @@ export interface AdapterGroupingComponents {
   readonly GroupHeaderCard: AdapterFeatureComponent<
     GroupHeaderCardSlotProps<unknown>
   >;
+  /** What else the kit draws for its grouped rows. */
+  readonly renders?: readonly FeatureRender<never>[];
 }
 
 /**
@@ -59,8 +66,9 @@ export interface AdapterGroupingFeature {
  */
 export function createAdapterGroupingFeature(
   components: AdapterGroupingComponents
-): AdapterGroupingFeature {
+): RowTypedFactory<AdapterGroupingFeature> {
   const renders = [
+    ...(components.renders ?? []),
     slotRender(GROUP_HEADER_ROW, (props) =>
       createElement(components.GroupHeaderRow, props)
     ),
@@ -84,5 +92,5 @@ export function createAdapterGroupingFeature(
     return extendFeature(coreGrouping<TRow>(groupBy, extras), renders);
   }
 
-  return grouping;
+  return grouping as RowTypedFactory<AdapterGroupingFeature>;
 }

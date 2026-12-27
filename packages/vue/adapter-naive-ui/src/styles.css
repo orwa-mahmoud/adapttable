@@ -17,6 +17,20 @@
 .adapttable-naive [data-adapttable-part="footer"] {
   padding-block: 0.75rem;
 }
+/* The selection bar lines up with the toolbar and keeps its actions apart. */
+.adapttable-naive
+  :is(
+    [data-adapttable-part="bulk-bar"],
+    [data-adapttable-part="select-all-banner"]
+  ) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.adapttable-naive [data-adapttable-part="bulk-bar"] {
+  padding: 0.5rem 0;
+}
 /* The field pushes the toolbar controls to the end of the row. */
 .adapttable-naive [data-adapttable-part="search-field"] {
   flex: 1 1 15rem;
@@ -34,20 +48,48 @@
   overflow: visible;
   overflow: clip;
 }
-.adapttable-naive [data-adapttable-part="card"] {
-  margin-block: 0.5rem;
+/* The checkbox column stays as narrow as its checkbox, so the data columns
+   take the spare width. */
+:where(.adapttable-naive)
+  :is(
+    [data-adapttable-part="selection-header"],
+    [data-adapttable-part="selection-cell"]
+  ) {
+  inline-size: 1%;
+  white-space: nowrap;
 }
-.adapttable-naive [data-adapttable-part="card-row"] {
-  display: grid;
-  grid-template-columns: minmax(6rem, 1fr) minmax(0, 2fr);
+/* A selected row takes the primary tint Naive UI gives an active option. */
+.adapttable-naive
+  [data-adapttable-part="table"]
+  tbody
+  > tr[aria-selected="true"]
+  > td {
+  background: color-mix(
+    in srgb,
+    var(--adapttable-naive-primary, currentColor) 10%,
+    var(--adapttable-naive-background)
+  );
+}
+.adapttable-naive-cards {
   gap: 0.75rem;
-  padding-block: 0.25rem;
-}
-.adapttable-naive [data-adapttable-part="card-label"] {
-  color: var(--adapttable-naive-muted);
+  padding-block: 0.5rem;
 }
 .adapttable-naive [data-adapttable-part="rows-per-page"] {
-  min-inline-size: 5rem;
+  flex: none;
+  inline-size: 5.5rem;
+}
+.adapttable-naive [data-adapttable-part="pager"] {
+  margin-inline-start: auto;
+}
+.adapttable-naive [data-adapttable-part="filter-header-trigger"] {
+  margin-inline-start: 0.25rem;
+}
+/* A value to edit wraps from the line's start, as plain cells do. */
+.adapttable-naive
+  [data-adapttable-part="edit-cell-activate"]
+  .n-button__content {
+  justify-content: flex-start;
+  text-align: start;
 }
 @media (max-width: 767px) {
   .adapttable-naive .n-button {
@@ -200,27 +242,6 @@
   cursor: crosshair;
 }
 
-/* An omitted mobile label leaves the value the full card width. */
-.adapttable-naive
-  [data-adapttable-part="card-row"]:has(
-    > [data-adapttable-part="card-label"]:empty
-  ) {
-  display: block;
-}
-.adapttable-naive [data-adapttable-part="card-label"]:empty {
-  display: none;
-}
-.adapttable-naive
-  [data-adapttable-part="card-row"]:has(
-    > [data-adapttable-part="card-label"]:empty
-  )
-  > [data-adapttable-part="card-value"] {
-  margin: 0;
-  text-align: start;
-  font-size: 1.05em;
-  font-weight: 600;
-}
-
 .adapttable-naive [data-adapttable-part="group-card"] > div:first-child {
   display: flex;
   align-items: center;
@@ -259,20 +280,26 @@
 .adapttable-naive [data-adapttable-part="chip"] {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
   max-inline-size: 100%;
-  padding-inline-start: 0.625rem;
-  border: 1px solid var(--adapttable-naive-border);
-  border-radius: 6px;
-  background: var(--adapttable-naive-hover);
-  color: var(--adapttable-naive-text);
-  font-size: 0.8125rem;
+}
+/* A long value wraps, and the tag grows with it. */
+.adapttable-naive [data-adapttable-part="chip"] .n-tag {
+  block-size: auto;
+  min-block-size: var(--n-height);
+  max-inline-size: 100%;
+  white-space: normal;
   overflow-wrap: anywhere;
 }
-.adapttable-naive [data-adapttable-part="chip"]:last-child {
-  padding-inline-start: 0;
-  border: 0;
-  background: transparent;
+.adapttable-naive [data-adapttable-part="chip"] .n-tag__content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-inline-size: 0;
+}
+@media (pointer: coarse) {
+  .adapttable-naive [data-adapttable-part="chip"] .n-tag {
+    min-block-size: 44px;
+  }
 }
 .adapttable-naive [data-adapttable-part="chip-remove"] {
   flex: 0 0 auto;
@@ -286,97 +313,161 @@
     min-block-size: 44px;
   }
 }
-
-/* Card fields use the available card width, including embedded phone previews. */
-.adapttable-naive dl:has(> [data-adapttable-part="card-row"]) {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-  gap: 0.75rem;
-  margin: 0.75rem 0;
-  min-inline-size: 0;
-}
-.adapttable-naive dl > [data-adapttable-part="card-row"] {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.25rem;
-  min-inline-size: 0;
-  padding: 0.625rem;
-  border: 0;
-  border-radius: 0.375rem;
-  background: color-mix(in srgb, currentColor 4%, transparent);
-  overflow-wrap: anywhere;
-}
+/* The move menu beside a row's grip keeps room for its words. */
 .adapttable-naive
-  dl
-  > [data-adapttable-part="card-row"]:has(
-    > [data-adapttable-part="card-label"]:empty
-  ) {
-  grid-column: 1 / -1;
-  padding: 0;
-  background: transparent;
+  [data-adapttable-part="reorder-cell"]
+  [data-adapttable-part="row-move-menu"] {
+  display: inline-block;
+  min-inline-size: 9rem;
+}
+
+/* One card: the select control and the title in the header, the detail
+   toggle beside them, one field per line with the label beside the value,
+   and a footer line for reorder and the row's actions. */
+.adapttable-naive-card {
+  block-size: 100%;
+}
+.adapttable-naive-card[data-selected] {
+  border-color: var(--adapttable-naive-primary, currentColor);
+  box-shadow: inset 0 0 0 1px var(--adapttable-naive-primary, currentColor);
+}
+.adapttable-naive-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+.adapttable-naive-card-header [data-adapttable-part="card-value"] {
+  min-inline-size: 0;
   font-size: 1rem;
   font-weight: 600;
-}
-.adapttable-naive
-  dl
-  > [data-adapttable-part="card-row"]
-  > [data-adapttable-part="card-label"] {
-  color: inherit;
-  font-size: 0.75rem;
   line-height: 1.5;
-  font-weight: 500;
+  overflow-wrap: anywhere;
 }
-.adapttable-naive
-  dl
-  > [data-adapttable-part="card-row"]
-  > [data-adapttable-part="card-value"] {
-  display: block;
+.adapttable-naive-cards dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  min-inline-size: 0;
+}
+.adapttable-naive-card-header [data-adapttable-part="card-row"] {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.adapttable-naive-cards dl > [data-adapttable-part="card-row"] {
+  display: grid;
+  grid-template-columns: minmax(6rem, 2fr) 3fr;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  min-inline-size: 0;
+}
+.adapttable-naive-cards [data-adapttable-part="card-label"] {
+  overflow-wrap: anywhere;
+  color: var(--adapttable-naive-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.adapttable-naive-cards [data-adapttable-part="card-value"] {
   min-inline-size: 0;
   margin: 0;
   overflow-wrap: anywhere;
 }
-.adapttable-naive [data-adapttable-part="card-actions"] {
+/* A second field without a label sits under the title, the card's width. */
+.adapttable-naive-cards
+  [data-adapttable-part="card-row"]:has(
+    > [data-adapttable-part="card-label"]:empty
+  ) {
+  display: block;
+}
+.adapttable-naive-cards [data-adapttable-part="card-label"]:empty {
+  display: none;
+}
+.adapttable-naive-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.adapttable-naive-card [data-adapttable-part="card-actions"] {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  margin-inline-start: auto;
+}
+.adapttable-naive-card [data-adapttable-part="card-detail"] {
   margin-block-start: 0.75rem;
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid
-    color-mix(in srgb, currentColor 15%, transparent);
 }
-.adapttable-naive [data-adapttable-part="card"][data-selected] {
-  outline: 2px solid var(--adapttable-naive-primary, currentColor);
-  outline-offset: -2px;
+/* The summary and a row that takes the whole line sit on a card's surface. */
+.adapttable-naive-cards
+  > :is(
+    [data-adapttable-part="summary-card"],
+    [data-adapttable-part="group-card"],
+    [data-adapttable-part="group-footer-card"],
+    [data-adapttable-part="group-more-card"],
+    [data-adapttable-part="full-width-row"],
+    [data-adapttable-part="separator-row"]
+  ) {
+  padding: 12px 16px;
+  border: 1px solid var(--adapttable-naive-border);
+  border-radius: var(--adapttable-naive-radius);
+  background: var(--adapttable-naive-background);
+}
+.adapttable-naive[data-density="compact"] .adapttable-naive-cards {
+  gap: 6px;
+}
+.adapttable-naive[data-density="compact"] .adapttable-naive-cards dl {
+  gap: 0.25rem;
 }
 
-.adapttable-naive
-  [data-adapttable-part="card"]
-  [data-adapttable-part="action-button"],
-.adapttable-naive
-  [data-adapttable-part="card"]
-  [data-adapttable-part="row-actions-trigger"] {
-  min-inline-size: 44px;
-  min-block-size: 44px;
-}
-
-/* Editing and hierarchy actions remain comfortable in embedded phone cards. */
-.adapttable-naive
-  [data-adapttable-part="card"]
+/* Every control in a card is a 44 px touch target, whatever the viewport:
+   the list shows on tablets and in narrow panes too. */
+.adapttable-naive-cards .n-button,
+.adapttable-naive-cards
   :is(
+    [data-adapttable-part="action-button"],
+    [data-adapttable-part="row-actions-trigger"],
     [data-adapttable-part="row-edit-begin"],
     [data-adapttable-part="row-edit-save"],
     [data-adapttable-part="row-edit-cancel"],
+    [data-adapttable-part="row-reorder-up"],
+    [data-adapttable-part="row-reorder-down"],
     [data-adapttable-part="expand-button"],
-    [data-adapttable-part="tree-toggle"]
+    [data-adapttable-part="tree-toggle"],
+    [data-adapttable-part="edit-cell-activate"]
   ) {
-  min-width: 44px;
-  min-height: 44px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
   flex-shrink: 0;
 }
 
-.adapttable-naive [data-adapttable-part="card"] .n-checkbox {
+/* The table's error alert and refresh line. */
+.adapttable-naive-error-message {
+  margin: 0 0 0.5rem;
+}
+.adapttable-naive [data-adapttable-part="refresh-indicator"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.adapttable-naive-cards .n-checkbox {
   padding: 14px;
   box-sizing: content-box;
   align-items: center;
+}
+
+/* A sortable header reads as the plain ones beside it. */
+.adapttable-naive th .n-button[data-adapttable-part="sort-button"] {
+  font-weight: inherit;
+}
+
+/* A 24px target around the group's chevron; the button keeps its own box, and a
+ * host's class still wins. */
+:where(.adapttable-naive [data-adapttable-part="group-toggle"]) {
+  position: relative;
+}
+.adapttable-naive [data-adapttable-part="group-toggle"]::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - 24px) / 2));
 }

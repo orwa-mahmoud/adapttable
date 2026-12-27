@@ -1,8 +1,4 @@
-import type {
-  ExtraFilters,
-  FilterValue,
-  SortDirection,
-} from "./contracts/columns";
+import type { ExtraFilters, FilterValue } from "./contracts/columns";
 import type { QueryFilterGroup, SortLevel } from "./contracts/query";
 import type { GroupAggregateOverrides } from "./grouping/groupAggregateOverrides";
 
@@ -20,14 +16,14 @@ export interface TableStateMutators {
   /** Set the page size; resets to page 1. */
   setLimit: (next: number) => void;
   /**
-   * Set or clear the single-column sort; resets to page 1 and resets any
-   * multi-sort chain back to single-sorting.
+   * Replace the sort, first level first; an empty list clears it. Resets to
+   * page 1.
    */
-  setSort: (key: string | undefined, dir?: SortDirection) => void;
-  /** The multi-sort chain (empty unless multi-sort is in use). */
+  setSortLevels: (levels: readonly SortLevel[]) => void;
+  /** The columns the rows are sorted by, first level first; empty when unsorted. */
   sortLevels: readonly SortLevel[];
   /**
-   * Cycle a column inside the multi-sort chain: absent → asc → desc →
+   * Cycle a column inside the sort: absent → asc → desc →
    * removed. Appends new keys at the end; resets to page 1.
    */
   toggleSortLevel: (key: string) => void;

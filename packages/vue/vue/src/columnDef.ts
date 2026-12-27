@@ -8,6 +8,7 @@ import type {
 } from "@adapttable/core";
 import {
   cellPaintText,
+  cellsDrawnOutside,
   flattenColumnTree,
   resolveColumnDefaults,
 } from "@adapttable/core/binding";
@@ -102,8 +103,11 @@ export function renderCell<TRow, TValue>(
   let content: VNodeChild;
   if (context.column.cell)
     content = renderContent(context.column.cell, context);
-  else if (slot) content = slot(context);
-  else
+  else if (slot) {
+    // A slot added after the table's setup draws the column from now on.
+    if (context.value == null) cellsDrawnOutside([context.column]);
+    content = slot(context);
+  } else
     content =
       context.column.formatValue?.(context.row) ?? cellPaintText(context.value);
   return content;
@@ -155,4 +159,20 @@ export function flattenColumns<TRow>(columns: readonly ColumnInput<TRow>[]): {
     })),
     groups: flat.groups,
   };
+}
+
+const GROUP_CAPTION_STYLE = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: "0.375rem",
+};
+
+/** A column group's caption, with its collapse toggle beside it when it has one. */
+export function columnGroupCaption(
+  caption: VNodeChild,
+  toggle: VNodeChild
+): VNodeChild {
+  return toggle
+    ? h("span", { style: GROUP_CAPTION_STYLE }, [caption, toggle])
+    : caption;
 }

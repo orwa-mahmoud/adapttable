@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { coreExportCsv } from "../features/coreFeatures";
 import type { TableSource } from "../source/TableSource";
+import { resetDevWarnings } from "../utils/devWarn";
 import {
   deferredExportWriter,
   deferredPdfWriter,
@@ -10,6 +11,7 @@ import {
 } from "./deferredWriter";
 import type { ExportWriter } from "./exportWriter";
 import { makeExportCsvHandler } from "./tableCsv";
+import { drawnText, latinTestFont } from "./testPdf";
 
 const BUILT: ExportWriter = {
   extension: "txt",
@@ -24,6 +26,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  resetDevWarnings();
 });
 
 describe("deferredExportWriter", () => {
@@ -59,6 +62,19 @@ describe("deferredExportWriter", () => {
   });
 });
 
+describe("core's deferred PDF writer", () => {
+  it("draws with the options it was given once it has loaded", async () => {
+    const writer = await deferredPdfWriter({ font: latinTestFont() }).load();
+    const { parts } = writer.build({
+      table: { headers: ["Name"], keys: ["name"], rows: [["Ada"]] },
+      filename: "people.pdf",
+    });
+    expect(drawnText(parts[0], "Name")).toBe("Name");
+    expect(drawnText(parts[0], "Ada")).toBe("Ada");
+    expect(drawnText(parts[0], "Grace")).toBeUndefined();
+  });
+});
+
 describe("preloading a deferred writer", () => {
   it("loads a deferred writer once the browser is idle", () => {
     vi.useFakeTimers();
@@ -83,6 +99,35 @@ describe("preloading a deferred writer", () => {
     expect(loader).toHaveBeenCalledTimes(1);
     stop();
     expect(cancel).toHaveBeenCalledWith(7);
+  });
+
+  it("does not load for a table that is gone before the browser is idle", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("requestIdleCallback", undefined);
+    const loader = vi.fn(() => Promise.resolve(BUILT));
+    const stop = deferredExportWriter("txt", loader).preload();
+    stop();
+    vi.runAllTimers();
+    expect(loader).not.toHaveBeenCalled();
+  });
+
+  it("reports a preload that fails, and loads again for the next export", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("requestIdleCallback", undefined);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const offline = new Error("offline");
+    const loader = vi
+      .fn<() => Promise<ExportWriter>>()
+      .mockRejectedValueOnce(offline)
+      .mockResolvedValueOnce(BUILT);
+    const writer = deferredExportWriter("txt", loader);
+    writer.preload();
+    await vi.runAllTimersAsync();
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining("txt"),
+      offline
+    );
+    await expect(writer.load()).resolves.toBe(BUILT);
   });
 
   it("starts from the export feature's mount, and only for a deferred writer", () => {

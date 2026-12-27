@@ -62,8 +62,9 @@ export function People() {
 ```
 
 Cmd/Ctrl+K lists **Print**, **Export CSV** and **Clear all**. Right-clicking
-the Name header offers Sort ascending, Sort descending and Hide column; the
-Team header offers only the two sorts, because it is locked against hiding.
+the Name header offers Sort ascending, Sort descending, Pin to start and Hide
+column; the Team header offers no Hide column, because it is locked against
+hiding.
 Right-clicking a cell offers Copy. The snippets below reuse `people` and
 `columns` from this example.
 
@@ -150,7 +151,7 @@ A registered command lists only in a table that composes `commandPalette()`.
 ### Shortcuts
 
 `shortcuts` replaces the key bindings. The default is `DEFAULT_SHORTCUTS`
-(exported from `@adapttable/react`),
+(exported from `@adapttable/react/adapter`),
 `[{ chord: "mod+k", command: "command-palette" }]`.
 
 ```tsx
@@ -219,14 +220,13 @@ without `open`.
 The menu reads what was clicked from the table's `data-adapttable-part`
 attributes. `ContextMenuTarget<TRow>` is one of:
 
-| `kind`   | Shape                             | Occurs when                                                                                           |
-| -------- | --------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `header` | `{ kind, columnKey }`             | The event starts inside a column header cell.                                                         |
-| `cell`   | `{ kind, row, rowId, columnKey }` | The event starts inside a body cell of a rendered row.                                                |
-| `row`    | `{ kind, row, rowId }`            | The event starts inside a rendered row but outside any cell — the gap between cells, a pinned spacer. |
+| `kind`   | Shape                             | Occurs when                                                                                                                |
+| -------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `header` | `{ kind, columnKey }`             | The event starts inside a column header cell.                                                                              |
+| `cell`   | `{ kind, row, rowId, columnKey }` | The event starts inside a body cell of a rendered row.                                                                     |
+| `row`    | `{ kind, row, rowId }`            | The event starts inside a rendered row but outside any cell — the gap between cells, a pinned spacer — or on a phone card. |
 
-Anywhere else — the toolbar, the footer, a mobile card — has no target, and
-no menu opens.
+Anywhere else — the toolbar, the footer — has no target, and no menu opens.
 
 ### Built-in entries
 
@@ -237,15 +237,16 @@ Radix, Base UI, shadcn/ui, unstyled) wires the same handlers:
 | ------------- | -------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | `header`      | Sort ascending, Sort descending  | The column is `sortable`.                                            | Sorts by the column; the current direction is disabled.                 |
 | `header`      | Filter column                    | The column has a `filter`.                                           | Opens the table's filter panel.                                         |
+| `header`      | Pin to start, Unpin              | The column is not `lockPin`.                                         | Pins the column to the inline-start edge, or unpins it.                 |
 | `header`      | Hide column                      | The column is not `lockVisibility`.                                  | Hides the column.                                                       |
 | `cell`, `row` | Copy                             | Always; disabled on a `row` target.                                  | Copies the cell, or the selection it sits inside.                       |
 | `cell`, `row` | Cut                              | `cellNavigation({ onCut })` is composed; disabled on a `row` target. | Copies like Copy, then calls `onCut(range)` once the clipboard took it. |
 | `cell`, `row` | Pin to top, Pin to bottom, Unpin | `rowPinning()` is composed; each shows only where it applies.        | Pins or unpins the row, as its row actions do.                          |
 
 Labels are `labels.sortAscending`, `sortDescending`, `filterColumn`,
-`hideColumn`, `copyCells`, `cutCells`, `pinToTop`, `pinToBottom` and
-`unpinRow`. Filter column is separated from the sorts by a
-divider.
+`pinStart`, `unpin`, `hideColumn`, `copyCells`, `cutCells`, `pinToTop`,
+`pinToBottom` and `unpinRow`. Filter column and the column pin each start a new
+group with a divider.
 
 With [`cellNavigation()`](./cell-navigation.md#copying-from-the-context-menu)
 composed, Copy goes through the grid focus: a click inside a selected range
@@ -253,9 +254,7 @@ copies the range; anywhere else copies the clicked cell. Without it, Copy
 writes the clicked cell's value. The row pin entries follow the divider after
 Copy and Cut.
 
-The model in `@adapttable/core` also defines a column Pin to start / Unpin
-entry for headers (`onTogglePin`); the kits leave it unwired, and the Columns
-menu owns column pinning.
+Pinning to the end edge is in the [Columns menu](./column-management.md).
 
 When a target has no entries — every built-in unwired or locked and no custom
 items — no menu renders.
@@ -315,9 +314,10 @@ the press is cancelled. Mouse and pen presses never open the menu by holding.
 
 - **Keyboard.** In the palette, focus moves to the search input on open. The
   arrow keys move the highlighted entry (wrapping), Home and End jump to the
-  ends, Enter runs it and Escape closes. Tab stays inside the dialog. Clicking
-  outside closes it. Focus returns to the element that had it before the
-  palette opened. The context menu is the kit's own menu primitive, which
+  ends, Enter runs it and Escape closes the palette alone, not a panel under
+  it. Tab stays inside the dialog. Clicking outside closes it. Focus returns to
+  the element that had it before the palette opened, before the command runs, so
+  a command can move it on. The context menu is the kit's own menu primitive, which
   handles arrow keys, typeahead and Escape; closing returns focus to the
   header, row or cell it opened from.
 - **Screen readers.** The palette is a dialog named `labels.commandPalette`
@@ -328,9 +328,10 @@ the press is cancelled. Mouse and pen presses never open the menu by holding.
   `labels.contextMenu` ("Table actions"); disabled entries are announced
   rather than removed.
 - **Mobile.** On a touch screen, press and hold opens the context menu over
-  the desktop table's headers, rows and cells. The mobile card layout carries
-  none of those parts, so holding a card opens nothing. The palette opens only
-  from a keyboard chord.
+  the desktop table's headers, rows and cells, and over a phone card. A card
+  opens its row's menu, whichever field was held, so Copy and Cut are disabled
+  there. Without `button: true` or a control of your own, the palette opens
+  only from a keyboard chord.
 - **RTL.** Menus position with the kit's own placement logic; shortcuts are
   unaffected by direction.
 - **Fullscreen.** While [`fullscreen()`](./toolbar-and-view-controls.md#fullscreen)
@@ -342,4 +343,4 @@ the press is cancelled. Mouse and pen presses never open the menu by holding.
   `CommandPaletteChrome` and `ContextMenuChrome` from
   `@adapttable/react/adapter`; the pure pieces — `tableCommands`,
   `filterCommands`, `contextMenuItems`, `resolveContextTarget` — are in
-  `@adapttable/core`.
+  `@adapttable/core/binding`.

@@ -1,9 +1,9 @@
 import {
   type TableAssistantSheetProps,
-  useScopeActivity,
+  useAssistantSheet,
 } from "@adapttable/vue/adapter";
 import { QCard, QDialog } from "quasar";
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h } from "vue";
 
 /**
  * Chrome chooses initial and return focus; QDialog owns the portal and the
@@ -12,18 +12,7 @@ import { defineComponent, h, type PropType } from "vue";
  */
 export const QuasarAssistantSheet = defineComponent(
   (props: TableAssistantSheetProps) => {
-    const active = useScopeActivity();
-    const requestClose = () => {
-      if (active.value && props.open) props.onClose();
-    };
-    const keydown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing)
-        return;
-      // Quasar's own Escape handling reads the window; the sheet owns this one.
-      event.preventDefault();
-      event.stopPropagation();
-      requestClose();
-    };
+    const { active, requestClose, keydown } = useAssistantSheet(props);
     return () => {
       if (!active.value) return null;
       return h(
@@ -57,26 +46,6 @@ export const QuasarAssistantSheet = defineComponent(
   },
   {
     name: "QuasarAssistantSheet",
-    props: {
-      label: { type: String as PropType<TableAssistantSheetProps["label"]> },
-      part: { type: String as PropType<TableAssistantSheetProps["part"]> },
-      className: {
-        type: String as PropType<TableAssistantSheetProps["className"]>,
-      },
-      dir: { type: String as PropType<TableAssistantSheetProps["dir"]> },
-      open: {
-        type: Boolean as PropType<TableAssistantSheetProps["open"]>,
-        default: undefined,
-      },
-      onClose: {
-        type: Function as PropType<TableAssistantSheetProps["onClose"]>,
-      },
-      children: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          TableAssistantSheetProps["children"]
-        >,
-        default: undefined,
-      },
-    },
+    props: ["label", "part", "className", "dir", "open", "onClose", "children"],
   }
 );

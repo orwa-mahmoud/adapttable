@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { h, nextTick, ref } from "vue";
 
 import { BvnLoadingState } from "../src/BvnLoadingState";
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { mount, node } from "./mount";
 
@@ -27,6 +28,8 @@ describe("Element loading placeholders", () => {
     const table = node<HTMLTableElement>(root, part("loading-table"));
     expect(table.tagName).toBe("TABLE");
     expect(table.classList.contains("host-table")).toBe(true);
+    // Bootstrap's table class gives the rows their lines and padding.
+    expect(table.classList.contains("table")).toBe(true);
     expect(table.getAttribute("aria-hidden")).toBe("true");
     expect(table.querySelectorAll("thead .host-heading")).toHaveLength(1);
     expect(table.querySelectorAll("th.host-header-cell")).toHaveLength(3);
@@ -59,9 +62,9 @@ describe("Element loading placeholders", () => {
     expect(
       node(root, part("loading-cards")).classList.contains("host-cards")
     ).toBe(true);
-    const cards = [...root.querySelectorAll(part("loading-card"))];
-    expect(cards).toHaveLength(2);
-    for (const card of cards) {
+    const drawn = [...root.querySelectorAll(part("loading-card"))];
+    expect(drawn).toHaveLength(2);
+    for (const card of drawn) {
       expect(card.classList.contains("card")).toBe(true);
       expect(card.classList.contains("host-card")).toBe(true);
       expect(card.querySelectorAll(part("loading-line"))).toHaveLength(4);
@@ -95,8 +98,8 @@ describe("Element loading placeholders", () => {
           data: loading.value ? [] : [{ id: "ready" }],
           columns: [{ key: "id", header: "ID" }],
           rowKey: (row) => row.id,
-          urlSync: false,
           isLoading: loading.value,
+          features: [cards()],
           forceMobile: mobile,
         })
       );

@@ -5,6 +5,10 @@ key. The Vue binding renders those values in a column-aligned table footer or
 a final mobile summary card. Shared Vue models and Chrome own the footer
 behavior, so adapters can reuse it without reimplementing totals or layout.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```vue
 <script setup lang="ts">
 import { aggregate } from "@adapttable/vue";
@@ -30,7 +34,6 @@ const summaryRow = aggregate<Invoice>({ amount: "sum" });
     :columns="columns"
     :row-key="(row) => row.id"
     :summary-row="summaryRow"
-    :url-sync="false"
   >
     <template #tableFooter><p>Reviewed today.</p></template>
   </DataTable>
@@ -68,7 +71,6 @@ Keep the setup from the first example and use this body inside its `<template>`.
   :columns="columns"
   :row-key="(row) => row.id"
   :summary-row="summaryRow"
-  :url-sync="false"
 >
   <template #footer="{ column, value }">
     <strong v-if="column.key === 'amount'">{{ value }}</strong>

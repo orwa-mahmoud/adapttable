@@ -1,8 +1,9 @@
-import { desktopScrollBoxStyle } from "@adapttable/core/binding";
+import { desktopScrollBoxStyle, devWarn } from "@adapttable/core/binding";
 import {
   createCommentVNode,
   createTextVNode,
   Fragment,
+  type FunctionalComponent,
   h,
   isVNode,
   mergeProps,
@@ -12,9 +13,13 @@ import {
   type VNodeChild,
 } from "vue";
 
-import { SidePanelLayoutChrome } from "../actions/sidePanelChrome";
 import { type Attrs, type ElementRef, elementRef } from "../attrs";
+import { missingCardSlot } from "../features/missingCards";
+import { missingRowProps } from "../features/missingRowProps";
+import { missingUrlState } from "../features/missingUrlState";
+import { renderFeatureSlot } from "../features/tableFeature";
 import { drawsSomething } from "../features/toolbarEntries";
+import { plainEmpty, plainError } from "../onDemand/plainStates";
 import type {
   DataTableClassNames,
   DataTableProps,
@@ -22,8 +27,10 @@ import type {
 } from "../tableAdapterContracts";
 import type { UseDataTableShellResult } from "../useDataTableShell";
 import { viewsModelKey } from "../views/contracts";
+import { CARDS_BODY, SORT_CHOICE } from "./cardsSlots";
 import { renderPaginationFooter } from "./paginationFooterChrome";
-import { NO_CLASS_NAMES } from "./tableChrome";
+import { SEARCH_FIELD } from "./searchSlot";
+import { NO_CLASS_NAMES, type TableChromeSlots } from "./tableChrome";
 import { TableFooterChrome } from "./tableSummaryChrome";
 
 /** Required kit paint for the shared table surface. */
@@ -47,14 +54,6 @@ function scrollBoxStyle(
 }
 
 export interface DataTableSurfaceSlots<TRow> {
-  readonly Search: (props: {
-    /** Includes native onInput; model-driven controls consume it when wiring onChange. */
-    readonly attrs: Attrs;
-    readonly label: string;
-    readonly value: string;
-    readonly onChange: (value: string) => void;
-    readonly classNames: DataTableClassNames;
-  }) => VNodeChild;
   readonly Select: (props: {
     readonly attrs: Attrs;
     readonly label: string;
@@ -73,16 +72,66 @@ export interface DataTableSurfaceSlots<TRow> {
     readonly rows: number;
     readonly columns: number;
     readonly mobile: boolean;
+    /** Whether the table's own header stands above, so only rows are drawn. */
+    readonly underHeader?: boolean;
     readonly classNames: DataTableClassNames;
   }) => VNodeChild;
   readonly Desktop: (props: {
     readonly model: UseDataTableShellResult<TRow>["desktop"]["value"];
     readonly classNames: DataTableClassNames;
   }) => VNodeChild;
-  readonly Mobile: (props: {
-    readonly model: UseDataTableShellResult<TRow>["mobile"]["value"];
-    readonly classNames: DataTableClassNames;
-  }) => VNodeChild;
+  /** The controls the rows draw; the phone cards draw the same ones. */
+  readonly controls: TableChromeSlots<TRow>;
+  /**
+   * The kit's own empty state, in place of the plain message. Drawn when the
+   * host fills no `empty` slot of its own.
+   */
+  readonly Empty?: (props: SurfaceEmptyProps) => VNodeChild;
+  /**
+   * The kit's own error state, in place of the plain title and message.
+   * Drawn when the host fills no `error` slot of its own.
+   */
+  readonly Error?: (props: SurfaceErrorProps) => VNodeChild;
+  /** The kit's own refresh line, in place of the plain label. */
+  readonly Refreshing?: (props: SurfaceRefreshingProps) => VNodeChild;
+}
+
+/** A button the surface asks a kit's state to draw. */
+export interface SurfaceActionProps {
+  /** The button's attributes: its part, its class and what it does. */
+  readonly attrs: Attrs;
+  /** What the button reads. */
+  readonly label: string;
+}
+
+/** What a kit's empty state draws. */
+export interface SurfaceEmptyProps {
+  /** For the kit's root element: the role, the part and the host's class. */
+  readonly attrs: Attrs;
+  /** Why nothing shows. */
+  readonly message: string;
+  /** Clears search and filters, when they are why nothing shows. */
+  readonly clear?: SurfaceActionProps;
+}
+
+/** What a kit's error state draws. */
+export interface SurfaceErrorProps {
+  /** For the kit's root element: the role, the part and the host's class. */
+  readonly attrs: Attrs;
+  /** The short statement that loading failed. */
+  readonly title: string;
+  /** What to do about it. */
+  readonly message: string;
+  /** Loads again, when the source can. */
+  readonly retry?: SurfaceActionProps;
+}
+
+/** What a kit's refresh line draws. */
+export interface SurfaceRefreshingProps {
+  /** For the kit's root element: the role, the part and the host's class. */
+  readonly attrs: Attrs;
+  /** What the line says. */
+  readonly label: string;
 }
 
 /** The shell remains the sole state owner; this component renders structure. */
@@ -130,81 +179,133 @@ function contentSlot<TProps>(
   );
 }
 
-function bodyContent<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
+/**
+ * The empty state: the kit's own when it has one and the host fills no slot of
+ * its own, else a plain line with a button that clears the search and filters.
+ */
+function emptyState<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
   const { model: shell, options, slots, content } = props;
   const { table } = shell;
   const names = options.classNames ?? NO_CLASS_NAMES;
   const labels = table.labels.value;
-  const source = shell.source.value;
-  const button = (attrs: Attrs, child: VNodeChild) =>
-    slots.Button({ attrs, content: child });
+  const noResults = table.emptyVariant.value === "noResults";
+  const message = noResults ? labels.noResults : labels.noData;
+  const clear = noResults
+    ? {
+        attrs: {
+          type: "button",
+          "data-adapttable-part": "empty-clear",
+          class: names.emptyClear,
+          onClick: table.clearSearchAndFilters,
+        },
+        label: labels.clearAll,
+      }
+    : undefined;
+  // The kit's own empty state is its root: the part sits on it, with the
+  // role the plain `output` has by itself.
+  if (slots.Empty && !content.empty)
+    return h(Fragment, null, [
+      slots.Empty({
+        attrs: {
+          role: "status",
+          "data-adapttable-part": "empty",
+          class: names.empty,
+        },
+        message,
+        clear,
+      }),
+    ]);
+  return h(
+    "output",
+    {
+      "data-adapttable-part": "empty",
+      class: names.empty,
+    },
+    [
+      contentSlot(
+        content.empty,
+        { noResults, clear: table.clearSearchAndFilters },
+        () => plainEmpty({ message, clear }, slots.Button)
+      ),
+    ]
+  );
+}
+
+/** The first load, or a load without a row to show: the host's, else the kit's. */
+function loadingState<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
+  const { model: shell, options, slots, content } = props;
+  const { table } = shell;
+  const names = options.classNames ?? NO_CLASS_NAMES;
+  return h(
+    "div",
+    {
+      role: "status",
+      "aria-busy": "true",
+      "data-adapttable-part": "loading",
+      class: names.loading,
+    },
+    [
+      contentSlot(content.loading, {}, () => [
+        h(Fragment, null, [
+          slots.Loading({
+            rows: options.skeletonRows ?? shell.source.value.limit,
+            columns: shell.desktop.value.columnCount,
+            mobile: table.isMobile.value,
+            underHeader: shell.emptyUnderHeader.value,
+            classNames: names,
+          }),
+        ]),
+        h("span", { style: liveStyle }, table.labels.value.loading),
+      ]),
+    ]
+  );
+}
+
+/** What stands where the rows would: their loading state, or their absence. */
+function rowlessState<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
+  return props.model.table.bodyRegion.value === "skeleton"
+    ? loadingState(props)
+    : emptyState(props);
+}
+
+function bodyContent<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
+  const { model: shell, options, slots } = props;
+  const { table } = shell;
+  const names = options.classNames ?? NO_CLASS_NAMES;
   // A host view mode replaces the body; the error state stays the kit's.
   const custom = shell.state.get(viewsModelKey()).value?.body;
   if (custom !== undefined && !table.errorState.value)
     return h(Fragment, null, [custom()]);
-  if (table.bodyRegion.value === "skeleton")
-    return h(
-      "div",
-      {
-        role: "status",
-        "aria-busy": "true",
-        "data-adapttable-part": "loading",
-        class: names.loading,
-      },
-      [
-        contentSlot(content.loading, {}, () => [
-          h(Fragment, null, [
-            slots.Loading({
-              rows: options.skeletonRows ?? source.limit,
-              columns: shell.desktop.value.columnCount,
-              mobile: table.isMobile.value,
-              classNames: names,
-            }),
-          ]),
-          h("span", { style: liveStyle }, labels.loading),
-        ]),
-      ]
-    );
-  if (table.bodyRegion.value === "empty" && !table.errorState.value)
-    return h(
-      "output",
-      {
-        "data-adapttable-part": "empty",
-        class: names.empty,
-      },
-      [
-        contentSlot(
-          content.empty,
-          {
-            noResults: table.emptyVariant.value === "noResults",
-            clear: table.clearSearchAndFilters,
-          },
-          () => [
-            h(Fragment, null, [
-              table.emptyVariant.value === "noResults"
-                ? labels.noResults
-                : labels.noData,
-              table.emptyVariant.value === "noResults"
-                ? button(
-                    {
-                      type: "button",
-                      "data-adapttable-part": "empty-clear",
-                      class: names.emptyClear,
-                      onClick: table.clearSearchAndFilters,
-                    },
-                    labels.clearAll
-                  )
-                : null,
-            ]),
-          ]
-        ),
-      ]
-    );
-  if (!table.rows.value.length) return createCommentVNode();
-  const body = table.isMobile.value
-    ? slots.Mobile({ model: shell.mobile.value, classNames: names })
-    : slots.Desktop({ model: shell.desktop.value, classNames: names });
-  return h(Fragment, null, [body]);
+  const headerAlone = shell.emptyUnderHeader.value;
+  const region = table.bodyRegion.value;
+  if (!headerAlone) {
+    if (
+      region === "skeleton" ||
+      (region === "empty" && !table.errorState.value)
+    )
+      return rowlessState(props);
+    if (!table.rows.value.length) return createCommentVNode();
+  }
+  const desktop = () => {
+    const model = shell.desktop.value;
+    // The same table with and without rows: the header, its open filter and
+    // the focus in it stay the same elements. Pinned, extra and total rows
+    // belong to the rows, so they go with them.
+    return headerAlone
+      ? { ...model, rows: [], bodySlots: undefined, summary: undefined }
+      : model;
+  };
+  return h(
+    Fragment,
+    null,
+    table.isMobile.value
+      ? renderFeatureSlot(CARDS_BODY, shell.slotFills.value, {
+          model: shell.mobile.value,
+          slots: slots.controls,
+          classNames: names,
+        })
+      : [slots.Desktop({ model: desktop(), classNames: names })]
+  );
 }
 
 function toolbarContent<TRow>(
@@ -217,70 +318,45 @@ function toolbarContent<TRow>(
   const button = (attrs: Attrs, child: VNodeChild) =>
     slots.Button({ attrs, content: child });
   const entries = shell.renderToolbarExtras({ ...names });
-  return options.searchable !== false ||
+  const sortOptions = table.toolbarSortOptions.value;
+  const [sortChoice] =
+    sortOptions.length > 0
+      ? renderFeatureSlot(SORT_CHOICE, shell.slotFills.value, {
+          options: sortOptions,
+          sortLevels: table.sortLevels.value,
+          setSortLevels: shell.source.value.setSortLevels,
+          labels,
+          controls: slots,
+          classNames: names,
+        })
+      : [];
+  const [searchField] =
+    options.searchable === false
+      ? []
+      : renderFeatureSlot(SEARCH_FIELD, shell.slotFills.value, {
+          attrs: {
+            ...table.searchInputAttrs(),
+            "data-adapttable-part": "search",
+            class: names.searchInput,
+          },
+          label: labels.search,
+          value: table.searchValue.value,
+          onChange: table.setSearchValue,
+          classNames: names,
+        });
+  return searchField !== undefined ||
     table.isMobile.value ||
+    sortChoice !== undefined ||
     content.toolbar ||
+    content.toolbarStart ||
+    content.toolbarEnd ||
     drawsSomething(entries) ||
     shell.rowActions.value?.canAdd
     ? h("div", { "data-adapttable-part": "toolbar", class: names.toolbar }, [
-        options.searchable !== false
-          ? slots.Search({
-              attrs: {
-                ...table.searchInputAttrs(),
-                "data-adapttable-part": "search",
-                class: names.searchInput,
-              },
-              label: labels.search,
-              value: table.searchValue.value,
-              onChange: table.setSearchValue,
-              classNames: names,
-            })
-          : null,
-        table.isMobile.value && table.sortByOptions.value.length
-          ? [
-              h("div", [
-                h("span", labels.sortBy),
-                slots.Select({
-                  attrs: {
-                    "aria-label": labels.sortBy,
-                    "data-adapttable-part": "sort-select",
-                    class: names.sortSelect,
-                  },
-                  label: labels.sortBy,
-                  value: table.sortBy.value ?? "",
-                  options: [
-                    { value: "", label: "" },
-                    ...table.sortByOptions.value,
-                  ],
-                  onChange: (value) =>
-                    shell.source.value.setSort(
-                      value || undefined,
-                      table.sortDir.value
-                    ),
-                }),
-              ]),
-              button(
-                {
-                  type: "button",
-                  disabled: !table.sortBy.value,
-                  "aria-label":
-                    table.sortDir.value === "asc"
-                      ? labels.sortDescending
-                      : labels.sortAscending,
-                  "data-adapttable-part": "sort-direction",
-                  class: names.sortDirectionButton,
-                  onClick: () =>
-                    shell.source.value.setSort(
-                      table.sortBy.value,
-                      table.sortDir.value === "asc" ? "desc" : "asc"
-                    ),
-                },
-                table.sortDir.value === "asc"
-                  ? labels.sortAscending
-                  : labels.sortDescending
-              ),
-            ]
-          : null,
+        content.toolbarStart ? contentSlot(content.toolbarStart, {}) : null,
+        searchField ?? null,
+        // One place, filled or not, so what follows it keeps its own.
+        sortChoice ?? null,
         contentSlot(content.toolbar, {}),
         entries,
         shell.rowActions.value?.canAdd
@@ -294,9 +370,67 @@ function toolbarContent<TRow>(
               labels.addRow
             )
           : null,
+        content.toolbarEnd ? contentSlot(content.toolbarEnd, {}) : null,
       ])
     : null;
 }
+
+/**
+ * The error state: the kit's own when it has one and the host fills no slot
+ * of its own, else a plain alert with the title, the message and a retry.
+ */
+function errorState<TRow>(
+  props: DataTableSurfaceChromeProps<TRow>
+): VNodeChild {
+  const { model: shell, options, slots, content } = props;
+  const { table } = shell;
+  const error = table.errorState.value;
+  if (!error) return null;
+  const names = options.classNames ?? NO_CLASS_NAMES;
+  const labels = table.labels.value;
+  const attrs: Attrs = {
+    role: "alert",
+    "data-adapttable-part": "error",
+    class: names.error,
+  };
+  const retry: Attrs = {
+    type: "button",
+    disabled: error.retrying,
+    "data-adapttable-part": "retry-button",
+    class: names.retry,
+    onClick: () => table.errorState.value?.retry?.(),
+  };
+  const says = {
+    title: labels.errorTitle,
+    message: labels.errorMessage,
+    retry: error.retry ? { attrs: retry, label: labels.retry } : undefined,
+  };
+  return slots.Error && !content.error
+    ? slots.Error({ attrs, ...says })
+    : h("div", attrs, [
+        contentSlot(content.error, error, () => plainError(says, slots.Button)),
+      ]);
+}
+
+/** The line shown while rows load again: the kit's own, or its plain label. */
+function refreshLine<TRow>(
+  props: DataTableSurfaceChromeProps<TRow>
+): VNodeChild {
+  const names = props.options.classNames ?? NO_CLASS_NAMES;
+  const label = props.model.table.labels.value.loading;
+  const attrs: Attrs = {
+    role: "status",
+    "data-adapttable-part": "refresh-indicator",
+    class: names.refreshing,
+  };
+  return props.slots.Refreshing
+    ? props.slots.Refreshing({ attrs, label })
+    : h("div", attrs, label);
+}
+
+/** The table body in a component of its own: what it reads redraws it alone. */
+const SurfaceBody: FunctionalComponent = (_props, { slots }) =>
+  slots.default?.();
 
 /** Shared table structure; the adapter supplies every visible control. */
 export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
@@ -305,18 +439,15 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
     context: Pick<SetupContext, "attrs">
   ): VNodeChild {
     const { model: shell, options, slots, content } = props;
-    for (const name of [
-      "Search",
-      "Select",
-      "Button",
-      "Loading",
-      "Desktop",
-      "Mobile",
-    ] as const)
+    for (const name of ["Select", "Button", "Loading", "Desktop"] as const)
       if (typeof slots[name] !== "function")
         throw new Error(
           `AdaptTable: DataTableSurfaceChrome requires the ${name} slot.`
         );
+    devWarn(() => missingUrlState(context.attrs, shell.features.value));
+    if (!shell.slotFills.value.has(CARDS_BODY.id))
+      devWarn(() => missingCardSlot(content.card));
+    devWarn(() => missingRowProps(context.attrs));
     const { table } = shell;
     const names = options.classNames ?? NO_CLASS_NAMES;
     const labels = table.labels.value;
@@ -325,6 +456,14 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
     const maxHeight = options.maxHeight ?? shell.featureOptions.value.maxHeight;
     const button = (attrs: Attrs, child: VNodeChild) =>
       slots.Button({ attrs, content: child });
+    const sidePanelLayout = shell.sidePanelLayout.value;
+    const body = (): VNodeChild[] => {
+      if (table.errorState.value) return [null];
+      // Beside the scroll box, so a wide table never scrolls it out of sight.
+      return shell.emptyUnderHeader.value
+        ? [scroll(), rowlessState(props)]
+        : [scroll()];
+    };
     const scroll = () =>
       h(
         "div",
@@ -396,60 +535,24 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
         shell.renderBatchEditBar(),
         shell.renderAgentApproval({ ...names }),
         shell.renderNavigationBefore({ ...names }),
-        table.errorState.value
-          ? h(
-              "div",
-              {
-                role: "alert",
-                "data-adapttable-part": "error",
-                class: names.error,
-              },
-              [
-                contentSlot(content.error, table.errorState.value, () => [
-                  h("strong", labels.errorTitle),
-                  h("p", labels.errorMessage),
-                  h(Fragment, null, [
-                    table.errorState.value?.retry
-                      ? button(
-                          {
-                            type: "button",
-                            disabled: table.errorState.value.retrying,
-                            "data-adapttable-part": "retry-button",
-                            class: names.retry,
-                            onClick: () => table.errorState.value?.retry?.(),
-                          },
-                          labels.retry
-                        )
-                      : null,
-                  ]),
-                ]),
-              ]
-            )
-          : null,
-        table.isRefreshing.value
-          ? h(
-              "div",
-              {
-                role: "status",
-                "data-adapttable-part": "refresh-indicator",
-                class: names.refreshing,
-              },
-              labels.loading
-            )
-          : null,
+        errorState(props),
+        table.isRefreshing.value ? refreshLine(props) : null,
         shell.groupingPanel.value ? shell.renderGroupingPanel() : null,
-        h(
-          SidePanelLayoutChrome,
-          {
-            open: shell.sidePanel.value?.open != null,
-            side: shell.sidePanel.value?.side,
-            mobile: table.isMobile.value,
-            panel: () => shell.renderSidePanel({ ...names }),
-          },
-          {
-            default: table.errorState.value ? () => null : scroll,
-          }
-        ),
+        // Drawn inside a component in either case: what the body reads
+        // draws the body again, not the toolbar and the pager around it.
+        sidePanelLayout
+          ? h(
+              sidePanelLayout,
+              {
+                open: shell.sidePanel.value?.open != null,
+                reserved: true,
+                side: shell.sidePanel.value?.side,
+                mobile: table.isMobile.value,
+                panel: () => shell.renderSidePanel({ ...names }),
+              },
+              { default: body }
+            )
+          : h(SurfaceBody, null, { default: body }),
         shell.renderActionOverlays({ ...names }),
         content.tableFooter
           ? h(TableFooterChrome, {
@@ -464,7 +567,9 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
                 totalPages: pagination.totalPages,
                 limit: source.limit,
                 pageSizeOptions: table.pageSizeOptions.value,
-                total: source.total,
+                // Rows nobody counted have no range to show.
+                total:
+                  source.pageCount === undefined ? source.total : undefined,
                 fromIndex: pagination.fromIndex,
                 toIndex: pagination.toIndex,
                 onPageChange: (page) => table.setPage(page),

@@ -24,7 +24,6 @@ const COLUMNS: ColumnDef<City>[] = [{ key: "name", header: "Name" }];
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [stickyHeader]="sticky()"
       [stickyTop]="64"
       [maxHeight]="maxHeight()"

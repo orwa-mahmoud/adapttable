@@ -163,6 +163,37 @@ describe("canonical Vue source ownership proof", () => {
     assert.doesNotThrow(() => checkExportSources(root));
   });
 
+  it("reads the shared list of types as if the entry wrote it out", () => {
+    const forwards = (root, list) => {
+      fixtureSources(
+        root,
+        (text) => `${text}\nexport type * from "./signatureTypes";`
+      );
+      writeFileSync(join(root, "packages/vue/vue/src/signatureTypes.ts"), list);
+      return () => checkExportSources(root);
+    };
+    assert.doesNotThrow(
+      forwards(
+        join(scratch, "source-shared-types"),
+        'export type { ColumnDef } from "./columnDef";'
+      )
+    );
+    assert.throws(
+      forwards(
+        join(scratch, "source-shared-value"),
+        'export { exportCsv } from "./export-csv";'
+      ),
+      /the shared list names types, one by one/
+    );
+    assert.throws(
+      forwards(
+        join(scratch, "source-shared-star"),
+        'export type * from "./columnDef";'
+      ),
+      /the shared list names types, one by one/
+    );
+  });
+
   it("rejects wildcard forwarding from the root canonical entry", () => {
     const root = join(scratch, "source-transitive-leak");
     fixtureSources(root);

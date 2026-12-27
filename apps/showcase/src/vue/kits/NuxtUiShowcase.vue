@@ -1,16 +1,26 @@
 <script setup lang="ts">
 import { DataTable } from "@adapttable/nuxt-ui";
+import { cards } from "@adapttable/nuxt-ui/cards";
 import { columnMenu } from "@adapttable/nuxt-ui/column-menu";
 import { densityChooser } from "@adapttable/nuxt-ui/density";
 import { fullscreen } from "@adapttable/nuxt-ui/fullscreen";
+import { search } from "@adapttable/nuxt-ui/search";
 import { selection } from "@adapttable/nuxt-ui/selection";
+import { urlState } from "@adapttable/nuxt-ui/url-state";
 import UBadge from "@nuxt/ui/components/Badge.vue";
 import UButton from "@nuxt/ui/components/Button.vue";
 import { h } from "vue";
 
 import type { Order } from "../workspace/data";
 import KitShowcase from "./KitShowcase.vue";
-const features = [columnMenu(), densityChooser(), fullscreen()];
+const features = [
+  urlState({ key: "kit-nuxt-ui-orders" }),
+  search(),
+  cards(),
+  columnMenu(),
+  densityChooser(),
+  fullscreen(),
+];
 const statusType = {
   Review: "warning",
   Ready: "success",

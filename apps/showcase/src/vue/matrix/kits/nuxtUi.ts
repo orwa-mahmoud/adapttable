@@ -4,6 +4,7 @@ import "../../kits/nuxt-ui.css";
 import { agentApproval, TableAssistant } from "@adapttable/nuxt-ui/assistant";
 import { batchEditing } from "@adapttable/nuxt-ui/batch-editing";
 import { bulkActions } from "@adapttable/nuxt-ui/bulk-actions";
+import { cards } from "@adapttable/nuxt-ui/cards";
 import { cellNavigation } from "@adapttable/nuxt-ui/cell-navigation";
 import { cellSpan } from "@adapttable/nuxt-ui/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/nuxt-ui/column-groups";
@@ -35,10 +36,12 @@ import { rowAppearance } from "@adapttable/nuxt-ui/row-appearance";
 import { rowPinning } from "@adapttable/nuxt-ui/row-pinning";
 import { rowReorder } from "@adapttable/nuxt-ui/row-reorder";
 import { savedViews, SavedViewsPanel } from "@adapttable/nuxt-ui/saved-views";
+import { search } from "@adapttable/nuxt-ui/search";
 import { selection } from "@adapttable/nuxt-ui/selection";
 import { selectionStats } from "@adapttable/nuxt-ui/selection-stats";
 import { statusBar } from "@adapttable/nuxt-ui/status-bar";
 import { tree } from "@adapttable/nuxt-ui/tree";
+import { urlState } from "@adapttable/nuxt-ui/url-state";
 import { virtualize } from "@adapttable/nuxt-ui/virtualize";
 import UApp from "@nuxt/ui/components/App.vue";
 import UAvatar from "@nuxt/ui/components/Avatar.vue";
@@ -129,6 +132,9 @@ export const kit: ShowcaseKit = {
       },
     }),
   DataTable,
+  cards,
+  search,
+  urlState,
   PivotPanel,
   SavedViewsPanel,
   TableAssistant,

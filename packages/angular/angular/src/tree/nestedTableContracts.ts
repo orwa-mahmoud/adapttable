@@ -45,7 +45,7 @@ export interface NestedTable<TRow = unknown> {
   /**
    * Mounts the kit's own table with the defaults, over the row's own data:
    * `<ng-template let-d let-row="row"><adapt-data-table [data]="row.orders"
-   * [urlSync]="d.urlSync" … /></ng-template>`, or a component with `defaults`
+   * [searchable]="d.searchable" … /></ng-template>`, or a component with `defaults`
    * and `row` inputs.
    */
   readonly table: Renderer<NestedTableContext<TRow>>;

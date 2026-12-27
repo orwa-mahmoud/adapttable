@@ -117,11 +117,11 @@ Two consequences follow from typing by value:
   `"$1,240.00"` exports text. `exportValue: (row) => row.salary` exports the
   number while the table keeps showing the formatted string — see
   [Exporting a different value than the screen shows](./customization.md#exporting-a-different-value-than-the-screen-shows).
-- **A column with no `accessor` exports its field as display text.** The
-  table derives an accessor for a bare-key column that renders the field as
-  a string, so `{ key: "salary" }` writes `"1200.5"` as text. Add
-  `accessor: (row) => row.salary` or an `exportValue` to keep the number. A
-  bare-key column whose field is a `Date` still exports the date.
+- **A column with only a `key` keeps its field's type.** `{ key: "salary" }`
+  writes a number, a boolean field `TRUE` or `FALSE`, a `Date` field the date,
+  and a field holding several choices a list: `New, Hot`. Excel keeps 15
+  digits of a number, so give a long numeric id
+  `exportValue: (row) => String(row.id)`.
 
 A `Date` counts as midnight when its UTC or its local clock reads
 00:00:00.000. A local midnight is written as that local day, and a UTC
@@ -144,7 +144,8 @@ Widths are in the spreadsheet's character units:
 - a column with a pixel `width` gets `width / 8` characters, clamped to 8–40
   (`200` becomes `25`); a string width is read by its leading number, so
   `"200px"` behaves like `200`;
-- a column without one gets its header length plus two, clamped to 8–40.
+- a column without one fits its longest cell or header plus two characters,
+  clamped to 8–40.
 
 ## Sheet name
 
@@ -247,10 +248,9 @@ return new Response(bytes, {
 });
 ```
 
-Direct calls resolve columns exactly as written. Give each column an
-`accessor` or `exportValue` that returns the raw value; a column with
-neither writes empty cells, except for a field holding a `Date`. A column
-without a string `header` is headed by its `key`.
+Direct calls resolve columns the same way: `exportValue`, then `accessor`,
+then `sortValue`, and the row's value at its `key` for a column with none of
+them. A column without a string `header` is headed by its `key`.
 
 This is the natural pair for `onExportAll`: the browser sends the page-free
 `ExportAllQuery` — search, filters, sort, grouping, the requested column keys

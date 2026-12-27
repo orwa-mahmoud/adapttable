@@ -8,8 +8,7 @@ import { buildAngularBootstrapKitStyles } from "../../../../scripts/angular-boot
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 await buildAngularBootstrapKitStyles({
-  scope: ".adapttable-ng-bootstrap",
-  animationPrefix: "adapttable-ng-bootstrap",
+  kit: "ng-bootstrap",
   packageRoot: root,
   sass,
 });

@@ -11,18 +11,19 @@ import { incrementalViewOf } from "../rows/incrementalView";
 /* ── Summary cells ─────────────────────────────────────────────────── */
 
 /**
- * Summary-row cells, recomputed only when the rendered rows change.
+ * Summary-row cells, computed again when the rows or the host's builder
+ * change.
  *
  * An incremental view that already carries aggregates wins. Otherwise the
- * host's builder runs — read at call time, since hosts pass it inline and
- * a fresh identity every render must not re-run an aggregate that walks the
- * whole filtered set.
+ * host's builder runs. A builder may read the host's own state, such as a
+ * currency, so a new one is run even over the same rows; a host with many
+ * rows keeps the function between its renders.
  *
  * @public
  */
 export class SummaryCellsCache<TCells> {
   #rows: readonly unknown[] | undefined;
-  #enabled = false;
+  #builder: unknown;
   #fromView: TCells | undefined;
   #cells: TCells | undefined;
 
@@ -40,18 +41,18 @@ export class SummaryCellsCache<TCells> {
     const fromView = incrementalViewOf<{
       readonly aggregates?: TCells;
     }>(rows)?.aggregates;
-    const enabled = summaryRow !== undefined && fromView === undefined;
+    const builder = fromView === undefined ? summaryRow : undefined;
     if (
       rows === this.#rows &&
-      enabled === this.#enabled &&
+      builder === this.#builder &&
       fromView === this.#fromView
     ) {
       return this.#cells;
     }
     this.#rows = rows;
-    this.#enabled = enabled;
+    this.#builder = builder;
     this.#fromView = fromView;
-    this.#cells = enabled ? summaryRow?.(rows) : fromView;
+    this.#cells = builder ? builder(rows) : fromView;
     return this.#cells;
   }
 }

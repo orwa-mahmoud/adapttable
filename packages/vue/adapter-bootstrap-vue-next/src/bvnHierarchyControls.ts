@@ -6,6 +6,7 @@ import {
 import { h } from "vue";
 
 import { bvnButton } from "./controls/button";
+import { withBvnHint } from "./controls/hint";
 
 const indicator = (expanded: boolean) =>
   h("span", { "aria-hidden": "true" }, expanded ? "−" : "+");
@@ -14,16 +15,18 @@ export function bvnColumnGroupToggle(props: ColumnGroupToggleProps) {
     ...props,
     slots: {
       Button: ({ label, expanded, className, onClick }) =>
-        bvnButton(
-          {
-            "data-adapttable-part": "column-group-toggle",
-            "aria-expanded": expanded,
-            "aria-label": label,
-            title: label,
-            class: className,
-            onClick,
-          },
-          indicator(expanded)
+        withBvnHint({ text: label, name: label }, (hint) =>
+          bvnButton(
+            {
+              ...hint,
+              "data-adapttable-part": "column-group-toggle",
+              "aria-expanded": expanded,
+              "aria-label": label,
+              class: className,
+              onClick,
+            },
+            indicator(expanded)
+          )
         ),
     },
   });

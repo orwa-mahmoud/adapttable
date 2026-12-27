@@ -186,4 +186,21 @@ describe("RadixCellEditor — select", () => {
     );
     expect(focused.filter(Boolean)).toHaveLength(1);
   });
+
+  it("commits when focus leaves the closed list, not while it is open", () => {
+    const ctrl = selectCtrl();
+    renderRadix(<RadixCellEditor ctrl={ctrl} label="Tag" />);
+    const trigger = screen.getByRole("combobox", { name: "Tag" });
+
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    fireEvent.blur(trigger);
+    expect(ctrl.commitOnBlur).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(screen.getByRole("listbox"), { key: "Escape" });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    fireEvent.blur(trigger);
+    expect(ctrl.commitOnBlur).toHaveBeenCalledOnce();
+    expect(ctrl.setDraft).not.toHaveBeenCalled();
+  });
 });

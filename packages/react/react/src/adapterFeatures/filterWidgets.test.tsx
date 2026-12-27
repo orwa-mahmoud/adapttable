@@ -1,8 +1,13 @@
-import { defaultFilterRegistry, type FilterTypeSpec } from "@adapttable/core";
+import {
+  defaultFilterRegistry,
+  type FilterOptionsSource,
+  type FilterTypeSpec,
+} from "@adapttable/core";
 import { defaultLabels, withFilterType } from "@adapttable/core/binding";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { useFilterOptions } from "../filters/useFilterOptions";
 import {
   type FilterWidget,
   FilterWidgetField,
@@ -73,5 +78,37 @@ describe("FilterWidgetField", () => {
       )
     ).toThrow('draws the "select" widget');
     vi.mocked(console.error).mockRestore();
+  });
+
+  it("says under the field that its choices did not load, until they do", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    function Choices({ def }: FilterWidgetProps) {
+      const { options } = useFilterOptions(def);
+      return <input aria-label="choices" data-count={options.length} />;
+    }
+    const choices: FilterWidget = { kinds: ["select"], render: Choices };
+    const field = (key: string, options: FilterOptionsSource) => (
+      <FilterWidgetField
+        field={{ def: { key, type: "select", options }, source, labels }}
+        registry={defaultFilterRegistry}
+        widgets={[choices]}
+      />
+    );
+    const { rerender } = render(
+      field("city", () => Promise.reject(new Error("offline")))
+    );
+    const control = screen.getByLabelText("choices");
+    expect(screen.queryByRole("status")).toBeNull();
+    const line = await screen.findByRole("status");
+    expect(line).toHaveTextContent(labels.errorMessage);
+    expect(line.dataset.adapttablePart).toBe("filter-options-error");
+    expect(screen.getByLabelText("choices")).toBe(control);
+
+    rerender(
+      field("town", () => Promise.resolve([{ value: "a", label: "A" }]))
+    );
+    await waitFor(() => expect(control).toHaveAttribute("data-count", "1"));
+    expect(screen.queryByRole("status")).toBeNull();
+    warn.mockRestore();
   });
 });

@@ -5,6 +5,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { grouping } from "../src/grouping";
 import { rowDetail } from "../src/row-detail";
 import { selection } from "../src/selection";
@@ -25,8 +26,8 @@ it("server-renders independent grouped requests and host detail content", async 
             columns: [{ key: "name" }, { key: "team" }],
             rowKey: (row) => row.id,
             forceMobile: mobile,
-            urlSync: false,
             features: [
+              cards(),
               selection(),
               grouping("team"),
               rowDetail<Row>((row) => h("p", `Detail ${row.name}`), {

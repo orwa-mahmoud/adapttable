@@ -1,15 +1,25 @@
 <script setup lang="ts">
 import { DataTable } from "@adapttable/shadcn-vue";
+import { cards } from "@adapttable/shadcn-vue/cards";
 import { columnMenu } from "@adapttable/shadcn-vue/column-menu";
 import { densityChooser } from "@adapttable/shadcn-vue/density";
 import { fullscreen } from "@adapttable/shadcn-vue/fullscreen";
+import { search } from "@adapttable/shadcn-vue/search";
 import { selection } from "@adapttable/shadcn-vue/selection";
+import { urlState } from "@adapttable/shadcn-vue/url-state";
 import { Primitive } from "reka-ui";
 import { h } from "vue";
 
 import type { Order } from "../workspace/data";
 import KitShowcase from "./KitShowcase.vue";
-const features = [columnMenu(), densityChooser(), fullscreen()];
+const features = [
+  urlState({ key: "kit-shadcn-vue-orders" }),
+  search(),
+  cards(),
+  columnMenu(),
+  densityChooser(),
+  fullscreen(),
+];
 function renderStatus(row: Order, label: string) {
   return h(
     Primitive,

@@ -239,7 +239,10 @@ describe("NG-ZORRO filter overlays", () => {
     const selector = select.querySelector<HTMLElement>(
       "nz-select-top-control"
     )!;
-    expect(document.activeElement).toBe(trigger);
+    // The opened panel takes the focus from its trigger.
+    expect(part("filters-popover")!.contains(document.activeElement)).toBe(
+      true
+    );
     const press = new MouseEvent("mousedown", {
       bubbles: true,
       cancelable: true,
@@ -359,6 +362,36 @@ describe("NG-ZORRO filter overlays", () => {
     expect(input.hasAttribute("aria-activedescendant")).toBe(false);
     expect(part("filters-popover")).not.toBeNull();
     fixture.destroy();
+  });
+
+  it("listens on the page only while a select is open, and rebuilds no observer on a render", async () => {
+    const listening = new Set<string>();
+    const add = document.addEventListener.bind(document);
+    const remove = document.removeEventListener.bind(document);
+    vi.spyOn(document, "addEventListener").mockImplementation(
+      (...args: Parameters<typeof add>) => {
+        if (args[2] === true) listening.add(args[0]);
+        add(...args);
+      }
+    );
+    vi.spyOn(document, "removeEventListener").mockImplementation(
+      (...args: Parameters<typeof remove>) => {
+        if (args[2] === true) listening.delete(args[0]);
+        remove(...args);
+      }
+    );
+    const { fixture, settle } = await mount();
+    const watched = vi.spyOn(MutationObserver.prototype, "observe");
+    fixture.changeDetectorRef.markForCheck();
+    await settle();
+    expect(watched).not.toHaveBeenCalled();
+    expect(listening).toEqual(new Set());
+    fixture.componentInstance.selectOpen.set(true);
+    await settle();
+    expect(listening).toEqual(new Set(["mousedown", "keydown"]));
+    fixture.componentInstance.selectOpen.set(false);
+    await settle();
+    expect(listening).toEqual(new Set());
   });
 
   it("mirrors searchable select labels, validation and disabled option state to the actual controls", async () => {

@@ -49,7 +49,6 @@ function mount() {
       data: ROWS,
       columns,
       rowKey,
-      urlSync: false,
     });
     return (
       <FeatureProviders props={props}>

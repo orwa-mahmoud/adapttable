@@ -161,6 +161,19 @@ export const FILTER_POPOVER = featureSlotKey<FilterOverlaySlotProps>(
 );
 
 /**
+ * The toolbar's Filters button, with the popover it opens where the table
+ * shows its filters in one. The filters feature fills it, and the table draws
+ * it after the host's own toolbar content and before {@link TOOLBAR_EXTRAS}.
+ * Each binding hands over its own toolbar props and declares the key with
+ * their type.
+ *
+ * @public
+ */
+export const FILTERS_CONTROL = featureSlotKey<unknown>("filters-control", {
+  single: true,
+});
+
+/**
  * Row-detail / tree expand chevron.
  *
  * @public
@@ -445,6 +458,14 @@ export interface KeyedWindowSlotProps<TWindow = unknown, TNode = unknown> {
   getScrollElement?: () => Element | null;
   /** Called once when the window reaches the last entry, for infinite lists. */
   onEndReached?: () => void;
+  /**
+   * How many items the list holds, when a key stands for several of them: a
+   * line of cards. The end of the list is then counted in items, so a page
+   * that only fills the last line still arms the next load.
+   */
+  itemCount?: number;
+  /** The last item under the key at an index, when `itemCount` is given. */
+  lastItemOf?: (index: number) => number;
   /** Finish with the window this slot produced. */
   children: (window: TWindow) => TNode;
 }
@@ -474,7 +495,8 @@ export interface SavedViewsSlotProps<TOptions = unknown> {
   labels: Pick<
     Required<TableLabels>,
     "savedViews" | "saveView" | "viewName" | "deleteView"
-  >;
+  > &
+    Pick<TableLabels, "savedViewsError">;
 }
 
 /**
@@ -583,6 +605,8 @@ export interface CellNavLiveSlotProps<
   matchKeys: ReadonlySet<string>;
   /** The active find match, when find is composed. */
   currentMatch: GridCell | null | undefined;
+  /** The find state `currentMatch` comes from. */
+  find?: Pick<FindInTableState, "open" | "query" | "walk">;
   /** Pin boundary the span-coverage walk respects. */
   pinOffset?: (key: string) => PinOffset | undefined;
   /** The table; receives grid focus. */
@@ -1090,6 +1114,14 @@ export interface GroupHeaderRowSlotProps<
   onToggleCollapse: (groupKey: string) => void;
   /** Load the next page of groups or rows. */
   onShowMore: (entry: { scope: "groups" | "rows"; groupKey?: string }) => void;
+  /**
+   * What the row's element carries for the window that measures it: the
+   * callback, and the row's place among the entries.
+   */
+  measured?: {
+    readonly measure: (element: Element | null) => void;
+    readonly index: number;
+  };
 }
 
 /**

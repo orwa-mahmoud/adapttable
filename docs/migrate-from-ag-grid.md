@@ -150,6 +150,7 @@ function PeopleGrid({ rows }: { rows: Person[] }) {
 import { DataTable } from "@adapttable/mui";
 import { bulkActions } from "@adapttable/mui/bulk-actions";
 import { columnMenu } from "@adapttable/mui/column-menu";
+import { filters } from "@adapttable/mui/filters";
 import { groupingPanel } from "@adapttable/mui/grouping-panel";
 
 function PeopleTable({ people }: { people: Person[] }) {
@@ -157,7 +158,12 @@ function PeopleTable({ people }: { people: Person[] }) {
     <DataTable
       data={people}
       rowKey={(r) => r.id}
-      features={[bulkActions([]), columnMenu(), groupingPanel()]}
+      features={[
+        filters([]), // runs the column `filter` declarations
+        bulkActions([]),
+        columnMenu(),
+        groupingPanel(),
+      ]}
       columns={[
         { key: "name", sortable: true },
         { key: "role" },

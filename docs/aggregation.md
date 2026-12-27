@@ -131,7 +131,9 @@ add Closed with Min or Max, or remove either.
   the current page. With grouping active the table renders every filtered
   row, and the footer totals all of them. It renders as a footer row
   aligned under its columns; `renderFooter` on a column replaces one of
-  its cells and receives the mapper's value as `value`.
+  its cells and receives the mapper's value as `value`. A mapper may read
+  your own state, such as a currency: in React a new function is a new total,
+  so keep it with `useCallback` when the table holds many rows.
 - **Group cells come from the columns.** A column's `aggregatable.default`
   calculates on every group with no mapper at all, on `grouping()` and
   `groupingPanel()` alike. `groupAggregates` in the grouping extras adds
@@ -174,7 +176,7 @@ aggregates on its number. Without `columns`, values come from the key's
 data path. `format(value, key)` shapes the result when it is computed.
 
 `@adapttable/react` exports `aggregate` typed for React cells, so it drops
-into `summaryRow` directly. `@adapttable/core` exports the same helper with
+into `summaryRow` directly. `@adapttable/core/grouping` exports the same helper with
 a framework-neutral cell type, for code that does not render React.
 
 A mapper built by `aggregate()` also tells the table what it computes. The
@@ -265,7 +267,8 @@ const median = (values: readonly unknown[]) => {
   `labels`; a custom label is yours to translate.
 - `calculate` runs in the browser. Leave it out for an operation only the
   backend can answer — the table then offers it only when the source lists
-  it in `supports.aggregateOperations`.
+  it in `supports.aggregateOperations`. It may read your own state, such as a
+  currency: a new function is asked again over the same rows.
 - `description` says what the operation means to anything reading the
   table rather than looking at it, such as an agent.
 
@@ -295,7 +298,7 @@ keys to those choices. They overlay the developer's setup and never
 replace it — an untouched table has no overrides and stays at its
 defaults, which still calculate.
 
-`resolveEffectiveAggregation` from `@adapttable/core` decides what one
+`resolveEffectiveAggregation` from `@adapttable/core/grouping` decides what one
 column shows, calculates and requests, in this order:
 
 1. a valid reader override, or a permitted suppression (`override`,

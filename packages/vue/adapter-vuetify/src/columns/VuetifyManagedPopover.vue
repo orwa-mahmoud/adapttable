@@ -65,13 +65,23 @@ const events = {
   onKeydown: keydown,
   "onClick:outside": () => close("outside"),
 };
+/**
+ * Moves the focus into the panel once, to its search field when it has one.
+ * Vuetify's own `autofocus` takes it again whenever the field scrolls in view.
+ */
 function focus(): void {
   const owner = props.control;
   const target = panel.value;
   if (!live || !owner.open || !owner.isCurrent() || !target) return;
   const focused = target.ownerDocument.activeElement;
-  if (focused === owner.anchor || focused === target.ownerDocument.body)
-    target.focus({ preventScroll: true });
+  if (focused !== owner.anchor && focused !== target.ownerDocument.body) return;
+  const search = target.querySelector<HTMLElement>(
+    '[data-adapttable-part="column-menu-search"]'
+  );
+  const field = search?.matches("input")
+    ? search
+    : search?.querySelector<HTMLElement>("input");
+  (field ?? target).focus({ preventScroll: true });
 }
 onBeforeUnmount(() => {
   live = false;

@@ -1,11 +1,4 @@
-import {
-  extendFeature,
-  FIND_BAR,
-  findButtonRender,
-  slotRender,
-  type StaticTableFeature,
-} from "@adapttable/react/adapter";
-import { findInTable as core } from "@adapttable/react/features";
+import { createAdapterFindInTableFeature } from "@adapttable/react/adapter";
 
 import { FindBar } from "./components/kitControls";
 import { FindButton } from "./components/toolbarExtras";
@@ -17,11 +10,7 @@ import { FindButton } from "./components/toolbarExtras";
  *
  * @public
  */
-export function findInTable(
-  options: { readonly button?: boolean } = {}
-): StaticTableFeature {
-  return extendFeature(core(), [
-    slotRender(FIND_BAR, (props) => <FindBar {...props} />),
-    ...(options.button === true ? [findButtonRender(FindButton)] : []),
-  ]);
-}
+export const findInTable = /* @__PURE__ */ createAdapterFindInTableFeature(
+  FindBar,
+  FindButton
+);

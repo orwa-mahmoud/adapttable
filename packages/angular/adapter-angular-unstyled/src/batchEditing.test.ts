@@ -3,11 +3,12 @@
  * on desktop rows and phone cards.
  */
 import type { AdaptTableFeature, ColumnDef } from "@adapttable/angular";
+import type { EditingOptions } from "@adapttable/angular/features";
 import { batchEditing } from "@adapttable/angular-unstyled/batch-editing";
 import { editing } from "@adapttable/angular-unstyled/editing";
 import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import { batchEditingTests } from "../../angular/test/kit/suites/batchEditing";
 import { kit } from "../testing/kit";
@@ -82,7 +83,6 @@ function changedValues(): string[] {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile()"
       [features]="features()"
     />
@@ -208,5 +208,13 @@ describe("batch editing (unstyled Angular)", () => {
     expect(all("batch-edit-bar")).toHaveLength(0);
     expect(editors()[0]!.value).toBe("Ship");
     expect(changedValues()).toEqual([]);
+  });
+});
+
+describe("batchEditing options", () => {
+  it("are the typed editing options, so a misspelled one is refused", () => {
+    expectTypeOf(batchEditing<Task>)
+      .parameter(1)
+      .toEqualTypeOf<EditingOptions<Task> | undefined>();
   });
 });

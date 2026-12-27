@@ -1,87 +1,21 @@
 import {
   PivotPanelChrome,
   type PivotPanelChromeProps,
-  type PivotPanelSlots,
+  pivotSlots,
   withProps,
 } from "@adapttable/vue/adapter";
-import { h } from "vue";
 
 import { arkButton } from "./controls/basic";
 import { arkSelect } from "./controls/select";
 
 export type PivotPanelProps = Omit<PivotPanelChromeProps, "slots">;
 
-const slots: PivotPanelSlots = {
-  Surface: ({ children, className, ...attrs }) =>
-    h("div", { ...attrs, class: ["adapttable-ark-ui-pivot", className] }, [
-      children,
-    ]),
-  Zone: ({ children, label, zone, ...attrs }) =>
-    h("fieldset", { ...attrs, "data-zone": zone }, [
-      h("legend", label),
-      children,
-    ]),
-  Field: ({
-    label,
-    aggregation,
-    onMoveUp,
-    onMoveDown,
-    onRemove,
-    moveUpLabel,
-    moveDownLabel,
-    removeLabel,
-    ...attrs
-  }) =>
-    h("div", attrs, [
-      h("span", label),
-      aggregation,
-      arkButton(
-        {
-          disabled: !onMoveUp,
-          "aria-label": `${moveUpLabel}: ${label}`,
-          onClick: onMoveUp,
-        },
-        moveUpLabel
-      ),
-      arkButton(
-        {
-          disabled: !onMoveDown,
-          "aria-label": `${moveDownLabel}: ${label}`,
-          onClick: onMoveDown,
-        },
-        moveDownLabel
-      ),
-      arkButton(
-        { "aria-label": `${removeLabel}: ${label}`, onClick: onRemove },
-        removeLabel
-      ),
-    ]),
-  Add: ({ label, options, onAdd }) =>
-    arkSelect({
-      attrs: { "aria-label": label, disabled: !options.length },
-      value: "",
-      options: [
-        { value: "", label },
-        ...options.map((item) => ({ value: item.key, label: item.label })),
-      ],
-      onChange: (value) => {
-        if (value) onAdd(value);
-      },
-    }),
-  Agg: ({ label, value, options, optionLabels, onChange }) =>
-    arkSelect({
-      attrs: { "aria-label": label },
-      value,
-      options: options.map((item) => ({
-        value: item,
-        label: optionLabels[item],
-      })),
-      onChange: (next) => {
-        const option = options.find((item) => item === next);
-        if (option) onChange(option);
-      },
-    }),
-};
+const slots = /* @__PURE__ */ pivotSlots(
+  arkButton,
+  ({ label, disabled, ...control }) =>
+    arkSelect({ ...control, attrs: { "aria-label": label, disabled } }),
+  "adapttable-ark-ui-pivot"
+);
 
 export const PivotPanel = /* @__PURE__ */ withProps(
   function PivotPanel(props: PivotPanelProps) {

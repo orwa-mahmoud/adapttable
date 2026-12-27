@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { CORE_MAIN_MOVES, REACT_MAIN_TO_ADAPTER } from "./migrateV4Moves";
+import { REMOVED_IN_V6 } from "./removedInV6.test-utils";
 
 /** Literal tables before the generator landed. */
 const CORE_MOVES_HASH =
@@ -50,7 +51,7 @@ describe("the v4 moves", () => {
       const entry = to.slice("@adapttable/core/".length);
       const served = exportedNames(`packages/shared/core/src/${entry}.ts`);
       expect(
-        names.filter((name) => !served.has(name)),
+        names.filter((name) => !served.has(name) && !REMOVED_IN_V6.has(name)),
         to
       ).toEqual([]);
       expect(

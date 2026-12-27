@@ -113,6 +113,24 @@ describe("native examples disclosure", () => {
     expect(disclosure.open).toBe(false);
     expect(document.activeElement).toBe(trigger);
   });
+  it("stays open for the same shortcuts in a new list, and closes for others", async () => {
+    const host = mount();
+    await settle();
+    await host.key(host.find("summary"), "ArrowDown");
+    const disclosure = host.find<HTMLDetailsElement>("details");
+    host.props.value = {
+      ...host.props.value,
+      items: host.props.value.items.map((item) => ({ ...item })),
+    };
+    await settle();
+    expect(disclosure.open).toBe(true);
+    host.props.value = {
+      ...host.props.value,
+      items: host.props.value.items.slice(1),
+    };
+    await settle();
+    expect(disclosure.open).toBe(false);
+  });
   it("closes on disabled replacement and outside pointer, and retires queued choices through replacement, KeepAlive and disposal", async () => {
     const host = mount();
     await settle();

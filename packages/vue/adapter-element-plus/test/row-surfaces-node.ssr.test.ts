@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import {
   extraRows,
@@ -29,8 +30,8 @@ describe("Element Plus row surface Node SSR", () => {
             columns: [{ key: "name" }],
             rowKey: (row) => row.id,
             forceMobile: mobile,
-            urlSync: false,
             features: [
+              cards(),
               rowPinning({
                 pinnedRowIds: { top: ["a"], bottom: [] },
                 onPinnedRowIdsChange: changed,

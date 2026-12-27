@@ -117,7 +117,16 @@ that needs a navigation guard.
 
 For history, compose `editHistory()` and `undoRedoButtons()` from `/editing`.
 History replays changes through the host; it does not turn the table into a row
-store. Multi-cell paste and fill can be recorded as one gesture.
+store. Multi-cell paste and fill are recorded as one gesture, and so is a row or
+batch save. Those go back cell by cell through `editing(onCellEdit)`, so compose
+it beside `rowEditing()` or `batchEditing()`: without it their saves are not
+recorded. A rejected save records nothing, and an undo the host rejects stays
+available.
+
+`editHistory({ depth, onChange })` keeps `depth` gestures, 50 by default.
+`onChange` receives the history when the table is created and whenever `canUndo`
+or `canRedo` changes: `undo()`, `redo()`, `clear()` and the two flags, for
+buttons of your own.
 
 ## Save multiple edited rows in one batch
 
@@ -203,7 +212,7 @@ or the [NG-ZORRO editing demo](https://adapttable.orwamahmoud.com/angular/demo/n
 
 ## Keyboard, mobile and incoming updates
 
-Double-click a cell to open its editor, or a single click with
+Double-click anywhere in a cell to open its editor, or a single click with
 `editing(handler, { editActivation: "click" })`. Keyboard grid navigation supplies an
 accessible route to editable cells; Enter commits, Escape cancels, and Tab
 commits and advances through the editing flow. Validation failures keep the

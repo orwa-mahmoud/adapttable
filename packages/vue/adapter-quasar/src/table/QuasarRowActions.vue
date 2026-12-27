@@ -2,6 +2,7 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
   type DataTableClassNames,
+  focusWasTaken,
   mergeVueAttrs,
   RowActionContent,
   rowActionIconOnly,
@@ -22,13 +23,27 @@ const props = defineProps<{
 const open = ref(false);
 const menu = ref<InstanceType<typeof QMenu> | null>(null);
 const triggerView = ref<Window | null>(null);
+let trigger: HTMLElement | null = null;
+let opener: HTMLElement | null = null;
+/** Quasar parks a pressed button's focus on a part inside it. */
+function opening() {
+  const active = document.activeElement;
+  opener =
+    active instanceof HTMLElement && trigger?.contains(active)
+      ? active
+      : trigger;
+}
+/** The button takes the focus at once, so what an action opens can hold it. */
+function returnFocus() {
+  if (!focusWasTaken(trigger, menu.value?.contentEl))
+    opener?.focus({ preventScroll: true });
+}
 const updatePosition = () => menu.value?.updatePosition();
 function clicked(event: MouseEvent) {
   event.stopPropagation();
   // QMenu portals its contents; its component $el is not the trigger's DOM.
-  triggerView.value =
-    (event.currentTarget as HTMLElement | null)?.ownerDocument.defaultView ??
-    null;
+  trigger = event.currentTarget as HTMLElement | null;
+  triggerView.value = trigger?.ownerDocument.defaultView ?? null;
 }
 watch(
   open,
@@ -71,17 +86,25 @@ function actionAttrs(action: RowActionControl<TRow>) {
     <QMenu
       ref="menu"
       v-model="open"
-      :class="classNames.rowActionsMenu"
+      no-refocus
+      :class="[classNames.rowActionsMenu, classNames.rowActionsList]"
       data-adapttable-part="row-actions-menu"
+      @before-show="opening"
       @show="updatePosition"
+      @before-hide="returnFocus"
     >
       <div class="adapttable-quasar-row-actions-menu">
         <QuasarButton
           v-for="action in controls"
           :key="action.key"
           :attrs="actionAttrs(action)"
-          :label="action.label"
-        />
+          :label="rowActionIconOnly(action) ? undefined : action.label"
+          ><template v-if="rowActionIconOnly(action)"
+            ><span class="q-mr-sm" aria-hidden="true"
+              ><RowActionContent :control="action" /></span
+            >{{ action.label }}</template
+          ></QuasarButton
+        >
       </div>
     </QMenu>
   </QuasarButton>

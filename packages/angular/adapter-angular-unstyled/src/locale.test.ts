@@ -38,7 +38,6 @@ const COLUMNS: ColumnDef<Person>[] = [
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [locale]="locale()"
       [searchDebounceMs]="0"
       [features]="features"
@@ -116,7 +115,6 @@ describe("the table's locale", () => {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [mobileBreakpoint]="1200"
     />
   `,

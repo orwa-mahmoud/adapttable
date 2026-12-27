@@ -25,6 +25,7 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
           data-adapttable-cdk-control
           type="button"
           data-adapttable-part="retry-button"
+          [disabled]="retrying()"
           (click)="retry()"
         >
           {{ labels().retry }}
@@ -43,4 +44,6 @@ export class AdaptErrorState {
    * list has nothing to re-fetch.
    */
   readonly retry = input<(() => void) | undefined>();
+  /** Whether a retry is on its way. */
+  readonly retrying = input(false);
 }

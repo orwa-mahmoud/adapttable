@@ -7,6 +7,7 @@
  * rest of the walk the attributes it adds to the root. Fills nest in feature
  * order; when two add the same attribute, the later one's value is used.
  */
+
 import { featureSlotKey, rowSlotKey } from "@adapttable/core/binding";
 import type { ReactNode } from "react";
 
@@ -113,7 +114,6 @@ export function RootRegion<TRow>({
   props,
   children,
 }: RootRegionProps<TRow>): ReactNode {
-  "use no memo";
   const fills = useSlotFills(TABLE_ROOT_REGION);
   const walk = (
     index: number,

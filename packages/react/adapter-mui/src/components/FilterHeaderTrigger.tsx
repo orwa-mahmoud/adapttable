@@ -2,14 +2,15 @@
 import { useHeaderFilterOverlay } from "@adapttable/react";
 import {
   type FilterHeaderControlProps,
-  filterLabel,
   hasActiveHeaderFilter,
+  headerFilterLabel,
 } from "@adapttable/react/adapter";
 import { IconButton, Paper, Popper } from "@mui/material";
 import { useId, useRef } from "react";
 
 import { FiltersIcon } from "../icons";
 import { AutoFilterForm } from "./AutoFilterForm";
+import { focusPanel } from "./focusPanel";
 
 export function FilterHeaderTrigger<TRow>(
   props: Readonly<FilterHeaderControlProps<TRow>>
@@ -17,11 +18,12 @@ export function FilterHeaderTrigger<TRow>(
   const active = hasActiveHeaderFilter(props);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
-  const label = filterLabel(props.def);
+  const label = headerFilterLabel(props.def, props.labels);
   const { open, setOpen, source, sessionProps } = useHeaderFilterOverlay(
     props,
     {
       nestedSelector: "[role='listbox'],.MuiMenu-root,.MuiPopover-root",
+      afterEscape: () => triggerRef.current?.focus(),
     }
   );
   return (
@@ -42,7 +44,7 @@ export function FilterHeaderTrigger<TRow>(
       </IconButton>
       <Popper
         open={open}
-        anchorEl={triggerRef.current}
+        anchorEl={() => triggerRef.current!}
         placement="bottom-start"
         role="presentation"
         style={{ zIndex: 1300 }}
@@ -51,12 +53,14 @@ export function FilterHeaderTrigger<TRow>(
             announce it as a tooltip, which may hold no controls. */}
         <Paper
           {...sessionProps}
+          ref={focusPanel}
+          tabIndex={-1}
           id={panelId}
           role="dialog"
           aria-label={label}
           elevation={8}
           data-adapttable-part="filter-header-cell"
-          sx={{ minWidth: "20rem", p: 1 }}
+          sx={{ minWidth: "20rem", p: 1, outline: 0 }}
         >
           <AutoFilterForm
             defs={[props.def]}

@@ -1,5 +1,14 @@
 /** Loading skeleton for the table and the card list. */
-import { HStack, Skeleton, Stack, VisuallyHidden } from "@chakra-ui/react";
+import {
+  type KitLoadingProps,
+  loadingLineWidth,
+} from "@adapttable/react/adapter";
+import { Card, Skeleton, Stack, Table, VisuallyHidden } from "@chakra-ui/react";
+
+/** One placeholder line, in a cell of the skeleton or of the table itself. */
+export const loadingLine = (width: string) => (
+  <Skeleton height="14px" width={width} />
+);
 
 /** Skeleton loading rows. */
 export function LoadingState({
@@ -7,19 +16,9 @@ export function LoadingState({
   columns,
   loadingLabel,
   mobile = false,
-}: Readonly<{
-  rows: number;
-  columns: number;
-  loadingLabel?: string;
-  mobile?: boolean;
-}>) {
-  const lineCount = mobile
-    ? Math.min(4, Math.max(columns, 1))
-    : Math.max(columns, 1);
-  const bars = () =>
-    Array.from({ length: lineCount }, (_, c) => (
-      <Skeleton key={c} height="14px" width={c === 0 ? "30%" : "20%"} />
-    ));
+}: Readonly<KitLoadingProps>) {
+  const columnKeys = Array.from({ length: Math.max(columns, 1) }, (_, c) => c);
+  const rowKeys = Array.from({ length: rows }, (_, r) => r);
   return (
     <Stack
       role="status"
@@ -29,21 +28,44 @@ export function LoadingState({
       data-testid="adapttable-loading"
     >
       {mobile ? (
-        <Stack data-adapttable-part="loading-cards">
-          {Array.from({ length: rows }, (_, r) => (
-            <Stack key={r} data-adapttable-part="loading-card">
-              {bars()}
-            </Stack>
+        <Stack data-adapttable-part="loading-cards" gap={3}>
+          {rowKeys.map((r) => (
+            <Card.Root
+              key={r}
+              variant="outline"
+              data-adapttable-part="loading-card"
+            >
+              <Card.Body gap={3} p={4}>
+                {columnKeys.slice(0, 4).map((c) => (
+                  <Skeleton key={c} height="14px" width={loadingLineWidth(c)} />
+                ))}
+              </Card.Body>
+            </Card.Root>
           ))}
         </Stack>
       ) : (
-        <Stack data-adapttable-part="loading-table">
-          {Array.from({ length: rows }, (_, r) => (
-            <HStack key={r} gap={4}>
-              {bars()}
-            </HStack>
-          ))}
-        </Stack>
+        <Table.Root aria-hidden="true" data-adapttable-part="loading-table">
+          <Table.Header>
+            <Table.Row>
+              {columnKeys.map((c) => (
+                <Table.ColumnHeader key={c}>
+                  <Skeleton height="14px" width={loadingLineWidth(c)} />
+                </Table.ColumnHeader>
+              ))}
+            </Table.Row>
+          </Table.Header>
+          <Table.Body>
+            {rowKeys.map((r) => (
+              <Table.Row key={r}>
+                {columnKeys.map((c) => (
+                  <Table.Cell key={c}>
+                    {loadingLine(loadingLineWidth(c))}
+                  </Table.Cell>
+                ))}
+              </Table.Row>
+            ))}
+          </Table.Body>
+        </Table.Root>
       )}
       {loadingLabel ? <VisuallyHidden>{loadingLabel}</VisuallyHidden> : null}
     </Stack>

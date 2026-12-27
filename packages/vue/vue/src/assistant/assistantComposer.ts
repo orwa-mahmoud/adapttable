@@ -8,12 +8,13 @@ import {
   assistantIsBusy,
   assistantIsUsable,
   assistantMicIcon,
+  isComposingKey,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
 import { h } from "vue";
 
 import { withProps } from "../functionalProps";
-import { assistantIcon } from "./assistantIcon";
+import { coreIcon } from "../layout/coreIcon";
 import type { TableAssistantProps, TableAssistantSlots } from "./contracts";
 
 const ASSISTANT_GROUPS = [ASSISTANT_LABELS] as const;
@@ -23,12 +24,11 @@ type MenuItems = Parameters<TableAssistantSlots["Menu"]>[0]["items"];
 type Assistant = TableAssistantProps["assistant"];
 
 /**
- * The examples menu's items and handler stay the same values while the
- * host's suggestions and assistant do, so a kit's menu, which closes when its
- * list or handler changes, stays open across every other re-render.
+ * The examples menu's items stay the same value while the host's suggestions
+ * do, so a kit's menu, which closes when its list changes, stays open across
+ * every other re-render.
  */
 const menuItemsFor = new WeakMap<Suggestions, MenuItems>();
-const selectFor = new WeakMap<Assistant, (id: string) => void>();
 function examplesItems(suggestions: Suggestions): MenuItems {
   let items = menuItemsFor.get(suggestions);
   if (!items) {
@@ -40,32 +40,32 @@ function examplesItems(suggestions: Suggestions): MenuItems {
   }
   return items;
 }
-function examplesSelect(assistant: Assistant): (id: string) => void {
-  let select = selectFor.get(assistant);
-  if (!select) {
-    select = (id) => {
-      void assistant.runSuggestion(id);
-    };
-    selectFor.set(assistant, select);
-  }
-  return select;
-}
 export interface AssistantComposerProps extends Pick<
   TableAssistantProps,
   "assistant" | "speech" | "labels"
 > {
   readonly slots: TableAssistantSlots;
   readonly onSend?: () => void;
+  /** Runs an example; the same function while the assistant runs them the same way. */
+  readonly onExample: (id: string) => void;
+}
+/** Whether a turn is under way, which the composer offers to stop. */
+export function assistantTakesTurn(assistant: Assistant): boolean {
+  return (
+    assistantComposerState(assistant).busy ?? assistantIsBusy(assistant.status)
+  );
 }
 function speechButton(props: AssistantComposerProps, usable: boolean) {
   const speech = props.speech;
   if (!speech?.available) return null;
   const copy = resolveFeatureLabels(props.labels, ASSISTANT_GROUPS);
   const listening = speech.state.status === "listening";
+  const label = listening ? copy.assistantVoiceStop : copy.assistantVoiceStart;
   return props.slots.Button({
-    label: listening ? copy.assistantVoiceStop : copy.assistantVoiceStart,
+    label,
+    tooltip: label,
     part: "assistant-voice",
-    icon: assistantIcon(assistantMicIcon(listening)),
+    icon: coreIcon(assistantMicIcon(listening)),
     iconOnly: true,
     variant: listening ? "primary" : "subtle",
     disabled: !usable && !listening,
@@ -77,7 +77,10 @@ export const AssistantComposer = /* @__PURE__ */ withProps(
     const { assistant, speech, slots } = props;
     const copy = resolveFeatureLabels(props.labels, ASSISTANT_GROUPS);
     const composer = assistantComposerState(assistant);
-    const busy = composer.busy ?? assistantIsBusy(assistant.status);
+    const busy = assistantTakesTurn(assistant);
+    const sendLabel = composer.answering
+      ? copy.assistantAnswerSend
+      : copy.assistantSend;
     const usable = assistantIsUsable(assistant.status);
     const listening = speech?.state.status === "listening";
     const onSend = props.onSend ?? composer.send;
@@ -134,11 +137,11 @@ export const AssistantComposer = /* @__PURE__ */ withProps(
               ? slots.Menu({
                   label: copy.assistantExamples,
                   part: "assistant-examples-menu",
-                  icon: assistantIcon(ASSISTANT_EXAMPLES_ICON),
+                  icon: coreIcon(ASSISTANT_EXAMPLES_ICON),
                   disabled: !usable || busy,
                   maxHeight: "min(22em, 50vh)",
                   items: examplesItems(assistant.suggestions),
-                  onSelect: examplesSelect(assistant),
+                  onSelect: props.onExample,
                 })
               : null,
             h(
@@ -168,7 +171,7 @@ export const AssistantComposer = /* @__PURE__ */ withProps(
                     if (
                       event.key !== "Enter" ||
                       event.shiftKey ||
-                      event.isComposing
+                      isComposingKey(event)
                     )
                       return;
                     event.preventDefault();
@@ -194,18 +197,18 @@ export const AssistantComposer = /* @__PURE__ */ withProps(
             busy
               ? slots.Button({
                   label: copy.assistantStop,
+                  tooltip: copy.assistantStop,
                   part: "assistant-stop",
-                  icon: assistantIcon(ASSISTANT_STOP_ICON),
+                  icon: coreIcon(ASSISTANT_STOP_ICON),
                   iconOnly: true,
                   variant: "secondary",
                   onClick: assistant.stop,
                 })
               : slots.Button({
-                  label: composer.answering
-                    ? copy.assistantAnswerSend
-                    : copy.assistantSend,
+                  label: sendLabel,
+                  tooltip: sendLabel,
                   part: "assistant-send",
-                  icon: assistantIcon(ASSISTANT_SEND_ICON),
+                  icon: coreIcon(ASSISTANT_SEND_ICON),
                   iconOnly: true,
                   variant: "primary",
                   disabled: !usable || !assistant.draft.trim(),
@@ -227,5 +230,5 @@ export const AssistantComposer = /* @__PURE__ */ withProps(
       ]
     );
   },
-  ["assistant", "speech", "labels", "slots", "onSend"]
+  ["assistant", "speech", "labels", "slots", "onSend", "onExample"]
 );

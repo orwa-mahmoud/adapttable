@@ -53,7 +53,6 @@ const item = (label: string) =>
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="features"
     />
@@ -109,6 +108,20 @@ function openOn(target: HTMLElement): void {
 }
 
 describe("context menu (unstyled Angular)", () => {
+  it("pins a column from its header and lets it go", async () => {
+    const fixture = await mount();
+    const choose = async (label: string) => {
+      openOn(part("header-cell")!);
+      await fixture.whenStable();
+      item(label)!.click();
+      await fixture.whenStable();
+    };
+    await choose("Pin to start");
+    expect(part("header-cell")?.style.position).toBe("sticky");
+    await choose("Unpin");
+    expect(part("header-cell")?.style.position).not.toBe("sticky");
+  });
+
   it("opens on a header, walks, and sorts", async () => {
     const fixture = await mount();
     expect(part("context-menu")).toBeNull();
@@ -116,7 +129,9 @@ describe("context menu (unstyled Angular)", () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(part("context-menu-anchor")).not.toBeNull();
-    expect(part("context-menu")?.getAttribute("role")).toBe("menu");
+    const menu = part("context-menu");
+    expect(menu?.getAttribute("role")).toBe("menu");
+    expect([menu?.style.left, menu?.style.top]).toEqual(["20px", "30px"]);
     expect(item("Sort ascending")).toBeTruthy();
     expect(document.activeElement).toBe(item("Sort ascending"));
     part("context-menu")!.dispatchEvent(
@@ -196,6 +211,57 @@ describe("context menu (unstyled Angular)", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(writeText).toHaveBeenCalled();
     expect(host.cut).toHaveBeenCalledOnce();
+
+    writeText.mockClear();
+    openOn(part("cell")!);
+    await fixture.whenStable();
+    item("Copy")!.click();
+    await vi.waitFor(() => {
+      expect(writeText).toHaveBeenCalledExactlyOnceWith("Ada");
+    });
+    expect(host.cut).toHaveBeenCalledOnce();
+    fixture.destroy();
+  });
+
+  it("hides the column the menu was opened on", async () => {
+    const fixture = await mount();
+    openOn(part("header-cell")!);
+    await fixture.whenStable();
+    item("Hide column")!.click();
+    await fixture.whenStable();
+    expect(part("header-cell")).toBeNull();
+    fixture.destroy();
+  });
+
+  it("opens under a held finger, not one that scrolls or lifts", async () => {
+    const fixture = await mount();
+    const touch = (type: string, clientY: number) =>
+      part("cell")!.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          pointerType: "touch",
+          clientX: 20,
+          clientY,
+        })
+      );
+    const held = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 520));
+      await fixture.whenStable();
+      return part("context-menu");
+    };
+    touch("pointerdown", 30);
+    touch("pointermove", 80);
+    expect(await held()).toBeNull();
+    touch("pointerdown", 30);
+    touch("pointerup", 30);
+    expect(await held()).toBeNull();
+    // The browser took the finger to scroll the page.
+    touch("pointerdown", 30);
+    touch("pointercancel", 30);
+    expect(await held()).toBeNull();
+
+    touch("pointerdown", 30);
+    expect((await held())?.style.top).toBe("30px");
     fixture.destroy();
   });
 
@@ -207,7 +273,6 @@ describe("context menu (unstyled Angular)", () => {
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="false"
           [features]="features"
         />
@@ -254,7 +319,6 @@ describe("context menu (unstyled Angular)", () => {
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="false"
         />
       `,
@@ -279,6 +343,66 @@ describe("context menu (unstyled Angular)", () => {
     header.dispatchEvent(event);
     fixture.detectChanges();
     expect(event.defaultPrevented).toBe(false);
+    expect(part("context-menu")).toBeNull();
+    fixture.destroy();
+  });
+
+  it("acts on the row as it is now, and closes when the row is gone", async () => {
+    @Component({
+      imports: [AdaptDataTable],
+      template: `
+        <adapt-data-table
+          [data]="rows()"
+          [columns]="columns"
+          [rowKey]="rowKey"
+          [forceMobile]="false"
+          [features]="features"
+        />
+      `,
+    })
+    class Live {
+      readonly rows = signal(ROWS);
+      readonly columns = COLUMNS;
+      readonly rowKey = (row: Row) => row.id;
+      readonly opened = vi.fn();
+      readonly features = [
+        contextMenu<Row>({
+          items: (target) => [
+            {
+              key: "open",
+              label: "Open",
+              onSelect: () => {
+                this.opened(target.kind === "header" ? undefined : target.row);
+              },
+            },
+          ],
+        }),
+      ];
+    }
+
+    const fixture = TestBed.createComponent(Live);
+    document.body.append(fixture.nativeElement);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const host = fixture.componentInstance;
+    openOn(part("cell")!);
+    await fixture.whenStable();
+    const renamed = { id: "1", name: "Ada Lovelace" };
+    host.rows.set([renamed, ROWS[1]!]);
+    await fixture.whenStable();
+    item("Open")!.click();
+    expect(host.opened).toHaveBeenCalledExactlyOnceWith(renamed);
+
+    await fixture.whenStable();
+    openOn(part("cell")!);
+    await fixture.whenStable();
+    expect(part("context-menu")).not.toBeNull();
+    host.rows.set([ROWS[1]!]);
+    await fixture.whenStable();
+    expect(part("context-menu")).toBeNull();
+    // A row that comes back does not bring the menu back with it.
+    host.rows.set([renamed, ROWS[1]!]);
+    await fixture.whenStable();
     expect(part("context-menu")).toBeNull();
     fixture.destroy();
   });

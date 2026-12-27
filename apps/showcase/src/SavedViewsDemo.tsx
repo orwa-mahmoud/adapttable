@@ -6,7 +6,7 @@ import { savedViews as mantineSavedViews } from "@adapttable/mantine/saved-views
 import { savedViews as muiSavedViews } from "@adapttable/mui/saved-views";
 import { savedViews as radixSavedViews } from "@adapttable/radix/saved-views";
 import { useSavedViews, type UseSavedViewsOptions } from "@adapttable/react";
-import type { TableFeature } from "@adapttable/react/features";
+import { type TableFeature, urlState } from "@adapttable/react/features";
 import { savedViews as shadcnSavedViews } from "@adapttable/shadcn/saved-views";
 import { savedViews as unstyledSavedViews } from "@adapttable/unstyled/saved-views";
 import { Suspense, useMemo, useState } from "react";
@@ -141,11 +141,12 @@ export function SavedViewsDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
                 data={rosterFor("saved-views")}
                 columns={BASE_COLUMNS}
                 rowKey={(row) => row.id}
-                urlKey={SAVED_VIEWS_URL_KEY}
-                urlAdapter={session}
                 defaultColumnLayout={layoutFor("saved-views")}
                 // The feature owns both the views menu and its runtime state.
-                features={[kitSavedViewsFeature(adapter, savedViewsOptions)]}
+                features={[
+                  urlState({ key: SAVED_VIEWS_URL_KEY, adapter: session }),
+                  kitSavedViewsFeature(adapter, savedViewsOptions),
+                ]}
                 labels={getLabels(initialDemoLocale())}
                 classNames={classNames}
               />

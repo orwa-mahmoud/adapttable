@@ -52,9 +52,13 @@ function observation(patch: Partial<AgentObservation> = {}): AgentObservation {
     columns: COLUMNS,
     source: SOURCE,
     writePolicy: "allow",
+    // Nobody is there to confirm a write, so this worker stages each one for a
+    // person to look at. A write that should ask first takes `onApprove`.
+    approval: "never",
+    commit: "stage",
     hasPagination: true,
-    hasSearch: true,
-    hasSort: true,
+    hasSearch: false,
+    hasSort: false,
     hasFilters: false,
     hasExport: false,
     hasEdit: true,
@@ -70,21 +74,21 @@ function observation(patch: Partial<AgentObservation> = {}): AgentObservation {
 
 const proposals: unknown[] = [];
 
-function applyFor(commit: "stage" | "immediate"): AgentApply {
-  return {
-    setPage: (page) => {
-      console.log(`apply.setPage(${page})`);
-    },
-    editCells: (edits) => {
-      const record = { commit, edits };
-      if (commit === "stage") {
-        proposals.push(record);
-        return { staged: true, edits };
-      }
-      return { committed: true, edits };
-    },
-  };
-}
+const apply: AgentApply = {
+  // Find the row in your own store here; a key it does not know throws.
+  resolveRow: (ref) => {
+    if ("rowKey" in ref) return { rowKey: ref.rowKey, scope: "visible" };
+    throw new Error("this worker addresses rows by key");
+  },
+  setPage: (page) => {
+    console.log(`apply.setPage(${page})`);
+  },
+  // `commit: "stage"` brings every edit here. With `commit: "immediate"` the
+  // session calls `editCells` instead.
+  stageCells: (edits) => {
+    proposals.push(edits);
+  },
+};
 
 export async function runServerAgentExample(): Promise<void> {
   let revision = 1;
@@ -95,7 +99,7 @@ export async function runServerAgentExample(): Promise<void> {
         featureIds: ["editing"],
         hasEdit: true,
       }),
-    apply: applyFor("stage"),
+    apply,
   });
 
   console.log(

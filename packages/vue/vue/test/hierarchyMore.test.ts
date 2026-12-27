@@ -4,6 +4,7 @@ import { createApp, createSSRApp, effectScope, h, shallowRef } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import type { ColumnDef } from "../src/columnDef";
+import { cards } from "../src/features/cards";
 import { grouping } from "../src/features/grouping";
 import {
   cellSpan,
@@ -20,9 +21,9 @@ import {
   GroupRowChrome,
   type GroupRowChromeProps,
 } from "../src/grouping/groupRowChrome";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
 import { useLazyChildren } from "../src/tree/lazyChildren";
@@ -49,7 +50,7 @@ const columns: readonly ColumnDef<Row>[] = [
       `Total ${typeof value === "number" ? value : ""}`,
   },
 ];
-const base = { data, columns, rowKey: (row: Row) => row.id, urlSync: false };
+const base = { data, columns, rowKey: (row: Row) => row.id };
 function slots(): TableChromeSlots<Row> {
   return {
     SortButton: ({ attrs }) => h("button", attrs),
@@ -225,6 +226,7 @@ it("renders mobile groups, footer aggregates, empty slots and required controls"
     useDataTableShell({
       ...base,
       features: [
+        cards(),
         selection(),
         grouping<Row>("team", {
           groupFooters: true,
@@ -350,6 +352,40 @@ it("safely replaces lazy loaders and ignores settlement after disposal", async (
   enabled.value = false;
   state.value.loadIfNeeded(required(data[2]));
   expect(failed).toHaveBeenCalledTimes(1);
+  scope.stop();
+});
+it("follows a load through a render that hands over another loader", async () => {
+  const scope = effectScope();
+  let reject!: (reason: Error) => void;
+  const load = vi.fn(
+    () =>
+      new Promise<void>((_resolve, no) => {
+        reject = no;
+      })
+  );
+  const next = vi.fn();
+  const onLoadFailed = vi.fn();
+  const callback = shallowRef<(row: Row) => Promise<void> | void>(load);
+  const state = scope.run(() =>
+    useLazyChildren<Row>(() => ({
+      onLoadChildren: callback.value,
+      hasLoadedChildren: () => false,
+      getRowId: (row) => row.id,
+      onLoadFailed,
+    }))
+  )!;
+  const row = required(data[0]);
+  state.value.loadIfNeeded(row);
+  callback.value = next;
+  expect([...state.value.loadingIds]).toEqual([row.id]);
+  state.value.loadIfNeeded(row);
+  expect(next).not.toHaveBeenCalled();
+  reject(new Error("offline"));
+  await vi.waitFor(() => expect(state.value.loadingIds.size).toBe(0));
+  expect([...state.value.failedIds]).toEqual([row.id]);
+  expect(onLoadFailed).toHaveBeenCalledOnce();
+  state.value.loadIfNeeded(row);
+  expect(next).toHaveBeenCalledOnce();
   scope.stop();
 });
 it("removes empty tree/detail models and supports nested fallback content", async () => {

@@ -3,11 +3,11 @@ import {
   rowActions as bindingRowActions,
   rowPinning as bindingRowPinning,
 } from "@adapttable/vue/features";
-import ui from "@nuxt/ui/vue-plugin";
 import { describe, expect, it, vi } from "vitest";
-import { createApp, h } from "vue";
+import { h } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { rowActions } from "../src/row-actions";
 import { rowPinning } from "../src/row-pinning";
 import {
@@ -35,7 +35,6 @@ function table(options: {
       data,
       columns: [{ key: "name", header: "Name" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       searchable: false,
       forceMobile: options.mobile ?? false,
       rowActionsLayout: options.layout,
@@ -45,6 +44,7 @@ function table(options: {
         actionButton: "custom-action",
       },
       features: [
+        cards(),
         rowActions<Row>([
           { key: "view", label: "View", onClick: options.view ?? vi.fn() },
           {
@@ -155,13 +155,26 @@ describe("Nuxt UI row actions", () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
   });
 
+  it("leaves the menu on Tab without running an action", async () => {
+    const view = vi.fn();
+    const { host } = table({ layout: "menu", view });
+    await tick();
+    const trigger = find<HTMLButtonElement>(host, part("row-actions-trigger"));
+    trigger.focus();
+    trigger.click();
+    await vi.waitFor(() => expect(document.activeElement).toBe(menuItems()[0]));
+    await key(document.activeElement!, "Tab");
+    await vi.waitFor(() => expect(menuItems()).toHaveLength(0));
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(view).not.toHaveBeenCalled();
+  });
+
   it("puts pin controls in the same menu", async () => {
     const { host } = mountNuxt(() =>
       h(DataTable<Row>, {
         data,
         columns: [{ key: "name", header: "Name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         searchable: false,
         forceMobile: false,
         rowActionsLayout: "menu",
@@ -180,38 +193,32 @@ describe("Nuxt UI row actions", () => {
   });
 
   it.each([
-    ["actions", () => bindingRowActions<Row>([{ key: "view", label: "View" }])],
-    ["pinning", () => bindingRowPinning()],
+    [
+      "rowActions",
+      () => bindingRowActions<Row>([{ key: "view", label: "View" }]),
+    ],
+    ["rowPinning", () => bindingRowPinning()],
   ] as const)(
-    "requires the kit's own row %s feature",
-    async (_name, feature) => {
-      const errors: unknown[] = [];
-      const host = document.createElement("div");
-      document.body.append(host);
-      const app = createApp({
-        render: () =>
-          h(DataTable<Row>, {
-            data,
-            columns: [{ key: "name" }],
-            rowKey: (row) => row.id,
-            urlSync: false,
-            searchable: false,
-            forceMobile: false,
-            features: [feature()],
-          }),
-      }).use(ui);
-      app.config.errorHandler = (error) => {
-        errors.push(error);
-      };
-      app.mount(host);
+    "names the kit's own feature for the binding's %s",
+    async (name, feature) => {
+      const warn = vi
+        .spyOn(console, "warn")
+        .mockImplementation(() => undefined);
+      const { host } = mountNuxt(() =>
+        h(DataTable<Row>, {
+          data,
+          columns: [{ key: "name" }],
+          rowKey: (row) => row.id,
+          forceMobile: false,
+          features: [feature()],
+        })
+      );
       await tick();
-      app.unmount();
-      host.remove();
-      expect(errors.length).toBeGreaterThan(0);
-      for (const error of errors)
-        expect(error instanceof Error ? error.message : error).toBe(
-          "AdaptTable: Nuxt UI row actions require rowActions() or rowPinning() from @adapttable/nuxt-ui."
-        );
+      expect(host.querySelectorAll("[data-row-id]")).toHaveLength(data.length);
+      expect(host.querySelector(part("action-button"))).toBeNull();
+      const said = warn.mock.calls.flat().join(" ");
+      warn.mockClear();
+      expect(said).toContain(`\`${name}()\``);
     }
   );
 });

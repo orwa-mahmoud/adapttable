@@ -7,6 +7,7 @@ import {
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
+import { dateFilterControls } from "./dateFilterControls";
 import VuetifyBasicFilterField from "./VuetifyBasicFilterField.vue";
 import VuetifyChecklistField from "./VuetifyChecklistField.vue";
 
@@ -16,7 +17,11 @@ const Render = () =>
   filterWidgetKind(props.def, props.registry ?? defaultFilterRegistry) ===
   "checklist"
     ? h(VuetifyChecklistField<TRow>, { ...props })
-    : h(VuetifyBasicFilterField<TRow>, { ...props, parts: FILTER_FIELD_PARTS });
+    : h(VuetifyBasicFilterField<TRow>, {
+        ...props,
+        parts: FILTER_FIELD_PARTS,
+        draw: dateFilterControls,
+      });
 const renderProps: string[] = [];
 Render.props = renderProps;
 </script>

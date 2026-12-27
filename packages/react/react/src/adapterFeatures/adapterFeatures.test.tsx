@@ -1,8 +1,11 @@
+import { filterEngineForWidgets } from "@adapttable/core/binding";
 import { render, screen } from "@testing-library/react";
 import { isValidElement, type ReactNode } from "react";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 import { bulkActions, savedViews } from "../features/factories";
+import { useFeatureState } from "../features/featureState";
+import { FILTER_ENGINE } from "../features/filterEngineKey";
 import { filters as coreFilters } from "../features/filters";
 import { grouping as coreGrouping } from "../features/grouping";
 import {
@@ -11,6 +14,7 @@ import {
   slotRender,
 } from "../features/providers";
 import {
+  ACTIVE_FILTER_CHIPS,
   COMMAND_PALETTE_LIVE,
   ROW_EDIT_ACTIONS,
   SIDE_PANEL,
@@ -23,8 +27,12 @@ import { createAdapterAgentApprovalFeature } from "./agentApproval";
 import { createAdapterCommandPaletteFeature } from "./commandPalette";
 import { createAdapterContextMenuFeature } from "./contextMenu";
 import { createAdapterEditingFeatures } from "./editing";
+import { createAdapterExportCsvFeature } from "./exportCsv";
 import { ContextMenuLiveGate, OptionalSidePanel } from "./featureRoot";
-import { createAdapterFiltersFeature } from "./filters";
+import {
+  createAdapterFiltersFeature,
+  createAdapterFiltersFeatureOn,
+} from "./filters";
 import { createAdapterGroupingFeature } from "./grouping";
 import { createAdapterGroupingPanelFeature } from "./groupingPanel";
 import { createAdapterRowDetailFeatures } from "./rowDetail";
@@ -70,9 +78,14 @@ describe("adapter feature assembly", () => {
 
     // Row controls draw only while row editing is armed, so only row editing
     // fills them; each mode adds its own stage and cell.
-    expect(renderSlots(editing)).toEqual(["editing-live", "editable-cell"]);
+    expect(renderSlots(editing)).toEqual([
+      "editing-live",
+      "feature-notices",
+      "editable-cell",
+    ]);
     expect(renderSlots(rowEditing)).toEqual([
       "editing-live",
+      "feature-notices",
       "row-editing-stage",
       "row-edit-cell",
       "editable-cell",
@@ -80,6 +93,7 @@ describe("adapter feature assembly", () => {
     ]);
     expect(renderSlots(batch)).toEqual([
       "editing-live",
+      "feature-notices",
       "batch-editing-stage",
       "batch-edit-cell",
       "table-bars",
@@ -135,8 +149,9 @@ describe("adapter feature assembly", () => {
     expect(renderSlots(features.undoRedoButtons())).toEqual([]);
   });
 
-  it("keeps filter state providers while adding all four kit surfaces", () => {
+  it("keeps filter state providers while adding all five kit surfaces", () => {
     const filters = createAdapterFiltersFeature({
+      FiltersControl: KitComponent,
       FiltersForm: KitComponent,
       ActiveFilterChips: KitComponent,
       FilterDrawer: KitComponent,
@@ -151,18 +166,58 @@ describe("adapter feature assembly", () => {
       "filter-chips-live",
       "table-bars",
       "table-overlays",
+      "filters-control",
       "filters-form",
       "active-filter-chips",
       "filter-drawer",
       "filter-popover",
     ]);
     expectKitRenders(feature, [
+      "filters-control",
       "filters-form",
       "active-filter-chips",
       "filter-drawer",
       "filter-popover",
     ]);
     expectTypeOf(feature).toEqualTypeOf<TableFeature<{ id: string }>>();
+  });
+
+  it("runs a kit's filters on the engine it is given", () => {
+    const engine = filterEngineForWidgets([]);
+    const filters = createAdapterFiltersFeatureOn(
+      {
+        FiltersControl: KitComponent,
+        FiltersForm: KitComponent,
+        ActiveFilterChips: () => <i>chips</i>,
+        FilterDrawer: KitComponent,
+        FilterPopover: KitComponent,
+      },
+      engine
+    );
+    function Engine() {
+      return useFeatureState(FILTER_ENGINE) === engine ? <b>own</b> : null;
+    }
+    render(
+      featureTree(
+        [filters<{ id: string }>([{ key: "id", type: "text", label: "Id" }])],
+        <>
+          <Engine />
+          <FeatureSlot slot={ACTIVE_FILTER_CHIPS} props={{} as never} />
+        </>
+      )
+    );
+    expect(screen.getByText("own")).toBeInTheDocument();
+    expect(screen.getByText("chips")).toBeInTheDocument();
+  });
+
+  it("turns the export on when it is composed without options", () => {
+    const exportCsv = createAdapterExportCsvFeature(KitComponent);
+    expect(applyTableFeatures({ features: [exportCsv()] })).toMatchObject({
+      exportCsv: true,
+    });
+    expect(applyTableFeatures({ features: [exportCsv(false)] })).toMatchObject({
+      exportCsv: false,
+    });
   });
 
   it("binds grouping, expansion and reorder without replacing core state", () => {
@@ -181,6 +236,7 @@ describe("adapter feature assembly", () => {
     const groupingFeature = grouping("team");
     expect(renderSlots(groupingFeature)).toEqual([
       "grouping-live",
+      "feature-notices",
       "group-header-row",
       "group-header-card",
     ]);
@@ -204,6 +260,7 @@ describe("adapter feature assembly", () => {
     expect(reorderFeature.provider).toBeDefined();
     expect(renderSlots(reorderFeature)).toEqual([
       "table-announcers",
+      "table-runtime",
       "row-reorder-handle",
       "row-reorder-buttons",
       "row-reorder-announcer",
@@ -226,6 +283,7 @@ describe("adapter feature assembly", () => {
     expect(renderSlots(feature)).toEqual([
       "grouping-live",
       "table-main",
+      "table-runtime",
       "group-header-row",
       "group-header-card",
       "grouping-panel",
@@ -352,6 +410,9 @@ describe("adapter feature assembly", () => {
 
   it("builds the standard preset from the families and adds only options", () => {
     const standardFeatures = createAdapterStandardFeatures({
+      cards: () => ({ id: "cards" }),
+      search: () => ({ id: "search" }),
+      urlState: () => ({ id: "url-state" }),
       columnMenu: () => ({ id: "column-menu" }),
       densityChooser: () => ({ id: "density" }),
       exportCsv: () => ({ id: "export-csv" }),
@@ -368,8 +429,11 @@ describe("adapter feature assembly", () => {
       savedViews,
     });
 
-    // The column-layout family, the other fixed members, then header filters.
+    // The cards, the search field, the address, the column-layout family, the other fixed members, then header filters.
     expect(standardFeatures().map((feature) => feature.id)).toEqual([
+      "cards",
+      "search",
+      "url-state",
       "column-menu",
       "resizable-columns",
       "fit-columns",
@@ -389,6 +453,9 @@ describe("adapter feature assembly", () => {
         savedViews: { storageKey: "views" },
       }).map((feature) => feature.id)
     ).toEqual([
+      "cards",
+      "search",
+      "url-state",
       "column-menu",
       "resizable-columns",
       "fit-columns",
@@ -404,5 +471,9 @@ describe("adapter feature assembly", () => {
       "header-filters",
       "saved-views",
     ]);
+    // A table that keeps its view in memory asks for no address.
+    expect(
+      standardFeatures({ urlState: false }).map((feature) => feature.id)
+    ).not.toContain("url-state");
   });
 });

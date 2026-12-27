@@ -26,7 +26,6 @@ it("opening a native header disclosure does not select its data column", async (
         { id: "2", name: "Grace" },
       ],
       rowKey: (row) => row.id,
-      urlSync: false,
       columns: [
         {
           key: "name",
@@ -85,7 +84,6 @@ it("changing a compact header checkbox through its label does not select its dat
         { id: "2", name: "Grace" },
       ],
       rowKey: (row) => row.id,
-      urlSync: false,
       columns: [
         {
           key: "name",
@@ -128,7 +126,6 @@ it.each(["summary", "label"] as const)(
       h(DataTable<Row>, {
         data: [{ id: "1", name: "Ada" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         columns: [
           {
             key: "name",

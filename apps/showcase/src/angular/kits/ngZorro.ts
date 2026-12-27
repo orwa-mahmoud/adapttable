@@ -14,9 +14,11 @@ import {
 } from "@adapttable/ng-zorro/assistant";
 import { batchEditing } from "@adapttable/ng-zorro/batch-editing";
 import { bulkActions } from "@adapttable/ng-zorro/bulk-actions";
+import { cards } from "@adapttable/ng-zorro/cards";
 import { cellNavigation } from "@adapttable/ng-zorro/cell-navigation";
 import { cellSpan } from "@adapttable/ng-zorro/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/ng-zorro/column-groups";
+import { columnLayout } from "@adapttable/ng-zorro/column-layout";
 import { columnMenu } from "@adapttable/ng-zorro/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/ng-zorro/column-selection";
 import { commandPalette } from "@adapttable/ng-zorro/command-palette";
@@ -48,11 +50,13 @@ import {
   AdaptSavedViewsPanel,
   savedViews,
 } from "@adapttable/ng-zorro/saved-views";
+import { search } from "@adapttable/ng-zorro/search";
 import { selection } from "@adapttable/ng-zorro/selection";
 import { selectionStats } from "@adapttable/ng-zorro/selection-stats";
 import { sidePanel } from "@adapttable/ng-zorro/side-panel";
 import { statusBar } from "@adapttable/ng-zorro/status-bar";
 import { tree } from "@adapttable/ng-zorro/tree";
+import { urlState } from "@adapttable/ng-zorro/url-state";
 import { virtualize } from "@adapttable/ng-zorro/virtualize";
 import { DOCUMENT } from "@angular/common";
 import {
@@ -170,10 +174,14 @@ export const kit = {
   connectionField: ShowcaseConnectionField,
   assistantSelect: AdaptAssistantLanguageChip,
   savedViewsPanel: AdaptSavedViewsPanel,
+  cards,
+  search,
+  urlState,
   bulkActions,
   cellNavigation,
   cellSpan,
   collapsibleColumnGroups,
+  columnLayout,
   columnMenu,
   columnSelectionCheckbox,
   densityChooser,

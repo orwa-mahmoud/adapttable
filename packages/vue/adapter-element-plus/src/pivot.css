@@ -18,3 +18,10 @@
   align-items: center;
   gap: 0.375rem;
 }
+/* A measure's aggregation sits on the line with its name. */
+.adapttable-element-plus-pivot
+  [data-adapttable-part="pivot-field"]
+  > :not(span, button) {
+  flex: 0 1 8rem;
+  inline-size: 8rem;
+}

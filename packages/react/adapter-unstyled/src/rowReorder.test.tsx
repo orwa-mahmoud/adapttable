@@ -177,8 +177,7 @@ describe("row reorder (unstyled)", () => {
       selector: "[data-adapttable-part='row-move-menu-trigger']",
     })[0]!;
     fireEvent.click(trigger);
-    const menu = trigger.closest("details")!;
-    fireEvent.click(menu.querySelector<HTMLElement>('[role="menuitem"]')!);
+    fireEvent.click((await screen.findAllByRole("menuitem"))[0]!);
     expect(screen.getByRole("alertdialog")).toHaveTextContent(
       "Confirm row move"
     );
@@ -245,7 +244,7 @@ describe("row reorder host confirmation (unstyled handle)", () => {
     moveToGroup: "Move to group…",
   };
 
-  it("makes the kit grip and menu inert while host confirmation is pending", () => {
+  it("makes the kit grip and menu inert while host confirmation is pending", async () => {
     const reorder = {
       lifted: null,
       overIndex: null,
@@ -287,6 +286,11 @@ describe("row reorder host confirmation (unstyled handle)", () => {
       />
     );
     expect(screen.getByRole("button", { name: "Reorder row" })).toBeDisabled();
-    expect(screen.getByRole("menuitem", { name: "Docs" })).toBeDisabled();
+    fireEvent.click(
+      document.querySelector('[data-adapttable-part="row-move-menu-trigger"]')!
+    );
+    expect(
+      await screen.findByRole("menuitem", { name: "Docs" })
+    ).toBeDisabled();
   });
 });

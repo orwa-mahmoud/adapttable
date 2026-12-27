@@ -9,12 +9,10 @@
 export { agentApproval } from "./agent-approval";
 export { shadcnClassNames } from "./classNames";
 export { DataTable } from "./DataTable";
-// The panels are native markup, so the preset's classes are the only
-// difference: the saved-views panel honors the `views*` keys and comes
-// pre-wired below, the same way `DataTable` does. The pivot panel has no keys
-// in the class map yet, so unstyled's is still the whole implementation.
+// The panels are native markup, so the classes are the only difference: they
+// come pre-wired below, the same way `DataTable` does.
+export { PivotPanel } from "./PivotPanel";
 export { SavedViewsPanel, type SavedViewsPanelProps } from "./SavedViewsPanel";
-export { PivotPanel } from "@adapttable/unstyled";
 export * from "@adapttable/unstyled";
 
 /* Completed public surface (v2): every type a consumer's own code

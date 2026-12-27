@@ -1,14 +1,25 @@
 /** Loading skeleton for the table and the card list. */
-import type { TableLabels } from "@adapttable/react/adapter";
+import { loadingLineWidth, type TableLabels } from "@adapttable/react/adapter";
 
 import { cx } from "../cx";
 import type { DataTableClassNames } from "../types";
+import { useClassNames } from "./classNamesContext";
 import { SR_ONLY } from "./srOnly";
 
-function loadingLineWidth(column: number, total: number): string {
-  if (column === 0) return "70%";
-  if (column === total - 1) return "42%";
-  return "55%";
+function lineWidth(column: number, total: number): string {
+  const last = column > 0 && column === total - 1;
+  return last ? "42%" : loadingLineWidth(column);
+}
+
+/** One placeholder line in a cell of the table itself. */
+export function LoadingLine({ width }: Readonly<{ width: string }>) {
+  return (
+    <span
+      data-adapttable-part="loading-line"
+      className={useClassNames().loadingLine}
+      style={{ width }}
+    />
+  );
 }
 
 /** Skeleton-ish loading placeholder (semantic, unstyled). */
@@ -31,6 +42,9 @@ export function LoadingState({
   const dataColumns = Math.max(columns, 1);
   const columnCount = dataColumns + (hasActions ? 1 : 0);
   const columnKeys = Array.from({ length: columnCount }, (_, i) => i);
+  const bar = (column: number) => (
+    <LoadingLine key={column} width={lineWidth(column, columnCount)} />
+  );
   return (
     <div
       aria-busy="true"
@@ -54,11 +68,7 @@ export function LoadingState({
                   data-adapttable-part="loading-header-cell"
                   className={classNames.loadingHeaderCell}
                 >
-                  <span
-                    data-adapttable-part="loading-line"
-                    className={classNames.loadingLine}
-                    style={{ width: loadingLineWidth(column, columnCount) }}
-                  />
+                  {bar(column)}
                 </th>
               ))}
             </tr>
@@ -76,13 +86,7 @@ export function LoadingState({
                     data-adapttable-part="loading-cell"
                     className={classNames.loadingCell}
                   >
-                    <span
-                      data-adapttable-part="loading-line"
-                      className={classNames.loadingLine}
-                      style={{
-                        width: loadingLineWidth(column, columnCount),
-                      }}
-                    />
+                    {bar(column)}
                   </td>
                 ))}
               </tr>
@@ -100,18 +104,7 @@ export function LoadingState({
               data-adapttable-part="loading-card"
               className={classNames.loadingCard}
             >
-              {columnKeys
-                .slice(0, Math.min(4, columnKeys.length))
-                .map((column) => (
-                  <span
-                    key={column}
-                    data-adapttable-part="loading-line"
-                    className={classNames.loadingLine}
-                    style={{
-                      width: loadingLineWidth(column, columnKeys.length),
-                    }}
-                  />
-                ))}
+              {columnKeys.slice(0, Math.min(4, columnKeys.length)).map(bar)}
             </div>
           ))}
         </div>

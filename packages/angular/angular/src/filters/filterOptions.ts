@@ -28,6 +28,8 @@ export interface FilterOptionsState {
   readonly options: readonly FilterOption[];
   /** Whether a loader is still running. */
   readonly loading: boolean;
+  /** Why the loader failed; absent when it did not. */
+  readonly error?: unknown;
 }
 
 const NO_OPTIONS: readonly FilterOption[] = [];
@@ -84,11 +86,19 @@ export function injectFilterOptions<TRow>(
       (options) => {
         if (isCurrent()) state.set({ options, loading: false });
       },
-      () => {
+      (error: unknown) => {
         if (!isCurrent()) return;
         if (ngDevMode)
-          devWarn(`async options for filter "${next.key}" failed to load.`);
-        state.set({ options: NO_OPTIONS, loading: false });
+          devWarn(
+            `async options for filter "${next.key}" failed to load.`,
+            error
+          );
+        state.set({
+          options: NO_OPTIONS,
+          loading: false,
+          // Never absent: a loader that rejects with nothing failed too.
+          error: error ?? new Error("The filter's options did not load."),
+        });
       }
     );
   };

@@ -15,6 +15,7 @@ import {
   rowKey,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 
@@ -44,8 +45,7 @@ const features = [kit.selection(), ...pageFeatures, ...chrome];
       }}</span>
     </div>
     <div class="mx-demo__body">
-      <component
-        :is="kit.DataTable"
+      <KitTable
         v-bind="TABLE_PRESENTATION"
         table-label="People"
         :url-sync="false"

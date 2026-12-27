@@ -50,6 +50,7 @@ const TEST = `import {
   DataTable,
   useServerData,
 } from "@adapttable/unstyled";
+import { search } from "@adapttable/unstyled/search";
 import {
   cleanup,
   fireEvent,
@@ -95,7 +96,14 @@ describe(\`AdaptTable on React \${version}\`, () => {
   });
 
   it("renders, sorts, pages and searches on the frontend tier", async () => {
-    render(<DataTable data={ROWS} columns={columns} rowKey={(r) => r.id} />);
+    render(
+      <DataTable
+        data={ROWS}
+        columns={columns}
+        rowKey={(r) => r.id}
+        features={[search()]}
+      />
+    );
 
     // Render: first page (default limit 25) is visible, page 2 is not.
     expect(screen.getByText("Item 01")).toBeTruthy();
@@ -122,8 +130,8 @@ describe(\`AdaptTable on React \${version}\`, () => {
     });
 
     // Search (filter): debounced commit narrows to one row.
-    const search = screen.getByPlaceholderText("Search…");
-    fireEvent.change(search, { target: { value: "Item 03" } });
+    const field = screen.getByPlaceholderText("Search…");
+    fireEvent.change(field, { target: { value: "Item 03" } });
     await waitFor(
       () => {
         expect(screen.getByText("Item 03")).toBeTruthy();

@@ -7,15 +7,19 @@ import {
 import {
   coreGrouping,
   devWarn,
+  groupFunctionsAnew,
   groupingIgnoredWarning,
   groupingProjectionBundle,
   groupingSourceOf,
   projectGrouping,
+  rememberedGroupTotals,
 } from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
 import { parseGroupBy } from "@adapttable/core/grouping";
 import type {
   FeatureMountContext,
+  NoCall,
+  RowTypedFeature,
   StaticTableFeature,
   TableFeature,
 } from "@adapttable/vue";
@@ -36,6 +40,7 @@ import { useGroupPaging } from "../grouping/groupPaging";
 import { groupingModelKey, type TableGrouping } from "../hierarchy/models";
 import { projectHeadlessRows } from "../rows/headlessRowsModel";
 import { withFrontendRowModel } from "../source/rowModel";
+import { useFeatureNotice } from "./featureNotices";
 export interface GroupingExtras<TRow = unknown> extends Omit<
   GroupCollapseOptions,
   "enabled"
@@ -67,6 +72,15 @@ function useGrouping<TRow>(context: FeatureMountContext<TRow>): void {
     enabled: context.active,
   }));
   const paging = useGroupPaging(context.active);
+  const groupAggregates = computed(() => options.value.groupAggregates);
+  const groupTotals = computed(
+    () =>
+      groupAggregates.value &&
+      rememberedGroupTotals(groupAggregates.value, (read) => {
+        const totals = computed(read);
+        return () => totals.value;
+      })
+  );
   const projected = computed(() => {
     const value = options.value;
     return projectGrouping({
@@ -76,10 +90,12 @@ function useGrouping<TRow>(context: FeatureMountContext<TRow>): void {
       locale: toValue(context.options.value.locale),
       getRowId: context.table.rowKey,
       collapsedGroupIds: collapse.value.collapsedGroupIds,
-      groupAggregates: value.groupAggregates,
+      ...groupFunctionsAnew({
+        groupAggregates: groupTotals.value,
+        groupSort: value.groupSort,
+        groupFilter: value.groupFilter,
+      }),
       groupFooters: value.groupFooters,
-      groupSort: value.groupSort,
-      groupFilter: value.groupFilter,
       groupPageSize: value.groupPageSize,
       groupRowPageSize: value.groupRowPageSize,
       paging: paging.value.paging,
@@ -92,6 +108,14 @@ function useGrouping<TRow>(context: FeatureMountContext<TRow>): void {
       if (warning) devWarn(warning);
     },
     { immediate: true }
+  );
+  useFeatureNotice(
+    context,
+    "grouping-unavailable",
+    "off",
+    () =>
+      groupingIgnoredWarning(keys.value, context.source.value) !== undefined &&
+      context.table.labels.value.noticeGroupingUnavailable
   );
   const model = computed((): TableGrouping<TRow> | undefined =>
     groupingProjectionBundle({
@@ -126,6 +150,8 @@ export function grouping(
   groupBy: MaybeRefOrGetter<string | readonly string[]>,
   extras?: StaticGroupingExtras
 ): StaticTableFeature;
+/** The row is the table's own when the feature is written inside it. @public */
+export function grouping<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 export function grouping<TRow>(
   groupBy: MaybeRefOrGetter<string | readonly string[]>,
   extras?: GroupingExtras<TRow>

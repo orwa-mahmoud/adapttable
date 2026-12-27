@@ -18,7 +18,6 @@ describe("Ark UI view controls in Node SSR", () => {
         rowKey: (row) => row.id,
         features: [densityChooser(), fullscreen()],
         density: "compact",
-        urlSync: false,
         labels: { density: "Display density", densityCompact: "Compact rows" },
       })
     );

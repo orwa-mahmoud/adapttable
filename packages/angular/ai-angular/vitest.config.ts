@@ -12,9 +12,9 @@ import {
 
 const packageDir = path.dirname(fileURLToPath(import.meta.url));
 
-// The shared config carries the React plugin and the React Compiler; an
-// Angular package compiles with Angular's own compiler instead, so it keeps
-// the shared runner settings and coverage floors but not the plugins.
+// The shared config carries the React plugin; an Angular package compiles
+// with Angular's own compiler instead, so it keeps the shared runner settings
+// and coverage floors but not the plugins.
 export default defineConfig({
   plugins: [angular({ tsconfig: path.join(packageDir, "tsconfig.spec.json") })],
   resolve: {
@@ -64,12 +64,12 @@ export default defineConfig({
       provider: "istanbul",
       reporter: ["text", "lcov", "html"],
       include: ["src/**/*.ts"],
-      exclude: ["src/**/*.test.ts", "src/**/*.fixture.ts", "src/index.ts"],
+      exclude: ["src/**/*.test.ts", "src/**/*.test-utils.ts", "src/index.ts"],
       thresholds: {
-        statements: 95,
-        branches: 90,
-        functions: 95,
-        lines: 95,
+        statements: 100,
+        branches: 96,
+        functions: 100,
+        lines: 100,
       },
     },
   },

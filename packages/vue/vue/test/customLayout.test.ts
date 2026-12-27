@@ -26,8 +26,10 @@ import {
   type VNodeChild,
 } from "vue";
 
+import { cards } from "../src/features/cards";
 import { extendFeature } from "../src/features/tableFeature";
 import { FILTERS_PANEL } from "../src/features/toolbarEntries";
+import { urlState } from "../src/features/urlState";
 import type { DataTableProps } from "../src/tableAdapterContracts";
 import { surfaceTable } from "./fixtures/surfaceTable";
 
@@ -165,9 +167,10 @@ describe("views: modes through the table link", () => {
         data: ROWS,
         columns: COLUMNS,
         rowKey: (row) => row.id,
-        urlAdapter: adapter,
         forceMobile: false,
         features: [
+          urlState({ adapter: adapter }),
+          cards(),
           selection(),
           views<Invoice>({ modes: [LIST_MODE] }),
           link.feature,
@@ -222,9 +225,11 @@ describe("views: modes through the table link", () => {
       data: ROWS,
       columns: COLUMNS,
       rowKey: (row) => row.id,
-      urlAdapter: memorySearch("view=gallery"),
       forceMobile: false,
-      features: [views<Invoice>({ modes: [LIST_MODE] })],
+      features: [
+        urlState({ adapter: memorySearch("view=gallery") }),
+        views<Invoice>({ modes: [LIST_MODE] }),
+      ],
     });
     mount(() => () => h(Table));
     await until(() => document.querySelector("table") !== null);
@@ -254,10 +259,10 @@ describe("views: a host layout", () => {
       data,
       columns: COLUMNS,
       rowKey: (row) => row.id,
-      urlAdapter: memorySearch(search),
       forceMobile: false,
       dir,
       features: [
+        urlState({ adapter: memorySearch(search) }),
         views<Invoice>({
           defaultMode: "list",
           modes: [{ key: "list", label: "List", ...perLine, render }],
@@ -266,6 +271,17 @@ describe("views: a host layout", () => {
     });
     mount(() => () => h(Table));
   }
+
+  it("draws the rows a search matches, not the no-results state", async () => {
+    host({
+      search: "q=Customer 1",
+      render: (view) =>
+        view.noResults ? h("p", { "data-testid": "none" }, "none") : list(view),
+    });
+    await until(() => part("view-item") !== null);
+    expect(document.querySelector("[data-testid='none']")).toBeNull();
+    expect(item(0).textContent).toContain("Customer 1");
+  });
 
   it("moves real focus by item and by line, jumps to both ends and ignores keys it does not own", async () => {
     host();
@@ -400,6 +416,50 @@ describe("views: a host layout", () => {
     key(item(0), "ArrowDown");
     expect(document.activeElement).toBe(item(3));
   });
+
+  it("measures again when the host resizes its items", async () => {
+    let perLine = 3;
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: Element) {
+        const index = Number(
+          this.getAttribute("data-adapttable-item-index") ?? 0
+        );
+        const top = Math.floor(index / perLine) * 40;
+        return DOMRect.fromRect({ x: 0, y: top, width: 100, height: 40 });
+      }
+    );
+    const watched = new Map<Element, () => void>();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(private readonly notify: () => void) {}
+        observe(target: Element) {
+          watched.set(target, this.notify);
+        }
+        unobserve(target: Element) {
+          watched.delete(target);
+        }
+        disconnect() {
+          for (const [target, notify] of watched)
+            if (notify === this.notify) watched.delete(target);
+        }
+      }
+    );
+    host({ itemsPerLine: "measured" });
+    await until(() => part("view-item") !== null);
+    await nextTick();
+    item(0).focus();
+    key(item(0), "ArrowDown");
+    expect(document.activeElement).toBe(item(3));
+
+    // Larger cards in a container of the same width: two fit on a line.
+    perLine = 2;
+    watched.get(item(0))?.();
+    await nextTick();
+    item(0).focus();
+    key(item(0), "ArrowDown");
+    expect(document.activeElement).toBe(item(2));
+  });
 });
 
 /** jsdom has no layout: a 400px box, 40px lines, 304px items. */
@@ -527,12 +587,12 @@ describe("views: a windowed host layout", () => {
       data,
       columns: COLUMNS,
       rowKey: (row) => row.id,
-      urlAdapter: memorySearch(),
       forceMobile: false,
       defaults: limit === undefined ? undefined : { limit },
       paginationMode: paged ? "paged" : "infinite",
       maxHeight: 400,
       features: [
+        urlState({ adapter: memorySearch() }),
         virtualize(),
         views<Invoice>({
           defaultMode: "lines",
@@ -580,6 +640,37 @@ describe("views: a windowed host layout", () => {
     expect(drawn()).toBeLessThan(200);
     latest?.virtual?.scrollToIndex(0);
     await until(() => part("view-item") !== null);
+  });
+
+  it("prints every line, and goes back to its window after", async () => {
+    stubLayout(() => 960);
+    linesTable(() => undefined, { limit: 600 });
+    const drawn = () =>
+      document.querySelectorAll("[data-adapttable-part='view-item']").length;
+    await until(() => drawn() > 0);
+    expect(drawn()).toBeLessThan(200);
+    window.dispatchEvent(new Event("beforeprint"));
+    // `window.print()` reads the page as soon as its listeners return.
+    expect(drawn()).toBe(600);
+    window.dispatchEvent(new Event("afterprint"));
+    await until(() => drawn() < 200);
+  });
+
+  it("lets Tab enter the list when the item it left is scrolled out of the window", async () => {
+    stubLayout(() => 960);
+    let latest: CustomLayoutView<Invoice> | undefined;
+    linesTable((view) => (latest = view), { limit: 2000 });
+    await until(() => part("view-line") !== null);
+    latest?.virtual?.scrollToIndex(1500);
+    await until(
+      () =>
+        document.querySelector("[data-adapttable-item-index='0']") === null &&
+        part("view-item") !== null
+    );
+    const entries = document.querySelectorAll<HTMLElement>(
+      "[data-adapttable-part='view-item'][tabindex='0']"
+    );
+    expect(entries).toHaveLength(1);
   });
 
   it("loads the next page when the window reaches the last line", async () => {
@@ -655,9 +746,9 @@ describe("host-drawn controls through a table link", () => {
         data: ROWS.slice(0, 6),
         columns: COLUMNS,
         rowKey: (row) => row.id,
-        urlAdapter: adapter,
         forceMobile: false,
         features: [
+          urlState({ adapter: adapter }),
           withFilterPanel(
             filters<Invoice>([
               {
@@ -758,7 +849,6 @@ describe("pagination through the table link", () => {
         data: ROWS,
         columns: COLUMNS,
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         paginationMode: "paged",
         pager: false,

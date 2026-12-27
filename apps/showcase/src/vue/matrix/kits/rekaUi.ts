@@ -4,6 +4,7 @@ import "../../kits/reka-theme.css";
 import { agentApproval, TableAssistant } from "@adapttable/reka-ui/assistant";
 import { batchEditing } from "@adapttable/reka-ui/batch-editing";
 import { bulkActions } from "@adapttable/reka-ui/bulk-actions";
+import { cards } from "@adapttable/reka-ui/cards";
 import { cellNavigation } from "@adapttable/reka-ui/cell-navigation";
 import { cellSpan } from "@adapttable/reka-ui/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/reka-ui/column-groups";
@@ -35,10 +36,12 @@ import { rowAppearance } from "@adapttable/reka-ui/row-appearance";
 import { rowPinning } from "@adapttable/reka-ui/row-pinning";
 import { rowReorder } from "@adapttable/reka-ui/row-reorder";
 import { savedViews, SavedViewsPanel } from "@adapttable/reka-ui/saved-views";
+import { search } from "@adapttable/reka-ui/search";
 import { selection } from "@adapttable/reka-ui/selection";
 import { selectionStats } from "@adapttable/reka-ui/selection-stats";
 import { statusBar } from "@adapttable/reka-ui/status-bar";
 import { tree } from "@adapttable/reka-ui/tree";
+import { urlState } from "@adapttable/reka-ui/url-state";
 import { virtualize } from "@adapttable/reka-ui/virtualize";
 import {
   AvatarFallback,
@@ -144,6 +147,9 @@ export const kit: ShowcaseKit = {
         )
     ),
   DataTable,
+  cards,
+  search,
+  urlState,
   PivotPanel,
   SavedViewsPanel,
   TableAssistant,

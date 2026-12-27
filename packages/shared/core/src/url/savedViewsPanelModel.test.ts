@@ -41,11 +41,11 @@ describe("savedViewRowControls", () => {
       "remove",
     ]);
     expect(controls.map((control) => control.label)).toEqual([
-      labels.renameView,
-      labels.moveViewUp,
-      labels.moveViewDown,
-      labels.setDefaultView,
-      labels.deleteView,
+      `${labels.renameView}: Open`,
+      `${labels.moveViewUp}: Open`,
+      `${labels.moveViewDown}: Open`,
+      `${labels.setDefaultView}: Open`,
+      `${labels.deleteView}: Open`,
     ]);
     expect(controls[0]?.glyph).toEqual({
       paths: SAVED_VIEW_GLYPH_PATHS.rename,

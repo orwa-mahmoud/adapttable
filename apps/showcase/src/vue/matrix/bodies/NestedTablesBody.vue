@@ -5,6 +5,7 @@ import { h } from "vue";
 import { pageDefaultsFor, pageLayoutFor, rosterFor } from "../../../casts";
 import { NESTED_HINTS } from "../../../shared/pageHints";
 import {
+  type DemoOrder,
   demoOrders,
   ORDER_COLUMNS,
   orderKey,
@@ -13,6 +14,7 @@ import {
   rowKey,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 
@@ -28,9 +30,10 @@ const pageFeatures = [
       label: `Orders for ${row.name}`,
       // One person's orders: this kit's own table, mounted with the defaults.
       table: (defaults) =>
-        h(kit.DataTable, {
+        h(KitTable<DemoOrder>, {
           ...TABLE_PRESENTATION,
           ...defaults,
+          urlSync: false,
           data: demoOrders(row),
           columns: [...ORDER_COLUMNS],
           rowKey: orderKey,
@@ -51,8 +54,7 @@ const features = [...pageFeatures, ...chrome];
       }}</span>
     </div>
     <div class="mx-demo__body">
-      <component
-        :is="kit.DataTable"
+      <KitTable
         v-bind="TABLE_PRESENTATION"
         table-label="People"
         :url-sync="false"

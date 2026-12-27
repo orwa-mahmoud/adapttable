@@ -26,11 +26,7 @@
  */
 
 import type { ColumnMetadata, ExtraFilters } from "../contracts/columns";
-import type {
-  FacetMap,
-  QueryFilterGroup,
-  TableQuery,
-} from "../contracts/query";
+import type { QueryFilterGroup } from "../contracts/query";
 import type { FeatureHostState } from "../features/currentHost";
 import type { FilterDef, FilterRuntime } from "../filters/filterDefs";
 import type { FilterEngine } from "../filters/filterEngine";
@@ -38,13 +34,10 @@ import type {
   FilterTypeRegistry,
   FilterTypeSpec,
 } from "../filters/filterRegistry";
+import type { TableFilters } from "../filters/tableFilters";
 import { stableKey } from "../utils/stableKey";
 import {
-  createFilterOptionsLoader,
-  createQueryEmitter,
   type DataTier,
-  type LoadedFilterOption,
-  type QueryEmitter,
   resolveDataTier,
   type TableQueryListener,
   warnDataTierMisuse,
@@ -84,8 +77,9 @@ export function tierRows<TRow>(
   if (!active || data === undefined) return INACTIVE_TIER_ROWS;
   return data;
 }
-import { createSourceSignal, memoOne } from "./sourceState";
+import { createSourceSignal } from "./sourceState";
 import type { TableSource } from "./TableSource";
+import { createViewNotifier } from "./viewNotifier";
 
 const EMPTY_REGISTRY: FilterTypeRegistry = {
   get: () => undefined,
@@ -198,19 +192,6 @@ export interface TableData<TRow> {
   readonly revision: () => number;
 }
 
-/** The change notice a frontend table's `onViewChange` receives. */
-function noticeOf<TRow>(source: TableSource<TRow>): TableQuery {
-  return {
-    page: source.page,
-    limit: source.limit,
-    search: source.search,
-    sortBy: source.sortBy,
-    sortDir: source.sortDir,
-    sortLevels: source.sortLevels ?? [],
-    filters: source.extra,
-  };
-}
-
 /**
  * Create one table's data controller.
  *
@@ -219,129 +200,34 @@ function noticeOf<TRow>(source: TableSource<TRow>): TableQuery {
 export function createTableData<TRow>(): TableData<TRow> {
   const signal = createSourceSignal();
   const { notify } = signal;
-  // Plain tables never allocate filter identity bookkeeping. The optional
-  // engine owns authored semantics; this controller only tracks replacement.
-  let engines: WeakMap<FilterEngine, number> | undefined;
-  let nextEngine = 0;
-  const engineKey = (engine: FilterEngine | undefined): number => {
-    if (!engine) return 0;
-    engines ??= new WeakMap();
-    const existing = engines.get(engine);
-    if (existing !== undefined) return existing;
-    const next = ++nextEngine;
-    engines.set(engine, next);
-    return next;
-  };
-
-  const loader = createFilterOptionsLoader();
-  const optionCache = new Map<
-    string,
-    () => Promise<readonly { value: string; label: string }[]>
-  >();
-  let loadedOptions: Record<string, readonly LoadedFilterOption[]> = {};
+  /** The filters, made by the first engine this table is given. */
+  let filters: TableFilters<TRow> | undefined;
   let latest:
     { config: TableDataConfig<TRow>; plan: TableDataPlan<TRow> } | undefined;
-  let abortNotice: (() => void) | undefined;
-  let emitter: QueryEmitter | undefined;
-  let notice: { query: TableQuery; key: string } | undefined;
-
-  const extensionsOf = memoOne(
-    (
-      filterTypes: TableDataConfig<TRow>["filterTypes"],
-      featureHost: TableDataConfig<TRow>["featureHost"]
-    ) => ({ filterTypes, featureHost })
-  );
-  const runtimeOf = memoOne(
-    (
-      engine: FilterEngine | undefined,
-      columns: readonly ColumnMetadata<TRow>[],
-      declaredFilters: readonly FilterDef<TRow>[] | undefined,
-      locale: string | undefined,
-      data: readonly TRow[] | undefined,
-      loaded: Record<string, readonly LoadedFilterOption[]>,
-      extensions: ReturnType<typeof extensionsOf>
-    ): FilterRuntime<TRow> =>
-      engine
-        ? engine.buildRuntime({
-            columns,
-            declaredFilters,
-            locale,
-            data: data ?? [],
-            loadedOptions: loaded,
-            ...extensions,
-            optionCache,
-          })
-        : (EMPTY_RUNTIME as FilterRuntime<TRow>)
-  );
-  // No filters feature and no host predicate: no predicate at all, so the
-  // source skips the filter pass instead of calling `() => true` per row.
-  const combinedFilterOf = memoOne(
-    (
-      runtime: FilterRuntime<TRow>,
-      filterFn: ((row: TRow, extra: ExtraFilters) => boolean) | undefined
-    ) => {
-      if (runtime === EMPTY_RUNTIME) return filterFn;
-      return filterFn
-        ? (row: TRow, extra: ExtraFilters) =>
-            runtime.filterFn(row, extra) && filterFn(row, extra)
-        : runtime.filterFn;
-    }
-  );
-  // Facet counts for the checklist filters, when nothing else answered them:
-  // a frontend tier has the rows in hand, so the counts come from the same
-  // predicate the table filters with — every filter EXCEPT the one being
-  // counted, which is what makes a checklist show what each choice yields.
-  const facetsOf = memoOne(
-    (
-      engine: FilterEngine | undefined,
-      resolved: TableSource<TRow>,
-      defs: readonly FilterDef<TRow>[],
-      registry: FilterTypeRegistry,
-      filterFn: ((row: TRow, extra: ExtraFilters) => boolean) | undefined
-    ): FacetMap | undefined => {
-      if (!engine || resolved.facets) return resolved.facets;
-      const rows = resolved.allSearchedRows;
-      if (!rows) return undefined;
-      const tree = resolved.filterTree;
-      const keep = (row: TRow, extra: ExtraFilters) => {
-        if (filterFn && !filterFn(row, extra)) return false;
-        if (!tree) return true;
-        return engine.evaluateTree(tree, row, defs, registry);
-      };
-      return engine.computeFacets(defs, rows, resolved.extra, keep, registry);
-    }
-  );
-  const withFacets = memoOne(
-    (resolved: TableSource<TRow>, facets: FacetMap | undefined) =>
-      facets ? { ...resolved, facets } : resolved
-  );
+  const notifier = createViewNotifier<TRow>();
 
   function plan(config: TableDataConfig<TRow>): TableDataPlan<TRow> {
-    const { engine, source, data } = config;
-    const runtime = runtimeOf(
-      engine,
-      config.columns,
-      config.declaredFilters,
-      config.locale,
-      data,
-      loadedOptions,
-      extensionsOf(config.filterTypes, config.featureHost)
-    );
+    const { engine, source, data, filterFn } = config;
+    if (engine) filters ??= engine.createTableFilters<TRow>(notify);
+    // No filters feature and no host predicate: no predicate at all, so the
+    // source skips the filter pass instead of calling `() => true` per row.
+    const { engineKey, ...filtering } = (engine &&
+      filters?.plan(engine, config)) ?? {
+      engineKey: 0,
+      runtime: EMPTY_RUNTIME as FilterRuntime<TRow>,
+      filterFn,
+      filterTreeFn: undefined,
+    };
     const tier = resolveDataTier(source);
     warnDataTierMisuse(source, data);
     const next: TableDataPlan<TRow> = {
       tier,
-      runtime,
+      ...filtering,
       filterKey: stableKey([
-        engineKey(engine),
-        config.filterFn !== undefined,
-        runtime.filterKey,
+        engineKey,
+        filterFn !== undefined,
+        filtering.runtime.filterKey,
       ]),
-      filterFn: combinedFilterOf(runtime, config.filterFn),
-      filterTreeFn: engine
-        ? (row, tree) =>
-            engine.evaluateTree(tree, row, runtime.defs, runtime.registry)
-        : undefined,
     };
     latest = { config, plan: next };
     return next;
@@ -352,45 +238,23 @@ export function createTableData<TRow>(): TableData<TRow> {
     finish({ resolved, frontend }) {
       if (!latest) return resolved;
       const { config, plan: planned } = latest;
-      // The key the table mounted with is already seen: a notification is a
-      // CHANGE, and the mount is not one.
-      const query = noticeOf(frontend);
-      const key = stableKey(query);
-      emitter ??= createQueryEmitter(key);
-      notice = { query, key };
-      const facets = facetsOf(
-        config.engine,
-        resolved,
-        planned.runtime.defs,
-        planned.runtime.registry,
-        planned.filterFn
-      );
-      return withFacets(resolved, facets);
+      notifier.note(frontend);
+      const { engine } = config;
+      return engine && filters
+        ? filters.withFacets(engine, resolved, planned)
+        : resolved;
     },
     commit() {
-      if (!emitter || !notice || !latest) return;
+      if (!latest) return;
       const { config, plan: planned } = latest;
-      const abort = emitter.emitIfChanged(
-        planned.tier === "frontend" ? config.onViewChange : undefined,
-        notice.query,
-        notice.key
+      notifier.commit(
+        planned.tier === "frontend" ? config.onViewChange : undefined
       );
-      if (abort) {
-        abortNotice?.();
-        abortNotice = abort;
-      }
     },
-    dispose() {
-      abortNotice?.();
-      abortNotice = undefined;
-    },
+    dispose: notifier.dispose,
     loadOptions() {
-      if (!latest?.config.engine) return () => undefined;
-      const { plan: planned } = latest;
-      return loader.load(planned.runtime.defs, (key, options) => {
-        loadedOptions = { ...loadedOptions, [key]: options };
-        notify();
-      });
+      if (!latest?.config.engine || !filters) return () => undefined;
+      return filters.loadOptions(latest.plan.runtime.defs);
     },
     subscribe: signal.subscribe,
     revision: signal.revision,

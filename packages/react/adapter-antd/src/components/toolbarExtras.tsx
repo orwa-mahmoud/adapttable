@@ -12,7 +12,7 @@ import {
   createUndoRedoButtons,
   type ExportProgressSurfaceSlotProps,
 } from "@adapttable/react/adapter";
-import { Button, Card, Flex, Progress, Spin, Typography } from "antd";
+import { Button, Card, Flex, Progress, Spin, theme, Typography } from "antd";
 import type { ReactNode } from "react";
 
 import { Button as ToolbarButton, buttonOfType } from "./kitPrimitives";
@@ -32,6 +32,7 @@ function ExportProgressSurface({
   dismiss,
   download,
 }: Readonly<ExportProgressSurfaceSlotProps>): ReactNode {
+  const { token } = theme.useToken();
   let progressIndicator: ReactNode = null;
   if (status === "busy") {
     progressIndicator =
@@ -71,12 +72,13 @@ function ExportProgressSurface({
       }
       style={{
         position: "fixed",
-        zIndex: 1400,
-        insetInlineEnd: 16,
-        bottom: 16,
+        // Above antd's own popups, wherever the theme puts them.
+        zIndex: token.zIndexPopupBase + 400,
+        insetInlineEnd: token.margin,
+        bottom: token.margin,
         width: 320,
-        maxWidth: "calc(100vw - 32px)",
-        boxShadow: "0 8px 28px rgb(0 0 0 / 18%)",
+        maxWidth: `calc(100vw - ${token.margin * 2}px)`,
+        boxShadow: token.boxShadowSecondary,
       }}
     >
       <Flex vertical gap="small">

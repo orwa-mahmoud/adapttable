@@ -4,7 +4,8 @@
  * Neutral session vocabulary. The engine forwards these names and keeps
  * candidate staging next to the incremental view.
  */
-import type { ExtraFilters, SortDirection } from "./columns";
+import type { ExtraFilters } from "./columns";
+import type { SortLevel } from "./query";
 
 /**
  * Revision axes AI and bindings subscribe to. Unrelated React renders
@@ -41,9 +42,9 @@ export type TableRevisionAxis = keyof TableRevisions;
  */
 export type TableOperation =
   | {
-      readonly type: "setSort";
-      readonly key?: string;
-      readonly dir?: SortDirection;
+      readonly type: "setSortLevels";
+      /** The new sort, first level first; empty clears it. */
+      readonly levels: readonly SortLevel[];
     }
   | { readonly type: "setSearch"; readonly search: string }
   | { readonly type: "setPage"; readonly page: number }

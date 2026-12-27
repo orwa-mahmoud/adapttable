@@ -17,6 +17,7 @@ import { type TableChrome } from "./chrome/tableChromeContract";
 import { useFilterTriggerToggle } from "./chrome/toolbarChrome";
 import type { ColumnDef } from "./columnDef";
 import { ChromeExtrasGate } from "./features/chromeExtrasGate";
+import { bulkActions } from "./features/factories";
 import { FeatureProviders } from "./features/providers";
 import { rowDetail } from "./features/row-detail";
 import { rowPinning } from "./features/row-pinning";
@@ -549,21 +550,23 @@ describe("onSelectionChange", () => {
   it("fires with the selected ids whenever the selection set changes", () => {
     const adapter = createMemoryAdapter("");
     const onSelectionChange = vi.fn();
-    const { result } = renderHook(() => {
-      const source = useFrontendData<Row>({
-        data: ROWS,
-        columns: cols,
-        urlAdapter: adapter,
-        paginationMode: "paged",
-      });
-      return useTableChrome<Row>({
-        source,
-        columns: cols,
-        rowKey: (r: Row) => r.id,
-        bulkActions: [{ key: "x", label: "X", onClick: () => undefined }],
-        onSelectionChange,
-      });
-    });
+    const { result } = renderLiveChrome(
+      [bulkActions([{ key: "x", label: "X", onClick: () => undefined }])],
+      () => {
+        const source = useFrontendData<Row>({
+          data: ROWS,
+          columns: cols,
+          urlAdapter: adapter,
+          paginationMode: "paged",
+        });
+        return {
+          source,
+          columns: cols,
+          rowKey: (r: Row) => r.id,
+          onSelectionChange,
+        };
+      }
+    );
     // Fires on mount with the (empty) initial set, then per change.
     expect(onSelectionChange).toHaveBeenLastCalledWith([]);
     act(() => result.current.table.selection!.toggle("a"));
@@ -677,19 +680,31 @@ describe("emptyVariant / isRefreshing / clearFilters", () => {
 });
 
 describe("controlled selection through the chrome", () => {
-  const BULK = [{ key: "x", label: "X", onClick: () => undefined }];
-
   it("routes change requests through onSelectionChange without echo", () => {
     const onSelectionChange = vi.fn();
-    const { result } = chromeWith({
-      bulkActions: BULK,
-      selectedIds: ["a"],
-      onSelectionChange,
-    });
+    const adapter = createMemoryAdapter("");
+    const { result } = renderLiveChrome(
+      [bulkActions([{ key: "x", label: "X", onClick: () => undefined }])],
+      () => {
+        const source = useFrontendData<Row>({
+          data: ROWS,
+          columns: cols,
+          urlAdapter: adapter,
+          paginationMode: "paged",
+        });
+        return {
+          source,
+          columns: cols,
+          rowKey: (r: Row) => r.id,
+          selectedIds: ["a"],
+          onSelectionChange,
+        };
+      }
+    );
     // No observer echo on mount in controlled mode.
     expect(onSelectionChange).not.toHaveBeenCalled();
-    expect(result.current.chrome.table.selection!.isSelected("a")).toBe(true);
-    act(() => result.current.chrome.table.selection!.toggle("b"));
+    expect(result.current.table.selection!.isSelected("a")).toBe(true);
+    act(() => result.current.table.selection!.toggle("b"));
     expect(onSelectionChange).toHaveBeenCalledTimes(1);
     expect(onSelectionChange).toHaveBeenCalledWith(["a", "b"]);
   });
@@ -848,8 +863,7 @@ describe("useVirtualChromeBodyData load-more wiring", () => {
       limit: 2,
       defaultLimit: 2,
       search: "",
-      sortBy: undefined,
-      sortDir: undefined,
+      sortLevels: [],
       groupBy: [],
       extra: {},
       isLoading: false,
@@ -860,9 +874,8 @@ describe("useVirtualChromeBodyData load-more wiring", () => {
       paginationMode: "infinite" as const,
       setPage: vi.fn(),
       setLimit: vi.fn(),
-      setSort: vi.fn(),
+      setSortLevels: vi.fn(),
       setGroupBy: vi.fn(),
-      sortLevels: [],
       toggleSortLevel: vi.fn(),
       setSearch: vi.fn(),
       setExtra: vi.fn(),
@@ -899,8 +912,7 @@ function mockSource(over: Record<string, unknown> = {}) {
     limit: 2,
     defaultLimit: 2,
     search: "",
-    sortBy: undefined,
-    sortDir: undefined,
+    sortLevels: [],
     groupBy: [],
     extra: {},
     isLoading: false,
@@ -911,9 +923,8 @@ function mockSource(over: Record<string, unknown> = {}) {
     paginationMode: "infinite" as const,
     setPage: vi.fn(),
     setLimit: vi.fn(),
-    setSort: vi.fn(),
+    setSortLevels: vi.fn(),
     setGroupBy: vi.fn(),
-    sortLevels: [],
     toggleSortLevel: vi.fn(),
     setSearch: vi.fn(),
     setExtra: vi.fn(),
@@ -1146,6 +1157,7 @@ describe("multi-sort headers", () => {
         accessor: (r: Row) => r.name,
         sortable: true,
       },
+      { key: "id", header: "Id", sortable: true },
     ];
     const { result } = renderHook(() => {
       const source = useFrontendData<Row>({
@@ -1162,13 +1174,18 @@ describe("multi-sort headers", () => {
       });
     });
     const col = result.current.table.columns[0]!;
-    const btn = () =>
-      result.current.table.getSortButtonProps(col) as {
+    const other = result.current.table.columns[1]!;
+    const btn = (of = col) =>
+      result.current.table.getSortButtonProps(of) as {
         onClick: (e?: { shiftKey?: boolean }) => void;
         "data-sort-index"?: number;
       };
     act(() => btn().onClick({ shiftKey: true }));
+    // One sorted column has no order to show.
+    expect(btn()["data-sort-index"]).toBeUndefined();
+    act(() => btn(other).onClick({ shiftKey: true }));
     expect(btn()["data-sort-index"]).toBe(1);
+    expect(btn(other)["data-sort-index"]).toBe(2);
     // Header cells reflect the chain too (aria-sort + badge index).
     const cell = result.current.table.getHeaderCellProps(col) as {
       "aria-sort"?: string;
@@ -1179,9 +1196,11 @@ describe("multi-sort headers", () => {
     act(() => btn().onClick({ shiftKey: true }));
     act(() => btn().onClick({ shiftKey: true }));
     expect(btn()["data-sort-index"]).toBeUndefined();
-    // Plain click takes the single-sort path.
+    // A plain click sorts by that column alone.
     act(() => btn().onClick({}));
-    expect(result.current.table.source ?? true).toBeTruthy();
+    expect(result.current.table.source.sortLevels).toEqual([
+      { key: "name", dir: "asc" },
+    ]);
   });
 
   it("a disabled (unsortable) header ignores clicks entirely", () => {
@@ -1223,28 +1242,38 @@ describe("useSummaryCells", () => {
     expect(result.current).toBeUndefined();
   });
 
-  it("recomputes only when the rows change, even with an inline builder", () => {
+  it("runs again for new rows or a new builder, and for nothing else", () => {
     const spy = vi.fn((rows: readonly SummaryRow[]) => ({
       amount: rows.reduce((sum, row) => sum + row.amount, 0),
     }));
+    type Build = (rows: readonly SummaryRow[]) => { amount: number };
+    const doubled: Build = (rows) => ({
+      amount: 2 * spy(rows).amount,
+    });
+    interface Inputs {
+      readonly rows: readonly SummaryRow[];
+      readonly build: Build;
+    }
+    const start: Inputs = { rows: SUM_ROWS, build: spy };
     const { result, rerender } = renderHook(
-      ({ rows }: { rows: readonly SummaryRow[]; tick: number }) =>
-        // A FRESH closure every render — the latch absorbs identity churn.
-        useSummaryCells((r) => spy(r), rows),
-      { initialProps: { rows: SUM_ROWS, tick: 0 } }
+      ({ rows, build }: Inputs) => useSummaryCells(build, rows),
+      { initialProps: start }
     );
     expect(result.current).toEqual({ amount: 5 });
     expect(spy).toHaveBeenCalledTimes(1);
 
-    // Unrelated re-render: no recompute.
-    rerender({ rows: SUM_ROWS, tick: 1 });
+    // The table's own re-render: nothing to compute.
+    rerender({ rows: SUM_ROWS, build: spy });
     expect(spy).toHaveBeenCalledTimes(1);
 
-    // New rows: recompute with the LATEST builder.
     const next = [...SUM_ROWS, { id: "c", amount: 10 }];
-    rerender({ rows: next, tick: 2 });
+    rerender({ rows: next, build: spy });
     expect(result.current).toEqual({ amount: 15 });
-    expect(spy).toHaveBeenCalledTimes(2);
+
+    // The host's builder reads something new over the same rows.
+    rerender({ rows: next, build: doubled });
+    expect(result.current).toEqual({ amount: 30 });
+    expect(spy).toHaveBeenCalledTimes(3);
   });
 
   it("prefers aggregates already on an incremental view", () => {

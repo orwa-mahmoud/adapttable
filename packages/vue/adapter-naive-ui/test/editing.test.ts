@@ -9,6 +9,7 @@ import { createSSRApp, h, shallowRef } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import {
   batchEditing,
   dirtyIndicators,
@@ -54,7 +55,6 @@ function table(
     data: rows.value,
     columns: defaultColumns,
     rowKey: (row) => row.id,
-    urlSync: false,
     features,
     ...overrides,
   });
@@ -83,7 +83,9 @@ describe("Naive UI editing controls", () => {
   for (const mobile of [false, true]) {
     it(`preserves keyboard activation, focus, cancellation and host ownership in ${mobile ? "cards" : "rows"}`, async () => {
       const commit = vi.fn();
-      const view = table([editing<Row>(commit)], { forceMobile: mobile });
+      const view = table([cards(), editing<Row>(commit)], {
+        forceMobile: mobile,
+      });
       const input = await activate(view.host);
       expect(document.activeElement).toBe(input);
       expect(input.getAttribute("aria-label")).toBeTruthy();
@@ -243,6 +245,7 @@ describe("Naive UI editing controls", () => {
       const request = deferred<void>();
       const view = table(
         [
+          cards(),
           rowEditing<Row>(() => request.promise, {
             formatEditError: () => "Offline",
           }),
@@ -349,7 +352,6 @@ describe("Naive UI editing controls", () => {
       data: [original],
       columns: defaultColumns,
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
       features: [batchEditing<Row>(commit)],
     };

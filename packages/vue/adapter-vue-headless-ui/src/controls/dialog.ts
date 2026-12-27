@@ -5,7 +5,7 @@ import {
   DialogPanel,
   DialogTitle,
 } from "@headlessui/vue";
-import { defineComponent, h, onBeforeUnmount, type PropType, watch } from "vue";
+import { defineComponent, h, onBeforeUnmount, watch } from "vue";
 
 import { useHeadlessDirection } from "./direction";
 import { hostPortalRoot, injectHeadlessPortalContainer } from "./portal";
@@ -96,18 +96,18 @@ export const HeadlessDialog = defineComponent(
   },
   {
     name: "HeadlessDialog",
-    props: {
-      open: { type: Boolean },
-      label: { type: String },
-      dir: { type: String as PropType<"ltr" | "rtl"> },
-      part: { type: String },
-      className: { type: String },
-      backdropClassName: { type: String },
-      container: { type: Object as PropType<HTMLElement | null> },
-      role: { type: String as PropType<"dialog" | "alertdialog"> },
-      showTitle: { type: Boolean },
-      onClose: { type: Function as PropType<() => void> },
-      onClosed: { type: Function as PropType<() => void> },
-    },
+    props: [
+      "open",
+      "label",
+      "dir",
+      "part",
+      "className",
+      "backdropClassName",
+      "container",
+      "role",
+      "showTitle",
+      "onClose",
+      "onClosed",
+    ],
   }
 );

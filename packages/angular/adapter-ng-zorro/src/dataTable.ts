@@ -6,7 +6,6 @@ import {
   AdaptAttrs,
   AdaptDataTableShell,
   AdaptGridFocusAnnouncer,
-  AdaptIcon,
   AdaptSlot,
   AdaptTableStatusAnnouncer,
   type KitEnvironment,
@@ -17,29 +16,17 @@ import {
   FullscreenOverlayContainer,
   OverlayContainer,
 } from "@angular/cdk/overlay";
-import { NgTemplateOutlet } from "@angular/common";
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  inject,
-  viewChild,
-} from "@angular/core";
-import { FormsModule } from "@angular/forms";
-import { NzBadgeModule } from "ng-zorro-antd/badge";
+import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
+import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { NzButtonModule } from "ng-zorro-antd/button";
 import { NZ_CONFIG } from "ng-zorro-antd/core/config";
 import { NzEmptyModule } from "ng-zorro-antd/empty";
 import { NzFlexModule } from "ng-zorro-antd/flex";
 import { NZ_I18N } from "ng-zorro-antd/i18n";
-import { NzInputModule } from "ng-zorro-antd/input";
-import { NzSelectModule } from "ng-zorro-antd/select";
 import { NzSpinModule } from "ng-zorro-antd/spin";
 
 import { AdaptDesktopTable } from "./components/desktopTable";
 import { AdaptErrorState } from "./components/errorState";
-import { AdaptMobileCards } from "./components/mobileCards";
-import { AdaptOverlayOrigin } from "./components/overlayPlacement";
 import { AdaptPaginationFooter } from "./components/paginationFooter";
 import { AdaptTableRegion } from "./components/tableRegion";
 import { AdaptTableSkeleton } from "./components/tableSkeleton";
@@ -56,23 +43,17 @@ export type {
 @Component({
   selector: "adapt-data-table",
   imports: [
-    AdaptOverlayOrigin,
-    FormsModule,
-    NzBadgeModule,
     NzButtonModule,
     BidiModule,
     NzEmptyModule,
     NzFlexModule,
-    NzInputModule,
-    NzSelectModule,
     NzSpinModule,
+    NgComponentOutlet,
     NgTemplateOutlet,
     AdaptAttrs,
     AdaptDesktopTable,
-    AdaptIcon,
     AdaptErrorState,
     AdaptGridFocusAnnouncer,
-    AdaptMobileCards,
     AdaptPaginationFooter,
     AdaptSlot,
     AdaptTableRegion,
@@ -95,14 +76,6 @@ export class AdaptDataTable<TRow> extends AdaptDataTableShell<TRow> {
   });
   private readonly i18n = inject(NZ_I18N, { optional: true });
   private readonly config = inject(NZ_CONFIG, { optional: true });
-  private readonly sortSelect = viewChild<
-    ElementRef<HTMLElement>,
-    ElementRef<HTMLElement>
-  >("sortSelect", { read: ElementRef });
-
-  /** Label the kit's real combobox, rather than only its host. */
-  protected readonly sortInput = (): HTMLElement | null =>
-    this.sortSelect()?.nativeElement.querySelector("input") ?? null;
 
   protected override kitEnvironment(): KitEnvironment {
     return ngZorroLibrary({

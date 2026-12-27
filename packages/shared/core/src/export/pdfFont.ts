@@ -65,8 +65,12 @@ const WIN1252 = /* @__PURE__ */ new Map<number, number>([
   [0x0178, 0x9f],
 ]);
 
+/** Each code spelled out once: a note's letters repeat. */
+const HEX: string[] = [];
+
 export function hex4(value: number): string {
-  return value.toString(16).toUpperCase().padStart(4, "0");
+  HEX[value] ??= value.toString(16).toUpperCase().padStart(4, "0");
+  return HEX[value];
 }
 
 function winAnsiByte(code: number): number | undefined {

@@ -77,7 +77,8 @@ export const setFiltersCommand: TableCommand<"view.setFilters"> = {
     assertApply(apply, "setFilters");
     const extras = extrasFromAgentFilters(
       body.filters,
-      observation.availableFilters
+      observation.availableFilters,
+      (condition) => apply.conditionToExtra?.(condition)
     );
     apply.setFilters(extras);
     return {

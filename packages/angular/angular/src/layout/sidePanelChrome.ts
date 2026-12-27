@@ -47,10 +47,60 @@ export interface SidePanelSlots {
 }
 
 /**
+ * What a kit's docked frame is given.
+ *
+ * @public
+ */
+export interface SidePanelFrameSlotProps {
+  /** The edge it docks to. */
+  readonly side: SidePanelSide;
+  /** Class for the frame. */
+  readonly className?: string;
+  /** The tabs and the close control. */
+  readonly header?: TemplateRef<unknown>;
+  /** The open panel's content. */
+  readonly body?: TemplateRef<unknown>;
+}
+
+/**
+ * What a kit's tab is given.
+ *
+ * @public
+ */
+export interface SidePanelTabSlotProps {
+  /** The panel the tab opens. */
+  readonly panel: { readonly key: string; readonly label?: string };
+  /** Whether its panel is the open one. */
+  readonly selected: boolean;
+  /** The tab button's own props. */
+  readonly buttonProps: {
+    readonly id: string;
+    readonly tabIndex: number;
+    readonly "aria-selected": boolean;
+    readonly "aria-controls": string;
+    readonly onClick: () => void;
+    readonly onKeyDown: (event: KeyboardEvent) => void;
+  };
+}
+
+/**
+ * What a kit's close control is given.
+ *
+ * @public
+ */
+export interface SidePanelCloseSlotProps {
+  /** The accessible name. */
+  readonly label: string;
+  /** Closes the panel. */
+  readonly onClose: () => void;
+}
+
+/**
  * Place a panel beside the table body.
  *
- * Absent a panel, the body is projected unchanged: the region exists only
- * while something is beside it.
+ * Absent a panel, the body is projected unchanged, unless the region is
+ * `reserved`: then it stands with the body alone, and a panel that opens or
+ * closes leaves the table, its scroll position and its focus where they are.
  *
  * @public
  */
@@ -72,7 +122,7 @@ export interface SidePanelSlots {
         <ng-container [ngTemplateOutlet]="projected" />
       }
     </ng-template>
-    @if (panel(); as docked) {
+    @if (panel() || reserved()) {
       <div
         data-adapttable-part="table-region"
         style="display: flex; gap: 12px; align-items: flex-start"
@@ -84,7 +134,7 @@ export interface SidePanelSlots {
         >
           <ng-container [ngTemplateOutlet]="body" />
         </div>
-        <ng-container [ngTemplateOutlet]="docked" />
+        <ng-container [ngTemplateOutlet]="panel() ?? null" />
       </div>
     } @else {
       <ng-container [ngTemplateOutlet]="body" />
@@ -96,6 +146,8 @@ export class AdaptSidePanelLayout {
   readonly panel = input<TemplateRef<unknown>>();
   /** Which edge the panel sits on. */
   readonly side = input<SidePanelSide>("end");
+  /** Keeps the region while no panel is open. */
+  readonly reserved = input(false);
   private readonly published = inject(ADAPTTABLE_VIEW_BODY, {
     optional: true,
   });

@@ -30,6 +30,8 @@ export function placeOverlay(
     panel.style.minInlineSize = `${bounds.width}px`;
   panel.style.position = "fixed";
   panel.style.inset = "auto";
+  // A list's own margin would push it past the room measured here.
+  panel.style.margin = "0";
   panel.style.maxInlineSize = `${Math.max(0, viewport - gutter * 2)}px`;
   panel.style.maxBlockSize = `${Math.min(560, down ? below : above)}px`;
   const rect = panel.getBoundingClientRect();

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { type ColumnDef, DataTable } from "@adapttable/naive-ui";
+import { cards } from "@adapttable/naive-ui/cards";
 import {
   batchEditing,
   dirtyIndicators,
@@ -8,6 +9,7 @@ import {
   rowEditing,
   undoRedoButtons,
 } from "@adapttable/naive-ui/editing";
+import { search } from "@adapttable/naive-ui/search";
 import { NButton, NConfigProvider } from "naive-ui";
 import { computed, ref } from "vue";
 interface Person {
@@ -46,6 +48,8 @@ function update(row: Person, patch: Partial<Person>) {
   changes.value++;
 }
 const features = computed(() => [
+  search(),
+  cards(),
   editing<Person>((row, key, value) => update(row, { [key]: value })),
   dirtyIndicators(),
   editHistory(),
@@ -78,7 +82,6 @@ const features = computed(() => [
       :row-key="(row) => row.id"
       :features="features"
       :force-mobile="mobile"
-      :url-sync="false"
       dir="rtl"
     />
   </NConfigProvider>

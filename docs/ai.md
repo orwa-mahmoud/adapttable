@@ -41,6 +41,7 @@ function Orders({ rows }: { rows: Order[] }) {
       <DataTable
         data={rows}
         columns={columns}
+        rowKey={(row) => row.id}
         features={[
           tableAgent({
             tableId: "orders",
@@ -60,10 +61,18 @@ function Orders({ rows }: { rows: Order[] }) {
 }
 ```
 
-`assistant.error` carries the last failure and each receipt says what
-actually happened — `executed`, `staged`, `partial`, `awaiting-approval`,
-`rejected`, `stale`, `failed` or `cancelled`. A staged write is not a saved one, and the
-panel says so rather than reporting success.
+`assistant.error` carries the last failure. When a request was refused, timed out,
+could not reach the backend or got an answer that cannot be read, `assistant.errorCode` is
+`request-failed`: the panel shows a sentence from its labels, and the browser
+console holds the full error. `undo-failed` is the code when an undo was
+refused. A message written by your own transport or backend is shown as it is.
+
+When a connection breaks or the turn is stopped after the assistant changed the
+table, the panel shows what it did beside the failure, with its undo.
+
+Each receipt says what actually happened — `executed`, `staged`, `partial`,
+`awaiting-approval`, `rejected`, `stale`, `failed` or `cancelled`. A staged write
+is not a saved one, and the panel says so rather than reporting success.
 
 **2. Your own agent, our executor.** You already have a model call and a reply
 to parse. Map whatever it produced onto a capability key and arguments, and
@@ -135,7 +144,7 @@ import { filters } from "@adapttable/mui/filters";
 <DataTable
   columns={columns}
   data={rows}
-  rowKey="id"
+  rowKey={(row) => row.id}
   features={[
     filters([]), // column `filter` declarations need the feature
     agentApproval(),
@@ -218,7 +227,7 @@ session; they do not share revision or idempotency state.
 
 Stable catalog order:
 
-`columns.describe`, `view.describe`, `view.setPage`, `view.setSort`,
+`columns.describe`, `view.describe`, `view.setPage`, `view.setSortLevels`,
 `view.setSearch`, `view.setFilters`, `view.setGroupBy`,
 `view.setAggregations`, `view.pinColumn`,
 `view.hideColumn`, `view.setColumnOrder`,

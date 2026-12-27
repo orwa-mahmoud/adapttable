@@ -7,6 +7,7 @@
     "useDefineForClassFields": false,
     "types": ["node", "vitest/globals"],
     "paths": {
+      "kit-under-test/*": ["./*/index.ts"],
       "@adapttable/taiga-ui": ["./src/index.ts"],
       "@adapttable/taiga-ui/*": ["./*/index.ts"],
       "@adapttable/angular-unstyled": [
@@ -29,6 +30,7 @@
     "src",
     "batch-editing",
     "bulk-actions",
+    "cards",
     "cell-navigation",
     "column-groups",
     "column-menu",
@@ -43,6 +45,7 @@
     "filters",
     "filtering",
     "fit-columns",
+    "search",
     "selection",
     "fullscreen",
     "grouping-panel",
@@ -63,6 +66,7 @@
     "side-panel",
     "status-bar",
     "tree",
+    "url-state",
     "virtualize",
     "testing",
     "vitest.config.ts",

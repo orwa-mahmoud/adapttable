@@ -1,11 +1,12 @@
 /** Native HTML is this kit. Other kits fill the same required binding slots. */
 import {
   type ApprovalReviewSlots,
+  assistantButtonStyle,
   type TableAssistantSheetProps,
   type TableAssistantSlots,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
-import { defineComponent, h, type PropType, shallowRef, watch } from "vue";
+import { defineComponent, h, shallowRef, watch } from "vue";
 
 import { NativeExamplesMenu } from "./NativeExamplesMenu";
 
@@ -63,27 +64,7 @@ const NativeSheet = defineComponent(
   },
   {
     name: "NativeAssistantSheet",
-    props: {
-      label: { type: String as PropType<TableAssistantSheetProps["label"]> },
-      part: { type: String as PropType<TableAssistantSheetProps["part"]> },
-      className: {
-        type: String as PropType<TableAssistantSheetProps["className"]>,
-      },
-      dir: { type: String as PropType<TableAssistantSheetProps["dir"]> },
-      open: {
-        type: Boolean as PropType<TableAssistantSheetProps["open"]>,
-        default: undefined,
-      },
-      onClose: {
-        type: Function as PropType<TableAssistantSheetProps["onClose"]>,
-      },
-      children: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          TableAssistantSheetProps["children"]
-        >,
-        default: undefined,
-      },
-    },
+    props: ["label", "part", "className", "dir", "open", "onClose", "children"],
   }
 );
 
@@ -98,18 +79,7 @@ export const nativeAssistantSlots: TableAssistantSlots = {
         "aria-expanded": props.expanded,
         title: props.tooltip,
         class: props.className,
-        style:
-          props.part === "assistant-launcher"
-            ? {
-                inlineSize: "56px",
-                blockSize: "56px",
-                padding: 0,
-                borderRadius: "50%",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }
-            : undefined,
+        style: assistantButtonStyle(props.part),
         disabled: props.disabled,
         onClick: props.onClick,
       },

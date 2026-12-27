@@ -1,8 +1,4 @@
-import {
-  type BaseDataTableProps,
-  type Slot,
-  type UrlStateAdapter,
-} from "@adapttable/react";
+import { type BaseDataTableProps, type Slot } from "@adapttable/react";
 import {
   type TableErrorState,
   type TableSource,
@@ -81,24 +77,6 @@ export interface DataTablePropsBase<TRow> extends Omit<
   loading?: boolean;
   /** Forwarded error to display in the table's error state. */
   error?: Error | null;
-  /**
-   * URL-state backend for the built-in tiers. Defaults to the browser
-   * History API; pass a router adapter (or a memory adapter) to integrate.
-   */
-  urlAdapter?: UrlStateAdapter;
-  /**
-   * Sync table state (search, sort, page, filters) to the URL. `false`
-   * keeps everything in memory — the table works identically, the address
-   * bar never changes, and any `urlAdapter` is ignored.
-   *
-   * @default true
-   */
-  urlSync?: boolean;
-  /**
-   * Namespace for this table's URL params, so multiple tables can share
-   * one URL without colliding.
-   */
-  urlKey?: string;
   /** Replace sub-components (skeleton, empty-state). */
   slots?: DataTableSlots;
   /** Per-part class hooks (root / toolbar / table / card / footer). */

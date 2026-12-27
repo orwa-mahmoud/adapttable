@@ -1,21 +1,15 @@
 /**
- * The table's data tier: the declarative-filter runtime, then a supplied
- * source, the host's server page, or the table's own rows, with facets
- * counted over what the active tier searched.
+ * The table's data tier: a supplied source, the host's server page, or the
+ * table's own rows, under the filters a feature brings.
  */
+import { type FrontendEngineFactory, type TableSource } from "@adapttable/core";
 import {
-  type ExtraFilters,
-  type FrontendEngineFactory,
-  type QueryFilterGroup,
-  type TableSource,
-  type UrlStateAdapter,
-} from "@adapttable/core";
-import {
-  createTableData,
+  createViewNotifier,
   type FeatureHostState,
   INACTIVE_TIER_ROWS,
   type TableStore,
   tierRows,
+  warnDataTierMisuse,
 } from "@adapttable/core/binding";
 import {
   computed,
@@ -28,10 +22,13 @@ import {
 
 import { flattenColumns } from "../columnDef";
 import { type ComposedFeature } from "../features/tableFeature";
-import { createFilterOptionCache } from "../layout/filterOptionCache";
+import type { partKeeper } from "../keptPart";
 import { frontendRowModelOf } from "../source/rowModel";
-import { useFrontendData } from "../source/useFrontendData";
+import { useRequestedPaginationMode } from "../source/sourceLifecycle";
+import { useFrontendDataWith } from "../source/useFrontendData";
 import type { ResolvedTableOptions } from "./shellContract";
+import { shellViewState, type ViewPlace } from "./shellViewState";
+import { partsOf } from "./tableParts";
 
 /**
  * Resolve the active data tier and the filter runtime it filters with. The
@@ -41,8 +38,9 @@ import type { ResolvedTableOptions } from "./shellContract";
  * @param declarations - The composed features.
  * @param registered - The table's feature host.
  * @param supplied - A source the host supplied, if any.
- * @param urlAdapter - The table's URL backend.
+ * @param viewPlace - Where the table keeps its view.
  * @param isMobile - Whether the viewport is a phone's.
+ * @param keptPart - Makes the part of the tier a feature brings.
  * @returns The filter runtime and the table's source.
  */
 export function useShellDataTier<TRow>(
@@ -50,62 +48,28 @@ export function useShellDataTier<TRow>(
   declarations: ComputedRef<readonly ComposedFeature<TRow>[]>,
   registered: ShallowRef<FeatureHostState<TRow>>,
   supplied: ComputedRef<TableSource<TRow> | undefined>,
-  urlAdapter: ComputedRef<UrlStateAdapter>,
+  viewPlace: () => Omit<ViewPlace, "serving">,
   isMobile: Readonly<ShallowRef<boolean>>,
-  tableStore: TableStore
+  tableStore: TableStore,
+  keptPart: ReturnType<typeof partKeeper>
 ) {
-  const filterOptionCache = createFilterOptionCache<TRow>();
-  const filterRuntime = computed(() => {
-    const engine = resolved.value.filterEngine;
-    if (!engine) {
-      filterOptionCache.clear();
-      return undefined;
-    }
-    const columns = flattenColumns(toValue(resolved.value.columns)).leaves;
-    const definitions = resolved.value.filters ?? [];
-    return engine.buildRuntime({
-      columns,
-      declaredFilters: definitions,
-      locale: toValue(resolved.value.locale),
-      data:
-        supplied.value?.allFilteredRows ?? toValue(resolved.value.data) ?? [],
-      loadedOptions: {},
-      filterTypes: resolved.value.filterTypes,
-      featureHost: registered.value,
-      optionCache: filterOptionCache.reconcile(columns, definitions),
-    });
-  });
-  const filterRows = (row: TRow, extra: ExtraFilters): boolean =>
-    (filterRuntime.value?.filterFn(row, extra) ?? true) &&
-    (resolved.value.filterFn?.(row, extra) ?? true);
-  const filterTree = (row: TRow, tree: QueryFilterGroup): boolean => {
-    const filters = filterRuntime.value;
-    const keep = filters
-      ? (resolved.value.filterEngine?.evaluateTree(
-          tree,
-          row,
-          filters.defs,
-          filters.registry
-        ) ?? true)
-      : true;
-    return keep && (resolved.value.filterTreeFn?.(row, tree) ?? true);
-  };
+  const filterTier = keptPart(
+    () => partsOf(resolved.value).filterTier,
+    (useTier) =>
+      useTier({
+        resolved,
+        registered,
+        supplied,
+        source: (): TableSource<TRow> => tierSource.value,
+      })
+  );
   // The data tier: a supplied source (a server source among them), else the
   // table's own rows. While a source serves the table the frontend tier
   // keeps private state.
-  const dataController = createTableData<TRow>();
-  onScopeDispose(dataController.dispose);
-  const tier = computed(
-    () =>
-      dataController.plan({
-        engine: undefined,
-        source: supplied.value,
-        data: toValue(resolved.value.data),
-        onViewChange: resolved.value.onViewChange,
-        columns: [],
-      }).tier
-  );
-  const onFrontend = computed(() => tier.value === "frontend");
+  const onFrontend = computed(() => {
+    warnDataTierMisuse(supplied.value, toValue(resolved.value.data));
+    return !supplied.value;
+  });
   let columnSource: unknown;
   let columnLeaves: ReturnType<typeof flattenColumns<TRow>>["leaves"] = [];
   const tierColumns = (live: boolean) => {
@@ -116,58 +80,48 @@ export function useShellDataTier<TRow>(
     columnLeaves = input ? flattenColumns(input).leaves : [];
     return columnLeaves;
   };
-  const frontend = useFrontendData(() => ({
-    ...resolved.value,
-    store: tableStore,
-    forceMobile: isMobile,
-    data: tierRows(onFrontend.value, toValue(resolved.value.data)),
-    columns: tierColumns(onFrontend.value),
-    getRowId: resolved.value.rowKey,
-    urlAdapter: onFrontend.value ? urlAdapter : undefined,
-    urlSync: onFrontend.value,
-    filterFn: filterRuntime.value ? filterRows : resolved.value.filterFn,
-    filterTreeFn: filterRuntime.value
-      ? filterTree
-      : resolved.value.filterTreeFn,
-    filterKey: filterRuntime.value
-      ? `${String(filterRuntime.value.filterKey)}:${String(toValue(resolved.value.filterKey) ?? "")}`
-      : resolved.value.filterKey,
-    arrayExtraKeys: [
-      ...(toValue(resolved.value.arrayExtraKeys) ?? []),
-      ...(filterRuntime.value?.arrayExtraKeys ?? []),
-    ],
-    numberExtraKeys: [
-      ...(toValue(resolved.value.numberExtraKeys) ?? []),
-      ...(filterRuntime.value?.numberExtraKeys ?? []),
-    ],
-    createEngine: frontendRowModelOf(declarations.value) as
-      FrontendEngineFactory<TRow> | undefined,
-  }));
+  const frontend = useFrontendDataWith(
+    () => ({
+      ...resolved.value,
+      store: tableStore,
+      forceMobile: isMobile,
+      data: tierRows(onFrontend.value, toValue(resolved.value.data)),
+      columns: tierColumns(onFrontend.value),
+      getRowId: resolved.value.rowKey,
+      // Without filters, the host's own predicates are the ones above.
+      ...filterTier.value?.options.value,
+      createEngine: frontendRowModelOf(declarations.value) as
+        FrontendEngineFactory<TRow> | undefined,
+    }),
+    shellViewState(
+      () => ({ ...viewPlace(), serving: onFrontend.value }),
+      tableStore
+    )
+  );
+  useRequestedPaginationMode(
+    () => supplied.value,
+    () => toValue(resolved.value.paginationMode),
+    () => frontend.value.paginationMode
+  );
   // Once the frame is on screen, a frontend table's onViewChange hears
   // about a change; the mount is not one.
-  const tierSource = computed(() =>
-    dataController.finish({
-      resolved: supplied.value ?? frontend.value,
-      frontend: frontend.value,
-    })
-  );
-  watch(tierSource, dataController.commit, { flush: "post" });
-  const source = computed(() => {
-    const raw = tierSource.value;
-    const filters = filterRuntime.value;
-    const engine = resolved.value.filterEngine;
-    if (!filters || !engine || supplied.value || !raw.allSearchedRows)
-      return raw;
-    return {
-      ...raw,
-      facets: engine.computeFacets(
-        filters.defs,
-        raw.allSearchedRows,
-        raw.extra,
-        filterRows,
-        filters.registry
-      ),
-    };
+  const notifier = createViewNotifier<TRow>();
+  onScopeDispose(notifier.dispose);
+  const tierSource = computed(() => {
+    notifier.note(frontend.value);
+    return supplied.value ?? frontend.value;
   });
-  return { filterRuntime, source };
+  watch(
+    tierSource,
+    () => {
+      notifier.commit(
+        onFrontend.value ? resolved.value.onViewChange : undefined
+      );
+    },
+    { flush: "post" }
+  );
+  return {
+    filterRuntime: computed(() => filterTier.value?.runtime.value),
+    source: computed(() => filterTier.value?.source.value ?? tierSource.value),
+  };
 }

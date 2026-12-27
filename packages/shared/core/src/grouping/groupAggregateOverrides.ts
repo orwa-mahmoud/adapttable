@@ -9,6 +9,7 @@ import {
   CUSTOM_AGGREGATE,
   declaredAggregates,
   withDeclaredAggregates,
+  withHostAggregates,
 } from "../aggregate/aggregate";
 import {
   AGGREGATE_SUPPRESSED,
@@ -117,7 +118,10 @@ export function withGroupAggregateOverrides<TRow>(
     for (const key of applied) result[key] = calculated[key];
     return result;
   };
-  return withDeclaredAggregates(mapper, nextDeclared);
+  return withHostAggregates(withDeclaredAggregates(mapper, nextDeclared), [
+    base,
+    ...Object.values(spec).filter((fn) => typeof fn === "function"),
+  ]);
 }
 
 /**

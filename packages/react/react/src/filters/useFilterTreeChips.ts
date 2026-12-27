@@ -1,6 +1,7 @@
 /**
  * Removable chips for every leaf in the AND/OR filter tree.
  */
+
 import {
   type FilterDef,
   type FilterTypeRegistry,

@@ -18,10 +18,14 @@ import type {
  * @typeParam TRow - The row type.
  */
 export interface RowModel<TRow> {
-  /** Evaluate `rows` under `config`. */
+  /**
+   * Evaluate `rows` under `config`. `last` is the view this one replaces: it
+   * may speed the evaluation up, and never changes the result.
+   */
   readonly create: (
     rows: readonly TRow[],
-    config: IncrementalViewConfig<TRow>
+    config: IncrementalViewConfig<TRow>,
+    last?: IncrementalView<TRow>
   ) => IncrementalView<TRow>;
   /**
    * Merge `patch` into the view. `undefined` entries are ignored. `cleared`

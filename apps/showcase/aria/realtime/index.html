@@ -4,23 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
-    <meta name="description" content="See live row updates in a Angular Aria table. Apply incremental patches while preserving sort, filters and selection, with an on-page update feed." />
+    <meta name="description" content="See live row updates in an Angular Aria table. Apply incremental patches while preserving sort, filters and selection, with an on-page update feed." />
     <link rel="canonical" href="https://adapttable.orwamahmoud.com/angular/demo/aria/realtime/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AdaptTable" />
     <meta property="og:title" content="Angular Aria live-updating data table — AdaptTable" />
-    <meta property="og:description" content="See live row updates in a Angular Aria table. Apply incremental patches while preserving sort, filters and selection, with an on-page update feed." />
+    <meta property="og:description" content="See live row updates in an Angular Aria table. Apply incremental patches while preserving sort, filters and selection, with an on-page update feed." />
     <meta property="og:url" content="https://adapttable.orwamahmoud.com/angular/demo/aria/realtime/" />
     <meta property="og:image" content="https://adapttable.orwamahmoud.com/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Angular Aria live-updating data table — AdaptTable" />
-    <meta name="twitter:description" content="See live row updates in a Angular Aria table. Apply incremental patches while preserving sort, filters and selection, with an on-page update feed." />
+    <meta name="twitter:description" content="See live row updates in an Angular Aria table. Apply incremental patches while preserving sort, filters and selection, with an on-page update feed." />
     <meta name="twitter:image" content="https://adapttable.orwamahmoud.com/og.png" />
     <script type="application/ld+json">
-      {"@context":"https://schema.org","@type":"SoftwareApplication","name":"AdaptTable","description":"See live row updates in a Angular Aria table. Apply incremental patches while preserving sort, filters and selection, with an on-page update feed.","url":"https://adapttable.orwamahmoud.com/angular/demo/aria/realtime/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","license":"https://opensource.org/license/mit","programmingLanguage":"TypeScript","codeRepository":"https://github.com/orwa-mahmoud/adapttable","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+      {"@context":"https://schema.org","@type":"SoftwareApplication","name":"AdaptTable","description":"See live row updates in an Angular Aria table. Apply incremental patches while preserving sort, filters and selection, with an on-page update feed.","url":"https://adapttable.orwamahmoud.com/angular/demo/aria/realtime/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","license":"https://opensource.org/license/mit","programmingLanguage":"TypeScript","codeRepository":"https://github.com/orwa-mahmoud/adapttable","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
     </script>
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AdaptTable","item":"https://adapttable.orwamahmoud.com/"},{"@type":"ListItem","position":2,"name":"Angular demos","item":"https://adapttable.orwamahmoud.com/angular/demo/"},{"@type":"ListItem","position":3,"name":"Angular Aria","item":"https://adapttable.orwamahmoud.com/angular/demo/aria/"},{"@type":"ListItem","position":4,"name":"Angular Aria live-updating data table","item":"https://adapttable.orwamahmoud.com/angular/demo/aria/realtime/"}]}
@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -155,17 +162,6 @@
       [data-theme="dark"] .at-fallback a {
         color: #a5b4fc;
       }
-      .at-fallback {
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-        overflow-wrap: anywhere;
-      }
-      .at-fallback pre {
-        box-sizing: border-box;
-        max-width: 100%;
-        min-width: 0;
-      }
     </style>
   </head>
   <body>
@@ -181,8 +177,11 @@
         <p>The feed lists every patch as it lands. The table is Angular Aria.</p>
         <h2>The code</h2>
         <pre><code>import { Component, input, signal } from &quot;@angular/core&quot;;
-import type { ColumnDef } from &quot;@adapttable/angular&quot;;
-import { applyRowPatches, updateRow } from &quot;@adapttable/core&quot;;
+import {
+  applyRowPatches,
+  type ColumnDef,
+  updateRow,
+} from &quot;@adapttable/angular&quot;;
 import { AdaptDataTable } from &quot;@adapttable/angular-aria&quot;;
 
 @Component({
@@ -206,8 +205,7 @@ export class LivePeople {
   }
 }</code></pre>
         <h2>Install</h2>
-        <pre><code># Follow the kit setup guide for compatible peers
-pnpm add @adapttable/angular-aria @adapttable/angular @angular/aria@22.2.1 @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.2</code></pre>
+        <pre><code>pnpm add @adapttable/angular-aria @adapttable/angular @angular/aria@^22.2.1 @angular/cdk@^22.2.1</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/angular/getting-started/">Getting started</a></p>
         <h2>The same feature in the other kits</h2>
         <ul>
@@ -235,7 +233,7 @@ pnpm add @adapttable/angular-aria @adapttable/angular @angular/aria@22.2.1 @angu
           <li><a href="/angular/demo/aria/export/">CSV export in Angular Aria</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/angular/demo/aria/scale/">Row and column virtualization in Angular Aria</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/angular/demo/aria/tree/">Tree data in Angular Aria</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/angular/demo/aria/mobile-cards/">Mobile cards in Angular Aria</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/angular/demo/aria/mobile-cards/">Mobile cards in Angular Aria</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/angular/demo/aria/pivot/">Pivot tables in Angular Aria</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/angular/demo/aria/saved-views/">Saved views in Angular Aria</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/angular/demo/aria/formulas/">Spreadsheet formulas in Angular Aria</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

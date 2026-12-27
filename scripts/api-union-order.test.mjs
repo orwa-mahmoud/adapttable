@@ -55,7 +55,7 @@ test("malformed reports and plain text stay unchanged", () => {
 });
 test("the committed shadcn props compare identically when their literal union is reordered", () => {
   const committed = readFileSync(
-    new URL("../etc/adapter-shadcn-vue-column-menu.api.md", import.meta.url),
+    new URL("../etc/adapter-shadcn-vue-filters.api.md", import.meta.url),
     "utf8"
   );
   const reordered = committed.replace(/"[\w-]+"(?: \| "[\w-]+")+/, (members) =>

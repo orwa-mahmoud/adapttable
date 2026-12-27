@@ -12,13 +12,20 @@ import {
 
 const packageDir = path.dirname(fileURLToPath(import.meta.url));
 
-// The shared config carries the React plugin and the React Compiler; an
-// Angular package compiles with Angular's own compiler instead, so it keeps
-// the shared runner settings and coverage floors but not the plugins.
+// The shared config carries the React plugin; an Angular package compiles
+// with Angular's own compiler instead, so it keeps the shared runner settings
+// and coverage floors but not the plugins.
 export default defineConfig({
   plugins: [angular({ tsconfig: path.join(packageDir, "tsconfig.spec.json") })],
   resolve: {
     alias: [
+      {
+        find: /^kit-under-test\/(.+)$/,
+        replacement: path.resolve(
+          packageDir,
+          "../adapter-angular-unstyled/$1/index.ts"
+        ),
+      },
       // The shared shell's integration contracts use native reference-kit
       // slots, with its feature entries resolving to the same binding source.
       {
@@ -48,6 +55,10 @@ export default defineConfig({
       {
         find: /^@adapttable\/angular\/virtualize$/,
         replacement: path.resolve(packageDir, "src/virtualizePublic.ts"),
+      },
+      {
+        find: /^@adapttable\/angular\/window$/,
+        replacement: path.resolve(packageDir, "src/windowPublic.ts"),
       },
       {
         find: /^@adapttable\/angular\/(.+)$/,
@@ -118,10 +129,10 @@ export default defineConfig({
         "sparkline/index.ts",
       ],
       thresholds: {
-        statements: 95,
-        branches: 90,
-        functions: 95,
-        lines: 95,
+        statements: 98,
+        branches: 92,
+        functions: 98,
+        lines: 99,
       },
     },
   },

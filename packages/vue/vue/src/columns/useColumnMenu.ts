@@ -17,6 +17,7 @@ import {
   createColumnDragController,
   filterColumnMenuRows,
   hideAllColumns,
+  isComposingKey,
   isRtlElement,
   nextPinSide,
   pinActionLabel,
@@ -176,7 +177,7 @@ export function useColumnMenu<TRow>(
         if (
           !active.value ||
           !current?.canMove ||
-          event.isComposing ||
+          isComposingKey(event) ||
           event.defaultPrevented
         )
           return;
@@ -184,7 +185,20 @@ export function useColumnMenu<TRow>(
         const ownedFocus =
           grip instanceof HTMLElement &&
           grip.ownerDocument.activeElement === grip;
-        columnReorderKeyDown(event, row.key, current.index, move, isRtl);
+        const { labels, onAnnounce } = props.value;
+        columnReorderKeyDown(
+          event,
+          row.key,
+          current.index,
+          move,
+          isRtl,
+          onAnnounce && {
+            column: current.name,
+            total: allRows.value.length,
+            labels,
+            say: onAnnounce,
+          }
+        );
         if (!event.defaultPrevented) return;
         event.stopPropagation();
         if (ownedFocus)

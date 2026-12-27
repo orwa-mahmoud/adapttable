@@ -19,21 +19,16 @@ for (const kit of builtAdapters("vue")) {
         );
         await expect(launcher).toBeVisible();
         const box = (await launcher.boundingBox())!;
-        expect(box.width).toBeGreaterThanOrEqual(32);
-        expect(box.width).toBeLessThanOrEqual(96);
-        expect(box.height).toBeGreaterThanOrEqual(32);
-        expect(box.height).toBeLessThanOrEqual(64);
+        // A 56 px circle in every kit, and the mark fills it.
+        expect(Math.abs(box.width - 56)).toBeLessThanOrEqual(1);
+        expect(Math.abs(box.height - 56)).toBeLessThanOrEqual(1);
         const mark = (await launcher
           .locator('[data-adapttable-part="assistant-launcher-mark"]')
           .boundingBox())!;
-        expect(mark.width).toBeGreaterThanOrEqual(16);
-        expect(mark.width).toBeLessThanOrEqual(40);
-        expect(mark.height).toBeGreaterThanOrEqual(16);
-        expect(mark.height).toBeLessThanOrEqual(40);
-        expect(mark.x).toBeGreaterThanOrEqual(box.x);
-        expect(mark.y).toBeGreaterThanOrEqual(box.y);
-        expect(mark.x + mark.width).toBeLessThanOrEqual(box.x + box.width);
-        expect(mark.y + mark.height).toBeLessThanOrEqual(box.y + box.height);
+        expect(Math.abs(mark.width - box.width)).toBeLessThanOrEqual(1);
+        expect(Math.abs(mark.height - box.height)).toBeLessThanOrEqual(1);
+        expect(Math.abs(mark.x - box.x)).toBeLessThanOrEqual(1);
+        expect(Math.abs(mark.y - box.y)).toBeLessThanOrEqual(1);
         for (let repeat = 0; repeat < 2; repeat++) {
           await launcher.focus();
           await launcher.press("Enter");

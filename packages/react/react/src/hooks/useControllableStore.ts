@@ -24,6 +24,12 @@ import { TableStoreContext } from "../state/tableStoreContext";
 /** No host value: the store holds the state itself. */
 export const UNCONTROLLED = { value: undefined } as const;
 
+/** A host hears of changes to the table's own value too, and only of changes. */
+export const OBSERVED_STORE = {
+  observeUncontrolled: true,
+  equals: Object.is,
+} as const;
+
 /**
  * One controllable store for this component.
  *

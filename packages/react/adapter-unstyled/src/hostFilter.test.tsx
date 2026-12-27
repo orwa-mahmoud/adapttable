@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DataTable } from "./DataTable";
 import { filters } from "./filters";
+import { urlState } from "./url-state";
 
 interface Invoice {
   id: string;
@@ -75,8 +76,12 @@ describe("a host-drawn filter", () => {
             data={ROWS}
             columns={COLUMNS}
             rowKey={(row) => row.id}
-            urlAdapter={adapter}
-            features={[filters<Invoice>([STATUS]), link.feature]}
+
+            features={[
+              urlState({ adapter }),
+              filters<Invoice>([STATUS]),
+              link.feature,
+            ]}
           />
         </>
       );
@@ -111,7 +116,7 @@ describe("a host-drawn filter", () => {
             data={ROWS}
             columns={COLUMNS}
             rowKey={(row) => row.id}
-            urlSync={false}
+
             features={[filters<Invoice>([STATUS]), link.feature]}
           />
         </>
@@ -154,7 +159,7 @@ describe("a host-drawn filter", () => {
             data={ROWS}
             columns={COLUMNS}
             rowKey={(row) => row.id}
-            urlSync={false}
+
             features={[feature, link.feature]}
           />
         </>
@@ -201,8 +206,9 @@ describe("a host-drawn filter", () => {
             data={ROWS}
             columns={COLUMNS}
             rowKey={(row) => row.id}
-            urlAdapter={adapter}
+
             features={[
+              urlState({ adapter }),
               filters<Invoice>([
                 {
                   key: "hiredAt",
@@ -263,7 +269,7 @@ describe("a host-drawn filter", () => {
             data={ROWS}
             columns={COLUMNS}
             rowKey={(row) => row.id}
-            urlSync={false}
+
             features={[filters<Invoice>([STATUS]), link.feature]}
           />
         </>

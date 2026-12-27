@@ -1,4 +1,6 @@
 import {
+  AdaptComposingKeys,
+  AdaptPanelFocus,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
 } from "@adapttable/angular/adapter";
@@ -42,7 +44,12 @@ const MIN_ROOM_BELOW = 160;
  */
 @Component({
   selector: "adapt-filter-popover",
-  imports: [...TAIGA_CONTROLS, NgTemplateOutlet],
+  imports: [
+    AdaptComposingKeys,
+    AdaptPanelFocus,
+    ...TAIGA_CONTROLS,
+    NgTemplateOutlet,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -66,6 +73,8 @@ const MIN_ROOM_BELOW = 160;
       @if (p.open) {
         <div
           #card
+          adaptComposingKeys
+          adaptPanelFocus
           [style.max-height.px]="availableHeight()"
           style="box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; width: 340px; max-width: calc(100vw - 32px)"
           data-taiga-part="filters-popover"
@@ -83,6 +92,7 @@ const MIN_ROOM_BELOW = 160;
               }}
             </h3>
             <button
+              data-adapttable-part="filters-clear"
               tuiButton
               size="s"
               appearance="secondary"
@@ -104,11 +114,12 @@ const MIN_ROOM_BELOW = 160;
             style="flex: none; display: flex; justify-content: flex-end; padding-block-start: 12px"
           >
             <button
+              data-adapttable-part="filters-done"
               tuiButton
               size="s"
               appearance="primary"
               type="button"
-              (click)="p.onClose()"
+              (click)="done()"
             >
               {{ p.labels.filtersDone }}
             </button>
@@ -183,6 +194,12 @@ export class AdaptFilterPopover {
 
   protected onOpenChange(open: boolean): void {
     if (open || !this.props().open) return;
+    this.props().onClose();
+    this.anchor().nativeElement.querySelector<HTMLElement>("button")?.focus();
+  }
+
+  /** Done goes away with the card, so the focus goes back to the button. */
+  protected done(): void {
     this.props().onClose();
     this.anchor().nativeElement.querySelector<HTMLElement>("button")?.focus();
   }

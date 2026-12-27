@@ -1,6 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { builtAdapters, featuresOf } from "../apps/showcase/matrix.mjs";
+import {
+  builtAdapters,
+  featuresOf,
+  pageDirOf,
+} from "../apps/showcase/matrix.mjs";
 import { locales } from "../packages/shared/i18n/src/catalog";
 import { getDirection } from "../packages/shared/i18n/src/index";
 import { angularPart } from "./angular-kit";
@@ -188,3 +192,33 @@ for (const kit of builtAdapters("angular")) {
     expect(Math.abs(after!.x - before!.x)).toBeLessThan(2);
   });
 }
+
+for (const kit of ["react", "vue", "angular"].flatMap((framework) =>
+  builtAdapters(framework)
+)) {
+  const features = featuresOf(kit);
+  const feature =
+    features.find((candidate) => candidate.slug === "filtering") ??
+    features[0]!;
+  test(`${kit.key}: ?dir=rtl turns the whole demo box`, async ({ page }) => {
+    await page.goto(`/${pageDirOf(kit, feature.slug)}/?dir=rtl`);
+    await expect(demo(page).first()).toBeVisible();
+    expect(
+      await demo(page)
+        .first()
+        .evaluate((element) => getComputedStyle(element).direction)
+    ).toBe("rtl");
+  });
+}
+
+test("tailwind: command palette entries start on the reading side", async ({
+  page,
+}) => {
+  await page.goto("/tailwind/filtering/?dir=rtl");
+  await expect(demo(page).locator("tbody tr").first()).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+K");
+  const entry = page.locator('[data-adapttable-part="command-item"]').first();
+  await expect(entry).toBeVisible();
+  await expect(entry).toHaveCSS("direction", "rtl");
+  await expect(entry).toHaveCSS("text-align", "start");
+});

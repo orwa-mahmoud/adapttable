@@ -3,7 +3,7 @@ import {
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { MenuRoot } from "@ark-ui/vue";
-import { defineComponent, h, type PropType, Teleport, useId } from "vue";
+import { defineComponent, h, Teleport, useId } from "vue";
 
 import { arkDirection } from "../controls/direction";
 import { arkMenuContent, MENU_PRESENCE } from "../controls/menu";
@@ -90,20 +90,15 @@ export const ArkContextSurface = defineComponent(
   },
   {
     name: "ArkContextSurface",
-    props: {
-      at: { type: Object as PropType<Props["at"]> },
-      anchorRef: { type: Object as PropType<Props["anchorRef"]> },
-      label: { type: String as PropType<Props["label"]> },
-      onClose: { type: Function as PropType<Props["onClose"]> },
-      container: { type: Object as PropType<Props["container"]> },
-      children: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          Props["children"]
-        >,
-        default: undefined,
-      },
-      className: { type: String as PropType<Props["className"]> },
-      dir: { type: String as PropType<Props["dir"]> },
-    },
+    props: [
+      "at",
+      "anchorRef",
+      "label",
+      "onClose",
+      "container",
+      "children",
+      "className",
+      "dir",
+    ],
   }
 );

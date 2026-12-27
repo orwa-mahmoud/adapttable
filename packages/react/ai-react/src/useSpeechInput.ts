@@ -22,8 +22,8 @@ import {
   type SpeechClip,
   type VoiceOptions,
 } from "@adapttable/ai/voice";
-import type { SpeechInputHandle } from "@adapttable/react/adapter";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type SpeechInputHandle, useLatest } from "@adapttable/react/adapter";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 /** How the hook is configured. @public */
 export interface UseSpeechInputOptions {
@@ -49,8 +49,7 @@ export function useSpeechInput(
 ): SpeechInputHandle {
   // The latest options, read by the session whenever it needs them, so heard
   // text reaches whatever the latest render passed.
-  const latest = useRef(options);
-  latest.current = options;
+  const latest = useLatest(options);
   const [session] = useState(() => createSpeechSession(() => latest.current));
   // Every commit brings the microphone in line with the options; equivalent
   // options keep the one that is listening.

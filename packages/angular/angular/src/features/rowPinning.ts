@@ -5,7 +5,7 @@ import {
   injectRowPinningUrlState,
   type MaybeSignal,
   type RowPinningImplementation,
-  withFeatureImplementation,
+  rowPinningModel,
 } from "@adapttable/angular";
 import { type RowPinState } from "@adapttable/core";
 import {
@@ -13,6 +13,9 @@ import {
   partitionPinnedRows,
   rowPinningControl,
 } from "@adapttable/core/binding";
+
+import { withFeatureCode } from "../featureCode";
+import { withFeatureNotices } from "./featureNotices";
 
 /** Pinning's code, filed by {@link rowPinning}. */
 const ROW_PINNING_IMPLEMENTATION: RowPinningImplementation = {
@@ -51,9 +54,13 @@ export interface RowPinningFeatureOptions {
 export function rowPinning(
   options: RowPinningFeatureOptions = {}
 ): AdaptTableFeature {
-  return withFeatureImplementation(
-    coreRowPinning({ ...options }),
-    FEATURE_IMPLEMENTATIONS.rowPinning,
-    ROW_PINNING_IMPLEMENTATION
+  return withFeatureCode(
+    withFeatureCode(
+      withFeatureNotices<AdaptTableFeature>(coreRowPinning({ ...options })),
+      FEATURE_IMPLEMENTATIONS.rowPinning,
+      ROW_PINNING_IMPLEMENTATION
+    ),
+    FEATURE_IMPLEMENTATIONS.rowPinningModel,
+    rowPinningModel
   );
 }

@@ -12,19 +12,21 @@
  * loads none of their code.
  */
 import { DEFAULT_LIMIT, MAX_LIMIT } from "../constants";
-import type {
-  ExtraFilters,
-  FilterValue,
-  SortDirection,
-} from "../contracts/columns";
+import type { ExtraFilters, FilterValue } from "../contracts/columns";
 import type { QueryFilterGroup, SortLevel } from "../contracts/query";
+import {
+  parseFilterTree,
+  serializeFilterTree,
+} from "../filters/filterTreeCodec";
 import { isEmptyFilterValue } from "../filters/isEmptyFilterValue";
 import type { GroupAggregateOverrides } from "../grouping/groupAggregateOverrides";
 import { NO_GROUP_KEYS, sameGroupBy } from "../grouping/groupKeys";
+import { NO_SORT, sameSortLevels } from "../sort/sortLevels";
 import type { ResolvedPaginationMode, TableQueryParams } from "../types";
 import { readExtra, writeExtra } from "../url/serialize";
 import { memoLast } from "../utils/memoLast";
 import { sameItems } from "../utils/sameItems";
+import { stableKey } from "../utils/stableKey";
 import {
   type ActionDefinition,
   defineAction,
@@ -70,11 +72,7 @@ export interface TableViewState {
   readonly defaultLimit: number;
   /** Current committed search term. */
   readonly search: string;
-  /** Active sort column key, if any. */
-  readonly sortBy: string | undefined;
-  /** Active sort direction, if any. */
-  readonly sortDir: SortDirection | undefined;
-  /** The multi-column sort chain, empty when a single sort (or none) applies. */
+  /** The columns the rows are sorted by, first level first; empty when unsorted. */
   readonly sortLevels: readonly SortLevel[];
   /** Active row-grouping keys, outermost first; empty when not grouped. */
   readonly groupBy: readonly string[];
@@ -96,8 +94,7 @@ export interface ViewOverrides {
   readonly page?: number;
   readonly limit?: number;
   readonly search?: string;
-  readonly sortBy?: string;
-  readonly sortDir?: SortDirection;
+  /** The reader's sort; an empty list clears a defaulted sort. */
   readonly sortLevels?: readonly SortLevel[];
   /** The reader's grouping keys; an empty list clears a defaulted grouping. */
   readonly groupBy?: readonly string[];
@@ -108,7 +105,6 @@ export interface ViewOverrides {
 }
 
 const NO_KEYS: readonly string[] = [];
-const NO_LEVELS: readonly SortLevel[] = [];
 const NO_OVERRIDES: GroupAggregateOverrides = {};
 
 /** Whether two plain records hold the same values under the same keys. */
@@ -127,27 +123,12 @@ export function shallowEqual(
   );
 }
 
-/** Whether two sort chains name the same levels in the same order. */
-export function sameSortLevels(
-  a: readonly SortLevel[] | undefined,
-  b: readonly SortLevel[] | undefined
-): boolean {
-  if (a === b) return true;
-  if (a?.length !== b?.length) return false;
-  return (a ?? NO_LEVELS).every(
-    (level, index) =>
-      level.key === b?.[index]?.key && level.dir === b[index]?.dir
-  );
-}
-
 function sameOverrides(a: ViewOverrides, b: ViewOverrides): boolean {
   return (
     a === b ||
     (a.page === b.page &&
       a.limit === b.limit &&
       a.search === b.search &&
-      a.sortBy === b.sortBy &&
-      a.sortDir === b.sortDir &&
       sameSortLevels(a.sortLevels, b.sortLevels) &&
       sameGroupBy(a.groupBy, b.groupBy) &&
       shallowEqual(a.groupAggregateOverrides, b.groupAggregateOverrides) &&
@@ -162,7 +143,8 @@ export function sameViewConfig(
   b: TableViewStateConfig
 ): boolean {
   return (
-    shallowEqual(a.defaults, b.defaults) &&
+    (a.defaults === b.defaults ||
+      stableKey(a.defaults) === stableKey(b.defaults)) &&
     sameItems(a.numberExtraKeys ?? NO_KEYS, b.numberExtraKeys ?? NO_KEYS) &&
     sameItems(a.arrayExtraKeys ?? NO_KEYS, b.arrayExtraKeys ?? NO_KEYS) &&
     a.paginationMode === b.paginationMode
@@ -231,23 +213,6 @@ function effectiveExtra(
 }
 
 /**
- * The single sort the overrides describe, with the defaults applied. A
- * defaulted sort takes the defaulted direction, else ascending, so
- * `defaults: { sortBy }` alone still sorts; a set sort with no direction
- * sorts ascending.
- */
-function singleSort(
-  overrides: ViewOverrides,
-  defaults: Partial<TableQueryParams>
-): { sortBy?: string; sortDir?: SortDirection } {
-  const set = overrides.sortBy !== undefined;
-  const sortBy = set ? overrides.sortBy || undefined : defaults.sortBy;
-  if (sortBy === undefined) return {};
-  const fallback = set ? "asc" : (defaults.sortDir ?? "asc");
-  return { sortBy, sortDir: overrides.sortDir ?? fallback };
-}
-
-/**
  * A reader of the effective view: the same object until the overrides or
  * the configuration change.
  */
@@ -259,15 +224,12 @@ export function viewStateReader(): (
   return memoLast((overrides, config): TableViewState => {
     const defaults = config.defaults ?? {};
     const defaultLimit = defaults.limit ?? DEFAULT_LIMIT;
-    const { sortBy, sortDir } = singleSort(overrides, defaults);
     return {
       page: overrides.page ?? defaults.page ?? 1,
       limit: overrides.limit ?? defaultLimit,
       defaultLimit,
       search: (overrides.search ?? defaults.search ?? "").trim(),
-      sortBy,
-      sortDir,
-      sortLevels: overrides.sortLevels ?? NO_LEVELS,
+      sortLevels: overrides.sortLevels ?? defaults.sortLevels ?? NO_SORT,
       groupBy: overrides.groupBy ?? defaults.groupBy ?? NO_GROUP_KEYS,
       groupAggregateOverrides:
         overrides.groupAggregateOverrides ?? NO_OVERRIDES,
@@ -325,9 +287,22 @@ export function keepLoadedPages(
   held: ViewOverrides,
   read: ViewOverrides
 ): ViewOverrides {
-  const loaded = withoutUnset({ ...read, page: held.page, limit: held.limit });
-  if (sameOverrides(loaded, held)) return held;
-  return withoutUnset({ ...read, limit: held.limit });
+  // A read parses its lists and its filter tree anew, so those compare by
+  // value, and an unchanged one stays the object the table holds.
+  const kept: Overrides = { ...read, limit: held.limit };
+  if (stableKey(read.extra) === stableKey(held.extra)) kept.extra = held.extra;
+  if (stableKey(read.filterTree) === stableKey(treeInUrl(held.filterTree))) {
+    kept.filterTree = held.filterTree;
+  }
+  const loaded = withoutUnset({ ...kept, page: held.page });
+  return sameOverrides(loaded, held) ? held : withoutUnset(kept);
+}
+
+/** A filter tree as a URL gives it back. */
+function treeInUrl(
+  tree: QueryFilterGroup | undefined
+): QueryFilterGroup | undefined {
+  return parseFilterTree(serializeFilterTree(tree));
 }
 
 /** The draft without keys set to `undefined`, so equal views compare equal. */
@@ -383,52 +358,38 @@ export const setSearch: ActionDefinition<string> = defineAction(
     })
 );
 
-/** Sort by one column, dropping any sort chain; back to page 1. */
-export const setSort: ActionDefinition<{
-  readonly key: string | undefined;
-  readonly dir?: SortDirection;
-}> = defineAction("view/setSort", (store, { key, dir = "asc" }) =>
-  edit(store, (draft, config) => {
-    draft.sortLevels = undefined;
-    if (key) {
-      draft.sortBy = key;
-      draft.sortDir = dir;
-    } else {
-      draft.sortBy = cleared(config.defaults?.sortBy);
-      draft.sortDir = undefined;
-    }
-  })
-);
+/** The sort to keep: an empty one only when a default would come back. */
+function keptSort(
+  levels: readonly SortLevel[],
+  config: TableViewStateConfig
+): readonly SortLevel[] | undefined {
+  return levels.length > 0 || config.defaults?.sortLevels?.length
+    ? levels
+    : undefined;
+}
 
-/**
- * Add a column to the sort chain, flip it, or take it off. Starting a chain
- * keeps the current single sort as its first level.
- */
+/** Sort by these levels, or by nothing; back to page 1. */
+export const setSortLevels: ActionDefinition<readonly SortLevel[]> =
+  defineAction("view/setSortLevels", (store, levels) =>
+    edit(store, (draft, config) => {
+      draft.sortLevels = keptSort(levels, config);
+    })
+  );
+
+/** Add a column to the sort, flip it, or take it off; back to page 1. */
 export const toggleSortLevel: ActionDefinition<string> = defineAction(
   "view/toggleSortLevel",
   (store, key) =>
     edit(store, (draft, config) => {
-      const defaults = config.defaults ?? {};
-      const chain = draft.sortLevels ?? NO_LEVELS;
-      const single = singleSort(draft, defaults);
-      const seeded =
-        chain.length === 0 && single.sortBy !== undefined
-          ? { key: single.sortBy, dir: single.sortDir ?? "asc" }
-          : undefined;
-      const levels: SortLevel[] = seeded ? [seeded] : [...chain];
+      const levels = [
+        ...(draft.sortLevels ?? config.defaults?.sortLevels ?? NO_SORT),
+      ];
       const index = levels.findIndex((level) => level.key === key);
       if (index === -1) levels.push({ key, dir: "asc" });
       else if (levels[index]!.dir === "asc")
         levels[index] = { key, dir: "desc" };
       else levels.splice(index, 1);
-      draft.sortLevels = levels.length > 0 ? levels : undefined;
-      if (levels.length > 0) {
-        draft.sortBy = undefined;
-        draft.sortDir = undefined;
-      } else if (seeded) {
-        draft.sortBy = cleared(defaults.sortBy);
-        draft.sortDir = undefined;
-      }
+      draft.sortLevels = keptSort(levels, config);
     })
 );
 
@@ -519,9 +480,7 @@ export const clearAll: ActionDefinition<void> = defineAction(
     edit(store, (draft, config) => {
       const defaults = config.defaults ?? {};
       draft.search = cleared(defaults.search);
-      draft.sortLevels = undefined;
-      draft.sortBy = cleared(defaults.sortBy);
-      draft.sortDir = undefined;
+      draft.sortLevels = keptSort(NO_SORT, config);
       draft.groupBy =
         (defaults.groupBy?.length ?? 0) > 0 ? NO_GROUP_KEYS : undefined;
       draft.groupAggregateOverrides = undefined;

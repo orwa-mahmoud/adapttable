@@ -1,33 +1,26 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { makeBigList } from "../apps/showcase/src/shared/scaleScenario";
+import {
+  WINDOW_ROW_THRESHOLDS,
+  type WindowBinding,
+} from "../packages/shared/core/src/virtual/windowDefault";
 
-/** A scale page, and the layout in which its binding windows rows by default. */
+/** A scale page, and the binding whose measured window counts it follows. */
 interface ScalePage {
   readonly binding: string;
+  readonly key: WindowBinding;
   readonly route: string;
-  readonly automatic?: "desktop" | "mobile";
-  readonly rows: number;
 }
 
 const pages: readonly ScalePage[] = [
-  {
-    binding: "React",
-    route: "/mantine/scale/",
-    rows: 1000,
-  },
-  {
-    binding: "Vue",
-    route: "/vue/unstyled/scale/",
-    automatic: "desktop",
-    rows: 1000,
-  },
-  {
-    binding: "Angular",
-    route: "/angular-cdk/scale/",
-    rows: 100,
-  },
+  { binding: "React", key: "react", route: "/mantine/scale/" },
+  { binding: "Vue", key: "vue", route: "/vue/unstyled/scale/" },
+  { binding: "Angular", key: "angular", route: "/angular-cdk/scale/" },
 ];
+
+/** Rows for a layout with no measured count: it draws them all. */
+const DIRECT_ROWS = 1000;
 
 async function distantRow(page: Page): Promise<number> {
   const fromId = await page
@@ -50,7 +43,10 @@ async function distantRow(page: Page): Promise<number> {
     );
 }
 
-/** Desktop boxes use `scroll-box`. Angular phone cards scroll the cards list. */
+/**
+ * Scroll to the end of the rows. A bounded table scrolls its own box, which is
+ * the cards list on an Angular phone; an unbounded one scrolls with the page.
+ */
 async function scrollSurface(page: Page): Promise<void> {
   const box = page.locator('[data-adapttable-part="scroll-box"]');
   const target =
@@ -59,6 +55,10 @@ async function scrollSurface(page: Page): Promise<void> {
       : page.locator('[data-adapttable-part="cards"]');
   await target.evaluate((node) => {
     node.scrollTop = node.scrollHeight;
+    window.scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: "instant",
+    });
   });
 }
 
@@ -91,17 +91,16 @@ for (const pageCase of pages) {
         mobile ? { width: 390, height: 844 } : { width: 1280, height: 900 }
       );
       const item = layout;
-      const automatic =
-        (mobile && pageCase.automatic === "mobile") ||
-        (!mobile && pageCase.automatic === "desktop");
-      const above = pageCase.rows;
-      const below = Math.max(1, above - 1);
+      const threshold =
+        WINDOW_ROW_THRESHOLDS[pageCase.key][mobile ? "mobile" : "desktop"];
+      const above = threshold ?? DIRECT_ROWS;
+      const below = above - 1;
       await page.goto(`${pageCase.route}?rows=${below}&all=1&virtualize=auto`);
       const entries = page.locator(`[data-adapttable-part="${item}"]`);
       await expect(entries).toHaveCount(below);
 
       await page.goto(`${pageCase.route}?rows=${above}&all=1&virtualize=auto`);
-      if (automatic) {
+      if (threshold !== undefined) {
         await expectWindow(page, entries, above, () => scrollSurface(page));
       } else {
         await expect(entries).toHaveCount(above);
@@ -187,7 +186,7 @@ async function expectShortWindow(
 }
 
 for (const load of automaticLoads) {
-  test(`${load.binding} keeps direct rows usable while the window chunk is delayed`, async ({
+  test(`${load.binding} draws a usable first screenful while the window chunk is delayed`, async ({
     page,
   }) => {
     await page.setViewportSize(load.viewport);
@@ -203,17 +202,24 @@ for (const load of automaticLoads) {
       `${load.route}?rows=${load.rows}&cols=10&all=1&virtualize=auto`
     );
     const entries = entriesOf(page, load.part);
-    await expect(entries).toHaveCount(load.rows);
+    await expectShortWindow(page, load.part, load.rows);
+    await expect(entries.first()).toBeVisible();
+    // Search reads the whole list, not the rows drawn so far.
+    const distant = makeBigList(load.rows)[load.rows - 100];
+    if (!distant) throw new Error("missing scale row");
     const search = page.getByRole("searchbox", { name: "Search", exact: true });
+    await search.fill(distant.email);
+    await expect(entries).toHaveCount(1);
+    await expect(entries.first()).toContainText(distant.name);
     await search.fill("zzz-no-such-person");
     await expect(entries).toHaveCount(0);
     await search.fill("");
-    await expect(entries).toHaveCount(load.rows);
+    await expectShortWindow(page, load.part, load.rows);
     release();
     await expectShortWindow(page, load.part, load.rows);
   });
 
-  test(`${load.binding} keeps direct rows when the window chunk fails, then windows after reload`, async ({
+  test(`${load.binding} draws every row when the window chunk fails, then windows after reload`, async ({
     page,
   }) => {
     await page.setViewportSize(load.viewport);

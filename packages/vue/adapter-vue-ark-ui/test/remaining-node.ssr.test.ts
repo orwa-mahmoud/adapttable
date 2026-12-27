@@ -3,6 +3,7 @@ import { expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import { commandPalette } from "../src/command-palette";
 import { contextMenu } from "../src/context-menu";
 import DataTable from "../src/DataTable.vue";
@@ -26,9 +27,9 @@ it.each([false, true])(
         columns: [{ key: "team", groupable: true }],
         rowKey: (row) => row.id,
         forceMobile: mobile,
-        urlSync: false,
         searchable: false,
         features: [
+          cards(),
           commandPalette({ button: true }),
           contextMenu<Row>(),
           exportCsv(),

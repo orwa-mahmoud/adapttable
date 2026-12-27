@@ -1,6 +1,6 @@
 import { act, render } from "@testing-library/react";
 import { type ReactNode, Suspense, use } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   FeatureProviders,
@@ -135,6 +135,46 @@ describe("the published table runtime", () => {
     });
     expect(runtime?.labels()).toEqual({ layer: "b" });
     view.unmount();
+  });
+
+  it("tells a listener of each commit once the new table can be read, until it stops", () => {
+    let runtime: TableRuntime | undefined;
+    function Capture(): null {
+      runtime = useTableRuntime();
+      return null;
+    }
+    const page = (rows: readonly string[]) => (
+      <FeatureProviders props={PROPS}>
+        <Capture />
+        <Standalone rows={rows} />
+      </FeatureProviders>
+    );
+    const view = render(page(["a"]));
+    const heard: unknown[] = [];
+    const stop = runtime?.subscribe?.(() => heard.push(runtime?.rowAt(0)));
+    view.rerender(page(["b"]));
+    expect(heard).toEqual(["b"]);
+    stop?.();
+    view.rerender(page(["c"]));
+    expect(heard).toEqual(["b"]);
+    expect(runtime?.rowAt(0)).toBe("c");
+  });
+
+  it("holds nothing outside a table, and hears nothing", () => {
+    let runtime: TableRuntime | undefined;
+    function Capture(): null {
+      runtime = useTableRuntime();
+      return null;
+    }
+    render(<Capture />);
+    const listener = vi.fn();
+    const stop = runtime?.subscribe?.(listener);
+    expect(runtime?.rowAt(0)).toBeUndefined();
+    expect(runtime?.labels()).toBeUndefined();
+    expect(runtime?.view()).toBeUndefined();
+    expect(runtime?.featureIds()).toEqual([]);
+    stop?.();
+    expect(listener).not.toHaveBeenCalled();
   });
 
   it("publishes the base reader when no layer builds on it", () => {

@@ -17,7 +17,6 @@ import { NativeSelect } from "./primitives";
 
 /** Page size and range at the start, "page n of m" and the pages at the end. */
 function Frame({ rowsPerPage, range, pageOf, pages }: KitPagerFrameProps) {
-  "use no memo";
   return (
     <Flex gap="3" justify="between" wrap="wrap" align="center">
       <Flex gap="2" align="center">
@@ -33,7 +32,6 @@ function Frame({ rowsPerPage, range, pageOf, pages }: KitPagerFrameProps) {
 }
 
 function Caption({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return (
     <UiText size="1" {...subtleText}>
       {children}
@@ -48,7 +46,6 @@ function RowsPerPage({
   options,
   onValueChange,
 }: Readonly<KitRowsPerPageProps>) {
-  "use no memo";
   return (
     <>
       <Caption>{label}</Caption>
@@ -56,6 +53,7 @@ function RowsPerPage({
         size="1"
         width="72px"
         aria-label={label}
+        data-adapttable-part="rows-per-page"
         value={String(value)}
         options={options.map((size) => ({
           value: String(size),
@@ -68,32 +66,32 @@ function RowsPerPage({
 }
 
 /** A page button: soft, grey for previous and next, solid for the current page. */
-const PageButton = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function PageButton(
-    {
-      elementRef,
-      variant,
-      tone: _tone,
-      fullWidth: _fullWidth,
-      justify: _justify,
-      busy: _busy,
-      ...rest
-    },
-    ref
-  ) {
-    "use no memo";
-    return (
-      <UiButton
-        ref={mergeRefs(ref, elementRef)}
-        type="button"
-        size="1"
-        variant={variant === "filled" ? "solid" : "soft"}
-        color={variant === undefined ? "gray" : undefined}
-        {...rest}
-      />
-    );
-  }
-);
+const PageButton = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function PageButton(
+  {
+    elementRef,
+    variant,
+    tone: _tone,
+    fullWidth: _fullWidth,
+    justify: _justify,
+    busy: _busy,
+    ...rest
+  },
+  ref
+) {
+  return (
+    <UiButton
+      ref={mergeRefs(ref, elementRef)}
+      type="button"
+      size="1"
+      variant={variant === "filled" ? "solid" : "soft"}
+      color={variant === undefined ? "gray" : undefined}
+      {...rest}
+    />
+  );
+});
 
 /** The table's footer: page size, range, "page n of m" and the pages. */
 export const footer = /* @__PURE__ */ createPager({
@@ -105,7 +103,7 @@ export const footer = /* @__PURE__ */ createPager({
     { Button: PageButton, Text },
     {
       row: { display: "contents" },
-      ellipsis: { paddingInline: "var(--space-1)" },
+      ellipsis: { paddingInline: 4 },
     }
   ),
 });

@@ -90,5 +90,9 @@ export function useQuasarControlRef<T extends HTMLElement>(
     previous = next;
     return next;
   });
-  useElementRef(target, () => group.value.callback);
+  // No owner, no callback: a part nobody asked for its element is not
+  // followed.
+  useElementRef(target, () =>
+    group.value.owners.length > 0 ? group.value.callback : undefined
+  );
 }

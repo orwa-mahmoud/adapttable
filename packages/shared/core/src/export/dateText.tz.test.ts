@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { columnText } from "../columns/columnText";
 import type { ColumnMetadata } from "../contracts/columns";
+import { readEditableCellValue } from "../editing/cellEditing";
 import { findMatches } from "../find/findMatches";
 import { matrixToCsv } from "./csv";
 import { exportCellText } from "./printText";
@@ -88,13 +89,33 @@ describe.each(ZONES)("a date as text in %s", (zone) => {
     const when = make();
 
     expect(matrixToCsv({ headers: ["When"], rows: [[when]] })).toBe(
-      `When\r\n${day}`
+      `When\r\n${print}`
     );
     expect(columnText(WHEN, { when })).toBe(day);
+    expect(
+      readEditableCellValue(
+        { when },
+        { key: "when", editable: true, editor: "date" }
+      )
+    ).toBe(day);
     expect(
       findMatches({ query: day, rows: [{ when }], columns: [WHEN] })
     ).toHaveLength(1);
     expect(exportCellText(when)).toBe(print);
     expect(xlsxSerial(when)).toBeCloseTo(serial, 6);
   });
+});
+
+it.each(ZONES)("a clock editor opens on the local time in %s", (zone) => {
+  process.env.TZ = zone;
+  // The start of a UTC day is a moment like any other to a column with a clock.
+  const when = new Date(Date.UTC(2026, 2, 15));
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const time = `${pad(when.getHours())}:${pad(when.getMinutes())}`;
+  const day = `2026-03-${pad(when.getDate())}`;
+  const seed = (editor: "datetime" | "time") =>
+    readEditableCellValue({ when }, { key: "when", editable: true, editor });
+
+  expect(seed("datetime")).toBe(`${day}T${time}`);
+  expect(seed("time")).toBe(time);
 });

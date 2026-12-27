@@ -113,7 +113,9 @@ export function createChangedCellFlashStore(
   let generation = 0;
   const marks = new Map<string, Set<string>>();
   const rowMarks = new Set<string>();
-  const timers = new Map<string, ReturnType<typeof setTimeout>>();
+  /** The burst that last changed each marked row: it alone ends the mark. */
+  const burstOf = new Map<string, ReadonlySet<string>>();
+  const timers = new Set<ReturnType<typeof setTimeout>>();
   const listeners = new Set<() => void>();
 
   const bump = (): void => {
@@ -121,11 +123,17 @@ export function createChangedCellFlashStore(
     for (const listener of listeners) listener();
   };
 
-  const forget = (rowId: string): void => {
-    marks.delete(rowId);
-    rowMarks.delete(rowId);
-    timers.delete(rowId);
-    bump();
+  /** End the marks of a burst together, but for the rows changed since. */
+  const forget = (burst: ReadonlySet<string>): void => {
+    let faded = false;
+    for (const rowId of burst) {
+      if (burstOf.get(rowId) !== burst) continue;
+      burstOf.delete(rowId);
+      marks.delete(rowId);
+      rowMarks.delete(rowId);
+      faded = true;
+    }
+    if (faded) bump();
   };
 
   return {
@@ -142,11 +150,10 @@ export function createChangedCellFlashStore(
     mark(events) {
       if (!options.live || events.length === 0) return;
       const { durationMs } = options;
-      let touched = false;
+      const burst = new Set<string>();
       for (const event of events) {
         const keys = patchTouchedKeys(event);
         if (keys?.length === 0) continue;
-        touched = true;
         if (keys === null) {
           rowMarks.add(event.id);
         } else {
@@ -154,22 +161,24 @@ export function createChangedCellFlashStore(
           for (const key of keys) set.add(key);
           marks.set(event.id, set);
         }
-        // One timer per row, restarted by a later change to the same row: a
-        // cell that keeps moving keeps its mark rather than flickering.
-        const existing = timers.get(event.id);
-        if (existing) clearTimeout(existing);
-        timers.set(
-          event.id,
-          setTimeout(() => {
-            forget(event.id);
-          }, durationMs)
-        );
+        // A later change to the same row restarts its clock: a cell that keeps
+        // moving keeps its mark rather than flickering.
+        burst.add(event.id);
+        burstOf.set(event.id, burst);
       }
-      if (touched) bump();
+      if (burst.size === 0) return;
+      // One timer per burst: rows marked together fade in one redraw.
+      const timer = setTimeout(() => {
+        timers.delete(timer);
+        forget(burst);
+      }, durationMs);
+      timers.add(timer);
+      bump();
     },
     clear() {
-      for (const timer of timers.values()) clearTimeout(timer);
+      for (const timer of timers) clearTimeout(timer);
       timers.clear();
+      burstOf.clear();
       marks.clear();
       rowMarks.clear();
       bump();

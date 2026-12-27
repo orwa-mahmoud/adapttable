@@ -30,7 +30,6 @@ const ROWS: Row[] = [{ id: "1", name: "Ada" }];
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="features"
       [dir]="dir()"
@@ -68,7 +67,6 @@ class Host {
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="features"
       [labels]="labels()"
@@ -108,6 +106,8 @@ describe("command palette (Taiga UI Angular)", () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(part("command-palette")).not.toBeNull();
+    // Beside Taiga's own popups, so it covers an open menu or filter card.
+    expect(part("command-palette")!.closest("tui-popups")).not.toBeNull();
     expect(part("command-input")).not.toBeNull();
     expect(part("command-list")).not.toBeNull();
     const input = part("command-input") as HTMLInputElement;
@@ -131,6 +131,17 @@ describe("command palette (Taiga UI Angular)", () => {
     await fixture.whenStable();
     expect(fixture.componentInstance.greeted).toHaveBeenCalledOnce();
     expect(part("command-palette")).toBeNull();
+  });
+
+  it("shows a palette that is open from the start, with the focus in its field", async () => {
+    const fixture = TestBed.createComponent(ControlledHost);
+    fixture.componentInstance.paletteOpen.set(true);
+    document.body.append(fixture.nativeElement);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    expect(part("command-palette")?.closest("tui-popups")).not.toBeNull();
+    expect(document.activeElement).toBe(part("command-input"));
+    fixture.destroy();
   });
 
   it("follows external open state and updates the mounted palette's labels", async () => {

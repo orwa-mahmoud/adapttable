@@ -72,7 +72,9 @@ describe("ngx-bootstrap controls and isolated overlay containers", () => {
     part("filters-button")!.click();
     await fixture.whenStable();
     const dialog = await within(host).findByRole("dialog", { name: "Filters" });
-    expect(dialog).toBe(host.querySelector("popover-container"));
+    expect(dialog.closest("popover-container")).toBe(
+      host.querySelector("popover-container")
+    );
     expect(getComputedStyle(dialog).visibility).toBe("visible");
     expect(within(dialog).getByRole("textbox", { name: "Name" })).toBeTruthy();
     expect(part("filters-backdrop")).toBeNull();

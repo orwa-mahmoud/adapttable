@@ -28,11 +28,11 @@ import {
   renderHeader,
   resolveColumns,
 } from "../src/columnDef";
+import { feature } from "../src/features/hostFeature";
 import {
   assertRequiredSlots,
   eraseTableRuntime,
   extendFeature,
-  feature,
   featureOptionsOf,
   featureSlotFillsOf,
   normalizeFeatures,

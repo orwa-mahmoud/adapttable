@@ -39,6 +39,8 @@ export interface DataTableClassNames {
   readonly actionButton?: string;
   /** The native row-action menu. */
   readonly rowActionsMenu?: string;
+  /** The floating list of actions in the native menu. */
+  readonly rowActionsList?: string;
   /** The menu's disclosure control. */
   readonly rowActionsTrigger?: string;
   /** A separator extra row. */

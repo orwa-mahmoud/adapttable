@@ -156,11 +156,9 @@ describe("Find text from a primitive accessor", () => {
   });
 
   it.each([undefined, null])(
-    "retains data-path fallback for accessor %s",
+    "is empty for accessor %s, as the cell is",
     (value) => {
-      expect(columnText({ key: "name", accessor: () => value }, row)).toBe(
-        "Stored name"
-      );
+      expect(columnText({ key: "name", accessor: () => value }, row)).toBe("");
     }
   );
 });

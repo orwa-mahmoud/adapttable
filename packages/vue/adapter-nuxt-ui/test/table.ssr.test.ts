@@ -5,6 +5,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { densityChooser } from "../src/density";
 
 describe("Nuxt table server rendering", () => {
@@ -20,9 +21,8 @@ describe("Nuxt table server rendering", () => {
             rowKey: (row) => row.id,
             forceMobile: mobile,
             dir: "rtl",
-            urlSync: false,
             tableLabel: name,
-            features: [densityChooser()],
+            features: [cards(), densityChooser()],
           }),
       });
       app.use(ui);

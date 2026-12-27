@@ -29,6 +29,7 @@ export type {
 } from "./grouping/groupingPanelController";
 export { createGroupingPanelController } from "./grouping/groupingPanelController";
 export type {
+  GroupedTableView,
   GroupingProjection,
   GroupingProjectionInput,
   GroupingShowMoreTarget,

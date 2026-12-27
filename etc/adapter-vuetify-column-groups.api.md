@@ -4,10 +4,11 @@
 
 ```ts
 
-import { collapsibleColumnGroups } from '@adapttable/vue/features';
 import { columnGroups } from '@adapttable/vue/features';
+import { StaticTableFeature } from '@adapttable/vue';
 
-export { collapsibleColumnGroups }
+// @public
+export const collapsibleColumnGroups: () => StaticTableFeature;
 
 export { columnGroups }
 

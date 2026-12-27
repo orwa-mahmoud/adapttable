@@ -14,6 +14,8 @@ import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { buildLlmsFull } from "../../scripts/build-llms-full.mjs";
+import { readManifest } from "../../scripts/clips/manifest.mjs";
+import { withGuideClips } from "../../scripts/clips/markup.mjs";
 import { docLinkTarget, docsFiles } from "../../scripts/docs-files.mjs";
 import {
   docsReferenceRoute,
@@ -50,6 +52,7 @@ export const TITLES = {
   "vue/row-grouping.md": "Vue row grouping and tree data",
   "vue/rows.md": "Vue column layout and row controls",
   "vue/saved-views.md": "Vue saved views and table preferences",
+  "angular/migrating-to-0-17.md": "Migrate Angular tables to 0.17",
   "angular/migrating-to-0-5.md": "Migrate Angular table imports to 0.5",
   "vue/actions.md": "Vue actions and exports",
   "vue/column-menu.md": "Vue column menu",
@@ -59,10 +62,22 @@ export const TITLES = {
   "vue/i18n-rtl.md": "Vue table localization and RTL",
   "vue/summary-row.md": "Vue summaries and footers",
   "vue/getting-started.md": "Get started with Vue tables",
+  "vue/migrating-to-0-13.md": "Migrate Vue tables to 0.13",
+  "vue/url-state.md": "Vue table URL state",
+  "vue/search.md": "Vue table search",
   "vue/ant-design-vue.md": "Ant Design Vue tables",
   "vue/ark-ui.md": "Ark UI Vue tables",
   "vue/bootstrap-vue-next.md": "BootstrapVue Next tables",
+  "mantine.md": "Mantine React data table",
+  "mui.md": "MUI React data table",
+  "chakra.md": "Chakra UI React data table",
+  "antd.md": "Ant Design React data table",
+  "radix.md": "Radix Themes React data table",
+  "base-ui.md": "Base UI React data table",
+  "shadcn.md": "shadcn/ui React data table",
+  "unstyled.md": "Unstyled React data table for Tailwind and CSS",
   "vue/element-plus.md": "Element Plus Vue tables",
+  "vue/vue-unstyled.md": "Unstyled Vue tables",
   "vue/headless-ui.md": "Headless UI Vue tables",
   "vue/naive-ui.md": "Naive UI Vue tables",
   "vue/nuxt-ui.md": "Nuxt UI Vue tables",
@@ -76,6 +91,8 @@ export const TITLES = {
   "vue/features.md": "Vue filters, editing and feature composition",
   "angular/angular-cdk.md": "Angular CDK tables",
   "angular/aria.md": "Angular Aria tables",
+  "angular/ng-zorro.md": "NG-ZORRO Angular tables",
+  "angular/angular-unstyled.md": "Unstyled Angular tables",
   "angular/material.md": "Angular Material tables",
   "angular/ng-bootstrap.md": "ng-bootstrap Angular tables",
   "angular/ngx-bootstrap.md": "ngx-bootstrap Angular tables",
@@ -180,6 +197,7 @@ export const TITLES = {
   "faq.md": "FAQ — the free MUI X & ag-Grid alternative",
   "limitations.md": "Limitations — what AdaptTable does not do",
   "comparison.md": "React table comparison — AG Grid, TanStack, MUI",
+  "migrate-from-v5.md": "AdaptTable v5 to v6 migration guide",
   "migrate-from-v4.md": "AdaptTable v4 to v5 migration guide",
   "migrate-from-v3.md": "AdaptTable v3 to v4 migration guide",
   "migrate-from-v2.md": "AdaptTable v2 to v3 migration guide",
@@ -241,6 +259,8 @@ export const DESCRIPTIONS = {
     "Configure Vue table columns, pinning, resizing, selection, row actions and host-owned reordering with AdaptTable features.",
   "vue/saved-views.md":
     "Save Vue table views, share URL state and configure density and fullscreen controls with native AdaptTable adapters.",
+  "angular/migrating-to-0-17.md":
+    "Upgrade Angular tables to 0.17: run migrate-v6, compose the address, search and phone cards, and read a sort as one list.",
   "angular/migrating-to-0-5.md":
     "Move Angular table imports to their 0.5 root, features and adapter entries. Preserve native kit controls and upgrade independently versioned packages.",
   "vue/actions.md":
@@ -259,14 +279,38 @@ export const DESCRIPTIONS = {
     "Render Vue page totals and custom footers with reactive summary values, aligned desktop cells, mobile cards and shared adapter models.",
   "vue/assistant.md":
     "Connect Vue agents and conversations with native controls, explicit approval and host-controlled state.",
+  "vue/migrating-to-0-13.md":
+    "Upgrade Vue tables to 0.13: run migrate-v6, compose the address, search and phone cards, and read a sort as one list.",
+  "vue/url-state.md":
+    "Keep a Vue table's page, sort, search and filters in the address bar with urlState(), through the History API or your router.",
+  "vue/search.md":
+    "Add a search box to a Vue table with search(): debounced typing, a term in the address bar, and server sources.",
   "vue/getting-started.md":
-    "Build an Vue table with native controls, reactive sources, optional features, controlled state and SSR lifecycle rules.",
+    "Build a Vue table with native controls, reactive sources, optional features, controlled state and SSR lifecycle rules.",
   "vue/ant-design-vue.md":
     "Build Vue tables with Ant Design Vue controls and card surfaces, host-owned data and composable features.",
   "vue/ark-ui.md":
     "Build accessible Vue tables with Ark UI components, a neutral theme, host-owned data and composable features.",
   "vue/bootstrap-vue-next.md":
     "Build Vue tables with BootstrapVue Next components, Bootstrap 5 theming, host-owned data and composable features.",
+  "mantine.md":
+    "Build a React data table with Mantine's own components: install, setup, a first table, theming and phone cards.",
+  "mui.md":
+    "Build a React data table with Material UI's own components: install, setup, a first table, theming and phone cards.",
+  "chakra.md":
+    "Build a React data table with Chakra UI's own components: install, setup, a first table, theming and phone cards.",
+  "antd.md":
+    "Build a React data table with Ant Design's own components: install, setup, a first table, theming and phone cards.",
+  "radix.md":
+    "Build a React data table with Radix Themes' own components: install, setup, a first table, theming and phone cards.",
+  "base-ui.md":
+    "Build a React data table with Base UI's unstyled components: install, setup, a first table, theming and phone cards.",
+  "shadcn.md":
+    "Build a React data table with shadcn/ui's classes and design tokens: install, setup, a first table, theming and phone cards.",
+  "unstyled.md":
+    "Build a React data table with native HTML, for Tailwind or your own CSS: install, setup, a first table, theming and phone cards.",
+  "vue/vue-unstyled.md":
+    "Build Vue tables with native HTML and your own CSS or Tailwind classes, part names and composable features.",
   "vue/element-plus.md":
     "Build Vue tables with Element Plus controls and card surfaces, host-owned data and composable features.",
   "vue/headless-ui.md":
@@ -291,6 +335,10 @@ export const DESCRIPTIONS = {
     "Reference for the implemented Vue 3.5 sources, renderers, native table, structural Chrome, scoped features and model channels. Public Vue API.",
   "angular/angular-cdk.md":
     "Use the Angular CDK table adapter with CDK overlays, focus handling, native controls and composable features.",
+  "angular/ng-zorro.md":
+    "Build Angular tables with NG-ZORRO components: install, stylesheet, language setup and a first table.",
+  "angular/angular-unstyled.md":
+    "Build Angular tables with native HTML and your own CSS or Tailwind classes, part names and composable features.",
   "angular/aria.md":
     "Use the Angular Aria table adapter with accessible behavior primitives, native controls and composable features.",
   "angular/material.md":
@@ -515,6 +563,8 @@ export const DESCRIPTIONS = {
     "Connect a live AdaptTable to your backend: optional HTTP bridge, the request/response protocol, and a runnable OpenAI/Anthropic/Gemini/DeepSeek example.",
   "tree-data.md":
     "Render hierarchical rows in a React data table — compose tree({ getChildren }) for expandable data with keyboard access and announcements.",
+  "migrate-from-v5.md":
+    "Upgrade AdaptTable v5 to v6: run the migrate-v6 codemod, compose the address, search and phone cards, and read a sort as one list.",
   "migrate-from-v4.md":
     "Upgrade AdaptTable v4 to v5: run the migrate-v5 codemod and import export, label, aggregation, engine and binding values from their entries.",
   "migrate-from-v3.md":
@@ -652,13 +702,17 @@ export function rewriteDocLinks(markdown, file) {
 function syncDocs() {
   mkdirSync(target, { recursive: true });
   const files = docsFiles(source);
+  const clips = readManifest();
   for (const file of files) {
     const raw = readFileSync(join(source, file), "utf8");
     // Drop the H1 (Starlight renders the frontmatter title) and rewrite
     // repo-relative links into their site equivalents: doc-to-doc .md links
     // become the linked page's route in its section (anchors preserved),
-    // repo files point at GitHub.
-    const body = rewriteDocLinks(raw.replace(/^# .*\n/, ""), file);
+    // repo files point at GitHub. A kit guide's clips line becomes players.
+    const body = withGuideClips(
+      rewriteDocLinks(raw.replace(/^# .*\n/, ""), file),
+      clips
+    );
     const title = TITLES[file] ?? file.replace(/\.md$/, "");
     const description = DESCRIPTIONS[file];
     const slug = file.replace(/\.md$/, "");

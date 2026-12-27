@@ -1,7 +1,11 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
   type DataTableClassNames,
+  focusWasTaken,
+  isDangerColor,
+  rowActionAttrs,
   rowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
   withProps,
 } from "@adapttable/vue/adapter";
@@ -24,6 +28,8 @@ interface ElementRowActionsProps<TRow> {
   readonly label: string;
   readonly classNames: DataTableClassNames;
 }
+/** What Element Plus's focus trap sends its container as it lets go. */
+const TRAP_RELEASED = "focus-trap.focus-after-released";
 const actionProps = {
   controls: null,
   layout: null,
@@ -38,26 +44,36 @@ const ElementRowActionsPresentation = defineComponent(
       trigger.value = element;
     };
     const returnToTrigger = () => {
-      if (trigger.value?.isConnected)
-        trigger.value.focus({ preventScroll: true });
+      if (!trigger.value?.isConnected) return;
+      trigger.value.focus({ preventScroll: true });
+      // The menu's focus trap returns the focus once more as it lets go.
+      trigger.value
+        .closest(`[data-adapttable-part="row-actions-menu"]`)
+        ?.addEventListener(
+          TRAP_RELEASED,
+          (event) => {
+            if (focusWasTaken(trigger.value, event.target))
+              event.preventDefault();
+          },
+          { capture: true, once: true }
+        );
     };
     const attrs = (action: RowActionControl<unknown>) =>
-      mergeProps(
-        {
-          key: action.key,
-          class: props.classNames.actionButton,
-          onClick: (event: MouseEvent) => event.stopPropagation(),
-        },
-        action.attrs
-      );
+      rowActionAttrs(action, props.classNames.actionButton);
     const menuItem = (action: RowActionControl<unknown>) =>
       h(
         ElDropdownItem,
         {
           ...mergeProps({ onClick: returnToTrigger }, attrs(action)),
           type: undefined,
+          "data-danger": isDangerColor(action.action.color) ? "" : undefined,
         },
-        { default: () => action.label }
+        {
+          default: () => action.label,
+          ...(rowActionIconOnly(action)
+            ? { icon: () => rowActionContent(action) }
+            : {}),
+        }
       );
     return () => {
       if (props.layout !== "menu" || props.controls.length === 0)
@@ -92,7 +108,10 @@ const ElementRowActionsPresentation = defineComponent(
           dropdown: () =>
             h(
               ElDropdownMenu,
-              {},
+              {
+                "data-adapttable-part": "row-actions-list",
+                class: props.classNames.rowActionsList,
+              },
               { default: () => props.controls.map(menuItem) }
             ),
         }

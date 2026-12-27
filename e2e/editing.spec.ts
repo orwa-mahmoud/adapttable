@@ -153,4 +153,31 @@ for (const kit of KITS) {
       root.locator('[data-adapttable-part="edit-cell-editor"]').first()
     ).toBeVisible();
   });
+
+  test(`${kit}: the toolbar takes an edit back and puts it back`, async ({
+    page,
+  }) => {
+    await page.goto(`/${kit}/editing/`);
+    const root = page.locator(`[data-adapter="${kit}"]`);
+    const part = (name: string) =>
+      root.locator(`[data-adapttable-part="${name}"]`).first();
+    await expect(part("undo-button")).toBeDisabled();
+
+    const email = root
+      .locator("tbody tr:visible")
+      .first()
+      .locator('[data-column-key="email"]');
+    const before = await email.innerText();
+    await email.dblclick();
+    const editor = part("edit-cell-editor");
+    const field = editor.and(page.locator("input")).or(editor.locator("input"));
+    await field.fill("undo@example.com");
+    await field.press("Enter");
+    await expect(email).toContainText("undo@example.com");
+
+    await part("undo-button").click();
+    await expect(email).toHaveText(before);
+    await part("redo-button").click();
+    await expect(email).toContainText("undo@example.com");
+  });
 }

@@ -16,6 +16,7 @@ import {
 } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { escapeUntil } from "../../react/test/kit/escape";
 import { RowReorderHandle } from "./components/kitControls";
 import { DataTable } from "./data-table.test-utils";
 import type { ColumnDef } from "./index";
@@ -112,6 +113,18 @@ const MOVE_MENU: RowMoveMenuModel<Task> = {
   targets: [MOVE_TARGET],
 };
 
+const BLOCKED_MENU: RowMoveMenuModel<Task> = {
+  kind: "tree",
+  label: "Move under…",
+  targets: [
+    {
+      id: "archive",
+      label: "Archive",
+      disabledReason: "Archived rows stay where they are",
+    },
+  ],
+};
+
 const MOVE_PENDING: RowMoveRequest<Task> = {
   kind: "tree",
   row: MOVE_ROW,
@@ -129,7 +142,8 @@ interface MoveHandlers {
 
 function moveReorder(
   pendingMove: RowMoveRequest<Task> | null,
-  handlers: MoveHandlers
+  handlers: MoveHandlers,
+  menu: RowMoveMenuModel<Task> = MOVE_MENU
 ): RowReorderState<Task> {
   return {
     lifted: null,
@@ -150,7 +164,7 @@ function moveReorder(
     }),
     handleKeyDown: () => undefined,
     moveBy: () => undefined,
-    moveMenu: () => MOVE_MENU,
+    moveMenu: () => menu,
     selectMoveTarget: handlers.onSelect,
     confirmMove: handlers.onConfirm,
     cancelMove: handlers.onCancel,
@@ -161,14 +175,16 @@ function moveReorder(
 function MoveHandle({
   pendingMove,
   handlers,
+  menu,
 }: Readonly<{
   pendingMove: RowMoveRequest<Task> | null;
   handlers: MoveHandlers;
+  menu?: RowMoveMenuModel<Task>;
 }>) {
   return (
     <ChakraProvider value={defaultSystem}>
       <RowReorderHandle
-        reorder={moveReorder(pendingMove, handlers)}
+        reorder={moveReorder(pendingMove, handlers, menu)}
         labels={MOVE_LABELS}
         rowId="parent"
         localIndex={0}
@@ -257,15 +273,16 @@ describe("row reorder (chakra)", () => {
     trigger.focus();
     fireEvent.click(trigger);
 
-    const disabled = await screen.findByRole("menuitem", { name: "Child" });
+    const disabled = await screen.findByRole("menuitem", {
+      name: /^Child/,
+    });
     expect(part("row-move-menu-content")).toBeInTheDocument();
     expect(disabled).toBeVisible();
     expect(
       disabled.hasAttribute("disabled") ||
         disabled.getAttribute("aria-disabled") === "true"
     ).toBe(true);
-    expect(disabled).toHaveAttribute(
-      "title",
+    expect(disabled).toHaveTextContent(
       "A row cannot move inside itself or its descendant"
     );
     expect(trigger.tabIndex).toBeGreaterThanOrEqual(0);
@@ -297,7 +314,7 @@ describe("row reorder (chakra)", () => {
 
     rerender(<MoveHandle pendingMove={MOVE_PENDING} handlers={handlers} />);
     expect(
-      screen.getByRole("alertdialog", { name: "Confirm row move" })
+      await screen.findByRole("alertdialog", { name: "Confirm row move" })
     ).toHaveAttribute("data-adapttable-part", "row-move-confirmation");
     expect(screen.getByText("Move Parent to Destination?")).toBeInTheDocument();
     await act(async () => {
@@ -320,6 +337,71 @@ describe("row reorder (chakra)", () => {
     });
     expect(onConfirm).toHaveBeenCalledOnce();
     await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
+  it("closes after a move that asks nothing, back on its trigger", async () => {
+    const handlers = {
+      onSelect: vi.fn(),
+      onConfirm: vi.fn(),
+      onCancel: vi.fn(),
+    };
+    render(<MoveHandle pendingMove={null} handlers={handlers} />);
+    const trigger = screen.getByRole("button", { name: "Move under…" });
+    fireEvent.click(trigger);
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Destination" })
+    );
+    expect(handlers.onSelect).toHaveBeenCalledExactlyOnceWith(MOVE_TARGET);
+    await waitFor(() =>
+      expect(trigger).toHaveAttribute("aria-expanded", "false")
+    );
+    await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
+  it("keeps the row in its place when the question is dismissed", async () => {
+    const handlers = {
+      onSelect: vi.fn(),
+      onConfirm: vi.fn(),
+      onCancel: vi.fn(),
+    };
+    render(<MoveHandle pendingMove={MOVE_PENDING} handlers={handlers} />);
+    await screen.findByRole("alertdialog", { name: "Confirm row move" });
+    // On the page, so it is the menu's own dismissal that answers. Chakra
+    // listens from the frame after the menu opens.
+    await escapeUntil(() => handlers.onCancel.mock.calls.length > 0);
+    expect(handlers.onCancel).toHaveBeenCalledOnce();
+    expect(handlers.onConfirm).not.toHaveBeenCalled();
+  });
+
+  it("leaves Enter in the question to the button it is pressed on", async () => {
+    const handlers = {
+      onSelect: vi.fn(),
+      onConfirm: vi.fn(),
+      onCancel: vi.fn(),
+    };
+    render(<MoveHandle pendingMove={MOVE_PENDING} handlers={handlers} />);
+    const confirm = await screen.findByRole("button", { name: "Move" });
+    // The menu around the question would take the key for its own entries,
+    // and the browser would press nothing.
+    expect(fireEvent.keyDown(confirm, { key: "Enter" })).toBe(true);
+    expect(fireEvent.keyDown(confirm, { key: " " })).toBe(true);
+    expect(handlers.onCancel).not.toHaveBeenCalled();
+  });
+
+  it("says in the menu why a destination cannot be chosen", async () => {
+    const handlers = {
+      onSelect: vi.fn(),
+      onConfirm: vi.fn(),
+      onCancel: vi.fn(),
+    };
+    render(
+      <MoveHandle pendingMove={null} handlers={handlers} menu={BLOCKED_MENU} />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Move under…" }));
+
+    // The reason is text in the entry, so it reads without a pointer.
+    const blocked = await screen.findByRole("menuitem", { name: /Archive/ });
+    expect(blocked).toHaveTextContent("Archived rows stay where they are");
   });
 
   it("lists the reorder column in the Columns menu", async () => {

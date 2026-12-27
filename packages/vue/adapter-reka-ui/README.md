@@ -1,19 +1,109 @@
 # @adapttable/reka-ui
 
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+An accessible data table built on Reka UI. Its checkboxes, selects, popovers, dialogs
+and menus are real Reka primitives, in a compact neutral theme you change with CSS custom
+properties.
 
-A Vue data table with accessible Reka UI controls and a compact, neutral theme.
-AdaptTable owns the data models and interactions; the host owns the data. Reka
-provides real selection, choices, popovers, dialogs and menu primitives.
+**[Live demo](https://adapttable.orwamahmoud.com/vue/demo/reka-ui/)** · **[Guide](https://adapttable.orwamahmoud.com/vue/reka-ui/)** · **[All features](https://adapttable.orwamahmoud.com/vue/features/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
 
-```sh
-pnpm add @adapttable/reka-ui reka-ui@^2.11.0 vue@^3.5.0
+<!-- clips: vue/reka-ui tour -->
+
+[![Reka UI data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/vue/reka-ui/tour-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/reka-ui/)
+
+<!-- /clips -->
+
+```bash
+pnpm add @adapttable/reka-ui reka-ui@^2.11.0 vue@^3.5.22
 ```
+
+With npm, write `npm install` in place of `pnpm add`.
+
+## Quickstart
+
+```vue
+<script setup lang="ts">
+import { DataTable, type ColumnDef } from "@adapttable/reka-ui";
+import { standardFeatures } from "@adapttable/reka-ui/preset";
+import "@adapttable/reka-ui/styles.css";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  budget: number;
+}
+
+const people: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core", budget: 72600 },
+  { id: "2", name: "Grace Hopper", team: "Data", budget: 65300 },
+];
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+  { key: "budget", sortable: true, filter: "numberRange" },
+];
+const features = standardFeatures<Person>({ filters: [] });
+</script>
+
+<template>
+  <DataTable
+    :data="people"
+    :columns="columns"
+    :row-key="(person) => person.id"
+    :features="features"
+  />
+</template>
+```
+
+That is search, sorting, filters with removable chips, a column menu, resizing, CSV
+export, links that reopen the same view, and cards on a phone. `standardFeatures()` is
+that whole set in one import. To ship only what a table uses,
+[import its features one by one](https://adapttable.orwamahmoud.com/vue/features/), such as `filters` from
+`@adapttable/reka-ui/filters`.
+
+`data` holds rows in memory; `source` takes rows [from a server](https://adapttable.orwamahmoud.com/vue/data-tiers/). The rows
+stay yours: edits, reorders and row actions call your code.
+
+## See it work
+
+Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/reka-ui/#every-feature-recorded) plays a clip of every feature.
+
+<!-- clips: vue/reka-ui filtering mobile-cards editing grouping columns pivot accessibility -->
+
+**Filtering**: filter the rows, then remove the filter by its chip
+
+[![Reka UI data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/reka-ui/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/reka-ui/filtering/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Reka UI data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/reka-ui/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/reka-ui/mobile-cards/)
+
+**Editing**: double-click a cell, change it, undo it
+
+[![Reka UI data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/vue/reka-ui/editing-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/reka-ui/editing/)
+
+**Grouping**: fold the groups and change their order
+
+[![Reka UI data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/reka-ui/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/reka-ui/grouping/)
+
+**Columns**: hide a column, show it again, drag another one wider
+
+[![Reka UI data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/vue/reka-ui/columns-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/reka-ui/columns/)
+
+**Pivot**: add a field to the rows, fold a group, remove the field
+
+[![Reka UI data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/vue/reka-ui/pivot-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/reka-ui/pivot/)
+
+**Accessibility**: move through the cells with the arrow keys
+
+[![Reka UI data table: the focus walks the cells while the page lists each screen reader announcement](https://adapttable-media.orwamahmoud.com/vue/reka-ui/accessibility-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/reka-ui/accessibility/)
+
+<!-- /clips -->
 
 ## Features
 
-- Feature composition with 41 canonical factories, focused imports, an optional
-  individual feature entries and the `standardFeatures()` preset.
+- Feature composition with focused imports from individual feature entries
+  and the `standardFeatures()` preset.
 - Sorting, multi-sort, pagination, global search and selection with controlled
   updates; keyboard navigation, range selection, Find and selection statistics.
 - Filtering, custom filter types, the AND/OR filter tree and header filters.
@@ -35,42 +125,11 @@ pnpm add @adapttable/reka-ui reka-ui@^2.11.0 vue@^3.5.0
 
 Each visible control uses Reka primitives. Browser fullscreen depends on browser
 support; resize handles and header filters belong to desktop headers. Optional
-writers, assistant surfaces and the feature barrel stay outside the base entry.
+writers, assistant surfaces and feature entries stay outside the base entry.
 See the [Vue feature guide](https://adapttable.orwamahmoud.com/vue/features/#reka-ui-feature-entries)
 for imports and preset composition.
 
-## Usage
-
-Requires Vue 3.5 or later and Reka UI 2.11 or later within their current majors.
-
-```vue
-<script setup lang="ts">
-import { DataTable, type ColumnInput } from "@adapttable/reka-ui";
-import { filters } from "@adapttable/reka-ui/filters";
-import "@adapttable/reka-ui/styles.css";
-
-interface Person {
-  id: string;
-  name: string;
-  team: string;
-}
-const rows: Person[] = [{ id: "ada", name: "Ada", team: "Engineering" }];
-const columns: readonly ColumnInput<Person>[] = [
-  { key: "name", sortable: true },
-  { key: "team" },
-];
-const features = [filters<Person>([{ key: "name", type: "text" }])];
-</script>
-
-<template>
-  <DataTable
-    :data="rows"
-    :columns="columns"
-    :features="features"
-    :row-key="(row) => row.id"
-  />
-</template>
-```
+## Row types and controlled state
 
 Generic row types flow into column renderers, slots, row keys and update events.
 Compose `selection({ selectedIds, onSelectionChange })`. A controlled host
@@ -82,7 +141,7 @@ showing an unaccepted state.
 Reka does not supply a table or card widget. The adapter deliberately uses the
 binding's semantic table/card Chrome and fills its controls with real Reka
 primitives. `DataTableSurfaceChrome` is an optional assembly helper. Applications
-can use `useDataTableShell` or the headless composables from `@adapttable/vue` and
+can use `useDataTableShell` from `@adapttable/vue/adapter` or the headless composables from `@adapttable/vue` and
 render their own layout without this helper or this adapter.
 
 The stylesheet provides CSS custom properties including `--at-reka-background`,
@@ -194,3 +253,13 @@ Reka Select and Primitive controls.
 - [Reka documentation](https://reka-ui.com/docs/overview/introduction)
 - [Composition](https://reka-ui.com/docs/guides/composition)
 - [Reka source and MIT license](https://github.com/unovue/reka-ui)
+
+## Documentation
+
+[Getting started](https://adapttable.orwamahmoud.com/vue/getting-started/) · [API](https://adapttable.orwamahmoud.com/vue/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+
+## License
+
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

@@ -26,8 +26,16 @@ import {
   showAllColumns,
   unpinAllColumns,
 } from "@adapttable/core/binding";
-import { computed, Directive, inject, input, signal } from "@angular/core";
+import {
+  computed,
+  Directive,
+  inject,
+  Injector,
+  input,
+  signal,
+} from "@angular/core";
 
+import { keepFocusNear } from "../focus/keepFocusNear";
 import { injectColumnRenameEditor } from "./columnMenu";
 const NOOP_RENAME = (): void => undefined;
 function isChoice(item: ColumnMenuItem): item is ColumnMenuChoice {
@@ -45,6 +53,7 @@ export abstract class AdaptColumnMenuRowModel {
   protected readonly eyeOn = eyeIcon(false);
   protected readonly eyeOff = eyeIcon(true);
   private readonly table = inject(ADAPTTABLE_SLOT_TABLE);
+  private readonly injector = inject(Injector);
   protected readonly rename = injectColumnRenameEditor({
     column: computed(() => ({
       key: this.row().key,
@@ -60,8 +69,7 @@ export abstract class AdaptColumnMenuRowModel {
       featureHost: this.table.featureHost,
       labels: props.labels,
       layout: props.layout,
-      sortBy: props.sortBy,
-      sortDir: props.sortDir,
+      sortLevels: props.sortLevels,
       onSortColumn: props.onSortColumn,
       onAutoSizeColumn: props.onAutoSizeColumn,
       onFilterColumn: props.onFilterColumn,
@@ -88,6 +96,7 @@ export abstract class AdaptColumnMenuRowModel {
   }
   protected runAction(item: ColumnMenuItem): void {
     if (isChoice(item)) return;
+    keepFocusNear("column-menu-item", this.injector);
     item.run();
     if (item.id !== "rename") this.open.set(false);
   }
@@ -114,12 +123,28 @@ export abstract class AdaptColumnMenuModel {
   protected readonly query = signal("");
   protected readonly reorderKey = REORDER_COLUMN_KEY;
   protected readonly actionsKey = ACTIONS_COLUMN_KEY;
-  protected readonly drag = injectColumnDrag();
+  private readonly table = inject(ADAPTTABLE_SLOT_TABLE, { optional: true });
+  private readonly allRows = computed(() =>
+    columnMenuRows(this.props().allColumns, this.props().layout)
+  );
+  protected readonly drag = injectColumnDrag({
+    announce: (key) => {
+      const say = this.table?.announce;
+      const rows = this.allRows();
+      const row = rows.find((candidate) => candidate.key === key);
+      return (
+        say &&
+        row && {
+          column: row.name,
+          labels: this.table?.labels?.() ?? {},
+          total: rows.length,
+          say,
+        }
+      );
+    },
+  });
   protected readonly rows = computed(() =>
-    filterColumnMenuRows(
-      columnMenuRows(this.props().allColumns, this.props().layout),
-      this.query()
-    )
+    filterColumnMenuRows(this.allRows(), this.query())
   );
   protected showAll(): void {
     showAllColumns(this.rows(), this.props().layout);

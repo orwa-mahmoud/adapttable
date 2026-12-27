@@ -16,6 +16,7 @@ import { TemplateRef } from '@angular/core';
 // @public
 export class AdaptSavedViewsPanel {
     readonly className: InputSignal<string | undefined>;
+    readonly error: InputSignal<unknown>;
     readonly footer: InputSignal<string | TemplateRef<unknown> | undefined>;
     readonly labels: InputSignal<Partial<TableLabels> | undefined>;
     readonly onApply: InputSignal<(name: string) => void>;
@@ -64,6 +65,11 @@ export class AdaptSavedViewsPanel {
         };
         "footer": {
             "alias": "footer";
+            "required": false;
+            "isSignal": true;
+        };
+        "error": {
+            "alias": "error";
             "required": false;
             "isSignal": true;
         };

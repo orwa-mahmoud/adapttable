@@ -1,5 +1,5 @@
-import type { ColumnMenuSlots } from "@adapttable/vue/adapter";
-import { defineComponent, h, inject, type PropType } from "vue";
+import { type ColumnMenuSlots, isComposingKey } from "@adapttable/vue/adapter";
+import { defineComponent, h, inject } from "vue";
 
 import VuesticSelect from "../controls/VuesticSelect.vue";
 import { handledInside } from "../overlays/escape";
@@ -19,7 +19,7 @@ export const VuesticColumnChoice = defineComponent(
       if (
         event.key === "Escape" &&
         !handledInside(event) &&
-        !event.isComposing &&
+        !isComposingKey(event) &&
         target instanceof Element &&
         target.getAttribute("role") === "combobox" &&
         target.getAttribute("aria-expanded") !== "true"
@@ -41,8 +41,6 @@ export const VuesticColumnChoice = defineComponent(
   },
   {
     name: "VuesticColumnChoice",
-    props: {
-      control: { type: Object as PropType<ChoiceControl> },
-    },
+    props: ["control"],
   }
 );

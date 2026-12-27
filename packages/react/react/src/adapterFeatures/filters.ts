@@ -15,11 +15,16 @@ import {
   FILTERS_FORM,
 } from "../features/slotKeys";
 import type {
+  RowTypedFactory,
   StaticTableFeature,
   TableFeature,
 } from "../features/tableFeature";
 import type { FiltersFormSlotProps } from "../filters/filterForm";
 import type { ActiveFilterChipsSlotProps } from "../filters/useActiveFilterChips";
+import {
+  FILTERS_CONTROL,
+  type FiltersControlProps,
+} from "../kit/filtersRegion";
 import type { AdapterFeatureComponent } from "./component";
 
 /**
@@ -34,6 +39,8 @@ export interface AdapterFiltersComponents {
   readonly ActiveFilterChips: AdapterFeatureComponent<ActiveFilterChipsSlotProps>;
   /** Drawer or sheet used on constrained layouts. */
   readonly FilterDrawer: AdapterFeatureComponent<FilterOverlaySlotProps>;
+  /** The toolbar's button and popover wiring, from `createFiltersControl`. */
+  readonly FiltersControl: AdapterFeatureComponent<FiltersControlProps>;
   /** Popover used beside a toolbar trigger. */
   readonly FilterPopover: AdapterFeatureComponent<FilterOverlaySlotProps>;
 }
@@ -60,7 +67,7 @@ export interface AdapterFiltersFeature {
  */
 export function createAdapterFiltersFeature(
   components: AdapterFiltersComponents
-): AdapterFiltersFeature {
+): RowTypedFactory<AdapterFiltersFeature> {
   return withFilterChrome(components, coreFilters);
 }
 
@@ -79,7 +86,7 @@ export function createAdapterFiltersFeature(
 export function createAdapterFiltersFeatureOn(
   components: AdapterFiltersComponents,
   engine: FilterEngine
-): AdapterFiltersFeature {
+): RowTypedFactory<AdapterFiltersFeature> {
   return withFilterChrome(components, filtersOn(engine));
 }
 
@@ -89,8 +96,11 @@ function withFilterChrome(
     defs: readonly FilterDef<TRow>[] | ReactNode,
     options?: FilterPanelOptions
   ) => TableFeature<TRow>
-): AdapterFiltersFeature {
+): RowTypedFactory<AdapterFiltersFeature> {
   const renders = [
+    slotRender(FILTERS_CONTROL, (props) =>
+      createElement(components.FiltersControl, props)
+    ),
     slotRender(FILTERS_FORM, (props) =>
       createElement(components.FiltersForm, props)
     ),
@@ -105,8 +115,9 @@ function withFilterChrome(
     ),
   ];
 
-  return <TRow>(
+  const filters: AdapterFiltersFeature = <TRow>(
     defs: readonly FilterDef<TRow>[] | ReactNode,
     options?: FilterPanelOptions
   ): TableFeature<TRow> => extendFeature(base<TRow>(defs, options), renders);
+  return filters as RowTypedFactory<AdapterFiltersFeature>;
 }

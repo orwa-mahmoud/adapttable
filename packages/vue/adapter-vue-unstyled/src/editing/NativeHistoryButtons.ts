@@ -2,7 +2,7 @@ import {
   HistoryButtonsChrome,
   type UndoRedoControlProps,
 } from "@adapttable/vue/adapter";
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h } from "vue";
 
 import { useClassNames } from "../classNamesContext";
 
@@ -18,27 +18,15 @@ export const NativeHistoryButtons = defineComponent(
   },
   {
     name: "NativeHistoryButtons",
-    props: {
-      onUndo: { type: Function as PropType<UndoRedoControlProps["onUndo"]> },
-      onRedo: { type: Function as PropType<UndoRedoControlProps["onRedo"]> },
-      canUndo: {
-        type: Boolean as PropType<UndoRedoControlProps["canUndo"]>,
-        default: undefined,
-      },
-      canRedo: {
-        type: Boolean as PropType<UndoRedoControlProps["canRedo"]>,
-        default: undefined,
-      },
-      undoLabel: {
-        type: String as PropType<UndoRedoControlProps["undoLabel"]>,
-      },
-      redoLabel: {
-        type: String as PropType<UndoRedoControlProps["redoLabel"]>,
-      },
-      labels: { type: Object as PropType<UndoRedoControlProps["labels"]> },
-      classNames: {
-        type: Object as PropType<UndoRedoControlProps["classNames"]>,
-      },
-    },
+    props: [
+      "onUndo",
+      "onRedo",
+      "canUndo",
+      "canRedo",
+      "undoLabel",
+      "redoLabel",
+      "labels",
+      "classNames",
+    ],
   }
 );

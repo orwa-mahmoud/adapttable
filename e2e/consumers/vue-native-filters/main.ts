@@ -10,6 +10,8 @@ import {
   FilterHeaderControl,
   FilterHeaderRow,
 } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
+import { search } from "@adapttable/vue-unstyled/search";
 import { filters } from "@adapttable/vue-unstyled/filters";
 import { computed, createApp, defineComponent, h, shallowRef } from "vue";
 
@@ -47,7 +49,11 @@ createApp(
         setExtra,
         setExtras,
       }));
-      const tableFeatures = [filters<Person>([], { mode: "drawer" })];
+      const tableFeatures = [
+        search(),
+        cards(),
+        filters<Person>([], { mode: "drawer" }),
+      ];
       const other = shallowRef<HTMLDialogElement | null>(null);
       return () =>
         h("main", { dir }, [
@@ -79,7 +85,6 @@ createApp(
             data: rows,
             columns,
             rowKey: (row) => row.id,
-            urlSync: false,
             tableLabel: "People",
             features: tableFeatures,
             labels,

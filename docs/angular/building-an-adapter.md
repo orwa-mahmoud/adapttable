@@ -107,7 +107,7 @@ still supplies its own native table, cards and every required control.
 `AdaptDesktopStructure` and `AdaptMobileStructure` draw the one desktop table
 and phone card list every Angular kit shares; the kit passes its own
 elements and controls as `AdaptDesktopSlots` and `AdaptMobileSlots`
-templates. A kit that declares its header-cell template inside its table template, so the cell and the table are one view tree, marks it with `AdaptHeaderTemplate` and provides an `AdaptHeaderTemplateSlot` to read it from. Override the shell's `kitEnvironment()` to return the
+templates. A kit that declares its header-cell template inside its table template, so the cell and the table are one view tree, marks it with `AdaptHeaderTemplate` and provides an `AdaptHeaderTemplateSlot` to read it from. The selection checkbox is no slot: it extends `AdaptSelectionCheckboxHost`, and the kit's `selection()` and `bulkActions()` bring it with `withSelectionCheckbox`. Row actions work the same way: the strip and the menu extend `AdaptRowActionsHost`, and `rowActionsFeature` and `withRowActionButtons` bring them with `rowActions()` and `rowPinning()`. Override the shell's `kitEnvironment()` to return the
 `KitEnvironment` the kit read from its UI library — direction, locale and
 density — and the shell loads that locale's labels on demand. Provide
 `ADAPTTABLE_KIT_MOTION_OFF` with a signal that is `true` when the library has
@@ -117,9 +117,13 @@ stylesheet.
 For a shell assembled directly, keep persistent state separate from feature composition:
 
 1. Resolve inherited and local features, their options and slot fills
-2. Create `injectTableData`, preserving its source and filter runtime
-3. Create `injectDataTable` with the source signal, column inputs, labels,
-   direction and any controlled state
+2. Create `injectTableDataLean`, handing it the filter `engine` only while a
+   filters feature is composed, and keep its source and filter runtime
+3. Create `injectDataTableLean` with the source signal, column inputs, labels,
+   direction and any controlled state. Its `liveColumnLayout` is the layout a
+   composed feature brings: call the feature's
+   `FEATURE_IMPLEMENTATIONS.columnLayout` over the table's columns, and pass
+   `undefined` while no feature brings one
 4. Build the live table runtime and per-table feature state, then call
    `mountTableFeatures` with the runtime, state and injector
 5. Render desktop or card structure and `AdaptSlot` outlets, each carrying
@@ -137,6 +141,14 @@ duplicate core stores or leave stale registrations in the kit.
 Use `AdaptCell`, `AdaptHeader` and `AdaptFooter` for column renderers. Custom
 mobile bodies receive real field templates; stamp each with its supplied
 context so editors and formatting survive.
+
+Shared `@adapttable/angular/adapter` kit wiring includes
+`accentTableAssistantProps`, `assistantSelectValue`, `assistantTextareaValue`,
+`assistantExamplesSelect`, `tableAssistantButtonInlineStyle`,
+`commandPaletteInputValue`, `closeDialogOnEscape`, and `AdaptCommandEmpty` for
+assistant and command-palette templates; `BOOTSTRAP_AGENT_APPROVAL_SLOTS` with
+`AdaptBootstrapApprovalButton`, `AdaptBootstrapApprovalAction`, and
+`AdaptBootstrapApprovalList` for Bootstrap approval chrome.
 
 ## Bind the actual semantic element
 

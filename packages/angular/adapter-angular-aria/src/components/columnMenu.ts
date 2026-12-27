@@ -68,7 +68,6 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         type="button"
         data-adapttable-part="column-menu-visibility"
         [attr.data-active]="r.hidden ? null : ''"
-        [attr.aria-pressed]="!r.hidden"
         [attr.aria-label]="
           (r.hidden ? p.labels.showColumn : p.labels.hideColumn) + ': ' + r.name
         "
@@ -86,7 +85,6 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         type="button"
         data-adapttable-part="column-menu-pin"
         [attr.data-active]="r.pinned !== undefined ? '' : null"
-        [attr.aria-pressed]="r.pinned !== undefined"
         [attr.aria-label]="pinLabel(r, p) + ': ' + r.name"
         [disabled]="!r.canPin"
         (click)="p.layout.setPinned(r.key, nextPin(r))"
@@ -118,7 +116,12 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                   (change)="choice.onChange($any($event.target).value)"
                 >
                   @for (option of choice.options; track option.value) {
-                    <option [value]="option.value">{{ option.label }}</option>
+                    <option
+                      [value]="option.value"
+                      [selected]="option.value === choice.value"
+                    >
+                      {{ option.label }}
+                    </option>
                   }
                 </select>
               </label>
@@ -206,7 +209,6 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
         type="button"
         data-adapttable-part="column-menu-visibility"
         [attr.data-active]="hidden ? null : ''"
-        [attr.aria-pressed]="!hidden"
         [attr.aria-label]="(hidden ? showLabel() : hideLabel()) + ': ' + name()"
         (click)="layout().toggleVisible(columnKey())"
       >
@@ -221,7 +223,6 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
         type="button"
         data-adapttable-part="column-menu-pin"
         [attr.data-active]="pinned ? '' : null"
-        [attr.aria-pressed]="pinned"
         [attr.aria-label]="(pinned ? unpinLabel() : pinLabel()) + ': ' + name()"
         (click)="layout().setPinned(columnKey(), pinned ? undefined : side())"
       >
@@ -249,7 +250,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         #trigger
         type="button"
         data-adapttable-part="column-menu-button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
         [attr.data-active]="popover.open() ? '' : null"
@@ -258,7 +259,8 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         {{ p.labels.columns }}
       </button>
       @if (popover.open()) {
-        <fieldset
+        <div
+          role="dialog"
           #panel
           data-adapttable-part="column-menu-panel"
           [attr.aria-label]="p.labels.columns"
@@ -345,7 +347,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
           >
             {{ p.labels.resetColumns }}
           </button>
-        </fieldset>
+        </div>
       }
     </div>
   `,

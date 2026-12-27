@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -175,6 +182,7 @@
   useSavedViews,
 } from &quot;@adapttable/antd&quot;;
 import { savedViews } from &quot;@adapttable/antd/saved-views&quot;;
+import { urlState } from &quot;@adapttable/antd/url-state&quot;;
 
 export function People({ rows, columns }) {
   const views = useSavedViews({
@@ -195,8 +203,10 @@ export function People({ rows, columns }) {
         data={rows}
         columns={columns}
         rowKey={(row) =&gt; row.id}
-        urlKey=&quot;v&quot;
-        features={[savedViews({ storageKey: &quot;people-views&quot; })]}
+        features={[
+          urlState({ key: &quot;v&quot; }),
+          savedViews({ storageKey: &quot;people-views&quot; }),
+        ]}
       /&gt;
     &lt;/&gt;
   );
@@ -230,7 +240,7 @@ export function People({ rows, columns }) {
           <li><a href="/react/demo/antd/export/">Export and print in Ant Design</a> — Browser files or cancellable server jobs — CSV, XLSX and PDF.</li>
           <li><a href="/react/demo/antd/scale/">Row and column virtualization in Ant Design</a> — 100k rows, 40 columns, virtualized rows and columns, sticky chrome.</li>
           <li><a href="/react/demo/antd/tree/">Tree data in Ant Design</a> — Nesting, chevrons, URL expansion, and host-owned tree moves.</li>
-          <li><a href="/react/demo/antd/mobile-cards/">Mobile cards in Ant Design</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/react/demo/antd/mobile-cards/">Mobile cards in Ant Design</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/react/demo/antd/pivot/">Pivot tables in Ant Design</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/react/demo/antd/formulas/">Spreadsheet formulas in Ant Design</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>
           <li><a href="/react/demo/antd/rtl/">Right-to-left Ant Design data table</a> — Arabic strings, a flipped axis, and a popover that opens from the right edge.</li>

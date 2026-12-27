@@ -13,6 +13,7 @@ import {
   type VNode,
 } from "vue";
 
+import { naiveCheckbox } from "../src/controls/checkbox";
 import { naiveTableControls } from "../src/controls/table";
 import { NaiveDesktopTable } from "../src/renderers/desktop";
 import { NaiveMobileCards } from "../src/renderers/mobile";
@@ -119,7 +120,10 @@ describe("Naive kit-owned prepared-model renderers", () => {
     const view = mount(() =>
       h(NaiveDesktopTable<Row>, {
         model: value.value,
-        controls: naiveTableControls<Row>(),
+        controls: {
+          ...naiveTableControls<Row>(),
+          SelectionCheckbox: naiveCheckbox,
+        },
         classNames: {
           table: "host-table",
           thead: "host-head",
@@ -195,7 +199,10 @@ describe("Naive kit-owned prepared-model renderers", () => {
             },
           ],
         },
-        controls: naiveTableControls<Row>(),
+        controls: {
+          ...naiveTableControls<Row>(),
+          SelectionCheckbox: naiveCheckbox,
+        },
       })
     );
     const target = view.host.querySelector<HTMLElement>("td")!;
@@ -229,7 +236,10 @@ describe("Naive kit-owned prepared-model renderers", () => {
     const view = mount(() =>
       h(NaiveMobileCards<Row>, {
         model: mobile,
-        controls: naiveTableControls<Row>(),
+        controls: {
+          ...naiveTableControls<Row>(),
+          SelectionCheckbox: naiveCheckbox,
+        },
         classNames: { card: "host-card", cardValue: "host-value" },
       })
     );

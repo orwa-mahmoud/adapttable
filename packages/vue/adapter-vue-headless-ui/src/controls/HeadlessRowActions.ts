@@ -1,10 +1,13 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
+  isDangerColor,
+  rowActionAttrs,
   rowActionContent,
+  rowActionMenuContent,
   type RowActionsLayout,
   withProps,
 } from "@adapttable/vue/adapter";
-import { Fragment, h, mergeProps } from "vue";
+import { Fragment, h } from "vue";
 
 import { headlessButton } from "./basic";
 import { HeadlessMenu, headlessMenuItem } from "./menu";
@@ -13,6 +16,7 @@ import { headlessTarget } from "./target";
 
 interface ActionClassNames {
   readonly actionButton?: string;
+  readonly rowActionsList?: string;
   readonly rowActionsMenu?: string;
   readonly rowActionsTrigger?: string;
 }
@@ -26,17 +30,16 @@ export const HeadlessRowActions = /* @__PURE__ */ withProps(
     readonly classNames: ActionClassNames;
   }) {
     const actionAttrs = (action: RowActionControl<TRow>) =>
-      mergeProps(
-        {
-          key: action.key,
-          class: props.classNames.actionButton,
-          onClick: (event: MouseEvent) => event.stopPropagation(),
-        },
-        action.attrs
-      );
+      rowActionAttrs(action, props.classNames.actionButton);
     const menuItems = () =>
       props.controls.map((action) =>
-        headlessMenuItem(actionAttrs(action), () => action.label)
+        headlessMenuItem(
+          {
+            ...actionAttrs(action),
+            "data-danger": isDangerColor(action.action.color) ? "" : undefined,
+          },
+          () => rowActionMenuContent(action, "at-headless-menu-item-label")
+        )
       );
     if (props.layout !== "menu" || props.controls.length === 0)
       return h(
@@ -68,6 +71,10 @@ export const HeadlessRowActions = /* @__PURE__ */ withProps(
                   props.classNames.rowActionsTrigger,
                 ],
                 "aria-label": props.label,
+              },
+              itemsAttrs: {
+                "data-adapttable-part": "row-actions-list",
+                class: props.classNames.rowActionsList,
               },
             },
             {

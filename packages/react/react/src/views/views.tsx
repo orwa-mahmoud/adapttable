@@ -7,10 +7,12 @@
  * table's language on the runtime view, and a host mode replaces the body
  * through `VIEW_BODY`. A table that never imports this never reaches it.
  */
+
 import {
   activeRowSlice,
   activeViewMode,
   defaultViewMode,
+  featureStateKey,
   resolveViewModes,
   VIEW_MODE_LABELS,
   viewModeSlice,
@@ -32,7 +34,11 @@ import {
   type ViewBodyDraw,
   type ViewBodySlotProps,
 } from "../features/slotKeys";
-import type { TableFeature } from "../features/tableFeature";
+import type {
+  NoCall,
+  RowTypedFeature,
+  TableFeature,
+} from "../features/tableFeature";
 import { useUrlSlice } from "../url/useUrlSlice";
 import { CustomLayout } from "./customLayout";
 import type { CustomLayoutRender } from "./viewsContract";
@@ -44,7 +50,16 @@ interface ViewsTableFeature<TRow> extends TableFeature<TRow> {
   readonly viewOptions: ViewsOptions<CustomLayoutRender<TRow>>;
 }
 
+/**
+ * The options in force, for the stage and the body. They travel beside the
+ * drawings, so an inline `views({ … })` keeps the same drawings.
+ */
+const VIEW_OPTIONS = /* @__PURE__ */ featureStateKey<ErasedViewsOptions>(
+  "adapttable:view-options"
+);
+
 const NO_CONFIG = {};
+const NO_OPTIONS: ErasedViewsOptions = {};
 
 function ViewsProvider({
   feature,
@@ -72,8 +87,10 @@ function ViewsProvider({
     [mode, setMode, activeRowId, setActiveRow]
   );
   return (
-    <FeatureStateScope stateKey={VIEWS_STATE} value={state}>
-      {children}
+    <FeatureStateScope stateKey={VIEW_OPTIONS} value={options}>
+      <FeatureStateScope stateKey={VIEWS_STATE} value={state}>
+        {children}
+      </FeatureStateScope>
     </FeatureStateScope>
   );
 }
@@ -82,11 +99,8 @@ function ViewsStage<TRow>({
   chrome,
   props,
   children,
-  options,
-}: Readonly<ChromeExtraSlotProps<TRow>> & {
-  readonly options: ErasedViewsOptions;
-}): ReactNode {
-  "use no memo";
+}: Readonly<ChromeExtraSlotProps<TRow>>): ReactNode {
+  const options = useFeatureState(VIEW_OPTIONS) ?? NO_OPTIONS;
   const state = useFeatureState(VIEWS_STATE);
   const labels = chrome.table.labels;
   const modes = useMemo(
@@ -116,10 +130,8 @@ function ViewBody<TRow>({
   view,
   props,
   body,
-  options,
-}: Readonly<ViewBodySlotProps<TRow>> & {
-  readonly options: ErasedViewsOptions;
-}): ReactNode {
+}: Readonly<ViewBodySlotProps<TRow>>): ReactNode {
+  const options = useFeatureState(VIEW_OPTIONS) ?? NO_OPTIONS;
   const state = useFeatureState(VIEWS_STATE);
   const mode = state
     ? options.modes?.find((candidate) => candidate.key === state.mode)
@@ -133,6 +145,17 @@ function ViewBody<TRow>({
   return node;
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender<ChromeExtraDraw>(VIEWS_LIVE, (props) => (
+    <ViewsStage {...props} />
+  )),
+  /* @__PURE__ */ slotRender<ViewBodyDraw>(VIEW_BODY, (props) => (
+    <ViewBody {...props} />
+  )),
+];
+
+/** The row is the table's own when the feature is written inside it. @public */
+export function views<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Switch the table between view modes: the built-in `table` and `cards`, and
  * layouts the host draws in place of the body. The mode and the active row
@@ -152,23 +175,18 @@ function ViewBody<TRow>({
  * @public
  */
 export function views<TRow>(
+  options?: ViewsOptions<CustomLayoutRender<TRow>>
+): TableFeature<TRow>;
+export function views<TRow>(
   options: ViewsOptions<CustomLayoutRender<TRow>> = {}
 ): TableFeature<TRow> {
   // Fail at the call, where the mistake is, not on first render.
   resolveViewModes(options, VIEW_MODE_LABELS);
-  const erased: ErasedViewsOptions = options;
   const feature: ViewsTableFeature<TRow> = {
     ...VIEWS_FEATURE,
     viewOptions: options,
     provider: { Provider: ViewsProvider },
-    renders: [
-      slotRender<ChromeExtraDraw>(VIEWS_LIVE, (props) => (
-        <ViewsStage {...props} options={erased} />
-      )),
-      slotRender<ViewBodyDraw>(VIEW_BODY, (props) => (
-        <ViewBody {...props} options={erased} />
-      )),
-    ],
+    renders: DRAWS,
   };
   return feature;
 }

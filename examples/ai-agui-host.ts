@@ -20,6 +20,7 @@ import {
   aguiToolName,
   aguiTransport,
 } from "@adapttable/ai/ag-ui";
+import type { SortLevel } from "@adapttable/core";
 
 const TABLE_ID = "orders";
 
@@ -32,7 +33,7 @@ const SOURCE: AgentObservation["source"] = {
 };
 
 /** The live table, as the host already describes it to everything else. */
-const state = { page: 1, sortBy: undefined as string | undefined, revision: 1 };
+const state = { page: 1, sortLevels: [] as readonly SortLevel[], revision: 1 };
 
 function observation(): AgentObservation {
   return {
@@ -81,8 +82,8 @@ const session = createAgentSession({
       state.page = page;
       state.revision += 1;
     },
-    setSort: (key) => {
-      state.sortBy = key;
+    setSortLevels: (levels) => {
+      state.sortLevels = levels;
       state.revision += 1;
     },
   },
@@ -96,12 +97,12 @@ function sortRun(input: AgUiRunInput): AgUiEvent[] {
     {
       type: "TOOL_CALL_START",
       toolCallId: call,
-      toolCallName: aguiToolName(TABLE_ID, "view.setSort"),
+      toolCallName: aguiToolName(TABLE_ID, "view.setSortLevels"),
     },
     {
       type: "TOOL_CALL_ARGS",
       toolCallId: call,
-      delta: '{"key":"total","dir":"desc"}',
+      delta: '{"levels":[{"key":"total","dir":"desc"}]}',
     },
     { type: "TOOL_CALL_END", toolCallId: call },
     { type: "TEXT_MESSAGE_START", messageId: "m-1" },
@@ -193,9 +194,7 @@ const transport = aguiTransport({
       page: state.page,
       limit: 25,
       search: "",
-      ...(state.sortBy
-        ? { sortBy: state.sortBy, sortDir: "desc" as const }
-        : {}),
+      ...(state.sortLevels.length > 0 ? { sortLevels: state.sortLevels } : {}),
     },
   }),
   // The same seam `session.execute` uses, so a backend's confirmation is
@@ -226,7 +225,7 @@ const sorted = await transport.send({
     console.log(`… ${text}`);
   },
 });
-console.log("ran:", sorted.keys, "sortBy:", state.sortBy);
+console.log("ran:", sorted.keys, "sorted by:", state.sortLevels);
 
 const jumped = await transport.send({
   session,

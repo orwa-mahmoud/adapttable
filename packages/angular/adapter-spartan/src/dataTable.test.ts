@@ -53,7 +53,6 @@ function queryParts(element: HTMLElement) {
       [data]="data()"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [defaults]="{ limit: 5 }"
       [forceMobile]="mobile()"
       searchPlaceholder="Find a city"
@@ -89,7 +88,6 @@ class Host {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [defaults]="{ limit: 25 }"
     />
   `,
@@ -229,7 +227,6 @@ describe("the Spartan Angular table", () => {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [defaults]="{ limit: 10 }"
       [features]="features()"
       [paginationMode]="paginationMode()"

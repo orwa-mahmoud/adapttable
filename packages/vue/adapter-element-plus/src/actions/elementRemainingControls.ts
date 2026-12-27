@@ -2,6 +2,7 @@ import {
   type ActionButton,
   type CommandPaletteSlots,
   type ContextMenuSlots,
+  isComposingKey,
   managedCommandPaletteSurface,
   type SidePanelSlots,
   toVueAttrs,
@@ -103,7 +104,7 @@ export const elementSidePanelSlots = (
               if (
                 event.key === "Escape" &&
                 !event.defaultPrevented &&
-                !event.isComposing &&
+                !isComposingKey(event) &&
                 target instanceof Element &&
                 target.getAttribute("role") === "combobox" &&
                 target.getAttribute("aria-expanded") === "false" &&

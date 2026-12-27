@@ -21,6 +21,7 @@ import { RowPatchStreamReconnect } from '@adapttable/core/stream';
 import { RowPatchStreamReconnect as RowPatchStreamReconnect_2 } from '@adapttable/core';
 import { RowPatchStreamStatus } from '@adapttable/core/stream';
 import { RowPatchStreamStatus as RowPatchStreamStatus_2 } from '@adapttable/core';
+import { RowPatchUpdater } from '@adapttable/core/stream';
 import { ShallowRef } from 'vue';
 import { StreamSocket } from '@adapttable/core/stream';
 import { StreamSocket as StreamSocket_2 } from '@adapttable/core';
@@ -56,6 +57,8 @@ export { RowPatchStreamReconnect }
 export type RowPatchStreamState = ReturnType<typeof useRowPatchStream>;
 
 export { RowPatchStreamStatus }
+
+export { RowPatchUpdater }
 
 export { StreamSocket }
 
@@ -96,7 +99,7 @@ export interface UseRowPatchStreamOptions<TRow> {
     // (undocumented)
     readonly getRowId: (row: TRow) => string;
     // (undocumented)
-    readonly onPatch: (update: (rows: readonly TRow[]) => readonly TRow[]) => void;
+    readonly onPatch: (update: RowPatchUpdater<TRow>) => void;
     // (undocumented)
     readonly onPatches?: (patches: readonly RowPatch_2<TRow>[]) => void;
     // (undocumented)

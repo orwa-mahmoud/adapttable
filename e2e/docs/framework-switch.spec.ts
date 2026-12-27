@@ -184,9 +184,12 @@ test("malformed landing and documentation options stay on the site", async ({
   await page.locator("[data-landing-framework]").selectOption(invalid);
   await expect(page).toHaveURL(`${DOCS_URL}/?framework=react`);
   await expect(page.locator("[data-landing-framework]")).toHaveValue("react");
-  expect(
-    await page.evaluate(() => localStorage.getItem("adapttable-framework"))
-  ).toBe("react");
+  // The page that opens stores the framework it shows.
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem("adapttable-framework"))
+    )
+    .toBe("react");
   await expect(page.locator('a[href^="//attacker.invalid"]')).toHaveCount(0);
   await page.goto("/angular/sorting/");
   await page
@@ -198,9 +201,11 @@ test("malformed landing and documentation options stay on the site", async ({
   await page.locator(SWITCH).first().selectOption(invalid);
   await expect(page).toHaveURL(`${DOCS_URL}/react/sorting/`);
   await expect(page.locator(SWITCH).first()).toHaveValue("react");
-  expect(
-    await page.evaluate(() => localStorage.getItem("adapttable-framework"))
-  ).toBe("react");
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem("adapttable-framework"))
+    )
+    .toBe("react");
 });
 
 test("Vue docs expose all published guides and supported counterparts", async ({

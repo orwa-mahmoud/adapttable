@@ -36,7 +36,6 @@ export function mountFeatures(
   const props = shallowRef<DataTableProps<Row>>({
     columns,
     rowKey: (row) => row.id,
-    urlSync: false,
     forceMobile: false,
     searchable: false,
     ...options,

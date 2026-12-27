@@ -3,14 +3,12 @@ import type {
   DesktopTableModel,
   SelectionCheckboxAttrs,
   TableBodySlot,
-  TableHeaderModel,
   TableRowModel,
 } from "@adapttable/vue";
 import {
-  columnGroupHeaderCaption,
+  desktopRowContext,
   EXTRA_ROW_PARTS,
   extraUncoveredColSpans,
-  groupedHeaderAlign,
   mergeVueAttrs,
   NO_CLASS_NAMES,
   railCellAttrs,
@@ -18,8 +16,10 @@ import {
   renderFooter,
   renderHeader,
   selectionCheckboxControl,
+  tableCellProps,
   type TableChromeClassNames,
   type TableChromeSlots,
+  tableHeaderRows,
   tableRowView,
 } from "@adapttable/vue/adapter";
 import {
@@ -110,8 +110,7 @@ export function QuasarDesktop<TRow>({
             rowspan,
             "data-adapttable-part": "reorder-header",
             class: [names.th, names.reorderHeader],
-          }),
-          model.reorderLabel
+          })
         )
       : null,
     model.headerCheckboxAttrs
@@ -143,7 +142,9 @@ export function QuasarDesktop<TRow>({
         )
       : null,
   ];
-  const header = (leaf: TableHeaderModel<TRow>, extra: Attrs = {}) => {
+  const header = (key: string, extra: Attrs = {}) => {
+    const leaf = model.headers.find((item) => item.key === key);
+    if (!leaf) return null;
     const label = renderHeader(leaf.context, slots.header);
     const caption =
       leaf.sortAttrs && !leaf.column.headerCell && !slots.header
@@ -212,64 +213,15 @@ export function QuasarDesktop<TRow>({
       ]
     );
   };
-  const plan = model.headerPlan;
-  const headers = plan?.length
-    ? plan.map((row, index) =>
-        part(
-          "row",
-          {
-            ...paint(
-              model.headerRowAttrs,
-              index === plan.length - 1 ? "header-row" : "header-group-row",
-              names.tr
-            ),
-            key: index,
-          },
-          [
-            ...(index === 0 ? utilities(plan.length) : []),
-            ...row.map((cell) => {
-              if (cell.kind === "leaf") {
-                const leaf = model.headers.find(
-                  (item) => item.key === cell.key
-                );
-                return leaf ? header(leaf, { rowspan: cell.rowSpan }) : null;
-              }
-              const toggle = model.groupToggleProps(cell.cell);
-              return part(
-                "header",
-                {
-                  key: cell.key,
-                  scope: "colgroup",
-                  role: "columnheader",
-                  colspan: cell.colSpan,
-                  rowspan: cell.rowSpan,
-                  "data-adapttable-part": "header-group-cell",
-                  style: { textAlign: groupedHeaderAlign(cell.cell.align) },
-                  class: names.columnGroup,
-                },
-                [
-                  columnGroupHeaderCaption(cell.cell),
-                  toggle
-                    ? requiredControl(
-                        slots.ColumnGroupToggle,
-                        { ...toggle, className: names.columnGroupToggle },
-                        "ColumnGroupToggle"
-                      )
-                    : null,
-                ]
-              );
-            }),
-            ...(index === 0 ? trailing(plan.length) : []),
-          ]
-        )
-      )
-    : [
-        part("row", paint(model.headerRowAttrs, "header-row", names.tr), [
-          ...utilities(1),
-          ...model.headers.map((leaf) => header(leaf)),
-          ...trailing(1),
-        ]),
-      ];
+  const headers = tableHeaderRows({
+    model,
+    classNames: names,
+    leading: utilities,
+    trailing,
+    column: header,
+    draw: (tag, attrs, content) =>
+      part(tag === "tr" ? "row" : "header", attrs, content()),
+  });
   const rowDisclosure = (item: TableRowModel<TRow>) =>
     item.detail
       ? requiredControl(
@@ -301,7 +253,8 @@ export function QuasarDesktop<TRow>({
                   paint(item.expandCellAttrs ?? {}, "expand-cell", [
                     names.td,
                     names.expandCell,
-                  ])
+                  ]),
+                  item
                 ),
                 rowDisclosure(item)
               )
@@ -309,20 +262,32 @@ export function QuasarDesktop<TRow>({
           model.reorderLabel
             ? part(
                 "cell",
-                railCellAttrs(model, "reorder", false, {
-                  "data-adapttable-part": "reorder-cell",
-                  class: [names.td, names.reorderCell],
-                }),
+                railCellAttrs(
+                  model,
+                  "reorder",
+                  false,
+                  {
+                    "data-adapttable-part": "reorder-cell",
+                    class: [names.td, names.reorderCell],
+                  },
+                  item
+                ),
                 item.reorder?.(false)
               )
             : null,
           model.headerCheckboxAttrs
             ? part(
                 "cell",
-                railCellAttrs(model, "selection", false, {
-                  "data-adapttable-part": "selection-cell",
-                  class: names.selectionCell,
-                }),
+                railCellAttrs(
+                  model,
+                  "selection",
+                  false,
+                  {
+                    "data-adapttable-part": "selection-cell",
+                    class: names.selectionCell,
+                  },
+                  item
+                ),
                 rowCheckbox(item)
               )
             : null,
@@ -330,13 +295,7 @@ export function QuasarDesktop<TRow>({
           ...item.cells.map((cell) =>
             part(
               "cell",
-              {
-                ...mergeVueAttrs(cell.attrs, {
-                  "data-adapttable-part": "cell",
-                  class: names.td,
-                }),
-                key: cell.key,
-              },
+              tableCellProps(cell, names.td, item),
               quasarCellContent(cell, item, slots, names, !model.expandLabel)
             )
           ),
@@ -344,10 +303,16 @@ export function QuasarDesktop<TRow>({
           model.actionsLabel
             ? part(
                 "cell",
-                railCellAttrs(model, "actions", false, {
-                  "data-adapttable-part": "actions-cell",
-                  class: names.actionsCell,
-                }),
+                railCellAttrs(
+                  model,
+                  "actions",
+                  false,
+                  {
+                    "data-adapttable-part": "actions-cell",
+                    class: names.actionsCell,
+                  },
+                  item
+                ),
                 [
                   item.editActions?.(),
                   item.actionControls?.length
@@ -387,9 +352,12 @@ export function QuasarDesktop<TRow>({
         : null,
     ]);
   // Each row in a component of its own: it redraws for its own changes.
+  const rowContext = desktopRowContext(slots, model);
   const rowView = (item: TableRowModel<TRow>): VNode =>
-    tableRowView(item, { model, controls: slots, classNames: names }, () =>
-      row(item)
+    tableRowView(
+      item,
+      { model: rowContext, controls: slots, classNames: names },
+      () => row(item)
     );
   const body = (slot: TableBodySlot<TRow>): VNode => {
     if (slot.kind === "row") return rowView(slot.wiring);

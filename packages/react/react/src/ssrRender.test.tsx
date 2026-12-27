@@ -14,6 +14,9 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import type { StaticTableFeature } from "./features/tableFeature";
+import { urlState } from "./features/url-state";
+import { TestTable } from "./internal/testTable";
 import { useFrontendData } from "./source/useFrontendData";
 import { useServerData } from "./source/useServerData";
 import { createMemoryAdapter } from "./url/adapter";
@@ -121,7 +124,7 @@ describe("server rendering", () => {
         locale,
         getRowId: (row) => row.id,
         urlAdapter: createMemoryAdapter(""),
-        defaults: { sortBy: "nameEn", sortDir: "asc" },
+        defaults: { sortLevels: [{ key: "nameEn", dir: "asc" }] },
         forceMobile: false,
       });
       return <output>{source.rows.map((row) => row.id).join(",")}</output>;
@@ -135,5 +138,26 @@ describe("server rendering", () => {
     expect(enFirst).toContain("en-first,ar-first");
     expect(arFirst).toContain("ar-first,en-first");
     expect(enFirst).not.toContain("ar-first,en-first");
+  });
+
+  it("reads a given address on the server, and the browser's own as empty", () => {
+    const names = (features: readonly StaticTableFeature[]) =>
+      renderToString(
+        <TestTable<Row>
+          data={ROWS}
+          columns={COLUMNS}
+          rowKey={(row) => row.id}
+          forceMobile={false}
+          features={features}
+        />
+      );
+    const given = names([
+      urlState({ adapter: createMemoryAdapter("q=Grace") }),
+    ]);
+    expect(given).toContain('data-row-id="2"');
+    expect(given).not.toContain('data-row-id="1"');
+    const own = names([urlState()]);
+    expect(own).toContain('data-row-id="1"');
+    expect(own).toContain('data-row-id="2"');
   });
 });

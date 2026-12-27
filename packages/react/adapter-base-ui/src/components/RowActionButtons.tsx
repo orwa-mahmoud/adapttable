@@ -1,15 +1,17 @@
 /** A row's actions, decided by the binding and drawn with Base UI's controls. */
 import {
   createRowActionButtons,
+  isDangerColor,
   type KitRowActionMenuProps,
   type KitRowActionProps,
 } from "@adapttable/react/adapter";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
-import { Button, Flex, IconButton } from "../ui";
-import { useAccentColor } from "./accent";
+import { Button, Flex, IconButton, Text } from "../ui";
+import { actionColor, useAccentColor } from "./accent";
+import { MENU_DANGER, MENU_POPUP } from "./floatingLook";
 import { usePortalContainer } from "./portalContainer";
 import { Tooltip } from "./primitives";
 
@@ -29,26 +31,25 @@ function Action({
   onClick,
 }: Readonly<KitRowActionProps>) {
   const accent = useAccentColor();
+  const tone = actionColor(color) ?? accent;
   const shared = {
     size: "1",
     variant: "ghost",
     disabled,
+    // A disabled button opens no tooltip: the browser's own title says why.
+    title: reason,
     style: targetOf(minTargetSize),
     "data-adapttable-part": "action-button",
     onClick,
   } as const;
   return (
-    <Tooltip label={reason ?? label}>
+    <Tooltip label={label} disabled={reason !== undefined}>
       {icon ? (
-        <IconButton
-          {...shared}
-          color={color ?? accent ?? "gray"}
-          aria-label={label}
-        >
+        <IconButton {...shared} color={tone ?? "gray"} aria-label={label}>
           {icon}
         </IconButton>
       ) : (
-        <Button {...shared} color={color ?? accent}>
+        <Button {...shared} color={tone}>
           {label}
         </Button>
       )}
@@ -57,7 +58,6 @@ function Action({
 }
 
 function Strip({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return (
     <Flex gap="1" justify="end">
       {children}
@@ -65,22 +65,15 @@ function Strip({ children }: Readonly<{ children: ReactNode }>) {
   );
 }
 
-const MENU_POPUP = {
-  minWidth: 160,
-  padding: 4,
-  background: "var(--at-surface, #fff)",
-  border: "1px solid var(--at-border, #d0d7de)",
-  borderRadius: 8,
-} as const;
-
 function Menu({
   label,
   minTargetSize,
   items,
 }: Readonly<KitRowActionMenuProps>) {
   const portalContainer = usePortalContainer();
+  const [open, setOpen] = useState(false);
   return (
-    <BaseMenu.Root>
+    <BaseMenu.Root open={open} onOpenChange={setOpen}>
       <BaseMenu.Trigger
         render={
           <IconButton
@@ -97,8 +90,13 @@ function Menu({
         }
       />
       <BaseMenu.Portal container={portalContainer}>
-        <BaseMenu.Positioner side="bottom" align="end">
+        <BaseMenu.Positioner
+          className="adapttable-popup-positioner"
+          side="bottom"
+          align="end"
+        >
           <BaseMenu.Popup
+            className="adapttable-popup"
             data-adapttable-part="row-actions-menu"
             style={MENU_POPUP}
             onClick={(event) => event.stopPropagation()}
@@ -109,19 +107,30 @@ function Menu({
                 disabled={item.disabled}
                 data-adapttable-part="action-button"
                 title={item.reason}
-                onClick={item.onSelect}
+                onClick={(event) => {
+                  // Base UI would focus the entry again, and take the focus
+                  // from what the action opened.
+                  event.preventBaseUIHandler();
+                  setOpen(false);
+                  item.onSelect();
+                }}
+                className="adapttable-select-item"
                 style={{
                   ...targetOf(item.minTargetSize),
-                  display: "flex",
-                  gap: 8,
-                  alignItems: "center",
-                  width: "100%",
-                  padding: "6px 8px",
-                  color: item.color === "red" ? "#c10007" : undefined,
+                  ...(isDangerColor(item.color) ? MENU_DANGER : undefined),
                 }}
               >
                 {item.icon}
-                {item.label}
+                {item.reason ? (
+                  <Flex direction="column" align="start">
+                    <Text>{item.label}</Text>
+                    <Text size="1" color="gray">
+                      {item.reason}
+                    </Text>
+                  </Flex>
+                ) : (
+                  item.label
+                )}
               </BaseMenu.Item>
             ))}
           </BaseMenu.Popup>

@@ -1,6 +1,8 @@
 import type { AdaptTableFeature } from "@adapttable/angular";
 import { coreSelectionStats } from "@adapttable/core/binding";
 
+import { withStatusStrip } from "./statusStrip";
+
 /**
  * Aggregates for the selected cells.
  *
@@ -9,5 +11,5 @@ import { coreSelectionStats } from "@adapttable/core/binding";
  * @public
  */
 export function selectionStats(): AdaptTableFeature {
-  return coreSelectionStats();
+  return withStatusStrip<AdaptTableFeature>(coreSelectionStats());
 }

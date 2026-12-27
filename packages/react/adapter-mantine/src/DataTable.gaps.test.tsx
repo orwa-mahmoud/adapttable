@@ -13,6 +13,8 @@ import { MantineProvider } from "@mantine/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { cardsInWindow } from "../../react/test/kit/cardsInWindow";
+import { cards } from "./cards";
 import { DataTable } from "./data-table.test-utils";
 import type { ColumnDef } from "./index";
 
@@ -298,11 +300,11 @@ describe("<DataTable> gaps", () => {
   });
 
   it("virtualizes mobile cards when enabled", () => {
-    mockBodyData(
-      [{ row: { id: "c", name: "Charlie" }, index: 2, key: "c" }],
-      264,
-      0
-    );
+    const windowed = cardsInWindow(cards(), {
+      rows: [{ row: { id: "c", name: "Charlie" }, index: 2, key: "c" }],
+      paddingTop: 264,
+      paddingBottom: 0,
+    });
 
     render(
       <Harness
@@ -313,7 +315,11 @@ describe("<DataTable> gaps", () => {
           { id: "b", name: "Bob" },
           { id: "c", name: "Charlie" },
         ]}
-        override={{ virtualize: true, estimateCardSize: 132 }}
+        override={{
+          features: [windowed],
+          virtualize: true,
+          estimateCardSize: 132,
+        }}
       />
     );
 

@@ -1,5 +1,6 @@
 /** Thin, scope-owned projections of the shared editing stores. */
 import {
+  type BatchEditStore,
   type BatchEditStoreOptions as UseBatchEditingOptions,
   type BatchRowEdit,
   type CellEditHandler,
@@ -10,6 +11,7 @@ import {
   type DirtyCellStoreOptions,
   type EditableCellController,
   type EditableColumnLike,
+  type EditCommitSnapshot,
   type EditConflictHandler,
   type EditConflictPolicy,
   type EditHistoryControllerOptions as UseEditHistoryOptions,
@@ -18,8 +20,10 @@ import {
   type EditLifecycle,
   type EditValidationStoreOptions as UseEditValidationOptions,
   type FeatureHostState,
+  type RowEditStore,
   type RowEditStoreOptions as UseRowEditingOptions,
 } from "@adapttable/core";
+import { devWarn, trackDirtyCell } from "@adapttable/core/binding";
 import {
   asBatchGesture,
   batchEditingView,
@@ -50,6 +54,8 @@ import {
   type ComputedRef,
   type MaybeRefOrGetter,
   onScopeDispose,
+  type Ref,
+  type ShallowRef,
   shallowRef,
   toValue,
   watch,
@@ -62,6 +68,7 @@ import {
   useScopeActivity,
 } from "../store";
 import { followRowRekeyMoves, injectTableStore } from "../tableStore";
+import { useClearedValidation, useRevision } from "./cellScope";
 
 export function useCellEditing<TRow>(
   input: MaybeRefOrGetter<UseCellEditingOptions<TRow>> = {},
@@ -192,6 +199,60 @@ export function useDirtyCells(
   onScopeDispose(() => store.configure({ enabled: false }));
   return view;
 }
+/**
+ * What a row or batch store runs with. A component put away by KeepAlive edits
+ * nothing, yet a save its host already has still settles: a success closes the
+ * edit and a refusal keeps the draft with its error. A validation still running
+ * is dropped, as nothing was sent.
+ */
+function unitOptions<TOptions extends { readonly enabled?: boolean }>(
+  options: TOptions,
+  active: boolean,
+  commit: EditCommitSnapshot | undefined
+): TOptions & { readonly enabled: boolean } {
+  const answered = commit !== undefined && commit.phase !== "validating";
+  return {
+    ...options,
+    enabled: options.enabled === true && (active || answered),
+  };
+}
+/** What a row's store and a batch's do alike. */
+interface UnitStore<TOptions> {
+  readonly dispose?: () => void;
+  readonly getSnapshot: () => { readonly commit?: EditCommitSnapshot };
+  readonly configure: (options: TOptions) => void;
+}
+/** Keeps a row or batch store on its options, and starts a new one once it is turned off. */
+function followUnitOptions<
+  TOptions extends { readonly enabled?: boolean },
+  TStore extends UnitStore<TOptions>,
+>(
+  store: ShallowRef<TStore>,
+  create: () => TStore,
+  input: MaybeRefOrGetter<TOptions>,
+  active: Readonly<Ref<boolean>>
+): void {
+  watch(
+    () => toValue(input).enabled === true,
+    (enabled, previous) => {
+      if (previous && !enabled) {
+        store.value.dispose?.();
+        store.value = create();
+      }
+    },
+    { flush: "sync" }
+  );
+  watch(
+    () =>
+      unitOptions(
+        toValue(input),
+        active.value,
+        store.value.getSnapshot().commit
+      ),
+    (options) => store.value.configure(options),
+    { flush: "sync" }
+  );
+}
 export function useRowEditing<TRow>(
   input: MaybeRefOrGetter<UseRowEditingOptions<TRow>>,
   activity: ExternalStoreOptions = {}
@@ -201,27 +262,32 @@ export function useRowEditing<TRow>(
   const active = computed(
     () => localActive.value && (toValue(activity.active) ?? true)
   );
-  const options = computed(() => ({
-    ...toValue(input),
-    enabled: active.value && toValue(input).enabled === true,
-  }));
   const table = injectTableStore();
-  const store = shallowRef(createRowEditStore(options.value, { store: table }));
+  const create = () =>
+    createRowEditStore(unitOptions(toValue(input), active.value, undefined), {
+      store: table,
+    });
+  const store = shallowRef(create());
   followRowRekeyMoves<TRow>(table, {
     rekey: (moves) => store.value.rekey(moves),
   });
-  watch(
-    () => toValue(input).enabled === true,
-    (enabled, previous) => {
-      if (previous && !enabled) {
-        store.value.dispose?.();
-        store.value = createRowEditStore(options.value, { store: table });
-      }
-    },
-    { flush: "sync" }
-  );
-  watch(options, (options) => store.value.configure(options), {
-    flush: "sync",
+  followUnitOptions(store, create, input, active);
+  // While away the store may still wait for its host; the reader's own actions
+  // start nothing.
+  const actions = computed<RowEditStore<TRow>>(() => {
+    const owner = store.value;
+    return {
+      ...owner,
+      begin: (row, rowId) => {
+        if (active.value) owner.begin(row, rowId);
+      },
+      setDraft: (columnKey, value) => {
+        if (active.value) owner.setDraft(columnKey, value);
+      },
+      save: () => {
+        if (active.value) owner.save();
+      },
+    };
   });
   const snapshot = useExternalStore(store, activity);
   onScopeDispose(() => {
@@ -230,7 +296,7 @@ export function useRowEditing<TRow>(
     store.value.dispose?.();
   });
   return computed(() =>
-    rowEditingView(store.value, snapshot.value, toValue(input).featureHost)
+    rowEditingView(actions.value, snapshot.value, toValue(input).featureHost)
   );
 }
 export function useBatchEditing<TRow>(
@@ -242,29 +308,29 @@ export function useBatchEditing<TRow>(
   const active = computed(
     () => localActive.value && (toValue(activity.active) ?? true)
   );
-  const options = computed(() => ({
-    ...toValue(input),
-    enabled: active.value && toValue(input).enabled === true,
-  }));
   const table = injectTableStore();
-  const store = shallowRef(
-    createBatchEditStore(options.value, { store: table })
-  );
+  const create = () =>
+    createBatchEditStore(unitOptions(toValue(input), active.value, undefined), {
+      store: table,
+    });
+  const store = shallowRef(create());
   followRowRekeyMoves<TRow>(table, {
     rekey: (moves) => store.value.rekey(moves),
   });
-  watch(
-    () => toValue(input).enabled === true,
-    (enabled, previous) => {
-      if (previous && !enabled) {
-        store.value.dispose?.();
-        store.value = createBatchEditStore(options.value, { store: table });
-      }
-    },
-    { flush: "sync" }
-  );
-  watch(options, (options) => store.value.configure(options), {
-    flush: "sync",
+  followUnitOptions(store, create, input, active);
+  // While away the store may still wait for its host; the reader's own actions
+  // start nothing.
+  const actions = computed<BatchEditStore<TRow>>(() => {
+    const owner = store.value;
+    return {
+      ...owner,
+      setDraft: (row, rowId, columnKey, value) => {
+        if (active.value) owner.setDraft(row, rowId, columnKey, value);
+      },
+      saveAll: () => {
+        if (active.value) owner.saveAll();
+      },
+    };
   });
   const snapshot = useExternalStore(store, activity);
   onScopeDispose(() => {
@@ -273,7 +339,7 @@ export function useBatchEditing<TRow>(
     store.value.dispose?.();
   });
   return computed(() =>
-    batchEditingView(store.value, snapshot.value, toValue(input))
+    batchEditingView(actions.value, snapshot.value, toValue(input))
   );
 }
 export function useEditHistory<TRow>(
@@ -281,9 +347,9 @@ export function useEditHistory<TRow>(
   activity: ExternalStoreOptions = {}
 ) {
   requireScope("useEditHistory");
-  const store = createEditHistory(toValue(input), {
-    store: injectTableStore(),
-  });
+  const table = injectTableStore();
+  const store = createEditHistory(toValue(input), { store: table });
+  followRowRekeyMoves(table, store);
   const ownerActive = useScopeActivity();
   const active = computed(
     () => ownerActive.value && (toValue(activity.active) ?? true)
@@ -300,11 +366,9 @@ export function useEditHistory<TRow>(
     !disposed && active.value && toValue(input).enabled ? store.undo() : 0;
   const redo = () =>
     !disposed && active.value && toValue(input).enabled ? store.redo() : 0;
+  // Armed while put away too: a save sent before that is kept once it succeeds.
   watch(
-    () => ({
-      ...toValue(input),
-      enabled: toValue(input).enabled && active.value,
-    }),
+    () => toValue(input),
     (options) => store.configure(options),
     { flush: "sync", immediate: true }
   );
@@ -323,6 +387,37 @@ export function useEditHistory<TRow>(
     undo,
     redo,
   }));
+}
+/**
+ * The table's undo history, for a control of the host's own.
+ *
+ * @public
+ */
+export interface EditHistoryHandle {
+  /** Put the last gesture back. Returns how many cells were restored. */
+  readonly undo: () => number;
+  /** Do the last undone gesture again. Returns how many cells were rewritten. */
+  readonly redo: () => number;
+  /** Forget every gesture. */
+  readonly clear: () => void;
+  /** Whether anything can be undone right now. */
+  readonly canUndo: boolean;
+  /** Whether anything can be redone right now. */
+  readonly canRedo: boolean;
+}
+/**
+ * How deep the undo history goes, and who is told of it.
+ *
+ * @public
+ */
+export interface EditHistoryOptions {
+  /** How many gestures to keep. Defaults to 50. */
+  readonly depth?: number;
+  /**
+   * Told the history whenever `canUndo` or `canRedo` changes, and once on
+   * mount, so a control of your own can undo, redo and enable itself.
+   */
+  readonly onChange?: (history: EditHistoryHandle) => void;
 }
 export interface TableEditingOptions<TRow>
   extends EditLifecycle<TRow>, UseEditValidationOptions<TRow> {
@@ -344,7 +439,7 @@ export interface TableEditingOptions<TRow>
   >;
   readonly dirtyIndicators?: boolean;
   readonly onDirtyChange?: (dirty: DirtyEdits) => void;
-  readonly editHistory?: boolean | { readonly depth?: number };
+  readonly editHistory?: boolean | EditHistoryOptions;
   readonly rowVersion?: (row: TRow) => string | number;
   readonly editConflictPolicy?: EditConflictPolicy;
   readonly onEditConflict?: EditConflictHandler<TRow>;
@@ -357,6 +452,8 @@ export interface TableEditingModel<TRow> {
   readonly bundle: ComputedRef<EditingBundle<TRow>>;
   readonly history: ComputedRef<EditHistoryState<TRow>>;
 }
+const HISTORY_WITHOUT_REPLAY =
+  "editHistory() has nothing to undo row or batch edits with: undo writes each cell back through `editing(onCellEdit)`. Add `editing()` beside `rowEditing()` or `batchEditing()`.";
 /** One cell edit lifecycle, with every write sent to the latest host callback. */
 export function useTableEditing<TRow>(
   input: MaybeRefOrGetter<TableEditingOptions<TRow>>,
@@ -400,10 +497,10 @@ export function useTableEditing<TRow>(
     }),
     lifecycle
   );
+  /** Whether an edit may start: a table put away or gone writes nothing. */
+  const live = () => !disposed && active.value;
   const commit: CellEditHandler<TRow> = (row, key, value) =>
-    disposed || !active.value
-      ? undefined
-      : options.value.onCellEdit?.(row, key, value);
+    live() ? options.value.onCellEdit?.(row, key, value) : undefined;
   const history = useEditHistory(
     () => ({
       ...resolveEditHistory(options.value.editHistory),
@@ -411,37 +508,38 @@ export function useTableEditing<TRow>(
         resolveEditHistory(options.value.editHistory).enabled &&
         options.value.onCellEdit !== undefined,
       columns: options.value.columns,
+      getRowId: options.value.rowKey,
       onCellEdit: commit,
     }),
     lifecycle
   );
   const record = history.value.record;
-  const onCellEdit = recordingCellEdit(commit, record);
-  const unitSaves = createCellSaveStore<TRow>(
-    {},
-    {
-      store: injectTableStore(),
-    }
-  );
+  const recorded = recordingCellEdit(commit, record);
+  const onCellEdit: CellEditHandler<TRow> = (row, key, value) =>
+    live() ? recorded?.(row, key, value) : undefined;
+  const unitTable = injectTableStore();
+  const unitSaves = createCellSaveStore<TRow>({}, { store: unitTable });
+  followRowRekeyMoves(unitTable, unitSaves);
+  const unitMarks: Pick<DirtyCellState, "mark" | "confirm"> = {
+    mark: (rowId, columnKey) => dirty.value.mark(rowId, columnKey),
+    confirm: (rowId, columnKey) => {
+      if (!disposed) dirty.value.confirm(rowId, columnKey);
+    },
+  };
   const trackUnit = (edits: readonly BatchRowEdit<TRow>[], result: unknown) => {
     for (const edit of edits)
       for (const [columnKey, value] of Object.entries(edit.patch)) {
         const column = options.value.columns.find(
           (item) => item.key === columnKey
         );
-        dirty.value.mark(edit.rowId, columnKey);
-        void unitSaves
-          .track({
-            rowId: edit.rowId,
-            columnKey,
-            previous: edit.row,
-            attempted: value,
-            previousValue: column ? readCellValue(edit.row, column) : undefined,
-            result,
-          })
-          .then((saved) => {
-            if (saved && !disposed) dirty.value.confirm(edit.rowId, columnKey);
-          });
+        trackDirtyCell(unitMarks, unitSaves, {
+          rowId: edit.rowId,
+          columnKey,
+          previous: edit.row,
+          attempted: value,
+          previousValue: column ? readCellValue(edit.row, column) : undefined,
+          result,
+        });
       }
     return result;
   };
@@ -451,22 +549,26 @@ export function useTableEditing<TRow>(
   >(() => {
     const handler = rowHandler.value;
     const commit = asBatchGesture<TRow>((edits) => {
-      if (disposed || !active.value) return;
       const edit = edits[0];
       return edit
         ? trackUnit(edits, handler?.(edit.row, edit.patch))
         : undefined;
     }, record)!;
     return (row, patch) =>
-      commit([{ row, rowId: options.value.rowKey(row), patch }]);
+      live()
+        ? commit([{ row, rowId: options.value.rowKey(row), patch }])
+        : undefined;
   });
   const batchHandler = computed(() => options.value.onBatchEdit);
-  const batchCommit = computed(() => {
+  const batchCommit = computed<
+    NonNullable<UseBatchEditingOptions<TRow>["onBatchEdit"]>
+  >(() => {
     const handler = batchHandler.value;
-    return asBatchGesture<TRow>((edits) => {
-      if (disposed || !active.value) return;
-      return trackUnit(edits, handler?.(edits));
-    }, record)!;
+    const commit = asBatchGesture<TRow>(
+      (edits) => trackUnit(edits, handler?.(edits)),
+      record
+    )!;
+    return (edits) => (live() ? commit(edits) : undefined);
   });
   const batchMode = computed(
     () =>
@@ -496,18 +598,32 @@ export function useTableEditing<TRow>(
     lifecycle
   );
   watch(
-    () => options.value.editHistory,
-    (value) => {
-      if (
-        value &&
-        !options.value.onCellEdit &&
-        (rowMode.value || batchMode.value)
-      )
-        throw new Error(
-          "AdaptTable: editHistory requires an onCellEdit replay callback; compose editing() alongside row or batch editing."
-        );
+    () =>
+      resolveEditHistory(options.value.editHistory).enabled &&
+      !options.value.onCellEdit &&
+      (rowMode.value || batchMode.value),
+    (unreplayed) => {
+      if (unreplayed) devWarn(HISTORY_WITHOUT_REPLAY);
     },
     { immediate: true, flush: "sync" }
+  );
+  const historyObserver = () => {
+    const { editHistory } = options.value;
+    return typeof editHistory === "object" ? editHistory.onChange : undefined;
+  };
+  watch(
+    [
+      active,
+      () => historyObserver() !== undefined,
+      () => history.value.canUndo,
+      () => history.value.canRedo,
+    ],
+    ([live, , canUndo, canRedo]) => {
+      if (!live) return;
+      const { undo, redo, clear } = history.value;
+      historyObserver()?.({ undo, redo, clear, canUndo, canRedo });
+    },
+    { immediate: true }
   );
   const conflictTable = injectTableStore();
   const conflicts = createDeferredEditConflictStore<TRow>({
@@ -571,8 +687,13 @@ export function useTableEditing<TRow>(
     },
     { flush: "sync" }
   );
+  // Registered after the edit models, so it turns on once they have read what
+  // settled while the table was put away: a saved row is not a conflict then.
+  const settled = useScopeActivity();
   watch(
     [
+      settled,
+      active,
       () => options.value.rows,
       () => options.value.columns,
       rowEditing,
@@ -581,6 +702,7 @@ export function useTableEditing<TRow>(
       batchMode,
     ],
     () => {
+      if (!settled.value || !active.value) return;
       const current = options.value;
       const shared = {
         rows: current.rows,
@@ -678,34 +800,16 @@ export function useEditableCell<TRow>(
 ) {
   const active = useScopeActivity();
   const raw = computed(() => editableCellController(toValue(input)));
-  const revision = shallowRef(0);
-  watch(
-    () => {
-      const props = toValue(input);
-      return [
-        props.rowId,
-        props.column.key,
-        props.editing?.state.close,
-        props.editing?.state.active,
-      ];
-    },
-    (next, previous) => {
-      if (next.some((value, index) => !Object.is(value, previous[index])))
-        revision.value++;
-    },
-    { flush: "sync" }
-  );
-  const clearValidation = () => {
+  const revision = useRevision(() => {
     const props = toValue(input);
-    props.editing?.validation?.clear(props.rowId, props.column.key);
-  };
-  watch(
-    active,
-    (enabled) => {
-      if (!enabled) clearValidation();
-    },
-    { flush: "sync" }
-  );
+    return [
+      props.rowId,
+      props.column.key,
+      props.editing?.state.close,
+      props.editing?.state.active,
+    ];
+  });
+  const clearValidation = useClearedValidation(active, () => toValue(input));
   onScopeDispose(clearValidation);
   return computed(() => {
     const ticket = revision.value;

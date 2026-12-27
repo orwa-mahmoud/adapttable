@@ -19,7 +19,7 @@ import {
 import type { ColumnDef } from "../columnDef";
 import type { InjectorOptions } from "../injectorOptions";
 import { fromStore, type MaybeSignal, readMaybe } from "../store";
-import { tableStoreOf } from "../tableStore";
+import { followRowRekeyMoves, tableStoreOf } from "../tableStore";
 
 /** Host controls for the current edit history. @public */
 export interface EditHistoryHandle {
@@ -49,6 +49,8 @@ export interface TableEditHistoryProps<TRow> {
   readonly editHistory?: boolean | EditHistoryOptions;
   /** Every column, including hidden ones, for reading original values. */
   readonly columns: readonly ColumnDef<TRow>[];
+  /** A row's id. With it, a recorded edit follows its row to a new id. */
+  readonly getRowId?: (row: TRow) => string;
   /** The original host write, used by every replay. */
   readonly onCellEdit?: (row: TRow, key: string, value: unknown) => unknown;
 }
@@ -69,11 +71,13 @@ export function injectEditHistory<TRow>(
       ...resolveEditHistory(current.editHistory),
       columns: current.columns,
       onCellEdit: current.onCellEdit,
+      getRowId: current.getRowId,
     };
   });
   const controller = createEditHistory(untracked(configuration), {
     store: tableStoreOf(context),
   });
+  followRowRekeyMoves(context, controller);
   effect(
     () => {
       controller.configure(configuration());

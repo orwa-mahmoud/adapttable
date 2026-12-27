@@ -4,7 +4,10 @@
 
 ```ts
 
-import { StaticTableFeature } from '@adapttable/react';
+import { StaticTableFeature } from '@adapttable/react/adapter';
+
+// @public
+export function columnLayout(): StaticTableFeature;
 
 // @public
 export const columnLayoutFamily: () => readonly StaticTableFeature[];

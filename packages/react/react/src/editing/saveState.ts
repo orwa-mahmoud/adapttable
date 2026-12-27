@@ -13,6 +13,7 @@
  * the old one back: `onRollback` hands the host the previous value to restore,
  * because only the host can write to its own rows.
  */
+
 import { type CellSaveState } from "@adapttable/core";
 import { cellSaveView, createCellSaveStore } from "@adapttable/core/editing";
 import { useContext, useMemo, useState, useSyncExternalStore } from "react";

@@ -70,6 +70,7 @@ export function EditingDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
                   editing={allowEditing}
                   cellNavigation
                   columnSelectionCheckbox
+                  undoRedoButtons
                   focused
                 />
               </DemoEditPolicyProvider>

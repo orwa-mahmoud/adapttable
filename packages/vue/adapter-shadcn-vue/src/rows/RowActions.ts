@@ -1,6 +1,9 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
+  returnMenuFocus,
+  rowActionAttrs,
   rowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
   withProps,
 } from "@adapttable/vue/adapter";
@@ -19,6 +22,7 @@ import { shadcnAction } from "../tableControls";
 
 interface ActionClassNames {
   readonly actionButton?: string;
+  readonly rowActionsList?: string;
   readonly rowActionsMenu?: string;
   readonly rowActionsTrigger?: string;
 }
@@ -32,14 +36,7 @@ export const ShadcnRowActions = /* @__PURE__ */ withProps(
     readonly classNames: ActionClassNames;
   }) {
     const attrs = (action: RowActionControl<TRow>) =>
-      mergeProps(
-        {
-          key: action.key,
-          class: props.classNames.actionButton,
-          onClick: (event: MouseEvent) => event.stopPropagation(),
-        },
-        action.attrs
-      );
+      rowActionAttrs(action, props.classNames.actionButton);
     if (props.layout !== "menu" || props.controls.length === 0)
       return h(
         Fragment,
@@ -64,19 +61,32 @@ export const ShadcnRowActions = /* @__PURE__ */ withProps(
               class:
                 "w-full justify-start border-0 data-highlighted:bg-accent data-highlighted:text-accent-foreground",
             }),
-            action.label
+            rowActionIconOnly(action)
+              ? [
+                  h("span", { "aria-hidden": true }, [
+                    rowActionContent(action),
+                  ]),
+                  action.label,
+                ]
+              : action.label
           )
       );
+    let root: Element | null = null;
     const content = () =>
       h(
         DropdownMenuContent,
         {
           "data-slot": "dropdown-menu-content",
-          class:
-            "adapttable-shadcn-vue z-50 min-w-32 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
+          "data-adapttable-part": "row-actions-list",
+          class: [
+            "adapttable-shadcn-vue z-50 grid min-w-32 max-w-[calc(100vw-1rem)] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
+            props.classNames.rowActionsList,
+          ],
           sideOffset: 4,
           collisionPadding: 8,
           align: "end",
+          onCloseAutoFocus: (event: Event) =>
+            returnMenuFocus(event, root?.querySelector("button")),
         },
         () => props.controls.map(item)
       );
@@ -96,6 +106,9 @@ export const ShadcnRowActions = /* @__PURE__ */ withProps(
     return h(
       "div",
       {
+        ref: (element) => {
+          root = element as Element | null;
+        },
         "data-adapttable-part": "row-actions-menu",
         class: props.classNames.rowActionsMenu,
         onPointerdown: (event: PointerEvent) => event.stopPropagation(),

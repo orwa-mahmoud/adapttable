@@ -4,12 +4,12 @@ import type {
   Direction,
   PaginationMode,
   RowActionsLayout,
+  SortByOption,
   TableErrorState,
   TableLabels,
   TableQueryListener,
   TableSource,
   TableViewStateConfig,
-  UrlStateAdapter,
 } from "@adapttable/core";
 import {
   type FeatureListEntry,
@@ -27,9 +27,10 @@ import type {
   HeaderContext,
 } from "./columnDef";
 import type { ComposedFeature } from "./features/tableFeature";
+import type { ColumnMenuClassNames } from "./layout/columnMenuClassNames";
 
 /** CSS hooks for the corresponding table or control presentation target. */
-export interface DataTableClassNames {
+export interface DataTableClassNames extends ColumnMenuClassNames {
   readonly chips?: string;
   readonly chip?: string;
   readonly chipRemove?: string;
@@ -51,6 +52,7 @@ export interface DataTableClassNames {
   readonly filtersIcon?: string;
   readonly filtersCount?: string;
   readonly filterOptionsLoading?: string;
+  readonly filterOptionsError?: string;
   readonly filterHeaderTrigger?: string;
 
   readonly groupCell?: string;
@@ -95,44 +97,6 @@ export interface DataTableClassNames {
   readonly exportSpinner?: string;
   readonly printButton?: string;
 
-  readonly columnMenu?: string;
-  readonly columnMenuButton?: string;
-  readonly columnMenuPanel?: string;
-  readonly columnMenuHeader?: string;
-  readonly columnMenuTitle?: string;
-  readonly columnMenuSearch?: string;
-  readonly columnMenuBulk?: string;
-  readonly columnMenuBulkButton?: string;
-  readonly columnMenuItem?: string;
-  readonly columnMenuGrip?: string;
-  readonly columnMenuVisibility?: string;
-  readonly columnMenuLabel?: string;
-  readonly columnMenuPin?: string;
-  readonly columnMenuMore?: string;
-  readonly columnMenuSubmenu?: string;
-  readonly columnMenuAction?: string;
-  readonly columnMenuChoice?: string;
-  readonly columnMenuChoiceLabel?: string;
-  readonly columnMenuChoiceSelect?: string;
-  readonly columnMenuSeparator?: string;
-  readonly columnMenuAutoSize?: string;
-  readonly columnMenuReset?: string;
-  readonly columnRenameForm?: string;
-  readonly columnRenameLabel?: string;
-  readonly columnRenameInput?: string;
-  readonly columnRenameError?: string;
-  readonly columnRenameSave?: string;
-  readonly columnRenameCancel?: string;
-  readonly columnRenameAnnouncer?: string;
-  readonly headerRenameButton?: string;
-  readonly headerRenameForm?: string;
-  readonly headerRenameLabel?: string;
-  readonly headerRenameInput?: string;
-  readonly headerRenameError?: string;
-  readonly headerRenameSave?: string;
-  readonly headerRenameCancel?: string;
-  readonly headerRenameAnnouncer?: string;
-
   readonly columnSelect?: string;
   readonly fillHandle?: string;
   readonly findBar?: string;
@@ -160,6 +124,7 @@ export interface DataTableClassNames {
   readonly cardActions?: string;
   readonly actionButton?: string;
   readonly rowActionsMenu?: string;
+  readonly rowActionsList?: string;
   readonly rowActionsTrigger?: string;
   readonly addRow?: string;
   readonly groupRow?: string;
@@ -199,6 +164,7 @@ export interface DataTableClassNames {
   readonly viewsItem?: string;
   readonly viewsDelete?: string;
   readonly viewsDivider?: string;
+  readonly viewsError?: string;
   readonly viewsSaveRow?: string;
   readonly viewsInput?: string;
   readonly viewsSave?: string;
@@ -340,24 +306,30 @@ export interface DataTableProps<TRow> {
   readonly stickyHeader?: boolean;
   /** Page offset for a sticky header, in pixels. Ignored inside a scroll box. */
   readonly stickyTop?: number;
+  /**
+   * Scroll the page back to the table's top when the search, sort, filters or
+   * page change while that top is out of view. Defaults to true.
+   */
+  readonly scrollToTopOnChange?: boolean;
+  /** Space left above the table after scrolling back, in pixels. Defaults to 8. */
+  readonly scrollTopGap?: number;
   /** The search box's placeholder. Defaults to the `searchPlaceholder` label. */
   readonly searchPlaceholder?: string;
   readonly forceMobile?: boolean;
   readonly mobileBreakpoint?: number;
+  /**
+   * What the toolbar's sort select offers, on any layout. Without it, cards
+   * offer the sortable columns and a desktop table draws no select.
+   */
+  readonly sortByOptions?: readonly SortByOption[];
   /** Bound the scroll body while keeping the toolbar and pagination outside it. */
   readonly maxHeight?: number | string;
   readonly paginationMode?: PaginationMode;
   readonly defaults?: NonNullable<TableViewStateConfig["defaults"]>;
-  readonly urlSync?: boolean;
-  readonly urlKey?: string;
-  readonly urlAdapter?: UrlStateAdapter;
   readonly getSearchText?: (row: TRow) => string;
   readonly columnLayout?: ColumnLayoutState;
   readonly defaultColumnLayout?: Partial<ColumnLayoutState>;
-  readonly multiSort?: boolean;
-  readonly fitColumns?: boolean;
   readonly columnWidths?: Readonly<Record<string, number>>;
-  readonly collapsibleColumnGroups?: boolean;
   /** Number of loading rows or cards; defaults to the current page size. */
   readonly skeletonRows?: number;
   readonly isLoading?: boolean;
@@ -376,6 +348,15 @@ export interface DataTableProps<TRow> {
   /** Omit or use buttons for the inline strip; menu uses the kit menu control. */
   /** Activate a row, or a phone card, by clicking it or pressing Enter or Space. */
   readonly onRowClick?: (row: TRow) => void;
+  /**
+   * Called after the table clears its filters (chips, panel, no-results view).
+   * The table always performs the clear itself.
+   */
+  readonly onClearFilters?: () => void;
+  /** Called with the rows the table holds whenever they change, first load included. */
+  readonly onRowsChange?: (rows: readonly TRow[]) => void;
+  /** Called when the pointer enters a desktop row, to warm what a click would load. */
+  readonly prefetch?: (row: TRow) => void;
   /** Mark cells a patch just changed; pair with `useChangedCellFlash` from `/stream`. */
   readonly isCellFlashing?: (rowId: string, columnKey: string) => boolean;
   readonly rowActionsLayout?: RowActionsLayout;
@@ -405,6 +386,10 @@ export interface DataTableSlots<TRow> {
   /** Free content below the table and above pagination. */
   tableFooter?: () => VNodeChild;
   toolbar?: () => VNodeChild;
+  /** The toolbar's first place, before the search box. */
+  toolbarStart?: () => VNodeChild;
+  /** The toolbar's last place, after the built-in buttons. */
+  toolbarEnd?: () => VNodeChild;
   loading?: () => VNodeChild;
   empty?: (state: {
     readonly noResults: boolean;

@@ -4,6 +4,13 @@
 
 ```ts
 
+import { ComponentProps } from 'react';
+import { JSX } from 'react';
+import { PivotPanel as PivotPanel_2 } from '@adapttable/unstyled';
+
+// @public
+export function PivotPanel(props: ComponentProps<typeof PivotPanel_2>): JSX.Element;
+
 
 export * from "@adapttable/unstyled/pivot";
 

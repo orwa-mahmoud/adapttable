@@ -4,6 +4,7 @@ import { createApp, defineComponent, h, nextTick } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
 import { filters } from "../src/filters";
+import { urlState } from "../src/url-state";
 
 interface Invoice {
   id: string;
@@ -76,6 +77,32 @@ function rowIds(): string[] {
 }
 
 describe("a host-drawn filter", () => {
+  it("adds to a choice twice in one handler", async () => {
+    let status: ReturnType<typeof useFilter> | undefined;
+    mount(() => {
+      const link = useTableLink<Invoice>();
+      status = useFilter(link, "status");
+      return () =>
+        h(DataTable<Invoice>, {
+          data: ROWS,
+          columns: COLUMNS,
+          rowKey: (row) => row.id,
+          features: [
+            filters<Invoice>([{ ...STATUS, type: "multiSelect" }]),
+            link.feature,
+          ],
+        });
+    });
+    await until(() => status?.ready === true);
+    for (const choice of ["paid", "unpaid"]) {
+      const chosen = status?.value;
+      status!.value = [...(Array.isArray(chosen) ? chosen : []), choice];
+    }
+    expect(status?.value).toEqual(["paid", "unpaid"]);
+    await nextTick();
+    expect(rowIds()).toEqual(["1", "2"]);
+  });
+
   it("narrows the rows, writes the URL and follows a removed chip", async () => {
     const adapter = memorySearch();
     mount(() => {
@@ -85,8 +112,11 @@ describe("a host-drawn filter", () => {
         data: ROWS,
         columns: COLUMNS,
         rowKey: (row) => row.id,
-        urlAdapter: adapter,
-        features: [filters([STATUS]), link.feature],
+        features: [
+          urlState({ adapter: adapter }),
+          filters([STATUS]),
+          link.feature,
+        ],
       };
       return () =>
         h("div", [
@@ -147,8 +177,8 @@ describe("a host-drawn filter", () => {
         data: ROWS,
         columns: COLUMNS,
         rowKey: (row) => row.id,
-        urlAdapter: adapter,
         features: [
+          urlState({ adapter: adapter }),
           filters([
             { ...STATUS, options: loadOptions },
             {
@@ -205,7 +235,6 @@ describe("a host-drawn filter", () => {
             data: ROWS,
             columns: COLUMNS,
             rowKey: (row) => row.id,
-            urlSync: false,
             features: [link.feature],
           };
           return () =>

@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -172,6 +179,7 @@
         <pre><code>import { DataTable } from &quot;@adapttable/mui&quot;;
 import { cellSpan } from &quot;@adapttable/mui/cell-span&quot;;
 import { rowPinning } from &quot;@adapttable/mui/row-pinning&quot;;
+import { urlState } from &quot;@adapttable/mui/url-state&quot;;
 
 export function People({ rows, columns, setPinned, spanTeam }) {
   return (
@@ -183,13 +191,14 @@ export function People({ rows, columns, setPinned, spanTeam }) {
       features={[
         rowPinning({ onPinnedRowIdsChange: setPinned }),
         cellSpan(spanTeam),
+        urlState({ key: &quot;people&quot; }),
       ]}
     /&gt;
   );
 }</code></pre>
-        <p>Pin and delete live in a MUI Menu, and a Team merge is one TableCell with rowSpan inside the same TableRow the unmerged cells sit on. The drag grip lives on the row-reordering page.</p>
+        <p>Pin and delete live in an MUI Menu, and a Team merge is one TableCell with rowSpan inside the same TableRow the unmerged cells sit on. The drag grip lives on the row-reordering page.</p>
         <h2>Install</h2>
-        <pre><code>pnpm add @adapttable/mui @adapttable/core @mui/material</code></pre>
+        <pre><code>pnpm add @adapttable/mui @adapttable/core @mui/material @emotion/react @emotion/styled</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/react/getting-started/">Getting started</a></p>
         <h2>The same feature in the other kits</h2>
         <ul>
@@ -215,7 +224,7 @@ export function People({ rows, columns, setPinned, spanTeam }) {
           <li><a href="/react/demo/mui/export/">Export and print in MUI</a> — Browser files or cancellable server jobs — CSV, XLSX and PDF.</li>
           <li><a href="/react/demo/mui/scale/">Row and column virtualization in MUI</a> — 100k rows, 40 columns, virtualized rows and columns, sticky chrome.</li>
           <li><a href="/react/demo/mui/tree/">Tree data in MUI</a> — Nesting, chevrons, URL expansion, and host-owned tree moves.</li>
-          <li><a href="/react/demo/mui/mobile-cards/">Mobile cards in MUI</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/react/demo/mui/mobile-cards/">Mobile cards in MUI</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/react/demo/mui/pivot/">Pivot tables in MUI</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/react/demo/mui/saved-views/">Saved views in MUI</a> — Name an arrangement, share it as a link, manage the list in place.</li>
           <li><a href="/react/demo/mui/formulas/">Spreadsheet formulas in MUI</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

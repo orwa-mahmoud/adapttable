@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { batchEditingTests } from "../../react/test/kit/suites/batchEditing";
@@ -77,11 +77,20 @@ describe("batch editing (antd)", () => {
     expect(editors()[0]).toBe(field);
   });
 
-  it("records the save as one undo gesture when history is armed", () => {
-    table({ editHistory: true, undoRedoButtons: true });
+  it("records the save as one undo gesture when history is armed", async () => {
+    // Undo goes back through the cell channel, so history needs one.
+    const onCellEdit = vi.fn();
+    table({ editHistory: true, undoRedoButtons: true, onCellEdit });
     fireEvent.change(editors()[0]!, { target: { value: "Ship it" } });
+    fireEvent.change(editors()[1]!, { target: { value: "4" } });
     expect(part("undo-button")).toBeDisabled();
     fireEvent.click(part("batch-edit-save")!);
-    expect(part("undo-button")).not.toBeDisabled();
+    expect(part("undo-button")).toBeEnabled();
+
+    fireEvent.click(part("undo-button")!);
+    await act(() => Promise.resolve());
+    expect(onCellEdit).toHaveBeenCalledWith(ROWS[0], "title", "Ship");
+    expect(onCellEdit).toHaveBeenCalledWith(ROWS[0], "points", 3);
+    expect(part("undo-button")).toBeDisabled();
   });
 });

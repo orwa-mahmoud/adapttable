@@ -6,9 +6,10 @@
 
 import { AdapterGroupingFeature } from '@adapttable/react/adapter';
 import { GroupSort } from '@adapttable/react/features';
+import { RowTypedFactory } from '@adapttable/react';
 
 // @public
-export const grouping: AdapterGroupingFeature;
+export const grouping: RowTypedFactory<AdapterGroupingFeature>;
 
 export { GroupSort }
 

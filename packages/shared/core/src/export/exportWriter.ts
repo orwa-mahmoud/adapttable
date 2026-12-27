@@ -22,11 +22,7 @@
  */
 
 import type { ColumnMetadata } from "../contracts/columns";
-import {
-  coveredAddressSet,
-  type GetCellSpan,
-  spanningArmed,
-} from "../rows/cellSpan";
+import { coveredCellTest, type GetCellSpan } from "../rows/cellSpan";
 import { isBrowser } from "../utils/env";
 import { exportCellValue } from "./cellValue";
 
@@ -234,18 +230,17 @@ export function buildExportTable<TRow>(
       rowMeta: body.map((row) => row.meta),
     };
   }
-  const coveredSet =
-    span?.getCellSpan && spanningArmed(columns, span.getCellSpan)
-      ? coveredAddressSet({
-          rows,
-          columns,
-          getCellSpan: span.getCellSpan,
-          firstRowIndex,
-        })
-      : undefined;
+  const covers = span?.getCellSpan
+    ? coveredCellTest({
+        rows,
+        columns,
+        getCellSpan: span.getCellSpan,
+        firstRowIndex,
+      })
+    : undefined;
   const dataRows = rows.map((row, rowIndex) =>
     columns.map((column, col) => {
-      if (coveredSet?.has(`${firstRowIndex + rowIndex}:${col}`)) return "";
+      if (covers?.(firstRowIndex + rowIndex, col)) return "";
       return exportCellValue(row, column);
     })
   );

@@ -5,6 +5,8 @@
 ```ts
 
 import { AdaptTableFeature } from '@adapttable/angular';
+import { CommandInputSlotProps } from '@adapttable/angular/adapter';
+import { CommandItemSlotProps } from '@adapttable/angular/adapter';
 import { CommandPaletteInjectOptions } from '@adapttable/angular/adapter';
 import { CommandPaletteOptions } from '@adapttable/angular/features';
 import { CommandPaletteSlots } from '@adapttable/angular/adapter';
@@ -35,8 +37,6 @@ export class AdaptCommandEmpty {
 
 // @internal
 export class AdaptCommandInput {
-    constructor();
-    protected changed(event: Event): void;
     protected readonly field: Signal<    {
     readonly value: string;
     readonly onChange: (next: string) => void;
@@ -47,18 +47,7 @@ export class AdaptCommandInput {
     readonly "aria-label": string;
     readonly placeholder: string;
     }>;
-    readonly props: InputSignal<    {
-    readonly inputProps: {
-    readonly value: string;
-    readonly onChange: (next: string) => void;
-    readonly onKeyDown: (event: KeyboardEvent) => void;
-    readonly ref: (element: HTMLInputElement | null) => void;
-    readonly "aria-controls": string;
-    readonly "aria-activedescendant": string | undefined;
-    readonly "aria-label": string;
-    readonly placeholder: string;
-    };
-    }>;
+    readonly props: InputSignal<CommandInputSlotProps>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptCommandInput, "adapt-command-input", never, {
         "props": {
@@ -73,20 +62,7 @@ export class AdaptCommandInput {
 
 // @internal
 export class AdaptCommandItem {
-    readonly props: InputSignal<    {
-    readonly command: {
-    readonly label: string;
-    readonly disabled?: boolean;
-    };
-    readonly active: boolean;
-    readonly itemProps: {
-    readonly id: string;
-    readonly "aria-selected": boolean;
-    readonly "aria-disabled": boolean | undefined;
-    readonly onClick: () => void;
-    readonly onMouseEnter: () => void;
-    };
-    }>;
+    readonly props: InputSignal<CommandItemSlotProps>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptCommandItem, "adapt-command-item", never, {
         "props": {

@@ -20,11 +20,15 @@ const STICKY_CELL =
  * `DataTable` from `@adapttable/shadcn`. Override any part by merging your own
  * classes over it.
  *
+ * The `pivot*` keys are the pivot panel's, in `PivotPanel.tsx`: a table
+ * without one does not load them.
+ *
  * @public
  */
 export const shadcnClassNames = {
   root: "rounded-xl border border-border bg-card text-card-foreground shadow-sm",
-  toolbar: "flex flex-wrap items-center gap-2 p-3 border-b border-border",
+  toolbar:
+    "flex flex-wrap items-center gap-2 p-3 border-b border-border text-sm",
   searchField:
     "flex h-9 items-center gap-2 rounded-md border border-input bg-background px-3 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-1 focus-within:ring-offset-background",
   searchIcon: "text-muted-foreground",
@@ -67,7 +71,7 @@ export const shadcnClassNames = {
   commandInput:
     "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring",
   commandItem:
-    "flex w-full items-center rounded-sm px-2 py-1.5 text-left text-sm outline-none hover:bg-accent hover:text-accent-foreground data-[active]:bg-accent data-[active]:text-accent-foreground disabled:opacity-50 disabled:pointer-events-none",
+    "flex w-full items-center rounded-sm px-2 py-1.5 text-start text-sm outline-none hover:bg-accent hover:text-accent-foreground data-[active]:bg-accent data-[active]:text-accent-foreground disabled:opacity-50 disabled:pointer-events-none",
   commandEmpty: "px-2 py-3 text-sm text-muted-foreground",
   contextMenu:
     "min-w-[10rem] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
@@ -79,7 +83,7 @@ export const shadcnClassNames = {
   sidePanelTab:
     "inline-flex h-8 items-center rounded-md px-2.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground data-[active]:bg-accent data-[active]:text-accent-foreground",
   sidePanelClose:
-    "ml-auto inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+    "ms-auto inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground",
   statusBar:
     "flex flex-wrap items-center gap-x-4 gap-y-1 px-1 py-2 text-xs text-muted-foreground tabular-nums",
   statusItem: "whitespace-nowrap",
@@ -158,15 +162,16 @@ export const shadcnClassNames = {
   headerCaptionControl: "inline",
   sortButton:
     "inline-flex items-center gap-1 font-medium hover:text-foreground",
-  row: "border-b border-border last:border-0 hover:bg-muted/50 data-[selected]:bg-accent data-[dragging]:opacity-60 data-[drop=before]:shadow-[inset_0_2px_0_0_hsl(var(--primary))] data-[drop=after]:shadow-[inset_0_-2px_0_0_hsl(var(--primary))]",
+  row: "border-b border-border last:border-0 hover:bg-muted/50 data-[selected]:bg-accent data-[dragging]:opacity-60 data-[drop=before]:shadow-[inset_0_2px_0_0_currentColor] data-[drop=before]:shadow-primary data-[drop=after]:shadow-[inset_0_-2px_0_0_currentColor] data-[drop=after]:shadow-primary",
   cell: `px-3 py-2.5 ${STICKY_CELL} [[data-density=compact]_&]:px-2 [[data-density=compact]_&]:py-1.5 [[data-adapttable-part=pinned-summary-top]_&]:font-semibold [[data-adapttable-part=pinned-summary-bottom]_&]:font-semibold`,
   cellSpan: "bg-muted/40 text-center",
   actionButton:
     "h-8 w-8 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50",
   rowActionsTrigger:
     "inline-flex h-8 w-8 cursor-pointer list-none items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground [&::-webkit-details-marker]:hidden",
-  rowActionsMenu:
-    "relative inline-block [&>button]:block [&>button]:w-full [&>button]:px-2 [&>button]:text-start",
+  rowActionsMenu: "relative inline-block",
+  rowActionsList:
+    "min-w-[10rem] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md [&>button]:flex [&>button]:items-center [&>button]:gap-2 [&>button]:px-2 [&>button]:text-start [&>button]:text-sm [&>button]:text-popover-foreground",
   footer:
     "flex flex-wrap items-center gap-2 border-t border-border p-3 text-sm text-muted-foreground",
   pager: "ms-auto flex flex-wrap items-center gap-1",
@@ -178,7 +183,9 @@ export const shadcnClassNames = {
     "inline-grid h-8 min-w-8 place-items-center rounded-md border border-input bg-background px-2 text-sm text-foreground hover:bg-accent disabled:opacity-40 aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground",
   pageEllipsis: "grid h-8 place-items-center px-1 text-muted-foreground",
   chips: "flex flex-wrap gap-2 px-3 pb-2",
-  chip: "inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground",
+  // The radius is half a phone chip, so a value on several lines keeps its
+  // corners clear of the text.
+  chip: "inline-flex items-center gap-1 rounded-3xl bg-muted px-2 py-1 text-xs text-muted-foreground",
   chipRemove:
     "rounded px-1 text-muted-foreground transition-colors hover:text-foreground",
   empty:
@@ -249,11 +256,15 @@ export const shadcnClassNames = {
   // min-w-0: a grid item sizes to its content unless told otherwise, and a
   // card with a long value would otherwise be wider than the list holding
   // it, pushing the page sideways on a phone.
-  card: "min-w-0 list-none rounded-xl border border-border bg-card p-3 shadow-sm [[data-density=compact]_&]:p-2",
+  // The row's title is the field inside the header line; the rule before
+  // the footer is the card's own `hr`. A selected card takes the primary
+  // colour on its own border.
+  card: "min-w-0 list-none space-y-2 rounded-xl border border-border bg-card p-3 shadow-sm data-[selected]:border-primary data-[selected]:ring-1 data-[selected]:ring-primary [[data-density=compact]_&]:space-y-1 [[data-density=compact]_&]:p-2 [&>div>div>[data-adapttable-part=card-row]]:text-base [&>div>div>[data-adapttable-part=card-row]]:font-semibold [&>hr]:border-border",
+  // One field to a line, the label beside its value.
   cardRow:
-    "flex flex-col items-stretch gap-1 rounded-md bg-muted/50 p-2 text-sm [&:not(:has([data-adapttable-part=card-label]))]:bg-transparent [&:not(:has([data-adapttable-part=card-label]))]:p-0",
+    "grid min-w-0 grid-cols-[minmax(6rem,2fr)_3fr] items-baseline gap-x-4 text-sm [&:not(:has([data-adapttable-part=card-label]))]:block",
   cardLabel: "text-xs font-medium text-muted-foreground",
-  cardValue: "min-w-0 text-start font-medium",
+  cardValue: "min-w-0 text-start",
   // ── Structure & scroll ──────────────────────────────────────────
   thead: "bg-card",
   headerRow: "align-middle",
@@ -276,8 +287,10 @@ export const shadcnClassNames = {
   fullWidthRow: "border-b border-border bg-muted/30",
   fullWidthCell:
     "px-3 py-2.5 text-sm [[data-density=compact]_&]:px-2 [[data-density=compact]_&]:py-1.5",
-  cards: "m-0 grid list-none gap-2 p-3",
-  cardActions: "mt-2 flex justify-end gap-1 border-t border-border pt-2",
+  // As many cards on a line as fit; a tree keeps one, so its indent reads.
+  cards:
+    "m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-2 p-3 has-[[data-adapttable-part=tree-toggle]]:grid-cols-1",
+  cardActions: "flex flex-wrap justify-end gap-1",
   // ── Header groups (column banding) ──────────────────────────────
   headerGroupRow: "border-b border-border",
   headerGroupCell:
@@ -302,6 +315,8 @@ export const shadcnClassNames = {
     "flex-1 truncate rounded-md px-2 py-1.5 text-start text-[13px] font-medium hover:bg-muted/60",
   viewsDelete:
     "inline-grid place-items-center rounded p-[3px] text-muted-foreground hover:bg-muted hover:text-foreground",
+  viewsBadge:
+    "shrink-0 whitespace-nowrap rounded-md border border-border px-1.5 py-0.5 text-xs font-medium text-muted-foreground",
   viewsSaveRow: "px-1 py-0.5",
   // `flex-1 min-w-0` lets the input give up its intrinsic width so the save
   // button keeps its place on the row instead of overflowing the panel.
@@ -310,6 +325,7 @@ export const shadcnClassNames = {
   viewsSave:
     "ms-1.5 h-8 shrink-0 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50",
   viewsDivider: "my-1.5 border-border",
+  viewsError: "block px-1 py-0.5 text-xs text-destructive",
   // ── Bulk actions & selection ────────────────────────────────────
   bulkBar:
     "flex flex-wrap items-center gap-2 border-b border-border bg-accent/60 px-3 py-2 text-sm",
@@ -330,7 +346,7 @@ export const shadcnClassNames = {
   reorderCell: `w-10 px-1 py-2.5 ${STICKY_CELL}`,
   rowReorderHandle:
     "inline-grid h-7 w-7 place-items-center rounded-md text-muted-foreground hover:bg-accent data-[dragging]:cursor-grabbing",
-  rowReorderButtons: "mt-2 flex items-center gap-1",
+  rowReorderButtons: "flex items-center gap-1",
   rowReorderUp:
     "inline-grid h-7 w-7 place-items-center rounded-md text-muted-foreground hover:bg-accent disabled:opacity-50",
   rowReorderDown:
@@ -339,11 +355,11 @@ export const shadcnClassNames = {
   expandHeader: "w-8 border-b border-border bg-card",
   expandCell: `w-8 px-2 py-2.5 ${STICKY_CELL}`,
   expandButton:
-    "inline-grid h-6 w-6 place-items-center rounded-md text-muted-foreground transition-transform hover:bg-accent data-[expanded]:rotate-90",
+    "inline-grid h-6 w-6 place-items-center rounded-md text-muted-foreground transition-transform hover:bg-accent data-[expanded]:rotate-90 rtl:[&:not([data-expanded])]:rotate-180",
   detailRow: "border-b border-border bg-muted/30",
   detailCell:
     "px-3 py-2.5 text-sm [[data-density=compact]_&]:px-2 [[data-density=compact]_&]:py-1.5",
-  cardDetail: "mt-2 border-t border-border pt-2 text-sm",
+  cardDetail: "border-t border-border pt-2 text-sm",
   // ── Row grouping ────────────────────────────────────────────────
   groupRow: "border-b border-border bg-muted/40",
   groupCell: "px-3 py-2 font-medium",
@@ -355,7 +371,7 @@ export const shadcnClassNames = {
   groupMoreCell: "px-3 py-2 text-sm text-muted-foreground",
   groupCard: "mb-1 rounded-lg bg-muted/40 px-3 py-2 font-medium",
   groupToggle:
-    "inline-grid h-6 w-6 place-items-center rounded-md text-muted-foreground hover:bg-accent",
+    "inline-grid h-6 w-6 place-items-center rounded-md text-muted-foreground hover:bg-accent [[data-adapttable-part=group-card]_&]:h-11 [[data-adapttable-part=group-card]_&]:w-11",
   groupSelect: "h-4 w-4 accent-primary",
   groupLabel: "text-sm font-semibold",
   groupCount: "text-xs text-muted-foreground",
@@ -400,9 +416,10 @@ export const shadcnClassNames = {
     "inline-grid h-6 w-6 place-items-center rounded-md text-muted-foreground hover:bg-accent",
   treeSpacer: "inline-block h-6 w-6",
   // ── Cell editing ────────────────────────────────────────────────
-  editCellActivate: "w-full cursor-text text-start",
+  editCellActivate:
+    "w-full cursor-text text-start [[data-adapttable-part=card]_&]:min-h-11",
   editCellEditor:
-    "h-8 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring",
+    "h-8 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring [[data-adapttable-part=card]_&]:h-11",
   // ── Load more (infinite) ────────────────────────────────────────
   loadMore: "flex justify-center p-3",
   loadMoreButton:
@@ -430,4 +447,4 @@ export const shadcnClassNames = {
   error: "flex flex-col items-center gap-1.5 px-4 py-10 text-center text-sm",
   retryButton:
     "mt-1 rounded-md border border-input px-3 py-1.5 text-sm font-medium hover:bg-accent",
-} satisfies Required<DataTableClassNames>;
+} satisfies Required<Omit<DataTableClassNames, `pivot${string}`>>;

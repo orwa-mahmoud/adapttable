@@ -1,11 +1,13 @@
-import type {
-  ApprovalReviewSlots,
-  TableAssistantSlots,
+import {
+  type ApprovalReviewSlots,
+  assistantButtonStyle,
+  type TableAssistantSlots,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 import { VaChip } from "vuestic-ui";
 
 import { vuesticButton } from "../controls/button";
+import { withVuesticHint } from "../controls/hint";
 import VuesticInput from "../controls/VuesticInput.vue";
 import VuesticSelect from "../controls/VuesticSelect.vue";
 import { VuesticCard } from "../presentation/VuesticCard";
@@ -22,26 +24,33 @@ const CHIP_COLOR = {
 
 export const vuesticAssistantControls: TableAssistantSlots = {
   Button: (props) =>
-    vuesticButton(
-      {
-        type: "button",
-        "data-adapttable-part": props.part,
-        "aria-label": props.label,
-        "aria-expanded": props.expanded,
-        title: props.tooltip,
-        class: [
-          props.iconOnly && props.icon
-            ? "adapttable-vuestic-ui-icon-button"
-            : undefined,
-          props.className,
-        ],
-        disabled: props.disabled,
-        onClick: props.onClick,
-      },
-      [
-        props.icon,
-        props.iconOnly && props.icon ? null : (props.children ?? props.label),
-      ]
+    withVuesticHint(
+      { text: props.tooltip, name: props.label, disabled: props.disabled },
+      (hint) =>
+        vuesticButton(
+          {
+            ...hint,
+            type: "button",
+            "data-adapttable-part": props.part,
+            "aria-label": props.label,
+            "aria-expanded": props.expanded,
+            style: assistantButtonStyle(props.part),
+            class: [
+              props.iconOnly && props.icon
+                ? "adapttable-vuestic-ui-icon-button"
+                : undefined,
+              props.className,
+            ],
+            disabled: props.disabled,
+            onClick: props.onClick,
+          },
+          [
+            props.icon,
+            props.iconOnly && props.icon
+              ? null
+              : (props.children ?? props.label),
+          ]
+        )
     ),
   Composer: (props) =>
     h(VuesticInput, {

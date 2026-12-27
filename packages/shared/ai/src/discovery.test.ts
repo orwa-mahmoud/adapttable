@@ -35,7 +35,7 @@ function source(
 
 const WIRED = [
   "view.setPage",
-  "view.setSort",
+  "view.setSortLevels",
   "view.setFilters",
   "edit.cells",
   "rows.resolve",
@@ -47,7 +47,7 @@ const WIRED = [
 describe("answering several keys at once", () => {
   it("answers three keys in one round", () => {
     const answered = discover(
-      { keys: ["view.setPage", "view.setSort", "view.setFilters"] },
+      { keys: ["view.setPage", "view.setSortLevels", "view.setFilters"] },
       source(WIRED)
     );
 
@@ -55,7 +55,7 @@ describe("answering several keys at once", () => {
     expect(answered.guides).toHaveLength(3);
     expect(answered.fulfilled).toEqual([
       "view.setPage",
-      "view.setSort",
+      "view.setSortLevels",
       "view.setFilters",
     ]);
     expect(answered.unavailable).toEqual([]);

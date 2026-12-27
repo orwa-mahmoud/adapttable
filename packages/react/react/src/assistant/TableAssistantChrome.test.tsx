@@ -6,7 +6,7 @@
  */
 
 import { defaultLabels } from "@adapttable/core/binding";
-import { fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { AgentApprovalPending } from "../editing/AgentApprovalChrome";
@@ -100,6 +100,53 @@ describe("while a turn is running", () => {
   });
 });
 
+describe("a long conversation", () => {
+  it("offers what is new in the middle of the panel", () => {
+    const said = (count: number) => (
+      <TableAssistantChrome
+        slots={tableAssistantTestSlots}
+        labels={defaultLabels}
+        assistant={view({
+          messages: Array.from({ length: count }, (_, at) => ({
+            id: `m${String(at)}`,
+            role: "assistant" as const,
+            text: "Sorted.",
+          })),
+        })}
+        open
+        onOpenChange={() => undefined}
+        greeting=""
+      />
+    );
+    const { rerender } = render(said(1));
+    const conversation = part("assistant-conversation")!;
+    Object.defineProperties(conversation, {
+      scrollHeight: { value: 1000 },
+      clientHeight: { value: 200 },
+    });
+    conversation.scrollTop = 100;
+    fireEvent.scroll(conversation);
+    rerender(said(2));
+
+    // Equal room on both sides, whichever way the page reads.
+    const { style } = part("assistant-jump-latest")!.parentElement!;
+    expect(style.width).toBe("fit-content");
+    expect(style.marginInline).toBe("auto");
+  });
+
+  it("scrolls its hidden speaker names with it, not the surface around it", () => {
+    mount({
+      assistant: view({
+        messages: [{ id: "m1", role: "assistant", text: "Sorted." }],
+      }),
+    });
+    // What an absolutely positioned name is laid out against.
+    let around = part("assistant-message-speaker")!.parentElement;
+    while (around && !around.style.position) around = around.parentElement;
+    expect(around).toBe(part("assistant-conversation"));
+  });
+});
+
 describe("what a turn did, when the reader asks for it", () => {
   const oneAction = {
     messages: [
@@ -109,7 +156,7 @@ describe("what a turn did, when the reader asks for it", () => {
         text: "Sorted.",
         receipts: [
           {
-            capabilityKey: "view.setSort",
+            capabilityKey: "view.setSortLevels",
             status: "executed",
             idempotencyKey: "k1",
             subject: { kind: "sort", terms: [{ column: "Salary" }] },
@@ -192,7 +239,7 @@ describe("what a turn did, when the reader asks for it", () => {
                 subject: { kind: "read" },
               },
               {
-                capabilityKey: "view.setSort",
+                capabilityKey: "view.setSortLevels",
                 status: "executed",
                 idempotencyKey: "k2",
                 subject: { kind: "sort", terms: [{ column: "Salary" }] },
@@ -235,7 +282,7 @@ describe("what a receipt card offers", () => {
             },
           },
           {
-            capabilityKey: "view.setSort",
+            capabilityKey: "view.setSortLevels",
             status: "executed",
             idempotencyKey: "k2",
             undoable: true,
@@ -271,7 +318,7 @@ describe("what a receipt card offers", () => {
             text: "Done.",
             receipts: [
               {
-                capabilityKey: "view.setSort",
+                capabilityKey: "view.setSortLevels",
                 status: "executed",
                 idempotencyKey: "k1",
                 subject: { kind: "sort", terms: [{ column: "Salary" }] },
@@ -344,7 +391,7 @@ describe("what a receipt card offers", () => {
             text: "Sorted.",
             receipts: [
               {
-                capabilityKey: "view.setSort",
+                capabilityKey: "view.setSortLevels",
                 status: "executed",
                 idempotencyKey: "k1",
                 undoable: true,
@@ -377,7 +424,7 @@ describe("what a receipt card offers", () => {
             text: "Done.",
             receipts: [
               {
-                capabilityKey: "view.setSort",
+                capabilityKey: "view.setSortLevels",
                 status: "executed",
                 idempotencyKey: "k1",
                 subject: { kind: "sort", terms: [{ column: "Salary" }] },
@@ -502,6 +549,23 @@ describe("the examples, once a conversation has started", () => {
     expect(items).toHaveLength(2);
     fireEvent.click(items[1]!);
     expect(runSuggestion).toHaveBeenCalledWith("sort");
+  });
+
+  it("gives an example of a known kind its glyph, and another none", () => {
+    mount({
+      assistant: view({
+        ...started,
+        suggestions: [
+          { id: "f", title: "Only active", kind: "filter" },
+          { id: "o", title: "Something else", kind: "other" },
+        ],
+      }),
+    });
+    const items = parts("assistant-examples-item");
+    expect(items.map((item) => item.querySelector("svg") !== null)).toEqual([
+      true,
+      false,
+    ]);
   });
 
   it("is there from the first frame, before anything has been asked", () => {
@@ -747,6 +811,25 @@ describe("Escape", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
+  it.each([{ isComposing: true }, { keyCode: 229 }])(
+    "stays open for the Escape that ends an input method's word",
+    async (composing) => {
+      const { onOpenChange } = mount();
+      // Where a kit's sheet listens.
+      const sheet = vi.fn();
+      document.addEventListener("keydown", sheet, true);
+      fireEvent.keyDown(part("assistant-input")!, {
+        key: "Escape",
+        ...composing,
+      });
+      document.removeEventListener("keydown", sheet, true);
+      await Promise.resolve();
+
+      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(sheet).not.toHaveBeenCalled();
+    }
+  );
+
   it("still closes when nothing inside handled the key", async () => {
     const { onOpenChange } = mount();
     fireEvent.keyDown(part("assistant-input")!, { key: "Escape" });
@@ -945,7 +1028,7 @@ describe("the transcript", () => {
                 },
               },
               {
-                capabilityKey: "view.setSort",
+                capabilityKey: "view.setSortLevels",
                 status: "executed",
                 idempotencyKey: "k2",
                 subject: {
@@ -1216,6 +1299,12 @@ describe("the composer", () => {
     expect(part("assistant-error")).toHaveAttribute("role", "alert");
   });
 
+  it("wraps an error that has nowhere to break", () => {
+    mount({ assistant: view({ status: "error", error: "x".repeat(400) }) });
+
+    expect(part("assistant-error")).toHaveStyle({ overflowWrap: "anywhere" });
+  });
+
   it("announces status, not the whole conversation", () => {
     mount({
       assistant: view({
@@ -1257,6 +1346,47 @@ describe("the narrow-viewport sheet", () => {
     fireEvent.click(part("assistant-back")!);
 
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("takes the place of a floating window the page gets too narrow for", () => {
+    let narrowed = (): void => undefined;
+    const stop = vi.fn();
+    vi.stubGlobal("matchMedia", (query: string) =>
+      query.includes("min-width")
+        ? {
+            matches: true,
+            addEventListener: (_type: string, listener: () => void) => {
+              narrowed = listener;
+            },
+            removeEventListener: stop,
+          }
+        : {
+            matches: false,
+            addEventListener: () => undefined,
+            removeEventListener: () => undefined,
+          }
+    );
+    try {
+      vi.stubGlobal("innerWidth", 1200);
+      const { unmount } = render(
+        <TableAssistantChrome
+          slots={tableAssistantTestSlots}
+          labels={defaultLabels}
+          assistant={view()}
+          open
+          onOpenChange={() => undefined}
+          presentation="floating"
+        />
+      );
+      expect(part("assistant-sheet")).toBeNull();
+      vi.stubGlobal("innerWidth", 400);
+      act(() => narrowed());
+      expect(part("assistant-sheet")).not.toBeNull();
+      unmount();
+      expect(stop).toHaveBeenCalledWith("change", narrowed);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("draws no back control in the nonmodal panel", () => {
@@ -1431,6 +1561,15 @@ describe("reviewing a write inside the conversation", () => {
     ...patch,
   });
 
+  it("scrolls a proposal taller than the panel within its own height", () => {
+    mount({ approval: pending() });
+    expect(part("assistant-approval")).toHaveStyle({
+      boxSizing: "border-box",
+      maxHeight: "100%",
+      overflowY: "auto",
+    });
+  });
+
   it("draws the review in the panel, not somewhere the reader has to find", () => {
     mount({ approval: pending() });
     expect(part("assistant-approval")).not.toBeNull();
@@ -1581,7 +1720,10 @@ describe("a write parked behind a closed panel", () => {
   it("says so on the launcher, so it is not left sitting unseen", () => {
     mount({ open: false, approval: pending() });
     const launcher = part("assistant-launcher")!;
-    expect(part("assistant-launcher-waiting")).not.toBeNull();
+    // Placed against the mark it sits on, not against the page.
+    const dot = part("assistant-launcher-waiting")!;
+    expect(dot).toHaveStyle({ position: "absolute" });
+    expect(dot.parentElement).toHaveStyle({ position: "relative" });
     expect(launcher).toHaveAccessibleName(/waiting for your decision/i);
   });
 
@@ -1692,6 +1834,9 @@ describe("a question the backend asked", () => {
       "placeholder",
       "Type an answer"
     );
+    // The box and its button say the same to a reader who cannot see it.
+    expect(part("assistant-input")).toHaveAccessibleName("Your answer");
+    expect(part("assistant-send")).toHaveAccessibleName("Answer");
   });
 
   it("offers Send, not Stop, while it is the reader's turn", () => {
@@ -2164,7 +2309,11 @@ describe("answering a question in the reader's own words", () => {
 });
 
 describe("what a before-and-after pair is spoken as", () => {
-  function withReceipt(status: TableAssistantReceiptView["status"]) {
+  function withReceipt(
+    status: TableAssistantReceiptView["status"],
+    before = "170",
+    after = "185"
+  ) {
     mount({
       assistant: view({
         messages: [
@@ -2181,8 +2330,8 @@ describe("what a before-and-after pair is spoken as", () => {
                   kind: "edit",
                   row: "Priya Nair",
                   column: "Salary",
-                  before: "170",
-                  after: "185",
+                  before,
+                  after,
                 },
               },
             ],
@@ -2201,6 +2350,32 @@ describe("what a before-and-after pair is spoken as", () => {
     );
   });
   showActions();
+
+  it.each([
+    ["ltr", ""],
+    ["rtl", "scaleX(-1)"],
+  ])("points its arrow at the new value (%s)", (dir, transform) => {
+    document.body.dir = dir;
+    try {
+      withReceipt("executed");
+      const arrow = part("assistant-receipt-before")!
+        .nextElementSibling as HTMLElement;
+      expect(arrow).toHaveTextContent("→");
+      expect(arrow.style.transform).toBe(transform);
+    } finally {
+      document.body.removeAttribute("dir");
+    }
+  });
+
+  it.each([
+    ["filled in", "", "185"],
+    ["cleared", "170", ""],
+  ])("shows the change of a cell that was %s", (_how, before, after) => {
+    withReceipt("executed", before, after);
+
+    expect(part("assistant-receipt-before")?.textContent).toBe(before);
+    expect(part("assistant-receipt-after")?.textContent).toBe(after);
+  });
 
   it("calls a refused edit a proposal, not a change", () => {
     withReceipt("rejected");

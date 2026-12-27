@@ -200,7 +200,6 @@ it("keeps an outside click's focus and handles a filter-trigger click as one clo
         data: [{ id: "a", name: "Ada" }],
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         features: [
           filters<{ id: string; name: string }>([

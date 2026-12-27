@@ -15,18 +15,6 @@ export function asRecord(value: unknown): Record<string, unknown> | undefined {
   return value as Record<string, unknown>;
 }
 
-/** The first non-empty string among the named properties. */
-export function pickString(
-  record: Record<string, unknown>,
-  ...keys: readonly string[]
-): string | undefined {
-  for (const key of keys) {
-    const value = record[key];
-    if (typeof value === "string" && value.length > 0) return value;
-  }
-  return undefined;
-}
-
 export function isString(value: unknown): boolean {
   return typeof value === "string";
 }

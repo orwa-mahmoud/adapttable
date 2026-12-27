@@ -2,11 +2,9 @@
 import {
   createDesktopTable,
   edgePinStyle,
-  groupedHeaderCellStyle,
   isCurrentMatchCell,
   isMatchedCell,
   isSelectedCell,
-  type KitCheckboxProps,
   type KitDesktopCellProps,
   type KitDesktopHeaderCellProps,
   type KitDesktopPaint,
@@ -24,8 +22,6 @@ import {
   useClassOfPart,
   usePartClass,
 } from "./classNamesContext";
-import { Checkbox as NativeCheckbox } from "./kitPrimitives";
-import { RowActionButtons } from "./RowActionButtons";
 
 export interface SharedProps<TRow> extends SharedTableRenderProps<TRow> {
   classNames: DataTableClassNames;
@@ -72,11 +68,8 @@ const PAINT: KitDesktopPaint = {
   summaryCell: {},
   headRail: (side, pinned, _inset, pin) => pin.edgeHeadStyle(side, pinned),
   leaf: (leaf) => leaf.style,
-  group: (cell) =>
-    groupedHeaderCellStyle(
-      cell,
-      "color-mix(in srgb, CanvasText 22%, transparent)"
-    ),
+  group: (cell, shared) =>
+    shared(cell, "color-mix(in srgb, CanvasText 22%, transparent)"),
   resizeHandle: (style) => style,
   // The caption sits in the header cell's own flow.
   captionRow: () => CAPTION_IN_FLOW,
@@ -92,7 +85,6 @@ export function Row({
   className,
   ...rest
 }: Readonly<KitDesktopRowProps>) {
-  "use no memo";
   const classNames = useClassNames();
   const own = useClassOfPart(rest["data-adapttable-part"]);
   return (
@@ -121,7 +113,6 @@ function dataCellClass(
 }
 
 export function Cell({ kind, ...rest }: Readonly<KitDesktopCellProps>) {
-  "use no memo";
   const classNames = useClassNames();
   const own = usePartClasses(rest["data-adapttable-part"]);
   return (
@@ -141,7 +132,6 @@ function HeaderCell({
   railWidth: _railWidth,
   ...rest
 }: Readonly<KitDesktopHeaderCellProps>) {
-  "use no memo";
   return (
     <th className={usePartClasses(rest["data-adapttable-part"])} {...rest} />
   );
@@ -150,20 +140,7 @@ function HeaderCell({
 function Foot(
   props: Readonly<{ "data-adapttable-part": string; children: ReactNode }>
 ) {
-  "use no memo";
   return <tfoot className={useClassNames().summary} {...props} />;
-}
-
-/** The selection checkboxes, each named `checkbox` for the host's styles. */
-function Checkbox(props: Readonly<KitCheckboxProps>) {
-  "use no memo";
-  return (
-    <NativeCheckbox
-      data-adapttable-part="checkbox"
-      className={useClassNames().checkbox}
-      {...props}
-    />
-  );
 }
 
 /** The arrow a sortable column shows: both ways until it is sorted. */
@@ -181,7 +158,6 @@ function SortLabel({
   buttonProps,
   children,
 }: Readonly<KitSortLabelProps>) {
-  "use no memo";
   const classNames = useClassNames();
   return (
     <button
@@ -213,9 +189,7 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<
   Cell,
   HeaderCell,
   Foot,
-  Checkbox,
   SortLabel,
-  RowActions: RowActionButtons,
   usePaint,
   usePartClass,
   useChrome: () => ({ classNames: { ...useClassNames() } }),

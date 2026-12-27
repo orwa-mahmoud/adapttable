@@ -3,6 +3,7 @@ import type { DataTableProps } from "@adapttable/vue/adapter";
 import { describe, expect, it, vi } from "vitest";
 import { h, KeepAlive, nextTick, ref, shallowRef } from "vue";
 
+import { cards } from "../src/cards";
 import { columnMenu } from "../src/column-menu";
 import DataTable from "../src/DataTable.vue";
 import { mount, node } from "./mount";
@@ -38,7 +39,6 @@ function fixture(extra: Partial<DataTableProps<Row>> = {}) {
     ],
     rowKey: (row) => row.id,
     forceMobile: false,
-    urlSync: false,
     searchable: false,
     features: [columnMenu()],
     ...extra,
@@ -106,7 +106,7 @@ describe("Vuestic UI Columns and rename controls", () => {
       const next = view.changed.mock.calls[0]?.[0];
       if (!next) throw new Error("Missing layout request");
       expect(next.pinned.name).toBe("start");
-      expect(pin.getAttribute("aria-pressed")).toBe("false");
+      expect(pin.getAttribute("data-active")).toBeNull();
       expect(
         node(view.root, 'th[data-column-key="name"]').getAttribute(
           "data-pinned"
@@ -115,7 +115,7 @@ describe("Vuestic UI Columns and rename controls", () => {
       view.props.value = { ...view.props.value, columnLayout: next };
       await tick();
       expect(node(row(panel, "Name"), part("column-menu-pin"))).toBe(pin);
-      expect(pin.getAttribute("aria-pressed")).toBe("true");
+      expect(pin.getAttribute("data-active")).toBe("true");
       expect(
         node(view.root, 'th[data-column-key="name"]').getAttribute(
           "data-pinned"
@@ -143,7 +143,7 @@ describe("Vuestic UI Columns and rename controls", () => {
     hide.click();
     await tick();
     expect(view.root.querySelector('th[data-column-key="name"]')).toBeNull();
-    expect(hide.getAttribute("aria-pressed")).toBe("false");
+    expect(hide.getAttribute("data-active")).toBeNull();
     hide.click();
     await tick();
     expect(
@@ -239,10 +239,9 @@ describe("Vuestic UI Columns and rename controls", () => {
                   ],
                   rowKey: (row) => row.id,
                   forceMobile: mobile,
-                  urlSync: false,
                   searchable: false,
                   columnLayout: layout,
-                  features: [columnMenu()],
+                  features: [cards(), columnMenu()],
                   "onUpdate:columnLayout": changed,
                 })
               : h("span"),

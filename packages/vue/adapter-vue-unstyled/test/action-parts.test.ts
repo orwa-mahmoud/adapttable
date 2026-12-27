@@ -15,7 +15,6 @@ describe("native action semantic parts", () => {
         data: [{ id: "one" }],
         columns: [{ key: "id" }],
         rowKey: (row: { id: string }) => row.id,
-        urlSync: false,
         classNames: { bulkBar: "bulk", bulkCount: "count", bulkClear: "clear" },
         features: [
           selection({

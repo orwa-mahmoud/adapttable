@@ -7,17 +7,15 @@ import type {
   FindButtonProps,
   FindSearchProps,
 } from "@adapttable/core/binding";
-import {
-  afterNextRender,
-  Component,
-  type ElementRef,
-  input,
-  viewChild,
-} from "@angular/core";
+import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
-import { AdaptFindBarChrome, type FindBarSlots } from "./findBar";
+import {
+  AdaptFindBarChrome,
+  AdaptFindField,
+  type FindBarSlots,
+} from "./findBar";
 import type { FindInTableState } from "./findInTable";
 
 const stateFor = (over: Partial<FindInTableState> = {}): FindInTableState => ({
@@ -36,34 +34,20 @@ const stateFor = (over: Partial<FindInTableState> = {}): FindInTableState => ({
 
 @Component({
   selector: "adapt-test-find-search",
+  imports: [AdaptFindField],
   template: `
     <input
-      #box
+      [adaptFindField]="props()"
       type="search"
       data-adapttable-part="find-input"
       [attr.aria-label]="props().label"
       [attr.placeholder]="props().placeholder"
       [value]="props().value"
-      (input)="changed($event)"
-      (keydown)="props().onKeyDown($event)"
     />
   `,
 })
 class Search {
   readonly props = input.required<FindSearchProps>();
-  private readonly box =
-    viewChild.required<ElementRef<HTMLInputElement>>("box");
-
-  constructor() {
-    afterNextRender(() => {
-      const element = this.box().nativeElement;
-      this.props().focusRef({ focus: () => element.focus() });
-    });
-  }
-
-  protected changed(event: Event): void {
-    this.props().onChange((event.target as HTMLInputElement).value);
-  }
 }
 
 @Component({
@@ -127,6 +111,24 @@ describe("AdaptFindBarChrome", () => {
 
   it("focuses the box the reader just opened", async () => {
     await mount(stateFor());
+    expect(document.activeElement).toBe(part("find-input"));
+  });
+
+  it("focuses the box when find is opened from outside the table", async () => {
+    const opener = document.createElement("button");
+    const root = document.createElement("div");
+    root.dataset.adapttablePart = "root";
+    document.body.append(opener, root);
+    onTestFinished(() => {
+      opener.remove();
+      root.remove();
+    });
+    opener.focus();
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentRef.setInput("find", stateFor());
+    root.append(fixture.nativeElement as HTMLElement);
+    fixture.detectChanges();
+    await fixture.whenStable();
     expect(document.activeElement).toBe(part("find-input"));
   });
 

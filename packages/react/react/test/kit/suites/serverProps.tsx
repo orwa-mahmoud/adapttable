@@ -4,6 +4,7 @@ import {
 } from "@adapttable/core/conformance";
 import { type ColumnDef, useServerData } from "@adapttable/react";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
 import { expect } from "vitest";
 
 import type { ReactKitUnderTest } from "../kit";
@@ -66,7 +67,7 @@ export function serverPropsTests(
           source={source}
           columns={COLS}
           rowKey={(r) => r.id}
-          urlSync={false}
+
           forceMobile={false}
           features={features}
         />
@@ -74,13 +75,68 @@ export function serverPropsTests(
     }
 
     describe(`server-tier props (${kit.name})`, () => {
+      it("pages a cursor source that has no count", async () => {
+        interface Answer {
+          readonly rows: Row[];
+          readonly nextCursor: string | null;
+        }
+        const ANSWERS: Record<string, Answer> = {
+          first: { rows: [{ id: "1", team: "Core" }], nextCursor: "t2" },
+          t2: { rows: [{ id: "2", team: "Data" }], nextCursor: null },
+        };
+        const sent: (string | undefined)[] = [];
+        function CursorTable() {
+          const [answer, setAnswer] = useState<Answer>({
+            rows: [],
+            nextCursor: null,
+          });
+          const source = useServerData<Row>({
+            rows: answer.rows,
+            total: 0,
+            nextCursor: answer.nextCursor,
+            supports: { cursor: true },
+            paginationMode: "paged",
+            forceMobile: false,
+            urlSync: false,
+            onQueryChange: async ({ cursor }) => {
+              sent.push(cursor);
+              await Promise.resolve();
+              setAnswer(ANSWERS[cursor ?? "first"]!);
+            },
+          });
+          return (
+            <DataTable<Row>
+              source={source}
+              columns={COLS}
+              rowKey={(r) => r.id}
+
+              forceMobile={false}
+            />
+          );
+        }
+        render(<CursorTable />);
+        expect(await screen.findByText("Core")).toBeInTheDocument();
+        // Next is open in the same draw as the rows.
+        expect(
+          screen.getByRole("button", { name: /next page/i })
+        ).toBeEnabled();
+        fireEvent.click(screen.getByRole("button", { name: /next page/i }));
+        expect(await screen.findByText("Data")).toBeInTheDocument();
+        expect(sent).toEqual([undefined, "t2"]);
+        // The server said this is the last page.
+        fireEvent.click(screen.getByRole("button", { name: /next page/i }));
+        await waitFor(() => expect(sent).toEqual([undefined, "t2"]));
+        fireEvent.click(screen.getByRole("button", { name: /previous page/i }));
+        expect(await screen.findByText("Core")).toBeInTheDocument();
+      });
+
       it("renders the kit's error state for a forwarded error", () => {
         render(
           <DataTable<Row>
             data={ROWS}
             columns={COLS}
             rowKey={(r) => r.id}
-            urlSync={false}
+
             error={new Error("Backend unavailable")}
           />
         );

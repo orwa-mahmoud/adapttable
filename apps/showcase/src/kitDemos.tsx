@@ -80,6 +80,8 @@ export type KitDemoProps = Readonly<{
   filterControls?: boolean;
   /** Bulk actions, which are what turn row selection on. */
   bulkActions?: boolean;
+  /** Row selection with no bulk bar. */
+  rowSelection?: boolean;
   /** The strip under the table: row range, selection count, selection sums. */
   statusBar?: boolean;
   /** Right-click menus on headers, rows and cells. */

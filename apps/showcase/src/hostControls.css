@@ -1,6 +1,9 @@
 /* The host-controls pages: the page's own controls above a table, and a
    list layout drawn three invoices to a line. Shared by every framework. */
 .host-controls {
+  /* As wide as the page, so a table scrolls in its own box. */
+  box-sizing: border-box;
+  width: 100%;
   max-width: 72rem;
   margin: 0 auto;
   padding: 2rem 1.5rem 3rem;

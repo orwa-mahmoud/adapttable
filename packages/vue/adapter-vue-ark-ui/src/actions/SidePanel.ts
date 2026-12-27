@@ -1,4 +1,8 @@
-import type { SidePanelPresentationProps } from "@adapttable/vue/adapter";
+import {
+  sidePanelContent,
+  sidePanelParts,
+  type SidePanelPresentationProps,
+} from "@adapttable/vue/adapter";
 import { TabContent, TabList, TabsRoot, TabTrigger } from "@ark-ui/vue";
 import { h } from "vue";
 
@@ -8,52 +12,12 @@ import { arkDirection } from "../controls/direction";
 /** Compound Tabs owns tab focus/IDs; the binding approves every selection request. */
 export function arkSidePanel(props: SidePanelPresentationProps) {
   const { view, classNames: names = {} } = props;
-  const close = () =>
-    arkButton(
-      {
-        "aria-label": view.closeLabel,
-        "data-adapttable-part": "side-panel-close",
-        class: names.sidePanelClose,
-        onClick: props.onClose,
-      },
-      "×"
-    );
-  const body = () =>
-    typeof view.selected.content === "function"
-      ? view.selected.content()
-      : view.selected.content;
-  const frame = (children: () => ReturnType<typeof h>[]) =>
-    h(
-      "aside",
-      {
-        dir: props.dir,
-        class: ["adapttable-ark-ui-side-panel", names.sidePanel],
-        "data-adapttable-part": "side-panel",
-        "data-side": props.side,
-        onKeydown: props.onBodyKeyDown,
-      },
-      children()
-    );
-  if (!view.tabbed)
-    return frame(() => [
-      h(
-        "header",
-        {
-          class: ["adapttable-ark-ui-side-panel-header", names.sidePanelHeader],
-          "data-adapttable-part": "side-panel-header",
-        },
-        [h("strong", view.selected.label), close()]
-      ),
-      h(
-        "section",
-        {
-          "aria-label": view.bodyLabel,
-          class: names.sidePanelBody,
-          "data-adapttable-part": "side-panel-body",
-        },
-        [body()]
-      ),
-    ]);
+  const { frame, header, single } = sidePanelParts(
+    props,
+    "adapttable-ark-ui",
+    arkButton
+  );
+  if (!view.tabbed) return single();
   const tabs = () =>
     view.tabs.map((tab) =>
       h(
@@ -77,31 +41,20 @@ export function arkSidePanel(props: SidePanelPresentationProps) {
         "data-adapttable-part": "side-panel-body",
       },
       {
-        default: () =>
-          typeof tab.panel.content === "function"
-            ? tab.panel.content()
-            : tab.panel.content,
+        default: () => sidePanelContent(tab.panel),
       }
     );
   const content = () => [
-    h(
-      "header",
-      {
-        class: ["adapttable-ark-ui-side-panel-header", names.sidePanelHeader],
-        "data-adapttable-part": "side-panel-header",
-      },
-      [
-        h(
-          TabList,
-          {
-            "aria-label": view.tablistLabel,
-            class: names.sidePanelTabs,
-            "data-adapttable-part": "side-panel-tabs",
-          },
-          { default: tabs }
-        ),
-        close(),
-      ]
+    header(
+      h(
+        TabList,
+        {
+          "aria-label": view.tablistLabel,
+          class: names.sidePanelTabs,
+          "data-adapttable-part": "side-panel-tabs",
+        },
+        { default: tabs }
+      )
     ),
     ...view.tabs.map(tabBody),
   ];

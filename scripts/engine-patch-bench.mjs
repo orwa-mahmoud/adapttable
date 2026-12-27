@@ -79,8 +79,7 @@ function options(data, grouped) {
     rowKey: (row) => row.id,
     filterFn: (row) => row.points % 5 !== 0,
     defaults: {
-      sortBy: "points",
-      sortDir: "asc",
+      sortLevels: [{ key: "points", dir: "asc" }],
       limit: 25,
       ...(grouped && { groupBy: "team" }),
     },

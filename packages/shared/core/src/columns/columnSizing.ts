@@ -97,9 +97,22 @@ export function columnSizeStyle<TRow>(
   }
   return {
     width,
-    minWidth: column.minWidth,
+    minWidth: chosenFloor(column, userWidth),
     maxWidth: column.maxWidth,
   };
+}
+
+/**
+ * A width the reader chose is a floor too, inside the column's own bounds: a
+ * table lays its columns out by their content, and would give the room to a
+ * column beside it whose text is wider than its width.
+ */
+function chosenFloor<TRow>(
+  { minWidth, maxWidth }: ColumnMetadata<TRow>,
+  userWidth: number | undefined
+): number | undefined {
+  if (userWidth === undefined) return minWidth;
+  return Math.max(Math.min(userWidth, maxWidth ?? userWidth), minWidth ?? 0);
 }
 
 /**

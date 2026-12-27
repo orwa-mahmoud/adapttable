@@ -1,8 +1,11 @@
 import type { Attrs } from "@adapttable/vue";
 import {
   type DensityChooserSlots,
+  isDangerColor,
   type SelectionCheckboxControl,
+  type SelectionCheckboxDrawProps,
   selectionCheckboxInputAttrs,
+  touchTarget,
   type ViewControlButtonProps,
 } from "@adapttable/vue/adapter";
 import { Minus } from "@lucide/vue";
@@ -25,6 +28,13 @@ export function shadcnControlAttrs(attrs: Attrs): Attrs {
     ),
     elementRef: callback,
   };
+}
+
+/** A destructive action reads in the theme's destructive colour. */
+export function shadcnDangerClass(attrs: Attrs): string | undefined {
+  return isDangerColor(String(attrs["data-color"]))
+    ? "text-destructive hover:text-destructive data-highlighted:text-destructive"
+    : undefined;
 }
 
 export function shadcnButton({ attrs, label }: ViewControlButtonProps): VNode {
@@ -180,4 +190,10 @@ export function shadcnMultiSelect(control: {
         )
       )
   );
+}
+
+/** The checkbox of a row, a card and the header; a card's takes a fingertip. */
+export function shadcnRowCheckbox(props: SelectionCheckboxDrawProps): VNode {
+  const box = shadcnSelectionCheckbox(props);
+  return props.mobile ? touchTarget(box) : box;
 }

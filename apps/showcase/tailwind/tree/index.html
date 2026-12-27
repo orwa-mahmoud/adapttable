@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -171,6 +178,7 @@
         <h2>The code</h2>
         <pre><code>import { DataTable } from &quot;@adapttable/unstyled&quot;;
 import { tree } from &quot;@adapttable/unstyled/tree&quot;;
+import { urlState } from &quot;@adapttable/unstyled/url-state&quot;;
 
 export function Org({ people, columns }) {
   return (
@@ -180,12 +188,12 @@ export function Org({ people, columns }) {
       rowKey={(row) =&gt; row.id}
       features={[
         tree({ getParentId: (row) =&gt; row.managerId, treeColumn: &quot;name&quot; }),
+        urlState({ key: &quot;org&quot; }),
       ]}
-      urlKey=&quot;org&quot;
     /&gt;
   );
 }</code></pre>
-        <p>The tree parts carry no classes in this map, so the branch toggle is a browser-default button; the engine's indent still lands, which is what keeps the hierarchy legible until you style it.</p>
+        <p>The branch toggle is a small rounded button with a gray hover from the map, and a spacer of the same size keeps leaf rows in line; the indent is the engine's.</p>
         <h2>Install</h2>
         <pre><code>pnpm add @adapttable/unstyled @adapttable/core</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/react/getting-started/">Getting started</a></p>
@@ -213,7 +221,7 @@ export function Org({ people, columns }) {
           <li><a href="/react/demo/tailwind/nested-tables/">Nested tables in Tailwind</a> — A real table under a row — same engine, own columns, own keys.</li>
           <li><a href="/react/demo/tailwind/export/">Export and print in Tailwind</a> — Browser files or cancellable server jobs — CSV, XLSX and PDF.</li>
           <li><a href="/react/demo/tailwind/scale/">Row and column virtualization in Tailwind</a> — 100k rows, 40 columns, virtualized rows and columns, sticky chrome.</li>
-          <li><a href="/react/demo/tailwind/mobile-cards/">Mobile cards in Tailwind</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/react/demo/tailwind/mobile-cards/">Mobile cards in Tailwind</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/react/demo/tailwind/pivot/">Pivot tables in Tailwind</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/react/demo/tailwind/saved-views/">Saved views in Tailwind</a> — Name an arrangement, share it as a link, manage the list in place.</li>
           <li><a href="/react/demo/tailwind/formulas/">Spreadsheet formulas in Tailwind</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

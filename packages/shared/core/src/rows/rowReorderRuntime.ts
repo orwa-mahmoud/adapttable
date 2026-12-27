@@ -33,7 +33,7 @@ export function rowMoveView<TRow>(
   return {
     getRowId: view.getRowId,
     rowLabel: view.rowLabel,
-    sortBy: view.sortBy,
+    sortLevels: view.sortLevels,
     grouping: view.grouping,
     tree: view.tree,
   };
@@ -100,6 +100,10 @@ export function rowReorderRuntimeOptions<TRow>(
       const view = drawn ?? runtime.view();
       if (!view) return undefined;
       return rowMoveMenu(rowMoveView(view), row, options, labels);
+    },
+    dropsInside: () => {
+      const view = runtime.view();
+      return Boolean(view?.tree ?? view?.grouping);
     },
     resolveMove: (row, target, position) => {
       const view = runtime.view();

@@ -24,8 +24,14 @@ import {
   type PivotZone,
   type TableLabels,
 } from "@adapttable/core";
-import { PIVOT_AGGREGATIONS, pivotPanelZones } from "@adapttable/core/binding";
-import { resolveLabels } from "@adapttable/core/locale";
+import {
+  aggregationNames,
+  followPivotField,
+  PIVOT_AGGREGATIONS,
+  PIVOT_LABELS,
+  pivotPanelZones,
+  resolveFeatureLabels,
+} from "@adapttable/core/binding";
 import {
   assignField,
   moveField,
@@ -34,9 +40,13 @@ import {
   setMeasureAgg,
 } from "@adapttable/core/pivot";
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  EnvironmentInjector,
+  inject,
+  type Injector,
   input,
   type TemplateRef,
   type Type,
@@ -62,8 +72,27 @@ export interface PivotPanelSlots {
   readonly Agg: Type<unknown>;
 }
 
+/** The strings the panel reads: the base strings and the pivot's own. */
+const PIVOT_GROUPS = [PIVOT_LABELS] as const;
+
 /** Resolved labels, so a child does not resolve them again. */
-type Labels = ReturnType<typeof resolveLabels>;
+type Labels = ReturnType<typeof resolveFeatureLabels<typeof PIVOT_GROUPS>>;
+
+/** What in a zone may take the focus when no button of a field can. */
+const USABLE =
+  "button:not(:disabled),select:not(:disabled),input:not(:disabled)";
+
+/**
+ * Keep focus on the field a button of it moves, or where a removed one stood.
+ * Call it as the button is pressed, before the configuration changes.
+ *
+ * @param step - How far the field moves in its zone; 0 when it is removed.
+ * @param injector - An injector that outlives the field.
+ */
+function followField(step: -1 | 0 | 1, injector: Injector): void {
+  const focus = followPivotField(step, USABLE);
+  if (focus) afterNextRender(focus, { injector });
+}
 
 /**
  * One field row: its move and remove controls, and the aggregation chooser
@@ -104,6 +133,7 @@ export class AdaptPivotFieldChrome {
   /** The kit's field and aggregation controls. */
   readonly slots = input.required<PivotPanelSlots>();
 
+  private readonly injector = inject(EnvironmentInjector);
   private readonly aggTpl = viewChild<TemplateRef<unknown>>("agg");
 
   /** Props for the aggregation chooser. Read only for a measure. */
@@ -111,6 +141,7 @@ export class AdaptPivotFieldChrome {
     label: this.labels().pivotAggregation,
     value: this.entry().aggregation,
     options: PIVOT_AGGREGATIONS,
+    optionLabels: aggregationNames(this.labels()),
     onChange: (next: AggregateName) => {
       this.onChange()(setMeasureAgg(this.config(), this.entry().index, next));
     },
@@ -123,19 +154,22 @@ export class AdaptPivotFieldChrome {
     const config = this.config();
     const change = this.onChange();
     const labels = this.labels();
+    const move = (step: -1 | 1) => () => {
+      followField(step, this.injector);
+      change(moveField(config, zone, entry.index, step));
+    };
     return {
       label: entry.label,
       "data-adapttable-part": "pivot-field" as const,
       moveUpLabel: labels.pivotMoveUp,
       moveDownLabel: labels.pivotMoveDown,
       removeLabel: labels.pivotRemove,
-      onMoveUp: entry.canMoveUp
-        ? () => change(moveField(config, zone, entry.index, -1))
-        : undefined,
-      onMoveDown: entry.canMoveDown
-        ? () => change(moveField(config, zone, entry.index, 1))
-        : undefined,
-      onRemove: () => change(removeField(config, zone, entry.index)),
+      onMoveUp: entry.canMoveUp ? move(-1) : undefined,
+      onMoveDown: entry.canMoveDown ? move(1) : undefined,
+      onRemove: () => {
+        followField(0, this.injector);
+        change(removeField(config, zone, entry.index));
+      },
       aggregation: entry.aggregation === undefined ? undefined : this.aggTpl(),
     };
   });
@@ -261,11 +295,18 @@ export class AdaptPivotPanelChrome {
   private readonly body = viewChild<TemplateRef<unknown>>("body");
 
   /** English where the host left a gap. */
-  protected readonly resolved = computed(() => resolveLabels(this.labels()));
+  protected readonly resolved = computed(() =>
+    resolveFeatureLabels(this.labels(), PIVOT_GROUPS)
+  );
 
   /** The three zones, in panel order. */
   protected readonly zones = computed(() =>
-    pivotPanelZones(this.fields(), this.config(), this.resolved())
+    pivotPanelZones(
+      this.fields(),
+      this.config(),
+      this.resolved(),
+      aggregationNames(this.resolved())
+    )
   );
 
   /** Props for the kit's surface. */

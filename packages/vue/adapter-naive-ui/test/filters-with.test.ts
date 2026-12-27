@@ -17,7 +17,6 @@ describe("Naive filtersWith", () => {
         data: rows,
         columns: [{ key: "name" }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         features: [
           filters<Row>([
             { key: "name", type: "text" },

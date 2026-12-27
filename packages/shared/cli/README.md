@@ -1,12 +1,8 @@
 # @adapttable/cli
 
-[![AdaptTable — scaffold a table for any UI kit from one engine](https://adapttable.orwamahmoud.com/media/core/tour.gif)](https://adapttable.orwamahmoud.com/react/demo/)
-
-**[📖 Documentation](https://adapttable.orwamahmoud.com/)** · **[🚀 Live demo](https://adapttable.orwamahmoud.com/react/demo/)** · **[Get started](https://adapttable.orwamahmoud.com/react/getting-started/)**
-
-The scaffolding CLI for [AdaptTable](https://github.com/orwa-mahmoud/adapttable).
-One command detects your framework and UI kit, picks your package manager, writes a
-starter table, and tells you exactly what to install.
+A data table in your app with one command. It finds your framework and your UI kit,
+writes a starter table drawn with that kit, and prints the exact install line. It also
+moves your code from one major version to the next.
 
 ```bash
 npx @adapttable/cli init
@@ -16,14 +12,30 @@ npx @adapttable/cli init
 AdaptTable — detected Mantine.
 
 1. Install the packages:
-   pnpm add @adapttable/core @adapttable/mantine @mantine/hooks
+   pnpm add @adapttable/core @adapttable/mantine
 
 2. Scaffolded: src/PeopleTable.tsx
 
-3. Render <PeopleTable /> and you're done.
+3. Import { PeopleTable } from "./PeopleTable" and render <PeopleTable /> in your app.
+   Import "@mantine/core/styles.css" once and wrap your app in <MantineProvider>.
+   Docs: https://adapttable.orwamahmoud.com/react/mantine/
 ```
 
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+**[Live demo](https://adapttable.orwamahmoud.com/react/demo/)** · **[Getting started](https://adapttable.orwamahmoud.com/react/getting-started/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
+## Features
+
+- **Detects your UI kit** from `package.json` — Mantine, MUI, Chakra, Ant Design, Radix,
+  Base UI, shadcn/ui (via `components.json`) or Tailwind for React; the
+  nine Angular kits; the thirteen Vue kits.
+- **Prints the exact install command** for the matching adapter plus the peer
+  packages it needs; run it yourself with your package manager.
+- **Scaffolds a working table** wired to your kit, not a blank file: sortable, with
+  filtering, selection, editing, grouping and every other feature one import away.
+- **Moves your code to the next major** — `migrate-v3`, `migrate-v4`, `migrate-v5` and
+  `migrate-v6` rewrite what each major changed, in React, Vue and Angular code, and list
+  what needs your decision with its file and line.
+- **Programmatic API** — call it from your own scripts, not only the terminal.
 
 ## What it does
 
@@ -41,18 +53,89 @@ Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 
 - **Detects your package manager** (pnpm / yarn / bun / npm) from the
   `packageManager` field or the lockfile, in the project or in the workspace
   root above it, and **prints** the right install command — it never installs
-  anything itself; you run the command it shows.
+  anything itself; you run the command it shows. The command names the
+  adapter and whatever the project lacks of the kit's own packages, the UI
+  library included, at the ranges the adapter accepts; what `package.json`
+  already lists is left as it is. Mantine 9 needs React 19.2, so a project on
+  an older React gets Mantine 8.
 - **Scaffolds** `src/PeopleTable.tsx` for React, `src/app/peopleTable.ts`
   for Angular, or `src/PeopleTable.vue` with `src/adapttable.ts` for Vue, a
   sortable starter table wired to
   the matching adapter (every optional behavior is one feature import away — see
   the docs). Pass `--force` to overwrite an existing file.
   Use `--kit <kit>` to choose a kit explicitly within the detected framework.
+- **Says how it chose the kit.** `detected Mantine` when the project lists the
+  kit, `using Mantine (--kit mantine)` when you named it, and
+  `no UI kit found in package.json; using native HTML controls` when it fell
+  back to `@adapttable/unstyled`. A UI library older than the adapter accepts
+  gets a note naming the major it needs.
 - **Answers `--help`** after any command without running it, and `--version`.
-- **One step it can't do for you:** wrap your app in the kit's provider
-  (`MantineProvider`, MUI's `ThemeProvider`, `ChakraProvider`, antd's
-  `ConfigProvider`, Radix's `Theme`) if it isn't already — that's the
-  most common React first-run failure. Angular setup is below.
+- **One step it can't do for you:** the kit's own provider and stylesheet.
+  The last step it prints names yours: `MantineProvider` and Mantine's
+  stylesheet, Chakra's `ChakraProvider`, Radix's `Theme` and stylesheet, the
+  Tailwind `@source` line for shadcn/ui; Material UI, Ant Design, Base UI and
+  the unstyled kit render without one. Angular setup is below.
+
+## Migrate from v5
+
+```bash
+npx @adapttable/cli migrate-v6 src
+npx @adapttable/cli migrate-v6 src --check
+```
+
+The command takes an app to core 6 and the React kits 6, Vue 0.13 or Angular 0.17:
+
+- It adds the features a table uses and does not name: `urlState()`, `search()`,
+  `cards()` and `columnLayout()` in every framework, `selection()` in React, and
+  `multiSort()`, `fitColumns()` and `collapsibleColumnGroups()` in Vue.
+- It moves `urlKey` and `urlAdapter` into `urlState()`.
+- It rewrites `sortBy`, `sortDir` and `setSort` to `sortLevels` and `setSortLevels`.
+- It edits an Angular template file together with its component.
+
+What it leaves for you is listed with its file, line and reason. `--check` reports
+without writing. The guides list every change:
+[React](https://adapttable.orwamahmoud.com/react/migrate-from-v5/),
+[Vue](https://adapttable.orwamahmoud.com/vue/migrating-to-0-13/) and
+[Angular](https://adapttable.orwamahmoud.com/angular/migrating-to-0-17/).
+
+## Migrate from v4
+
+```bash
+npx @adapttable/cli migrate-v5 src
+npx @adapttable/cli migrate-v5 src --check
+```
+
+The command moves each value v5 took off `@adapttable/core` to the entry that
+serves it now, and imports each renamed value or type under its v5 name while
+keeping the name your file uses. It reads `.vue` components as well as script
+files, and a second run changes nothing. The
+[v4 migration guide](https://adapttable.orwamahmoud.com/react/migrate-from-v4/)
+lists every move and rename.
+
+## Migrate from v3
+
+```bash
+npx @adapttable/cli migrate-v4 src
+npx @adapttable/cli migrate-v4 src --check
+```
+
+The command moves each import v4 moved to the entry that serves it now,
+keeps a renamed export under the name your file uses, and redirects moved
+subpaths. Changes of meaning or shape are reported with their source
+locations and left untouched. The
+[v3 migration guide](https://adapttable.orwamahmoud.com/react/migrate-from-v3/)
+lists every one.
+
+## Migrate from v2
+
+```bash
+npx @adapttable/cli migrate-v3 src
+npx @adapttable/cli migrate-v3 src --check
+```
+
+The command moves the 72 adapter-contract imports to
+`@adapttable/react/adapter`. Changes that need a behavior choice are reported
+with their source locations and left untouched. A second run is a no-op.
 
 ## Vue/Vite setup
 
@@ -112,8 +195,7 @@ export default defineConfig(
 ```
 
 Nuxt UI's generated CSS is processed with its official Tailwind/Vite plugin;
-its command includes the default Lucide icon collection and the compatible
-`unifont@0.7.4` dependency. Enable router integration in the generated plugin
+its command includes Tailwind CSS and the default Lucide icon collection. Enable router integration in the generated plugin
 if your host uses Vue Router. The CLI preserves every existing generated file
 unless you pass `--force`; it never rewrites `main.ts`, `App.vue` or Vite config.
 
@@ -165,9 +247,11 @@ component unless you pass `--force`.
 The NG-ZORRO kit targets Angular 22 and NG-ZORRO 22.1.1. Its host peers are
 `@angular/cdk`, `@angular/common`, `@angular/core`, `@angular/forms`,
 `@angular/platform-browser`, `@angular/router` and `ng-zorro-antd`.
-The printed command includes missing CDK/forms/router peers with Angular 22
-ranges and leaves already declared peers out; match any missing Angular
-peers to your installed Angular version. Load the NG-ZORRO stylesheet once
+The printed command includes `ng-zorro-antd` and the CDK, forms and router
+peers a project lacks, with Angular 22 ranges, and leaves already declared
+peers out; match any missing Angular
+peers to your installed Angular version. Register `provideNzI18n(en_US)` from `ng-zorro-antd/i18n` in your bootstrap
+providers so NG-ZORRO's own texts are English, and load its stylesheet once
 from your app's global CSS:
 
 ```css
@@ -177,31 +261,6 @@ from your app's global CSS:
 The native kit requires no theme stylesheet.
 For another kit, follow its provider and stylesheet instructions in the
 [Angular setup guide](https://adapttable.orwamahmoud.com/angular/getting-started/).
-
-## Migrate from v3
-
-```bash
-npx @adapttable/cli migrate-v4 src
-npx @adapttable/cli migrate-v4 src --check
-```
-
-The command moves each import v4 moved to the entry that serves it now,
-keeps a renamed export under the name your file uses, and redirects moved
-subpaths. Changes of meaning or shape are reported with their source
-locations and left untouched. The
-[v3 migration guide](https://adapttable.orwamahmoud.com/react/migrate-from-v3/)
-lists every one.
-
-## Migrate from v2
-
-```bash
-npx @adapttable/cli migrate-v3 src
-npx @adapttable/cli migrate-v3 src --check
-```
-
-The command moves the 72 adapter-contract imports to
-`@adapttable/react/adapter`. Changes that need a behavior choice are reported
-with their source locations and left untouched. A second run is a no-op.
 
 ## Programmatic use
 
@@ -221,54 +280,12 @@ detectKit(dependencies, { framework }).kit; // "ng-zorro"
 and install command. `detectKit` defaults to React when its framework option
 is omitted, and existing `KitInfo` values need no new required property.
 
-## Features
-
-- **Detects your UI kit** from `package.json` — Mantine, MUI, Chakra, Ant Design, Radix,
-  Base UI, shadcn/ui (via `components.json`) or Tailwind for React; NG-ZORRO or
-  native controls for Angular.
-- **Prints the exact install command** for the matching adapter plus the peer
-  packages it needs; run it yourself with your package manager.
-- **Scaffolds a working table** wired to your kit, not a blank file: sortable out
-  of the box, with the full AdaptTable feature set (filtering, selection, editing,
-  grouping, saved views, CSV export, virtualization, …) each one import away.
-- **Migrates v2 and v3 source safely** — `migrate-v3` and `migrate-v4` move
-  the imports each major moved and report every behavior-dependent change
-  for manual review.
-- **Programmatic API** — call it from your own scripts, not only the terminal.
-
-## See it work
-
-What `npx @adapttable/cli init` scaffolds, running.
-
-**Row grouping** — group rows by a column with per-group subtotals
-
-![row-grouping](https://adapttable.orwamahmoud.com/media/core/parts/row-grouping.gif)
-
-**Inline cell editing** — double-click a cell; text, number and select editors
-
-![cell-editing](https://adapttable.orwamahmoud.com/media/core/parts/cell-editing.gif)
-
-**Filtering** — type a bound and the table answers as you type
-
-![filtering](https://adapttable.orwamahmoud.com/media/core/parts/filtering.gif)
-
-**Column management** — show, hide, reorder, pin and resize
-
-![column-management](https://adapttable.orwamahmoud.com/media/core/parts/column-management.gif)
-
-**RTL** — the whole table mirrors, not just the text
-
-![rtl](https://adapttable.orwamahmoud.com/media/core/parts/rtl.gif)
-
 ## Documentation
 
-[Getting started](https://adapttable.orwamahmoud.com/react/getting-started/) · [Live demo](https://adapttable.orwamahmoud.com/react/demo/) · [Comparison vs ag-Grid · MUI X · TanStack](https://adapttable.orwamahmoud.com/react/comparison/)
+Getting started with [React](https://adapttable.orwamahmoud.com/react/getting-started/), [Angular](https://adapttable.orwamahmoud.com/angular/getting-started/) or [Vue](https://adapttable.orwamahmoud.com/vue/getting-started/) · [Versioning](https://adapttable.orwamahmoud.com/versioning/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
 
-- **Data** — [client vs server tiers](https://adapttable.orwamahmoud.com/data-tiers/) · [pagination & infinite scroll](https://adapttable.orwamahmoud.com/react/pagination/) · [URL-synced state](https://adapttable.orwamahmoud.com/react/url-state/)
-- **Interaction** — [filtering](https://adapttable.orwamahmoud.com/react/filtering/) · [sorting](https://adapttable.orwamahmoud.com/react/sorting/) · [selection & bulk actions](https://adapttable.orwamahmoud.com/react/selection/) · [row expansion](https://adapttable.orwamahmoud.com/react/row-expansion/) · [inline cell editing](https://adapttable.orwamahmoud.com/react/cell-editing/)
-- **Columns** — [show/hide · reorder · pin · resize](https://adapttable.orwamahmoud.com/react/column-management/) · [row grouping & aggregates](https://adapttable.orwamahmoud.com/react/row-grouping/) · [CSV export](https://adapttable.orwamahmoud.com/react/customization/#csv-export)
-- **More** — [i18n & RTL](https://adapttable.orwamahmoud.com/react/i18n-rtl/) · [virtualization](https://adapttable.orwamahmoud.com/react/virtualization/) · [customization](https://adapttable.orwamahmoud.com/react/customization/) · [API](https://adapttable.orwamahmoud.com/react/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 
 ## License
 
-[MIT](../../../LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

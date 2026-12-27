@@ -42,6 +42,7 @@ export const MACHINERY = new Set([
   "adapterFeatures/featureRoot.tsx",
   "features/chromeBodyGate.tsx",
   "features/chromeExtrasGate.tsx",
+  "features/drawnRows.ts",
   "features/featureHost.ts",
   "features/featureHostContext.tsx",
   "features/featureState.tsx",
@@ -52,6 +53,7 @@ export const MACHINERY = new Set([
   "features/slotKeys.ts",
   "features/stateKeys.ts",
   "features/tableFeature.ts",
+  "features/tableRuntimeSlot.ts",
 ]);
 
 /** A state key module: one shared key a feature publishes and the base reads. */

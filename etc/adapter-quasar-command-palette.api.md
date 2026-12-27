@@ -17,7 +17,7 @@ export const CommandPalette: DefineSetupFnComponent<ActionPresentation & {
 readonly model: CommandPaletteModel;
 }, {}, {}, ActionPresentation & {
 readonly model: CommandPaletteModel;
-} & {}, PublicProps>;
+}, PublicProps>;
 
 // @public (undocumented)
 export function commandPalette(options?: Parameters<typeof commandPalette_2>[0]): StaticTableFeature;

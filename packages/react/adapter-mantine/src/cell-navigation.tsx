@@ -11,6 +11,10 @@ import {
 
 import { FillHandle } from "./components/FillHandle";
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(FILL_HANDLE, (props) => <FillHandle {...props} />),
+];
+
 /**
  * Keyboard grid plus the fill handle, drawn with Mantine's own control.
  *
@@ -19,9 +23,7 @@ import { FillHandle } from "./components/FillHandle";
 export function cellNavigation(
   options: CellNavigationOptions = {}
 ): StaticTableFeature {
-  return extendFeature(core(options), [
-    slotRender(FILL_HANDLE, (props) => <FillHandle {...props} />),
-  ]);
+  return extendFeature(core(options), DRAWS);
 }
 
 export type { CellNavigationOptions } from "@adapttable/react/features";

@@ -5,6 +5,7 @@ import type {
 } from "@adapttable/vue/adapter";
 import { useId } from "vue";
 
+import { VuetifyDateField } from "../controls/VuetifyDateField";
 import VuetifyInput from "../controls/VuetifyInput.vue";
 import VuetifySelect from "../controls/VuetifySelect.vue";
 
@@ -32,6 +33,17 @@ const id = useId();
         'aria-label': control.label,
         class: control.className,
         'data-adapttable-part': props.control.part,
+      }"
+    />
+    <VuetifyDateField
+      v-else-if="props.control.type === 'date'"
+      :value="control.value"
+      :on-change="control.onChange"
+      :attrs="{
+        id,
+        'aria-label': control.label,
+        class: control.className,
+        'data-adapttable-part': 'filter-input',
       }"
     />
     <VuetifyInput

@@ -44,7 +44,6 @@ const COLS: ColumnDef<Task>[] = [
       [data]="data()"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile()"
       [dir]="direction()"
       [paginationMode]="paginationMode()"
@@ -107,7 +106,9 @@ describe("grouping (Taiga UI Angular)", () => {
   it("selects a group's rows from its header checkbox", async () => {
     const settle = await mount([grouping("team")], { selectable: true });
     const [core] = all("group-select") as HTMLInputElement[];
-    expect(core!.getAttribute("aria-label")).toBe("Select all");
+    expect(
+      all("group-select").map((box) => box.getAttribute("aria-label"))
+    ).toEqual(["Select all: Core", "Select all: Web"]);
     core!.click();
     await settle();
     const rowBoxes = all("checkbox").filter(

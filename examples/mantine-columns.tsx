@@ -1,8 +1,11 @@
 import "@mantine/core/styles.css";
 
 import { DataTable } from "@adapttable/mantine";
+import { cards } from "@adapttable/mantine/cards";
 import { columnMenu } from "@adapttable/mantine/column-menu";
 import { resizableColumns } from "@adapttable/mantine/resizable-columns";
+import { search } from "@adapttable/mantine/search";
+import { urlState } from "@adapttable/mantine/url-state";
 import { MantineProvider } from "@mantine/core";
 
 interface Person {
@@ -73,7 +76,13 @@ export function MantineColumnsExample() {
           },
         ]}
         rowKey={(r) => r.id}
-        features={[columnMenu(), resizableColumns()]}
+        features={[
+          urlState(),
+          search(),
+          cards(),
+          columnMenu(),
+          resizableColumns(),
+        ]}
         maxHeight={420}
         defaultColumnLayout={{
           pinned: { name: "start" },

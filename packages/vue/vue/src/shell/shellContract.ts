@@ -9,10 +9,13 @@ import {
   type TableDensity,
   type TableQueryListener,
   type TableSource,
+  type UrlStateAdapter,
 } from "@adapttable/core";
 import {
+  type ActiveFilterChip,
+  type ChipLabelResolver,
   type FeatureListEntry,
-  type FilterEngine,
+  type FilterRules,
   type RuntimeChromeInput,
   type TableAssistantProps,
   type TableRuntime,
@@ -31,6 +34,7 @@ import {
   type RowActionControlsProjector,
   type TableBodyProjector,
 } from "../layout/modelChannels";
+import type { RowSelection } from "../selection/selection";
 import { type UseFrontendDataOptions } from "../source/useFrontendData";
 import { type MaybeRefOrGetterOptional } from "../store";
 import { type UseDataTableOptions } from "../useDataTable";
@@ -46,10 +50,17 @@ export interface DataTableHandle<TRow> {
 }
 export interface UseDataTableShellOptions<TRow>
   extends
-    Omit<UseDataTableOptions<TRow>, "source" | "selection" | "onColumnRename">,
+    Omit<
+      UseDataTableOptions<TRow>,
+      "source" | "selection" | "onColumnRename" | "liveColumnLayout"
+    >,
     Omit<
       UseFrontendDataOptions<TRow>,
-      "data" | keyof UseDataTableOptions<TRow>
+      | "data"
+      | "urlAdapter"
+      | "urlSync"
+      | "urlKey"
+      | keyof UseDataTableOptions<TRow>
     > {
   readonly source?: MaybeRefOrGetterOptional<TableSource<TRow>>;
   /** Bound the rendered scroll body; CSS lengths are measured after mount. */
@@ -107,7 +118,15 @@ export interface ResolvedTableOptions<TRow>
   readonly editingModel?: (
     context: FeatureMountContext<TRow>
   ) => void | (() => void);
+  /** Set by a layout feature: what applies the table's column layout. */
+  readonly columnLayoutModel?: (
+    context: FeatureMountContext<TRow>
+  ) => void | (() => void);
   readonly bodyModel?: TableBodyProjector<TRow>;
+  /** Set by `urlState()`: the table's namespace in the address. */
+  readonly urlKey?: MaybeRefOrGetterOptional<string>;
+  /** Set by `urlState()`: the host's adapter, if it gave one. */
+  readonly urlAdapter?: MaybeRefOrGetterOptional<UrlStateAdapter>;
   /** Set by `selection()`: rows can be selected. */
   readonly selectable?: MaybeRefOrGetter<boolean>;
   /** Set by `selection()`: the host's selection. */
@@ -118,9 +137,24 @@ export interface ResolvedTableOptions<TRow>
   readonly onSelectionChange?: (ids: string[]) => void;
   /** Set by `selection()`: the id a row is selected by. */
   readonly selectionGetId?: (row: TRow) => string;
-  readonly filterEngine?: FilterEngine;
+  /** Set by `selection({ getId })`: the selection, told by row key. */
+  readonly selectionByRowKey?: (
+    selection: RowSelection,
+    input: () => {
+      readonly rows: readonly TRow[];
+      readonly rowKey: (row: TRow) => string;
+      readonly getId: (row: TRow) => string;
+    }
+  ) => RowSelection;
+  readonly filterEngine?: FilterRules;
   readonly filters?: readonly FilterDef<TRow>[];
+  /** Set by `filters()`: whether the panel draws the per-field form. */
+  readonly filterFields?: boolean;
   readonly filterTypes?: readonly FilterTypeSpec[];
+  /** Set by `filters()`: chips the host adds after the table's own. */
+  readonly extraChips?: readonly ActiveFilterChip[];
+  /** Set by `filters()`: labels for the chips of the table's filters. */
+  readonly filterLabels?: Readonly<Record<string, ChipLabelResolver>>;
   readonly rowActionControls?: RowActionControlsProjector<TRow>;
   readonly undoRedoButtons?: boolean;
   readonly columnSelectionCheckbox?: boolean;

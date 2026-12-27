@@ -3,7 +3,7 @@ import {
   type UndoRedoControlProps,
   useDataTableClassNames,
 } from "@adapttable/vue/adapter";
-import { defineComponent, type PropType } from "vue";
+import { defineComponent } from "vue";
 
 import { nuxtButton } from "../controls/button";
 export const NuxtHistoryButtons = defineComponent(
@@ -18,27 +18,15 @@ export const NuxtHistoryButtons = defineComponent(
   },
   {
     name: "NuxtHistoryButtons",
-    props: {
-      onUndo: { type: Function as PropType<UndoRedoControlProps["onUndo"]> },
-      onRedo: { type: Function as PropType<UndoRedoControlProps["onRedo"]> },
-      canUndo: {
-        type: Boolean as PropType<UndoRedoControlProps["canUndo"]>,
-        default: undefined,
-      },
-      canRedo: {
-        type: Boolean as PropType<UndoRedoControlProps["canRedo"]>,
-        default: undefined,
-      },
-      undoLabel: {
-        type: String as PropType<UndoRedoControlProps["undoLabel"]>,
-      },
-      redoLabel: {
-        type: String as PropType<UndoRedoControlProps["redoLabel"]>,
-      },
-      labels: { type: Object as PropType<UndoRedoControlProps["labels"]> },
-      classNames: {
-        type: Object as PropType<UndoRedoControlProps["classNames"]>,
-      },
-    },
+    props: [
+      "onUndo",
+      "onRedo",
+      "canUndo",
+      "canRedo",
+      "undoLabel",
+      "redoLabel",
+      "labels",
+      "classNames",
+    ],
   }
 );

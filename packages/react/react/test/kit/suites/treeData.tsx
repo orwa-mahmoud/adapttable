@@ -87,6 +87,30 @@ export function treeDataTests(
       const toggles = () =>
         document.querySelectorAll('[data-adapttable-part="tree-toggle"]');
 
+      it("starts from the rows whose parent is null", () => {
+        interface Folder {
+          id: string;
+          name: string;
+          parentId: string | null;
+        }
+        const folders: Folder[] = [
+          { id: "src", name: "src", parentId: null },
+          { id: "index", name: "index.ts", parentId: "src" },
+        ];
+        render(
+          <DataTable
+            data={folders}
+            columns={[{ key: "name", header: "Name" }]}
+            rowKey={(row: Folder) => row.id}
+            urlSync={false}
+            getParentId={(row: Folder) => row.parentId}
+          />
+        );
+        expect(names()).toEqual(["src"]);
+        fireEvent.click(toggles()[0]!);
+        expect(names()).toEqual(["src", "index.ts"]);
+      });
+
       it("shows the roots folded", () => {
         table();
         expect(names()).toEqual(["src", "README.md"]);
@@ -322,6 +346,53 @@ export function treeDataTests(
         expect(onLoad).toHaveBeenCalledTimes(2);
         expect(toggle().getAttribute("aria-expanded")).toBe("true");
       });
+    });
+  });
+}
+
+/**
+ * A tree that draws a window of its rows still states how many it has. For the
+ * kits that draw the window themselves: Ant Design's virtual body is its own.
+ *
+ * @param kit - The kit under test.
+ * @returns The tests, for the kit's runner to register.
+ */
+export function windowedTreeTests(
+  kit: ReactKitUnderTest
+): readonly ConformanceTest[] {
+  const { DataTable, render } = kit;
+  interface Node {
+    id: string;
+    name: string;
+    children?: Node[];
+  }
+  const many = Array.from({ length: 200 }, (_, index): Node => ({
+    id: `n${String(index)}`,
+    name: `Node ${String(index)}`,
+  }));
+  return collectConformanceTests(({ it }) => {
+    it("counts every row of a tree that draws a window of them", () => {
+      render(
+        <DataTable<Node>
+          data={[{ id: "all", name: "All", children: many }]}
+          columns={[{ key: "name", header: "Name" }]}
+          rowKey={(row) => row.id}
+          urlSync={false}
+          forceMobile={false}
+          paginationMode="infinite"
+          getChildren={(row) => row.children}
+          expandedIds={["all"]}
+          features={[kit.features.virtualize()]}
+        />
+      );
+      const drawn = document.querySelectorAll(
+        'tbody [data-adapttable-part="row"]'
+      );
+      expect(drawn.length).toBeLessThan(200);
+      // The branch and its 200 children.
+      expect(
+        document.querySelector('[data-adapttable-part="table"]')
+      ).toHaveAttribute("aria-rowcount", "201");
     });
   });
 }

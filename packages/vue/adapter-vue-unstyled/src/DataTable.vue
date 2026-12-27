@@ -9,64 +9,38 @@ import {
   type DataTableSlots,
   DataTableSurfaceChrome,
   defaultConfirm,
+  featureRowControls,
   keepTableControls,
-  renderFeatureSlot,
+  keptAttrs,
+  renderRequiredSlot,
+  sortGlyph,
+  TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   useDataTableShell,
+  useHostSlots,
+  useTableSurface,
 } from "@adapttable/vue/adapter";
-import {
-  computed,
-  h,
-  onBeforeUnmount,
-  onBeforeUpdate,
-  shallowRef,
-  watch,
-} from "vue";
+import { h } from "vue";
 
 import { provideClassNames } from "./classNamesContext";
-import { nativeCheckbox } from "./nativeCheckbox";
-import { nativeColumnGroupToggle } from "./nativeColumnGroupToggle";
 import { nativeHierarchyControls } from "./nativeHierarchyControls";
 import { NATIVE_GROUP_ROW } from "./nativeHierarchyControlSlots";
-import { NativeRowActions } from "./NativeRowActions";
 import { nativeSurfaceControls } from "./nativeSurfaceControls";
 
 defineOptions({ inheritAttrs: false });
-const {
-  searchable = true,
-  pager = true,
-  forceMobile = undefined,
-  urlSync = undefined,
-  multiSort = undefined,
-  fitColumns = undefined,
-  collapsibleColumnGroups = undefined,
-  isLoading = undefined,
-  isFetching = undefined,
-  ...props
-} = defineProps<DataTableProps<TRow>>();
+const props = withDefaults(
+  defineProps<DataTableProps<TRow>>(),
+  TABLE_PROP_DEFAULTS
+);
 const emit = defineEmits<{
   "update:columnLayout": [layout: ColumnLayoutState];
   "update:density": [density: TableDensity];
 }>();
 const slots = defineSlots<DataTableSlots<TRow>>();
-const cardSlot = shallowRef(slots.card);
-const footerSlot = shallowRef(slots.footer);
-onBeforeUpdate(() => {
-  cardSlot.value = slots.card;
-  footerSlot.value = slots.footer;
-});
+const { card, footer } = useHostSlots(slots);
 const shell = useDataTableShell<TRow>(() => ({
   ...props,
-  searchable,
-  pager,
-  forceMobile,
-  urlSync,
-  multiSort,
-  fitColumns,
-  collapsibleColumnGroups,
-  isLoading,
-  isFetching,
-  footer: footerSlot.value,
+  footer: footer.value,
   confirm: props.confirm ?? defaultConfirm,
   onDensityChange: (density) => {
     props.onDensityChange?.(density);
@@ -74,47 +48,26 @@ const shell = useDataTableShell<TRow>(() => ({
   },
   onColumnLayoutChange: (layout) => emit("update:columnLayout", layout),
 }));
-const { table } = shell;
-const names = computed(() => props.classNames ?? {});
+const names = keptAttrs(() => props.classNames ?? {});
 provideClassNames(() => names.value);
 function controls(): TableChromeSlots<TRow> {
   return {
-    SortButton: ({ attrs, content }) => h("button", attrs, [content]),
-    SelectionCheckbox: (control) =>
-      shell.table.isMobile.value
-        ? h(
-            "label",
-            {
-              style: {
-                display: "inline-flex",
-                minWidth: "44px",
-                minHeight: "44px",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-              },
-            },
-            [nativeCheckbox(control.attrs)]
-          )
-        : nativeCheckbox(control.attrs),
-    ColumnGroupToggle: nativeColumnGroupToggle,
+    SortButton: ({ attrs, content, context }) =>
+      h("button", attrs, [content, sortGlyph(context.sortDir)]),
+    ...featureRowControls(shell, () => ({
+      layout: props.rowActionsLayout,
+      classNames: names.value,
+    })),
     ResizeHandle: ({ attrs }) => h("span", attrs),
-    RowActions: ({ controls: actions }) =>
-      h(NativeRowActions<TRow>, {
-        controls: actions,
-        layout: props.rowActionsLayout,
-        label: table.labels.value.rowActionsMenu,
-        classNames: names.value,
-      }),
     ...nativeHierarchyControls<TRow>(),
-    GroupRow: (props) => {
-      if (!shell.slotFills.value.get(NATIVE_GROUP_ROW.id)?.length)
-        throw new Error(
-          "AdaptTable: native grouping rows require grouping() from @adapttable/vue-unstyled/grouping."
-        );
-      return renderFeatureSlot(NATIVE_GROUP_ROW, shell.slotFills.value, props);
-    },
-    card: cardSlot.value,
+    GroupRow: (props) =>
+      renderRequiredSlot(
+        NATIVE_GROUP_ROW,
+        shell.slotFills.value,
+        props,
+        "AdaptTable: native grouping rows require grouping() from @adapttable/vue-unstyled/grouping."
+      ),
+    card: card.value,
     cell: slots.cell,
     header: slots.header,
     headerActions: slots.headerActions,
@@ -122,33 +75,10 @@ function controls(): TableChromeSlots<TRow> {
   };
 }
 /** One controls object while the host's slots stay the same. */
-const tableControls = keepTableControls(controls, (kept) => [
-  kept.card,
-  kept.cell,
-  kept.header,
-  kept.headerActions,
-  kept.footer,
-]);
-const rootElement = shallowRef<HTMLElement | null>(null);
-const scrollElement = shallowRef<HTMLElement | null>(null);
-const surface = {
-  rootElement: () => rootElement.value,
-  scrollElement: () => scrollElement.value,
-};
-watch([rootElement, scrollElement], () => shell.setSurface(surface), {
-  immediate: true,
-  flush: "sync",
-});
-onBeforeUnmount(() => {
-  shell.setSurface(null);
-});
+const tableControls = keepTableControls(controls);
+const { attach, rootRef, scrollRef } = useTableSurface();
+attach(shell);
 defineExpose<DataTableHandle<TRow>>(shell.handle);
-function setRootElement(element: HTMLElement | null): void {
-  rootElement.value = element;
-}
-function setScrollElement(element: HTMLElement | null): void {
-  scrollElement.value = element;
-}
 </script>
 
 <template>
@@ -158,12 +88,13 @@ function setScrollElement(element: HTMLElement | null): void {
     :model="shell"
     :options="{
       ...props,
-      searchable,
+      searchable: props.searchable,
+      classNames: names,
     }"
     :slots="nativeSurfaceControls(tableControls())"
     :content="slots"
-    :root-ref="setRootElement"
-    :scroll-ref="setScrollElement"
+    :root-ref="rootRef"
+    :scroll-ref="scrollRef"
   />
 </template>
 
@@ -248,25 +179,36 @@ function setScrollElement(element: HTMLElement | null): void {
   min-block-size: 2rem;
 }
 @media (max-width: 767px) {
-  .adapttable-vue-unstyled [data-adapttable-part="chip-remove"] {
+  .adapttable-vue-unstyled
+    :is(
+      [data-adapttable-part="chip-remove"],
+      [data-adapttable-part="row-reorder-handle"]
+    ) {
     min-inline-size: 44px;
     min-block-size: 44px;
   }
 }
 
-/* Card fields use the available card width, including embedded phone previews. */
+/* The title takes the card's width; only a field has a label beside it. */
+.adapttable-vue-unstyled :not(dl) > [data-adapttable-part="card-row"] {
+  display: block;
+  min-inline-size: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Card fields: one to a line, the label beside its value. */
 .adapttable-vue-unstyled dl:has(> [data-adapttable-part="card-row"]) {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-  gap: 0.75rem;
+  gap: 0.5rem;
   margin: 0.75rem 0;
   min-inline-size: 0;
 }
 .adapttable-vue-unstyled dl > [data-adapttable-part="card-row"] {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.25rem;
+  display: grid;
+  grid-template-columns: minmax(6rem, 2fr) 3fr;
+  align-items: baseline;
+  gap: 0.5rem;
   min-inline-size: 0;
   padding: 0.625rem;
   border: 0;
@@ -307,35 +249,63 @@ function setScrollElement(element: HTMLElement | null): void {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-block-start: 0.75rem;
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid
-    color-mix(in srgb, currentColor 15%, transparent);
 }
-.adapttable-vue-unstyled [data-adapttable-part="card"][data-selected] {
+/* Save and Cancel stand apart, in a row, a card and the batch bar. */
+.adapttable-vue-unstyled
+  :is(
+    [data-adapttable-part="row-edit-actions"],
+    [data-adapttable-part="batch-edit-bar"]
+  ) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* The detail stands apart from what is above it. */
+.adapttable-vue-unstyled [data-adapttable-part="card-detail"] {
+  margin-block-start: 0.75rem;
+}
+.adapttable-vue-unstyled [data-adapttable-part="card"][data-selected],
+.adapttable-vue-unstyled
+  :where([data-adapttable-part="cards"])
+  > [data-row-id][data-selected] {
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
 
 .adapttable-vue-unstyled
-  [data-adapttable-part="card"]
+  [data-adapttable-part="cards"]
   [data-adapttable-part="action-button"],
 .adapttable-vue-unstyled
-  [data-adapttable-part="card"]
+  [data-adapttable-part="cards"]
   [data-adapttable-part="row-actions-trigger"] {
   min-inline-size: 44px;
   min-block-size: 44px;
 }
 .adapttable-vue-unstyled
-  [data-adapttable-part="card"]
+  [data-adapttable-part="cards"]
   :is(
     [data-adapttable-part="row-edit-begin"],
     [data-adapttable-part="row-edit-save"],
     [data-adapttable-part="row-edit-cancel"],
     [data-adapttable-part="expand-button"],
-    [data-adapttable-part="tree-toggle"]
+    [data-adapttable-part="tree-toggle"],
+    [data-adapttable-part="row-reorder-up"],
+    [data-adapttable-part="row-reorder-down"],
+    [data-adapttable-part="group-toggle"],
+    [data-adapttable-part="edit-cell-activate"]
   ) {
   min-width: 44px;
   min-height: 44px;
+}
+/* A 24px target around the group's chevron; the button keeps its own box, and a
+ * host's class still wins. */
+:where(.adapttable-vue-unstyled [data-adapttable-part="group-toggle"]) {
+  position: relative;
+}
+.adapttable-vue-unstyled [data-adapttable-part="group-toggle"]::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - 24px) / 2));
 }
 </style>

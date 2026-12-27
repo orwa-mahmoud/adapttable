@@ -3,13 +3,17 @@ import {
   type EditableCellEditing,
   type ReactMobileCardRenderer,
   type RowExpansionState,
-  type UseDataTableResult,
 } from "@adapttable/react";
 import {
   type AssemblyFns,
+  CARD_CELL_STYLE,
+  CARD_LINE_ATTRIBUTE,
+  CellContent,
   cellFlashAttr,
   type ConfirmHandler,
   type ExtraRow,
+  FeatureSlot,
+  FULL_LINE_STYLE,
   groupAggregateEntries,
   type GroupedFlatEntry,
   type MobileCardBodyProps,
@@ -20,6 +24,8 @@ import {
   mobileCardSlots,
   resolveMobileLabel,
   resolveRowEditTrigger,
+  ROW_ACTIONS,
+  ROW_ID_ATTRIBUTE,
   type RowAction,
   type RowActionsLayout,
   type RowActionsRenderer,
@@ -28,6 +34,7 @@ import {
   rowIsDirty,
   type RowReorderState,
   type RowStyle,
+  type TableCore,
   treeCardStyle,
   type TreeEntry,
   useSummaryCells,
@@ -38,6 +45,7 @@ import {
   Checkbox,
   ConfigProvider,
   Descriptions,
+  Flex,
   Space,
   theme,
   Typography,
@@ -45,6 +53,7 @@ import {
 import {
   type ComponentType,
   type CSSProperties,
+  forwardRef,
   memo,
   type ReactNode,
   useContext,
@@ -52,50 +61,83 @@ import {
 } from "react";
 
 import {
-  OptionalEditableCell,
   OptionalExpandToggle,
   OptionalGroupHeaderCard,
   OptionalRowEditActions,
   OptionalRowReorderButtons,
   OptionalTreeToggle,
 } from "./featureSlots";
-import { ADAPTTABLE_GROUP, type AdaptTableGroupRow } from "./grouping";
+import { toGroupDataRecord } from "./grouping";
 import { MobileTarget } from "./mobileTarget";
-import { RowActionButtons } from "./RowActionButtons";
 
 /**
  * Stable list elements. An inline host is a new component every render,
  * which remounts the cards. A spacer stays a plain item, and the summary
- * already draws its own item, so it is not wrapped again.
+ * already draws its own item, so it is not wrapped again. The window measures
+ * a card through its ref, which React 18 hands only to a component that
+ * forwards it.
  */
-function AntdMobileCardHost(props: {
-  readonly children?: ReactNode;
-  readonly style?: CSSProperties;
-  readonly "data-passthrough"?: string;
-  readonly "data-adapttable-part"?: string;
-}) {
-  "use no memo";
+const AntdMobileCardHost = /* @__PURE__ */ forwardRef<
+  HTMLLIElement,
+  {
+    readonly children?: ReactNode;
+    readonly style?: CSSProperties;
+    readonly "data-passthrough"?: string;
+    readonly "data-adapttable-part"?: string;
+  }
+>(function AntdMobileCardHost(props, ref) {
   if (props["data-passthrough"] != null) return <>{props.children}</>;
   if (props["data-adapttable-part"] === "virtual-spacer") {
-    return <li aria-hidden style={{ height: props.style?.height }} />;
+    return (
+      <li
+        aria-hidden
+        data-adapttable-part="virtual-spacer"
+        style={{ height: props.style?.height, ...FULL_LINE_STYLE }}
+      />
+    );
   }
-  return <li {...props} />;
-}
+  return <li {...props} ref={ref} />;
+});
+
+/**
+ * The label beside its value, as in the other kits' cards: the label takes
+ * two parts of the line and at least 6rem, the value three.
+ */
+const LABEL_FLEX = {
+  flex: "2 1 0%",
+  minWidth: "6rem",
+  overflowWrap: "anywhere",
+} as const;
+const CONTENT_FLEX = {
+  flex: "3 1 0%",
+  minWidth: 0,
+  overflowWrap: "anywhere",
+} as const;
 
 /** Name the real kit-owned field rows and label spans, without extra markup. */
 function CardDescriptions({
   children,
-  vertical = false,
-}: Readonly<{ children: ReactNode; vertical?: boolean }>) {
+  editable = false,
+}: Readonly<{ children: ReactNode; editable?: boolean }>) {
   const { getPrefixCls } = useContext(ConfigProvider.ConfigContext);
+  const { token } = theme.useToken();
   const prefix = getPrefixCls("descriptions");
   return (
     <Descriptions
       column={1}
-      layout={vertical ? "vertical" : "horizontal"}
       size="small"
       colon={false}
-      styles={{ label: { color: "inherit" } }}
+      styles={{
+        label: {
+          ...LABEL_FLEX,
+          // An editable value is as tall as a touch target and centres its
+          // text, so the label centres beside it.
+          alignItems: editable ? "center" : undefined,
+          color: token.colorTextSecondary,
+          fontSize: token.fontSizeSM,
+        },
+        content: CONTENT_FLEX,
+      }}
       ref={(descriptions) => {
         const root = descriptions?.nativeElement;
         if (!root) return;
@@ -156,9 +198,39 @@ function SummaryCard<TRow>({
 }
 
 /** Per-card inputs for the memoized {@link CardItemBase}. */
+/**
+ * antd draws a card's action bar as a list with one entry. The card is itself
+ * an entry of the table's list, so the bar is plain layout to a screen reader.
+ */
+function plainActionBar(footer: HTMLElement | null): void {
+  const entry = footer?.closest("li");
+  entry?.setAttribute("role", "none");
+  entry?.parentElement?.setAttribute("role", "none");
+}
+
 /** An antd card body: the list's inputs, plus the row prefetch. */
 interface CardItemProps<TRow> extends MobileCardBodyProps<TRow> {
   prefetch?: (row: TRow) => void;
+}
+
+/** An antd card's style: the row's own, filling its place in the list. */
+function cardStyle(
+  row: CSSProperties | undefined,
+  selected: boolean,
+  selectedColor: string
+): CSSProperties {
+  return {
+    ...row,
+    // Cards on one line are equally tall, their actions at the bottom.
+    display: "flex",
+    flexDirection: "column",
+    // Ant Design's block card cannot use an intrinsic min-height to
+    // override a fixed desktop row height. Keep that height as a floor.
+    height: "100%",
+    minHeight: row?.height ?? row?.minHeight,
+    // A selected card takes the theme's primary colour on its border.
+    ...(selected ? { borderColor: selectedColor } : undefined),
+  };
 }
 
 /** One card. Memoized by {@link cardItemPropsEqual} at the call site. */
@@ -208,7 +280,7 @@ function CardItemBase<TRow>(props: Readonly<CardItemProps<TRow>>) {
     column,
     label: resolveMobileLabel(column),
     value: (
-      <OptionalEditableCell
+      <CellContent
         // Built inside the map, so it needs its own key: React reads these
         // as a list even though a card renders them one at a time.
         key={column.key}
@@ -225,26 +297,27 @@ function CardItemBase<TRow>(props: Readonly<CardItemProps<TRow>>) {
       />
     ),
   }));
+  // The title is the first field without a label. A labelled column is
+  // never promoted, and a host's own card has no title.
+  const titleField = renderCard
+    ? undefined
+    : fields.find(({ label }) => !label);
+  const header = Boolean(treeEntry ?? onToggleSelect ?? titleField);
+  const footer = Boolean(rowReorder ?? actions ?? editing?.rowEditing);
   return (
     <MobileTarget.Provider value={true}>
       <Card
         size="small"
         className={className}
-        style={{
-          ...style,
-          // Ant Design's block card cannot use an intrinsic min-height to
-          // override a fixed desktop row height. Keep that height as a floor.
-          height: style?.height === undefined ? undefined : "auto",
-          minHeight: style?.height ?? style?.minHeight,
-        }}
+        style={cardStyle(style, selected, token.colorPrimary)}
+        styles={CARD_STYLES}
         data-stagger=""
-        data-selected={selected ? "" : undefined}
         data-dirty={rowIsDirty(editing, id) ? "" : undefined}
         {...rowClickProps(row, onRowClick, rowIndex)}
         onMouseEnter={prefetch ? () => prefetch(row) : undefined}
         title={
-          (treeEntry ?? onToggleSelect) ? (
-            <Space size="small">
+          header ? (
+            <Flex align="center" gap="small">
               {treeEntry && (
                 <OptionalTreeToggle
                   entry={treeEntry}
@@ -254,51 +327,93 @@ function CardItemBase<TRow>(props: Readonly<CardItemProps<TRow>>) {
               )}
               {onToggleSelect && (
                 <Checkbox
-                  style={{ minWidth: 44, minHeight: 44, alignItems: "center" }}
+                  style={SELECT_TARGET}
                   checked={selected}
                   aria-label={labels.selectRow}
                   onChange={() => onToggleSelect(id)}
                 />
               )}
-            </Space>
+              {titleField && (
+                <div data-adapttable-part="card-row" style={TITLE}>
+                  <div
+                    data-adapttable-part="card-value"
+                    data-flash={cellFlashAttr(
+                      isCellFlashing,
+                      id,
+                      titleField.column.key
+                    )}
+                  >
+                    {titleField.value}
+                  </div>
+                </div>
+              )}
+            </Flex>
           ) : undefined
         }
         extra={
-          (onToggleExpand ?? actions ?? editing?.rowEditing) ? (
-            <Space size="small" data-adapttable-part="card-actions">
-              {onToggleExpand && (
-                <OptionalExpandToggle
-                  id={id}
-                  expanded={Boolean(expanded)}
-                  onToggle={onToggleExpand}
-                  expandLabel={labels.expandRow}
-                  collapseLabel={labels.collapseRow}
-                />
-              )}
-              {editing?.rowEditing && (
-                <OptionalRowEditActions
-                  rowEditing={editing.rowEditing}
-                  row={row}
-                  rowId={id}
-                  showBegin={rowEdit.showBegin}
-                  icons={editing.rowEditIcons}
-                  conflict={rowConflict}
-                  labels={labels}
-                />
-              )}
-              {actions && (
-                <RowActionButtons
-                  minTargetSize={44}
-                  row={row}
-                  actions={actions}
-                  confirm={confirm}
-                  labels={labels}
-                  layout={rowActionsLayout}
-                  render={renderRowActions}
-                />
-              )}
-            </Space>
+          onToggleExpand ? (
+            <OptionalExpandToggle
+              id={id}
+              expanded={Boolean(expanded)}
+              onToggle={onToggleExpand}
+              expandLabel={labels.expandRow}
+              collapseLabel={labels.collapseRow}
+            />
           ) : undefined
+        }
+        actions={
+          footer
+            ? [
+                <Flex
+                  key="footer"
+                  ref={plainActionBar}
+                  align="center"
+                  gap="small"
+                  wrap
+                  style={{ paddingInline: token.paddingSM }}
+                >
+                  {rowReorder && (
+                    <OptionalRowReorderButtons
+                      reorder={rowReorder}
+                      labels={labels}
+                      localIndex={rowIndex}
+                      row={row}
+                      windowStart={windowStart}
+                      rowCount={rowCount}
+                    />
+                  )}
+                  <Flex align="center" gap="small" wrap style={AT_END}>
+                    {editing?.rowEditing && (
+                      <OptionalRowEditActions
+                        rowEditing={editing.rowEditing}
+                        row={row}
+                        rowId={id}
+                        showBegin={rowEdit.showBegin}
+                        icons={editing.rowEditIcons}
+                        conflict={rowConflict}
+                        labels={labels}
+                      />
+                    )}
+                    {actions && (
+                      <Space size="small" data-adapttable-part="card-actions">
+                        <FeatureSlot
+                          slot={ROW_ACTIONS}
+                          props={{
+                            minTargetSize: 44,
+                            row,
+                            actions,
+                            confirm,
+                            labels,
+                            layout: rowActionsLayout,
+                            render: renderRowActions,
+                          }}
+                        />
+                      </Space>
+                    )}
+                  </Flex>
+                </Flex>,
+              ]
+            : undefined
         }
       >
         {renderCard ? (
@@ -306,55 +421,26 @@ function CardItemBase<TRow>(props: Readonly<CardItemProps<TRow>>) {
         ) : (
           // The whole `Descriptions` goes, not just its items: a
           // `Descriptions.Item` only means anything inside one.
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns:
-                "repeat(auto-fit, minmax(min(100%, 7rem), 1fr))",
-              gap: 12,
-            }}
-          >
-            {fields.map(({ column, label, value }) => (
-              <div
-                key={column.key}
-                style={{
-                  minWidth: 0,
-                  overflowWrap: "anywhere",
-                  gridColumn: label ? undefined : "1 / -1",
-                  padding: label ? 8 : 0,
-                  background: label ? token.colorFillQuaternary : undefined,
-                  borderRadius: token.borderRadiusSM,
-                }}
-              >
-                <CardDescriptions vertical>
-                  <Descriptions.Item label={label}>
-                    <div
-                      data-adapttable-part="card-value"
-                      data-flash={cellFlashAttr(isCellFlashing, id, column.key)}
-                      // The item's content box is a flex row; the value spans
-                      // it, as a card field does in every other kit.
-                      style={{ flex: "1 1 auto", minWidth: 0 }}
-                    >
-                      {value}
-                    </div>
-                  </Descriptions.Item>
-                </CardDescriptions>
-              </div>
-            ))}
-          </div>
-        )}
-        {rowReorder && (
-          <OptionalRowReorderButtons
-            reorder={rowReorder}
-            labels={labels}
-            localIndex={rowIndex}
-            row={row}
-            windowStart={windowStart}
-            rowCount={rowCount}
-          />
+          <CardDescriptions editable={Boolean(editing)}>
+            {fields
+              .filter((entry) => entry !== titleField)
+              .map(({ column, label, value }) => (
+                <Descriptions.Item key={column.key} label={label}>
+                  <div
+                    data-adapttable-part="card-value"
+                    data-flash={cellFlashAttr(isCellFlashing, id, column.key)}
+                    // The item's content box is a flex row; the value spans
+                    // it, as a card field does in every other kit.
+                    style={VALUE}
+                  >
+                    {value}
+                  </div>
+                </Descriptions.Item>
+              ))}
+          </CardDescriptions>
         )}
         {expanded && renderDetail ? (
-          <div data-adapttable-part="card-detail" style={{ marginTop: 8 }}>
+          <div data-adapttable-part="card-detail" style={DETAIL}>
             {renderDetail(row)}
           </div>
         ) : null}
@@ -363,46 +449,44 @@ function CardItemBase<TRow>(props: Readonly<CardItemProps<TRow>>) {
   );
 }
 
-/** A grouped-list entry as antd's group card reads it. */
-function toGroupRow<TRow>(
-  entry: Extract<
-    GroupedFlatEntry<TRow>,
-    { kind: "group" | "groupFooter" | "groupMore" }
-  >
-): AdaptTableGroupRow {
-  return {
-    [ADAPTTABLE_GROUP]: true,
-    key: entry.key,
-    label: entry.label,
-    level: entry.level,
-    footer: entry.kind === "groupFooter",
-    more:
-      entry.kind === "groupMore"
-        ? {
-            scope: entry.scope,
-            groupKey: entry.groupKey,
-            remaining: entry.remaining,
-          }
-        : undefined,
-    count:
-      (entry.kind === "group" ? entry.serverCount : undefined) ??
-      entry.leafIds.length,
-    leafIds: entry.leafIds,
-    aggregateCells:
-      entry.kind === "groupMore"
-        ? undefined
-        : (entry.aggregateCells as Partial<Record<string, ReactNode>>),
-    aggregateOps: entry.kind === "groupMore" ? undefined : entry.aggregateOps,
-    collapsed: entry.kind === "group" && entry.collapsed,
-  };
+const CARD_STYLES = {
+  body: { flex: "1 1 auto" },
+  // antd cuts a title to one line; the row's name is read whole.
+  title: { whiteSpace: "normal" },
+} as const;
+
+const SELECT_TARGET: CSSProperties = {
+  minWidth: 44,
+  minHeight: 44,
+  alignItems: "center",
+};
+
+/** The row's title fills the header line, on as many lines as it needs. */
+const TITLE: CSSProperties = {
+  flex: "1 1 auto",
+  minWidth: 0,
+  overflowWrap: "anywhere",
+};
+
+const VALUE: CSSProperties = { flex: "1 1 auto", minWidth: 0 };
+
+const DETAIL: CSSProperties = { marginTop: 8 };
+
+/** Edit and the row's actions sit together at the line's end. */
+const AT_END: CSSProperties = { marginInlineStart: "auto" };
+
+/** A card's place in the list: a line of its own, a line's start, or none. */
+function placeInList({ gridColumn, gridColumnStart }: CSSProperties = {}):
+  CSSProperties | undefined {
+  if (gridColumn !== undefined) return { gridColumn };
+  return gridColumnStart === undefined ? undefined : { gridColumnStart };
 }
 
 /** What the card list's callbacks read beside each card's entry. */
 interface CardSlotInputs<TRow> {
-  readonly table: UseDataTableResult<TRow>;
+  readonly table: TableCore<TRow>;
   readonly CardItem: ComponentType<CardItemProps<TRow>>;
   readonly cardClassName?: string;
-  readonly measureElement?: (node: Element | null) => void;
   readonly prefetch?: (row: TRow) => void;
 }
 
@@ -411,23 +495,32 @@ function cardSlotKit<TRow>({
   table,
   CardItem,
   cardClassName,
-  measureElement,
   prefetch,
 }: CardSlotInputs<TRow>): MobileCardSlotKit<TRow> {
   const { columns, selection, labels } = table;
   return {
     card: (entry) => {
-      const { body, itemProps } = entry;
+      const { body, itemProps, level = 0 } = entry;
       return {
         key: entry.key,
         props: {
-          ref: measureElement,
+          ref: itemProps.ref,
           "data-index": entry.index,
+          [CARD_LINE_ATTRIBUTE]: itemProps[CARD_LINE_ATTRIBUTE],
           "aria-posinset": itemProps["aria-posinset"],
           "aria-setsize": itemProps["aria-setsize"],
           "data-adapttable-part": itemProps["data-adapttable-part"],
+          // What a right-click or a held press finds the row by.
+          [ROW_ID_ATTRIBUTE]: itemProps[ROW_ID_ATTRIBUTE],
           "aria-label": itemProps["aria-label"],
-          style: treeCardStyle(body.treeEntry?.level ?? 0),
+          "data-selected": itemProps["data-selected"],
+          // The row's own style goes on the antd card; the item takes only its
+          // place in the list.
+          style: {
+            ...CARD_CELL_STYLE,
+            ...placeInList(itemProps.style),
+            ...treeCardStyle(level),
+          },
         },
         content: (
           <CardItem
@@ -447,36 +540,39 @@ function cardSlotKit<TRow>({
     extraCell: (part, content) => (
       <div data-adapttable-part={part}>{content}</div>
     ),
-    groupProps: { ref: measureElement, "data-adapttable-part": undefined },
+    groupProps: { "data-adapttable-part": undefined },
     groupCard: (entry, grouping) => (
-      <OptionalGroupHeaderCard
-        group={toGroupRow(entry)}
-        labels={labels}
-        onToggle={() => grouping.collapsed.toggle(entry.key)}
-        selection={selection ?? undefined}
-        onShowMore={grouping.showMore}
-        aggregateNodes={
-          entry.kind !== "groupMore" && entry.aggregateCells
-            ? groupAggregateEntries<TRow, ColumnDef<TRow>>(
-                columns,
-                entry.aggregateCells,
-                entry.aggregateOps
-              ).map(({ column, node }) => (
-                <Space key={column.key} size="small">
-                  <Typography.Text type="secondary">
-                    {resolveMobileLabel(column)}
-                  </Typography.Text>
-                  <Typography.Text
-                    data-column={column.key}
-                    data-adapttable-part="group-aggregate"
-                  >
-                    {node as ReactNode}
-                  </Typography.Text>
-                </Space>
-              ))
-            : undefined
-        }
-      />
+      // A group card's controls are touch targets, as a row card's are.
+      <MobileTarget.Provider value={true}>
+        <OptionalGroupHeaderCard
+          group={toGroupDataRecord(entry)}
+          labels={labels}
+          onToggle={() => grouping.collapsed.toggle(entry.key)}
+          selection={selection ?? undefined}
+          onShowMore={grouping.showMore}
+          aggregateNodes={
+            entry.kind !== "groupMore" && entry.aggregateCells
+              ? groupAggregateEntries<TRow, ColumnDef<TRow>>(
+                  columns,
+                  entry.aggregateCells,
+                  entry.aggregateOps
+                ).map(({ column, node }) => (
+                  <Space key={column.key} size="small">
+                    <Typography.Text type="secondary">
+                      {resolveMobileLabel(column)}
+                    </Typography.Text>
+                    <Typography.Text
+                      data-column={column.key}
+                      data-adapttable-part="group-aggregate"
+                    >
+                      {node as ReactNode}
+                    </Typography.Text>
+                  </Space>
+                ))
+              : undefined
+          }
+        />
+      </MobileTarget.Provider>
     ),
   };
 }
@@ -493,7 +589,7 @@ function cardSlotKit<TRow>({
  */
 export function MobileCards<TRow>(
   props: Readonly<{
-    table: UseDataTableResult<TRow>;
+    table: TableCore<TRow>;
     /** Class applied to every card (merged before `rowClassName`). */
     cardClassName?: string;
     rows: readonly TRow[];
@@ -552,6 +648,8 @@ export function MobileCards<TRow>(
      * `undefined` to render every source row (the non-windowed default).
      */
     rowEntries?: readonly VirtualTableRow<TRow>[];
+    /** The place of the first grouped or tree entry, among all of them. */
+    firstEntry?: number;
     /** Spacer height (px) reserving the rows scrolled off the top. */
     paddingTop?: number;
     /** Spacer height (px) reserving the rows still below the window. */
@@ -575,8 +673,6 @@ export function MobileCards<TRow>(
     listStyle?: CSSProperties;
   }>
 ) {
-  // The compiler's cache around these slots is larger than the slots.
-  "use no memo";
   const {
     table,
     cardClassName,
@@ -587,7 +683,6 @@ export function MobileCards<TRow>(
     summaryRow,
     paddingTop = 0,
     paddingBottom = 0,
-    measureElement,
     listRef,
     listStyle,
   } = props;
@@ -604,14 +699,14 @@ export function MobileCards<TRow>(
 
   const cards = mobileCardSlots(
     props,
-    cardSlotKit({ table, CardItem, cardClassName, measureElement, prefetch })
+    cardSlotKit({ table, CardItem, cardClassName, prefetch })
   );
   if (summaryRow) {
     cards.push({
       key: "summary",
       props: { "data-passthrough": "" },
       content: (
-        <li>
+        <li style={FULL_LINE_STYLE}>
           <SummaryCard rows={rows} columns={columns} summaryRow={summaryRow} />
         </li>
       ),
@@ -631,10 +726,9 @@ export function MobileCards<TRow>(
       listProps={{ "aria-label": tableLabel }}
       listStyle={{
         listStyle: "none",
-        display: "flex",
-        flexDirection: "column",
         gap: compact ? 4 : 8,
       }}
+      oneCardPerLine={props.tree !== undefined && props.grouping === undefined}
       paddingTop={paddingTop}
       paddingBottom={paddingBottom}
       cards={cards}

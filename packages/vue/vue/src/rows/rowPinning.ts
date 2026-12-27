@@ -68,7 +68,6 @@ export function useRowPinning<TRow>(
   const table = injectTableStore();
   const store = createControllableStore<RowPinState>(EMPTY_ROW_PIN_STATE, {
     ...ROW_PIN_STORE_OPTIONS,
-    observeUncontrolled: true,
     store: table,
   });
   // A pinned row keeps its side and place under its new id.

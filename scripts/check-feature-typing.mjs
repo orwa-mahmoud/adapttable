@@ -18,12 +18,17 @@
  * - `typing-fixtures/documented.ts` must compile clean. It is the docs.
  * - Both `preset-*.tsx` fixtures must compile a real adapter `DataTable`
  *   without a type argument or cast.
+ * - `inline-callbacks.tsx` must compile for every kit: a callback written
+ *   inside `features` sees the table's row, with no annotation.
+ * - `export-alone.tsx` must compile for every kit: an export feature fits any
+ *   table, alone in the array or kept in a constant.
  * - `typing-fixtures/wrong-row.ts` must NOT compile, and the diagnostic has to
  *   name the offending feature, so a caller mixing row types is told which
  *   entry is wrong rather than that the array is.
  *
  *   node scripts/check-feature-typing.mjs
  */
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import ts from "typescript";
@@ -58,42 +63,77 @@ const OPTIONS = {
   },
 };
 
+/** A diagnostic as plain text, with the line it is about. */
+function describe({ file, start, messageText }) {
+  const { line } = file.getLineAndCharacterOfPosition(start);
+  return `line ${line + 1}: ${ts.flattenDiagnosticMessageText(messageText, " ")}`;
+}
+
 /** Type-check one fixture and return its diagnostics as plain text. */
 function diagnose(file) {
   const program = ts.createProgram([join(FIXTURES, file)], OPTIONS);
   return ts
     .getPreEmitDiagnostics(program)
     .filter((d) => d.file?.fileName.endsWith(file))
-    .map((d) => ts.flattenDiagnosticMessageText(d.messageText, " "));
+    .map(describe);
 }
 
-/** Type-check generated consumer source against one adapter's source entry. */
-function diagnoseGenerated(file, source, packageName, packageDir) {
-  const virtualFile = join(FIXTURES, file);
+/** Every entry of a kit, mapped to the source file its build starts from. */
+function entryPaths(packageName, kit) {
+  const { exports } = JSON.parse(
+    readFileSync(join(REPO_ROOT, kit, "package.json"), "utf8")
+  );
+  return Object.fromEntries(
+    Object.keys(exports).flatMap((entry) => {
+      const source = entry === "." ? "index" : entry.slice(2);
+      return ["ts", "tsx"]
+        .map((extension) => `${kit}/src/${source}.${extension}`)
+        .filter((file) => existsSync(join(REPO_ROOT, file)))
+        .map((file) => [`@adapttable/${packageName}${entry.slice(1)}`, [file]]);
+    })
+  );
+}
+
+/**
+ * Type-check generated consumer sources against one adapter's source entries,
+ * in one program. Answers each file's diagnostics as plain text.
+ */
+function diagnoseGenerated(sources, packageName, packageDir) {
+  const virtual = new Map(
+    Object.entries(sources).map(([file, source]) => [
+      join(FIXTURES, file),
+      source,
+    ])
+  );
   const kit = packageRel(`adapter-${packageDir}`);
   const options = {
     ...OPTIONS,
     paths: {
       ...OPTIONS.paths,
-      [`@adapttable/${packageName}/preset`]: [`${kit}/src/preset.ts`],
+      // A kit may hand on another kit's entries, as shadcn does Unstyled's.
+      ...entryPaths("unstyled", packageRel("adapter-unstyled")),
+      ...entryPaths(packageName, kit),
     },
   };
   const host = ts.createCompilerHost(options);
   const getSourceFile = host.getSourceFile.bind(host);
   const fileExists = host.fileExists.bind(host);
   const readFile = host.readFile.bind(host);
-  host.fileExists = (name) => name === virtualFile || fileExists(name);
-  host.readFile = (name) => (name === virtualFile ? source : readFile(name));
+  host.fileExists = (name) => virtual.has(name) || fileExists(name);
+  host.readFile = (name) => virtual.get(name) ?? readFile(name);
   host.getSourceFile = (name, languageVersion, onError, shouldCreate) =>
-    name === virtualFile
-      ? ts.createSourceFile(name, source, languageVersion, true)
+    virtual.has(name)
+      ? ts.createSourceFile(name, virtual.get(name), languageVersion, true)
       : getSourceFile(name, languageVersion, onError, shouldCreate);
-  const program = ts.createProgram([virtualFile], options, host);
-  return ts
-    .getPreEmitDiagnostics(program)
-    .filter((d) => d.file?.fileName === virtualFile)
-    .map((d) => ts.flattenDiagnosticMessageText(d.messageText, " "));
+  const program = ts.createProgram([...virtual.keys()], options, host);
+  const found = ts.getPreEmitDiagnostics(program);
+  return [...virtual.keys()].map((name) =>
+    found.filter((d) => d.file?.fileName === name).map(describe)
+  );
 }
+
+/** The fixtures every kit compiles, written for `mui`. */
+const INLINE = ["inline-callbacks.tsx", "export-alone.tsx"];
 
 const problems = [];
 
@@ -140,17 +180,34 @@ for (const [packageName, packageDir] of [
   ["shadcn", "shadcn"],
   ["unstyled", "unstyled"],
 ]) {
-  const diagnostics = diagnoseGenerated(
-    `preset-${packageName}-parity.ts`,
-    presetContract(packageName),
+  const written = (fixture) =>
+    readFileSync(join(FIXTURES, fixture), "utf8").replaceAll(
+      "@adapttable/mui",
+      `@adapttable/${packageName}`
+    );
+  const [preset, ...inline] = diagnoseGenerated(
+    {
+      [`preset-${packageName}-parity.ts`]: presetContract(packageName),
+      ...Object.fromEntries(
+        INLINE.map((fixture) => [`${packageName}-${fixture}`, written(fixture)])
+      ),
+    },
     packageName,
     packageDir
   );
-  if (diagnostics.length > 0) {
+  if (preset.length > 0) {
     problems.push(
       `${packageName} preset does not match the shared generic contract:\n    ` +
-        diagnostics.join("\n    ")
+        preset.join("\n    ")
     );
+  }
+  for (const [index, diagnostics] of inline.entries()) {
+    if (diagnostics.length > 0) {
+      problems.push(
+        `${INLINE[index]} must compile for ${packageName} with no ` +
+          `annotation, and does not:\n    ${diagnostics.join("\n    ")}`
+      );
+    }
   }
 }
 
@@ -175,6 +232,6 @@ if (problems.length > 0) {
 }
 
 console.log(
-  "feature typing: documented and preset arrays compile bare, and the wrong " +
-    "row still names the feature"
+  "feature typing: documented, preset and inline features compile bare, and " +
+    "the wrong row still names the feature"
 );

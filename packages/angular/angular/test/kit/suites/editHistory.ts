@@ -35,7 +35,6 @@ export function editHistoryTests(
         [columns]="columns"
         [rowKey]="rowKey"
         [features]="features()"
-        [urlSync]="false"
         [forceMobile]="mobile()"
       />`,
     })

@@ -9,7 +9,6 @@ import {
   createVNode,
   defineComponent,
   h,
-  type PropType,
   type SetupContext,
   type VNodeChild,
 } from "vue";
@@ -73,14 +72,12 @@ const controls: ChecklistSlots<VNodeChild> = {
 
 // The presentation validates values; its key list preserves generic public
 // components and Vue fallthrough attribute inference.
-const checklistRuntimeProps = {
-  def: { type: Object as PropType<ChecklistFilterProps<unknown>["def"]> },
-  source: { type: Object as PropType<ChecklistFilterProps<unknown>["source"]> },
-  labels: { type: Object as PropType<ChecklistFilterProps<unknown>["labels"]> },
-  classNames: {
-    type: Object as PropType<ChecklistFilterProps<unknown>["classNames"]>,
-  },
-};
+const checklistRuntimeProps: (keyof ChecklistFilterProps<unknown>)[] = [
+  "def",
+  "source",
+  "labels",
+  "classNames",
+];
 
 const ChecklistPresentation = defineComponent(
   (props: ChecklistFilterProps<unknown>) => {
@@ -104,5 +101,5 @@ export const ChecklistFilter = /* @__PURE__ */ withProps(
   ) {
     return createVNode(ChecklistPresentation, { ...context.attrs, ...props });
   },
-  Object.keys(checklistRuntimeProps)
+  checklistRuntimeProps
 );

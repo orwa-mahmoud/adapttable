@@ -40,7 +40,6 @@ describe("Clear filters disabled state", () => {
           source: { ...source.value, clearExtras },
           columns,
           rowKey: (row) => row.id,
-          urlSync: false,
           features: [filters<Row>([{ key: "name", type: "text" }], { mode })],
         })
       );

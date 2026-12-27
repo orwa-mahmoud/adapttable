@@ -6,7 +6,7 @@
     "columns.describe",
     "view.describe",
     "view.setPage",
-    "view.setSort",
+    "view.setSortLevels",
     "view.setSearch"
   ],
   "columns": [],

@@ -3,9 +3,9 @@
  * read from the shell. Body-dependent fields start inert; the body gate
  * overlays the window, pins and load-more sentinel once a body path runs.
  */
+
 import {
   ACTIONS_COLUMN_KEY,
-  type FilterRuntime,
   resolveFilterMode,
   type VirtualTableRow,
 } from "@adapttable/core";
@@ -37,8 +37,9 @@ import type {
  * @param chromeProps - The props the chrome was built from.
  * @param chrome - The shell's chrome.
  * @param columnWindow - The column window, inert until the body gate runs.
- * @param runtime - The declarative-filter runtime.
  * @param nameScrollBox - Names the scroll box the windows measure.
+ * @param rowReorder - The row reorder engine, when composed and shown.
+ * @param announce - Says a sentence in the table's status region.
  * @returns The table props a kit renders.
  */
 export function shellTableProps<TRow>(
@@ -46,9 +47,9 @@ export function shellTableProps<TRow>(
   chromeProps: DataTableShellChromeProps<TRow>,
   chrome: TableChrome<TRow>,
   columnWindow: DataTableShellTableProps<TRow>["columnWindow"],
-  runtime: FilterRuntime<TRow>,
   nameScrollBox: RefCallback<HTMLElement>,
-  rowReorder: RowReorderState<TRow> | undefined
+  rowReorder: RowReorderState<TRow> | undefined,
+  announce: (message: string) => void
 ): DataTableShellTableProps<TRow> {
   const windowStart = sourceWindowStart(chrome.source);
   const { pinned } = chrome.columnLayout.state;
@@ -78,6 +79,7 @@ export function shellTableProps<TRow>(
     rowEntries: undefined as readonly VirtualTableRow<TRow>[] | undefined,
     paddingTop: 0,
     paddingBottom: 0,
+    firstEntry: undefined as number | undefined,
     measureElement: undefined as
       ChromeBodyData<TRow>["virtualization"]["measureElement"] | undefined,
     measureRowPair: undefined as
@@ -89,12 +91,13 @@ export function shellTableProps<TRow>(
     headerFilters:
       resolveFilterMode(props.filtersMode, props.headerFilters) === "header",
     closeHeaderFilterOnSelect: props.closeHeaderFilterOnSelect === true,
-    filterDefs: runtime.defs,
-    filterRegistry: runtime.registry,
+    filterDefs: chromeProps.filterDefs,
+    filterRegistry: chromeProps.filterRegistry,
     pinOffset: chrome.columnLayout.pinOffset,
     maxHeight: props.maxHeight,
     virtualScrollRef: nameScrollBox,
     setWidth: props.resizableColumns ? chrome.columnLayout.setWidth : undefined,
+    announce: props.resizableColumns ? announce : undefined,
     columnWidths: chrome.columnLayout.state.widths,
     resizeLabel: chrome.table.labels.resizeColumn,
     onRowClick: props.onRowClick,

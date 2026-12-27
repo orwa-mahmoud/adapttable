@@ -6,7 +6,7 @@ A column whose value is `=[Unit Price] * Quantity`, typed by the user rather
 than written by you.
 
 `@adapttable/core/formula` is a separate entry, so a table with no computed
-columns never downloads a parser. It costs 2.8 KiB gzipped to the tables that
+columns never downloads a parser. It costs 2.9 KiB gzipped to the tables that
 import it and nothing to the rest, which the bundle budget checks on every
 build.
 
@@ -175,7 +175,7 @@ The parameter is `formula=total:%3D%5BUnit%20Price%5D%20*%20Quantity:Total`
 per column, `;`-separated, every field percent-encoded so a formula may contain
 the delimiters. One URL carries at most 24 formula columns, and a `format`
 function stays in memory rather than in the link. Writes are debounced
-(`URL_WRITE_DEBOUNCE_MS`, on `@adapttable/react/formula`), so a bar that writes while someone types
+(`URL_WRITE_DEBOUNCE_MS`, on `@adapttable/react`), so a bar that writes while someone types
 does not out-run Safari's `replaceState` limit; reads stay instant.
 
 [Saved views](./saved-views.md) capture the parameter with the rest of the

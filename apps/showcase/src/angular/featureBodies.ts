@@ -40,6 +40,7 @@ import {
   applyRowPatchesWithLog,
   type RowPatchEvent,
   rowPatchLog,
+  type TableQuery,
 } from "@adapttable/core";
 import { deferredXlsxWriter } from "@adapttable/core/export";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
@@ -200,13 +201,18 @@ import {
   type BigPerson,
   makeBigList,
   SCALE_DEFAULT_MAX_HEIGHT,
+  SCALE_EDITING_LABEL,
   SCALE_SLICE,
+  SCALE_UPDATE_LABEL,
+  SCALE_UPDATED_BUDGET,
   type ScaleParams,
   scaleParams,
   scaleRowHeight,
   scaleRowKey,
   scaleRowLimit,
+  scaleShowsControls,
   serverSlice,
+  withScaleBudget,
 } from "../shared/scaleScenario";
 import { TREE_HINTS, TREE_URL_KEY } from "../shared/treeScenario";
 import { AiBody } from "./aiBody";
@@ -909,6 +915,16 @@ function scaleWindowFeatures(
   selector: "adapt-showcase-scale-frontend",
   imports: [AdaptShowcaseTable],
   template: `
+    @if (controls) {
+      <div class="hint-row">
+        <button type="button" class="seg__btn" (click)="updateFirst()">
+          {{ updateLabel }}
+        </button>
+        <button type="button" class="seg__btn" (click)="editingOn.set(true)">
+          {{ editingLabel }}
+        </button>
+      </div>
+    }
     <adapt-showcase-table
       [dir]="presentation.tableDir"
       [labels]="presentation.tableLabels"
@@ -917,11 +933,11 @@ function scaleWindowFeatures(
       [urlSync]="false"
       [paginationMode]="pagination"
       [maxHeight]="maxHeight"
-      [data]="rows"
+      [data]="rows()"
       [columns]="columns"
       [rowKey]="rowKey"
       [defaults]="{ limit: limit }"
-      [features]="features"
+      [features]="features()"
     />
   `,
 })
@@ -931,16 +947,45 @@ class ScaleFrontendTable {
   private readonly params = scaleParams("angular");
   readonly limit = scaleRowLimit(this.params);
   readonly pagination = this.params.paged ? "paged" : "infinite";
-  readonly rows = makeBigList(this.params.total);
-  readonly columns = scaleColumns(this.params.cols);
+  readonly rows = signal<readonly BigPerson[]>(makeBigList(this.params.total));
+  private readonly first = this.rows()[0];
+  /** The buttons the benchmark presses: a one-row update and cell editing. */
+  readonly controls =
+    scaleShowsControls(this.params) && this.first !== undefined;
+  readonly updateLabel = SCALE_UPDATE_LABEL;
+  readonly editingLabel = SCALE_EDITING_LABEL;
+  readonly columns = scaleColumns(
+    this.params.cols,
+    this.params.edit || this.controls
+  );
   readonly rowKey = scaleRowKey;
-  readonly features: readonly AdaptTableFeature[] = [
+  readonly editingOn = signal(this.params.edit);
+  private readonly editingFeature = this.kit.editing<BigPerson>(
+    (row, _key, value) => {
+      this.setBudget(row, Number(value));
+    }
+  );
+  private readonly fixedFeatures: readonly AdaptTableFeature[] = [
     ...(this.params.nav
       ? [this.kit.cellNavigation(), this.kit.findInTable({ button: true })]
       : []),
     ...scaleWindowFeatures(this.kit, this.params),
   ];
+  readonly features = computed<readonly AdaptTableFeature[]>(() => [
+    ...this.fixedFeatures,
+    ...(this.editingOn() ? [this.editingFeature] : []),
+  ]);
   readonly maxHeight = this.params.maxHeight ?? SCALE_DEFAULT_MAX_HEIGHT;
+
+  /** Give the first row the benchmark's replacement budget. */
+  updateFirst(): void {
+    if (this.first) this.setBudget(this.first, SCALE_UPDATED_BUDGET);
+  }
+
+  /** The host's write: one row's budget, as a patch. */
+  private setBudget(row: BigPerson, budget: number): void {
+    this.rows.update((rows) => withScaleBudget(rows, row, budget));
+  }
 }
 
 /**
@@ -1533,7 +1578,7 @@ class TreeBody {
       [data]="orders()"
       [columns]="columns"
       [rowKey]="orderKey"
-      [urlSync]="d.urlSync"
+      [urlSync]="false"
       [searchable]="d.searchable"
       [density]="d.density"
       [tableLabel]="d.tableLabel"
@@ -1723,10 +1768,12 @@ class ColumnGroupsBody {
   imports: [AdaptShowcaseTable],
   template: `
     <div class="mx-demo">
-      <p class="hint">
-        Pin, resize, rename or hide a column from Columns. Shift+arrow selects a
-        range to export.
-      </p>
+      <div class="hint-row">
+        <span class="hint">Pin a column to the start</span>
+        <span class="hint">drag a column edge to resize</span>
+        <span class="hint">Columns menu reorders and hides</span>
+        <span class="hint">Shift+arrow selects a range to export</span>
+      </div>
       <div class="mx-demo__body">
         <adapt-showcase-table
           tableLabel="People"
@@ -2109,8 +2156,8 @@ class RealtimeBody {
   });
 
   /** Keep the patcher's direction the table's own. */
-  readonly followSort = (query: { readonly sortDir?: string }): void => {
-    this.sortDir = query.sortDir === "asc" ? "asc" : "desc";
+  readonly followSort = (query: TableQuery): void => {
+    this.sortDir = query.sortLevels[0]?.dir === "asc" ? "asc" : "desc";
   };
 
   /** The same update the stream applies, applied once by hand. */

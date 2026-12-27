@@ -12,12 +12,7 @@ import {
   AdaptIcon,
   type GroupMoreButtonSlotProps,
 } from "@adapttable/angular/adapter";
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { NzButtonModule } from "ng-zorro-antd/button";
 import { NzCardModule } from "ng-zorro-antd/card";
 import { NzTypographyModule } from "ng-zorro-antd/typography";
@@ -107,9 +102,7 @@ export class AdaptGroupMore {
             type="button"
             data-adapttable-part="group-toggle"
             [attr.aria-expanded]="view.expanded()"
-            [attr.aria-label]="
-              view.expanded() ? p.labels.collapseGroup : p.labels.expandGroup
-            "
+            [attr.aria-label]="toggleName()"
             (click)="p.onToggleCollapse(group.key)"
           >
             <span aria-hidden="true" class="group-chevron">
@@ -175,19 +168,6 @@ export class AdaptGroupMore {
   `,
 })
 export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
-  /** The kit emits one change from either the label or its native input. */
-  protected readonly selectionAttrs = computed(() => ({
-    type: "checkbox",
-    "data-adapttable-part": "group-select",
-    "aria-label": this.props().labels.selectAll,
-    checked: this.view.selectState() === "all",
-    indeterminate: this.view.selectState() === "some",
-    onChange: () => {
-      const group = this.view.group();
-      if (group) this.props().selection?.toggleGroupLeaves(group.leafIds);
-    },
-  }));
-
   protected readonly moreSlots = { Button: AdaptGroupMore };
 }
 
@@ -226,9 +206,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
             type="button"
             data-adapttable-part="group-toggle"
             [attr.aria-expanded]="view.expanded()"
-            [attr.aria-label]="
-              view.expanded() ? p.labels.collapseGroup : p.labels.expandGroup
-            "
+            [attr.aria-label]="toggleName()"
             (click)="p.onToggleCollapse(group.key)"
           >
             <span aria-hidden="true" class="group-chevron">
@@ -239,7 +217,11 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
             <adapt-selection-checkbox [attrs]="selectionAttrs()" />
           }
         }
-        <span nz-typography [attr.data-adapttable-part]="view.parts().label">
+        <span
+          nz-typography
+          [attr.data-adapttable-part]="view.parts().label"
+          style="min-width: 0; overflow-wrap: anywhere"
+        >
           @if (view.more(); as more) {
             <adapt-group-more-button-chrome
               [scope]="more.scope"
@@ -279,18 +261,5 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
   `,
 })
 export class AdaptGroupHeaderCard extends AdaptGroupHeaderCardModel {
-  /** The kit emits one change from either the label or its native input. */
-  protected readonly selectionAttrs = computed(() => ({
-    type: "checkbox",
-    "data-adapttable-part": "group-select",
-    "aria-label": this.props().labels.selectAll,
-    checked: this.view.selectState() === "all",
-    indeterminate: this.view.selectState() === "some",
-    onChange: () => {
-      const group = this.view.group();
-      if (group) this.props().selection?.toggleGroupLeaves(group.leafIds);
-    },
-  }));
-
   protected readonly moreSlots = { Button: AdaptGroupMore };
 }

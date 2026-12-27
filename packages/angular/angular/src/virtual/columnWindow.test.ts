@@ -1,14 +1,15 @@
 /**
  * Windowed columns, their spacer cells, and the window-mode page offset.
  */
-import { Component, signal } from "@angular/core";
+import { Component, Injector, PLATFORM_ID, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
 import { installAngularWindowMath } from "../layout/installWindowMath";
 import { AdaptColumnSpacer } from "./columnSpacer";
 import { injectColumnWindow } from "./columnWindow";
+import { tableColumnWindow } from "./tableColumnWindow";
 import { injectMeasuredWindowScrollMargin } from "./windowScrollMargin";
 
 installAngularWindowMath();
@@ -119,6 +120,24 @@ afterEach(() => {
 });
 
 describe("injectColumnWindow", () => {
+  it("measures nothing on a server", () => {
+    const box = wideBox();
+    const listen = vi.spyOn(box, "addEventListener");
+    const injector = Injector.create({
+      providers: [{ provide: PLATFORM_ID, useValue: "server" }],
+      parent: TestBed.inject(Injector),
+    });
+    injectColumnWindow({
+      columns: signal(COLUMNS),
+      enabled: true,
+      getScrollElement: () => box,
+      injector,
+    });
+    TestBed.tick();
+    expect(listen).not.toHaveBeenCalled();
+    injector.destroy();
+  });
+
   it("renders the pinned column and the scrolled-into-view span, spacing the rest", async () => {
     const fixture = TestBed.createComponent(WindowHost);
     fixture.autoDetectChanges();
@@ -139,6 +158,26 @@ describe("injectColumnWindow", () => {
     expect(
       window.paddingStart + window.columns.length * 100 + window.paddingEnd
     ).toBe(2000);
+  });
+
+  it("keeps a table's pinned column, and windows one the reader let go", () => {
+    const pinned: Record<string, string | undefined> = { c19: "end" };
+    const layout = signal({ state: { widths: WIDTHS, pinned } });
+    const box = wideBox();
+    const window = tableColumnWindow(
+      { columns: signal(COLUMNS), layout },
+      {
+        enabled: true,
+        getScrollElement: () => box,
+        injector: TestBed.inject(Injector),
+      }
+    );
+    TestBed.tick();
+    const drawn = () => window().columns.map((column) => column.key);
+    expect(drawn()).toContain("c19");
+    expect(drawn()).not.toContain("c18");
+    layout.set({ state: { widths: WIDTHS, pinned: { c19: undefined } } });
+    expect(drawn()).not.toContain("c19");
   });
 
   it("moves with a horizontal scroll, either direction", async () => {

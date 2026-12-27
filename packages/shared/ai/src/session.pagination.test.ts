@@ -48,6 +48,29 @@ function tableSession(pagination: AgentPagination, setPage = vi.fn()) {
 const move = (s: ReturnType<typeof tableSession>["session"], page: number) =>
   s.execute("view.setPage", { page }, 1, `k-${String(page)}`);
 
+describe("a source that never counted its rows", () => {
+  it("changes the size and keeps one page at a time", async () => {
+    const { session, setPage } = tableSession(
+      agentPagination({ page: 1, pageSize: 25, canJump: false })
+    );
+    const far = await session.execute(
+      "view.setPage",
+      { page: 5, limit: 50 },
+      1,
+      "far"
+    );
+    expect(far.ok).toBe(false);
+    expect(setPage).not.toHaveBeenCalled();
+    const first = await session.execute(
+      "view.setPage",
+      { page: 1, limit: 50 },
+      1,
+      "first"
+    );
+    expect(first.ok).toBe(true);
+  });
+});
+
 describe("a counted source", () => {
   it("serves a page inside the total and refuses one past it", async () => {
     const counted = agentPagination({
@@ -320,7 +343,7 @@ describe("what reaches the host", () => {
 
 describe("sorting a column the contract did not offer", () => {
   function sortSession(columns: { id: string; sortable: boolean }[]) {
-    const setSort = vi.fn();
+    const setSortLevels = vi.fn();
     const session = createAgentSession({
       observe: (): AgentObservation => ({
         tableId: "orders",
@@ -351,23 +374,23 @@ describe("sorting a column the contract did not offer", () => {
         pageMax: 1,
         rowAddressScope: "visible",
       }),
-      apply: { setSort },
+      apply: { setSortLevels },
     });
-    return { session, setSort };
+    return { session, setSortLevels };
   }
 
   it("refuses a column the table declares unsortable, and names the ones it sorts", async () => {
     // The reader's own sort control is disabled for such a column. An agent
     // that sorted by it anyway would be doing something the person in front
     // of the table cannot.
-    const { session, setSort } = sortSession([
+    const { session, setSortLevels } = sortSession([
       { id: "name", sortable: true },
       { id: "notes", sortable: false },
     ]);
 
     const refused = await session.execute(
-      "view.setSort",
-      { key: "notes", dir: "asc" },
+      "view.setSortLevels",
+      { levels: [{ key: "notes", dir: "asc" }] },
       1,
       "s1"
     );
@@ -375,30 +398,30 @@ describe("sorting a column the contract did not offer", () => {
     expect(refused.error?.message).toMatch(
       /not sortable; this table sorts by name/
     );
-    expect(setSort).not.toHaveBeenCalled();
+    expect(setSortLevels).not.toHaveBeenCalled();
   });
 
   it("sorts when the table published no columns to narrow it", async () => {
     // Nothing was said about sorting, and an absence is not a restriction —
-    // the host wiring setSort is the permission. Refusing here would invent a
+    // the host wiring setSortLevels is the permission. Refusing here would invent a
     // rule out of silence and name an empty list of alternatives.
-    const { session, setSort } = sortSession([]);
+    const { session, setSortLevels } = sortSession([]);
 
     const result = await session.execute(
-      "view.setSort",
-      { key: "name", dir: "asc" },
+      "view.setSortLevels",
+      { levels: [{ key: "name", dir: "asc" }] },
       1,
       "s-open"
     );
     expect(result.ok).toBe(true);
-    expect(setSort).toHaveBeenCalledWith("name", "asc");
+    expect(setSortLevels).toHaveBeenCalledWith([{ key: "name", dir: "asc" }]);
   });
 
   it("says so plainly when no column on the table sorts", async () => {
     const { session } = sortSession([{ id: "notes", sortable: false }]);
     const refused = await session.execute(
-      "view.setSort",
-      { key: "notes" },
+      "view.setSortLevels",
+      { levels: [{ key: "notes" }] },
       1,
       "s2"
     );
@@ -408,8 +431,8 @@ describe("sorting a column the contract did not offer", () => {
   it("refuses a column nobody published", async () => {
     const { session } = sortSession([{ id: "name", sortable: true }]);
     const refused = await session.execute(
-      "view.setSort",
-      { key: "salary" },
+      "view.setSortLevels",
+      { levels: [{ key: "salary" }] },
       1,
       "s3"
     );
@@ -418,15 +441,24 @@ describe("sorting a column the contract did not offer", () => {
   });
 
   it("sorts a column the contract offers, and always allows clearing", async () => {
-    const { session, setSort } = sortSession([{ id: "name", sortable: true }]);
+    const { session, setSortLevels } = sortSession([
+      { id: "name", sortable: true },
+    ]);
 
     expect(
-      (await session.execute("view.setSort", { key: "name" }, 1, "s4")).ok
+      (
+        await session.execute(
+          "view.setSortLevels",
+          { levels: [{ key: "name" }] },
+          1,
+          "s4"
+        )
+      ).ok
     ).toBe(true);
     // Clearing is not a claim about any column.
     expect(
-      (await session.execute("view.setSort", { key: null }, 1, "s5")).ok
+      (await session.execute("view.setSortLevels", { levels: [] }, 1, "s5")).ok
     ).toBe(true);
-    expect(setSort).toHaveBeenCalledTimes(2);
+    expect(setSortLevels).toHaveBeenCalledTimes(2);
   });
 });

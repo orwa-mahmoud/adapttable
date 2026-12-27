@@ -5,7 +5,6 @@ import {
   type ComponentPublicInstance,
   defineComponent,
   h,
-  type PropType,
   shallowRef,
   type VNodeChild,
 } from "vue";
@@ -13,11 +12,15 @@ import {
 import { withoutAttributes } from "../controls/attributes";
 import { htmlRoot } from "../controls/elementTarget";
 
+/** What a primitive draws: its default slot, or its named slots. */
+type ElementContent =
+  (() => VNodeChild) | Readonly<Record<string, (() => VNodeChild) | undefined>>;
+
 const NativeElement = defineComponent(
   (props: {
     readonly component: Component;
     readonly attrs: Attrs;
-    readonly content: () => VNodeChild;
+    readonly content: ElementContent;
   }) => {
     const instance = shallowRef<ComponentPublicInstance | null>(null);
     useElementRef(
@@ -32,17 +35,15 @@ const NativeElement = defineComponent(
       return h(
         props.component,
         { ...attrs, ref: instance },
-        { default: props.content }
+        typeof props.content === "function"
+          ? { default: props.content }
+          : props.content
       );
     };
   },
   {
     name: "NaiveSemanticElement",
-    props: {
-      component: { type: [Object, Function] as PropType<Component> },
-      attrs: { type: Object as PropType<Attrs> },
-      content: { type: Function as PropType<() => VNodeChild> },
-    },
+    props: ["component", "attrs", "content"],
   }
 );
 
@@ -50,7 +51,7 @@ const NativeElement = defineComponent(
 export function naiveElement(
   component: Component,
   attrs: Attrs,
-  content: () => VNodeChild = () => null
+  content: ElementContent = () => null
 ) {
   return h(NativeElement, {
     key: attrs.key as string | number | symbol | undefined,

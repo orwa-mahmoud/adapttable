@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Grouping through the unstyled table — headers with counts and subtotals,
  * collapsing, dragging a column into the panel, and a windowed grouped body.
@@ -44,7 +45,6 @@ const COLS: ColumnDef<Task>[] = [
       [data]="data()"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile()"
       [dir]="direction()"
       [paginationMode]="paginationMode()"
@@ -103,7 +103,9 @@ describe("grouping (unstyled Angular)", () => {
   it("selects a group's rows from its header checkbox", async () => {
     const settle = await mount([grouping("team")], { selectable: true });
     const [core] = all("group-select") as HTMLInputElement[];
-    expect(core!.getAttribute("aria-label")).toBe("Select all");
+    expect(
+      all("group-select").map((box) => box.getAttribute("aria-label"))
+    ).toEqual(["Select all: Core", "Select all: Web"]);
     core!.click();
     await settle();
     const rowBoxes = all("checkbox").filter(

@@ -149,7 +149,8 @@ describe("createExportController", () => {
       error: "disk full",
     });
     expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining("exportCsv.request rejected")
+      expect.stringContaining("exportCsv.request rejected"),
+      expect.objectContaining({ message: "disk full" })
     );
   });
 
@@ -166,7 +167,8 @@ describe("createExportController", () => {
       error: "no quota",
     });
     expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining("exportCsv.onExportAll rejected")
+      expect.stringContaining("exportCsv.onExportAll rejected"),
+      expect.objectContaining({ message: "no quota" })
     );
   });
 
@@ -203,7 +205,8 @@ describe("createExportController", () => {
       error: "backend said no",
     });
     expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining("exportCsv.request rejected")
+      expect.stringContaining("exportCsv.request rejected"),
+      expect.objectContaining({ message: "backend said no" })
     );
   });
 

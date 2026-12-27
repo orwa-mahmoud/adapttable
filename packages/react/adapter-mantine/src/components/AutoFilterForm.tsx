@@ -1,4 +1,5 @@
 import {
+  listFilterValues,
   useBooleanFilterWidget,
   useFilterOptions,
   useRangeFilterWidget,
@@ -9,15 +10,14 @@ import {
   type FilterDef,
   type FilterFormSource,
   filterLabel,
-  filterOpLabel,
+  filterOpOptions,
   type FilterTypeRegistry,
-  type FilterValue,
   type FilterWidget,
   FilterWidgetField,
-  joinRelativeToken,
-  RELATIVE_PRESET_LABEL_KEYS,
-  RELATIVE_PRESETS,
-  splitRelativeToken,
+  headerFilterBooleanOptions,
+  OVERLAY_LAYER,
+  relativeTokenEditor,
+  scalarFilterText,
   type TableLabels,
   type TableSource,
 } from "@adapttable/react/adapter";
@@ -41,8 +41,11 @@ import { ChecklistFilter } from "./ChecklistFilter";
  */
 const FILTER_LABEL_STYLES = { label: { marginBottom: 16 } };
 
-/** Above the filter popover (`zIndex={10050}`) so a Select is clickable. */
-const FILTER_COMBOBOX_PROPS = { withinPortal: true, zIndex: 10051 } as const;
+/** Above the filter popover, so a Select is clickable. */
+const FILTER_COMBOBOX_PROPS = {
+  withinPortal: true,
+  zIndex: OVERLAY_LAYER.list,
+} as const;
 
 /**
  * Props for `AutoFilterForm`.
@@ -60,16 +63,6 @@ export interface AutoFilterFormProps<TRow> {
   registry?: FilterTypeRegistry;
 }
 
-/** A scalar filter value as input text (`""` when unset). */
-const asText = (value: FilterValue): string =>
-  value == null ? "" : String(value);
-
-/** A multi-select value as an array, tolerating a scalar from the URL. */
-const asList = (value: FilterValue): string[] => {
-  if (value == null || value === "") return [];
-  return Array.isArray(value) ? value : [String(value)];
-};
-
 /** Preset select + optional N for last/next. Stores the token. */
 function RelativeTokenField({
   labels,
@@ -80,9 +73,7 @@ function RelativeTokenField({
   value: string;
   onValue: (next: string) => void;
 }>) {
-  "use no memo";
-  const { preset, n } = splitRelativeToken(value);
-  const counted = preset === "last" || preset === "next";
+  const editor = relativeTokenEditor(value, labels);
   return (
     <>
       <Select
@@ -90,25 +81,22 @@ function RelativeTokenField({
         comboboxProps={FILTER_COMBOBOX_PROPS}
         style={{ flex: "1 1 8.5rem", minWidth: "8.5rem" }}
         aria-label={labels.opRelative}
-        data={RELATIVE_PRESETS.map((p) => ({
-          value: p,
-          label: labels[RELATIVE_PRESET_LABEL_KEYS[p]],
-        }))}
-        value={preset}
+        data={editor.options}
+        value={editor.preset}
         onChange={(next) => {
-          const found = RELATIVE_PRESETS.find((p) => p === next);
-          if (found) onValue(joinRelativeToken(found, n));
+          // Choosing the shown window again deselects it, which stores nothing.
+          if (next) onValue(editor.writePreset(next));
         }}
       />
-      {counted && (
+      {editor.counted && (
         <NumberInput
           size="sm"
           hideControls
           min={1}
           style={{ flex: "0 0 4.5rem", width: "4.5rem" }}
           aria-label={labels.value}
-          value={n}
-          onChange={(next) => onValue(joinRelativeToken(preset, Number(next)))}
+          value={editor.n}
+          onChange={(next) => onValue(editor.writeCount(next))}
         />
       )}
     </>
@@ -128,16 +116,8 @@ function RangeField<TRow>({
   source: FilterFormSource<TRow>;
   labels: Required<TableLabels>;
 }>) {
-  "use no memo";
   const { label, ops, opLabelKeys, inputType, arity, op, setOp, a, b, write } =
     useRangeFilterWidget(def, source);
-  const data = ops.map((value) => ({
-    value,
-    label: filterOpLabel(
-      labels,
-      opLabelKeys[value as keyof typeof opLabelKeys]
-    ),
-  }));
   const handleOp = (value: string | null) => {
     const next = ops.find((choice) => choice === value);
     setOp(next);
@@ -206,7 +186,7 @@ function RangeField<TRow>({
           aria-label={`${label} ${labels.operator}`}
           data-adapttable-part="filter-operator"
           placeholder={labels.operator}
-          data={data}
+          data={filterOpOptions(ops, opLabelKeys, labels)}
           value={op ?? null}
           onChange={handleOp}
         />
@@ -230,7 +210,6 @@ function BooleanControl<TRow>({
   source: FilterFormSource<TRow>;
   labels: Required<TableLabels>;
 }>) {
-  "use no memo";
   const { label, choice, write } = useBooleanFilterWidget(def, source);
   return (
     <Select
@@ -240,14 +219,10 @@ function BooleanControl<TRow>({
       wrapperProps={{ "data-adapttable-part": "filter-field" }}
       comboboxProps={FILTER_COMBOBOX_PROPS}
       data-adapttable-part="filter-select"
-      data={[
-        { value: "", label: labels.boolAny },
-        { value: "true", label: labels.boolTrue },
-        { value: "false", label: labels.boolFalse },
-      ]}
+      data={headerFilterBooleanOptions(labels)}
       value={choice}
       onChange={(next) => {
-        if (next === "" || next === "true" || next === "false") write(next);
+        write(next === "true" || next === "false" ? next : "");
       }}
       allowDeselect={false}
     />
@@ -263,7 +238,6 @@ function SelectControl<TRow>({
   source: FilterFormSource<TRow>;
   labels: Required<TableLabels>;
 }>) {
-  "use no memo";
   const label = filterLabel(def);
   const { options, loading } = useFilterOptions(def);
   const data = loading
@@ -278,7 +252,7 @@ function SelectControl<TRow>({
       comboboxProps={FILTER_COMBOBOX_PROPS}
       data-adapttable-part="filter-select"
       data={data}
-      value={asText(source.extra[def.key])}
+      value={scalarFilterText(source.extra[def.key])}
       onChange={(next) => source.setExtra(def.key, next ?? "")}
       allowDeselect={false}
     />
@@ -292,10 +266,15 @@ function SelectControl<TRow>({
 function MultiSelectControl<TRow>({
   def,
   source,
-}: Readonly<{ def: FilterDef<TRow>; source: FilterFormSource<TRow> }>) {
-  "use no memo";
+  labels,
+}: Readonly<{
+  def: FilterDef<TRow>;
+  source: FilterFormSource<TRow>;
+  labels: Required<TableLabels>;
+}>) {
   const label = filterLabel(def);
   const { options, loading } = useFilterOptions(def);
+  const chosen = listFilterValues(source.extra[def.key]);
   return (
     <MultiSelect
       size="sm"
@@ -308,7 +287,11 @@ function MultiSelectControl<TRow>({
       hidePickedOptions={false}
       maxDropdownHeight={240}
       data={options}
-      value={asList(source.extra[def.key])}
+      value={chosen}
+      // An empty filter lets every row through, and says so.
+      placeholder={
+        chosen.length === 0 ? (def.placeholder ?? labels.filterAll) : undefined
+      }
       onChange={(values) => source.setExtra(def.key, values)}
       disabled={loading}
       rightSection={loading ? <Loader size="xs" /> : undefined}
@@ -326,13 +309,8 @@ function TextFilterField<TRow>({
   source: FilterFormSource<TRow>;
   labels: Required<TableLabels>;
 }>) {
-  "use no memo";
   const { label, ops, opLabelKeys, op, value, needsValue, write } =
     useTextFilterWidget(def, source);
-  const data = ops.map((choice) => ({
-    value: choice,
-    label: filterOpLabel(labels, opLabelKeys[choice]),
-  }));
   return (
     <Stack gap="md" data-adapttable-part="filter-field">
       <Input.Label size="sm">{label}</Input.Label>
@@ -343,7 +321,7 @@ function TextFilterField<TRow>({
           style={{ flex: "0 0 8.5rem", width: "8.5rem" }}
           aria-label={`${label} ${labels.operator}`}
           data-adapttable-part="filter-operator"
-          data={data}
+          data={filterOpOptions(ops, opLabelKeys, labels)}
           value={op}
           onChange={(next) => {
             const found = ops.find((choice) => choice === next);
@@ -428,8 +406,6 @@ export function FilterFields({
   registry,
   widgets,
 }: Readonly<FilterFieldsProps>) {
-  // Every field reads the live source, so a cache would miss on each change.
-  "use no memo";
   return (
     <Stack gap="lg">
       {defs.map((def) => (
@@ -462,7 +438,6 @@ export function AutoFilterForm<TRow>({
   labels,
   registry = defaultFilterRegistry,
 }: Readonly<AutoFilterFormProps<TRow>>) {
-  "use no memo";
   return (
     <FilterFields
       defs={defs}

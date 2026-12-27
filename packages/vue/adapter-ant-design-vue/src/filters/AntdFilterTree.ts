@@ -2,7 +2,9 @@ import {
   type FilterTreeBuilderProps,
   FilterTreeChrome,
   type FilterTreeSlots,
+  type PopupLayer,
   useFilterTreeModel,
+  usePopupLayer,
   withProps,
 } from "@adapttable/vue/adapter";
 import {
@@ -19,25 +21,32 @@ import {
   type VNodeChild,
 } from "vue";
 
-import AntdInput from "../controls/AntdInput.vue";
 import AntdSelect from "../controls/AntdSelect.vue";
 import { antdButton } from "../controls/button";
+import { antdValueField } from "../controls/valueField";
 
-const controls: FilterTreeSlots<VNodeChild> = {
+/** A text of the builder, in the library's own type. */
+const caption = (text: string, part: string, className?: string): VNodeChild =>
+  h(
+    TypographyText,
+    { class: className, "data-adapttable-part": part },
+    { default: () => text }
+  );
+const fieldLabel = (control: {
+  readonly label: string;
+  readonly labelClassName?: string;
+}): VNodeChild =>
+  caption(control.label, "filter-label", control.labelClassName);
+
+const treeControls = (
+  layer: () => PopupLayer
+): FilterTreeSlots<VNodeChild> => ({
   Select: (control) =>
     h(
       FormItem,
       { class: control.fieldClassName, "data-adapttable-part": "filter-field" },
       {
-        label: () =>
-          h(
-            TypographyText,
-            {
-              class: control.labelClassName,
-              "data-adapttable-part": "filter-label",
-            },
-            { default: () => control.label }
-          ),
+        label: () => fieldLabel(control),
         default: () =>
           h(AntdSelect, {
             value: control.value,
@@ -46,6 +55,7 @@ const controls: FilterTreeSlots<VNodeChild> = {
             "aria-label": control.label,
             "data-adapttable-part": control.part,
             onChange: control.onChange,
+            ...layer(),
           }),
       }
     ),
@@ -54,24 +64,19 @@ const controls: FilterTreeSlots<VNodeChild> = {
       FormItem,
       { class: control.fieldClassName, "data-adapttable-part": "filter-field" },
       {
-        label: () =>
-          h(
-            TypographyText,
-            {
-              class: control.labelClassName,
-              "data-adapttable-part": "filter-label",
-            },
-            { default: () => control.label }
-          ),
+        label: () => fieldLabel(control),
         default: () =>
-          h(AntdInput, {
-            value: control.value,
-            type: control.type,
-            class: control.className,
-            "aria-label": control.label,
-            "data-adapttable-part": "filter-input",
-            onChange: control.onChange,
-          }),
+          antdValueField(
+            {
+              value: control.value,
+              type: control.type,
+              class: control.className,
+              "aria-label": control.label,
+              "data-adapttable-part": "filter-input",
+              onChange: control.onChange,
+            },
+            layer()
+          ),
       }
     ),
   Button: (control) =>
@@ -102,20 +107,17 @@ const controls: FilterTreeSlots<VNodeChild> = {
             { key: "query" },
             {
               header: () =>
-                h(
-                  TypographyText,
-                  {
-                    class: control.summaryClassName,
-                    "data-adapttable-part": "filter-tree-summary",
-                  },
-                  { default: () => control.label }
+                caption(
+                  control.label,
+                  "filter-tree-summary",
+                  control.summaryClassName
                 ),
               default: () => control.children,
             }
           ),
       }
     ),
-};
+});
 
 const treeProps = {
   defs: null,
@@ -129,6 +131,7 @@ const treeProps = {
 const AntdFilterTreePresentation = defineComponent(
   (props: FilterTreeBuilderProps<unknown>) => {
     const model = useFilterTreeModel(() => props);
+    const controls = treeControls(usePopupLayer());
     return () => FilterTreeChrome({ model: model.value, controls });
   },
   {

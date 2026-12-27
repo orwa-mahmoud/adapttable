@@ -64,7 +64,6 @@ class HeaderNote {}
       [data]="rows"
       [columns]="columns()"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile()"
     />
   `,

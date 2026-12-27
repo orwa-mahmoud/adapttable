@@ -1,4 +1,5 @@
 import { type ConfirmRequest, createMemoryAdapter } from "@adapttable/core";
+import { resetDevWarnings } from "@adapttable/core/binding";
 import { resolveLabels } from "@adapttable/core/locale";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -17,6 +18,8 @@ import { computedColumn } from "../src/columns/computed";
 import {
   cellSpan,
   collapsibleColumnGroups,
+  columnGroups,
+  columnLayout,
   extraRows,
   fitColumns,
   multiSort,
@@ -27,6 +30,7 @@ import {
 import { rowActions, rowActionsModelKey } from "../src/features/rowActions";
 import { rowPinning } from "../src/features/rowPinning";
 import type { TableFeature } from "../src/features/tableFeature";
+import { urlState } from "../src/features/urlState";
 import {
   COLUMN_RESIZE_MODEL,
   rowPinningModelKey,
@@ -34,6 +38,7 @@ import {
 import { rowActionControls } from "../src/rows/rowActionControls";
 import { useRowMutations } from "../src/rows/rowMutations";
 import { useRowPinning } from "../src/rows/rowPinning";
+import { COLLAPSIBLE_GROUPS_WITHOUT_FEATURE } from "../src/useDataTable";
 import { useDataTableShell } from "../src/useDataTableShell";
 const rows = [
   { id: "a", team: "blue", amount: 2 },
@@ -54,7 +59,6 @@ function shell(features: readonly TableFeature<Row>[]) {
       columns,
       rowKey: (row: Row) => row.id,
       features: current,
-      urlSync: false,
     })
   );
   if (!table) throw new Error("scope did not run");
@@ -86,7 +90,6 @@ describe("optional headless factories", () => {
         data: rows,
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         stickyHeader: true,
         stickyTop: 12,
       })
@@ -102,7 +105,6 @@ describe("optional headless factories", () => {
         data: rows,
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         stickyHeader: true,
         stickyTop: 12,
         maxHeight: 240,
@@ -139,13 +141,74 @@ describe("optional headless factories", () => {
         rowKey: (row: Row) => row.id,
         columns: [{ key: "group", header: "Both", children: columns }],
         features: [collapsibleColumnGroups()],
-        urlSync: false,
         onColumnLayoutChange: change,
       })
     );
     table!.table.layout.value.toggleColumnGroup("group");
     expect(table!.table.layout.value.state.collapsedGroups).toContain("group");
     scope.stop();
+  });
+  it("warns when collapsibleColumnGroups is set without the feature", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const mount = async (features: readonly TableFeature<Row>[]) => {
+      resetDevWarnings();
+      warn.mockClear();
+      const scope = effectScope();
+      scope.run(() =>
+        useDataTableShell({
+          data: rows,
+          rowKey: (row: Row) => row.id,
+          columns: [{ key: "group", header: "Both", children: columns }],
+          features,
+          collapsibleColumnGroups: true,
+        })
+      );
+      await nextTick();
+      scope.stop();
+      return warn.mock.calls.map(([message]) => String(message));
+    };
+    expect(await mount([])).toContain(
+      `[adapttable] ${COLLAPSIBLE_GROUPS_WITHOUT_FEATURE}`
+    );
+    expect(await mount([collapsibleColumnGroups()])).not.toContain(
+      `[adapttable] ${COLLAPSIBLE_GROUPS_WITHOUT_FEATURE}`
+    );
+    warn.mockRestore();
+  });
+  it("draws no group toggle, and says why, when nothing keeps which groups are closed", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    resetDevWarnings();
+    const mount = async (features: readonly TableFeature<Row>[]) => {
+      warn.mockClear();
+      const scope = effectScope();
+      const table = scope.run(() =>
+        useDataTableShell({
+          data: rows,
+          rowKey: (row: Row) => row.id,
+          columns: [{ key: "group", header: "Both", children: columns }],
+          features,
+          collapsibleColumnGroups: true,
+        })
+      );
+      await nextTick();
+      const groups = (table?.table.headerPlan.value ?? [])
+        .flat()
+        .flatMap((cell) => (cell.kind === "group" ? [cell.cell] : []));
+      scope.stop();
+      return {
+        collapsible: groups.map((cell) => cell.collapsible),
+        warned: warn.mock.calls.map(([message]) => String(message)),
+      };
+    };
+    const message = `[adapttable] ${COLLAPSIBLE_GROUPS_WITHOUT_FEATURE}`;
+    const grouped = await mount([columnGroups()]);
+    expect(grouped.collapsible).toEqual([false]);
+    expect(grouped.warned).toContain(message);
+    resetDevWarnings();
+    const laidOut = await mount([columnGroups(), columnLayout()]);
+    expect(laidOut.collapsible).toEqual([true]);
+    expect(laidOut.warned).not.toContain(message);
+    warn.mockRestore();
   });
   it("cell spans omit covered cells and extra rows inflate spans", () => {
     const test = shell([
@@ -258,9 +321,7 @@ describe("optional headless factories", () => {
         data: rows,
         columns,
         rowKey: (row: Row) => row.id,
-        features: [rowPinning()],
-        urlAdapter: adapter,
-        urlKey: "left",
+        features: [urlState({ key: "left", adapter: adapter }), rowPinning()],
       })
     )!;
     const model = table.state.get(rowPinningModelKey<Row>()).value!;
@@ -358,11 +419,12 @@ describe("rendering helpers", () => {
 
 describe("lifetime and adapter controls", () => {
   it("anchors resize handles without replacing pinned header positioning", () => {
-    const test = shell([]);
+    const layout = columnLayout();
+    const test = shell([layout]);
     expect(
       required(test.table.desktop.value.headers[0]).attrs.style
     ).not.toMatchObject({ position: "relative" });
-    test.current.value = [resizableColumns()];
+    test.current.value = [layout, resizableColumns()];
     expect(
       required(test.table.desktop.value.headers[0]).attrs.style
     ).toMatchObject({ position: "relative" });
@@ -370,7 +432,7 @@ describe("lifetime and adapter controls", () => {
     expect(
       required(test.table.desktop.value.headers[0]).attrs.style
     ).toMatchObject({ position: "sticky" });
-    test.current.value = [];
+    test.current.value = [layout];
     expect(
       required(test.table.desktop.value.headers[0]).resizeAttrs
     ).toBeUndefined();
@@ -381,6 +443,33 @@ describe("lifetime and adapter controls", () => {
       required(test.table.desktop.value.headers[1]).attrs.style
     ).not.toMatchObject({ position: "relative" });
     test.scope.stop();
+  });
+  it("announces the width a key gave a column", () => {
+    const test = shell([resizableColumns()]);
+    const attrs = test.table.state
+      .get(COLUMN_RESIZE_MODEL)
+      .value!.attrs("team", "Resize Team")!;
+    const node = document.createElement("table");
+    node.innerHTML = "<thead><tr><th><span></span></th></tr></thead>";
+    document.body.append(node);
+    vi.spyOn(
+      node.querySelector("th")!,
+      "getBoundingClientRect"
+    ).mockReturnValue({ width: 150 } as DOMRect);
+    (attrs.onKeydown as (event: unknown) => void)({
+      currentTarget: node.querySelector("span")!,
+      key: "ArrowRight",
+      preventDefault: vi.fn(),
+    });
+    const { table } = test.table;
+    expect(table.statusAnnouncement.value).toBe(
+      table.labels.value.columnResized({
+        column: "Team",
+        width: table.layout.value.state.widths.team!,
+      })
+    );
+    test.scope.stop();
+    node.remove();
   });
   it("resizableColumns removes pending drag listeners and invalidates old handles", () => {
     let pending: FrameRequestCallback | undefined;
@@ -481,8 +570,8 @@ describe("lifetime and adapter controls", () => {
           data: rows,
           columns,
           rowKey: (row: Row) => row.id,
-          urlAdapter: adapter,
           features: [
+            urlState({ adapter: adapter }),
             rowPinning(),
             resizableColumns(),
             rowActions<Row>([], { onAddRow: () => undefined }),
@@ -518,13 +607,12 @@ describe("suspended feature resources", () => {
     let table: ReturnType<typeof useDataTableShell<Row>> | undefined;
     const Child = {
       setup() {
-        table = useDataTableShell({
+        table = useDataTableShell<Row>(() => ({
           data: rows,
           columns,
-          rowKey: (row: Row) => row.id,
-          features,
-          urlAdapter: adapter,
-        });
+          rowKey: (row) => row.id,
+          features: [urlState({ adapter }), ...features.value],
+        }));
         return () => h("div", "Table");
       },
     };
@@ -589,6 +677,7 @@ describe("current commands and boundaries", () => {
     const old = vi.fn();
     const latest = vi.fn();
     const test = shell([
+      columnLayout(),
       rowActions<Row>([{ key: "open", label: "Open", onClick: old }], {
         onDeleteRow: vi.fn(),
         onDuplicateRow: vi.fn(),
@@ -604,6 +693,7 @@ describe("current commands and boundaries", () => {
     click?.(required(rows[0]));
     expect(old).toHaveBeenCalledWith(required(rows[0]));
     test.current.value = [
+      columnLayout(),
       rowActions<Row>([{ key: "open", label: "Open", onClick: latest }]),
     ];
     click?.(required(rows[1]));

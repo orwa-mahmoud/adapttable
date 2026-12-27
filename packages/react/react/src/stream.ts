@@ -40,6 +40,7 @@ export {
   type StreamSocketEvent,
 } from "@adapttable/core";
 export { type RowPatchStreamStatus } from "@adapttable/core";
+export type { RowPatchUpdater } from "@adapttable/core/stream";
 export { openRowPatchStream } from "@adapttable/core/stream";
 export { parseRowPatchFrame } from "@adapttable/core/stream";
 export { isStreamLive, isStreamSettled } from "@adapttable/core/stream";

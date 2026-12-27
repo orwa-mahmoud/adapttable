@@ -3,6 +3,8 @@ import {
   createMenuNavigation,
   mergeVueAttrs,
   rowActionContent,
+  rowActionIconOnly,
+  type RowActionsControlProps,
   scheduleTick,
   useScopeActivity,
   withProps,
@@ -21,12 +23,12 @@ import {
 
 import NuxtButton from "./controls/NuxtButton.vue";
 import NuxtManagedPopover from "./controls/NuxtManagedPopover";
-import type { RowActionsControlProps } from "./rowActionsSlot";
 
 const actionProps = {
   controls: null,
   layout: null,
   label: null,
+  dir: null,
   classNames: null,
 } satisfies Record<keyof RowActionsControlProps<unknown>, unknown>;
 
@@ -121,7 +123,17 @@ const NuxtRowActionsPresentation = /*#__PURE__*/ defineComponent(
               actionAttrs(action)
             ),
           },
-          () => action.label
+          {
+            default: () => action.label,
+            ...(rowActionIconOnly(action)
+              ? {
+                  leading: () =>
+                    h("span", { "aria-hidden": "true" }, [
+                      rowActionContent(action),
+                    ]),
+                }
+              : {}),
+          }
         )
       );
       const menuTrigger = h(
@@ -192,7 +204,11 @@ const NuxtRowActionsPresentation = /*#__PURE__*/ defineComponent(
                   as: "div",
                   role: "menu",
                   "aria-label": props.label,
-                  class: "adapttable-nuxt-row-menu",
+                  "data-adapttable-part": "row-actions-list",
+                  class: [
+                    "adapttable-nuxt-row-menu",
+                    props.classNames.rowActionsList,
+                  ],
                   ui: { body: "adapttable-nuxt-row-menu-body" },
                   onKeydown: keydown,
                 },

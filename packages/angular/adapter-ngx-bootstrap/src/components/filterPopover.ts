@@ -1,7 +1,10 @@
 /** ngx-bootstrap's anchored, backdrop-free filter overlay. */
 import {
+  AdaptComposingKeys,
+  AdaptPanelFocus,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
+  isComposingKey,
 } from "@adapttable/angular/adapter";
 import { NgTemplateOutlet } from "@angular/common";
 import {
@@ -15,9 +18,29 @@ import {
   viewChild,
 } from "@angular/core";
 import { PopoverDirective } from "ngx-bootstrap/popover";
+import { PositioningService } from "ngx-bootstrap/positioning";
 
 import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
-import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
+import { followBootstrapPane } from "./bootstrapPopoverGeometry";
+import { keepRemovedContentInside } from "./removedContent";
+
+/** The space a card keeps to the edge of the viewport, with its own frame. */
+const RESERVE = 48;
+
+/** Whether the room under the trigger is too short for a usable card. */
+function shortBelow(anchor: HTMLElement | undefined): boolean {
+  const viewport = anchor?.ownerDocument.defaultView;
+  if (!anchor || !viewport) return false;
+  const room = viewport.innerHeight - anchor.getBoundingClientRect().bottom;
+  return room - RESERVE < 160;
+}
+
+/** Whether the card has more room above its trigger, and needs it. */
+function opensAbove(anchor: HTMLElement): boolean {
+  const { top, bottom } = anchor.getBoundingClientRect();
+  const height = anchor.ownerDocument.defaultView?.innerHeight ?? 0;
+  return shortBelow(anchor) && top > height - bottom;
+}
 
 /**
  * The kit owns placement, outside-click dismissal and Escape handling. The
@@ -28,7 +51,12 @@ import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
  */
 @Component({
   selector: "adapt-filter-popover",
-  imports: [NgTemplateOutlet, PopoverDirective],
+  imports: [
+    AdaptComposingKeys,
+    AdaptPanelFocus,
+    NgTemplateOutlet,
+    PopoverDirective,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -54,12 +82,16 @@ import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
     <ng-template #content>
       <div
         #card
+        adaptComposingKeys
+        adaptPanelFocus
         data-ngx-bootstrap-part="filters-popover"
         [style.max-height.px]="availableHeight()"
         style="display: flex; flex-direction: column; overflow: hidden; width: 340px; max-width: 100%"
         (click)="keepRemovedContentInside($event)"
         [attr.dir]="p.dir ?? 'ltr'"
         [attr.data-dir]="p.dir ?? 'ltr'"
+        role="dialog"
+        [attr.aria-label]="p.labels.filters"
       >
         <header data-ngx-bootstrap-part="filters-header">
           <h3 data-ngx-bootstrap-part="filters-title">
@@ -69,6 +101,7 @@ import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
             }}
           </h3>
           <button
+            data-adapttable-part="filters-clear"
             class="btn btn-outline-secondary btn-sm"
             type="button"
             data-ngx-bootstrap-part="filters-clear"
@@ -88,9 +121,10 @@ import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
           style="flex: none; display: flex; justify-content: flex-end; padding-block-start: 12px"
         >
           <button
+            data-adapttable-part="filters-done"
             class="btn btn-primary btn-sm"
             type="button"
-            (click)="p.onClose()"
+            (click)="done()"
           >
             {{ p.labels.filtersDone }}
           </button>
@@ -105,21 +139,18 @@ export class AdaptFilterPopover {
     input.required<FilterOverlaySlotProps<TemplateRef<unknown>>>();
   protected readonly overlayContainer = injectBootstrapOverlayContainer();
   private readonly popover = viewChild.required(PopoverDirective);
+  /** The popover's own placement: the directive provides one for itself. */
+  private readonly positioning = viewChild.required("anchor", {
+    read: PositioningService,
+  });
   private readonly anchor =
     viewChild.required<ElementRef<HTMLElement>>("anchor");
   private readonly card = viewChild<ElementRef<HTMLElement>>("card");
   private readonly viewportSpace = injectPopoverSpace({
     origin: () => this.anchor()?.nativeElement,
     open: () => this.props().open,
-    reserve: 48,
-    allowAbove: () => {
-      const origin = this.anchor()?.nativeElement;
-      const viewport = origin?.ownerDocument.defaultView;
-      return (
-        viewport != null &&
-        viewport.innerHeight - origin.getBoundingClientRect().bottom - 48 < 160
-      );
-    },
+    reserve: RESERVE,
+    allowAbove: () => shortBelow(this.anchor()?.nativeElement),
   });
   protected readonly availableHeight = computed(() =>
     Math.min(560, this.viewportSpace())
@@ -131,34 +162,18 @@ export class AdaptFilterPopover {
       const pane =
         this.card()?.nativeElement.closest<HTMLElement>("popover-container");
       if (!this.props().open || !pane) return;
+      const anchor = this.anchor().nativeElement;
+      // Left to itself the library goes to the side with the largest free
+      // area, beside the trigger too. The card has the height of one side, so
+      // it says which.
       this.availableHeight();
-      const viewport = pane.ownerDocument.defaultView;
-      const fit = () =>
-        fitBootstrapPopoverHorizontally(pane, {
-          anchor: this.anchor().nativeElement,
-          dir: this.props().dir,
-        });
-      fit();
-      const resize =
-        typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
-      resize?.observe(pane);
-      // ngx-bootstrap can write a new native transform without resizing.
-      let nativeTransform = pane.style.transform;
-      const placement = new MutationObserver(() => {
-        if (pane.style.transform === nativeTransform) return;
-        nativeTransform = pane.style.transform;
-        fit();
+      this.positioning().position({
+        element: pane,
+        target: anchor,
+        attachment: opensAbove(anchor) ? "top" : "bottom",
+        appendToBody: false,
       });
-      placement.observe(pane, { attributes: true, attributeFilter: ["style"] });
-      viewport?.addEventListener("resize", fit);
-      viewport?.addEventListener("scroll", fit, true);
-      cleanup(() => {
-        resize?.disconnect();
-        placement.disconnect();
-        viewport?.removeEventListener("resize", fit);
-        viewport?.removeEventListener("scroll", fit, true);
-        pane.style.translate = "";
-      });
+      cleanup(followBootstrapPane(pane, { anchor, dir: this.props().dir }));
     });
     afterRenderEffect((cleanup) => {
       const { open } = this.props();
@@ -168,7 +183,7 @@ export class AdaptFilterPopover {
       if (!open) return;
       const document = this.anchor().nativeElement.ownerDocument;
       const keydown = (event: KeyboardEvent): void => {
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && !isComposingKey(event)) {
           this.restoreFocus = true;
           overlay.hide();
         }
@@ -187,22 +202,23 @@ export class AdaptFilterPopover {
       ? anchor.ownerDocument.querySelector(selector)
       : anchor.parentElement;
     const window = container?.querySelector("popover-container");
-    window?.setAttribute("role", "dialog");
-    window?.setAttribute("aria-label", this.props().labels.filters);
+    // The card inside is the dialog; the library's own box only places it.
+    window?.setAttribute("role", "presentation");
   }
 
-  protected keepRemovedContentInside(event: MouseEvent): void {
-    // The bubbling path still includes this surface if an inside action
-    // removes its target. Preserve that inside press before ngx-bootstrap's
-    // document listener checks the target's current containment.
-    if (event.target instanceof Node && !event.target.isConnected)
-      event.stopPropagation();
-  }
+  protected readonly keepRemovedContentInside: (event: MouseEvent) => void =
+    keepRemovedContentInside;
 
   protected closed(): void {
     if (this.props().open) this.props().onClose();
     if (this.restoreFocus)
       this.anchor().nativeElement.querySelector("button")?.focus();
     this.restoreFocus = false;
+  }
+
+  /** Done goes away with the card, so the focus goes back to the button. */
+  protected done(): void {
+    this.restoreFocus = true;
+    this.props().onClose();
   }
 }

@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Declarative filters — `@adapttable/ngx-bootstrap/filters`.
  *
@@ -18,6 +19,7 @@ import {
   FILTER_POPOVER,
   filterEngineForDeclared,
   type FilterPanelOptions,
+  FILTERS_CONTROL,
   FILTERS_FORM,
   type FilterWidget,
   slotRender,
@@ -27,6 +29,7 @@ import {
   AdaptFilterChips,
   AdaptFilterDrawer,
   AdaptFilterPopover,
+  AdaptFiltersControl,
   AdaptFiltersForm,
   booleanFilterWidget,
   checklistFilterWidget,
@@ -46,6 +49,7 @@ function drawFilters(
   ): AdaptTableFeature =>
     withFilterWidgets(
       extendFeature(feature(defs, options), [
+        slotRender(FILTERS_CONTROL, () => AdaptFiltersControl),
         slotRender(FILTERS_FORM, () => AdaptFiltersForm),
         slotRender(FILTER_POPOVER, () => AdaptFilterPopover),
         slotRender(FILTER_DRAWER, () => AdaptFilterDrawer),

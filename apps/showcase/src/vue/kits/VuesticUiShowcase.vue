@@ -1,15 +1,25 @@
 <script setup lang="ts">
 import { DataTable } from "@adapttable/vuestic-ui";
+import { cards } from "@adapttable/vuestic-ui/cards";
 import { columnMenu } from "@adapttable/vuestic-ui/column-menu";
 import { densityChooser } from "@adapttable/vuestic-ui/density";
 import { fullscreen } from "@adapttable/vuestic-ui/fullscreen";
+import { search } from "@adapttable/vuestic-ui/search";
 import { selection } from "@adapttable/vuestic-ui/selection";
+import { urlState } from "@adapttable/vuestic-ui/url-state";
 import { defineComponent, h, watchEffect } from "vue";
 import { useColors, VaButton, VaChip } from "vuestic-ui";
 
 import type { Order } from "../workspace/data";
 import KitShowcase from "./KitShowcase.vue";
-const features = [columnMenu(), densityChooser(), fullscreen()];
+const features = [
+  urlState({ key: "kit-vuestic-ui-orders" }),
+  search(),
+  cards(),
+  columnMenu(),
+  densityChooser(),
+  fullscreen(),
+];
 const statusColor = {
   Review: "warning",
   Ready: "success",

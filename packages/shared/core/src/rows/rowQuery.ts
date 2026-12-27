@@ -8,8 +8,10 @@ import type { SortableValue } from "../contracts/columns";
 import type { SortLevel } from "../contracts/query";
 import { cellSortReader } from "../engine/cellValue";
 import { engineSearchText } from "../engine/searchText";
+import { NO_SORT } from "../sort/sortLevels";
 import { stableKey } from "../utils/stableKey";
 import type { IncrementalViewConfig } from "./incremental";
+import { everyTest, type RowTest, rowTest } from "./rowTest";
 
 export function definedConfigPatch<TRow>(
   patch: Partial<IncrementalViewConfig<TRow>>
@@ -24,20 +26,32 @@ export function definedConfigPatch<TRow>(
   return defined;
 }
 
-export function queryConfigFingerprint<TRow>(
+/** Whether two configurations keep the same rows in the same order. */
+export function sameQuery<TRow>(
+  before: IncrementalViewConfig<TRow>,
+  after: IncrementalViewConfig<TRow>
+): boolean {
+  return (
+    queryStateFingerprint(before) === queryStateFingerprint(after) &&
+    // The callback text of the columns is the long part, and one column list
+    // read twice gives one answer.
+    (before.columns === after.columns ||
+      stableKey(columnValueInputs(before.columns)) ===
+        stableKey(columnValueInputs(after.columns)))
+  );
+}
+
+function queryStateFingerprint<TRow>(
   config: IncrementalViewConfig<TRow>
 ): string {
   return stableKey({
     search: config.search ?? "",
     extra: config.extra ?? {},
     filterTree: config.filterTree ?? null,
-    sortBy: config.sortBy ?? null,
-    sortDir: config.sortDir ?? null,
     sortLevels: (config.sortLevels ?? []).map((level) => ({
       key: level.key,
       dir: level.dir,
     })),
-    columns: columnValueInputs(config.columns),
     locale: config.locale ?? null,
     hasFilterFn: config.filterFn !== undefined,
     hasFilterTreeFn: config.filterTreeFn !== undefined,
@@ -45,46 +59,44 @@ export function queryConfigFingerprint<TRow>(
   });
 }
 
-export function hasFilter<TRow>(config: IncrementalViewConfig<TRow>): boolean {
-  return (
-    Boolean(searchTerm(config)) ||
-    config.filterFn !== undefined ||
-    (config.filterTree !== undefined && config.filterTreeFn !== undefined)
-  );
-}
-
 /** The levels the query sorts by, outermost first; empty when it does not sort. */
 export function sortLevels<TRow>(
   config: IncrementalViewConfig<TRow>
 ): readonly SortLevel[] {
-  if (config.sortLevels && config.sortLevels.length > 0) {
-    return config.sortLevels;
-  }
-  return config.sortBy && config.sortDir
-    ? [{ key: config.sortBy, dir: config.sortDir }]
-    : [];
+  return config.sortLevels ?? NO_SORT;
 }
 
 export function searchTerm<TRow>(config: IncrementalViewConfig<TRow>): string {
   return config.search?.trim().toLowerCase() ?? "";
 }
 
+/** Whether a row passes `config`'s extra filters and filter tree. */
+export function filterTest<TRow>(
+  config: Pick<
+    IncrementalViewConfig<TRow>,
+    "filterFn" | "extra" | "filterTreeFn" | "filterTree"
+  >
+): RowTest<TRow> {
+  const { filterTree } = config;
+  return everyTest([
+    rowTest(config.filterFn, config.extra ?? {}),
+    filterTree && rowTest(config.filterTreeFn, filterTree),
+  ]);
+}
+
 /**
  * Whether a row passes `config`'s search, extra filters and filter tree. The
- * term and the callbacks are read once, not once per row.
+ * term, the filter values and the callbacks are read once, not once per row.
  */
 export function rowMatcher<TRow>(
   config: IncrementalViewConfig<TRow>
-): (row: TRow) => boolean {
+): RowTest<TRow> {
   const term = searchTerm(config);
   const project = config.getSearchText ?? engineSearchText;
-  const { filterFn, filterTree, filterTreeFn } = config;
-  const extra = config.extra ?? {};
-  return (row) => {
-    if (term && !project(row).toLowerCase().includes(term)) return false;
-    if (filterFn && !filterFn(row, extra)) return false;
-    return !filterTree || !filterTreeFn || filterTreeFn(row, filterTree);
-  };
+  return everyTest([
+    term ? (row) => project(row).toLowerCase().includes(term) : undefined,
+    filterTest(config),
+  ]);
 }
 
 /**

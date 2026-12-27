@@ -1,17 +1,7 @@
 import type { Attrs } from "@adapttable/vue";
-import { useElementRef } from "@adapttable/vue/adapter";
-import { BCard, BCardBody } from "bootstrap-vue-next";
-import {
-  type ComponentPublicInstance,
-  type CSSProperties,
-  defineComponent,
-  h,
-  mergeProps,
-  type PropType,
-  shallowRef,
-} from "vue";
-
-import { isElementRef } from "../controls/ref";
+import { useControlRoot } from "@adapttable/vue/adapter";
+import { BCard, BCardBody, BCardFooter, BCardHeader } from "bootstrap-vue-next";
+import { type CSSProperties, defineComponent, h, mergeProps } from "vue";
 
 /** The actual BootstrapVue Next card root remains the semantic row and measurement target. */
 export const BvnCard = defineComponent(
@@ -19,15 +9,7 @@ export const BvnCard = defineComponent(
     props: { readonly attrs: Attrs; readonly bodyStyle?: CSSProperties },
     { slots, attrs }
   ) => {
-    const control = shallowRef<ComponentPublicInstance>();
-    useElementRef(
-      () => {
-        const target: unknown = control.value?.$el;
-        if (target == null) return null;
-        return target instanceof HTMLElement ? target : null;
-      },
-      () => (isElementRef(props.attrs.ref) ? props.attrs.ref : undefined)
-    );
+    const control = useControlRoot(() => props.attrs);
     return () => {
       const incoming = mergeProps(props.attrs, attrs);
       const nativeAttrs = Object.fromEntries(
@@ -46,25 +28,38 @@ export const BvnCard = defineComponent(
           ref: control,
         },
         {
-          default: () =>
+          // BootstrapVue Next's own header and footer, when the caller fills them.
+          default: () => [
+            slots.header
+              ? h(
+                  BCardHeader,
+                  { class: "adapttable-bootstrap-vue-next-card-header" },
+                  { default: slots.header }
+                )
+              : null,
             h(
               BCardBody,
               {
                 class: "adapttable-bootstrap-vue-next-card-body",
                 style: props.bodyStyle,
               },
-              slots
+              { default: slots.default }
             ),
+            slots.footer
+              ? h(
+                  BCardFooter,
+                  { class: "adapttable-bootstrap-vue-next-card-footer-bar" },
+                  { default: slots.footer }
+                )
+              : null,
+          ],
         }
       );
     };
   },
   {
     name: "BvnCard",
-    props: {
-      attrs: { type: Object as PropType<Attrs> },
-      bodyStyle: { type: Object as PropType<CSSProperties | undefined> },
-    },
+    props: ["attrs", "bodyStyle"],
     inheritAttrs: false,
   }
 );

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createSSRApp, h, nextTick } from "vue";
 import { renderToString, type SSRContext } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { grouping } from "../src/grouping";
 import { rowDetail } from "../src/row-detail";
@@ -23,9 +24,9 @@ function app(mobile: boolean) {
       ],
       columns: [{ key: "name" }, { key: "team" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: mobile,
       features: [
+        cards(),
         selection({ selectedIds: ["a"] }),
         grouping("team"),
         rowDetail<Row>((row) => h("p", `Details for ${row.name}`)),

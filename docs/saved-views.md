@@ -12,11 +12,11 @@ A view captures **every parameter the table keeps in its URL**: search, the
 find-in-table query, the multi-sort chain, page and page size, the simple
 filters and the advanced filter tree, ordered grouping keys (`groupBy`),
 session aggregation overrides (`groupAgg`), formula columns, and the
-[pivot configuration](./pivot.md) — plus, when their URL hooks are wired, the
-whole column layout (order, hidden, pinned, widths, user-renamed column names,
-collapsed column groups), pinned rows, density and which groups are
-collapsed. The parts that take longest to
-rebuild by hand are exactly the parts worth capturing.
+[pivot configuration](./pivot.md) and the density picked with
+`densityChooser()` — plus, when their URL hooks are wired, the whole column
+layout (order, hidden, pinned, widths, user-renamed column names, collapsed
+column groups), pinned rows and which groups are collapsed. The parts that take
+longest to rebuild by hand are exactly the parts worth capturing.
 
 ## Managing the list
 
@@ -32,13 +32,43 @@ const { views, save, apply, remove, rename, move, setDefault, defaultView } =
 `rename(from, to)` keeps the view's place in the list, and refuses a name that
 is already taken — silently merging two views is how a rename loses one.
 `move(name, -1 | 1)` steps a view through the list and stops at either end
-rather than wrapping. `setDefault(name)` marks the view the table opens with;
-naming the same view again clears it, and only one view can ever hold it.
+rather than wrapping. `setDefault(name)` marks one view as the
+default, which the panel labels; naming the same view again clears it, and only
+one view can ever hold it. The mark opens nothing by itself: the hook returns
+the marked view as `defaultView`, and your code decides when to
+`apply(defaultView.name)`.
 Rename, move, set-default and delete all refuse a view this reader does not own,
 so the panel's disabled controls and the hook agree.
 
 Every operation is a no-op on a name that is not there, so a management UI
 cannot get the list into a state the table will not accept.
+
+### When a change is not kept
+
+The list shows a change at once, before the store has answered. When the store
+rejects it, or the browser's storage refuses it, the hook returns the reason as
+`error`, and the change is gone at the next load:
+
+```tsx
+const { reload, error } = useSavedViews({ storageKey: "people-views", store });
+
+const notice =
+  error === undefined ? null : (
+    <p role="alert">
+      Your last change to the views was not saved.
+      <button onClick={reload}>Load the list again</button>
+    </p>
+  );
+```
+
+A list that could not be loaded sets `error` too. The next change or load that
+succeeds clears it.
+
+The toolbar menu says it for you: while there is an `error`, one line above the
+save row reads "Saved views could not be updated" (`labels.savedViewsError`),
+in the kit's error text and announced to a screen reader. The
+[management panel](#the-management-panel) says the same when you pass it the
+`error`. The store's own reason is never shown.
 
 ## Views outliving the table that saved them
 
@@ -103,7 +133,8 @@ const views = useSavedViews({
 The store is asked for **one view at a time**, never the whole list: sending
 the list back would overwrite whatever other people changed between the load
 and the save. A store that cannot be reached leaves the list empty rather than
-throwing into a render — the table still works, the views simply are not there.
+throwing into a render — the table still works, the views simply are not there,
+and [`error`](#when-a-change-is-not-kept) says why.
 
 One gesture can be more than one write. Switching the default saves **two**
 views — the one that gains the flag and the one that loses it — because a
@@ -176,9 +207,13 @@ import { SavedViewsPanel } from "@adapttable/mantine";
   onMove={move}
   onSetDefault={setDefault}
   onRemove={remove}
+  error={error}
   footer={<span>Upgraded on load: Legacy view (v1)</span>}
 />;
 ```
+
+`error` is the one `useSavedViews` returns: while it is set, the panel shows and
+announces "Saved views could not be updated" under the views.
 
 `footer` puts anything of yours inside the card, under the list — a note about
 where the views came from, a link to your own docs. Outside the card a line
@@ -188,7 +223,8 @@ The panel is a card with a title, and each view is one row inside it. The row
 has a single primary action: **applying a view is clicking its name**, which is
 the widest target on the row and the thing a reader wants nine times out of
 ten. Rename, move up, move down, set-default and delete are icons in a compact
-cluster at the end of the line, each with its own localized accessible name.
+cluster at the end of the line, each named for the view it acts on in the
+table's language, such as "Delete view: Overdue".
 `SavedViewRowControl` describes one of them and `SavedViewControlKey` names
 which — an adapter maps over `controls` rather than hand-writing five buttons,
 so no kit can render four of them or put them in a different order.
@@ -201,14 +237,17 @@ already on screen, and Escape abandons the edit without changing anything.
 
 The card names four parts for styling and testing: `saved-views-panel` and
 `saved-views-title` on the card, `saved-view-row` on each view, and
-`saved-views-footer` on your note.
+`saved-views-footer` on your note. The line about a change that was not kept is
+`views-error`, as in the menu.
 
 ## Example
 
 ```tsx
 // Needs your kit's provider once at the root (e.g. <MantineProvider>).
 import { DataTable } from "@adapttable/mantine"; // or mui, chakra, antd, radix, base-ui, shadcn, unstyled
+import { urlState } from "@adapttable/mantine/url-state";
 import { columnMenu } from "@adapttable/mantine/column-menu";
+import { filters } from "@adapttable/mantine/filters";
 import { savedViews } from "@adapttable/mantine/saved-views";
 
 interface Person {
@@ -265,7 +304,12 @@ export function PeopleTable() {
         { key: "status", filter: { type: "multiSelect", options: "auto" } },
         { key: "salary", filter: "numberRange", sortable: true },
       ]}
-      features={[columnMenu(), savedViews({ storageKey: "people-views" })]}
+      features={[
+        urlState(),
+        columnMenu(),
+        filters([]),
+        savedViews({ storageKey: "people-views" }),
+      ]}
     />
   );
 }
@@ -314,7 +358,7 @@ The hook returns `UseSavedViewsResult`: `views`, `save`, `apply`, `remove`,
 
 - **SSR-safe**: stored views hydrate in an effect after mount (no
   hydration mismatch); blocked storage is tolerated.
-- With `urlSync={false}` the menu captures and applies the table's
+- Without `urlState()` the menu captures and applies the table's
   IN-MEMORY state — the address bar never changes and foreign query
   params are never touched (`apply` writes only params the table owns).
 
@@ -330,10 +374,11 @@ The hook returns `UseSavedViewsResult`: `views`, `save`, `apply`, `remove`,
   // views.remove("Active EU")
   ```
 
-- Column layout, density, pinned rows and collapsed groups are part of a
-  view only when they live in the URL (wire `useColumnLayoutUrlState`,
-  `useDensityUrlState`, `useRowPinningUrlState`, `useGroupCollapseUrlState`);
-  the localStorage-backed layout from `useColumnLayoutStorageState` is not
+- Column layout and collapsed groups are part of a view only when they live in
+  the URL (wire `useColumnLayoutUrlState`, `useGroupCollapseUrlState`), and so
+  is a density you control (`useDensityUrlState`). Pinned rows are part of it
+  when `rowPinning()` holds them itself, or when your own state is wired with
+  `useRowPinningUrlState`. The localStorage-backed layout from `useColumnLayoutStorageState` is not
   captured.
 - Views are local to the browser by default. Pass `storage` to persist them
   elsewhere; a full or denied storage degrades gracefully — the in-memory

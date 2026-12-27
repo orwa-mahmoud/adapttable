@@ -1,6 +1,6 @@
 # Angular row and column spanning
 
-`cellSpan(getCellSpan, appearance?)` lets an origin cell cover adjacent
+`cellSpan(getCellSpan, { appearance? })` lets an origin cell cover adjacent
 rows or columns. Covered cells are omitted from the rendered grid. The
 callback sees visual body order, which matters when rows are pinned.
 
@@ -25,7 +25,6 @@ interface Person {
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features"
-      [urlSync]="false"
     />
   `,
 })
@@ -52,8 +51,7 @@ export class TeamSpans {
 ```
 
 Use the NG-ZORRO root and `/cell-span` entry together for its rendering.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Callback contract
 

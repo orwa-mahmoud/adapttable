@@ -2,7 +2,7 @@ import {
   FillHandleChrome,
   type FillHandleChromeProps,
 } from "@adapttable/vue/adapter";
-import { defineComponent, h, mergeProps, type PropType } from "vue";
+import { defineComponent, h, mergeProps } from "vue";
 
 /** Pointer affordance only; the binding supplies the accessible keyboard fill action. */
 export const VuesticFillHandle = defineComponent(
@@ -43,28 +43,6 @@ export const VuesticFillHandle = defineComponent(
     }),
   {
     name: "VuesticFillHandle",
-    props: {
-      focus: {
-        type: Object as PropType<Omit<FillHandleChromeProps, "slots">["focus"]>,
-      },
-      windowIndex: {
-        type: Number as PropType<
-          Omit<FillHandleChromeProps, "slots">["windowIndex"]
-        >,
-      },
-      col: {
-        type: Number as PropType<Omit<FillHandleChromeProps, "slots">["col"]>,
-      },
-      firstRowIndex: {
-        type: Number as PropType<
-          Omit<FillHandleChromeProps, "slots">["firstRowIndex"]
-        >,
-      },
-      className: {
-        type: String as PropType<
-          Omit<FillHandleChromeProps, "slots">["className"]
-        >,
-      },
-    },
+    props: ["focus", "windowIndex", "col", "firstRowIndex", "className"],
   }
 );

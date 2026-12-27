@@ -12,9 +12,10 @@ import {
   useServerData,
 } from "@adapttable/react";
 import { flattenColumns, flattenFeatures } from "@adapttable/react/adapter";
-import type { TableFeature } from "@adapttable/react/features";
+import { type TableFeature, urlState } from "@adapttable/react/features";
 
 import type {
+  HarnessAddressProps,
   HarnessProps,
   KitFeatureFactories,
   ReactKitDefinition,
@@ -34,6 +35,16 @@ function definedPatch(
   return Object.fromEntries(
     Object.entries(entries).filter(([, value]) => value !== undefined)
   );
+}
+
+/** A test's props without the address, which `urlState()` holds. */
+function withoutAddress<TProps extends HarnessAddressProps>({
+  urlAdapter: _urlAdapter,
+  urlSync: _urlSync,
+  urlKey: _urlKey,
+  ...rest
+}: TProps): Omit<TProps, keyof HarnessAddressProps> {
+  return rest;
 }
 
 /** Copy a test's feature options onto the feature the harness composed. */
@@ -462,6 +473,12 @@ export function composeTestFeatures<TRow>(
   features: KitFeatureFactories
 ): TableFeature<TRow>[] {
   const next = [...flattenFeatures(props.features ?? [])];
+  // Every kit table under test draws its cards on a phone and a search field.
+  if (!hasId(next, "cards")) next.push(features.cards());
+  if (!hasId(next, "search")) next.push(features.search());
+  if (props.urlSync !== false && !hasId(next, "url-state")) {
+    next.push(urlState({ key: props.urlKey, adapter: props.urlAdapter }));
+  }
   bridgeFilterProps(props, features, next);
   bridgeToolbarProps(props, features, next);
   bridgeBarProps(props, features, next);
@@ -505,8 +522,9 @@ export function reactKitUnderTest(
       numberExtraKeys,
       arrayExtraKeys,
       data,
-      ...rest
+      ...table
     } = props;
+    const rest = withoutAddress(table);
     // The keys a host derives from the filters it hands the table.
     const keys = serverFilterKeys({
       columns: leafColumns(props.columns),
@@ -542,7 +560,12 @@ export function reactKitUnderTest(
     if (props.onQueryChange !== undefined || props.total !== undefined) {
       return <ServerTable {...props} />;
     }
-    return <Table {...props} features={composeTestFeatures(props, features)} />;
+    return (
+      <Table
+        {...withoutAddress(props)}
+        features={composeTestFeatures(props, features)}
+      />
+    );
   }
   return { ...definition, DataTable };
 }

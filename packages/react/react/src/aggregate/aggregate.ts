@@ -1,9 +1,15 @@
 /**
  * The React face of the neutral `aggregate` helper.
  */
-import { type AggregateOptions, type AggregateSpec } from "@adapttable/core";
+
+import {
+  type AggregateOptions,
+  type AggregateSpec,
+  type ColumnMetadata,
+} from "@adapttable/core";
 import { aggregate as neutralAggregate } from "@adapttable/core/grouping";
 
+import type { ColumnDef } from "../columnDef";
 import type { SummaryRowFn } from "../props";
 
 /**
@@ -19,7 +25,13 @@ import type { SummaryRowFn } from "../props";
  */
 export function aggregate<TRow>(
   spec: AggregateSpec,
-  options: AggregateOptions<TRow> = {}
+  options: Omit<AggregateOptions<TRow>, "columns"> & {
+    /**
+     * The table's columns, so values resolve through `sortValue` exactly as
+     * sorting and grouping do. They also tell the mapper its row type.
+     */
+    columns?: readonly ColumnDef<TRow>[] | readonly ColumnMetadata<TRow>[];
+  } = {}
 ): SummaryRowFn<TRow> {
   // Same object, one narrower declaration: every value the neutral helper
   // produces is a string, a number or whatever a custom aggregator returned,

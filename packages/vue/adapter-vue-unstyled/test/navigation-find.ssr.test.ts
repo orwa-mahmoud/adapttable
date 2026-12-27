@@ -3,8 +3,10 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { findInTable } from "../src/find-in-table";
+import { urlState } from "../src/url-state";
 import { testUrlAdapter } from "./view-controls.helpers";
 
 interface Row {
@@ -37,9 +39,12 @@ describe("composed navigation and Find SSR", () => {
             data: [{ id: "row", name: "Needle" }],
             columns: [{ key: "name", header: "Name" }],
             rowKey: (row) => row.id,
-            urlAdapter: adapter,
             forceMobile: mobile,
-            features: findFirst ? [find, navigation] : [navigation, find],
+            features: [
+              urlState({ adapter: adapter }),
+              cards(),
+              findFirst ? [find, navigation] : [navigation, find],
+            ],
           }),
       });
       app.config.errorHandler = (error) => errors.push(error);

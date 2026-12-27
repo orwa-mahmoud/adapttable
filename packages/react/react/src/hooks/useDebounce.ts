@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+
+import { useChangedState } from "./useChangedState";
 
 /**
  * Debounce a rapidly-changing value. The returned value only updates
@@ -12,12 +14,12 @@ import { useEffect, useState } from "react";
  * @public
  */
 export function useDebounce<T>(value: T, delay = 300): T {
-  const [debounced, setDebounced] = useState<T>(value);
+  const [debounced, setDebounced] = useChangedState<T>(value);
 
   useEffect(() => {
     const id = setTimeout(() => setDebounced(value), delay);
     return () => clearTimeout(id);
-  }, [value, delay]);
+  }, [value, delay, setDebounced]);
 
   return debounced;
 }

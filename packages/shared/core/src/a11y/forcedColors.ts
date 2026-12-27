@@ -34,14 +34,16 @@ export interface ContrastRules {
   readonly css: string;
 }
 
-/** Ranks, in the order the rules must cascade. */
-export const RANK = {
-  selection: 1,
-  find: 2,
-  edit: 3,
-  panel: 4,
-  base: 9,
-} as const;
+/**
+ * Ranks, in the order the rules must cascade. Each is a number of its own: a
+ * bundler keeps a block that reads a property when its module loads, whether a
+ * table uses the block or not.
+ */
+export const SELECTION_RANK = 1;
+export const FIND_RANK = 2;
+export const EDIT_RANK = 3;
+const PANEL_RANK = 4;
+const BASE_RANK = 9;
 
 /** Forced-colours frames for the named parts. */
 export function framedParts(parts: readonly string[], extra = ""): string {
@@ -55,9 +57,19 @@ export function framedParts(parts: readonly string[], extra = ""): string {
 }`;
 }
 
+/** A feature's block that frames the named parts, then adds `rest`. */
+/* @__NO_SIDE_EFFECTS__ */
+export function framedRules(
+  rank: number,
+  parts: readonly string[],
+  rest: string
+): ContrastRules {
+  return { rank, css: framedParts(parts) + rest };
+}
+
 /* @__NO_SIDE_EFFECTS__ */
 export function panelRules(...parts: readonly string[]): ContrastRules {
-  return { rank: RANK.panel, css: framedParts(parts) };
+  return framedRules(PANEL_RANK, parts, "");
 }
 
 /**
@@ -67,7 +79,7 @@ export function panelRules(...parts: readonly string[]): ContrastRules {
  * @public
  */
 export const BASE_CONTRAST_RULES: ContrastRules = {
-  rank: RANK.base,
+  rank: BASE_RANK,
   css: `[aria-invalid="true"]:not([data-cell-match]):not([data-cell-match-current]) {
   outline: 2px double currentColor;
   outline-offset: -2px;

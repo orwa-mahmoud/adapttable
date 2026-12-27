@@ -32,7 +32,7 @@ describe("table engine row patch ancestry", () => {
       data: PEOPLE,
       columns: COLUMNS,
       rowKey: byId,
-      defaults: { sortBy: "displayName", sortDir: "asc" },
+      defaults: { sortLevels: [{ key: "displayName", dir: "asc" }] },
       filterFn,
     });
     const selectedIds = ["1", "3"];

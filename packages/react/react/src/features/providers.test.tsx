@@ -1,5 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
-import { type ReactNode, useEffect, useState } from "react";
+import { memo, type ReactNode, useEffect, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -174,10 +174,12 @@ describe("FeatureProviders", () => {
   });
 
   // A factory is normally called inline in the host's render, so it returns a
-  // NEW feature object every time. That must not reach the tree as a new
-  // component type — React would remount it and a drag in flight would die.
+  // NEW feature object every time, around the one component its module holds.
+  // The new object must not remount it, or a drag in flight would die.
   it("does not remount when a factory is called again with the same options", () => {
     const log: string[] = [];
+    const { provider } = publishing("counter", COUNTER, 1, log);
+    const counter = (): TableFeature => ({ id: "counter", provider });
     function Host() {
       const [, force] = useState(0);
       return (
@@ -185,9 +187,7 @@ describe("FeatureProviders", () => {
           <button type="button" onClick={() => force((n) => n + 1)}>
             rerender
           </button>
-          <FeatureProviders
-            props={resolved([publishing("counter", COUNTER, 1, log)])}
-          >
+          <FeatureProviders props={resolved([counter()])}>
             <Readout />
           </FeatureProviders>
         </>
@@ -368,6 +368,37 @@ describe("FeatureSlot", () => {
       (node) => node.textContent
     );
     expect(texts).toEqual(["A:here", "B:here"]);
+  });
+
+  it("redraws a slot's reader only when what fills it changed", () => {
+    const drawLabel = ({ label }: { readonly label: string }) => (
+      <span data-testid="t-kept">{label}</span>
+    );
+    const drawOther = () => <span data-testid="t-kept">other</span>;
+    let reads = 0;
+    const Filled = memo(function Filled() {
+      reads += 1;
+      return String(useFeatureSlotFilled(TOOLBAR));
+    });
+    const tree = (render: typeof drawLabel) => (
+      <FeatureProviders
+        props={resolved([
+          { id: "kept", renders: [slotRender(TOOLBAR, render)] },
+        ])}
+      >
+        <FeatureSlot slot={TOOLBAR} props={{ label: "here" }} />
+        <Filled />
+      </FeatureProviders>
+    );
+    const { rerender } = render(tree(drawLabel));
+    expect(screen.getByTestId("t-kept")).toHaveTextContent("here");
+
+    rerender(tree(drawLabel));
+    expect(reads).toBe(1);
+
+    rerender(tree(drawOther));
+    expect(screen.getByTestId("t-kept")).toHaveTextContent("other");
+    expect(reads).toBe(2);
   });
 
   it("keeps a slot's fillers to the table that composed them", () => {

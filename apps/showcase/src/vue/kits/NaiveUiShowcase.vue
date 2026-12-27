@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { DataTable } from "@adapttable/naive-ui";
+import { cards } from "@adapttable/naive-ui/cards";
 import { densityChooser } from "@adapttable/naive-ui/density";
 import { fullscreen } from "@adapttable/naive-ui/fullscreen";
+import { search } from "@adapttable/naive-ui/search";
 import { selection } from "@adapttable/naive-ui/selection";
+import { urlState } from "@adapttable/naive-ui/url-state";
 import {
   arDZ,
   darkTheme,
@@ -15,7 +18,13 @@ import { h } from "vue";
 
 import type { Order } from "../workspace/data";
 import KitShowcase from "./KitShowcase.vue";
-const features = [densityChooser(), fullscreen()];
+const features = [
+  urlState({ key: "kit-naive-ui-orders" }),
+  search(),
+  cards(),
+  densityChooser(),
+  fullscreen(),
+];
 const statusType = {
   Review: "warning",
   Ready: "success",

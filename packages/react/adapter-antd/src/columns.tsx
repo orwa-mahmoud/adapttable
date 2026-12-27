@@ -7,33 +7,29 @@ import {
   ACTIONS_COLUMN_KEY,
   type AssemblyFns,
   type BodyCell,
+  CellContent,
   cellFlashAttr,
   cellHighlightStyle,
   cellsForRow,
   type CellSpanAppearance,
   cellSpanMark,
+  columnAriaSort,
   columnFlexShares,
-  columnGroupHeaderCaption,
   columnHeaderController,
-  columnResizeHandleProps,
   columnSelectLabel,
   columnSizeStyle,
   type ConfirmHandler,
   EXTRA_OVER_SPAN_STYLE,
   EXTRA_ROW_PARTS,
+  FeatureSlot,
   type FilterDef,
   filterDefForColumn,
   type FilterFormSource,
   type FilterTypeRegistry,
   type GridFocusState,
-  groupAggregateNode,
   type GroupCollapseState,
-  groupedHeaderAlign,
-  groupedHeaderChildRule,
-  groupedHeaderLabelStyle,
   type GroupingPanelState,
-  type HeaderGroupCell,
-  isColumnGroupSummaryKey,
+  isFromPopup,
   mergedCellStyle,
   pinnedSummaryRowId,
   type PinSide,
@@ -41,13 +37,16 @@ import {
   REORDER_COLUMN_WIDTH,
   resolveColumnHeader,
   resolveRowEditTrigger,
+  ROW_ACTIONS,
   type RowAction,
   type RowActionsLayout,
   type RowActionsRenderer,
   rowEditConflict,
   type RowReorderState,
   type SortDirection,
+  sortIndexOf,
   type SortLevel,
+  sortLevelOf,
   type TableLabels,
   type TreeEntry,
 } from "@adapttable/react/adapter";
@@ -57,29 +56,27 @@ import type {
   HTMLAttributes,
   KeyboardEvent,
   MouseEvent,
-  ReactElement,
   ReactNode,
 } from "react";
 
+import type { NestColumnGroups } from "./antdColumnGroupsKey";
+import type { AntdGroupRows } from "./antdRowWindowSlot";
 import {
-  OptionalColumnGroupToggle,
   OptionalColumnHeaderRename,
   OptionalColumnSelect,
-  OptionalEditableCell,
   OptionalFillHandle,
   OptionalFilterHeader,
-  OptionalGroupHeaderRow,
   OptionalRowEditActions,
   OptionalRowReorderHandle,
   OptionalTreeCell,
 } from "./components/featureSlots";
 import {
-  type AdaptTableGroupRow,
+  type AdaptTableExtraRow,
   type GroupedDataRecord,
   isAdaptTableExtraRow,
   isAdaptTableGroupRow,
 } from "./components/grouping";
-import { RowActionButtons } from "./components/RowActionButtons";
+import { stopClick, stopEnter } from "./components/headerEvents";
 
 /**
  * Map a logical pin side to antd's native physical `fixed` value. antd mirrors
@@ -135,41 +132,12 @@ function cellStyle(align: ColumnDef<unknown>["align"]): {
   return { style: { textAlign: logicalAlign(align) } };
 }
 
-/** Map our sort state onto antd's `sortOrder` for a column. */
+/** Map a column's sort direction onto antd's `sortOrder`. */
 function sortOrderFor(
-  columnKey: string,
-  sortBy: string | undefined,
-  sortDir: SortDirection | undefined
+  dir: SortDirection | undefined
 ): "ascend" | "descend" | null {
-  if (sortBy !== columnKey) return null;
-  return sortDir === "desc" ? "descend" : "ascend";
-}
-
-/** `aria-sort` for a sortable header — antd's `<Table>` doesn't emit it. */
-function ariaSortFor(
-  columnKey: string,
-  sortBy: string | undefined,
-  sortDir: SortDirection | undefined
-): "ascending" | "descending" | "none" {
-  if (sortBy !== columnKey) return "none";
-  return sortDir === "desc" ? "descending" : "ascending";
-}
-
-/** The column's direction within the multi-sort chain, if it has one. */
-function chainDir(
-  sortLevels: readonly SortLevel[],
-  key: string
-): SortDirection | undefined {
-  return sortLevels.find((level) => level.key === key)?.dir;
-}
-
-/** 1-based chain position for the header badge, or `undefined`. */
-function chainIndex(
-  sortLevels: readonly SortLevel[],
-  key: string
-): number | undefined {
-  const index = sortLevels.findIndex((level) => level.key === key);
-  return index === -1 ? undefined : index + 1;
+  if (dir === undefined) return null;
+  return dir === "desc" ? "descend" : "ascend";
 }
 
 /**
@@ -183,6 +151,7 @@ function SortIndexBadge({ index }: Readonly<{ index: number | undefined }>) {
   return (
     <Typography.Text
       aria-hidden="true"
+      data-adapttable-part="sort-index"
       style={{
         fontSize: "0.75em",
         verticalAlign: "super",
@@ -215,8 +184,7 @@ interface HeaderCellProps extends HTMLAttributes<HTMLElement> {
  */
 function headerCellProps<TRow>(
   column: ColumnDef<TRow>,
-  sortBy: string | undefined,
-  sortDir: SortDirection | undefined,
+  dir: SortDirection | undefined,
   sortIndex: number | undefined,
   hasResizeHandle: boolean,
   isPinned: boolean,
@@ -232,12 +200,14 @@ function headerCellProps<TRow>(
   if (!column.sortable) return { style };
   const props: HeaderCellProps = {
     style,
-    "aria-sort": ariaSortFor(column.key, sortBy, sortDir),
+    "aria-sort": columnAriaSort(column, dir),
     "data-sort-index": sortIndex,
   };
   if (onToggleSortLevel) {
     props.onClickCapture = (event: MouseEvent<HTMLElement>) => {
       if (!event.shiftKey) return;
+      // React hands on the events of a popover opened from the header too.
+      if (isFromPopup(event.currentTarget, event.target)) return;
       event.stopPropagation();
       onToggleSortLevel(column.key);
     };
@@ -246,6 +216,7 @@ function headerCellProps<TRow>(
     // stays antd's single sort).
     props.onKeyDownCapture = (event: KeyboardEvent<HTMLElement>) => {
       if (!event.shiftKey || event.key !== "Enter") return;
+      if (isFromPopup(event.currentTarget, event.target)) return;
       event.stopPropagation();
       event.preventDefault();
       onToggleSortLevel(column.key);
@@ -254,131 +225,12 @@ function headerCellProps<TRow>(
   return props;
 }
 
-/** Title for one antd group parent — label plus an optional collapse toggle. */
-function groupTitle(
-  cell: HeaderGroupCell,
-  labels: Required<TableLabels>,
-  onToggle?: (id: string) => void
-): ReactElement {
-  return (
-    <span style={groupedHeaderLabelStyle()}>
-      {onToggle ? (
-        <OptionalColumnGroupToggle
-          cell={cell}
-          labels={labels}
-          onToggle={onToggle}
-        />
-      ) : null}
-      {columnGroupHeaderCaption(cell)}
-    </span>
-  );
-}
-
-/**
- * Walk one depth of the group rows into antd parent columns.
- * Gap cells flatten; labelled cells nest their next depth (or the leaves).
- */
-function nestGroupLevel<TRow>(
-  rows: HeaderGroupCell[][],
-  leaves: TableColumnsType<TRow>,
-  depth: number,
-  start: number,
-  end: number,
-  titleFor: (cell: HeaderGroupCell) => ReactNode
-): TableColumnsType<TRow> {
-  if (depth >= rows.length) return leaves.slice(start, end);
-  const row = rows[depth]!;
-  const out: TableColumnsType<TRow> = [];
-  let col = 0;
-  for (const cell of row) {
-    const cellStart = col;
-    const cellEnd = col + cell.span;
-    col = cellEnd;
-    if (cellEnd <= start || cellStart >= end) continue;
-    // Clamp to the parent's range. A deeper row merges adjacent unlabelled
-    // cells across the boundaries above it — one gap can span several parents
-    // — so descending on the cell's own range would hand every one of those
-    // parents the whole span, and the leaves inside it would render once per
-    // parent.
-    const children = nestGroupLevel(
-      rows,
-      leaves,
-      depth + 1,
-      Math.max(cellStart, start),
-      Math.min(cellEnd, end),
-      titleFor
-    );
-    if (cell.label === null) {
-      out.push(...children);
-      continue;
-    }
-    // A collapsedRender / stub group has no child header to show — flatten
-    // so antd rowspans the title like an ungrouped leaf.
-    if (
-      children.length > 0 &&
-      children.every((child) =>
-        isColumnGroupSummaryKey(String(child.key ?? ""))
-      )
-    ) {
-      const leaf = children[0];
-      if (leaf) out.push({ ...leaf, title: titleFor(cell) });
-      continue;
-    }
-    out.push({
-      key: cell.key,
-      title: titleFor(cell),
-      children,
-      onHeaderCell: () => ({
-        "data-adapttable-part": "header-group-cell",
-        style: {
-          textAlign: groupedHeaderAlign(cell.align),
-          ...groupedHeaderChildRule(
-            "var(--ant-color-split, rgba(5, 5, 5, 0.06))"
-          ),
-        },
-      }),
-    });
-  }
-  return out;
-}
-
-/** How the column groups fold: collapse state, the toggle, per-group alignment. */
-interface GroupColumnsOptions {
-  readonly collapsedIds?: readonly string[];
-  readonly collapsible?: boolean;
-  readonly onToggle?: (id: string) => void;
-  readonly groups?: ReadonlyMap<
-    string,
-    { readonly align?: "start" | "center" | "end" }
-  >;
-}
-
-/**
- * Fold contiguous same-`group` leaves into antd's NATIVE grouped columns.
- * The core group-row model owns the ordering rules (adjacency-based, a
- * reorder splits the group), so the antd column tree always mirrors the
- * shared group-row model: labelled cells become parent columns with
- * `children`, unlabelled gap cells leave their leaves at the top level.
- */
-function groupColumns<TRow>(
-  headerRows: AssemblyFns<TRow>["groupedHeaderRows"],
-  columns: readonly ColumnDef<TRow>[],
-  leaves: TableColumnsType<TRow>,
-  labels: Required<TableLabels>,
-  grouping: GroupColumnsOptions = {}
-): TableColumnsType<TRow> {
-  const { collapsedIds = [], collapsible = false, onToggle, groups } = grouping;
-  const rows = headerRows(columns, collapsedIds, collapsible, groups);
-  if (!rows) return leaves;
-  return nestGroupLevel(rows, leaves, 0, 0, leaves.length, (cell) =>
-    groupTitle(cell, labels, onToggle)
-  );
-}
-
 /** Opt-in grouping chrome passed into {@link buildColumns} when armed. */
 export interface BuildColumnsGrouping {
   /** Whether the group is collapsed. */
   collapsed: GroupCollapseState;
+  /** What draws the group rows, brought by the grouping feature. */
+  rows: AntdGroupRows;
   /** Number of leaf data columns (for group-header colSpan). */
   dataColumnCount: number;
   /** Reveal the next page of groups, or of one group's rows. */
@@ -413,22 +265,18 @@ export interface BuildColumnsOptions<TRow> {
   rowActionsLayout?: RowActionsLayout;
   /** Host override for the actions cell. */
   renderRowActions?: RowActionsRenderer<TRow>;
-  /** Column key currently sorted by, if any. */
-  sortBy: string | undefined;
-  /** Direction for `sortBy`. */
-  sortDir: SortDirection | undefined;
   /** Confirmation gate a destructive action must pass. */
   confirm: ConfirmHandler;
   /** Resolved labels, every key filled. */
   labels: Required<TableLabels>;
   /** Opt-in editing bundle — omit and cells stay display-only. */
   editing?: EditableCellEditing<TRow>;
-  /** Current page rows (Tab advance); required when editing is set. */
-  rows?: readonly TRow[];
+  /** The rows Tab moves an editor through. */
+  rows: readonly TRow[];
   /** Interactive grouping drag state for the data-column headers. */
   groupingPanel?: GroupingPanelState;
   /** Row identity function. */
-  getRowId?: (row: TRow) => string;
+  getRowId: (row: TRow) => string;
   /** Per-column edge pinning (logical start/end), mapped to antd's native
    *  physical `fixed` via {@link antdFixed}. */
   pinned?: Readonly<Record<string, PinSide>>;
@@ -440,12 +288,14 @@ export interface BuildColumnsOptions<TRow> {
   getHeaderCellProps?: (column: ColumnDef<TRow>) => CellElementProps;
   /** Layout width mutator; enables a resize handle when provided. */
   setWidth?: (key: string, width: number) => void;
+  /** Says a width set with the arrow keys in the table's status region. */
+  announce?: (message: string) => void;
   /** Accepted-name mutator; enables direct rename when its feature slot exists. */
   onRenameColumn?: (key: string, name: string) => void;
   /** Per-column pixel widths from the layout state. */
   columnWidths?: Readonly<Record<string, number>>;
   /** Accessible label prefix for the resize handle. */
-  resizeLabel?: string;
+  resizeLabel: string;
   /** The active multi-sort chain (drives badges + chain-aware sort state). */
   sortLevels?: readonly SortLevel[];
   /** Shift-click chain toggler; provided only when `multiSort` is on. */
@@ -461,19 +311,25 @@ export interface BuildColumnsOptions<TRow> {
   rowReorder?: RowReorderState<TRow>;
   /** Data-leaf indexes from the binding, excluding native synthetic rows. */
   reorderIndices?: ReadonlyMap<string, number>;
+  /** Each row's place among the rows drawn, where antd counts otherwise. */
+  rowIndices?: ReadonlyMap<string, number>;
   /** Dataset offset of the first rendered row (page / virtual window). */
-  windowStart?: number;
+  windowStart: number;
   /** Per-row body cells so `onCell` can apply col/row spans. */
   cellsByRow?: ReadonlyMap<string, readonly BodyCell<TRow>[]>;
   /** Host-owned summary objects, keyed separately from data-row ids. */
-  pinnedSummaryTop?: readonly TRow[];
-  pinnedSummaryBottom?: readonly TRow[];
+  pinnedSummaryTop: readonly TRow[];
+  pinnedSummaryBottom: readonly TRow[];
   /** Spreadsheet merge paint; omit / `"merged"` is the default look. */
   cellSpanAppearance?: CellSpanAppearance;
   /** When true, group parents render a collapse toggle. */
   collapsibleColumnGroups?: boolean;
   /** The group-row planner the `columnGroups` feature supplies. */
   groupedHeaderRows: AssemblyFns<TRow>["groupedHeaderRows"];
+  /** Folds the leaves under those rows, brought by the same feature. */
+  nestColumnGroups?: NestColumnGroups;
+  /** The resize handle's wiring, which the `resizableColumns` feature supplies. */
+  columnResizeHandleProps: AssemblyFns<TRow>["columnResizeHandleProps"];
   /** Collapsed column-group ids from the layout. */
   collapsedColumnGroups?: readonly string[];
   /** Tree groups for the declared columns — header align lives here. */
@@ -512,11 +368,28 @@ export interface BuildColumnsOptions<TRow> {
  * @typeParam TRow - The row type.
  * @returns The antd column definitions.
  */
-/** Whether a group header should span every data column (no aggregates). */
-function groupSpansAll(group: AdaptTableGroupRow): boolean {
-  const cells = group.aggregateCells;
-  if (!cells) return true;
-  return Object.keys(cells).length === 0;
+/** antd's own active-item fill, on a cell inside the cell selection. */
+const SELECTED_CELL = {
+  background: "var(--ant-control-item-bg-active, rgba(0, 0, 0, 0.06))",
+};
+
+/** Props of the one cell an extra row has, across every data column. */
+function extraRowCell(
+  { extraKind, height }: AdaptTableExtraRow,
+  colSpan: number,
+  labels: Required<TableLabels>
+): Record<string, unknown> {
+  if (extraKind === "spacer") {
+    return { colSpan, style: { height, padding: 0 } };
+  }
+  const separator = extraKind === "separator";
+  return {
+    colSpan,
+    "data-adapttable-part": EXTRA_ROW_PARTS[extraKind].cell,
+    role: separator ? "separator" : undefined,
+    "aria-label": separator ? labels.rowSeparator : undefined,
+    style: EXTRA_OVER_SPAN_STYLE,
+  };
 }
 
 /** Cell props for a data column when grouping may produce synthetic rows. */
@@ -540,9 +413,7 @@ function groupedOnCell<TRow>(
   // and core's amber for a find hit, which is a browser convention rather than
   // a kit's choice.
   const styled = cellStyle(align);
-  const highlighted = cellHighlightStyle(focus, styled.style, {
-    background: "var(--ant-control-item-bg-active, rgba(0, 0, 0, 0.06))",
-  });
+  const highlighted = cellHighlightStyle(focus, styled.style, SELECTED_CELL);
   const base = {
     ...styled,
     ...focus,
@@ -550,70 +421,9 @@ function groupedOnCell<TRow>(
     "data-column-key": columnKey,
     ...(highlighted ? { style: highlighted } : {}),
   };
-  if (!grouping || !isAdaptTableGroupRow(record)) return base;
-  if (groupSpansAll(record)) {
-    if (columnIndex === 0) {
-      return { ...base, colSpan: grouping.dataColumnCount };
-    }
-    return { ...base, colSpan: 0 };
-  }
-  return base;
-}
-
-/** Normalize optional aggregate content to a ReactNode (never bare `false`). */
-function aggregateCellContent(value: ReactNode | undefined): ReactNode {
-  if (value == null || value === false) return null;
-  return value;
-}
-
-/** Render group-header cell content for a data column. */
-function renderGroupDataCell<TRow>(
-  column: ColumnDef<TRow>,
-  columnIndex: number,
-  record: AdaptTableGroupRow,
-  options: {
-    labels: Required<TableLabels>;
-    grouping?: BuildColumnsGrouping;
-  }
-): ReactNode {
-  let content: ReactNode = null;
-  if (groupSpansAll(record)) {
-    if (columnIndex === 0) {
-      content = (
-        <OptionalGroupHeaderRow
-          group={record}
-          labels={options.labels}
-          onToggle={() => options.grouping?.collapsed.toggle(record.key)}
-          onShowMore={options.grouping?.showMore}
-        />
-      );
-    }
-  } else if (columnIndex === 0) {
-    content = (
-      <OptionalGroupHeaderRow
-        group={record}
-        labels={options.labels}
-        onToggle={() => options.grouping?.collapsed.toggle(record.key)}
-        onShowMore={options.grouping?.showMore}
-        aggregate={
-          groupAggregateNode(
-            column,
-            record.aggregateCells?.[column.key],
-            record.aggregateOps
-          ) as ReactNode
-        }
-      />
-    );
-  } else {
-    content = aggregateCellContent(
-      groupAggregateNode(
-        column,
-        record.aggregateCells?.[column.key],
-        record.aggregateOps
-      ) as ReactNode
-    );
-  }
-  return content;
+  return grouping && isAdaptTableGroupRow(record)
+    ? grouping.rows.cell(base, columnKey, columnIndex, record, grouping)
+    : base;
 }
 
 /** Render a normal editable leaf cell. */
@@ -641,7 +451,7 @@ function renderLeafDataCell<TRow>(
         labels={options.labels}
         onToggle={options.tree?.toggle}
       >
-        <OptionalEditableCell
+        <CellContent
           editing={options.editing}
           row={record}
           column={column}
@@ -684,7 +494,14 @@ function renderDataCell<TRow>(
     return record.extraKind === "fullWidth" ? record.render?.() : null;
   }
   if (isAdaptTableGroupRow(record)) {
-    return renderGroupDataCell(column, columnIndex, record, options);
+    const { grouping, labels } = options;
+    return grouping?.rows.content(
+      column,
+      columnIndex,
+      record,
+      grouping,
+      labels
+    );
   }
   return renderLeafDataCell(column, record, index, options, columnIndex);
 }
@@ -702,6 +519,33 @@ function antdRecordId<TRow>(
   return getRowId(record);
 }
 
+/**
+ * A record's row number as the grid, find and the host count it: the pinned
+ * totals and the rows, without the headers, extras and spacers antd counts.
+ */
+export function drawnRowNumber<TRow>(
+  record: GroupedDataRecord<TRow>,
+  antdIndex: number,
+  rowIndices: ReadonlyMap<string, number> | undefined,
+  getRowId: (row: TRow) => string,
+  summaryTop: readonly TRow[],
+  summaryBottom: readonly TRow[]
+): number {
+  if (
+    !rowIndices ||
+    isAdaptTableExtraRow(record) ||
+    isAdaptTableGroupRow(record)
+  ) {
+    return antdIndex;
+  }
+  const top = summaryTop.indexOf(record);
+  if (top >= 0) return top;
+  const bottom = summaryBottom.indexOf(record);
+  if (bottom >= 0) return summaryTop.length + rowIndices.size + bottom;
+  const index = rowIndices.get(getRowId(record));
+  return index === undefined ? antdIndex : summaryTop.length + index;
+}
+
 export function buildColumns<TRow>({
   gridFocus,
   getHeaderCellProps,
@@ -709,19 +553,18 @@ export function buildColumns<TRow>({
   rowActions,
   rowActionsLayout,
   renderRowActions,
-  sortBy,
-  sortDir,
   confirm,
   labels,
   editing,
-  rows = [],
+  rows,
   groupingPanel,
-  getRowId = () => "",
+  getRowId,
   pinned,
   setWidth,
+  announce,
   onRenameColumn,
   columnWidths,
-  resizeLabel = "Resize column",
+  resizeLabel,
   sortLevels = [],
   onToggleSortLevel,
   grouping,
@@ -729,13 +572,16 @@ export function buildColumns<TRow>({
   tree,
   rowReorder,
   reorderIndices,
-  windowStart = 0,
+  rowIndices,
+  windowStart,
   cellsByRow,
-  pinnedSummaryTop = [],
-  pinnedSummaryBottom = [],
+  pinnedSummaryTop,
+  pinnedSummaryBottom,
   cellSpanAppearance,
   collapsibleColumnGroups,
   groupedHeaderRows,
+  nestColumnGroups,
+  columnResizeHandleProps,
   collapsedColumnGroups,
   columnGroups,
   onToggleColumnGroup,
@@ -758,6 +604,15 @@ export function buildColumns<TRow>({
     gridFocus,
     tree,
   };
+  const numberOf = (record: GroupedDataRecord<TRow>, antdIndex: number) =>
+    drawnRowNumber(
+      record,
+      antdIndex,
+      rowIndices,
+      getRowId,
+      pinnedSummaryTop,
+      pinnedSummaryBottom
+    );
   // Each flexible column's share, from the same rule every other kit uses.
   const flexShares = columnFlexShares({
     columns,
@@ -767,12 +622,8 @@ export function buildColumns<TRow>({
 
   const leaves: TableColumnsType<GroupedDataRecord<TRow>> = columns.map(
     (column, columnIndex) => {
-      // An active chain level supersedes the single sort for this column's
-      // caret and `aria-sort`, mirroring core's headless header cells.
-      const dir = chainDir(sortLevels, column.key);
-      const effectiveSortBy = dir ? column.key : sortBy;
-      const effectiveSortDir = dir ?? sortDir;
-      const sortIndex = chainIndex(sortLevels, column.key);
+      const dir = sortLevelOf(sortLevels, column.key)?.dir;
+      const sortIndex = sortIndexOf(sortLevels, column.key);
       const headerDef =
         headerFilters && filterSource
           ? filterDefForColumn(filterDefs ?? [], column.key)
@@ -780,7 +631,7 @@ export function buildColumns<TRow>({
       const caption = resolveColumnHeader(
         column,
         columnHeaderController(column, {
-          sortDir: effectiveSortDir,
+          sortDir: dir,
           sortIndex: typeof sortIndex === "number" ? sortIndex : undefined,
         })
       );
@@ -816,7 +667,12 @@ export function buildColumns<TRow>({
               />
             ) : null}
             {column.headerActions ? (
-              <span data-adapttable-part="header-actions">
+              <span
+                role="none"
+                data-adapttable-part="header-actions"
+                onClick={stopClick}
+                onKeyDown={stopEnter}
+              >
                 {column.headerActions}
               </span>
             ) : null}
@@ -826,7 +682,14 @@ export function buildColumns<TRow>({
                 {...columnResizeHandleProps(
                   column.key,
                   setWidth,
-                  `${resizeLabel}: ${columnLabel(column)}`
+                  `${resizeLabel}: ${columnLabel(column)}`,
+                  announce && {
+                    announce: {
+                      column: columnLabel(column),
+                      labels,
+                      say: announce,
+                    },
+                  }
                 )}
                 data-adapttable-part="resize-handle"
                 style={RESIZE_HANDLE_STYLE}
@@ -848,26 +711,16 @@ export function buildColumns<TRow>({
         // which is the one place this adapter can put per-column CSS.
         fixed: antdFixed(pinned?.[column.key]),
         sorter: column.sortable ? true : undefined,
-        sortOrder: column.sortable
-          ? sortOrderFor(column.key, effectiveSortBy, effectiveSortDir)
-          : undefined,
+        sortOrder: column.sortable ? sortOrderFor(dir) : undefined,
         showSorterTooltip: false,
         onCell: (record: GroupedDataRecord<TRow>, rowIndex?: number) => {
           if (isAdaptTableExtraRow(record)) {
-            if (columnIndex === 0) {
-              return {
-                colSpan: grouping?.dataColumnCount ?? columns.length,
-                "data-adapttable-part": EXTRA_ROW_PARTS[record.extraKind].cell,
-                role:
-                  record.extraKind === "separator" ? "separator" : undefined,
-                "aria-label":
-                  record.extraKind === "separator"
-                    ? labels.rowSeparator
-                    : undefined,
-                style: EXTRA_OVER_SPAN_STYLE,
-              };
-            }
-            return { colSpan: 0 };
+            if (columnIndex > 0) return { colSpan: 0 };
+            return extraRowCell(
+              record,
+              grouping?.dataColumnCount ?? columns.length,
+              labels
+            );
           }
           const grouped = groupedOnCell(
             column.key,
@@ -875,7 +728,7 @@ export function buildColumns<TRow>({
             column.align,
             grouping,
             record,
-            rowIndex,
+            rowIndex === undefined ? undefined : numberOf(record, rowIndex),
             gridFocus
           );
           if (isAdaptTableGroupRow(record) || !cellsByRow) return grouped;
@@ -894,10 +747,6 @@ export function buildColumns<TRow>({
             cell.rowSpan,
             cellSpanAppearance
           );
-          const focus =
-            gridFocus && rowIndex !== undefined
-              ? gridFocus.getCellPropsAt(rowIndex, columnIndex)
-              : {};
           return {
             ...grouped,
             colSpan: cell.colSpan,
@@ -907,14 +756,15 @@ export function buildColumns<TRow>({
             "data-pinned": pinned?.[column.key],
             "data-flash": cellFlashAttr(isCellFlashing, rowId, column.key),
             ...(mark ? { "data-cell-span": mark } : {}),
-            style: cellHighlightStyle(
-              focus,
-              { ...cellStyle(column.align).style, ...spanPaint },
-              {
-                background:
-                  "var(--ant-control-item-bg-active, rgba(0, 0, 0, 0.06))",
-              }
-            ),
+            // A cell that merges nothing keeps the style built above; a
+            // merged one paints its span under the same highlight.
+            style: spanPaint
+              ? cellHighlightStyle(
+                  grouped,
+                  { ...cellStyle(column.align).style, ...spanPaint },
+                  SELECTED_CELL
+                )
+              : grouped.style,
           };
         },
         onHeaderCell: () => {
@@ -923,8 +773,7 @@ export function buildColumns<TRow>({
           // place a header attribute can exist in this adapter.
           const head = headerCellProps(
             column,
-            effectiveSortBy,
-            effectiveSortDir,
+            dir,
             sortIndex,
             Boolean(setWidth),
             pinned?.[column.key] != null,
@@ -962,22 +811,27 @@ export function buildColumns<TRow>({
           _value: unknown,
           record: GroupedDataRecord<TRow>,
           index: number
-        ) => renderDataCell(column, columnIndex, record, index, cellOpts),
+        ) =>
+          renderDataCell(
+            column,
+            columnIndex,
+            record,
+            numberOf(record, index),
+            cellOpts
+          ),
       };
     }
   );
-  const cols = groupColumns(
-    groupedHeaderRows,
+  const headerRows = groupedHeaderRows(
     columns,
-    leaves as TableColumnsType<TRow>,
-    labels,
-    {
-      collapsedIds: collapsedColumnGroups,
-      collapsible: collapsibleColumnGroups,
-      onToggle: onToggleColumnGroup,
-      groups: columnGroups,
-    }
-  ) as TableColumnsType<GroupedDataRecord<TRow>>;
+    collapsedColumnGroups,
+    collapsibleColumnGroups,
+    columnGroups
+  );
+  const cols =
+    headerRows && nestColumnGroups
+      ? nestColumnGroups(headerRows, leaves, labels, onToggleColumnGroup)
+      : leaves;
 
   if (rowReorder) {
     const reorderFixed =
@@ -1072,13 +926,16 @@ export function buildColumns<TRow>({
               />
             )}
             {rowEdit.actions.length > 0 && (
-              <RowActionButtons
-                row={row}
-                actions={rowEdit.actions}
-                confirm={confirm}
-                labels={labels}
-                layout={rowActionsLayout}
-                render={renderRowActions}
+              <FeatureSlot
+                slot={ROW_ACTIONS}
+                props={{
+                  row,
+                  actions: rowEdit.actions,
+                  confirm,
+                  labels,
+                  layout: rowActionsLayout,
+                  render: renderRowActions,
+                }}
               />
             )}
           </div>

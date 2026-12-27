@@ -35,7 +35,6 @@ it("server-renders populated and empty genuine Nuxt management panels and a clos
             data: [{ id: "one" }],
             columns: [{ key: "id" }],
             rowKey: (row) => row.id,
-            urlSync: false,
             forceMobile: false,
             features: [savedViews({ storageKey: "nuxt-ssr", storage: null })],
           }),

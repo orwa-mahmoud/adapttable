@@ -1,14 +1,14 @@
 /** Live query inputs change the mounted kit while its data and features stay put. */
 import {
   ADAPTTABLE_URL_ADAPTER,
-  type AdaptTableFeature,
   type ColumnDef,
   createMemoryAdapter,
   type PaginationMode,
   type TableQueryHandler,
   type UrlStateAdapter,
 } from "@adapttable/angular";
-import { Component, signal } from "@angular/core";
+import { urlState } from "@adapttable/ng-bootstrap/url-state";
+import { Component, computed, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -40,11 +40,9 @@ const COLUMNS: ColumnDef<City>[] = [
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [features]="features"
+      [features]="features()"
       [defaults]="defaults()"
       [paginationMode]="paginationMode()"
-      [urlKey]="urlKey()"
-      [urlSync]="urlSync()"
       [forceMobile]="mobile()"
       [onViewChange]="notified"
     />
@@ -53,7 +51,9 @@ const COLUMNS: ColumnDef<City>[] = [
 class Host {
   readonly rows = CITIES;
   readonly columns = COLUMNS;
-  readonly features: readonly AdaptTableFeature[] = [];
+  readonly features = computed(() =>
+    this.urlSync() ? [urlState({ key: this.urlKey })] : []
+  );
   readonly rowKey = (row: City) => row.id;
   readonly defaults = signal({ limit: 2 });
   readonly paginationMode = signal<PaginationMode>("paged");
@@ -140,7 +140,9 @@ describe.each([
     const initial =
       "table.q=City&table.sortBy=name&table.sortDir=desc&table.page=2&table.limit=2&foreign=kept";
     const adapter = createMemoryAdapter(initial);
+    const setSearch = vi.spyOn(adapter, "setSearch");
     const { host, part, names, settle } = await mount(adapter, mobile);
+    expect(setSearch).not.toHaveBeenCalled();
     expect(names()).toEqual(["City 10", "City 09"]);
     expect(part("pager")?.textContent).toContain("Page 2 of 6");
     expect(part("load-more-button")).toBeNull();
@@ -150,6 +152,7 @@ describe.each([
     expect(names()).toEqual(["City 12", "City 11", "City 10", "City 09"]);
     expect(part("pager")).toBeNull();
     expect(adapter.getSearch()).toBe(initial);
+    expect(setSearch).not.toHaveBeenCalled();
     part("load-more-button")!.click();
     await settle();
     expect(names()).toEqual([
@@ -164,8 +167,7 @@ describe.each([
       page: 3,
       limit: 2,
       search: "City",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
     });
 
     // Infinite scroll wrote no page: paged resumes from the URL's page.

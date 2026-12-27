@@ -8,7 +8,14 @@ import {
   type SavedViewsControllerOptions,
   type SavedViewsState,
 } from "@adapttable/angular";
-import type { SavedViewsSlotProps } from "@adapttable/angular/adapter";
+import {
+  AdaptComposingKeys,
+  AdaptFieldEscape,
+  isComposingKey,
+  keepFocusNear,
+  savedViewsErrorText,
+  type SavedViewsSlotProps,
+} from "@adapttable/angular/adapter";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -25,7 +32,7 @@ import {
   BrnPopoverTrigger,
 } from "@spartan-ng/brain/popover";
 
-import { HlmButton, HlmInput } from "../helm/controls";
+import { HlmButton, HlmInput, HlmSeparator } from "../helm/controls";
 import { HlmPopoverLabel } from "../helm/popover";
 import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
 
@@ -36,20 +43,31 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
  */
 @Component({
   imports: [
+    AdaptComposingKeys,
+    AdaptFieldEscape,
     BrnPopover,
     HlmPopoverLabel,
     BrnPopoverContent,
     BrnPopoverTrigger,
     HlmButton,
     HlmInput,
+    HlmSeparator,
   ],
   selector: "adapt-saved-views-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: `
+    @media (max-width: 767px) {
+      button[data-adapttable-part="views-delete"] {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `
     @let l = props().labels;
     <div
       brnPopover
-      align="end"
+      [align]="'end'"
       [adaptHlmPopoverLabel]="l.savedViews"
       [state]="popover.open() ? 'open' : 'closed'"
       (stateChanged)="popover.setOpen($event === 'open')"
@@ -61,7 +79,8 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         #trigger
         brnPopoverTrigger
         type="button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
+        data-adapttable-part="views-button"
         data-spartan-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
@@ -71,17 +90,25 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
       </button>
       <ng-template brnPopoverContent>
         <div
+          adaptComposingKeys
           #panel
           class="at-spartan-surface at-spartan-popover"
           data-adapttable-kit="spartan"
+          data-adapttable-part="views-panel"
           data-spartan-part="views-panel"
           [style]="panelStyle()"
         >
           @for (view of views()?.views() ?? []; track view.name) {
-            <div data-spartan-part="views-row" [style]="rowStyle">
+            <div
+              data-adapttable-part="views-row"
+              data-spartan-part="views-row"
+              [style]="rowStyle"
+            >
               <button
                 adaptHlmButton
                 type="button"
+                data-adapttable-part="views-item"
+                style="flex: 1 1 auto; min-width: 0; justify-content: flex-start; text-align: start"
                 data-spartan-part="views-item"
                 (click)="apply(view.name)"
               >
@@ -90,32 +117,53 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
               <button
                 adaptHlmButton
                 type="button"
+                data-adapttable-part="views-delete"
                 data-spartan-part="views-delete"
                 [attr.aria-label]="l.deleteView + ': ' + view.name"
-                (click)="views()?.remove(view.name)"
+                [disabled]="view.readOnly === true"
+                (click)="remove(view.name)"
               >
                 ×
               </button>
             </div>
           }
-          <hr data-spartan-part="views-divider" />
           <div
+            adaptHlmSeparator
+            data-adapttable-part="views-divider"
+            data-spartan-part="views-divider"
+          ></div>
+          @if (errorText(); as text) {
+            <p
+              role="alert"
+              data-adapttable-part="views-error"
+              style="margin: 0; color: var(--at-spartan-destructive)"
+            >
+              {{ text }}
+            </p>
+          }
+          <div
+            data-adapttable-part="views-save-row"
             data-spartan-part="views-save-row"
             [style]="rowStyle"
             style="flex-wrap: wrap"
           >
             <input
               adaptHlmInput
+              data-adapttable-part="views-input"
               data-spartan-part="views-input"
               style="flex: 1 1 120px; min-inline-size: 120px"
               [attr.aria-label]="l.viewName"
               [attr.placeholder]="l.viewName"
               [value]="name()"
               (input)="name.set($any($event.target).value)"
+              [adaptFieldEscape]="name() !== ''"
+              (fieldEscape)="name.set('')"
+              (keydown.enter)="saveOnEnter($event)"
             />
             <button
               adaptHlmButton
               type="button"
+              data-adapttable-part="views-save"
               data-spartan-part="views-save"
               [disabled]="trimmed() === ''"
               (click)="save()"
@@ -152,6 +200,10 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected readonly trimmed = computed(() => this.name().trim());
   /** The views, once the props say where they are kept. */
   protected readonly views = signal<SavedViewsState | undefined>(undefined);
+  /** Said in the menu while the last change to the views was not kept. */
+  protected readonly errorText = computed(() =>
+    savedViewsErrorText(this.views()?.error(), this.props().labels)
+  );
 
   private readonly injector = inject(Injector);
   protected readonly popover = menuPopover();
@@ -168,6 +220,18 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected apply(name: string): void {
     this.views()?.apply(name);
     this.popover.close();
+  }
+
+  protected remove(name: string): void {
+    keepFocusNear("views-panel", this.injector);
+    this.views()?.remove(name);
+  }
+
+  /** Enter saves, except where it picks a word in an input method. */
+  protected saveOnEnter(event: Event): void {
+    if (isComposingKey(event)) return;
+    event.preventDefault();
+    if (this.trimmed() !== "") this.save();
   }
 
   protected save(): void {

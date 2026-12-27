@@ -4,7 +4,7 @@
 import type { TableLabels } from "@adapttable/angular";
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
-import { HlmButton } from "../helm/controls";
+import { HlmAlert, HlmButton } from "../helm/controls";
 
 /**
  * The error a table shows in place of its rows.
@@ -12,11 +12,11 @@ import { HlmButton } from "../helm/controls";
  * @public
  */
 @Component({
-  imports: [HlmButton],
+  imports: [HlmAlert, HlmButton],
   selector: "adapt-error-state",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div role="alert" data-adapttable-part="error">
+    <div adaptHlmAlert role="alert" data-adapttable-part="error">
       <strong>{{ labels().errorTitle }}</strong>
       <p>{{ labels().errorMessage }}</p>
       <small>{{ error().message }}</small>
@@ -25,6 +25,8 @@ import { HlmButton } from "../helm/controls";
           adaptHlmButton
           type="button"
           data-spartan-part="retry-button"
+          [disabled]="retrying()"
+          data-adapttable-part="retry-button"
           (click)="retry()"
         >
           {{ labels().retry }}
@@ -43,4 +45,6 @@ export class AdaptErrorState {
    * list has nothing to re-fetch.
    */
   readonly retry = input<(() => void) | undefined>();
+  /** Whether a retry is on its way. */
+  readonly retrying = input(false);
 }

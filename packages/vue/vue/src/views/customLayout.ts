@@ -7,13 +7,15 @@ import {
   DEFAULT_LINE_SIZE,
   devWarn,
   isRtlElement,
-  itemsPerLineByWidth,
   lineCount,
   lineItems,
   lineOfIndex,
-  measureItemsPerLine,
+  measuredItemsPerLine,
   measureWindowScrollMargin,
   moveItemFocus,
+  pageItemsOf,
+  tabStopItem,
+  VIEW_ITEM_SELECTOR,
   type ViewModeDef,
 } from "@adapttable/core/binding";
 import type { FeatureMountContext } from "@adapttable/vue";
@@ -42,10 +44,6 @@ import {
 
 /** What a click on these inside an item means for the control, not the item. */
 const INTERACTIVE = "button, a, input, select, textarea, [contenteditable]";
-const ITEM = '[data-adapttable-part="view-item"]';
-const LINE = '[data-adapttable-part="view-line"]';
-/** Enough leading items to read the first line of any realistic grid. */
-const MEASURED_ITEMS = 64;
 
 /** The table's accessible name, else the default table label. */
 function tableNameOf(named: unknown, fallback: string): string {
@@ -65,47 +63,6 @@ function itemAt(
       `[data-adapttable-item-index="${String(index)}"]`
     ) ?? null
   );
-}
-
-/** Items on one line, read from the drawn layout. */
-function measuredPerLine(
-  container: HTMLElement | null,
-  windowed: boolean
-): number | undefined {
-  if (container === null) return undefined;
-  if (windowed) {
-    // A layout drawn line by line puts `perLine` items on each line, so the
-    // tops repeat the guess; the line's width against an item's tells.
-    const line = container.querySelector<HTMLElement>(LINE);
-    const item = line?.querySelector<HTMLElement>(ITEM);
-    if (!line || !item) return undefined;
-    const gap = Number.parseFloat(getComputedStyle(line).columnGap) || 0;
-    return itemsPerLineByWidth(
-      line.getBoundingClientRect().width,
-      item.getBoundingClientRect().width,
-      gap
-    );
-  }
-  const items = [...container.querySelectorAll<HTMLElement>(ITEM)]
-    .slice(0, MEASURED_ITEMS)
-    .map((item) => ({ top: item.getBoundingClientRect().top }));
-  return items.length > 0 ? measureItemsPerLine(items) : undefined;
-}
-
-/** Items Page Up and Page Down move by: the lines a viewport shows. */
-function pageItemsOf(
-  container: HTMLElement | null,
-  box: HTMLElement | null,
-  perLine: number
-): number {
-  const item = container?.querySelector<HTMLElement>(ITEM);
-  const lineHeight = item?.getBoundingClientRect().height ?? 0;
-  // A box that has not laid out yet reads 0; the page's height stands in.
-  const boxHeight = box?.clientHeight ?? 0;
-  const viewport = boxHeight > 0 ? boxHeight : globalThis.innerHeight;
-  const lines =
-    lineHeight > 0 ? Math.max(Math.floor(viewport / lineHeight), 1) : 1;
-  return lines * perLine;
 }
 
 /**
@@ -187,6 +144,10 @@ export function useCustomLayout<TRow>(input: {
           onEndReached: () => {
             if (context.table.canLoadMore.value) context.table.loadMore();
           },
+          // A key is a line of rows: the end of the list is counted in rows.
+          itemCount: () => rows.value.length,
+          lastItemOf: (line) =>
+            Math.min((line + 1) * perLine.value, rows.value.length) - 1,
         })
       );
       cleanup(() => scope.stop());
@@ -197,15 +158,42 @@ export function useCustomLayout<TRow>(input: {
   const measure = (): void => {
     if (mode.value === undefined || mode.value.itemsPerLine !== undefined)
       return;
-    const next = measuredPerLine(container.value, windowed.value);
+    const next = measuredItemsPerLine(container.value, windowed.value);
     if (next !== undefined && next !== measured.value) measured.value = next;
   };
+  let observer: ResizeObserver | undefined;
+  let watchedItem: Element | null = null;
+  // The first drawn item is watched beside the container: a host that resizes
+  // its items changes the lines without resizing the container.
+  const watchFirstItem = (): void => {
+    const item = container.value?.querySelector(VIEW_ITEM_SELECTOR) ?? null;
+    if (observer === undefined || item === watchedItem) return;
+    if (watchedItem !== null) observer.unobserve(watchedItem);
+    if (item !== null) observer.observe(item);
+    watchedItem = item;
+  };
+  watch(
+    container,
+    (node, _previous, cleanup) => {
+      if (node === null || typeof ResizeObserver === "undefined") return;
+      const own = new ResizeObserver(measure);
+      own.observe(node);
+      observer = own;
+      cleanup(() => {
+        own.disconnect();
+        observer = undefined;
+        watchedItem = null;
+      });
+    },
+    { flush: "post" }
+  );
   // After every patch: rows, a mode or a width can each change the lines,
   // and a keyboard move may wait on an item the window has now drawn.
   watch(
     [rows, container, () => window.value?.value, mode],
     () => {
       measure();
+      watchFirstItem();
       if (pendingFocus === undefined) return;
       const element = itemAt(container.value, pendingFocus);
       if (element === null) return;
@@ -213,16 +201,6 @@ export function useCustomLayout<TRow>(input: {
       element.focus();
     },
     { flush: "post", immediate: true }
-  );
-  watch(
-    container,
-    (node, _previous, cleanup) => {
-      if (node === null || typeof ResizeObserver === "undefined") return;
-      const observer = new ResizeObserver(measure);
-      observer.observe(node);
-      cleanup(() => observer.disconnect());
-    },
-    { flush: "post" }
   );
   onScopeDispose(() => {
     container.value = null;
@@ -239,13 +217,21 @@ export function useCustomLayout<TRow>(input: {
     window.value?.value.scrollToIndex(lineOfIndex(target, perLine.value));
   };
 
+  const rovingIndex = computed(() =>
+    tabStopItem(
+      focusIndex.value,
+      rows.value.length,
+      perLine.value,
+      windowed.value ? window.value?.value.indices : undefined
+    )
+  );
+
   const itemProps = (row: TRow, index: number): CustomLayoutItemProps => {
     const id = rowId(row);
-    const selection = context.selection?.value;
+    const selection = (context.rowSelection ?? context.selection)?.value;
     const count = rows.value.length;
-    const roving = Math.min(focusIndex.value, Math.max(count - 1, 0));
     return {
-      tabindex: index === roving ? 0 : -1,
+      tabindex: index === rovingIndex.value ? 0 : -1,
       role: "listitem",
       "data-adapttable-part": "view-item",
       "data-adapttable-item-index": index,
@@ -296,6 +282,10 @@ export function useCustomLayout<TRow>(input: {
     };
   };
 
+  // Where each row is, read for every cell a layout draws.
+  const rowPlaces = computed(
+    () => new Map(rows.value.map((row, index) => [row, index]))
+  );
   const cell = (row: TRow, key: string): VNodeChild => {
     const columns = context.table.allColumns.value;
     const column = columns.find((candidate) => candidate.key === key);
@@ -309,7 +299,7 @@ export function useCustomLayout<TRow>(input: {
     }
     return renderCell({
       row,
-      rowIndex: rows.value.indexOf(row),
+      rowIndex: rowPlaces.value.get(row) ?? rows.value.indexOf(row),
       column,
       value: context.table.cellValue(column, row),
     });
@@ -339,8 +329,9 @@ export function useCustomLayout<TRow>(input: {
     const table = context.table;
     const source = context.source.value;
     const labels = table.labels.value;
-    const selection = context.selection?.value;
+    const selection = (context.rowSelection ?? context.selection)?.value;
     const loading = source.isLoading;
+    const empty = !loading && rows.value.length === 0;
     const lines = windowed.value ? window.value?.value : undefined;
     const view: CustomLayoutView<TRow> = {
       rows: rows.value,
@@ -366,8 +357,8 @@ export function useCustomLayout<TRow>(input: {
       activeRowId: input.activeRowId.value,
       setActiveRow: input.setActiveRow,
       loading,
-      empty: !loading && rows.value.length === 0,
-      noResults: table.emptyVariant.value === "noResults",
+      empty,
+      noResults: empty && table.emptyVariant.value === "noResults",
       clearSearchAndFilters: table.clearSearchAndFilters,
       labels,
       phone: phone.value,

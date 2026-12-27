@@ -13,7 +13,7 @@ sets `colSpan` / `rowSpan`.
 By default the origin is painted like a spreadsheet merge: **centered
 content, one fill** across the whole span (`data-cell-span` is
 `"colSpan x rowSpan"`, e.g. `"1x5"`). That is `cellSpan(getCellSpan, { appearance: "merged" })`,
-the default. Pass `"plain"` as the second argument for geometry only — same chrome as a 1×1 cell — if you want
+the default. Pass `{ appearance: "plain" }` as the second argument for geometry only — same chrome as a 1×1 cell — if you want
 to draw a calendar-style bar yourself. Override the fill with
 `--adapttable-cell-span-fill`, or the unstyled `cellSpan` class hook.
 
@@ -66,7 +66,6 @@ put in the URL or a saved view.
 Row spans stay inside one tbody. Consecutive teammates in visual order
 (pinned top, then scroll, then pinned bottom) stay one merge — pinning a
 Core person to the floor does not split Core into two cells. Kits render
-those rows in the same tbody so HTML can express the span; a sticky pin
-and a `rowSpan` taller than one row paint on top of each other, so the
-sticky offset is skipped while any body cell spans more than one row.
-The row still moves to the top or floor.
+those rows in the same tbody so HTML can express the span. A pinned row
+sticks beside merged cells. In Ant Design, one that shares a merged cell
+with the row beside it moves to the top or floor and scrolls with it.

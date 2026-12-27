@@ -118,7 +118,7 @@ test("Vue native rejected layout requests leave hide, pin, order and name unchan
   ).toContainText("Name");
   await expect(
     rowOf(page, "Name").locator(part("column-menu-visibility"))
-  ).toHaveAttribute("aria-pressed", "true");
+  ).toHaveAttribute("data-active", "true");
   await expect(
     page.getByRole("status", { name: "Layout requests", exact: true })
   ).toContainText("Rejected name");

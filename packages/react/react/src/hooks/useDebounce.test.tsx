@@ -24,6 +24,17 @@ describe("useDebounce", () => {
     expect(result.current).toBe("b");
   });
 
+  it("waits 300 ms when it is given no delay", () => {
+    const { result, rerender } = renderHook(({ v }) => useDebounce(v), {
+      initialProps: { v: "a" },
+    });
+    rerender({ v: "b" });
+    act(() => vi.advanceTimersByTime(299));
+    expect(result.current).toBe("a");
+    act(() => vi.advanceTimersByTime(1));
+    expect(result.current).toBe("b");
+  });
+
   it("resets the timer on rapid changes (only the last value lands)", () => {
     const { result, rerender } = renderHook(({ v }) => useDebounce(v, 300), {
       initialProps: { v: "a" },

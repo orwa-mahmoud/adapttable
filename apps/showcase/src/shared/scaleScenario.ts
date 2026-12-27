@@ -4,7 +4,11 @@
  * URL knobs a visitor or the benchmark sets, and the columns. A framework
  * adds its person cell (name over email), its table and its window.
  */
-import type { ColumnMetadata } from "@adapttable/core";
+import {
+  applyRowPatches,
+  type ColumnMetadata,
+  updateRow,
+} from "@adapttable/core";
 import { type WindowBinding, windowByDefault } from "@adapttable/core/binding";
 
 /** One row of the scale dataset. */
@@ -206,6 +210,8 @@ export interface ScaleParams {
   readonly benchControls: boolean;
   /** `?paged=1` pages the rows instead of one infinite list. */
   readonly paged: boolean;
+  /** `?pageSize=N` pages the rows N to a page. */
+  readonly pageSize?: number;
   /** `?nav=1` composes keyboard navigation and table Find. */
   readonly nav: boolean;
 }
@@ -257,16 +263,23 @@ export function scaleParams(binding?: WindowBinding): ScaleParams {
         ? overscan
         : undefined,
     benchControls: params.get("benchControls") === "1",
-    paged: params.get("paged") === "1",
+    paged: params.get("paged") === "1" || count("pageSize") > 0,
+    pageSize: count("pageSize") || undefined,
     nav: params.get("nav") === "1",
   };
 }
 
-/** How many rows the scale page mounts. A page shows 25; `all` shows the set. */
+/** How many rows a page of the scale table shows unless `?pageSize=` says. */
+export const SCALE_PAGE_SIZE = 25;
+
+/**
+ * How many rows the scale page mounts. A page shows `pageSize`, 25 without
+ * one; `all` shows the set.
+ */
 export function scaleRowLimit(
-  params: Pick<ScaleParams, "paged" | "all" | "total">
+  params: Pick<ScaleParams, "paged" | "pageSize" | "all" | "total">
 ): number {
-  if (params.paged) return 25;
+  if (params.paged) return params.pageSize ?? SCALE_PAGE_SIZE;
   if (params.all) return params.total;
   return SCALE_SLICE;
 }
@@ -283,6 +296,8 @@ export type ScaleColumn = Omit<
   "header" | "filter" | "editor" | "formatAggregate" | "accessor"
 > & {
   readonly header: string;
+  /** The built-in editor a cell opens, where the column is editable. */
+  readonly editor?: "number";
   /** What the cell reads: text, which every binding draws. */
   readonly accessor?: (row: BigPerson) => string;
 };
@@ -330,6 +345,66 @@ export function paddingColumns(present: number, cols: number): ScaleColumn[] {
       width: 120,
     };
   });
+}
+
+/**
+ * The scale page's columns: the shared set, padded out to `cols`. With
+ * `edit`, Budget opens a number editor.
+ *
+ * @param cols - How many columns the page asks for; zero keeps the shared set.
+ * @param edit - Whether Budget is editable.
+ * @returns The columns.
+ */
+export function scaleColumnSet(cols: number, edit: boolean): ScaleColumn[] {
+  const base = SCALE_COLUMNS.map((column): ScaleColumn =>
+    edit && column.key === "budget"
+      ? {
+          ...column,
+          editable: true,
+          editor: "number",
+          editValue: (row) => String(row.budget),
+        }
+      : column
+  );
+  return [...base, ...paddingColumns(base.length, cols)];
+}
+
+/**
+ * Whether the page shows the buttons the benchmark presses: one that updates
+ * the first row and one that turns cell editing on. A paged table and
+ * `?benchControls=1` show them.
+ */
+export function scaleShowsControls(
+  params: Pick<ScaleParams, "benchControls" | "pageSize">
+): boolean {
+  return params.benchControls || params.pageSize !== undefined;
+}
+
+/** The label of the button that updates the first row's budget. */
+export const SCALE_UPDATE_LABEL = "Update first row";
+
+/** The label of the button that turns cell editing on. */
+export const SCALE_EDITING_LABEL = "Enable cell editing";
+
+/**
+ * The rows after one row's budget changed, as a patch the table can apply
+ * without reading the rest.
+ *
+ * @param rows - The rows before the change.
+ * @param row - The row that changed.
+ * @param budget - Its new budget.
+ * @returns The rows after it.
+ */
+export function withScaleBudget(
+  rows: readonly BigPerson[],
+  row: BigPerson,
+  budget: number
+): readonly BigPerson[] {
+  return applyRowPatches(
+    rows,
+    [updateRow<BigPerson>(scaleRowKey(row), { budget })],
+    scaleRowKey
+  );
 }
 
 /** The search box's placeholder for `total` rows. */

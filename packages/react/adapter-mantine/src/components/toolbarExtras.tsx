@@ -15,6 +15,7 @@ import {
   Loader,
   Paper,
   Progress,
+  rem,
   Stack,
   Text,
 } from "@mantine/core";
@@ -62,11 +63,11 @@ function ExportProgressSurface({
       p="md"
       style={{
         position: "fixed",
-        zIndex: 400,
-        insetInlineEnd: 16,
-        bottom: 16,
-        width: 320,
-        maxWidth: "calc(100vw - 32px)",
+        zIndex: "var(--mantine-z-index-overlay)",
+        insetInlineEnd: "var(--mantine-spacing-md)",
+        bottom: "var(--mantine-spacing-md)",
+        width: rem(320),
+        maxWidth: "calc(100vw - (var(--mantine-spacing-md) * 2))",
       }}
     >
       <Stack gap="sm">
@@ -142,7 +143,6 @@ function ExportProgressSurface({
 }
 
 function ButtonGroup({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return <MantineButton.Group>{children}</MantineButton.Group>;
 }
 

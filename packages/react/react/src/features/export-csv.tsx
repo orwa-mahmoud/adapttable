@@ -5,6 +5,7 @@
  * table that never imports it never carries export. The hook mounts in-tree
  * as its live stage.
  */
+
 import { type ExportCsvOptions } from "@adapttable/core";
 import {
   coreExportCsv,
@@ -18,13 +19,21 @@ import {
 } from "@adapttable/core/export";
 import type { ReactNode } from "react";
 
+import { drawnColumns } from "../chrome/drawnColumns";
 import { useExportHandler } from "../export/useExportHandler";
+import { useDrawnSource, useEveryEntry } from "./drawnRows";
+import { FEATURE_NOTICES_RENDER } from "./featureNotices";
 import { FeatureStateScope } from "./featureState";
 import type { LiveStageProps } from "./liveStage";
 import { slotRender } from "./providers";
 import { type ExportLiveSlotProps } from "./slotKeys";
 import { EXPORT_STATE } from "./stateKeys";
-import type { TableFeature } from "./tableFeature";
+import type {
+  NoCall,
+  RowTypedFeature,
+  StaticTableFeature,
+  TableFeature,
+} from "./tableFeature";
 
 /** Export's live stage: reads the grid's range, writes the export control. */
 const EXPORT_STAGE = liveStageKey<LiveStageProps<unknown>>("export", {
@@ -55,22 +64,28 @@ function ExportStage<TRow>({
   live,
   children,
 }: LiveStageProps<TRow>): ReactNode {
-  "use no memo";
   const props = shell.chromeProps;
   const chrome = shell.chrome;
+  const drawn = useDrawnSource(shell);
+  const { grouping, tree } = useEveryEntry(shell.tableProps);
   const exportProps = {
     exportCsv: props.exportCsv,
-    source: chrome.source,
+    // A selected range counts rows as they are drawn.
+    source:
+      resolveExportCsv(props.exportCsv, shell.featureHost)?.scope === "range"
+        ? drawn
+        : chrome.source,
     columns: chrome.columnLayout.visibleColumns,
     context: {
       selectedIds: chrome.table.selection?.selectedIds,
       getRowId: chrome.getRowId,
       allColumns: chrome.allColumns,
       range: live.gridFocus.range,
+      rangeColumns: drawnColumns(chrome),
       firstRowIndex: sourceWindowStart(chrome.source),
       getCellSpan: props.getCellSpan,
-      grouping: shell.tableProps.grouping,
-      tree: shell.tableProps.tree,
+      grouping,
+      tree,
       groupTotal: shell.labels.groupTotal,
       summaryRow: props.summaryRow,
     },
@@ -114,15 +129,57 @@ function LiveExport<TRow>({
 }
 
 /**
+ * What an export can be told that says nothing about the row type.
+ *
+ * With only these, `exportCsv` fits any table, written inside it or kept in a
+ * constant of its own.
+ *
+ * @public
+ */
+export interface StaticExportCsvOptions extends Omit<
+  ExportCsvOptions,
+  "onBeforeExport" | "onAfterExport" | "request" | "fetchAll"
+> {
+  /** Reads the rows, so it belongs to `ExportCsvOptions`. */
+  readonly onBeforeExport?: never;
+  /** Reads the rows, so it belongs to `ExportCsvOptions`. */
+  readonly onAfterExport?: never;
+  /** Reads the rows, so it belongs to `ExportCsvOptions`. */
+  readonly request?: never;
+  /** Reads the rows, so it belongs to `ExportCsvOptions`. */
+  readonly fetchAll?: never;
+}
+
+const DRAWS = [
+  /* @__PURE__ */ slotRender(EXPORT_STAGE, (props) => (
+    <ExportStage {...props} />
+  )),
+  FEATURE_NOTICES_RENDER,
+];
+
+/** The row is the table's own when the feature is written inside it. @public */
+export function exportCsv<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+/**
+ * Add CSV export of the current view, with options that name no row.
+ *
+ * @public
+ */
+export function exportCsv(
+  options?: boolean | StaticExportCsvOptions
+): StaticTableFeature;
+/**
  * Add CSV export of the current view.
  *
  * @public
  */
 export function exportCsv<TRow>(
+  options?: boolean | ExportCsvOptions<TRow>
+): TableFeature<TRow>;
+export function exportCsv<TRow>(
   options: boolean | ExportCsvOptions<TRow> = true
 ): TableFeature<TRow> {
   return {
     ...coreExportCsv<TRow>(options),
-    renders: [slotRender(EXPORT_STAGE, (props) => <ExportStage {...props} />)],
+    renders: DRAWS,
   };
 }

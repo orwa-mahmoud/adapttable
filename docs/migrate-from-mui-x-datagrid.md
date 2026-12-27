@@ -119,6 +119,7 @@ for free:
 import { DataTable } from "@adapttable/mui";
 import { bulkActions } from "@adapttable/mui/bulk-actions";
 import { columnMenu } from "@adapttable/mui/column-menu";
+import { filters } from "@adapttable/mui/filters";
 import { resizableColumns } from "@adapttable/mui/resizable-columns";
 
 function PeopleTable({ people }: { people: Person[] }) {
@@ -127,6 +128,7 @@ function PeopleTable({ people }: { people: Person[] }) {
       data={people}
       rowKey={(r) => r.id}
       features={[
+        filters([]), // runs the column `filter` declarations
         columnMenu(), // show/hide, reorder, pin — no Pro licence
         resizableColumns(),
         bulkActions([]), // turns on multi-row selection; add your actions

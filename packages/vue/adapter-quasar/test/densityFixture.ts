@@ -1,6 +1,7 @@
 import { h } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { densityChooser } from "../src/density";
 
 export function densityFixture(
@@ -14,14 +15,13 @@ export function densityFixture(
     rowKey: (row) => row.id,
     density: "comfortable",
     onDensityChange,
-    features: [densityChooser()],
+    features: [cards(), densityChooser()],
     classNames: {
       densityToggle: "density-paint",
       densitySelect: "legacy-paint",
     },
     dir: "rtl",
     forceMobile: mobile,
-    urlSync: false,
     searchable: false,
     paginationMode: "paged",
     defaults: { limit: 1 },

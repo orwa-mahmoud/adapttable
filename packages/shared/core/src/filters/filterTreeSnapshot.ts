@@ -63,12 +63,7 @@ function primitiveArray(
       Object.getPrototypeOf(value) !== Array.prototype
     )
       return undefined;
-    const length: unknown = Object.getOwnPropertyDescriptor(
-      value,
-      "length"
-    )?.value;
-    if (typeof length !== "number" || !Number.isInteger(length) || length < 0)
-      return undefined;
+    const { length } = value;
     if (Reflect.ownKeys(value).length !== length + 1) return undefined;
     const values: FilterOperandPrimitive[] = [];
     for (let index = 0; index < length; index++) {

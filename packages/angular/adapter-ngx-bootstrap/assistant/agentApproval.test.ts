@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /** The real kit strip, its feature slot and per-table state isolation. */
 import type {
   AdaptTableFeature,
@@ -61,7 +62,6 @@ interface Row {
     [features]="features()"
     [labels]="labels()"
     [forceMobile]="mobile()"
-    [urlSync]="false"
   />`,
 })
 class TableHost {

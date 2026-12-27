@@ -31,8 +31,8 @@ for (const framework of ["angular", "vue"] as const) {
                   toolCalls: [
                     {
                       id: `salary-${String(turns)}`,
-                      name: "view.setSort",
-                      args: { key: "salary", dir: "desc" },
+                      name: "view.setSortLevels",
+                      args: { levels: [{ key: "salary", dir: "desc" }] },
                     },
                   ],
                 }

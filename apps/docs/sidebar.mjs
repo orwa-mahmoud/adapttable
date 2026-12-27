@@ -18,6 +18,19 @@ const primarySidebar = [
     ],
   },
   {
+    label: "UI kits",
+    items: [
+      { label: "Mantine", slug: "mantine" },
+      { label: "MUI", slug: "mui" },
+      { label: "Chakra UI", slug: "chakra" },
+      { label: "Ant Design", slug: "antd" },
+      { label: "Radix Themes", slug: "radix" },
+      { label: "Base UI", slug: "base-ui" },
+      { label: "shadcn/ui", slug: "shadcn" },
+      { label: "Unstyled", slug: "unstyled" },
+    ],
+  },
+  {
     label: "Features",
     items: [
       { label: "Feature composition", slug: "features" },
@@ -95,6 +108,10 @@ const primarySidebar = [
     label: "Migrating",
     items: [
       {
+        label: "From AdaptTable v5",
+        slug: "migrate-from-v5",
+      },
+      {
         label: "From AdaptTable v4",
         slug: "migrate-from-v4",
       },
@@ -145,6 +162,7 @@ export const sidebar = [
     label: "Vue",
     items: [
       { label: "Get started with Vue", slug: "vue/getting-started" },
+      { label: "Migrate to Vue 0.13", slug: "vue/migrating-to-0-13" },
       {
         label: "UI kits",
         items: [
@@ -158,12 +176,14 @@ export const sidebar = [
           { label: "Quasar", slug: "vue/quasar" },
           { label: "Reka UI", slug: "vue/reka-ui" },
           { label: "shadcn-vue", slug: "vue/shadcn-vue" },
+          { label: "Unstyled", slug: "vue/vue-unstyled" },
           { label: "Vuestic UI", slug: "vue/vuestic-ui" },
           { label: "Vuetify", slug: "vue/vuetify" },
         ],
       },
       { label: "Vue feature composition", slug: "vue/features" },
-      { label: "Vue table sorting and search", slug: "vue/sorting" },
+      { label: "Vue table sorting", slug: "vue/sorting" },
+      { label: "Vue table search", slug: "vue/search" },
       {
         label: "Vue table pagination and infinite loading",
         slug: "vue/pagination",
@@ -176,6 +196,7 @@ export const sidebar = [
         label: "Responsive Vue tables and mobile cards",
         slug: "vue/mobile-cards",
       },
+      { label: "Vue table URL state", slug: "vue/url-state" },
       {
         label: "Vue reactive data sources and data tiers",
         slug: "vue/data-tiers",
@@ -206,6 +227,7 @@ export const sidebar = [
   {
     label: "Angular",
     items: [
+      { label: "Migrate to Angular 0.17", slug: "angular/migrating-to-0-17" },
       { label: "Migrate to Angular 0.5", slug: "angular/migrating-to-0-5" },
       {
         label: "UI kits",
@@ -217,6 +239,8 @@ export const sidebar = [
           { label: "Angular CDK", slug: "angular/angular-cdk" },
           { label: "ngx-bootstrap", slug: "angular/ngx-bootstrap" },
           { label: "Angular Aria", slug: "angular/aria" },
+          { label: "NG-ZORRO", slug: "angular/ng-zorro" },
+          { label: "Unstyled", slug: "angular/angular-unstyled" },
         ],
       },
       ...primarySidebar

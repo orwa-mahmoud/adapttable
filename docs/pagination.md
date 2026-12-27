@@ -47,8 +47,8 @@ export function People() {
   scrolls into view (`IntersectionObserver`, prefetching early), and also
   renders an explicit **Load more** button as a keyboard- and
   screen-reader-friendly fallback.
-- Page and page size live in the URL (`?page=`, `?limit=`), so reloads and
-  shared links restore the exact view. `defaults={{ limit }}` applies only
+- With [`urlState()`](./url-state.md), page and page size live in the URL
+  (`?page=`, `?limit=`), so reloads and shared links restore the exact view. `defaults={{ limit }}` applies only
   while the URL is silent about a key. The rows-per-page list is 10 / 25 /
   50 / 100 (`PAGE_SIZE_OPTIONS`; `pageSizeOptions()` builds the list, both
   from `@adapttable/core`), plus that default when it isn't already in the
@@ -69,7 +69,7 @@ Declare the capability and hand back the token your API returned:
 
 ```tsx
 import { useState } from "react";
-import { useServerData } from "@adapttable/react";
+import { serializeTableQuery, useServerData } from "@adapttable/react";
 import { DataTable } from "@adapttable/mantine";
 
 interface Row {
@@ -88,10 +88,10 @@ export function Rows() {
     total: 0, // cursor APIs usually have no count to give
     nextCursor: data.nextCursor,
     supports: { cursor: true },
-    onQueryChange: async ({ cursor, limit, search }, { signal }) => {
-      const params = new URLSearchParams({ limit: String(limit), search });
-      if (cursor) params.set("cursor", cursor);
-      const res = await fetch(`/api/rows?${params}`, { signal });
+    onQueryChange: async (query, { signal }) => {
+      const res = await fetch(`/api/rows?${serializeTableQuery(query)}`, {
+        signal,
+      });
       setData(await res.json()); // { rows, nextCursor }
     },
   });
@@ -114,6 +114,9 @@ What the table guarantees:
 - **It only ever sends a token your server issued.** The first page carries no
   `cursor` field at all, so the query is byte-for-byte the one an offset
   endpoint already receives.
+- **The pager counts what it can reach.** With no total it reads
+  "Page 2 of 3" for the pages visited plus the next one, shows no row range, and
+  stops at the page that came back with `nextCursor: null`.
 - **Back works.** Tokens are kept as a trail, so paging back through what the
   user has already seen replays their own cursors.
 - **A jump to an unvisited page does nothing.** Page 7 has no token, and
@@ -133,7 +136,7 @@ page.
 
 ```tsx
 import { useInfiniteQuery } from "@tanstack/react-query";
-import type { TableQueryParams } from "@adapttable/core";
+import { serializeTableQuery, type TableQueryParams } from "@adapttable/core";
 import { useQuerySource } from "@adapttable/mantine";
 
 interface Person {
@@ -149,13 +152,8 @@ interface PeoplePage {
 function usePeopleQuery(params: Partial<PeopleParams>) {
   return useInfiniteQuery({
     queryKey: ["people", params],
-    queryFn: async (): Promise<PeoplePage> => {
-      const search = new URLSearchParams();
-      for (const [key, value] of Object.entries(params)) {
-        if (value !== undefined) search.set(key, String(value));
-      }
-      return (await fetch(`/api/people?${search}`)).json();
-    },
+    queryFn: async (): Promise<PeoplePage> =>
+      (await fetch(`/api/people?${serializeTableQuery(params)}`)).json(),
     initialPageParam: params.page ?? 1,
     getNextPageParam: () => undefined,
   });
@@ -237,7 +235,12 @@ control can drive the same fields; see [host-drawn controls](./host-controls.md)
   the rows-per-page control clamps to 1–500. `defaults.limit` is used as
   given.
 - `paginationMode` applies to every tier. On a `useServerData` source
-  infinite mode appends each new page to the rows already shown.
+  infinite mode appends each new page to the rows already shown. A source
+  given its own `paginationMode` keeps it; without one it pages as the table
+  drawing it was told to.
+- Load-more over a server source starts from the first page: a link to
+  `page=3` opens at the top, and a table that turns from pages to load-more
+  goes back there.
 - `nextCursor` is read only when the source declares `supports: { cursor: true }`.
   Without that declaration the field is ignored and no `cursor` is ever sent,
   so an endpoint written before cursors existed keeps its exact query.

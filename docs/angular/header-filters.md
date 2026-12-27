@@ -8,6 +8,7 @@ second predicate or a second URL representation.
 import { Component } from "@angular/core";
 import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { filters } from "@adapttable/angular-unstyled/filters";
 import { headerFilters } from "@adapttable/angular-unstyled/header-filters";
 
@@ -26,7 +27,6 @@ interface Person {
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features"
-      urlKey="people"
     />
   `,
 })
@@ -41,6 +41,7 @@ export class HeaderFilters {
   ];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
+    urlState({ key: "people" }),
     filters<Person>(),
     headerFilters({ closeOnSelect: true }),
   ];
@@ -48,8 +49,7 @@ export class HeaderFilters {
 ```
 
 Use matching `@adapttable/ng-zorro` imports for its controls.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Placement and dismissal
 
@@ -65,11 +65,22 @@ space needed to finish the selection. Escape and outside presses dismiss
 the overlay. NG-ZORRO's nested choice overlays are treated as part of the
 filter interaction.
 
+Each funnel is a button a screen reader announces with the table's `filters`
+label and the filter's own, for example "Filters: Name", and its overlay
+carries the same name. The column's sort button is announced as "Sort by: Name".
+
 Composing both features keeps the toolbar Filters button and the Advanced
-tree. The toolbar form hides the duplicate simple field list in this mode.
-Mobile cards have no column-header funnels; retain the toolbar feature and
-use the builder for mobile filtering. If phones need the full simple form,
-use `filters()` without `headerFilters()` for that table configuration.
+tree. The toolbar form leaves the simple field list to the headers while the
+table draws them; `filters(defs, { fields: true })` keeps the list in the panel
+as well. Mobile cards have no column-header funnels, so their panel holds the
+fields beside the builder.
+
+When a search or filter hides every row, the header stays with the open
+overlay, its field and the focus, and the empty view with its "Clear all"
+stands below it, in the place of the rows. The header stays too while a source
+loads the rows of a changed filter, with the loading view, or your `#loading`
+template, below it. A first load, and a table with no data at all, show their
+view alone.
 
 ## A compact row in a custom table
 
@@ -80,6 +91,27 @@ resolved `labels`; optional `registry`, leading-column flags, column-window
 spacers and sticky/pinning callbacks keep its cells aligned with the header.
 The single control requires one definition, a source and resolved labels.
 
+Put the row on the table's head, with your own header row inside it:
+
+```html
+<thead
+  adaptFilterHeaderRow
+  [columns]="columns"
+  [defs]="defs"
+  [source]="source"
+  [labels]="labels"
+>
+  <tr>
+    <th scope="col">Name</th>
+  </tr>
+</thead>
+```
+
+The `<adapt-filter-header-row>` tag inside a `<thead>` draws the same row in an
+application that renders in the browser only. A page the server renders needs
+the attribute, because a browser moves an unknown tag out of a table while it
+reads the HTML.
+
 These controls are Angular standalone components with property-bound inputs.
 The headless binding's `AdaptFilterHeaderChrome` takes required kit slots;
 it does not supply native controls for a themed adapter. See
@@ -87,5 +119,5 @@ it does not supply native controls for a themed adapter. See
 
 Filter values and operators persist through [URL state](./url-state.md) and
 [saved views](./saved-views.md). Pass `[labels]` for translated names and
-`dir="rtl"` for the table's reading direction. Configure features before
-mounting; changing the feature list is not a live mode switch.
+`dir="rtl"` for the table's reading direction. Bind a new feature list to
+change them; unchanged features keep their state.

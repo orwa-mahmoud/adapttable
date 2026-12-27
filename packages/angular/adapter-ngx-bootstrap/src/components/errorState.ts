@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Load failure, with a retry when the source can ask again.
  */
@@ -13,8 +14,8 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
   selector: "adapt-error-state",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div role="alert" data-adapttable-part="error">
-      <strong>{{ labels().errorTitle }}</strong>
+    <div class="alert alert-danger" role="alert" data-adapttable-part="error">
+      <strong class="alert-heading">{{ labels().errorTitle }}</strong>
       <p>{{ labels().errorMessage }}</p>
       <small>{{ error().message }}</small>
       @if (retry(); as retry) {
@@ -22,6 +23,8 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
           class="btn btn-outline-secondary btn-sm"
           type="button"
           data-ngx-bootstrap-part="retry-button"
+          [disabled]="retrying()"
+          data-adapttable-part="retry-button"
           (click)="retry()"
         >
           {{ labels().retry }}
@@ -40,4 +43,6 @@ export class AdaptErrorState {
    * list has nothing to re-fetch.
    */
   readonly retry = input<(() => void) | undefined>();
+  /** Whether a retry is on its way. */
+  readonly retrying = input(false);
 }

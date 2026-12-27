@@ -1,6 +1,8 @@
 import { h } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 export interface FixtureRow {
   id: string;
@@ -19,7 +21,7 @@ export function tableFixture(
   selectedIds: readonly string[] = []
 ) {
   return h(DataTable<FixtureRow>, {
-    features: [selection({ selectedIds })],
+    features: [search(), cards(), selection({ selectedIds })],
     data: fixtureRows.map((row) => ({ ...row, name: `${row.name}${suffix}` })),
     columns: [
       { key: "name", header: "Name", sortable: true },
@@ -29,7 +31,6 @@ export function tableFixture(
     tableLabel: "People",
     dir: "rtl",
     forceMobile: mobile,
-    urlSync: false,
     searchDebounceMs: 0,
     defaults: { limit: 1 },
     paginationMode: "paged",

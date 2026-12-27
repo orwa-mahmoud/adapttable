@@ -10,6 +10,8 @@ import { columnMenu } from "@adapttable/angular-material/column-menu";
 import { rowActions } from "@adapttable/angular-material/row-actions";
 import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
+import { MatTooltip } from "@angular/material/tooltip";
+import { By } from "@angular/platform-browser";
 
 import { actionsTests } from "../../angular/test/kit/suites/actions";
 import { kit } from "../testing/kit";
@@ -39,7 +41,6 @@ const COLUMNS: ColumnDef<Person>[] = [
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile()"
       [defaults]="{ limit: 5 }"
       [features]="features()"
@@ -99,7 +100,9 @@ describe("the Angular Material bulk actions", () => {
         onClick: () => undefined,
       },
     ];
-    const { part, parts, settle } = await mount([bulkActions(actions)]);
+    const { fixture, part, parts, settle } = await mount([
+      bulkActions(actions),
+    ]);
     expect(part("bulk-bar")).toBeNull();
     parts<HTMLInputElement>("checkbox")[1]!.click();
     await settle();
@@ -109,6 +112,11 @@ describe("the Angular Material bulk actions", () => {
     const [archive, locked] = parts<HTMLButtonElement>("bulk-button");
     expect(locked?.disabled).toBe(true);
     expect(locked?.title).toBe("Not now");
+    // A disabled button takes no pointer, so Material's tooltip sits around it.
+    const hint = fixture.debugElement
+      .queryAll(By.directive(MatTooltip))
+      .find((node) => node.nativeElement === locked?.parentElement);
+    expect(hint?.injector.get(MatTooltip).message).toBe("Not now");
     archive!.click();
     await settle();
     expect(archived).toEqual([["1"]]);

@@ -14,7 +14,7 @@
 
 import { columnText } from "../columns/columnText";
 import type { ColumnMetadata } from "../contracts/columns";
-import type { GridCell } from "../focus/gridFocus";
+import { type GridCell, sameGridCell } from "../focus/gridFocus";
 
 /**
  * What a find needs to know.
@@ -78,7 +78,8 @@ interface LastFind<TRow> {
  * first row index are the same objects as last time and the new query
  * contains the previous one, only the previous hits are read again: a cell
  * whose text holds the longer query also held the shorter one. Any other
- * change reads every cell, as `findMatches` does. Each table keeps one.
+ * change reads every cell, as `findMatches` does, and a match that stayed
+ * where it was keeps its object. Each table keeps one.
  *
  * @public
  */
@@ -108,7 +109,12 @@ export function createFindMatcher<TRow>(): (
               columnText(column, row).toLowerCase().includes(needle)
             );
           })
-        : findMatches({ query, rows, columns, firstRowIndex });
+        : findMatches({ query, rows, columns, firstRowIndex }).map(
+            (cell, index) => {
+              const before = previous?.matches[index];
+              return before && sameGridCell(before, cell) ? before : cell;
+            }
+          );
     last = { needle, rows, columns, firstRowIndex, matches };
     return matches;
   };

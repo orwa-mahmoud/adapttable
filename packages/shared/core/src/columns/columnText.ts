@@ -9,6 +9,7 @@
 import type { ColumnMetadata } from "../contracts/columns";
 import { dateDayText } from "../export/dateText";
 import { getPath } from "../utils/path";
+import { hidesValue } from "./columnValue";
 
 /** Primitives read as themselves; a date reads as the day a reader sees. */
 function asText(value: unknown): string | undefined {
@@ -22,7 +23,8 @@ function asText(value: unknown): string | undefined {
 
 /**
  * The text for one cell — never `undefined`, so a caller never has to decide
- * what to say when a column declines to answer.
+ * what to say when a column declines to answer. A cell the column's own
+ * accessor leaves empty, and nothing else draws, reads as empty.
  *
  * @public
  */
@@ -38,8 +40,10 @@ export function columnText<TRow>(
   const exported = asText(fromExport);
   if (exported !== undefined) return exported;
   // Accessors may return renderer objects; only existing plain-text values qualify.
-  const accessed = asText(column.accessor?.(row));
+  const shown = column.accessor?.(row);
+  const accessed = asText(shown);
   if (accessed !== undefined) return accessed;
+  if (hidesValue(column, shown)) return "";
   for (const candidate of candidates) {
     const text = asText(candidate);
     if (text !== undefined) return text;

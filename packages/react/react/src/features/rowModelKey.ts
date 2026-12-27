@@ -4,6 +4,7 @@
  * Absent, the source uses the basic evaluator. The key lives next to the
  * feature that owns the full model, and the shell only reads it.
  */
+
 import type { FrontendEngineFactory } from "@adapttable/core";
 import { featureStateKey } from "@adapttable/core/binding";
 

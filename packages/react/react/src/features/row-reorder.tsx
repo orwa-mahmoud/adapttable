@@ -6,6 +6,7 @@
  * keyboard handling or its announcements. Nothing in the base graph reaches
  * this module.
  */
+
 import { type RowReorderOptions } from "@adapttable/core";
 import { ROW_LABELS, rowReorderRuntimeOptions } from "@adapttable/core/binding";
 import type { ReactNode } from "react";
@@ -17,7 +18,8 @@ import {
   useTableRuntime,
 } from "./providers";
 import { ROW_REORDER } from "./rowReorderKey";
-import type { TableFeature } from "./tableFeature";
+import type { NoCall, RowTypedFeature, TableFeature } from "./tableFeature";
+import { TABLE_RUNTIME_RENDER } from "./tableRuntime";
 
 /** The composed feature, carrying the host's handler for its provider to read. */
 interface RowReorderFeature<TRow> extends TableFeature<TRow> {
@@ -45,6 +47,8 @@ function RowReorderProvider({
   );
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function rowReorder<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Let rows be dragged, or moved with the keyboard, into a new order.
  *
@@ -62,6 +66,10 @@ function RowReorderProvider({
 export function rowReorder<TRow>(
   onRowReorder: RowReorderHandler<TRow>,
   options?: RowReorderOptions<TRow>
+): TableFeature<TRow>;
+export function rowReorder<TRow>(
+  onRowReorder: RowReorderHandler<TRow>,
+  options?: RowReorderOptions<TRow>
 ): TableFeature<TRow> {
   return {
     id: "row-reorder",
@@ -69,7 +77,7 @@ export function rowReorder<TRow>(
     onRowReorder,
     options,
     provider: { Provider: RowReorderProvider },
-    renders: [ROW_REORDER_ANNOUNCER_RENDER],
+    renders: [ROW_REORDER_ANNOUNCER_RENDER, TABLE_RUNTIME_RENDER],
   } as RowReorderFeature<TRow>;
 }
 

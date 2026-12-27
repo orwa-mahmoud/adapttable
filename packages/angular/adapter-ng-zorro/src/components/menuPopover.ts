@@ -1,4 +1,5 @@
 /** Disclosure state and scoped dismissal for NG-ZORRO toolbar popovers. */
+import { isComposingKey } from "@adapttable/angular/adapter";
 import { effect, type Injector, type Signal, signal } from "@angular/core";
 
 import { overlayContains, overlayEscapeHandled } from "./overlayPlacement";
@@ -17,6 +18,8 @@ export interface MenuPopover {
   readonly open: Signal<boolean>;
   readonly toggle: () => void;
   readonly close: () => void;
+  /** Follow the popover when NG-ZORRO shows or closes it itself. */
+  readonly visibleChange: (visible: boolean) => void;
 }
 
 /** Keep a parent open while the reader interacts with its own child portals. */
@@ -41,7 +44,7 @@ export function menuPopover(
         return;
       }
       const recordEscape = (event: KeyboardEvent): void => {
-        if (!event.isComposing) restoreFocus = event.key === "Escape";
+        if (!isComposingKey(event)) restoreFocus = event.key === "Escape";
       };
       const pointerdown = () => {
         restoreFocus = false;
@@ -67,7 +70,7 @@ export function menuPopover(
       const onKey = (event: KeyboardEvent): void => {
         if (
           event.key !== "Escape" ||
-          event.isComposing ||
+          isComposingKey(event) ||
           (overlayEscapeHandled(event) && event.target !== document.body)
         )
           return;
@@ -96,5 +99,9 @@ export function menuPopover(
       open.update((value) => !value);
     },
     close,
+    visibleChange: (visible) => {
+      // An Escape can reach the kit before the listeners on a new panel do.
+      if (!visible) close();
+    },
   };
 }

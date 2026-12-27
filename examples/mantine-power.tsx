@@ -1,10 +1,13 @@
 import "@mantine/core/styles.css";
 
 import { DataTable } from "@adapttable/mantine";
+import { cards } from "@adapttable/mantine/cards";
 import { columnGroups } from "@adapttable/mantine/column-groups";
 import { filters } from "@adapttable/mantine/filters";
 import { multiSort } from "@adapttable/mantine/multi-sort";
 import { rowDetail } from "@adapttable/mantine/row-detail";
+import { search } from "@adapttable/mantine/search";
+import { urlState } from "@adapttable/mantine/url-state";
 import { MantineProvider } from "@mantine/core";
 
 interface Order {
@@ -72,6 +75,9 @@ export function MantinePowerExample() {
         ]}
         rowKey={(o) => o.id}
         features={[
+          urlState(),
+          search(),
+          cards(),
           columnGroups(),
           multiSort(),
           rowDetail((o: Order) => o.detail),

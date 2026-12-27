@@ -42,6 +42,33 @@ the menu's visibility, pinning, order and display names unchanged. Layout
 state retains the existing URL and Saved Views behavior; the column-search
 query and open submenu are temporary UI state.
 
+A passed layout is applied by a layout feature. `columnLayout()` from the
+kit's `/column-layout` entry applies its hidden columns, order, pins, widths and
+names and draws no control; `columnMenu()`, `resizableColumns()`, `fitColumns()`,
+`collapsibleColumnGroups()`, `contextMenu()` and `savedViews()` apply it too. A
+table with none of them draws its columns as they are declared, and says so in development.
+
+```vue
+<script setup lang="ts">
+import { DataTable } from "@adapttable/vue-unstyled";
+import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
+
+const rows = [{ id: "a", name: "Ada", notes: "Remote" }];
+const columns = [{ key: "name" }, { key: "notes" }];
+const features = [columnLayout()];
+</script>
+
+<template>
+  <DataTable
+    :data="rows"
+    :columns="columns"
+    :features="features"
+    :row-key="(row) => row.id"
+    :default-column-layout="{ hidden: ['notes'], pinned: { name: 'start' } }"
+  />
+</template>
+```
+
 Column names are display metadata. Renaming never changes a column key or
 writes row data. Blank names show the localized required message. Names are
 trimmed before the callback. Enter saves, Escape cancels, and focus returns

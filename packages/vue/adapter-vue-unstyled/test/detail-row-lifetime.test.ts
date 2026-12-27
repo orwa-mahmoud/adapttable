@@ -3,6 +3,7 @@ import { createApp, createSSRApp, defineComponent, h, nextTick } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { rowDetail } from "../src/row-detail";
 
 interface Row {
@@ -28,10 +29,9 @@ it.each([
       data: [row],
       columns: [{ key: "name" }],
       rowKey: (value) => value.id,
-      urlSync: false,
       searchable: false,
       forceMobile,
-      features: [rowDetail<Row>(renderDetail)],
+      features: [cards(), rowDetail<Row>(renderDetail)],
     };
     const Table = defineComponent({
       setup: () => () => h(DataTable<Row>, options),

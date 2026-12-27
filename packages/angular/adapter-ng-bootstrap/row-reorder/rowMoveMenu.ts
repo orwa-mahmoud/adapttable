@@ -3,7 +3,8 @@
  * dialog when the move policy asks for one.
  */
 import {
-  restoreFocusSoon,
+  AdaptPanelFocus,
+  injectRowMoveMenuSession,
   type RowMoveMenuSlotProps,
 } from "@adapttable/angular/adapter";
 import { ɵbootstrapPopperOptions as bootstrapPopperOptions } from "@adapttable/ng-bootstrap";
@@ -45,6 +46,7 @@ const REORDER_BUTTON = {
 @Component({
   selector: "adapt-row-move-menu",
   imports: [
+    AdaptPanelFocus,
     NgbDropdown,
     NgbDropdownMenu,
     NgbDropdownButtonItem,
@@ -60,6 +62,7 @@ const REORDER_BUTTON = {
       [popperOptions]="popperOptions"
       autoClose="outside"
       #details="ngbDropdown"
+      (openChange)="session.openChanged($event)"
       data-adapttable-part="row-move-menu"
       style="display: inline-block; position: relative"
     >
@@ -76,8 +79,8 @@ const REORDER_BUTTON = {
       </button>
       <div
         ngbDropdownMenu
-        role="menu"
-        [attr.aria-label]="p.label"
+        [attr.role]="p.confirmation ? null : 'menu'"
+        [attr.aria-label]="p.confirmation ? null : p.label"
         data-adapttable-part="row-move-menu-content"
         style="min-width: 12rem; padding: 0.5rem"
       >
@@ -92,14 +95,15 @@ const REORDER_BUTTON = {
             <button
               class="btn btn-outline-secondary btn-sm"
               type="button"
-              (click)="finish(confirmation.onConfirm)"
+              (click)="session.finish(confirmation.onConfirm)"
             >
               {{ confirmation.confirmLabel }}
             </button>
             <button
+              adaptPanelFocus
               class="btn btn-outline-secondary btn-sm"
               type="button"
-              (click)="finish(confirmation.onCancel)"
+              (click)="session.finish(confirmation.onCancel)"
             >
               {{ confirmation.cancelLabel }}
             </button>
@@ -115,7 +119,7 @@ const REORDER_BUTTON = {
               [attr.title]="item.disabledReason ?? null"
               data-adapttable-part="row-move-menu-item"
               style="display: block; width: 100%; min-height: 2.75rem; text-align: start"
-              (click)="item.onSelect()"
+              (click)="session.select(item.onSelect)"
             >
               {{ item.label }}
             </button>
@@ -139,32 +143,19 @@ export class AdaptRowMoveMenu {
   private readonly details = viewChild(NgbDropdown);
   private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
 
+  /** One answer to a question, however the menu closes. */
+  protected readonly session = injectRowMoveMenuSession({
+    props: this.props,
+    close: () => {
+      this.details()?.close();
+    },
+    trigger: () => this.trigger()?.nativeElement,
+  });
+
   constructor() {
     effect(() => {
       const confirmation = this.props().confirmation;
       if (confirmation) this.details()?.open();
-    });
-    effect((onCleanup) => {
-      const confirmation = this.props().confirmation;
-      if (!confirmation) return;
-      const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key !== "Escape") return;
-        event.preventDefault();
-        this.finish(confirmation.onCancel);
-      };
-      document.addEventListener("keydown", onKeyDown);
-      onCleanup(() => {
-        document.removeEventListener("keydown", onKeyDown);
-      });
-    });
-  }
-
-  protected finish(action: () => void): void {
-    action();
-    this.details()?.close();
-    const trigger = this.trigger()?.nativeElement ?? null;
-    queueMicrotask(() => {
-      restoreFocusSoon(trigger);
     });
   }
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { h, nextTick, ref } from "vue";
 
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { VuesticLoadingState } from "../src/VuesticLoadingState";
 import { mount, node } from "./mount";
@@ -59,9 +60,9 @@ describe("Vuestic UI loading placeholders", () => {
     expect(
       node(root, part("loading-cards")).classList.contains("host-cards")
     ).toBe(true);
-    const cards = [...root.querySelectorAll(part("loading-card"))];
-    expect(cards).toHaveLength(2);
-    for (const card of cards) {
+    const drawn = [...root.querySelectorAll(part("loading-card"))];
+    expect(drawn).toHaveLength(2);
+    for (const card of drawn) {
       expect(card.classList.contains("va-card")).toBe(true);
       expect(card.classList.contains("host-card")).toBe(true);
       expect(card.querySelectorAll(part("loading-line"))).toHaveLength(4);
@@ -95,8 +96,8 @@ describe("Vuestic UI loading placeholders", () => {
           data: loading.value ? [] : [{ id: "ready" }],
           columns: [{ key: "id", header: "ID" }],
           rowKey: (row) => row.id,
-          urlSync: false,
           isLoading: loading.value,
+          features: [cards()],
           forceMobile: mobile,
         })
       );

@@ -1,9 +1,13 @@
-import { type ColumnDef, type ColumnLayoutState } from "@adapttable/angular";
+import {
+  type AdaptTableFeature,
+  type ColumnDef,
+  type ColumnLayoutState,
+} from "@adapttable/angular";
 import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import { Component } from "@angular/core";
+import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 
 import type { AngularKitUnderTest } from "../kit";
@@ -18,7 +22,7 @@ export function columnMenuTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { columnMenu } = kit.features;
+  const { columnMenu, groupingPanel } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     interface City {
       id: string;
@@ -37,12 +41,14 @@ export function columnMenuTests(
         key: "name",
         sortable: true,
         renameable: true,
+        aggregatable: { operations: ["count", "min"] },
         accessor: (row) => row.name,
       },
       { key: "country", renameable: true, accessor: (row) => row.country },
       {
         key: "population",
         lockVisibility: true,
+        aggregatable: { default: "avg", operations: ["sum", "avg"] },
         accessor: (row) => row.population,
       },
     ];
@@ -54,8 +60,7 @@ export function columnMenuTests(
           [data]="data"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
-          [features]="features"
+          [features]="features()"
           [forceMobile]="false"
           (columnLayoutChange)="layouts.push($event)"
         />
@@ -70,13 +75,14 @@ export function columnMenuTests(
       readonly rename = (key: string, name: string) => {
         this.renames.push([key, name]);
       };
-      readonly features = [
+      readonly features = input<readonly AdaptTableFeature[]>([
         columnMenu({ onRename: (key, name) => this.rename(key, name) }),
-      ];
+      ]);
     }
 
-    async function mount() {
+    async function mount(features?: readonly AdaptTableFeature[]) {
       const fixture = TestBed.createComponent(Host);
+      if (features) fixture.componentRef.setInput("features", features);
       fixture.autoDetectChanges();
       await fixture.whenStable();
       const element = fixture.nativeElement as HTMLElement;
@@ -144,6 +150,18 @@ export function columnMenuTests(
         ).toBeUndefined();
       });
 
+      it("says where the grip's arrow keys put a column", async () => {
+        const { part, settle, open, item } = await mount();
+        await open();
+        part("column-menu-grip", item(0))!.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })
+        );
+        await settle();
+        expect(part("table-status-announcer")?.textContent).toMatch(
+          /moved to 2 of \d/
+        );
+      });
+
       it("moves a column with the grip's arrow keys, and resets the layout", async () => {
         const { part, headers, open, item, settle } = await mount();
         await open();
@@ -200,6 +218,30 @@ export function columnMenuTests(
         ).toEqual(["Country"]);
       });
 
+      it("stays open while Escape drops a word an input method is composing", async () => {
+        const { part, settle, open } = await mount();
+        await open();
+        const search = part<HTMLInputElement>("column-menu-search")!;
+        const escape = async (isComposing: boolean) => {
+          search.dispatchEvent(
+            new KeyboardEvent("keydown", {
+              key: "Escape",
+              isComposing,
+              bubbles: true,
+              cancelable: true,
+            })
+          );
+          await settle();
+        };
+        search.focus();
+        await escape(true);
+        expect(part("column-menu-search")).toBe(search);
+        await escape(false);
+        await vi.waitFor(() => {
+          expect(part("column-menu-search")).toBeNull();
+        });
+      });
+
       it("sorts from a column's submenu", async () => {
         const { part, parts, open, item, settle, element } = await mount();
         await open();
@@ -216,6 +258,31 @@ export function columnMenuTests(
           )
         ).toEqual(["1", "2"]);
         expect(part("column-menu-submenu", item(0))).toBeNull();
+      });
+
+      it("shows the total a grouped column has, and a dash for none", async () => {
+        const { fixture, part, open, item, settle } = await mount([
+          columnMenu(),
+          groupingPanel<City>("country"),
+        ]);
+        await open();
+        const shown = async (index: number) => {
+          part<HTMLButtonElement>("column-menu-more", item(index))!.click();
+          await settle();
+          const choice = part("column-menu-choice", item(index))!;
+          const native = choice.querySelector("select");
+          return native
+            ? native.selectedOptions[0]?.textContent.trim()
+            : [
+                choice.textContent,
+                ...[...choice.querySelectorAll("input")].map(
+                  (input) => input.value
+                ),
+              ].join(" ");
+        };
+        expect(await shown(2)).toContain("Average");
+        expect(await shown(0)).toContain("—");
+        fixture.destroy();
       });
 
       it("sizes one column to its content from its submenu", async () => {

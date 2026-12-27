@@ -7,7 +7,7 @@ popovers, dialogs, tabs and radio groups.
 
 ## Availability and versions
 
-This is a new package; its first release is `0.1.0`. Install
+Install
 `@adapttable/vue-headless-ui` and its UI-kit peers using
 [Get started with Vue](./getting-started.md#choose-a-ui-kit), then complete the
 application setup below.
@@ -86,3 +86,9 @@ every overlay and mirrored arrow keys in the density chooser.
 
 The [Vue feature guide](./features.md#headless-ui-feature-entries) lists the
 Headless UI feature entries and preset composition.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/headless-ui/).
+
+<!-- kit-clips: vue/headless-ui -->

@@ -13,9 +13,7 @@ const QUERY: TableQuery = {
   page: 2,
   limit: 25,
   search: "ada",
-  sortBy: "name",
-  sortDir: "asc",
-  sortLevels: [],
+  sortLevels: [{ key: "name", dir: "asc" }],
   filters: { team: "core" },
 };
 

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   applyRowPatches,
   applyRowPatchesWithLog,
+  insertRow,
   logForCommit,
   rekeyRow,
   removeRow,
@@ -17,6 +18,7 @@ import {
   onRowRekeys,
   rekeyedIds,
   rekeyIdList,
+  rekeyIdMap,
   rekeyIdRecord,
   rekeyIdSet,
   rekeyRowIdSet,
@@ -112,6 +114,27 @@ describe("row rekeys in a table's state", () => {
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
+  it("carries the next commit to state that starts following after one passed", () => {
+    const store = createTableStore();
+    const handler = vi.fn();
+    const first = applyRowPatchesWithLog(
+      ROWS,
+      [rekeyRow<Row>("a", { id: "a2" })],
+      getRowId
+    );
+    commitRowRekeys(store, ROWS, first.rows);
+    onRowRekeys<Row>(store, (log) => {
+      handler([...rowRekeys(log)]);
+    });
+    const second = applyRowPatchesWithLog(
+      first.rows,
+      [rekeyRow<Row>("b", { id: "b2" })],
+      getRowId
+    );
+    commitRowRekeys(store, first.rows, second.rows);
+    expect(handler).toHaveBeenCalledExactlyOnceWith([["b", "b2"]]);
+  });
+
   it("hands a registered target the rekey map", () => {
     const store = createTableStore();
     const target = { rekey: vi.fn() };
@@ -123,7 +146,31 @@ describe("row rekeys in a table's state", () => {
     expect(target.rekey).toHaveBeenCalledWith({
       ids: new Map([["a", "a2"]]),
       rows: new Map([["a2", { id: "a2", ref: "ra" }]]),
+      removed: new Set(),
     });
+  });
+
+  it("names the rows a log took away by the id they had before it", () => {
+    const store = createTableStore();
+    const target = { rekey: vi.fn() };
+    onRowRekeyMoves(store, target);
+    const apply = (
+      patches: Parameters<typeof applyRowPatchesWithLog<Row>>[1]
+    ) => rekeyTableRows(store, applyRowPatchesWithLog(ROWS, patches, getRowId));
+    apply([removeRow("a")]);
+    expect(target.rekey).toHaveBeenLastCalledWith(
+      expect.objectContaining({ removed: new Set(["a"]) })
+    );
+    // Rekeyed, then removed: the state still knows it by its old id.
+    apply([rekeyRow<Row>("b", { id: "b2" }), removeRow("b2")]);
+    expect(target.rekey).toHaveBeenLastCalledWith(
+      expect.objectContaining({ ids: new Map(), removed: new Set(["b"]) })
+    );
+    // Taken out and put back: the row is still there.
+    apply([removeRow("a"), insertRow<Row>({ id: "a", ref: "back" })]);
+    expect(target.rekey).toHaveBeenLastCalledWith(
+      expect.objectContaining({ removed: new Set() })
+    );
   });
 });
 
@@ -204,11 +251,25 @@ describe("the remappers", () => {
     expect(rekeyIdSet(set, map)).toBe(set);
     expect(rekeyIdList(list, map)).toBe(list);
     expect(rekeyIdRecord(record, map)).toBe(record);
+    const byId = new Map([["x", 1]]);
+    expect(rekeyIdMap(byId, map)).toBe(byId);
   });
   it("move each id to its new key and keep the rest in place", () => {
     expect([...rekeyIdSet(new Set(["a", "b"]), map)]).toEqual(["a2", "b"]);
     expect(rekeyIdList(["b", "a"], map)).toEqual(["b", "a2"]);
     expect(rekeyIdRecord({ a: 1, b: 2 }, map)).toEqual({ a2: 1, b: 2 });
+    expect([
+      ...rekeyIdMap(
+        new Map([
+          ["a", 1],
+          ["b", 2],
+        ]),
+        map
+      ),
+    ]).toEqual([
+      ["a2", 1],
+      ["b", 2],
+    ]);
   });
 });
 

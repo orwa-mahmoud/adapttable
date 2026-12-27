@@ -2,7 +2,6 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
-import { createMemoryAdapter } from "../url/adapter";
 import { useTableDataLean } from "./useTableDataLean";
 
 /**
@@ -30,7 +29,6 @@ const lean = () =>
     useTableDataLean<Row>({
       data: ROWS,
       columns,
-      urlAdapter: createMemoryAdapter(""),
     })
   );
 

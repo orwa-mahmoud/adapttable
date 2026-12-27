@@ -16,6 +16,30 @@ import { NzTagModule } from "ng-zorro-antd/tag";
   selector: "adapt-filter-chips",
   imports: [NzButtonModule, NzFlexModule, NzTagModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: `
+    li {
+      display: flex;
+      max-inline-size: 100%;
+    }
+    nz-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25em;
+      min-inline-size: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    button {
+      flex: none;
+      min-inline-size: 24px;
+    }
+    @media (max-width: 767px) {
+      button {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `
     @let p = props();
     @if (p.chips.length > 0) {

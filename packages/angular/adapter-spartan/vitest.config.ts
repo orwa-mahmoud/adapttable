@@ -12,13 +12,17 @@ import {
 
 const packageDir = path.dirname(fileURLToPath(import.meta.url));
 
-// The shared config carries the React plugin and the React Compiler; an
-// Angular package compiles with Angular's own compiler instead, so it keeps
-// the shared runner settings and coverage floors but not the plugins.
+// The shared config carries the React plugin; an Angular package compiles
+// with Angular's own compiler instead, so it keeps the shared runner settings
+// and coverage floors but not the plugins.
 export default defineConfig({
   plugins: [angular({ tsconfig: path.join(packageDir, "tsconfig.spec.json") })],
   resolve: {
     alias: [
+      {
+        find: /^kit-under-test\/(.+)$/,
+        replacement: path.resolve(packageDir, "$1/index.ts"),
+      },
       {
         find: /^@adapttable\/spartan$/,
         replacement: path.resolve(packageDir, "src/index.ts"),
@@ -65,6 +69,7 @@ export default defineConfig({
         "src/**/*.ts",
         "batch-editing/**/*.ts",
         "bulk-actions/**/*.ts",
+        "cards/**/*.ts",
         "cell-navigation/**/*.ts",
         "column-groups/**/*.ts",
         "column-menu/**/*.ts",
@@ -94,10 +99,12 @@ export default defineConfig({
         "row-pinning/**/*.ts",
         "row-reorder/**/*.ts",
         "saved-views/**/*.ts",
+        "search/**/*.ts",
         "selection-stats/**/*.ts",
         "side-panel/**/*.ts",
         "status-bar/**/*.ts",
         "tree/**/*.ts",
+        "url-state/**/*.ts",
         "virtualize/**/*.ts",
       ],
       exclude: [
@@ -107,10 +114,10 @@ export default defineConfig({
         "row-reorder/**/*.test.ts",
       ],
       thresholds: {
-        statements: 95,
-        branches: 90,
-        functions: 95,
-        lines: 95,
+        statements: 99,
+        branches: 92,
+        functions: 98,
+        lines: 99,
       },
     },
   },

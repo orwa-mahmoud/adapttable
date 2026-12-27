@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   ASSISTANT_FLOATING_MIN_WIDTH as FLOATING_MIN_WIDTH,
+  assistantButtonStyle,
   assistantFloatingFits as floatingFits,
   assistantFloatingStyle as floatingStyle,
   assistantLauncherStyle as launcherStyle,
@@ -87,5 +88,14 @@ describe("launcherStyle", () => {
 
   it("follows the window into a host's container", () => {
     expect(launcherStyle(true).position).toBe("absolute");
+  });
+});
+
+describe("assistantButtonStyle", () => {
+  it("makes the launcher a circle and leaves every other button to its kit", () => {
+    const launcher = assistantButtonStyle("assistant-launcher");
+    expect(launcher?.inlineSize).toBe(launcher?.blockSize);
+    expect(launcher?.borderRadius).toBe("50%");
+    expect(assistantButtonStyle("assistant-send")).toBeUndefined();
   });
 });

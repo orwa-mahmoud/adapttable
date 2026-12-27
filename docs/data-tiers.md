@@ -46,7 +46,11 @@ to fetch.
 
 ```tsx
 import { useState } from "react";
-import { type ColumnDef, useServerData } from "@adapttable/react";
+import {
+  type ColumnDef,
+  serializeTableQuery,
+  useServerData,
+} from "@adapttable/react";
 // or import from "@adapttable/mui", "@adapttable/chakra", "@adapttable/antd",
 // "@adapttable/radix", "@adapttable/shadcn", "@adapttable/unstyled" — same props everywhere.
 import { DataTable } from "@adapttable/mantine";
@@ -73,13 +77,10 @@ export function PeopleTable() {
     onQueryChange: async (query, { signal }) => {
       setLoading(true);
       try {
-        const params = new URLSearchParams({
-          page: String(query.page),
-          limit: String(query.limit),
-          search: query.search,
-        });
         // Forward `signal`: superseded requests abort at the source.
-        const res = await fetch(`/api/people?${params}`, { signal });
+        const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+          signal,
+        });
         const body = (await res.json()) as { items: Person[]; total: number };
         setRows(body.items);
         setTotal(body.total);
@@ -120,13 +121,8 @@ written by hand.
 
 #### What the query carries, and how it grows
 
-Every server source receives one consolidated `TableQuery`:
-
-```ts
-{
-  (page, limit, search, sortBy, sortDir, sortLevels, filters);
-}
-```
+Every server source receives one consolidated `TableQuery`: `page`, `limit`,
+`search`, `sortLevels` and `filters`.
 
 That is the whole baseline, and it will not change. Capabilities beyond it —
 grouping, aggregates, nested filter trees, facet counts, cursor pagination —
@@ -148,7 +144,7 @@ useServerData({
 });
 ```
 
-Declare nothing and nothing changes: the query arrives with exactly the seven
+Declare nothing and nothing changes: the query arrives with exactly the five
 baseline fields, so an endpoint written before a capability existed keeps
 working untouched. Declare a capability and its field starts arriving.
 
@@ -182,7 +178,11 @@ headless in-memory use, or a [hand-rolled object that fulfils the contract](./cu
 
 ```tsx
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
-import type { PaginatedResponse, TableQueryParams } from "@adapttable/core";
+import {
+  type PaginatedResponse,
+  serializeTableQuery,
+  type TableQueryParams,
+} from "@adapttable/core";
 // or import from "@adapttable/mui", "@adapttable/chakra", "@adapttable/antd",
 // "@adapttable/radix", "@adapttable/shadcn", "@adapttable/unstyled" — same props everywhere.
 import { DataTable, useQuerySource } from "@adapttable/mantine";
@@ -196,11 +196,7 @@ interface Person {
 async function fetchPeople(
   params: Partial<TableQueryParams>
 ): Promise<PaginatedResponse<Person>> {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined) search.set(key, String(value));
-  }
-  const res = await fetch(`/api/people?${search}`);
+  const res = await fetch(`/api/people?${serializeTableQuery(params)}`);
   return (await res.json()) as PaginatedResponse<Person>;
 }
 
@@ -253,7 +249,7 @@ rows the table shows stay the ones in `data`.
   desktop, infinite scroll on mobile.
 - **Server**: `useServerData` owns page, page size, debounced search, sort,
   and filter state (URL-synced), and emits ONE consolidated `TableQuery` —
-  `{ page, limit, search, sortBy, sortDir, sortLevels, filters }` — per real
+  `{ page, limit, search, sortLevels, filters }` — per real
   change, **including once on mount with the URL-restored values**. Your only
   job is to fetch and hand back `rows` + `total`. The mount query goes out
   while the server engine is still loading.

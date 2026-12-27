@@ -172,6 +172,49 @@ describe("exchange cancellation", () => {
   });
 });
 
+describe("a reply that is not what was asked for", () => {
+  it("reports a request the caller had already given up on", async () => {
+    await expect(
+      exchange(
+        options(() => new Response("{}", json())),
+        REQUEST,
+        AbortSignal.abort()
+      )
+    ).rejects.toThrow(/cancelled/);
+  });
+
+  it("says why the backend could not be reached", async () => {
+    await expect(
+      exchange(
+        options(() => {
+          throw new Error("offline");
+        }),
+        REQUEST
+      )
+    ).rejects.toThrow("agent HTTP connection failed: offline");
+  });
+
+  it("reports a failure that came with no body", async () => {
+    await expect(
+      exchange(
+        options(() => new Response(null, { status: 502 })),
+        REQUEST
+      )
+    ).rejects.toThrow("agent HTTP request failed with status 502");
+  });
+
+  it("reads a whole reply when a backend does not stream", async () => {
+    const body = encoder.encode(
+      JSON.stringify({ schemaVersion: AGENT_SCHEMA_VERSION, text: "whole" })
+    );
+    const reply = await exchange(
+      options(() => new Response(body), { stream: true }),
+      REQUEST
+    );
+    expect(reply.text).toBe("whole");
+  });
+});
+
 describe("exchange body limits", () => {
   it("stops reading an oversized reply at the limit when no length is given", async () => {
     const { stream, seen } = pulledBody(() => repeated(4 * MAX_RESPONSE_BYTES));

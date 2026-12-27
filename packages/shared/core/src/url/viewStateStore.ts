@@ -20,6 +20,7 @@ import {
   serializeGroupAggregateOverrides,
 } from "../grouping/groupAggregateUrlCodec";
 import { sameGroupBy } from "../grouping/groupKeys";
+import { sameSortLevels } from "../sort/sortLevels";
 import { viewStoreActions } from "../state/localViewStore";
 import {
   createTableStore,
@@ -30,7 +31,6 @@ import {
   configureView,
   keepLoadedPages,
   replaceOverrides,
-  sameSortLevels,
   sameViewConfig,
   shallowEqual,
   type TableViewState,
@@ -46,6 +46,13 @@ import { devWarn } from "../utils/devWarn";
 import { joinListParam, splitListParam } from "../utils/listParam";
 import { memoLast } from "../utils/memoLast";
 import { sameItems } from "../utils/sameItems";
+import { stableKey } from "../utils/stableKey";
+import { adapterPage } from "./historyAdapter";
+import {
+  holdScreenState,
+  type SliceHolder,
+  type TableHolder,
+} from "./screenHolders";
 import {
   FILTER_PREFIX,
   isEmptyFilterValue,
@@ -54,20 +61,17 @@ import {
   PARAM_LIMIT,
   PARAM_PAGE,
   PARAM_SEARCH,
-  PARAM_SORT_BY,
-  PARAM_SORT_DIR,
   readExtra,
   readFilterTreeParam,
   readLimit,
   readPage,
-  readSortDir,
   readSortLevels,
   writeExtra,
   writeFilterTreeParam,
   writeSortLevels,
 } from "./serialize";
 import type { UrlStateAdapter } from "./urlStateAdapter";
-import { parseTableUrlState, updateTableUrlState } from "./urlStateCodec";
+import { parseTableUrlState, proposeTableUrlState } from "./urlStateCodec";
 
 /* ── Shared plumbing ───────────────────────────────────────────────── */
 
@@ -106,6 +110,11 @@ export interface ViewStateSubscription<TSnapshot> {
   readonly subscribe: (listener: () => void) => () => void;
 }
 
+/** What development hears of a change that is on screen and not in the URL. */
+function noRoom(ns: string): string {
+  return `a table's state has no room in the URL (namespace "${ns || "(bare)"}"): the last change stays on screen, but a reload or a shared link will not have it.`;
+}
+
 function namespaceOf(urlKey: string | undefined): string {
   return urlKey ? `${urlKey}.` : "";
 }
@@ -138,11 +147,11 @@ export interface TableViewStore
   setGroupAggregateOverrides: (overrides: GroupAggregateOverrides) => void;
 }
 
-/** Mounted namespaces per adapter, for the duplicate-urlKey dev warning. */
-const namespaceRegistry = /* @__PURE__ */ new WeakMap<
-  UrlStateAdapter,
-  Map<string, number>
->();
+/** The namespace each mounted table reads, for the duplicate-urlKey warning. */
+const claims = /* @__PURE__ */ new Set<{
+  readonly adapter: UrlStateAdapter;
+  readonly ns: string;
+}>();
 
 /** Stable default for the key registries. */
 const NO_KEYS: readonly string[] = [];
@@ -171,7 +180,8 @@ function extraFromParams(
     if (!key.startsWith(prefix)) return;
     const bare = key.slice(prefix.length);
     extra ??= {};
-    extra[bare] = parsed[bare] ?? "";
+    // A link may name a key every object has, such as `constructor`.
+    extra[bare] = Object.hasOwn(parsed, bare) ? parsed[bare] : "";
   });
   return extra;
 }
@@ -182,7 +192,7 @@ function pagesInUrl(config: TableViewStateConfig): boolean {
 }
 
 /** What a URL's table params set, for one namespace. */
-function overridesFromParams(
+export function overridesFromParams(
   params: URLSearchParams,
   ns: string,
   config: TableViewStateConfig
@@ -196,12 +206,8 @@ function overridesFromParams(
   }
   const search = params.get(ns + PARAM_SEARCH);
   if (search !== null) out.search = search;
-  const sortBy = params.get(ns + PARAM_SORT_BY);
-  if (sortBy !== null) out.sortBy = sortBy;
-  const sortDir = readSortDir(params, ns);
-  if (sortDir) out.sortDir = sortDir;
   const sortLevels = readSortLevels(params, ns);
-  if (sortLevels.length > 0) out.sortLevels = sortLevels;
+  if (sortLevels) out.sortLevels = sortLevels;
   const groupBy = params.get(ns + PARAM_GROUP_BY);
   if (groupBy !== null) out.groupBy = splitListParam(groupBy);
   const aggregates = parseGroupAggregateOverrides(
@@ -242,33 +248,12 @@ function writeExtraParams(
 /** Whether an override needs its params written: set by the action, or moved. */
 type OverrideTouched = (key: keyof ViewOverrides, same: boolean) => boolean;
 
-/** Rewrite the sort params an action wrote or changed. */
-function writeSortOverrides(
-  params: URLSearchParams,
-  before: ViewOverrides,
-  after: ViewOverrides,
-  touched: OverrideTouched,
-  ns: string
-): void {
-  if (
-    touched("sortLevels", sameSortLevels(before.sortLevels, after.sortLevels))
-  ) {
-    writeSortLevels(params, after.sortLevels ?? [], ns);
-  }
-  if (touched("sortBy", before.sortBy === after.sortBy)) {
-    setParam(params, ns + PARAM_SORT_BY, after.sortBy);
-  }
-  if (touched("sortDir", before.sortDir === after.sortDir)) {
-    setParam(params, ns + PARAM_SORT_DIR, after.sortDir);
-  }
-}
-
 /**
  * Rewrite, in place, the params of every override an action wrote or changed:
  * exactly the params the action set, as the view state has always written
  * them.
  */
-function writeOverrides(
+export function writeOverrides(
   params: URLSearchParams,
   before: ViewOverrides,
   after: ViewOverrides,
@@ -278,7 +263,11 @@ function writeOverrides(
 ): void {
   const pages = pagesInUrl(config);
   const touched: OverrideTouched = (key, same) => written.has(key) || !same;
-  writeSortOverrides(params, before, after, touched, ns);
+  if (
+    touched("sortLevels", sameSortLevels(before.sortLevels, after.sortLevels))
+  ) {
+    writeSortLevels(params, after.sortLevels, ns);
+  }
   if (touched("search", before.search === after.search)) {
     setParam(params, ns + PARAM_SEARCH, after.search);
   }
@@ -329,7 +318,7 @@ function writeOverrides(
  * (navigation, a router, a hand edit) is read back into the store. `defaults`
  * apply only while nothing has set a key. When the reader explicitly clears a
  * defaulted value (clearing the search, removing a filter chip, clear-all),
- * the URL records the clearing as an EMPTY-valued param (`q=`, `sortBy=`,
+ * the URL records the clearing as an EMPTY-valued param (`q=`, `sort=`,
  * `f_status=`) so the default does not instantly resurrect. Without a default
  * for the key the param is simply deleted, so URLs stay clean in the common
  * case.
@@ -385,22 +374,29 @@ export function createTableViewStore(
     search: initialSearch,
     overrides: initialOverrides,
   };
+  /**
+   * What the URL holds while it has no room for the state on screen. That
+   * state stands until the URL reads as something else, or takes a change.
+   */
+  let kept: ViewOverrides | undefined;
   let pulling = false;
   /** New extra keys read the filter params differently: read the URL again. */
   let rereadUrl = false;
 
+  /** Whether the URL still reads as it did when it had no room. */
+  const stillKept = (read: ViewOverrides): boolean =>
+    kept !== undefined && stableKey(read) === stableKey(kept);
+
   /** What the store holds after reading `search`; infinite keeps its pages. */
   const heldAfterRead = (search: string): ViewOverrides => {
     const read = overridesOf(search, configured);
+    if (stillKept(read)) return store.read(VIEW_OVERRIDES);
     if (pagesInUrl(configured)) return read;
     return keepLoadedPages(store.read(VIEW_OVERRIDES), read);
   };
 
-  const pull = (): void => {
-    const search = adapter.getSearch();
-    if (!rereadUrl && search === synced.search) return;
-    rereadUrl = false;
-    const overrides = heldAfterRead(search);
+  /** Show what the URL, or a saved view, hands back. */
+  const show = (search: string, overrides: ViewOverrides): void => {
     synced = { search, overrides };
     pulling = true;
     try {
@@ -410,29 +406,54 @@ export function createTableViewStore(
     }
   };
 
+  const pull = (): void => {
+    const search = adapter.getSearch();
+    if (!rereadUrl && search === synced.search) return;
+    rereadUrl = false;
+    const overrides = heldAfterRead(search);
+    if (!stillKept(overridesOf(search, configured))) kept = undefined;
+    show(search, overrides);
+  };
+
   // A change made through the store goes to the URL; one the URL made is
   // already there.
   const push = (): void => {
     if (pulling) return;
     const after = store.read(VIEW_OVERRIDES);
-    const before = synced.overrides;
+    // A change the URL had no room for is still to be written with this one.
+    const before = kept ?? synced.overrides;
     const written = store.read(VIEW_WRITTEN);
-    adapter.setSearch(
-      updateTableUrlState(adapter.getSearch(), ns, (params) =>
-        writeOverrides(params, before, after, written, ns, configured)
-      )
+    const { search, accepted } = proposeTableUrlState(
+      adapter.getSearch(),
+      ns,
+      (params) => writeOverrides(params, before, after, written, ns, configured)
     );
+    kept = accepted ? undefined : overridesOf(search, configured);
+    devWarn(() => (accepted ? [] : [noRoom(ns)]));
+    adapter.setSearch(search);
     synced = { search: adapter.getSearch(), overrides: after };
   };
   store.slice(VIEW_OVERRIDES).subscribe(push);
   store.slice(VIEW_WRITTEN).subscribe(push);
+
+  const holder: TableHolder = {
+    adapter,
+    namespace: ns,
+    config: () => configured,
+    kept: () => kept,
+    shown: () => store.read(VIEW_OVERRIDES),
+    keep(whole, inUrl) {
+      kept = inUrl;
+      show(adapter.getSearch(), whole);
+    },
+  };
 
   let adapterListeners = 0;
   let stopAdapter: (() => void) | undefined;
   /** Follow the URL while someone reads; returns the release. */
   const follow = (): (() => void) => {
     adapterListeners += 1;
-    stopAdapter ??= adapter.subscribe(pull);
+    stopAdapter ??= holdScreenState(holder, pull);
     pull();
     let released = false;
     return () => {
@@ -504,24 +525,22 @@ export function createTableViewStore(
       rereadUrl = true;
     },
     claimNamespace() {
-      const counts =
-        namespaceRegistry.get(adapter) ?? new Map<string, number>();
-      namespaceRegistry.set(adapter, counts);
-      const claimed = (counts.get(ns) ?? 0) + 1;
-      counts.set(ns, claimed);
-      if (claimed > 1) {
-        devWarn(
-          `two tables share the URL namespace "${ns || "(bare)"}" — give each table a distinct \`urlKey\` or their state will clobber each other.`
-        );
-      }
+      const claim = { adapter, ns };
+      claims.add(claim);
+      devWarn(() =>
+        [...claims].some(
+          (other) =>
+            other !== claim && other.adapter === adapter && other.ns === ns
+        )
+          ? [
+              `two tables share the URL namespace "${ns || "(bare)"}" — give each table a distinct \`urlKey\` or their state will clobber each other.`,
+            ]
+          : []
+      );
       const release = follow();
       return () => {
         release();
-        // The claim above guarantees an entry; drop it at zero so the
-        // registry never grows.
-        const remaining = counts.get(ns)! - 1;
-        if (remaining === 0) counts.delete(ns);
-        else counts.set(ns, remaining);
+        claims.delete(claim);
       };
     },
     ...viewStoreActions(store, act),
@@ -566,7 +585,11 @@ export interface UrlSliceStore<
    * when the reader pauses; an immediate slice writes at once.
    */
   readonly set: (value: T) => void;
-  /** Write a value still waiting on its debounce now. Nothing else changes. */
+  /**
+   * Write a value still waiting on its debounce now, for a table that goes
+   * away. One set on a page the reader has left since is dropped: the address
+   * is another page's.
+   */
   readonly flush: () => void;
 }
 
@@ -607,15 +630,62 @@ export function createUrlSliceStore<T, TConfig extends object>(
   const client = deriver();
   const server = deriver();
 
-  const persist = (value: T): void => {
-    adapter.setSearch(
-      updateTableUrlState(adapter.getSearch(), ns, (params) =>
-        spec.write(params, value, ns, current)
-      )
-    );
+  // A value the URL had no room for, and what the URL reads as without it.
+  // It stands until the next change, or until the URL carries another value.
+  let unwritten: { readonly value: T; readonly over: T } | undefined;
+
+  const read = (): T => {
+    const inUrl = client(adapter.getSearch(), version);
+    if (!unwritten) return inUrl;
+    const { value, over } = unwritten;
+    return inUrl === over || stableKey(inUrl) === stableKey(over)
+      ? value
+      : inUrl;
   };
 
-  const flush = (): void => {
+  const persist = (value: T): void => {
+    unwritten = undefined;
+    const { search, accepted } = proposeTableUrlState(
+      adapter.getSearch(),
+      ns,
+      (params) => spec.write(params, value, ns, current)
+    );
+    if (!accepted) {
+      unwritten = { value, over: client(search, version) };
+      devWarn(noRoom(ns));
+    }
+    adapter.setSearch(search);
+    if (!accepted) notify();
+  };
+
+  const holder: SliceHolder = {
+    adapter,
+    namespace: ns,
+    write(params) {
+      const inUrl = client(adapter.getSearch(), version);
+      const shown = pending === NOTHING_PENDING ? read() : pending;
+      if (shown === inUrl) return false;
+      spec.write(params, shown, ns, current);
+      return true;
+    },
+    take(params, search) {
+      // A change still waiting belongs to the state this one replaces.
+      if (timer !== undefined) clearTimeout(timer);
+      timer = undefined;
+      pending = NOTHING_PENDING;
+      const over = client(search, version);
+      const value = spec.read(params, ns, current);
+      unwritten =
+        stableKey(value) === stableKey(over) ? undefined : { value, over };
+      notify();
+    },
+  };
+  let stopAdapter: (() => void) | undefined;
+
+  /** The page the waiting value was set on. */
+  let pendingPage: string | undefined;
+
+  const settle = (page: string | undefined): void => {
     if (timer === undefined) return;
     const value = pending as T;
     clearTimeout(timer);
@@ -623,24 +693,23 @@ export function createUrlSliceStore<T, TConfig extends object>(
     // Release the old operation before calling the adapter. Its listeners
     // may accept a newer value or call flush again during this write.
     pending = NOTHING_PENDING;
-    persist(value);
+    if (page === pendingPage) persist(value);
   };
 
   return {
-    getSnapshot: () =>
-      pending === NOTHING_PENDING
-        ? client(adapter.getSearch(), version)
-        : pending,
+    getSnapshot: () => (pending === NOTHING_PENDING ? read() : pending),
     getServerSnapshot: () =>
       pending === NOTHING_PENDING
         ? server(source.serverSearch?.() ?? "", version)
         : pending,
     subscribe(listener) {
       listeners.add(listener);
-      const release = adapter.subscribe(listener);
+      stopAdapter ??= holdScreenState(holder, notify);
       return () => {
         listeners.delete(listener);
-        release();
+        if (listeners.size > 0) return;
+        stopAdapter?.();
+        stopAdapter = undefined;
       };
     },
     configure(next) {
@@ -655,15 +724,19 @@ export function createUrlSliceStore<T, TConfig extends object>(
         return;
       }
       pending = value;
+      pendingPage = adapterPage(adapter);
       if (timer !== undefined) clearTimeout(timer);
       // Own the timer before notifying: a subscriber may accept a newer
       // value, flush this one, or dispose its binding synchronously.
       timer = setTimeout(() => {
-        flush();
+        // The table is still there, so the page it is on now is its own.
+        settle(pendingPage);
         notify();
       }, delay);
       notify();
     },
-    flush,
+    flush: () => {
+      settle(adapterPage(adapter));
+    },
   };
 }

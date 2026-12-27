@@ -24,7 +24,6 @@ it("retains the command collection across open changes and keeps retired built-i
       data: [{ id: "a" }],
       columns: [{ key: "id" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       features: [print(printed), filled],
     })
   );

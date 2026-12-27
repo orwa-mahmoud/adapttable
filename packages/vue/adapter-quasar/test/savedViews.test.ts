@@ -94,7 +94,6 @@ function menuFixture() {
         columns: [{ key: "id" }],
         rowKey: (row) => row.id,
         forceMobile: false,
-        urlSync: false,
         dir: dir.value,
         features,
       })
@@ -241,9 +240,9 @@ it("renders native management surfaces and requests changes without mutating a c
   expect(f.wrapper.findComponent(QBadge).exists()).toBe(true);
   expect(element("saved-views-footer").textContent).toBe("Owned by your app");
   const second = row("Second");
-  await click(action(second, labels.moveViewUp));
-  await click(action(second, labels.setDefaultView));
-  await click(action(second, labels.deleteView));
+  await click(action(second, `${labels.moveViewUp}: Second`));
+  await click(action(second, `${labels.setDefaultView}: Second`));
+  await click(action(second, `${labels.deleteView}: Second`));
   expect(f.onMove).toHaveBeenCalledExactlyOnceWith("Second", -1);
   expect(f.onSetDefault).toHaveBeenCalledExactlyOnceWith("Second");
   expect(f.onRemove).toHaveBeenCalledExactlyOnceWith("Second");
@@ -266,7 +265,7 @@ it("renders native management surfaces and requests changes without mutating a c
 it("owns a native rename input through composition, cancel, controlled submit and row removal", async () => {
   const f = panelFixture();
   await settle();
-  await click(action(row("Second"), labels.renameView));
+  await click(action(row("Second"), `${labels.renameView}: Second`));
   const input = element<HTMLInputElement>("saved-view-rename-input");
   expect(document.activeElement).toBe(input);
   expect(input.classList.contains("custom-input")).toBe(true);
@@ -276,11 +275,11 @@ it("owns a native rename input through composition, cancel, controlled submit an
   await key(input, "Enter");
   expect(f.onRename).toHaveBeenCalledExactlyOnceWith("Second", "  Renamed  ");
   expect(row("Second")).toBeDefined();
-  await click(action(row("Second"), labels.renameView));
+  await click(action(row("Second"), `${labels.renameView}: Second`));
   await write(element("saved-view-rename-input"), "Discarded");
   await key(element("saved-view-rename-input"), "Escape");
   expect(f.onRename).toHaveBeenCalledTimes(1);
-  await click(action(row("Second"), labels.renameView));
+  await click(action(row("Second"), `${labels.renameView}: Second`));
   f.views.value = initial.filter((view) => view.name !== "Second");
   await settle();
   expect(

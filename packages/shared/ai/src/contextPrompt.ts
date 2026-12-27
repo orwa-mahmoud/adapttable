@@ -163,8 +163,9 @@ function viewLines(view: AgentContextView): readonly string[] {
   }
   if (pages?.hasNext === false) lines.push("no further page");
   if (view.search) lines.push(`search ${JSON.stringify(view.search)}`);
-  if (view.sortBy) {
-    lines.push(`sorted by ${view.sortBy} ${view.sortDir ?? "asc"}`);
+  if (view.sortLevels?.length) {
+    const levels = view.sortLevels.map(({ key, dir }) => `${key} ${dir}`);
+    lines.push(`sorted by ${levels.join(", then ")}`);
   }
   if (view.groupBy?.length) {
     lines.push(`grouped by ${view.groupBy.join(", ")}`);

@@ -1,14 +1,39 @@
 # @adapttable/server
 
-Parse and validate an [AdaptTable](https://adapttable.orwamahmoud.com/)
-query on the server — one typed contract from the URL to your backend.
+Read an [AdaptTable](https://adapttable.orwamahmoud.com/) query on the server, safely. It turns the table's URL
+into one typed query, drops every column and filter you did not allow, and caps the page
+size.
+
+**[Guide](https://adapttable.orwamahmoud.com/server-queries/)** · **[Client and server data](https://adapttable.orwamahmoud.com/data-tiers/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
+```bash
+npm install @adapttable/server
+```
+
+```ts
+import { parseTableQuery } from "@adapttable/server";
+
+export async function GET(request: Request) {
+  const query = parseTableQuery(request, {
+    columns: ["name", "team", "budget"],
+    maxLimit: 100,
+  });
+
+  if (query.rejected.length > 0) {
+    // Optional: be strict instead of forgiving.
+    return Response.json({ error: query.rejected }, { status: 400 });
+  }
+
+  return Response.json(await people(query));
+}
+```
+
+## Why validate it
 
 The table puts its whole state in the URL, which is what makes a view
 shareable and a page reloadable. The moment that URL reaches a backend it
 stops being state and becomes **user input**: `limit=999999`,
-`sortBy=password`, a filter on a column that is not in the table at all.
-
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+`sort=password:asc`, a filter on a column that is not in the table at all.
 
 ## Features
 
@@ -33,34 +58,12 @@ Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 
   no hooks and no client boundary, so an Express or Fastify service installs a
   4.7 KiB parser and not a UI library.
 
-## Install
+## Documentation
 
-```bash
-npm install @adapttable/server
-```
+[Server queries](https://adapttable.orwamahmoud.com/server-queries/) · [Client and server data](https://adapttable.orwamahmoud.com/data-tiers/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
 
-## Use
-
-```ts
-import { parseTableQuery } from "@adapttable/server";
-
-export async function GET(request: Request) {
-  const query = parseTableQuery(request, {
-    columns: ["name", "team", "budget"],
-    maxLimit: 100,
-  });
-
-  if (query.rejected.length > 0) {
-    // Optional: be strict instead of forgiving.
-    return Response.json({ error: query.rejected }, { status: 400 });
-  }
-
-  return Response.json(await people(query));
-}
-```
-
-Full documentation: [Server queries](https://adapttable.orwamahmoud.com/server-queries/).
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 
 ## License
 
-MIT © Orwa Mahmoud
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

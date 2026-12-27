@@ -54,7 +54,8 @@ export abstract class AdaptFilterOptionsModel<TRow> implements OnInit {
     undefined
   );
   protected readonly options = computed(
-    () => this.choices()?.() ?? { options: [], loading: false }
+    (): FilterOptionsState =>
+      this.choices()?.() ?? { options: [], loading: false }
   );
   ngOnInit(): void {
     this.choices.set(

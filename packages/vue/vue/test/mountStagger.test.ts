@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
+import { useDataTable } from "../src/headlessDataTable";
 import { useMountStagger } from "../src/motion/useMountStagger";
 import { useFrontendData } from "../src/source/useFrontendData";
-import { useDataTable } from "../src/useDataTable";
 
 interface Person {
   id: string;

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { COLUMN_MENU_LABELS } from "../labelGroups/columnMenuLabels";
 import {
   acceptColumnDrag,
   COLUMN_DND_MIME,
@@ -99,6 +100,36 @@ describe("column drag handlers", () => {
       ["name", 3],
     ]);
     expect(other.preventDefault).not.toHaveBeenCalled();
+  });
+});
+
+describe("a column moved from the keyboard", () => {
+  const press = (key: string, index: number, total: number) => {
+    const move = vi.fn();
+    const say = vi.fn();
+    columnReorderKeyDown(
+      { key, currentTarget: null, preventDefault: vi.fn() },
+      "price",
+      index,
+      move,
+      () => false,
+      { column: "Price", total, labels: COLUMN_MENU_LABELS, say }
+    );
+    return { move, say };
+  };
+
+  it("says which column moved, and where it stands now", () => {
+    const { move, say } = press("ArrowRight", 1, 8);
+    expect(move).toHaveBeenCalledWith("price", 2);
+    expect(say).toHaveBeenCalledExactlyOnceWith("Price moved to 3 of 8");
+  });
+
+  it.each([
+    ["ArrowLeft", 0],
+    ["ArrowRight", 7],
+    ["Enter", 3],
+  ])("says nothing when %s at %s moves nothing", (key, index) => {
+    expect(press(key, index, 8).say).not.toHaveBeenCalled();
   });
 });
 

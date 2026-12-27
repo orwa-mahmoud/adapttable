@@ -5,6 +5,7 @@ import {
   AdaptFilterTreeChrome,
   type FilterOverlaySlotProps,
   type FiltersFormSlotProps,
+  isComposingKey,
   restoreFocusSoon,
   watchClickedOpener,
 } from "@adapttable/angular/adapter";
@@ -14,6 +15,7 @@ import {
   afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   type ElementRef,
   inject,
@@ -158,17 +160,19 @@ export class AdaptFilterDrawer {
   private readonly panel = viewChild<ElementRef<HTMLElement>>("panel");
   private readonly openers = watchClickedOpener(inject(DOCUMENT));
 
+  /** On its own: the props also change with every filter the reader types. */
+  private readonly open = computed(() => this.props().open);
+
   constructor() {
     inject(DestroyRef).onDestroy(() => this.openers.stop());
     afterRenderEffect((onCleanup) => {
       const panel = this.panel()?.nativeElement;
-      const { open, onClose } = this.props();
-      if (!open || !panel) return;
+      if (!this.open() || !panel) return;
       const trigger = this.openers.current(panel);
       panel.focus();
       const onKey = (event: KeyboardEvent): void => {
-        if (event.key === "Escape") {
-          onClose();
+        if (event.key === "Escape" && !isComposingKey(event)) {
+          this.props().onClose();
         }
       };
       document.addEventListener("keydown", onKey);

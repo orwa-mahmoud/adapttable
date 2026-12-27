@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -155,17 +162,6 @@
       [data-theme="dark"] .at-fallback a {
         color: #a5b4fc;
       }
-      .at-fallback {
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-        overflow-wrap: anywhere;
-      }
-      .at-fallback pre {
-        box-sizing: border-box;
-        max-width: 100%;
-        min-width: 0;
-      }
     </style>
   </head>
   <body>
@@ -207,8 +203,7 @@ export class People {
   readonly features = [columnMenu(), resizableColumns()];
 }</code></pre>
         <h2>Install</h2>
-        <pre><code># Follow the kit setup guide for compatible peers
-pnpm add @adapttable/angular-material @adapttable/angular @angular/material@22.2.1 @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.0</code></pre>
+        <pre><code>pnpm add @adapttable/angular-material @adapttable/angular @angular/material@^22.2.1 @angular/cdk@^22.2.1</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/angular/getting-started/">Getting started</a></p>
         <h2>The same feature in the other kits</h2>
         <ul>
@@ -235,7 +230,7 @@ pnpm add @adapttable/angular-material @adapttable/angular @angular/material@22.2
           <li><a href="/angular/demo/material/export/">CSV export in Angular Material</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/angular/demo/material/scale/">Row and column virtualization in Angular Material</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/angular/demo/material/tree/">Tree data in Angular Material</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/angular/demo/material/mobile-cards/">Mobile cards in Angular Material</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/angular/demo/material/mobile-cards/">Mobile cards in Angular Material</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/angular/demo/material/pivot/">Pivot tables in Angular Material</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/angular/demo/material/saved-views/">Saved views in Angular Material</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/angular/demo/material/formulas/">Spreadsheet formulas in Angular Material</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

@@ -73,7 +73,6 @@ export function treeTests(
           [data]="rows()"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="mobile"
           [dir]="direction()"
           [labels]="labels()"
@@ -235,6 +234,20 @@ export function treeTests(
         expect(rowIds("row")).toEqual(["1", "2", "4"]);
       });
 
+      it("opens the nodes it is told from the start, and lets them fold", async () => {
+        features = [
+          tree<Person>({
+            getChildren: (row) => row.reports,
+            defaultExpandedIds: ["1"],
+          }),
+        ];
+        const { settle } = await mount();
+        expect(rowIds("row")).toEqual(["1", "2", "4"]);
+        toggleOf(rowById("1")).click();
+        await settle();
+        expect(rowIds("row")).toEqual(["1", "4"]);
+      });
+
       it("opens a node to show its children, indented by depth", async () => {
         const { settle } = await mount();
         toggleOf(rowById("1")).click();
@@ -382,6 +395,45 @@ export function treeTests(
         expect(parts("tree-cell")).toEqual([]);
         expect(rowById("1").textContent).toContain("Ada");
       });
+    });
+
+    interface Folder {
+      id: string;
+      name: string;
+      parentId: string | null;
+    }
+
+    @Component({
+      imports: [AdaptDataTable],
+      template: `<adapt-data-table
+        [data]="rows"
+        [columns]="columns"
+        [rowKey]="rowKey"
+        [forceMobile]="false"
+        [features]="features"
+      />`,
+    })
+    class FlatHost {
+      readonly rows: Folder[] = [
+        { id: "src", name: "src", parentId: null },
+        { id: "index", name: "index.ts", parentId: "src" },
+      ];
+      readonly columns: ColumnDef<Folder>[] = [{ key: "name" }];
+      readonly rowKey = (row: Folder) => row.id;
+      readonly features = [
+        tree<Folder>({ getParentId: (row) => row.parentId }),
+      ];
+    }
+
+    it("starts from the rows whose parent is null", async () => {
+      const fixture = TestBed.createComponent(FlatHost);
+      document.body.append(fixture.nativeElement as HTMLElement);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      expect(rowIds("row")).toEqual(["src"]);
+      toggleOf(rowById("src")).click();
+      await fixture.whenStable();
+      expect(rowIds("row")).toEqual(["src", "index"]);
     });
   });
 }

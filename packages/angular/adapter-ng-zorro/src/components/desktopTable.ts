@@ -14,14 +14,11 @@ import {
   Directive,
   ElementRef,
   inject,
+  ViewChild,
   ViewEncapsulation,
 } from "@angular/core";
 import { NzButtonModule } from "ng-zorro-antd/button";
 import { NzTableModule } from "ng-zorro-antd/table";
-
-import { AdaptColumnHeaderRename } from "./columnHeaderRename";
-import { AdaptRowActions } from "./rowActionButtons";
-import { AdaptSelectionCheckbox } from "./selectionCheckbox";
 
 /** Tells the kit where NG-ZORRO mounted its table host. */
 @Directive({ selector: "nz-table[adaptZorroTable]" })
@@ -43,11 +40,8 @@ class AdaptZorroTableHost {
   selector: "adapt-desktop-table",
   imports: [
     AdaptAttrs,
-    AdaptColumnHeaderRename,
     AdaptDesktopStructure,
     AdaptHeader,
-    AdaptRowActions,
-    AdaptSelectionCheckbox,
     AdaptZorroTableHost,
     NgTemplateOutlet,
     NzButtonModule,
@@ -61,6 +55,14 @@ class AdaptZorroTableHost {
 })
 export class AdaptDesktopTable<TRow> extends AdaptTableSurface<TRow> {
   private kitHost: HTMLElement | null = null;
+  private readonly classedRows = new WeakMap<Attrs, Attrs>();
+  /** Static: the box is at the top of this view, so no row dirties it. */
+  @ViewChild("scrollBox", { static: true })
+  private readonly box: ElementRef<HTMLElement> | undefined;
+
+  override scrollElement(): HTMLElement | null {
+    return this.box?.nativeElement ?? null;
+  }
 
   /** NG-ZORRO's host is stamped inside the shared structure, so the kit hears about it from the element itself. */
   attachTableHost(element: HTMLElement): void {
@@ -91,13 +93,23 @@ export class AdaptDesktopTable<TRow> extends AdaptTableSurface<TRow> {
     );
   }
 
-  /** NG-ZORRO's row class, kept when the row also carries its own class. */
+  /**
+   * NG-ZORRO's row classes, its selected one included, kept when the row also
+   * carries its own class.
+   */
   protected withRowClass(attrs: Attrs): Attrs {
+    const held = this.classedRows.get(attrs);
+    if (held !== undefined) return held;
     const own = attrs.class;
     const names = new Set([
       "ant-table-row",
+      ...(attrs["data-selected"] === undefined
+        ? []
+        : ["ant-table-row-selected"]),
       ...(typeof own === "string" ? own.split(/\s+/).filter(Boolean) : []),
     ]);
-    return { ...attrs, class: [...names].join(" ") };
+    const classed = { ...attrs, class: [...names].join(" ") };
+    this.classedRows.set(attrs, classed);
+    return classed;
   }
 }

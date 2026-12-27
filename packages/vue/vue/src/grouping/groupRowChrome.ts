@@ -1,8 +1,9 @@
 /** Group structure and aggregate alignment; kits supply every control. */
-import { type DisplayValue } from "@adapttable/core";
+import { type DisplayValue, treeCardStyle } from "@adapttable/core";
 import {
   cellPaintText,
   type ChromeGroupSlot,
+  controlName,
   groupIndentStyle,
   groupRowParts,
   resolveMobileLabel,
@@ -23,6 +24,13 @@ import {
   type SelectionCheckboxControl,
   selectionCheckboxControl,
 } from "../selection/checkboxControl";
+/** One total of a group card: the column's name, then its value at the end. */
+const AGGREGATE_LINE = {
+  display: "flex",
+  justifyContent: "space-between",
+  gap: "0.75rem",
+} as const;
+
 export interface GroupRowChromeProps<TRow> {
   readonly slot: ChromeGroupSlot<TRow> & {
     readonly model?: GroupRowModel<TRow>;
@@ -76,7 +84,10 @@ function groupCaption<TRow>(
           class: names.groupToggle,
           "data-adapttable-part": "group-toggle",
           "aria-expanded": expanded,
-          "aria-label": `${expanded ? model.labels.collapseGroup : model.labels.expandGroup}: ${entry.label}`,
+          "aria-label": controlName(
+            expanded ? model.labels.collapseGroup : model.labels.expandGroup,
+            entry.label
+          ),
           onClick: () => model.onToggle(entry.key),
         },
         null,
@@ -98,7 +109,7 @@ function groupCaption<TRow>(
             type: "checkbox",
             class: [names.groupCheckbox, names.groupSelect],
             "data-adapttable-part": "group-select",
-            "aria-label": `${model.labels.selectRow}: ${entry.label}`,
+            "aria-label": controlName(model.labels.selectAll, entry.label),
             checked: state === "all",
             indeterminate: state === "some",
             onChange: () => model.selection?.toggleGroupLeaves(entry.leafIds),
@@ -143,6 +154,12 @@ function collapsedGroupAttr<TRow>(
   if (entry.kind !== "group") return undefined;
   return entry.collapsed ? "true" : undefined;
 }
+/** How deep a group's card stands: the button for more rows, as the heading. */
+function cardLevel<TRow>(entry: ChromeGroupSlot<TRow>["entry"]): number {
+  return entry.kind === "groupMore" && entry.scope === "rows"
+    ? entry.level - 1
+    : entry.level;
+}
 /** Shared desktop/card group chrome, including localized paging and subtotals. @public */
 export const GroupRowChrome = /* @__PURE__ */ withProps(
   function GroupRowChrome<TRow>(props: GroupRowChromeProps<TRow>): VNodeChild {
@@ -167,7 +184,10 @@ export const GroupRowChrome = /* @__PURE__ */ withProps(
       class: mobile
         ? [names.groupRow, names.groupCard]
         : [names.groupRow, rowClass],
-      ...(mobile ? { role: "listitem" } : {}),
+      // A card steps in as a whole, as a tree's does.
+      ...(mobile
+        ? { role: "listitem", style: treeCardStyle(cardLevel(entry)) }
+        : {}),
     });
     const callButton = (
       attrs: Attrs,
@@ -201,7 +221,7 @@ export const GroupRowChrome = /* @__PURE__ */ withProps(
           mobile ? "div" : "td",
           {
             colspan: mobile ? undefined : columnCount,
-            style: groupIndentStyle(entry.level),
+            style: mobile ? undefined : groupIndentStyle(entry.level),
             "data-adapttable-part": mobile ? undefined : parts.cell,
             class: mobile ? undefined : cellClass,
           },
@@ -242,15 +262,9 @@ export const GroupRowChrome = /* @__PURE__ */ withProps(
         entry.aggregateOps
       );
       return h("div", rowAttrs, [
-        h(
-          "div",
-          {
-            style: groupIndentStyle(entry.level),
-          },
-          caption
-        ),
+        h("div", caption),
         ...entries.map((cell) =>
-          h("div", { key: cell.column.key }, [
+          h("div", { key: cell.column.key, style: AGGREGATE_LINE }, [
             resolveMobileLabel(cell.column),
             aggregate(cell.column.key, cell.node),
           ])

@@ -1,6 +1,7 @@
-import type {
-  ColumnMenuButtonProps,
-  ColumnMenuSlots,
+import {
+  type ColumnMenuButtonProps,
+  type ColumnMenuSlots,
+  PIN_PATH,
 } from "@adapttable/vue/adapter";
 import { h, mergeProps, type VNode } from "vue";
 
@@ -31,7 +32,7 @@ function button({
     visible:
       "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z",
     hidden: "M3 3l18 18M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z",
-    pin: "M8 3h8v6l2 3v2H6v-2l2-3V3ZM12 14v7",
+    pin: PIN_PATH,
     more: "M5 12h.01M12 12h.01M19 12h.01",
     rename: "m15 5 4 4M4 20l4-1L20 7l-4-4L4 15v5Z",
   };

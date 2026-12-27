@@ -1,4 +1,5 @@
 import {
+  type FeatureStateKey,
   handleSidePanelBodyKey,
   handleSidePanelTabKey,
   type SidePanelModel,
@@ -18,12 +19,15 @@ import {
 } from "vue";
 
 import { toVueAttrs } from "../attrs";
+import { pairedStateKey } from "../featureState";
 import { scheduleTick } from "../scheduleTick";
 import { useScopeActivity } from "../store";
-import type {
-  ActionPresentation,
-  SidePanelControlModel,
-  SidePanelPanel,
+import {
+  type ActionPresentation,
+  SIDE_PANEL_LAYOUT,
+  SIDE_PANEL_STATE,
+  type SidePanelControlModel,
+  type SidePanelPanel,
 } from "./contracts";
 
 export type SidePanelSlots = NeutralSlots<
@@ -53,11 +57,6 @@ function tabDomId(prefix: string, key: string): string {
   return `${prefix}-tab-${Array.from(key)
     .map((character) => character.codePointAt(0)!.toString(16))
     .join("-")}`;
-}
-function logicalKey(key: string, rtl: boolean): string {
-  if (!rtl) return key;
-  if (key === "ArrowLeft") return "ArrowRight";
-  return key === "ArrowRight" ? "ArrowLeft" : key;
 }
 function focusPanelTab(root: Element | null, id: string): void {
   for (const tab of root?.querySelectorAll<HTMLElement>('[role="tab"]') ?? [])
@@ -203,10 +202,10 @@ export const SidePanelChrome = /*#__PURE__*/ defineComponent(
           event.currentTarget instanceof Element
             ? event.currentTarget.closest('[role="tablist"]')
             : null;
-        const key = logicalKey(event.key, props.dir === "rtl");
         const chosen = handleSidePanelTabKey(
           {
-            key,
+            key: event.key,
+            currentTarget: event.currentTarget,
             preventDefault: () => event.preventDefault(),
             stopPropagation: () => event.stopPropagation(),
           },
@@ -320,6 +319,12 @@ export const SidePanelLayoutChrome = /*#__PURE__*/ defineComponent(
   (
     props: {
       readonly open: boolean;
+      /**
+       * Keeps the region around the table while the panel is closed, so
+       * opening and closing leave the table's elements, scroll position and
+       * focus where they are.
+       */
+      readonly reserved?: boolean;
       readonly side?: "start" | "end";
       readonly mobile?: boolean;
       readonly panel: () => VNodeChild;
@@ -327,7 +332,7 @@ export const SidePanelLayoutChrome = /*#__PURE__*/ defineComponent(
     { slots }
   ) =>
     () =>
-      props.open
+      props.open || props.reserved
         ? h(
             "div",
             {
@@ -348,7 +353,7 @@ export const SidePanelLayoutChrome = /*#__PURE__*/ defineComponent(
                 },
                 slots.default?.()
               ),
-              props.panel(),
+              props.open ? props.panel() : null,
             ]
           )
         : slots.default?.(),
@@ -356,6 +361,10 @@ export const SidePanelLayoutChrome = /*#__PURE__*/ defineComponent(
     name: "SidePanelLayoutChrome",
     props: {
       open: { type: Boolean as PropType<boolean>, default: undefined },
+      reserved: {
+        type: Boolean as PropType<boolean | undefined>,
+        default: undefined,
+      },
       side: { type: String as PropType<("start" | "end") | undefined> },
       mobile: {
         type: Boolean as PropType<boolean | undefined>,
@@ -365,3 +374,15 @@ export const SidePanelLayoutChrome = /*#__PURE__*/ defineComponent(
     },
   }
 );
+
+/**
+ * The side panel's model. Publishing it publishes the layout that draws the
+ * table beside the panel too, so a table loads that layout only when a
+ * feature, the binding's or a host's own, gives it a side panel.
+ */
+export const SIDE_PANEL_MODEL: FeatureStateKey<SidePanelControlModel> =
+  /*#__PURE__*/ pairedStateKey(
+    SIDE_PANEL_STATE,
+    SIDE_PANEL_LAYOUT,
+    SidePanelLayoutChrome
+  );

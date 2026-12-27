@@ -2,6 +2,7 @@ import type { DataTableProps } from "@adapttable/vue/adapter";
 import { describe, expect, it, vi } from "vitest";
 import { h, nextTick, shallowRef } from "vue";
 
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import DataTable from "../src/DataTable.vue";
 import { findInTable } from "../src/find-in-table";
@@ -44,10 +45,9 @@ function fixture(extra: Partial<DataTableProps<Row>> = {}) {
     data,
     columns: [{ key: "name" }],
     rowKey: (row) => row.id,
-    urlSync: false,
     searchable: false,
     forceMobile: false,
-    features: [findInTable({ button: true })],
+    features: [cards(), findInTable({ button: true })],
     classNames: {
       findInput: "host-find-input",
       findButton: "host-find-button",
@@ -60,7 +60,10 @@ function fixture(extra: Partial<DataTableProps<Row>> = {}) {
 describe("Element Plus find-in-table", () => {
   for (const mobile of [false, true]) {
     it(`keeps native input focus through typing, walks matches and returns to the same trigger, mobile=${mobile}`, async () => {
-      const { root } = fixture({ forceMobile: mobile, dir: "rtl" });
+      const { root } = fixture({
+        forceMobile: mobile,
+        dir: "rtl",
+      });
       await tick();
       const trigger = node<HTMLButtonElement>(root, part("find-button"));
       expect(trigger.classList.contains("el-button")).toBe(true);

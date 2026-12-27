@@ -3,7 +3,10 @@
  * backdrop, closes on an outside click or Escape, and hands focus back to
  * the button on Escape.
  */
-import { type FilterOverlaySlotProps } from "@adapttable/angular/adapter";
+import {
+  type FilterOverlaySlotProps,
+  isComposingKey,
+} from "@adapttable/angular/adapter";
 import { NgTemplateOutlet } from "@angular/common";
 import {
   afterRenderEffect,
@@ -48,6 +51,8 @@ import { OVERLAY_Z, placeOverlayBelowTrigger } from "./overlayPlacement";
           data-adapttable-part="filters-popover"
           [attr.dir]="p.dir ?? 'ltr'"
           [attr.data-dir]="p.dir ?? 'ltr'"
+          role="dialog"
+          [attr.aria-label]="p.labels.filters"
           [style.position]="'fixed'"
           [style.z-index]="zIndex"
           [style.width.px]="340"
@@ -83,7 +88,7 @@ import { OVERLAY_Z, placeOverlayBelowTrigger } from "./overlayPlacement";
             <button
               type="button"
               data-adapttable-part="filters-done"
-              (click)="p.onClose()"
+              (click)="done()"
             >
               {{ p.labels.filtersDone }}
             </button>
@@ -118,7 +123,7 @@ export class AdaptFilterPopover {
         onClose();
       };
       const onKey = (event: KeyboardEvent): void => {
-        if (event.key !== "Escape") return;
+        if (event.key !== "Escape" || isComposingKey(event)) return;
         onClose();
         this.anchor().nativeElement.querySelector("button")?.focus();
       };
@@ -142,16 +147,26 @@ export class AdaptFilterPopover {
         );
       };
       place();
-      const observer = new ResizeObserver(place);
-      observer.observe(card);
-      observer.observe(this.anchor().nativeElement);
+      // Without the API the window's resize and scroll still move it.
+      const observer =
+        typeof ResizeObserver === "undefined"
+          ? undefined
+          : new ResizeObserver(place);
+      observer?.observe(card);
+      observer?.observe(this.anchor().nativeElement);
       window.addEventListener("resize", place);
       window.addEventListener("scroll", place, true);
       onCleanup(() => {
-        observer.disconnect();
+        observer?.disconnect();
         window.removeEventListener("resize", place);
         window.removeEventListener("scroll", place, true);
       });
     });
+  }
+
+  /** Done goes away with the card, so the focus goes back to the button. */
+  protected done(): void {
+    this.props().onClose();
+    this.anchor().nativeElement.querySelector<HTMLElement>("button")?.focus();
   }
 }

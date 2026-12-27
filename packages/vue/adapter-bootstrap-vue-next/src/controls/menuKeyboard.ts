@@ -1,3 +1,4 @@
+import { isComposingKey } from "@adapttable/vue/adapter";
 const ENABLED_ITEM = ".dropdown-item:not(.disabled):not(:disabled)";
 
 /** The enabled items of a BootstrapVue Next dropdown menu, in document order. */
@@ -93,7 +94,8 @@ export function ownMenuKeys(
         "keydown",
         (pressed: KeyboardEvent) => {
           pressed.stopPropagation();
-          if (nested || pressed.defaultPrevented || pressed.isComposing) return;
+          if (nested || pressed.defaultPrevented || isComposingKey(pressed))
+            return;
           pressed.preventDefault();
           onEscape(pressed);
         },
@@ -101,7 +103,7 @@ export function ownMenuKeys(
       );
       return;
     }
-    if (event.defaultPrevented || event.isComposing) return;
+    if (event.defaultPrevented || isComposingKey(event)) return;
     const next = ownTarget(
       event.key,
       itemsOf(menu),

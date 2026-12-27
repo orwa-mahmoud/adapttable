@@ -1,0 +1,44 @@
+@let v = view();
+@if (options().length > 0) {
+  <span>
+    {{ v.table.labels().sortBy }}
+    <nz-select
+      adaptOverlayOrigin
+      #sortSelect
+      [attr.aria-label]="v.table.labels().sortBy"
+      [adaptAttrs]="{
+        'aria-label': v.table.labels().sortBy,
+        'data-adapttable-part': 'sort-select',
+      }"
+      [adaptAttrsTarget]="sortInput"
+      [ngModel]="sorted()?.key ?? ''"
+      [ngModelOptions]="{ standalone: true }"
+      (ngModelChange)="choose($event)"
+    >
+      <nz-option nzValue="" nzLabel="—" />
+      @for (option of options(); track option.value) {
+        <nz-option [nzValue]="option.value" [nzLabel]="option.label" />
+      }
+    </nz-select>
+  </span>
+  @if (v.table.isMobile()) {
+    <button
+      nz-button
+      type="button"
+      data-adapttable-part="sort-direction"
+      [disabled]="!sorted()"
+      [attr.aria-label]="
+        sorted()?.dir === 'desc'
+          ? v.table.labels().sortAscending
+          : v.table.labels().sortDescending
+      "
+      (click)="reverse()"
+    >
+      {{
+        sorted()?.dir === "desc"
+          ? v.table.labels().sortAscending
+          : v.table.labels().sortDescending
+      }}
+    </button>
+  }
+}

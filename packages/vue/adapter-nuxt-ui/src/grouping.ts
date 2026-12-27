@@ -1,34 +1,25 @@
-import type { StaticTableFeature, TableFeature } from "@adapttable/vue";
 import {
   extendFeature,
   GROUP_ROW,
   GroupRowChrome,
   slotRender,
+  touchTarget,
 } from "@adapttable/vue/adapter";
 import {
   grouping as bindingGrouping,
   type GroupingExtras,
-  type StaticGroupingExtras,
 } from "@adapttable/vue/features";
 import { h, type MaybeRefOrGetter } from "vue";
 
 import NuxtButton from "./controls/NuxtButton.vue";
 import { nuxtSelection } from "./controls/selection";
 
-/** The binding owns grouping; Nuxt supplies every interactive control. */
-export function grouping(
-  groupBy: MaybeRefOrGetter<string | readonly string[]>,
-  extras?: StaticGroupingExtras
-): StaticTableFeature;
-export function grouping<TRow>(
+/** The binding owns grouping; Nuxt supplies every interactive control. @public */
+export const grouping = (<TRow>(
   groupBy: MaybeRefOrGetter<string | readonly string[]>,
   extras?: GroupingExtras<TRow>
-): TableFeature<TRow>;
-export function grouping<TRow>(
-  groupBy: MaybeRefOrGetter<string | readonly string[]>,
-  extras: GroupingExtras<TRow> = {}
-): TableFeature<TRow> {
-  return extendFeature(bindingGrouping<TRow>(groupBy, extras), [
+) =>
+  extendFeature(bindingGrouping<TRow>(groupBy, extras), [
     slotRender(GROUP_ROW, (props) =>
       GroupRowChrome({
         ...props,
@@ -41,12 +32,14 @@ export function grouping<TRow>(
                 : h("span", { "aria-hidden": true }, glyph)
             );
           },
-          Checkbox: nuxtSelection,
+          Checkbox: (control) =>
+            props.mobile
+              ? touchTarget(nuxtSelection(control))
+              : nuxtSelection(control),
         },
       })
     ),
-  ]);
-}
+  ])) as typeof bindingGrouping;
 export type {
   GroupCollapseOptions,
   GroupNode,

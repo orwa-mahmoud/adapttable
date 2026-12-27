@@ -6,6 +6,7 @@
  * able to change whether a commit lands: the table already decided, and the
  * events only report what happened.
  */
+
 import {
   type EditEvent,
   type EditEventHandler,

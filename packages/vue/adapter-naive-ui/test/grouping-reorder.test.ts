@@ -2,6 +2,7 @@ import { aggregate, type ColumnDef } from "@adapttable/vue";
 import { h, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { naiveSelect } from "../src/controls/select";
 import { groupingPanel } from "../src/grouping-panel";
 import { rowReorder } from "../src/row-reorder";
@@ -30,7 +31,6 @@ const base = {
   data: rows,
   columns,
   rowKey: (row: Row) => row.id,
-  urlSync: false,
 };
 async function key(target: EventTarget, value: string) {
   target.dispatchEvent(
@@ -88,6 +88,7 @@ it.each([false, true])(
         ...base,
         forceMobile,
         features: [
+          cards(),
           groupingPanel<Row>("team", {
             groupAggregates: aggregate<Row>({ amount: "sum" }),
           }),
@@ -148,6 +149,16 @@ it("renders read-only aggregates and chip drag targets through native surfaces",
   expect(item.hasAttribute("data-read-only")).toBe(true);
   expect(item.querySelector("input,button")).toBeNull();
   const chip = find(host, part("grouping-chip-handle"));
+  const tag = find<HTMLElement>(host, part("grouping-chip"));
+  expect(tag.classList.contains("n-tag")).toBe(true);
+  expect(tag.contains(chip)).toBe(true);
+  expect(tag.querySelector(part("grouping-chip-remove"))).not.toBeNull();
+  // The drop targets are outlined in the theme's own colours.
+  const panel = find<HTMLElement>(host, part("grouping-panel"));
+  expect(panel.style.getPropertyValue("--adapttable-naive-primary")).not.toBe(
+    ""
+  );
+  expect(panel.style.getPropertyValue("--adapttable-naive-error")).not.toBe("");
   chip.dispatchEvent(new Event("dragstart", { bubbles: true }));
   await tick();
   expect(
@@ -165,7 +176,7 @@ it("keeps mobile bounds disabled, uses keyboard row identity, and forwards genui
     h(DataTable<Row>, {
       ...base,
       forceMobile: mobile.value,
-      features: [rowReorder<Row>(moved)],
+      features: [cards(), rowReorder<Row>(moved)],
     })
   );
   await tick();

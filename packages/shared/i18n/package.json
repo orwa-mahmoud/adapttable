@@ -55,6 +55,26 @@
         "default": "./dist/catalog.cjs"
       }
     },
+    "./table-labels": {
+      "import": {
+        "types": "./dist/table-labels.d.ts",
+        "default": "./dist/table-labels.js"
+      },
+      "require": {
+        "types": "./dist/table-labels.d.cts",
+        "default": "./dist/table-labels.cjs"
+      }
+    },
+    "./assistant-labels": {
+      "import": {
+        "types": "./dist/assistant-labels.d.ts",
+        "default": "./dist/assistant-labels.js"
+      },
+      "require": {
+        "types": "./dist/assistant-labels.d.cts",
+        "default": "./dist/assistant-labels.cjs"
+      }
+    },
     "./locales/ar": {
       "import": {
         "types": "./dist/locales/ar.d.ts",

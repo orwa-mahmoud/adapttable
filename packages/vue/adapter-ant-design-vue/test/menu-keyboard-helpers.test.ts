@@ -169,6 +169,37 @@ describe("focusing a menu as it opens", () => {
     expect(document.activeElement).toBe(item(host, "One"));
   });
 
+  it("waits for a dropdown that is still hidden", () => {
+    let drawn = (): void => undefined;
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          drawn = callback;
+        }
+        readonly observe = (): void => undefined;
+        readonly unobserve = (): void => undefined;
+        readonly disconnect = disconnect;
+      }
+    );
+    const host = menu(["One"]);
+    const popup = document.createElement("div");
+    popup.className = "ant-dropdown";
+    popup.style.display = "none";
+    host.replaceWith(popup);
+    popup.append(host);
+    focusOnOpen((run) => run())({ $el: host });
+    expect(document.activeElement).not.toBe(item(host, "One"));
+    drawn();
+    expect(document.activeElement).not.toBe(item(host, "One"));
+    popup.style.display = "";
+    drawn();
+    expect(document.activeElement).toBe(item(host, "One"));
+    expect(disconnect).toHaveBeenCalledOnce();
+    vi.unstubAllGlobals();
+  });
+
   it("schedules with the default current check", () => {
     const host = menu(["One"]);
     const ref = focusOnOpen((run) => run());

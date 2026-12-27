@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { rowActions } from "../src/row-actions";
 
@@ -22,9 +23,9 @@ describe("BootstrapVue Next actions Node SSR", () => {
           data: [{ id: "a", name: "Ada" }],
           columns: [{ key: "name" }],
           rowKey: (row) => row.id,
-          urlSync: false,
           forceMobile: mobile,
           features: [
+            cards(),
             rowActions<Row>([
               {
                 key: "remove",

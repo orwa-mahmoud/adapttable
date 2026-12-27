@@ -115,7 +115,7 @@ export function injectFindInTable<TRow>(
   const snapshot = fromStore(controller, { injector });
   const state = computed((): FindInTableState => {
     const on = enabled();
-    const { open, query, index } = snapshot();
+    const { open, query, index, walk } = snapshot();
     const matches =
       on && open
         ? match({
@@ -135,6 +135,7 @@ export function injectFindInTable<TRow>(
       matchKeys: matchKeySet(matches),
       index: safeIndex,
       current: safeIndex === -1 ? null : (matches[safeIndex] ?? null),
+      walk,
       next: () => {
         controller.step(1, matches.length);
       },

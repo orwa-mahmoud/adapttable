@@ -1,6 +1,12 @@
-import { type KitEnvironment, useLocaleLabels } from "@adapttable/vue/adapter";
+import {
+  type KitEnvironment,
+  useKitLocaleLabels,
+} from "@adapttable/vue/adapter";
 import { computed, type ComputedRef, inject, type Ref } from "vue";
 import { useLocale } from "vuetify/framework";
+
+/** The table's `features`, read when the language loads. */
+type KitFeatures = Parameters<typeof useKitLocaleLabels>[1];
 
 /** Vuetify's script-style locale keys, written as BCP-47 for AdaptTable. */
 const LOCALE_TAGS: Record<string, string> = {
@@ -28,13 +34,15 @@ function densityFor(value: string | undefined): KitEnvironment["density"] {
  * no app-wide motion switch. `zhHans` and `zhHant` map to the labels
  * AdaptTable ships. A language it does not ship keeps the current copy.
  */
-export function useVuetifyLibrary(): ComputedRef<KitEnvironment> {
+export function useVuetifyLibrary(
+  features: KitFeatures
+): ComputedRef<KitEnvironment> {
   const locale = useLocale();
   const defaults = inject<Ref<VuetifyDefaults | undefined> | undefined>(
     DEFAULTS,
     undefined
   );
-  return useLocaleLabels(
+  return useKitLocaleLabels(
     computed(() => {
       const current = locale.current.value;
       const rtl = locale.isRtl.value === true;
@@ -49,6 +57,7 @@ export function useVuetifyLibrary(): ComputedRef<KitEnvironment> {
         locale: tag,
         density,
       };
-    })
+    }),
+    features
   );
 }

@@ -24,7 +24,6 @@ interface Row {
     [columns]="columns"
     [rowKey]="rowKey"
     [features]="features()"
-    [urlSync]="false"
   />`,
 })
 class Host {

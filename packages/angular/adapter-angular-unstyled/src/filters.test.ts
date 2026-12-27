@@ -1,5 +1,6 @@
 import {
   type ColumnDef,
+  extendFeature,
   type FilterDef,
   type FilterFormSource,
   filterRuntimeFor,
@@ -11,11 +12,15 @@ import {
 import {
   defaultFilterRegistry,
   defaultLabels,
+  FILTER_HEADER,
+  type FilterHeaderControlProps,
   type FilterOverlaySlotProps,
   type FilterWidgetRenderProps,
   rangeFilterSpecs,
+  slotRender,
   textFilterSpecs,
 } from "@adapttable/angular/adapter";
+import { headerFilters as bindingHeaderFilters } from "@adapttable/angular/features";
 import {
   filters,
   filtersDeclared,
@@ -134,7 +139,6 @@ const DEFS: FilterDef<Person>[] = [
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="shown()"
       [labels]="labels()"
@@ -155,6 +159,39 @@ class Host {
   readonly data = PEOPLE;
   readonly columns = COLUMNS;
   readonly rowKey = (row: Person) => row.id;
+}
+
+@Component({
+  template: `<span data-host-funnel>{{ props().def.key }}</span>`,
+})
+class HostFunnel {
+  readonly props = input.required<FilterHeaderControlProps<unknown>>();
+}
+
+@Component({
+  imports: [AdaptDataTable],
+  template: `
+    <adapt-data-table
+      [data]="data"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [forceMobile]="false"
+      [features]="features"
+    />
+  `,
+})
+class HeaderFilterHost {
+  readonly data = PEOPLE;
+  readonly columns: ColumnDef<Person>[] = [
+    { key: "name", accessor: (row) => row.name, filter: "text" },
+    { key: "age", accessor: (row) => row.age },
+  ];
+  readonly rowKey = (row: Person) => row.id;
+  readonly features = [
+    extendFeature(bindingHeaderFilters(), [
+      slotRender(FILTER_HEADER, () => HostFunnel),
+    ]),
+  ];
 }
 
 async function mount(
@@ -214,6 +251,31 @@ afterEach(() => {
 });
 
 describe("the unstyled Angular filters", () => {
+  it("opens the Filters popover and follows its anchor where ResizeObserver is missing", async () => {
+    const setup = globalThis.ResizeObserver;
+    vi.stubGlobal("ResizeObserver", undefined);
+    try {
+      const { part, openFilters } = await mount();
+      await openFilters();
+      const card = part("filters-popover")!;
+      const before = card.style.top;
+      expect(before).not.toBe("");
+      part("filters-anchor")!.getBoundingClientRect = () =>
+        ({
+          left: 300,
+          right: 400,
+          top: 100,
+          bottom: 120,
+          width: 100,
+        }) as DOMRect;
+      window.dispatchEvent(new Event("resize"));
+      expect(card.style.top).not.toBe(before);
+    } finally {
+      // The setup file's stand-in goes back for the tests that follow.
+      vi.stubGlobal("ResizeObserver", setup);
+    }
+  });
+
   it("opens an anchored popover from the Filters button, and closes it", async () => {
     const { part, openFilters, settle } = await mount();
     const button = part<HTMLButtonElement>("filters-button");
@@ -230,6 +292,22 @@ describe("the unstyled Angular filters", () => {
     document.body.click();
     await settle();
     expect(part("filters-popover")).toBeNull();
+  });
+
+  it("stays closed on the click whose own press closed it", async () => {
+    const { part, openFilters, settle } = await mount();
+    const button = part<HTMLButtonElement>("filters-button")!;
+    await openFilters();
+    // A library that closes on the press leaves the click to come after it.
+    button.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await settle();
+    button.click();
+    await settle();
+    expect(part("filters-popover")).toBeNull();
+    button.click();
+    await settle();
+    expect(part("filters-popover")).not.toBeNull();
   });
 
   it("filters by text, and counts and chips what is set", async () => {
@@ -419,6 +497,17 @@ describe("the unstyled Angular filters", () => {
       new MouseEvent("pointerdown", { bubbles: true })
     );
     await settle();
+  });
+
+  it("draws the host's own funnel for the binding's header filters", async () => {
+    const fixture = TestBed.createComponent(HeaderFilterHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const funnels = [...element.querySelectorAll("[data-host-funnel]")];
+    expect(funnels.map((funnel) => funnel.textContent.trim())).toEqual([
+      "name",
+    ]);
   });
 
   it("keeps focus inside the drawer in both directions", async () => {

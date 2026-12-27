@@ -3,9 +3,10 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import { type ColumnDef } from "@adapttable/react";
-import { fireEvent } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { expect, vi } from "vitest";
 
+import { grantFullscreen } from "../fullscreen";
 import type { ReactKitUnderTest } from "../kit";
 
 /**
@@ -76,6 +77,9 @@ export function densityFullscreenTests(
 
       it("offers the density chooser and reports the choice", () => {
         table({ densityChooser: true, onDensityChange });
+        expect(part("density-toggle")).toHaveAccessibleName(
+          "Density: Comfortable"
+        );
         fireEvent.click(part("density-toggle")!);
 
         expect(onDensityChange).toHaveBeenCalledWith("compact");
@@ -92,6 +96,32 @@ export function densityFullscreenTests(
         table({ fullscreen: true });
 
         expect(part("fullscreen-toggle")).not.toBeNull();
+      });
+
+      it("opens the table's overlays inside it while fullscreen", async () => {
+        const takeBack = grantFullscreen();
+        try {
+          table({
+            fullscreen: true,
+            features: [
+              kit.features.savedViews({ storageKey: "fullscreen-views" }),
+            ],
+          });
+          fireEvent.click(part("fullscreen-toggle")!);
+          expect(document.fullscreenElement).toBe(part("root"));
+          await act(async () => {
+            fireEvent.click(
+              screen.getByRole("button", { name: "Saved views" })
+            );
+            await Promise.resolve();
+          });
+          const nameField = await screen.findByPlaceholderText("View name");
+          // Outside the promoted element the popover would be hidden with the
+          // rest of the page.
+          expect(part("root")!.contains(nameField)).toBe(true);
+        } finally {
+          takeBack();
+        }
       });
 
       it("hides the toggle where fullscreen is not allowed at all", () => {

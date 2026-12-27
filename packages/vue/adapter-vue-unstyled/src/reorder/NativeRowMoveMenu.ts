@@ -5,14 +5,7 @@ import {
   scheduleTick,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
-import {
-  defineComponent,
-  h,
-  type PropType,
-  shallowRef,
-  useId,
-  watch,
-} from "vue";
+import { defineComponent, h, shallowRef, useId, watch } from "vue";
 
 /** Native dialog lifetime; the neutral session-bound callbacks own the decision. */
 const NativeRowMoveConfirmation = defineComponent(
@@ -121,10 +114,7 @@ const NativeRowMoveConfirmation = defineComponent(
   },
   {
     name: "NativeRowMoveConfirmation",
-    props: {
-      confirmation: { type: Object as PropType<RowMoveConfirmationProps> },
-      restoreFocus: { type: Function as PropType<() => void> },
-    },
+    props: ["confirmation", "restoreFocus"],
   }
 );
 export const NativeRowMoveMenu = defineComponent(
@@ -195,12 +185,6 @@ export const NativeRowMoveMenu = defineComponent(
   },
   {
     name: "NativeRowMoveMenu",
-    props: {
-      label: { type: String as PropType<RowMoveMenuSlotProps["label"]> },
-      items: { type: Array as PropType<RowMoveMenuSlotProps["items"]> },
-      confirmation: {
-        type: Object as PropType<RowMoveMenuSlotProps["confirmation"]>,
-      },
-    },
+    props: ["label", "items", "confirmation"],
   }
 );

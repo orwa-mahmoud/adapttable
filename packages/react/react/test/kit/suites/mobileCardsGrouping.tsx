@@ -52,9 +52,11 @@ export function mobileCardsGroupingTests(
       ),
     ];
 
-    function mount() {
+    function mount(
+      props: Partial<Omit<Parameters<typeof DataTable<Task>>[0], "mode">> = {}
+    ) {
       render(
-        <DataTable
+        <DataTable<Task>
           data={ROWS}
           columns={COLS}
           rowKey={(r) => r.id}
@@ -68,6 +70,7 @@ export function mobileCardsGroupingTests(
             grouping(["team"]),
             pinnedSummaryRows({ top: [TOP], bottom: [BOTTOM] }),
           ]}
+          {...props}
         />
       );
     }
@@ -105,13 +108,50 @@ export function mobileCardsGroupingTests(
         expect(text[0]).toContain("Team total");
         expect(text.at(-1)).toContain("Grand total");
       });
+
+      it("gives a finger 44 px for each control of a group's card", () => {
+        const touch = { minWidth: "44px", minHeight: "44px" };
+        mount({
+          bulkActions: [
+            { key: "x", label: "Archive", onClick: () => undefined },
+          ],
+          groupRowPageSize: 1,
+        });
+        expect(parts("group-toggle")[0]).toHaveStyle(touch);
+        // The whole label presses the checkbox in it.
+        expect(parts("group-select")[0]?.closest("label")).toHaveStyle(touch);
+        expect(parts("group-more")[0]).toHaveStyle(touch);
+      });
+
+      it("selects a group's rows from its card, once a press", () => {
+        mount({
+          bulkActions: [
+            { key: "x", label: "Archive", onClick: () => undefined },
+          ],
+        });
+        const all = () =>
+          screen.getByRole("checkbox", { name: /^Select all: Core$/ });
+        fireEvent.click(all());
+        expect(all()).toBeChecked();
+        expect(
+          parts("card").map((card) => card.hasAttribute("data-selected"))
+        ).toEqual([true, true, false]);
+      });
+
+      it("lists a group's card among the cards", () => {
+        mount();
+        expect(
+          parts("group-card")[0]?.closest('li, [role="listitem"]')
+        ).not.toBeNull();
+      });
+
       it("collapses a group from its header card", () => {
         mount();
         expect(screen.getByText("Ship")).toBeInTheDocument();
 
         // The first group card is Core; collapsing it folds its leaf cards away.
         fireEvent.click(
-          screen.getAllByRole("button", { name: "Collapse group" })[0]!
+          screen.getAllByRole("button", { name: /^Collapse group/ })[0]!
         );
 
         expect(screen.queryByText("Ship")).not.toBeInTheDocument();

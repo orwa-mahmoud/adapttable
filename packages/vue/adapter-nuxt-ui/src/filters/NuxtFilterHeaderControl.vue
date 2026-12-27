@@ -41,6 +41,7 @@ const controls: FilterHeaderSlots = {
     h(NuxtSelect, {
       className: control.className,
       control: { ...control, attrs: attrs() },
+      portal: true,
     }),
   Range: (control) => h(NuxtInput, { control: { ...control, attrs: attrs() } }),
   Multi: (control) =>
@@ -54,6 +55,7 @@ const controls: FilterHeaderSlots = {
       className: control.className,
       menuClassName: control.menuClassName,
       menuPart: "filter-header-menu",
+      portal: true,
       onChange: (value) => {
         const next = readMultiDraft(value);
         for (const option of control.options) {

@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import type { ColumnLayoutState } from "@adapttable/vue";
 import { useDataTableShell } from "@adapttable/vue/adapter";
-import { selection } from "@adapttable/vue/features";
+import {
+  columnLayout as columnLayoutFeature,
+  selection,
+} from "@adapttable/vue/features";
 
 import {
   TABLE_AGENT_STATE,
@@ -26,8 +29,8 @@ const shell = useDataTableShell(() => ({
   data,
   columns,
   rowKey,
-  urlSync: false,
   features: [
+    columnLayoutFeature(),
     selection({
       selectedIds: props.selectedIds,
       onSelectionChange: props.onSelectionChange,

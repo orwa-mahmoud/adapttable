@@ -11,6 +11,7 @@ import {
   type FeatureApplyInput,
   type FeatureHostState,
   type FeatureListEntry,
+  type FeatureLocaleLabels,
   type FeaturePatch,
   type FeatureRender,
   type FeatureSlotKey,
@@ -18,6 +19,7 @@ import {
   flattenFeatures,
   type LiveFeatureHost,
   mergeFeaturePatches,
+  type NoCall,
   type PlainSlotKey,
   resolveFeatureIds,
   type RowSlotKey,
@@ -34,9 +36,14 @@ import type { TableRowModel } from "../layout/tableModels";
 import type { RowSelection } from "../selection/selection";
 import type { UseDataTableResult } from "../useDataTable";
 import type { ResolvedTableOptions } from "../useDataTableShell";
+
+export type { NoCall } from "@adapttable/core/binding";
+
 export interface FeatureMountContext<TRow = unknown> {
   readonly bodyRows?: Readonly<ShallowRef<readonly TableRowModel<TRow>[]>>;
   readonly selection?: Readonly<ShallowRef<RowSelection | undefined>>;
+  /** The selection told by row key, also where `getId` gives rows another id. */
+  readonly rowSelection?: Readonly<ShallowRef<RowSelection | undefined>>;
   readonly scrollToRow?: (index: number) => void;
   readonly scrollToColumn?: (index: number) => void;
   readonly rowInventory?: Readonly<ShallowRef<TableRowInventory<TRow>>>;
@@ -57,6 +64,12 @@ export interface FeatureMountContext<TRow = unknown> {
   readonly state: FeatureState;
   readonly scope: EffectScope;
   readonly active: Readonly<ShallowRef<boolean>>;
+  /**
+   * Bring the page up to date before this call returns, ahead of Vue's next
+   * flush: for an event the browser reads the page right after, as a print.
+   * Absent where the table is not set up in a component.
+   */
+  readonly drawNow?: () => void;
   reconcile(): void;
   flushAdmission(): void | Promise<void>;
   flush<T>(run: () => T): T;
@@ -68,6 +81,11 @@ export interface TableFeature<TRow> {
   apply?(input: FeatureApplyInput<TRow>): FeaturePatch<TRow>;
   /** The strings the feature draws, with their English defaults. */
   readonly labels?: Partial<TableLabels>;
+  /**
+   * Loads the strings it draws in another language. A kit that follows its
+   * UI library's language calls it beside the table's own strings.
+   */
+  readonly localeLabels?: FeatureLocaleLabels;
   /** The high-contrast rules for what the feature draws. */
   readonly contrast?: ContrastRules;
   /** Where its fills sit in a slot several features fill; lower first. */
@@ -93,6 +111,11 @@ export interface StaticTableFeature {
   apply?(input: FeatureApplyInput<never>): FeaturePatch<unknown>;
   /** The strings the feature draws, with their English defaults. */
   readonly labels?: Partial<TableLabels>;
+  /**
+   * Loads the strings it draws in another language. A kit that follows its
+   * UI library's language calls it beside the table's own strings.
+   */
+  readonly localeLabels?: FeatureLocaleLabels;
   /** The high-contrast rules for what the feature draws. */
   readonly contrast?: ContrastRules;
   /** Where its fills sit in a slot several features fill; lower first. */
@@ -106,6 +129,39 @@ export interface StaticTableFeature {
   readonly requiredSlots?: readonly FeatureSlotKey<never>[];
 }
 export type ComposedFeature<TRow> = TableFeature<TRow>;
+/**
+ * What a row-aware factory promises while its row type is still open: a
+ * feature that waits for the table's row.
+ *
+ * A factory lists it as a form that takes `NoCall`. TypeScript then
+ * reads the factory's callbacks after it knows the row of the table they are
+ * written in, so `:features="[editing((row) => save(row.id))]"` needs no
+ * annotation.
+ *
+ * @public
+ */
+export interface RowTypedFeature<TRow> extends TableFeature<TRow> {
+  /** Type only. No feature is callable. */
+  (row: TRow): never;
+}
+/**
+ * {@link RowTypedFeature} for a factory that returns several features.
+ *
+ * @public
+ */
+export interface RowTypedFeatureList<TRow> extends Array<TableFeature<TRow>> {
+  /** Type only. No list is callable. */
+  (row: TRow): never;
+}
+/**
+ * A row-aware factory whose callbacks take their row type from the table the
+ * feature is written in.
+ *
+ * @public
+ */
+export type RowTypedFactory<TFactory> =
+  /** The row is the table's own when the feature is written inside it. */
+  (<TRow>(...form: NoCall) => RowTypedFeature<TRow>) & TFactory;
 export function normalizeFeatures<TRow>(
   entries: readonly FeatureListEntry<ComposedFeature<TRow>>[]
 ): readonly ComposedFeature<TRow>[] {
@@ -158,6 +214,41 @@ export function renderFeatureSlot(
   props: unknown
 ): VNodeChild[] {
   return drawFills(slot, fills.get(slot.id) ?? [], props);
+}
+/**
+ * Draws a control that only a feature brings.
+ *
+ * @param slot - The feature's slot.
+ * @param fills - What the table's features fill.
+ * @param props - What the slot is drawn with.
+ * @param missing - Says which feature to add when none fills the slot.
+ *
+ * @throws When no feature fills the slot.
+ *
+ * @public
+ */
+export function renderRequiredSlot<TProps>(
+  slot: PlainSlotKey<TProps>,
+  fills: ReadonlyMap<string, readonly SlotFill<VNodeChild>[]>,
+  props: TProps,
+  missing: string
+): VNodeChild[];
+/** Draws a control of the table's own row type that only a feature brings. @public */
+export function renderRequiredSlot<TProps>(
+  slot: RowSlotKey<(props: NoInfer<TProps>) => VNodeChild>,
+  fills: ReadonlyMap<string, readonly SlotFill<VNodeChild>[]>,
+  props: TProps,
+  missing: string
+): VNodeChild[];
+export function renderRequiredSlot(
+  slot: FeatureSlotKey<never>,
+  fills: ReadonlyMap<string, readonly SlotFill<VNodeChild>[]>,
+  props: unknown,
+  missing: string
+): VNodeChild[] {
+  const filled = fills.get(slot.id);
+  if (!filled?.length) throw new Error(missing);
+  return drawFills(slot, filled, props);
 }
 function drawFills(
   slot: FeatureSlotKey<never>,
@@ -216,13 +307,6 @@ export function assertRequiredSlots<TRow>(
         throw new Error(
           `AdaptTable: feature "${feature.id}" requires the adapter control slot "${slot.id}".`
         );
-}
-export function feature<TRow>(
-  id: string,
-  patch?: FeaturePatch<TRow>,
-  setup?: TableFeature<TRow>["setup"]
-): TableFeature<TRow> {
-  return { id, apply: patch === undefined ? undefined : () => patch, setup };
 }
 export function extendFeature<
   TFeature extends {

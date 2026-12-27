@@ -192,7 +192,8 @@ function warnAboutFailure(error: unknown, serverBuilt: boolean): void {
   const callback = serverBuilt ? "onExportAll" : "request";
   devWarn(
     `exportCsv.${callback} rejected, so no export happened. The table exposed ` +
-      `the failure and a retry when available. Reason: ${String(error)}`
+      `the failure and a retry when available.`,
+    error
   );
 }
 

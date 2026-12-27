@@ -31,6 +31,11 @@ async function waitForDemo(page: Page): Promise<void> {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark"): Promise<void> {
+  // The page names its theme once it has mounted.
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-theme",
+    /^(light|dark)$/
+  );
   const current = await page.locator("html").getAttribute("data-theme");
   if (current === theme) return;
   await page.getByRole("button", { name: "Toggle dark mode" }).click();

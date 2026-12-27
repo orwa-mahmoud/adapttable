@@ -5,34 +5,33 @@
 import type { ColumnDef } from "@adapttable/vue";
 import { h } from "vue";
 
-import {
-  type BigPerson,
-  paddingColumns,
-  SCALE_COLUMNS,
-} from "../../shared/scaleScenario";
+import { type BigPerson, scaleColumnSet } from "../../shared/scaleScenario";
 
 /**
  * The columns for `cols` (zero keeps the shared set).
  *
  * @param cols - How many columns the page asks for.
+ * @param edit - Whether Budget opens a number editor.
  * @returns The columns.
  */
-export function scaleColumns(cols: number): ColumnDef<BigPerson>[] {
-  return [...SCALE_COLUMNS, ...paddingColumns(SCALE_COLUMNS.length, cols)].map(
-    (column): ColumnDef<BigPerson> =>
-      column.key === "name"
-        ? {
-            ...column,
-            cell: ({ row }: { row: BigPerson }) =>
-              h("div", [
-                h("div", { style: { fontWeight: 600 } }, row.name),
-                h(
-                  "div",
-                  { style: { fontSize: "12px", opacity: 0.7 } },
-                  row.email
-                ),
-              ]),
-          }
-        : { ...column }
+export function scaleColumns(
+  cols: number,
+  edit = false
+): ColumnDef<BigPerson>[] {
+  return scaleColumnSet(cols, edit).map((column): ColumnDef<BigPerson> =>
+    column.key === "name"
+      ? {
+          ...column,
+          cell: ({ row }: { row: BigPerson }) =>
+            h("div", [
+              h("div", { style: { fontWeight: 600 } }, row.name),
+              h(
+                "div",
+                { style: { fontSize: "12px", opacity: 0.7 } },
+                row.email
+              ),
+            ]),
+        }
+      : { ...column }
   );
 }

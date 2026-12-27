@@ -6,6 +6,8 @@ import {
 } from "@adapttable/angular";
 import { AGENT_APPROVAL, slotRender } from "@adapttable/core/binding";
 
+import { assistantLocaleLabels } from "./assistantLocaleLabels";
+
 /**
  * Bind a kit component accepting `AgentApprovalProps` to the approval slot.
  *
@@ -17,7 +19,8 @@ import { AGENT_APPROVAL, slotRender } from "@adapttable/core/binding";
 export function createAdapterAgentApprovalFeature(
   component: SlotComponent
 ): AdaptTableFeature {
-  return extendFeature({ id: "agent-approval" }, [
-    slotRender(AGENT_APPROVAL, () => component),
-  ]);
+  return extendFeature(
+    { id: "agent-approval", localeLabels: assistantLocaleLabels },
+    [slotRender(AGENT_APPROVAL, () => component)]
+  );
 }

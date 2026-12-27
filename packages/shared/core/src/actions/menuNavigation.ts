@@ -1,3 +1,4 @@
+import { isComposingKey } from "../utils/composingKey";
 import { nextCommandIndex } from "./commandListModel";
 
 /** One semantic item in a flat native menu. @public */
@@ -67,7 +68,7 @@ export function createMenuNavigation(): MenuNavigationController {
   return {
     reset,
     key(event, items, focused, now = Date.now()) {
-      if (event.defaultPrevented || event.isComposing) return;
+      if (event.defaultPrevented || isComposingKey(event)) return;
       if (event.key === "Escape" || event.key === "Tab") {
         reset();
         return { kind: "close", key: event.key };

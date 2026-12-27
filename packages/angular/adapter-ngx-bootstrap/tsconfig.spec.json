@@ -11,6 +11,7 @@
       "@adapttable/angular": ["../angular/src/index.ts"],
       "@adapttable/angular/features": ["../angular/src/features.ts"],
       "@adapttable/angular/virtualize": ["../angular/src/virtualizePublic.ts"],
+      "@adapttable/angular/window": ["../angular/src/windowPublic.ts"],
       "@adapttable/angular/adapter": ["../angular/src/adapter.ts"],
       "@adapttable/angular/pdf": ["../angular/src/pdf.ts"],
       "@adapttable/angular/xlsx": ["../angular/src/xlsx.ts"],
@@ -26,6 +27,7 @@
     "src",
     "batch-editing",
     "bulk-actions",
+    "cards",
     "cell-navigation",
     "column-groups",
     "column-menu",
@@ -40,6 +42,7 @@
     "filters",
     "filtering",
     "fit-columns",
+    "search",
     "selection",
     "fullscreen",
     "grouping-panel",
@@ -60,6 +63,7 @@
     "side-panel",
     "status-bar",
     "tree",
+    "url-state",
     "virtualize",
     "assistant"
   ]

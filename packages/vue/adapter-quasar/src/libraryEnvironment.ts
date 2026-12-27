@@ -1,6 +1,12 @@
-import { type KitEnvironment, useLocaleLabels } from "@adapttable/vue/adapter";
+import {
+  type KitEnvironment,
+  useKitLocaleLabels,
+} from "@adapttable/vue/adapter";
 import { useQuasar } from "quasar";
 import { computed, type ComputedRef } from "vue";
+
+/** The table's `features`, read when the language loads. */
+type KitFeatures = Parameters<typeof useKitLocaleLabels>[1];
 
 /** Quasar 2.34 ships `useQuasar` at runtime and omits it from the type barrel. */
 declare module "quasar" {
@@ -19,9 +25,11 @@ const DEFAULT_ISO = "en-US";
  * size or motion switch. A language AdaptTable has no labels for keeps the
  * current copy.
  */
-export function useQuasarLibrary(): ComputedRef<KitEnvironment> {
+export function useQuasarLibrary(
+  features: KitFeatures
+): ComputedRef<KitEnvironment> {
   const quasar = useQuasar();
-  return useLocaleLabels(
+  return useKitLocaleLabels(
     computed(() => {
       const iso = quasar.lang.isoName;
       const rtl = quasar.lang.rtl === true;
@@ -30,6 +38,7 @@ export function useQuasarLibrary(): ComputedRef<KitEnvironment> {
         dir: rtl ? "rtl" : "ltr",
         locale: iso,
       };
-    })
+    }),
+    features
   );
 }

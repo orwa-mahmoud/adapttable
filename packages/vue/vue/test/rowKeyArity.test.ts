@@ -22,7 +22,6 @@ it("uses the unary row-key contract for selection and rendered row identity", ()
         columns: [{ key: "id" }],
         rowKey,
         features: [selection({ onSelectionChange: changed })],
-        urlSync: false,
         forceMobile: false,
       })
     )!;

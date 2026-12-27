@@ -160,7 +160,7 @@ describe("owned row reorder sessions", () => {
     });
     const event = drag();
     controller.dragStart(event, "a", 0);
-    current = [rows[1]!, rows[0]!, rows[2]!];
+    current = [rows[1]!, { id: "other" }, rows[2]!];
     controller.drop(event, 2, rows[2]!, 0);
     expect(onRowReorder).not.toHaveBeenCalled();
   });

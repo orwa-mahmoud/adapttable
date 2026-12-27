@@ -10,7 +10,7 @@ import {
   EXPAND_TOGGLE,
   type ExpandToggleSlotProps,
 } from "../features/slotKeys";
-import type { TableFeature } from "../features/tableFeature";
+import type { RowTypedFactory, TableFeature } from "../features/tableFeature";
 import type { NestedTableFor } from "../tree/nestedTable";
 import type { AdapterFeatureComponent } from "./component";
 
@@ -43,32 +43,39 @@ export interface AdapterRowDetailFeatures {
 }
 
 /**
+ * A kit's row-detail factories, with callbacks that take their row type from
+ * the table they are written in.
+ *
+ * @public
+ */
+export interface RowTypedRowDetailFeatures extends AdapterRowDetailFeatures {
+  /** Render a panel under an expanded row. */
+  readonly rowDetail: RowTypedFactory<AdapterRowDetailFeatures["rowDetail"]>;
+  /** Render a whole table inside an expanded row. */
+  readonly nestedTable: RowTypedFactory<
+    AdapterRowDetailFeatures["nestedTable"]
+  >;
+}
+
+/**
  * Bind core's expansion lifecycle to one kit's expand control.
  *
  * @public
  */
 export function createAdapterRowDetailFeatures(
   components: AdapterRowDetailComponents
-): AdapterRowDetailFeatures {
+): RowTypedRowDetailFeatures {
   const renders = [
     slotRender(EXPAND_TOGGLE, (props) =>
       createElement(components.ExpandToggle, props)
     ),
   ];
 
-  function rowDetail<TRow>(
-    renderRowDetail: (row: TRow) => unknown,
-    options?: RowDetailOptions
-  ): TableFeature<TRow> {
-    return extendFeature(coreRowDetail(renderRowDetail, options), renders);
-  }
-
-  function nestedTable<TRow>(
-    nested: NestedTableFor<TRow>,
-    options?: RowDetailOptions
-  ): TableFeature<TRow> {
-    return extendFeature(coreNestedTable(nested, options), renders);
-  }
-
-  return { rowDetail, nestedTable };
+  const features: AdapterRowDetailFeatures = {
+    rowDetail: (renderRowDetail, options) =>
+      extendFeature(coreRowDetail(renderRowDetail, options), renders),
+    nestedTable: (nested, options) =>
+      extendFeature(coreNestedTable(nested, options), renders),
+  };
+  return features as RowTypedRowDetailFeatures;
 }

@@ -65,13 +65,13 @@ describe("one store per table in React", () => {
     const renders: string[] = [];
     act(() => {
       store.batch(() => {
-        result.current.setSort("name", "asc");
-        renders.push(result.current.sortBy ?? "");
+        result.current.setSortLevels([{ key: "name", dir: "asc" }]);
+        renders.push(result.current.sortLevels[0]?.key ?? "");
       });
     });
     // Nothing reached the hook inside the batch; the sort did after it.
     expect(renders).toEqual([""]);
-    expect(result.current.sortBy).toBe("name");
+    expect(result.current.sortLevels[0]?.key).toBe("name");
   });
 
   it("keeps the table's edit marks in its store", () => {

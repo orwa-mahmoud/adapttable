@@ -3,6 +3,7 @@ import {
   formatMultiDraft,
   readMultiDraft,
   useElementRef,
+  useInheritedDirection,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { NSelect, type SelectInst } from "naive-ui";
@@ -11,7 +12,6 @@ import {
   defineComponent,
   h,
   type InputHTMLAttributes,
-  type PropType,
   shallowRef,
   useId,
   watch,
@@ -19,6 +19,7 @@ import {
 
 import { withoutAttributes } from "../controls/attributes";
 import { htmlRoot } from "../controls/elementTarget";
+import { useNaiveOverlayContainer } from "../controls/overlayContainer";
 
 interface ChoiceEditorProps {
   readonly attrs: Attrs;
@@ -40,7 +41,12 @@ export const NaiveChoiceEditor = defineComponent(
       null
     );
     const active = useScopeActivity();
+    const container = useNaiveOverlayContainer();
     const show = shallowRef(false);
+    const [direction, readDirection] = useInheritedDirection(
+      () => (instance.value ? htmlRoot(instance.value) : null),
+      () => undefined
+    );
     const listId = `adapttable-naive-edit-options-${useId()}`;
     watch(
       active,
@@ -86,7 +92,9 @@ export const NaiveChoiceEditor = defineComponent(
         size: "small",
         disabled: props.attrs.disabled === true,
         filterable: true,
-        to: false,
+        // Outside the scroll box, so a short table or a pinned cell does not
+        // clip or cover the list.
+        to: container() ?? "body",
         show: active.value && show.value,
         multiple: props.multiple,
         value: props.multiple ? readMultiDraft(props.draft) : props.draft,
@@ -95,6 +103,7 @@ export const NaiveChoiceEditor = defineComponent(
         menuProps: {
           id: listId,
           role: "listbox",
+          dir: direction.value,
           "aria-multiselectable": props.multiple || undefined,
         },
         nodeProps: (option) => ({
@@ -113,7 +122,9 @@ export const NaiveChoiceEditor = defineComponent(
           props.onChange(draft);
         },
         "onUpdate:show": (value: boolean) => {
-          if (active.value) show.value = value;
+          if (!active.value) return;
+          if (value) readDirection();
+          show.value = value;
         },
         onBlur: () => {
           if (active.value) props.onBlur();
@@ -139,17 +150,14 @@ export const NaiveChoiceEditor = defineComponent(
   {
     name: "NaiveChoiceEditor",
     inheritAttrs: false,
-    props: {
-      attrs: { type: Object as PropType<ChoiceEditorProps["attrs"]> },
-      draft: { type: String as PropType<ChoiceEditorProps["draft"]> },
-      multiple: {
-        type: Boolean as PropType<ChoiceEditorProps["multiple"]>,
-        default: undefined,
-      },
-      options: { type: Array as PropType<ChoiceEditorProps["options"]> },
-      onChange: { type: Function as PropType<ChoiceEditorProps["onChange"]> },
-      onBlur: { type: Function as PropType<ChoiceEditorProps["onBlur"]> },
-      onKeyDown: { type: Function as PropType<ChoiceEditorProps["onKeyDown"]> },
-    },
+    props: [
+      "attrs",
+      "draft",
+      "multiple",
+      "options",
+      "onChange",
+      "onBlur",
+      "onKeyDown",
+    ],
   }
 );

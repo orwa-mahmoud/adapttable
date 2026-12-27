@@ -20,7 +20,7 @@ export interface CellEdit<TRow> {
   row: TRow;
   /** Which column, by key. */
   columnKey: string;
-  /** The value to commit, already through the column's `parseValue`. */
+  /** The value to commit, as the column's `parseValue` or editor reads it. */
   value: unknown;
 }
 

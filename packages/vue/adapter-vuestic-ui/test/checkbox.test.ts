@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick, ref } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { vuesticSelectionCheckbox } from "../src/controls/checkbox";
 import VuesticCheckbox from "../src/controls/VuesticCheckbox.vue";
 import { mount, node } from "./mount";
 
@@ -265,5 +266,43 @@ describe("Vuestic UI compound checkbox", () => {
       warn.mockRestore();
       errors.mockRestore();
     }
+  });
+  it("writes the spoken state when it changes and not when the box redraws", async () => {
+    const checked = ref(false);
+    const label = ref("Select row");
+    const { root } = mount(() =>
+      h(VuesticCheckbox, { checked: checked.value, label: label.value })
+    );
+    await settle();
+    const input = node<HTMLInputElement>(root, "input");
+    const written: MutationRecord[] = [];
+    const observer = new MutationObserver((records) =>
+      written.push(...records)
+    );
+    observer.observe(input, { attributeFilter: ["aria-checked"] });
+    label.value = "Select Ada";
+    await settle();
+    expect(input.getAttribute("aria-label")).toBe("Select Ada");
+    expect(written).toHaveLength(0);
+    checked.value = true;
+    await settle();
+    expect(input.getAttribute("aria-checked")).toBe("true");
+    expect(input.checked).toBe(true);
+    observer.disconnect();
+  });
+
+  it("stays a checkbox while its row goes away", async () => {
+    const { root, unmount } = mount(() =>
+      vuesticSelectionCheckbox({
+        attrs: { type: "checkbox", "aria-label": "Select row" },
+        checked: true,
+        indeterminate: false,
+        onToggle: () => undefined,
+      })
+    );
+    await settle();
+    const input = node<HTMLInputElement>(root, "input");
+    unmount();
+    expect(input.type).toBe("checkbox");
   });
 });

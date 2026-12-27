@@ -129,4 +129,51 @@ describe("toDrawingOrder", () => {
     expect(drawn("مرحبا ").at(0)).toBe("0020");
     expect(drawn("مرحبا ", false).at(-1)).toBe("0020");
   });
+
+  it.each([
+    "Person 3",
+    "1010.5",
+    "2,450",
+    "10%",
+    "$5",
+    "€1,250.00",
+    "1\u202f234,5",
+    "2024-01-15",
+    "15/01/2024",
+    "12:30",
+    "10-20",
+  ])("draws %s as it was typed in a right-to-left cell", (text) => {
+    expect(toDrawingOrder(text, { rtl: true })).toBe(text);
+  });
+
+  it("draws a negative number with its sign in front", () => {
+    expect(toDrawingOrder("-5", { rtl: true })).toBe("-5");
+    expect(toDrawingOrder("-$5", { rtl: true })).toBe("-$5");
+    expect(toDrawingOrder("$-5", { rtl: true })).toBe("$-5");
+    expect(toDrawingOrder("(-5)", { rtl: true })).toBe("(-5)");
+  });
+
+  it("keeps Arabic-Indic digits and their separators in one number", () => {
+    expect(toDrawingOrder("١٬٢٣٤٫٥", { rtl: true })).toBe("١٬٢٣٤٫٥");
+  });
+
+  it("obeys the direction marks and draws none of them", () => {
+    expect(toDrawingOrder("\u200E-5", { rtl: true })).toBe("-5");
+    expect(toDrawingOrder("\u200E-5", { rtl: false })).toBe("-5");
+    expect(toDrawingOrder("a\u200Fb\u061Cc", { rtl: false })).toBe("abc");
+  });
+
+  it("keeps an Arabic sentence whole around a number in a left-to-right cell", () => {
+    const order = drawn("سعر 2024 ريال", false);
+
+    // The sentence starts on the right with an initial seen and ends on the
+    // left with an isolated lam; the number between them reads forwards.
+    expect(order.at(-1)).toBe("feb3");
+    expect(order.at(0)).toBe("fedd");
+    expect(order.join(" ")).toContain("0032 0030 0032 0034");
+  });
+
+  it("puts a leading number on the right of a right-to-left cell", () => {
+    expect(toDrawingOrder("3 Persons", { rtl: true })).toBe("Persons 3");
+  });
 });

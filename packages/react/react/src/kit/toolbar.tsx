@@ -2,79 +2,24 @@
  * The toolbar, drawn once for every kit.
  *
  * The binding owns what the toolbar holds and in which order: the host's
- * start slot, search, the mobile sort controls, the host's toolbar content,
- * the filters button and its popover, the entries the composed features add
+ * start slot, the search field `search()` fills, the sort choice `cards()`
+ * fills, the host's toolbar content, the filters button and popover
+ * `filters()` fills, the entries the composed features add
  * (saved views and columns first), add-row, the host's end slot and the
  * rows-per-page choice. A kit hands over each control and a frame that lays
  * the search and the controls out.
  */
-import { pageSizeOptions, type SortByOption } from "@adapttable/core";
-import { toolbarSortOptions } from "@adapttable/core/binding";
-import {
-  type ComponentType,
-  type ReactElement,
-  type ReactNode,
-  type Ref,
-  useRef,
-} from "react";
 
-import { useFeatureState } from "../features/featureState";
-import { FeatureSlot } from "../features/providers";
-import { FILTER_POPOVER, TOOLBAR_EXTRAS } from "../features/slotKeys";
-import { FILTER_CHIPS_STATE } from "../features/stateKeys";
+import { pageSizeOptions } from "@adapttable/core";
+import type { ComponentType, ReactElement, ReactNode } from "react";
+
+import { FeatureSlot, useFeatureSlotFilled } from "../features/providers";
+import { TOOLBAR_EXTRAS } from "../features/slotKeys";
+import { SORT_CHOICE } from "./cardsRegion";
+import { FILTERS_CONTROL } from "./filtersRegion";
 import type { KitButtonProps } from "./primitives";
+import { SEARCH_FIELD } from "./searchRegion";
 import type { KitToolbarProps } from "./tableComposition";
-
-/**
- * The search field: the binding's input attributes, which the kit spreads on
- * its input.
- *
- * @public
- */
-export interface KitToolbarSearchProps {
-  /** The input's attributes: value, type, role, name and change handler. */
-  readonly input: ReturnType<
-    KitToolbarProps<unknown>["table"]["getSearchInputProps"]
-  >;
-}
-
-/**
- * The sort-by choice on a phone.
- *
- * @public
- */
-export interface KitToolbarSortProps {
-  /** The control's name. */
-  readonly label: string;
-  /** The sorted column's key; empty while unsorted. */
-  readonly value: string;
-  /** The sortable columns. */
-  readonly options: readonly SortByOption[];
-  /** Sort by a column, or stop sorting. */
-  readonly onValueChange: (value: string | undefined) => void;
-}
-
-/**
- * The button that opens the filters.
- *
- * @public
- */
-export interface KitFiltersButtonProps {
-  /** The button element, which an anchored popover opens from. */
-  readonly elementRef: Ref<HTMLButtonElement>;
-  /** Its caption. */
-  readonly label: string;
-  /** How many filters are on. */
-  readonly count: number;
-  /** Whether the popover is open; absent when the filters open elsewhere. */
-  readonly expanded: boolean | undefined;
-  /** Whether the filters are open, wherever they open. */
-  readonly open: boolean;
-  /** Pressed, before the click: pairs with the popover's outside-press. */
-  readonly onPointerDown: () => void;
-  /** Toggle the filters. */
-  readonly onClick: () => void;
-}
 
 /**
  * The rows-per-page choice.
@@ -114,19 +59,8 @@ export interface KitToolbarFrameProps {
 export interface KitToolbar {
   /** Lays the search and the controls out. */
   readonly Frame: ComponentType<KitToolbarFrameProps>;
-  /** The search field. */
-  readonly Search: ComponentType<KitToolbarSearchProps>;
-  /** The sort-by choice on a phone. */
-  readonly SortSelect: ComponentType<KitToolbarSortProps>;
-  /** The toolbar's buttons: the sort direction outlined, add-row filled. */
+  /** The toolbar's add-row button, filled. */
   readonly Button: ComponentType<KitButtonProps>;
-  /** The button that opens the filters. */
-  readonly FiltersButton: ComponentType<KitFiltersButtonProps>;
-  /**
-   * How the kit's filters popover finds its trigger: anchored to the
-   * button's element, or wrapping the button.
-   */
-  readonly filtersPopover: "anchor" | "wrap";
   /** The rows-per-page choice. */
   readonly RowsPerPage: ComponentType<KitRowsPerPageProps>;
 }
@@ -142,105 +76,51 @@ export interface KitToolbar {
 export function createToolbar(
   kit: KitToolbar
 ): <TRow>(props: Readonly<KitToolbarProps<TRow>>) => ReactElement {
-  const { Frame, Search, SortSelect, Button, FiltersButton, RowsPerPage } = kit;
+  const { Frame, Button, RowsPerPage } = kit;
   return function Toolbar<TRow>(
     props: Readonly<KitToolbarProps<TRow>>
   ): ReactElement {
-    const { table, hasFilters, filtersMode, filtersOpen } = props;
+    const { table } = props;
     const { labels, source } = table;
-    const anchorRef = useRef<HTMLButtonElement>(null);
-    const activeFilterCount =
-      useFeatureState(FILTER_CHIPS_STATE)?.activeFilterCount ?? 0;
-    const sortOptions = toolbarSortOptions(
-      props.sortByOptions,
-      table.isMobile,
-      table.sortByOptions
-    );
-    const sortable = sortOptions.length > 0;
-    const popover = hasFilters && filtersMode === "popover";
-    const filtersButton = hasFilters ? (
-      <FiltersButton
-        elementRef={anchorRef}
-        label={labels.filters}
-        count={activeFilterCount}
-        expanded={popover ? filtersOpen : undefined}
-        open={filtersOpen}
-        onPointerDown={props.onFiltersTriggerPointerDown}
-        onClick={props.onToggleFilters}
-      />
-    ) : null;
-    const overlay = {
-      open: filtersOpen,
-      onClose: props.onCloseFilters,
-      filters: props.filters,
-      activeFilterCount,
-      onClearFilters: props.onClearFilters,
-      labels,
-      dir: props.dir,
-    };
-    let filters: ReactNode = filtersButton;
-    if (popover && kit.filtersPopover === "wrap") {
-      filters = (
-        <FeatureSlot
-          slot={FILTER_POPOVER}
-          props={{ ...overlay, children: filtersButton }}
-        />
-      );
-    } else if (popover) {
-      filters = (
-        <>
-          {filtersButton}
-          <FeatureSlot
-            slot={FILTER_POPOVER}
-            props={{ ...overlay, anchorEl: anchorRef.current }}
-          />
-        </>
-      );
-    }
-    const descending = source.sortDir === "desc";
+    const searchable =
+      useFeatureSlotFilled(SEARCH_FIELD) && props.searchable !== false;
     return (
       <Frame
         start={props.toolbarSlots?.start}
         search={
-          props.searchable === false ? null : (
-            <Search
-              input={table.getSearchInputProps(
-                props.searchPlaceholder
-                  ? { placeholder: props.searchPlaceholder }
-                  : undefined
-              )}
+          searchable ? (
+            <FeatureSlot
+              slot={SEARCH_FIELD}
+              props={{
+                table,
+                placeholder: props.searchPlaceholder,
+                debounceMs: props.searchDebounceMs,
+              }}
             />
-          )
+          ) : null
         }
         controls={
           <>
-            {sortable && (
-              <SortSelect
-                label={labels.sortBy}
-                value={source.sortBy ?? ""}
-                options={sortOptions}
-                onValueChange={(value) =>
-                  source.setSort(value, source.sortDir ?? "asc")
-                }
-              />
-            )}
-            {table.isMobile && sortable && (
-              <Button
-                variant="outlined"
-                data-adapttable-part="sort-direction"
-                disabled={!source.sortBy}
-                aria-label={
-                  descending ? labels.sortAscending : labels.sortDescending
-                }
-                onClick={() =>
-                  source.setSort(source.sortBy, descending ? "asc" : "desc")
-                }
-              >
-                {descending ? labels.sortDescending : labels.sortAscending}
-              </Button>
-            )}
+            <FeatureSlot
+              slot={SORT_CHOICE}
+              props={{ table, sortByOptions: props.sortByOptions }}
+            />
             {props.toolbar}
-            {filters}
+            <FeatureSlot
+              slot={FILTERS_CONTROL}
+              props={{
+                hasFilters: props.hasFilters,
+                filtersMode: props.filtersMode,
+                filtersOpen: props.filtersOpen,
+                filters: props.filters,
+                onClearFilters: props.onClearFilters,
+                onCloseFilters: props.onCloseFilters,
+                onToggleFilters: props.onToggleFilters,
+                onFiltersTriggerPointerDown: props.onFiltersTriggerPointerDown,
+                dir: props.dir,
+                labels,
+              }}
+            />
             <FeatureSlot slot={TOOLBAR_EXTRAS} props={{ labels }} />
             {props.onAddRow && (
               <Button

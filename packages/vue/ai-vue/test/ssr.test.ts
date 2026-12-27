@@ -9,6 +9,7 @@ import { newSession } from "./composables.test-utils";
 describe("SSR", () => {
   it("keeps transport and microphone inert and requests isolated", async () => {
     const send = vi.fn(() => Promise.resolve({ text: "unused" }));
+    const connect = vi.fn(() => Promise.resolve());
     const getUserMedia = vi.fn();
     const storage = vi.fn();
     vi.stubGlobal("localStorage", { getItem: storage });
@@ -18,7 +19,7 @@ describe("SSR", () => {
         setup() {
           const assistant = useTableAssistant({
             session: newSession(),
-            transport: { send },
+            transport: { connect, send },
             messages: [{ id: "saved", role: "assistant", text: draft, at: 1 }],
           });
           const speech = useSpeechInput({
@@ -40,6 +41,7 @@ describe("SSR", () => {
     expect(first).toContain("first:unsupported:false");
     expect(second).toContain("second:unsupported:false");
     expect(second).not.toContain("first");
+    expect(connect).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
     expect(getUserMedia).not.toHaveBeenCalled();
     expect(storage).not.toHaveBeenCalled();

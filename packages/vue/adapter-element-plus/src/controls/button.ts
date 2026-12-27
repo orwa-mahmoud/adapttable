@@ -1,17 +1,21 @@
 import type { Attrs } from "@adapttable/vue";
-import { useElementRef } from "@adapttable/vue/adapter";
-import { type ButtonInstance, ElButton } from "element-plus";
+import { isDangerColor, useControlRoot } from "@adapttable/vue/adapter";
+import { ElButton } from "element-plus";
 import {
   defineComponent,
   h,
   mergeProps,
-  type PropType,
-  shallowRef,
   type VNode,
   type VNodeChild,
 } from "vue";
 
-import { isElementRef } from "./ref";
+/** ElButton's type: `primary` for the tone and the current page, as in
+ * ElPagination, and `danger` for a destructive action. */
+function buttonType(attrs: Attrs): "primary" | "danger" | undefined {
+  if (attrs.tone === "primary" || attrs["aria-current"] === "page")
+    return "primary";
+  return isDangerColor(String(attrs["data-color"])) ? "danger" : undefined;
+}
 
 const ElementButton = defineComponent(
   (
@@ -22,14 +26,9 @@ const ElementButton = defineComponent(
     },
     { attrs }
   ) => {
-    const control = shallowRef<ButtonInstance>();
-    useElementRef(
-      () => {
-        const target: unknown = control.value?.$el;
-        if (target == null) return null;
-        return target instanceof HTMLButtonElement ? target : null;
-      },
-      () => (isElementRef(props.attrs.ref) ? props.attrs.ref : undefined)
+    const control = useControlRoot(
+      () => props.attrs,
+      (target) => target instanceof HTMLButtonElement
     );
     return () => {
       const incoming = mergeProps(props.attrs, attrs);
@@ -46,7 +45,8 @@ const ElementButton = defineComponent(
         {
           ...nativeAttrs,
           nativeType,
-          type: incoming.tone === "primary" ? "primary" : undefined,
+          type: buttonType(incoming),
+          plain: buttonType(incoming) === "danger",
           ref: control,
         },
         props.loading
@@ -57,14 +57,7 @@ const ElementButton = defineComponent(
   },
   {
     name: "ElementButton",
-    props: {
-      attrs: { type: Object as PropType<Attrs> },
-      content: {
-        type: [String, Number, Boolean, Array, Object] as PropType<VNodeChild>,
-        default: undefined,
-      },
-      loading: { type: Function as PropType<(() => VNodeChild) | undefined> },
-    },
+    props: ["attrs", "content", "loading"],
     inheritAttrs: false,
   }
 );

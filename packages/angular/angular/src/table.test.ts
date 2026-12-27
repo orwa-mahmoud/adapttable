@@ -178,7 +178,9 @@ describe("a headless Angular table", () => {
     expect(names()).toEqual(["Dan", "Bob"]);
     const ageHeader = element.querySelectorAll("th")[1];
     expect(ageHeader?.getAttribute("aria-sort")).toBe("ascending");
-    expect(adapter.getSearch()).toContain("sortBy=age");
+    expect(new URLSearchParams(adapter.getSearch()).get("sort")).toBe(
+      "age:asc"
+    );
 
     ageButton.click();
     await settle();
@@ -217,8 +219,9 @@ describe("a headless Angular table", () => {
       "sortBy=age&sortDir=desc&page=2&limit=2"
     );
     expect(names()).toEqual(["Alice", "Bob"]);
-    expect(fixture.componentInstance.table.sortBy()).toBe("age");
-    expect(fixture.componentInstance.table.sortDir()).toBe("desc");
+    expect(fixture.componentInstance.table.sortLevels()).toEqual([
+      { key: "age", dir: "desc" },
+    ]);
   });
 
   it("follows the URL when it changes underneath the table", async () => {

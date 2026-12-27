@@ -9,8 +9,10 @@ import { QExpansionItem, QItemLabel, QItemSection } from "quasar";
 import { h, type VNodeChild } from "vue";
 
 import QuasarButton from "../controls/QuasarButton.vue";
+import { QuasarDateField } from "../controls/QuasarDateField";
 import QuasarInput from "../controls/QuasarInput.vue";
 import QuasarSelect from "../controls/QuasarSelect.vue";
+import type { QuasarInputControl } from "../controls/types";
 const {
   defaultExpanded = undefined,
   labels = undefined,
@@ -41,6 +43,12 @@ const model = useFilterTreeModel(() => ({
   classNames,
   registry,
 }));
+/** A date value draws with Quasar's date field, any other with its input. */
+function treeInput(control: QuasarInputControl): VNodeChild {
+  return control.type === "date"
+    ? h(QuasarDateField, { control })
+    : h(QuasarInput, { control });
+}
 const controls: FilterTreeSlots<VNodeChild> = {
   Select: (control) =>
     h(
@@ -79,13 +87,11 @@ const controls: FilterTreeSlots<VNodeChild> = {
           },
           control.label
         ),
-        h(QuasarInput, {
-          control: {
-            ...control,
-            attrs: {
-              class: control.className,
-              "data-adapttable-part": "filter-input",
-            },
+        treeInput({
+          ...control,
+          attrs: {
+            class: control.className,
+            "data-adapttable-part": "filter-input",
           },
         }),
       ]

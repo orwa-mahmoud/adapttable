@@ -1,10 +1,16 @@
 /** NG-ZORRO selection control with the binding's native-input contract. */
 import type { Attrs } from "@adapttable/angular";
-import { AdaptAttrs } from "@adapttable/angular/adapter";
 import {
+  AdaptAttrs,
+  AdaptSelectionCheckboxHost,
+} from "@adapttable/angular/adapter";
+import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
+  Injector,
   input,
   viewChild,
 } from "@angular/core";
@@ -17,7 +23,8 @@ import { NzCheckboxComponent, NzCheckboxModule } from "ng-zorro-antd/checkbox";
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   styles: `
-    :host-context([data-adapttable-part="card"]) label {
+    :host-context([data-adapttable-part="card"]) label,
+    :host-context([data-adapttable-part="group-card"]) label {
       min-width: 44px;
       min-height: 44px;
       display: inline-flex;
@@ -32,20 +39,21 @@ import { NzCheckboxComponent, NzCheckboxModule } from "ng-zorro-antd/checkbox";
       [nzIndeterminate]="attrs().indeterminate === true"
       [nzDisabled]="attrs().disabled === true"
       [adaptAttrs]="inputAttrs()"
-      [adaptAttrsTarget]="inputElement"
+      [adaptAttrsTarget]="inputElement()"
       (nzCheckedChange)="change()"
       (click)="$event.stopPropagation()"
     ></label>
   `,
 })
-export class AdaptSelectionCheckbox {
-  readonly attrs = input.required<Attrs>();
+export class AdaptSelectionCheckbox extends AdaptSelectionCheckboxHost {
   readonly part = input<string>();
-  readonly className = input<string>();
 
+  private readonly injector = inject(Injector);
   private readonly checkbox = viewChild(NzCheckboxComponent);
-  protected readonly inputElement = (): HTMLInputElement | null =>
-    this.checkbox()?.inputElement?.nativeElement ?? null;
+  protected readonly inputElement = computed(
+    (): HTMLInputElement | null =>
+      this.checkbox()?.inputElement?.nativeElement ?? null
+  );
 
   /** NZ owns change dispatch; refs, keyboard handlers and native mixed state remain intact. */
   protected readonly inputAttrs = computed((): Attrs => ({
@@ -62,5 +70,16 @@ export class AdaptSelectionCheckbox {
     if (this.attrs().disabled !== true && typeof change === "function") {
       (change as () => void)();
     }
+    // NG-ZORRO flips its box before the host has agreed.
+    afterNextRender(
+      () => {
+        const { checked, indeterminate } = this.attrs();
+        if (checked === undefined) return;
+        this.checkbox()?.writeValue(checked === true);
+        const element = this.inputElement();
+        if (element) element.indeterminate = indeterminate === true;
+      },
+      { injector: this.injector }
+    );
   }
 }

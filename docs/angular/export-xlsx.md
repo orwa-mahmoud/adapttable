@@ -59,6 +59,9 @@ export class ShipmentWorkbook {
 }
 ```
 
+Composing `exportCsv()`, `exportXlsx()` and `exportPdf()` together yields one
+button: the last format wins. Compose a single export feature.
+
 This example uses the NG-ZORRO kit. The equivalent native
 controls use `@adapttable/angular-unstyled` and
 `@adapttable/angular-unstyled/export`. Load NG-ZORRO's global stylesheet in

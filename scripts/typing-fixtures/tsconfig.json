@@ -1,0 +1,22 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "Preserve",
+    "jsx": "preserve",
+    "jsxImportSource": "vue",
+    "paths": {
+      "vue": ["../../packages/vue/vue/node_modules/vue"],
+      "@adapttable/core": ["../../packages/shared/core/src/index.ts"],
+      "@adapttable/core/*": ["../../packages/shared/core/src/*.ts"],
+      "@adapttable/vue": ["../../packages/vue/vue/src/index.ts"],
+      "@adapttable/vue/*": ["../../packages/vue/vue/src/*.ts"],
+      "@adapttable/vuetify": [
+        "../../packages/vue/adapter-vuetify/src/index.ts"
+      ],
+      "@adapttable/vuetify/*": ["../../packages/vue/adapter-vuetify/src/*.ts"]
+    }
+  },
+  "include": ["*.vue"],
+  "vueCompilerOptions": { "strictTemplates": true }
+}

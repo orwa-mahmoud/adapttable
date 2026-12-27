@@ -2,6 +2,7 @@
 import {
   type Direction,
   ExpandChevron,
+  PressArea,
   type TableLabels,
 } from "@adapttable/react/adapter";
 import { IconButton } from "@radix-ui/themes";
@@ -31,7 +32,9 @@ export function ExpandToggle({
       aria-label={open ? labels.collapseRow : labels.expandRow}
       onClick={onToggle}
     >
-      <ExpandChevron open={open} dir={dir} />
+      <PressArea>
+        <ExpandChevron open={open} dir={dir} />
+      </PressArea>
     </IconButton>
   );
 }

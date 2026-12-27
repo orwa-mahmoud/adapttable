@@ -5,6 +5,7 @@ import {
   AdaptFilterTreeChrome,
   type FilterOverlaySlotProps,
   type FiltersFormSlotProps,
+  isComposingKey,
   restoreFocusSoon,
   watchClickedOpener,
 } from "@adapttable/angular/adapter";
@@ -191,7 +192,12 @@ export class AdaptFilterDrawer {
     backdrop?.setAttribute("data-state", "open");
   }
   protected keydown(event: KeyboardEvent): void {
-    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (
+      event.key !== "Escape" ||
+      event.defaultPrevented ||
+      isComposingKey(event)
+    )
+      return;
     event.preventDefault();
     event.stopPropagation();
     this.props().onClose();

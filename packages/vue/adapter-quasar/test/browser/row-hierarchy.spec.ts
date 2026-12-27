@@ -46,7 +46,7 @@ for (const mobile of [false, true]) {
     const scope = page.locator("#window");
     await expect(
       scope.locator('[data-adapttable-part="virtual-spacer"]')
-    ).toHaveCount(2);
+    ).toHaveCount(mobile ? 1 : 2);
     const rows = scope.locator(
       `[data-adapttable-part="${mobile ? "card" : "row"}"]`
     );

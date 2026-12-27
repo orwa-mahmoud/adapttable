@@ -12,14 +12,7 @@ import {
   Popover,
   PopoverPanel,
 } from "@headlessui/vue";
-import {
-  defineComponent,
-  h,
-  mergeProps,
-  onBeforeUnmount,
-  type PropType,
-  watch,
-} from "vue";
+import { defineComponent, h, mergeProps, onBeforeUnmount, watch } from "vue";
 
 import { useDismissLayer, usePlacement } from "./overlay";
 import {
@@ -108,7 +101,9 @@ export const HeadlessSurface = defineComponent(
     usePlacement(
       () => (props.modal ? null : panel()),
       () => props.anchor,
-      () => props.dir
+      () => props.dir,
+      // A column's filter opens over that column, not beside the table.
+      props.part === "filter-header-cell" ? "start" : "end"
     );
     useDismissLayer({
       open: () => !props.modal && shown(),
@@ -190,36 +185,21 @@ export const HeadlessSurface = defineComponent(
   },
   {
     name: "HeadlessSurface",
-    props: {
-      open: {
-        type: Boolean as PropType<SurfaceProps["open"]>,
-        default: undefined,
-      },
-      label: { type: String as PropType<SurfaceProps["label"]> },
-      dir: { type: String as PropType<SurfaceProps["dir"]> },
-      anchor: { type: Object as PropType<SurfaceProps["anchor"]> },
-      container: { type: Object as PropType<SurfaceProps["container"]> },
-      children: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          SurfaceProps["children"]
-        >,
-        default: undefined,
-      },
-      onClose: { type: Function as PropType<SurfaceProps["onClose"]> },
-      modal: {
-        type: Boolean as PropType<SurfaceProps["modal"]>,
-        default: undefined,
-      },
-      part: { type: String as PropType<SurfaceProps["part"]> },
-      className: { type: String as PropType<SurfaceProps["className"]> },
-      backdropClassName: {
-        type: String as PropType<SurfaceProps["backdropClassName"]>,
-      },
-      drawerClassName: {
-        type: String as PropType<SurfaceProps["drawerClassName"]>,
-      },
-      contentAttrs: { type: Object as PropType<SurfaceProps["contentAttrs"]> },
-      isCurrent: { type: Function as PropType<SurfaceProps["isCurrent"]> },
-    },
+    props: [
+      "open",
+      "label",
+      "dir",
+      "anchor",
+      "container",
+      "children",
+      "onClose",
+      "modal",
+      "part",
+      "className",
+      "backdropClassName",
+      "drawerClassName",
+      "contentAttrs",
+      "isCurrent",
+    ],
   }
 );

@@ -1,5 +1,5 @@
 /* Native kit controls keep their appearance; rows reserve space for names. */
-fieldset {
+[role="dialog"] {
   display: grid;
   inline-size: min(360px, calc(100vw - 64px));
   gap: 8px;

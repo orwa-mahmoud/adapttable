@@ -92,6 +92,7 @@ describe("columnSizeStyle", () => {
   it("prefers the user's dragged width over everything", () => {
     const column = cols({ width: 200 })[0]!;
     expect(columnSizeStyle(column, { c0: 50 }, 321)?.width).toBe(321);
+    expect(columnSizeStyle(column, {}, 321)?.minWidth).toBe(321);
   });
 
   it("then the column's own width, then its share", () => {

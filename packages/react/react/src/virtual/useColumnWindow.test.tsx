@@ -110,6 +110,49 @@ describe("useColumnWindow", () => {
     );
   });
 
+  it("follows the scroll box that takes the last one's place", () => {
+    const boxAt = (scrollLeft: number) => {
+      const element = document.createElement("div");
+      Object.defineProperty(element, "clientWidth", { value: 400 });
+      element.scrollLeft = scrollLeft;
+      return element;
+    };
+    let keys: string[] = [];
+    // The loading view and the empty message are drawn in place of the box.
+    function Table({ box }: { readonly box: HTMLElement | null }) {
+      keys = useColumnWindow<Row>({
+        columns: COLUMNS,
+        widths: WIDTHS,
+        enabled: true,
+        getScrollElement: () => box,
+      }).columns.map((column) => column.key);
+      return null;
+    }
+    const { rerender } = render(<Table box={null} />);
+    expect(keys).toHaveLength(20);
+
+    const first = boxAt(0);
+    rerender(<Table box={first} />);
+    expect(keys[0]).toBe("c0");
+    expect(keys.length).toBeLessThan(20);
+
+    rerender(<Table box={null} />);
+    const second = boxAt(1500);
+    rerender(<Table box={second} />);
+    expect(keys).toContain("c17");
+    act(() => {
+      second.scrollLeft = 0;
+      second.dispatchEvent(new Event("scroll"));
+    });
+    expect(keys[0]).toBe("c0");
+    // The box that left is not listened to.
+    act(() => {
+      first.scrollLeft = 1500;
+      first.dispatchEvent(new Event("scroll"));
+    });
+    expect(keys[0]).toBe("c0");
+  });
+
   it("shows the head of the table when the scroll is past everything", () => {
     const window = windowAt(99_999);
     expect(window.columns[0]?.key).toBe("c0");

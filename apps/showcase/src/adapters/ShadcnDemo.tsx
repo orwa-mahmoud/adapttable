@@ -63,6 +63,7 @@ export function ShadcnDemo({
   columnMenu,
   filterControls,
   bulkActions,
+  rowSelection,
   statusBar,
   contextMenu,
   densityChooser,
@@ -125,6 +126,8 @@ export function ShadcnDemo({
   columnMenu?: boolean;
   filterControls?: boolean;
   bulkActions?: boolean;
+  /** Row selection with no bulk bar. */
+  rowSelection?: boolean;
   statusBar?: boolean;
   contextMenu?: boolean;
   densityChooser?: boolean;
@@ -195,6 +198,7 @@ export function ShadcnDemo({
       columnMenu={columnMenu}
       filterControls={filterControls}
       bulkActions={bulkActions}
+      rowSelection={rowSelection}
       wide={wide}
       defaultColumnLayout={defaultColumnLayout}
       forceMobile={forceMobile}

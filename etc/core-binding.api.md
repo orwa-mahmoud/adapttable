@@ -277,6 +277,9 @@ export interface AggregationModelInput<TRow> {
 }
 
 // @public
+export function aggregationNames(labels: Pick<Required<TableLabels>, "selectionSum" | "groupingAverage" | "selectionCount" | "selectionMin" | "selectionMax">): Readonly<Record<AggregateName, string>>;
+
+// @public
 export type AggregationOrigin = "reader" | "declared" | "host";
 
 // @public
@@ -309,8 +312,6 @@ export function allowsReaderOperation(resolved: ResolvedAggregatable | undefined
 export function appendBaseKey(query: {
     readonly limit: number;
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly SortLevel[];
     readonly filters: ExtraFilters;
 }): string;
@@ -433,7 +434,7 @@ export interface AssemblyFns<TRow = unknown> {
         pinOffset?: (key: string) => PinOffset | undefined;
         windowKeys?: ReadonlySet<string>;
     }) => ReadonlyMap<string, readonly BodyCell<TRow>[]>;
-    columnResizeHandleProps: (key: string, setWidth: (key: string, width: number) => void, label: string) => ColumnResizeHandleProps | undefined;
+    columnResizeHandleProps: (key: string, setWidth: (key: string, width: number) => void, label: string, options?: ColumnResizeHandleOptions) => ColumnResizeHandleProps | undefined;
     extraCoveredTableSlots: (beforeRowId: string, options: {
         visualIds: readonly string[];
         cellsByRow: ReadonlyMap<string, readonly {
@@ -486,6 +487,22 @@ export const ASSISTANT_KIND_PATHS: Readonly<Record<string, string>>;
 export const ASSISTANT_LABELS: Pick<Required<TableLabels>, "proposalChange" | "proposalValueUnavailable" | "proposalSummary" | "reviewAllProposals" | "backToConversation" | "approveAllProposals" | "approveRemainingProposals" | "rejectAllProposals" | "rejectRemainingProposals" | "alwaysAllowProposal" | "proposalTally" | "approvalWaitingElsewhere" | "assistantTitle" | "assistantOpen" | "assistantClose" | "assistantSettings" | "assistantEmpty" | "assistantPlaceholder" | "assistantSend" | "assistantStop" | "assistantVoiceStart" | "assistantVoiceStop" | "assistantVoiceListening" | "assistantVoiceMessage" | "assistantVoiceLanguage" | "assistantYou" | "assistantSpeaker" | "assistantNewMessages" | "assistantUnavailable" | "assistantDetached" | "assistantRejoin" | "assistantProgress" | "assistantBackToTable" | "assistantDetail" | "assistantSaveInTable" | "assistantUndo" | "assistantUndoBlocked" | "assistantUnresolved" | "assistantAnswerLabel" | "assistantAnswerPlaceholder" | "assistantAnswerSend" | "assistantAlwaysAllowedTitle" | "assistantAlwaysAllowedRevoke" | "assistantCapabilityName" | "assistantConnection" | "assistantActions" | "assistantActionsTitle" | "assistantUndoAll" | "assistantExamples" | "assistantReceiptStatus" | "assistantReceiptAction" | "assistantReceiptTerms" | "assistantReceiptChange" | "assistantReceiptProposed">;
 
 // @public
+export const ASSISTANT_LAUNCHER_MARK_STYLE: {
+    readonly display: "flex";
+    readonly position: "relative";
+    readonly fontSize: string;
+};
+
+// @public
+export const ASSISTANT_LAUNCHER_WAITING_STYLE: {
+    readonly position: "absolute";
+    readonly insetBlockStart: number;
+    readonly insetInlineEnd: number;
+    readonly fontSize: string;
+    readonly lineHeight: number;
+};
+
+// @public
 export const ASSISTANT_SEND_ICON: IconDescriptor;
 
 // @public
@@ -502,6 +519,9 @@ export function assistantActionsName(count: number, labels: TableLabels | undefi
 
 // @public
 export function assistantBadgeTone(status: string): TableAssistantBadgeTone;
+
+// @public
+export function assistantButtonStyle(part: string): TableAssistantControlStyle | undefined;
 
 // @public
 export function assistantComposerState(assistant: TableAssistantView): TableAssistantComposerState;
@@ -588,7 +608,7 @@ export function asSizeEstimator(estimateSize: number | ((index: number) => numbe
 export function attachIncrementalView<TRow>(rows: readonly TRow[], view: IncrementalView<TRow>): void;
 
 // @public
-export const BASE_LABELS: Pick<Required<TableLabels>, "table" | "search" | "searchPlaceholder" | "noData" | "noResults" | "expandRow" | "collapseRow" | "value" | "filterAll" | "applyView" | "loading" | "loadMore" | "filters" | "clearAll" | "filterTree" | "sortBy" | "rowsPerPage" | "actions" | "selectAll" | "selectRow" | "selectColumn" | "cancel" | "retry" | "errorTitle" | "errorMessage" | "previousPage" | "nextPage" | "goToPage" | "selectedCount" | "showing" | "pageOf" | "columns" | "pinStart" | "unpin" | "resizeColumn" | "hideColumn" | "sortAscending" | "sortDescending" | "sortedBy" | "sortingCleared" | "filterColumn" | "exportCsv" | "editCell" | "undoEdit" | "redoEdit" | "editRow" | "saveRow" | "approveProposal" | "rejectProposal" | "addRow" | "rowActionsMenu" | "reorderRow" | "confirmRowMoveTitle" | "confirmRowMoveDescription" | "confirmRowMove" | "pinnedSummaryRow" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "rowSeparator" | "selectionCount" | "selectionSum" | "selectionMin" | "selectionMax" | "sidePanel" | "contextMenu" | "commandPalette" | "print" | "density" | "closePanel" | "groupTotal" | "groupCount" | "groupingPanel" | "groupingRemoveAggregation" | "groupingAggregationCustom" | "groupingAverage" | "pageSelected" | "selectAllMatching" | "allMatchingSelected" | "expandColumnGroup" | "collapseColumnGroup" | "renameColumn" | "columnName" | "saveColumnName" | "cancelColumnRename" | "columnNameRequired" | "columnRenamed">;
+export const BASE_LABELS: Pick<Required<TableLabels>, "table" | "search" | "searchPlaceholder" | "noData" | "noResults" | "expandRow" | "collapseRow" | "value" | "filterAll" | "applyView" | "loading" | "loadMore" | "filters" | "clearAll" | "filterTree" | "sortBy" | "rowsPerPage" | "actions" | "selectAll" | "selectRow" | "selectColumn" | "cancel" | "retry" | "errorTitle" | "errorMessage" | "previousPage" | "nextPage" | "goToPage" | "selectedCount" | "showing" | "pageOf" | "columns" | "pinStart" | "unpin" | "resizeColumn" | "columnResized" | "hideColumn" | "sortAscending" | "sortDescending" | "sortedBy" | "sortingCleared" | "filterColumn" | "exportCsv" | "editCell" | "undoEdit" | "redoEdit" | "editRow" | "saveRow" | "approveProposal" | "rejectProposal" | "addRow" | "rowActionsMenu" | "reorderRow" | "confirmRowMoveTitle" | "confirmRowMoveDescription" | "confirmRowMove" | "pinnedSummaryRow" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "rowSeparator" | "selectionCount" | "selectionSum" | "selectionMin" | "selectionMax" | "sidePanel" | "contextMenu" | "commandPalette" | "print" | "density" | "closePanel" | "groupTotal" | "groupCount" | "groupingPanel" | "groupingRemoveAggregation" | "groupingAggregationCustom" | "groupingAverage" | "pageSelected" | "selectAllMatching" | "allMatchingSelected" | "expandColumnGroup" | "collapseColumnGroup" | "renameColumn" | "columnName" | "saveColumnName" | "cancelColumnRename" | "columnNameRequired" | "columnRenamed">;
 
 // @public
 export const BATCH_EDIT_BAR: FeatureSlotKey<BatchEditBarProps<unknown>>;
@@ -784,13 +804,13 @@ export interface BodyRowEntry<TRow> {
 }
 
 // @public
-export function bodySentinelCount<TRow>(chrome: Pick<BodyChrome<TRow>, "grouping" | "source">): number;
+export function bodySentinelCount<TRow>(chrome: Pick<BodyChrome<TRow>, "grouping" | "source" | "tree">): number;
 
 // @public
 export type BodyWindowKind = "grouped" | "tree" | "flat" | "none";
 
 // @public
-export function bodyWindowKind<TRow>(virtualize: boolean, chrome: Pick<BodyChrome<TRow>, "grouping" | "tree" | "isPaged" | "source" | "body">): BodyWindowKind;
+export function bodyWindowKind<TRow>(virtualize: boolean, chrome: Pick<WindowableBody<TRow>, "grouping" | "tree" | "isPaged" | "source" | "body">): BodyWindowKind;
 
 // @public
 export type BooleanChoice = "" | "true" | "false";
@@ -810,6 +830,9 @@ export function booleanFilterSpecs(): readonly FilterTypeSpec[];
 
 // @public
 export function booleanFilterWidget<TRow>(def: FilterDef<TRow>, source: Pick<FilterFormSource<TRow>, "extra" | "setExtra">): BooleanFieldWidget;
+
+// @public
+export function boundFilter<TRow, TBound, TValues>(filter: RowFilter<TRow, TBound> | undefined, bound: TBound | undefined): RowFilter<TRow, TValues> | undefined;
 
 // @public
 export function buildBodyCells<TRow>(options: {
@@ -965,10 +988,91 @@ export interface CapabilitySource {
 export function captureTableUrlState(search: string, namespace: string): string;
 
 // @public
+export const CARD_CELL_STYLE: {
+    readonly minWidth: "0";
+};
+
+// @public
+export const CARD_COLUMN_STYLE: {
+    readonly display: "grid";
+    readonly gridTemplateColumns: "minmax(0, 1fr)";
+    readonly alignItems: "stretch";
+};
+
+// @public
+export const CARD_GRID_COLUMNS = "repeat(auto-fill, minmax(min(100%, 18rem), 1fr))";
+
+// @public
+export const CARD_GRID_STYLE: {
+    readonly display: "grid";
+    readonly gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 18rem), 1fr))";
+    readonly alignItems: "stretch";
+};
+
+// @public
+export const CARD_LINE_ATTRIBUTE = "data-card-line";
+
+// @public
+export const CARD_MIN_WIDTH_REM = 18;
+
+// @public
+export interface CardGrid {
+    readonly gap: number;
+    readonly perLine: number;
+}
+
+// @public
+export interface CardLine {
+    readonly end: number;
+    readonly key: string;
+    readonly start: number;
+}
+
+// @public
+export function cardLineEstimate(lines: readonly CardLine[], estimate: (index: number) => number): (line: number) => number;
+
+// @public
+export interface CardLineItem {
+    readonly full?: boolean;
+    readonly key: string;
+    readonly startsLine?: boolean;
+}
+
+// @public
+export function cardLineItems(lines: readonly CardLine[], indices: readonly number[]): readonly number[];
+
+// @public
+export interface CardLineMark {
+    readonly line: number | undefined;
+    readonly measure: ((node: Element | null) => void) | undefined;
+}
+
+// @public
+export function cardLineMark(measure: ((node: Element | null) => void) | undefined, key: string): CardLineMark;
+
+// @public
+export function cardLineMeasure(measure: (node: Element | null) => void, lines: readonly CardLine[], items: readonly CardLineItem[]): (node: Element | null) => void;
+
+// @public
+export function cardLineOf(lines: readonly CardLine[], index: number): number;
+
+// @public
+export function cardLineOverscan(overscan: number, perLine: number): number;
+
+// @public
+export function cardLineWindow(lines: readonly CardLine[], window: KeyedVirtualization, measureElement?: KeyedVirtualization["measureElement"]): KeyedVirtualization;
+
+// @public
+export function cardListStyle(tree: boolean): typeof CARD_GRID_STYLE | typeof CARD_COLUMN_STYLE;
+
+// @public
 export function cardPositionAttributes(setSize: number, rowIndex: number, partial: boolean): {
     "aria-posinset"?: number;
     "aria-setsize"?: number;
 };
+
+// @public
+export function cardRowWindow<TRow>(rows: readonly TRow[], rowKey: (row: TRow) => string, window: KeyedVirtualization): TableVirtualization<TRow>;
 
 // @public
 export function cardSetSize(source: Pick<TableSource<unknown>, "total" | "rows">, windowStart: number): number;
@@ -1180,6 +1284,7 @@ export function cellNavigationInput<TRow, TColumn>(input: {
 export interface CellNavLiveSlotProps<TOptions = unknown, THostProps = unknown, TFocus = unknown, TNode = unknown, TEdit = unknown> {
     children: (gridFocus: TFocus) => TNode;
     currentMatch: GridCell | null | undefined;
+    find?: Pick<FindInTableState, "open" | "query" | "walk">;
     hostProps: THostProps;
     matchKeys: ReadonlySet<string>;
     onFind?: () => void;
@@ -1242,6 +1347,7 @@ export interface CellSaveState<TRow> {
         attempted: unknown;
         previousValue?: unknown;
         result: unknown;
+        onSaved?: (rowId: string) => void;
     }) => Promise<boolean>;
 }
 
@@ -1267,6 +1373,7 @@ export interface CellSaveStore<TRow> {
         attempted: unknown;
         previousValue?: unknown;
         result: unknown;
+        onSaved?: (rowId: string) => void;
     }) => Promise<boolean>;
 }
 
@@ -1279,6 +1386,11 @@ export interface CellSaveStoreOptions<TRow> {
 
 // @public
 export function cellSaveView<TRow>(store: CellSaveStore<TRow>, snapshot: CellSaveSnapshot<TRow>, canRollback: boolean): CellSaveState<TRow>;
+
+// @public
+export function cellsDrawnOutside(columns: readonly {
+    readonly accessor?: object;
+}[]): void;
 
 // @public
 export function cellsForRow<TRow>(cellsByRow: ReadonlyMap<string, readonly BodyCell<TRow>[]> | undefined, rowKey: string): readonly BodyCell<TRow>[];
@@ -1553,6 +1665,14 @@ export function chromeColumnPlan(input: {
 }): ChromeColumnPlan;
 
 // @public
+export function chromeEmptyUnderHeader(input: {
+    readonly body: ChromeBodyRegion;
+    readonly emptyVariant: "noData" | "noResults";
+    readonly headerFilters: boolean;
+    readonly isMobile: boolean;
+}): boolean;
+
+// @public
 export function chromeEmptyVariant(input: {
     readonly activeFilterCount: number;
     readonly extra?: Readonly<Record<string, unknown>>;
@@ -1570,6 +1690,7 @@ export interface ChromeExtraSlot<TNode = unknown, TStyle = unknown> {
     key: string;
     kind: "extra";
     render?: () => TNode;
+    windowIndex?: number;
 }
 
 // @public
@@ -1606,6 +1727,7 @@ export interface ChromeGroupSlot<TRow> {
     entry: ChromeGroupEntry<TRow>;
     key: string;
     kind: "group";
+    windowIndex?: number;
 }
 
 // @public
@@ -1683,12 +1805,10 @@ export interface ChromeRowSlot<TWiring> {
 }
 
 // @public
-export function chromeShowFooter(source: Pick<TableSource<unknown>, "paginationMode" | "error" | "total" | "isLoading" | "isFetching">, pager?: boolean | undefined): boolean;
+export function chromeShowFooter(source: Pick<TableSource<unknown>, "paginationMode" | "error" | "total" | "pageCount" | "isLoading" | "isFetching">, pager?: boolean | undefined): boolean;
 
 // @public
 export interface ChromeSortState {
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly {
         key: string;
         dir: SortDirection;
@@ -1800,7 +1920,7 @@ export const COLUMN_LAYOUT_STORE_OPTIONS: ControllableStoreOptions<ColumnLayoutS
 export const COLUMN_MENU: FeatureSlotKey<ColumnMenuSlotProps<unknown>>;
 
 // @public
-export const COLUMN_MENU_LABELS: Pick<Required<TableLabels>, "pinEnd" | "moveStart" | "moveEnd" | "resetColumns" | "autoSizeColumns" | "autoSizeColumn" | "showColumn" | "searchColumns" | "showAllColumns" | "hideAllColumns" | "unpinAllColumns" | "resetColumn" | "columnActions" | "groupByColumn" | "ungroupColumn" | "groupingAggregation">;
+export const COLUMN_MENU_LABELS: Pick<Required<TableLabels>, "pinEnd" | "moveStart" | "moveEnd" | "columnMoved" | "resetColumns" | "autoSizeColumns" | "autoSizeColumn" | "showColumn" | "searchColumns" | "showAllColumns" | "hideAllColumns" | "unpinAllColumns" | "resetColumn" | "columnActions" | "groupByColumn" | "ungroupColumn" | "groupingAggregation">;
 
 // @public
 export const COLUMN_SELECT: FeatureSlotKey<ColumnSelectCheckboxChromeProps>;
@@ -1819,7 +1939,7 @@ export interface ColumnAiOptions {
 export function columnAriaSort(column: {
     readonly key: string;
     readonly sortable?: boolean;
-}, sortBy: string | undefined, sortDir: SortDirection | undefined): "ascending" | "descending" | "none" | undefined;
+}, dir: SortDirection | undefined): "ascending" | "descending" | "none" | undefined;
 
 // @public
 export interface ColumnDataTransfer {
@@ -1977,6 +2097,13 @@ export interface ColumnHeaderRenameSlotProps<TNode = unknown> {
 export type ColumnInput<TRow> = ColumnModel<TRow> | ColumnGroupDef<TRow>;
 
 // @public
+export interface ColumnKeyAnnouncer {
+    readonly column: string;
+    readonly labels: Pick<TableLabels, "columnMoved" | "columnResized">;
+    readonly say: (message: string) => void;
+}
+
+// @public
 export interface ColumnLayoutContribution {
     readonly hidden: readonly string[];
     readonly keys: readonly string[];
@@ -2054,8 +2181,7 @@ export interface ColumnMenuActionContext<TRow = unknown> {
     onBeginRename?: () => void;
     onFilterColumn?: (key: string) => void;
     onSortColumn?: (key: string, dir: "asc" | "desc") => void;
-    sortBy?: string;
-    sortDir?: "asc" | "desc";
+    sortLevels?: readonly SortLevel[];
 }
 
 // @public
@@ -2174,8 +2300,7 @@ export interface ColumnMenuSlotProps<TRow> extends ColumnMenuChromeProps<TRow> {
     onFilterColumn?: (key: string) => void;
     onRenameColumn?: (key: string, name: string) => void;
     onSortColumn?: (key: string, dir: "asc" | "desc") => void;
-    sortBy?: string;
-    sortDir?: "asc" | "desc";
+    sortLevels?: readonly SortLevel[];
 }
 
 // @public
@@ -2275,7 +2400,9 @@ export interface ColumnRenameEditorSnapshot {
 export type ColumnRenameSubmit = "invalid" | "unchanged" | "renamed";
 
 // @public
-export function columnReorderKeyDown(event: ColumnReorderKeyEvent, key: string, index: number, move: (key: string, toIndex: number) => void, isRtl: (element: EventTarget | null) => boolean): void;
+export function columnReorderKeyDown(event: ColumnReorderKeyEvent, key: string, index: number, move: (key: string, toIndex: number) => void, isRtl: (element: EventTarget | null) => boolean, announce?: ColumnKeyAnnouncer & {
+    readonly total: number;
+}): void;
 
 // @public
 export interface ColumnReorderKeyEvent {
@@ -2289,6 +2416,7 @@ export function columnReorderKeyStep(key: string, rtl: boolean): -1 | 1 | undefi
 
 // @public
 export interface ColumnResizeHandleOptions {
+    readonly announce?: ColumnKeyAnnouncer;
     readonly signal?: AbortSignal;
 }
 
@@ -2359,6 +2487,11 @@ export type ColumnSpacerSide = "start" | "end";
 
 // @public
 export function columnTextAlign(align: string | undefined): "start" | "center" | "end";
+
+// @public
+export function columnValue<TRow, TValue>(column: {
+    readonly accessor?: (row: TRow) => TValue;
+}, row: TRow): TValue | undefined;
 
 // @public
 export interface ColumnViewport {
@@ -2555,6 +2688,7 @@ export function computePagination(input: {
     page: number;
     limit: number;
     total: number;
+    pageCount?: number;
 }): PaginationInfo;
 
 // @public
@@ -2687,8 +2821,7 @@ export interface ContextMenuModelOptions<TRow> {
     isPinned?: (columnKey: string) => boolean;
     labels: TableLabels;
     rowPins?: readonly RowAction<TRow>[];
-    sortBy?: string;
-    sortDir?: "asc" | "desc";
+    sortLevels?: readonly SortLevel[];
     target: ContextMenuTarget<TRow>;
 }
 
@@ -2855,6 +2988,9 @@ export interface ControllableStoreOptions<T> {
 export function controllerConflictAsk<TRow>(controller: Pick<EditableCellController<TRow>, "conflict" | "keepConflict" | "takeConflict">): CellConflictAsk | undefined;
 
 // @public
+export function controlName(action: string, name: string | undefined): string;
+
+// @public
 export function copyContextMenuSelection(focus: ContextMenuCopyFocus & {
     readonly copyCells: (cell?: GridCell, cut?: boolean) => void;
 }, target: {
@@ -2871,6 +3007,9 @@ export function coreBatchEditing<TRow>(onBatchEdit: BatchEditHandler<TRow>, extr
 
 // @public
 export function coreBulkActions(actions: readonly BulkAction[]): CoreFeature;
+
+// @public
+export function coreCards(): CoreFeature;
 
 // @public
 export function coreCellNavigation(options?: {
@@ -2911,6 +3050,54 @@ export function coreCommandPalette(options?: boolean | {
 export function coreContextMenu<TRow>(options?: boolean | {
     readonly items?: (target: ContextMenuTarget<TRow>) => readonly ContextMenuItem[];
 }): CoreFeature<TRow, CoreRowFeatureRegistrar<TRow>>;
+
+// @public
+export interface CoreCustomLayoutItemProps {
+    readonly "aria-current": "true" | undefined;
+    // (undocumented)
+    readonly "data-adapttable-item-index": number;
+    // (undocumented)
+    readonly "data-adapttable-part": "view-item";
+    readonly "data-selected": "" | undefined;
+    // (undocumented)
+    readonly onFocus: () => void;
+    // (undocumented)
+    readonly role: "listitem";
+}
+
+// @public
+export interface CoreCustomLayoutView<TRow, TContainer, TItem> {
+    // (undocumented)
+    readonly activeRowId: string | undefined;
+    // (undocumented)
+    readonly clearSearchAndFilters: () => void;
+    readonly containerProps: TContainer;
+    readonly empty: boolean;
+    readonly itemProps: RowCallback<[row: TRow, index: number], TItem>;
+    // (undocumented)
+    readonly labels: Required<TableLabels>;
+    readonly loading: boolean;
+    readonly noResults: boolean;
+    readonly phone: boolean;
+    // (undocumented)
+    readonly rowId: RowCallback<[row: TRow], string>;
+    readonly rows: readonly TRow[];
+    readonly selection: {
+        readonly isSelected: RowCallback<[row: TRow], boolean>;
+        readonly toggle: RowCallback<[row: TRow], void>;
+    } | undefined;
+    // (undocumented)
+    readonly setActiveRow: (id: string | undefined) => void;
+}
+
+// @public
+export interface CoreCustomLayoutVirtual<TRow> {
+    readonly after: number;
+    readonly before: number;
+    readonly lines: readonly CustomLayoutLine<TRow>[];
+    readonly perLine: number;
+    readonly scrollToIndex: (index: number) => void;
+}
 
 // @public
 export function coreDensityChooser(): CoreFeature;
@@ -3034,6 +3221,9 @@ export function coreRowPinning(options?: FeaturePatch): CoreFeature;
 export function coreSavedViews<TOptions extends object>(options: TOptions): CoreFeature;
 
 // @public
+export function coreSearch(): CoreFeature;
+
+// @public
 export function coreSelection<TRow, TIds = readonly string[]>(options?: SelectionFeatureOptions<TRow, TIds>): CoreFeature<TRow>;
 
 // @public
@@ -3047,6 +3237,7 @@ export function coreSidePanel<TPanel extends SidePanelEntry>(options: {
 // @public
 export interface CoreStandardFeatureFactories<TFeature, TBulk, TFilter, TViews> {
     readonly bulkActions: (actions: readonly TBulk[]) => TFeature;
+    readonly cards?: () => TFeature;
     readonly columnMenu: () => TFeature;
     readonly densityChooser: () => TFeature;
     readonly exportCsv: () => TFeature;
@@ -3061,7 +3252,9 @@ export interface CoreStandardFeatureFactories<TFeature, TBulk, TFilter, TViews> 
     readonly multiSort: () => TFeature;
     readonly resizableColumns: () => TFeature;
     readonly savedViews: (options: TViews) => TFeature;
+    readonly search?: () => TFeature;
     readonly statusBar: () => TFeature;
+    readonly urlState?: (options?: UrlStateOptions) => TFeature;
 }
 
 // @public
@@ -3071,6 +3264,7 @@ export interface CoreStandardFeatureOptions<TBulk, TFilter, TViews> {
     readonly findButton?: boolean;
     readonly grouping?: string | readonly string[];
     readonly savedViews?: TViews;
+    readonly urlState?: UrlStateOptions | false;
 }
 
 // @public
@@ -3083,7 +3277,10 @@ export function coreTree<TRow>(options?: FeaturePatch<TRow>): CoreFeature<TRow>;
 export function coreUndoRedoButtons(): CoreFeature;
 
 // @public
-export function coreVirtualize(options?: VirtualizeInput): CoreFeature;
+export function coreUrlState(options?: UrlStateOptions): CoreFeature;
+
+// @public
+export function coreVirtualize(options?: VirtualizeInput): VirtualizeFeature;
 
 // @public
 export function coveredAddressSet<TRow>(options: {
@@ -3158,13 +3355,22 @@ export function createFeatureHost<TPanel extends SidePanelEntry = SidePanelEntry
 export function createFeatureMounts<TFeature extends MountableFeature>(acquire: AcquireFeatureMount<TFeature>): FeatureMounts<TFeature>;
 
 // @public
+export function createFillsKeeper<TNode>(): (next: SlotFillMap<TNode>) => SlotFillMap<TNode>;
+
+// @public
 export function createFilterEngine(builtIns: FilterTypeRegistry): FilterEngine;
 
 // @public
 export function createFilterOptionsLoader(): FilterOptionsLoader;
 
 // @public
+export function createFilterRules(builtIns: FilterTypeRegistry): FilterRules;
+
+// @public
 export function createFindController(initial: FindControllerOptions): FindController;
+
+// @public
+export function createFindFocus(): (find: FindFocusState, grid: FindFocusGrid) => void;
 
 // @public
 export function createFindMatcher<TRow>(): (options: FindMatchesOptions<TRow>) => GridCell[];
@@ -3252,18 +3458,23 @@ export interface CreateTableEngineOptions<TRow> {
         readonly page?: number;
         readonly limit?: number;
         readonly search?: string;
-        readonly sortBy?: string;
-        readonly sortDir?: SortDirection;
         readonly extra?: ExtraFilters;
         readonly groupBy?: readonly string[];
+        readonly sortLevels?: NonNullable<IncrementalViewConfig<TRow>["sortLevels"]>;
+        readonly filterTree?: NonNullable<IncrementalViewConfig<TRow>["filterTree"]>;
     };
     readonly filterFn?: RowCallback<[row: NoInfer<TRow>, extra: ExtraFilters], boolean>;
+    readonly filterTreeFn?: NonNullable<IncrementalViewConfig<NoInfer<TRow>>["filterTreeFn"]>;
     readonly getSearchText?: RowCallback<[row: NoInfer<TRow>], string>;
+    readonly getSortValue?: NonNullable<IncrementalViewConfig<NoInfer<TRow>>["getSortValue"]>;
     readonly locale?: string;
     readonly paginationMode?: "paged" | "infinite";
     readonly rowKey: RowCallback<[row: NoInfer<TRow>], string>;
     readonly tableId?: string;
 }
+
+// @public
+export function createTableFilters<TRow>(notify: () => void): TableFilters<TRow>;
 
 // @public
 export function createTableLink<TRow>(): TableLinkHandle<TRow>;
@@ -3278,6 +3489,9 @@ export function createTableViewStore(source: ViewStateSource, config?: TableView
 
 // @public
 export function createUrlSliceStore<T, TConfig extends object>(source: ViewStateSource, spec: UrlSliceSpec<T, TConfig>, config: TConfig): UrlSliceStore<T, TConfig>;
+
+// @public
+export function createViewNotifier<TRow>(): ViewNotifier<TRow>;
 
 // @public
 export type CssProperties = Record<string, string | number | undefined>;
@@ -3302,8 +3516,6 @@ export type CursorTrail = readonly (string | undefined)[];
 export function cursorTrailKey(query: {
     readonly limit: number;
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly SortLevel[];
     readonly groupBy: readonly string[];
     readonly groupAggregateOverrides: GroupAggregateOverrides;
@@ -3356,6 +3568,16 @@ export type CustomCellEditorRender = (ctrl: CustomCellEditorCtrl) => DisplayValu
 
 // @public
 export function customEditorConflict(ask: CellConflictAsk | undefined): CustomCellEditorConflict | undefined;
+
+// @public
+export interface CustomLayoutLine<TRow> {
+    readonly index: number;
+    readonly items: readonly {
+        readonly row: TRow;
+        readonly index: number;
+    }[];
+    readonly key: string;
+}
 
 // @public
 export type DataTier = "frontend" | "source";
@@ -3523,7 +3745,7 @@ export const DESKTOP_RESIZE_HANDLE_STYLE: {
 };
 
 // @public
-export const DESKTOP_ROW_WIRING_KEYS: readonly ["row", "index", "id", "selected", "expanded", "treeEntry", "columns", "spanSignature", "labels", "showActions", "showReorder", "reorderSignature", "rowPinSignature", "rowPinSide", "pinRowSticky", "rowPinOffset", "sourceIndex", "reorderPinned", "rowActions", "rowActionsLayout", "cellSpanAppearance", "renderRowActions", "columnSpan", "columnWidths", "pinSignature", "hasStartPin", "hasEndPin", "actionsPinned", "rowClass", "rowStyleSignature", "flashSignature", "clickable", "hasPrefetch", "editingSignature", "focusSignature", "treeColumnKey"];
+export const DESKTOP_ROW_WIRING_KEYS: readonly ["row", "index", "id", "selected", "expanded", "treeEntry", "columns", "spanSignature", "labels", "showActions", "showReorder", "reorderSignature", "rowPinSignature", "rowPinSide", "pinRowSticky", "rowPinOffset", "sourceIndex", "reorderPinned", "rowActions", "rowActionsLayout", "cellSpanAppearance", "renderRowActions", "columnSpan", "columnWidths", "pinSignature", "hasStartPin", "hasEndPin", "actionsPinned", "rowClass", "rowStyleSignature", "flashSignature", "clickable", "hasPrefetch", "editingSignature", "focusSignature", "treeColumnKey", "measuredIndex"];
 
 // @public
 export const DESKTOP_SELECTION_WIDTH = 48;
@@ -3547,6 +3769,7 @@ export interface DesktopBodySlotsInput<TRow, TWiring, TStyle> {
     readonly entries: readonly VirtualTableRow<TRow>[];
     readonly extraFill: (key: string) => TStyle | undefined;
     readonly extraRows: readonly ExtraRow[] | undefined;
+    readonly firstEntry?: number;
     readonly getRowId: (row: TRow) => string;
     readonly grouping: {
         readonly entries: readonly GroupedFlatEntry<TRow>[];
@@ -3564,6 +3787,7 @@ export interface DesktopBodySlotsInput<TRow, TWiring, TStyle> {
     readonly pinnedSummaryBottom: readonly TRow[];
     readonly pinnedSummaryTop: readonly TRow[];
     readonly pinnedTopRows: readonly TRow[];
+    readonly rowCount?: number;
     readonly rows: readonly TRow[];
     readonly tree: {
         readonly entries: readonly TreeEntry<TRow>[];
@@ -3612,6 +3836,9 @@ export function desktopEdgeHeadPin(side: "start" | "end", active: boolean): Pinn
 
 // @public
 export function desktopEdgeHeadStyle(side: "start" | "end", active: boolean, stickyStyle: object | undefined): CssProperties | undefined;
+
+// @public
+export function desktopFlatBodySlots<TRow, TWiring, TNode = unknown, TStyle = unknown>(input: DesktopBodySlotsInput<TRow, TWiring, TStyle>): ChromeBodySlot<TRow, TWiring, TNode, TStyle>[];
 
 // @public
 export function desktopHasPinned(columns: readonly {
@@ -3681,7 +3908,8 @@ export interface DesktopHeaderLeafContext<TRow, TColumn extends LeafColumn, THea
 } = {
     style?: CssProperties;
 }, TSortProps extends LeafSortProps = LeafSortProps> {
-    readonly columnResizeHandleProps: (key: string, setWidth: (key: string, width: number) => void, label: string) => unknown;
+    readonly announceResize?: Omit<ColumnKeyAnnouncer, "column">;
+    readonly columnResizeHandleProps: (key: string, setWidth: (key: string, width: number) => void, label: string, options?: ColumnResizeHandleOptions) => unknown;
     readonly filterDefs: readonly FilterDef<TRow>[] | undefined;
     readonly gridFocus: {
         readonly columnCheckbox: boolean;
@@ -3706,8 +3934,6 @@ export interface DesktopHeaderLeafContext<TRow, TColumn extends LeafColumn, THea
         readonly columns: readonly {
             readonly key: string;
         }[];
-        readonly sortBy?: string;
-        readonly sortDir?: "asc" | "desc";
         readonly source: {
             readonly sortLevels: readonly {
                 key: string;
@@ -3742,6 +3968,7 @@ export function desktopRowDomProps<TRow>(args: {
     };
     readonly row: TRow;
     readonly focusIndex: number;
+    readonly measuredIndex?: number;
     readonly gridFocus: {
         getRowPropsAt(index: number): object;
     } | undefined;
@@ -3780,6 +4007,7 @@ export function desktopRowWiring<TRow, C extends DesktopRowWiringContext<TRow>>(
 
 // @public
 export interface DesktopRowWiringArgs<TRow> {
+    readonly drawnIndex?: number;
     readonly id: string;
     readonly index: number;
     readonly measure: boolean;
@@ -3788,6 +4016,7 @@ export interface DesktopRowWiringArgs<TRow> {
     readonly sourceIndex: number;
     readonly summary?: boolean;
     readonly treeEntry: TreeEntry<TRow> | undefined;
+    readonly windowIndex?: number;
 }
 
 // @public
@@ -3924,6 +4153,7 @@ export interface DesktopRowWiringModel<TRow, C extends DesktopRowWiringContext<T
     labels: C["labels"];
     // (undocumented)
     leads: PinLeads;
+    measuredIndex: number | undefined;
     // (undocumented)
     measureElement: C["measureElement"];
     // (undocumented)
@@ -4056,7 +4286,7 @@ export interface DetailContribution<TRender = unknown> {
 }
 
 // @public
-export function devWarn(message: string): void;
+export function devWarn(message: string | (() => readonly string[]), ...cause: [error?: unknown]): void;
 
 // @public
 export type Direction = "ltr" | "rtl";
@@ -4119,6 +4349,9 @@ export function documentOffsetTop(element: Element): number;
 
 // @public
 export function drawnFilterDefs<TRow>(defs: readonly FilterDef<TRow>[]): FilterDef<TRow>[];
+
+// @public
+export function drawnItemSize(root: Element | null, part: "row" | "card"): number | undefined;
 
 // @public
 export function drawnSlotFills<TNode>(slot: {
@@ -4427,25 +4660,29 @@ export interface EditEvent<TRow> {
 export type EditEventHandler<TRow> = (event: EditEvent<TRow>) => void;
 
 // @public
+export function editFieldName<TRow>(column: ColumnMetadata<TRow>, labels: Pick<TableLabels, "editCell">): string;
+
+// @public
 export interface EditHistoryController<TRow> {
     readonly clear: () => void;
     readonly configure: (options: EditHistoryControllerOptions<TRow>) => void;
     readonly getSnapshot: () => EditHistorySnapshot;
     readonly record: (edits: readonly CellEdit<TRow>[]) => void;
     readonly redo: () => number;
+    readonly rekey: (moves: RowRekeyMoves<TRow>) => void;
     readonly subscribe: (listener: () => void) => () => void;
     readonly undo: () => number;
 }
 
 // @public
 export interface EditHistoryControllerOptions<TRow> {
-    readonly columns: readonly {
-        readonly key: string;
+    readonly columns: readonly (Pick<EditableColumnLike<TRow>, "key" | "editable" | "editor" | "parseValue"> & {
         readonly editValue?: (row: TRow) => unknown;
         readonly sortValue?: (row: TRow) => unknown;
-    }[];
+    })[];
     readonly depth?: number;
     readonly enabled: boolean;
+    readonly getRowId?: (row: TRow) => string;
     readonly onCellEdit?: CellEditHandler<TRow>;
 }
 
@@ -4474,7 +4711,9 @@ export interface EditHistorySnapshot {
 // @public
 export interface EditHistoryStack<TRow> {
     readonly clear: () => void;
+    readonly entries: () => readonly EditHistoryEntry<TRow>[];
     readonly getSnapshot: () => EditHistorySnapshot;
+    readonly giveBack: (entry: EditHistoryEntry<TRow>) => void;
     readonly record: (entry: EditHistoryEntry<TRow>, depth: number) => void;
     readonly redo: () => EditHistoryEntry<TRow> | undefined;
     readonly subscribe: (listener: () => void) => () => void;
@@ -4769,8 +5008,6 @@ export interface ExportAllQuery {
     readonly format: string;
     readonly groupBy: readonly string[];
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly SortLevel[];
     readonly visibleColumns: readonly string[];
 }
@@ -4798,6 +5035,7 @@ export interface ExportContext<TRow> {
     };
     groupTotal?: (label: string) => string;
     range?: CellRange | null;
+    rangeColumns?: readonly ColumnMetadata<TRow>[];
     selectedIds?: ReadonlySet<string>;
     summaryRow?: (rows: readonly TRow[]) => Partial<Record<string, DisplayValue>>;
     tree?: {
@@ -4966,8 +5204,6 @@ export interface ExportQuery {
     limit: number | undefined;
     page: number | undefined;
     search: string;
-    sortBy: string | undefined;
-    sortDir: SortDirection | undefined;
     sortLevels: readonly SortLevel[];
 }
 
@@ -5222,6 +5458,12 @@ export function featureLabelsOf(features: readonly PatchFeature<never>[] | undef
 export type FeatureListEntry<TFeature> = TFeature | readonly TFeature[];
 
 // @public
+export type FeatureLocaleLabels = (locale: string) => Promise<Partial<TableLabels> | undefined>;
+
+// @public
+export function featureLocaleLabelsOf(features: readonly FeatureListEntry<LocalizedFeature>[] | undefined): readonly FeatureLocaleLabels[];
+
+// @public
 export interface FeatureMounts<TFeature> {
     current(id: string): TFeature | undefined;
     dispose(): void;
@@ -5383,6 +5625,9 @@ export const FILTER_POPOVER: FeatureSlotKey<FilterOverlaySlotProps<unknown>>;
 export const FILTER_PREFIX = "f_";
 
 // @public
+export const FILTER_RULES: FilterRules;
+
+// @public
 export const FILTER_TYPE_OPS: Readonly<Record<FilterType, FilterTypeOps>>;
 
 // @public
@@ -5464,6 +5709,7 @@ export interface FilterEngine {
     }): FilterRuntime<TRow>;
     // (undocumented)
     computeFacets<TRow>(defs: readonly FilterDef<TRow>[], rows: readonly TRow[], extra: ExtraFilters, keep: (row: TRow, extra: ExtraFilters) => boolean, registry: FilterTypeRegistry): FacetMap;
+    createTableFilters<TRow>(notify: () => void): TableFilters<TRow>;
     // (undocumented)
     evaluateTree<TRow>(tree: QueryFilterGroup, row: TRow, defs: readonly FilterDef<TRow>[], registry: FilterTypeRegistry): boolean;
 }
@@ -5606,6 +5852,9 @@ export type FilterOperandSnapshot = {
 export function filterOpLabel(labels: Readonly<Partial<TableLabels>>, key: keyof TableLabels): string;
 
 // @public
+export function filterOpOptions(ops: readonly string[], labelKeys: Readonly<Partial<Record<string, keyof TableLabels>>>, labels: Readonly<Partial<TableLabels>>): HeaderFilterOption[];
+
+// @public
 export interface FilterOption {
     label: string;
     value: string;
@@ -5657,6 +5906,14 @@ export interface FilterRangeControl {
 }
 
 // @public
+export type FilterRules = Omit<FilterEngine, "createTableFilters">;
+
+// @public
+export function filterRulesForDeclared(widgets: readonly {
+    readonly kinds: readonly FilterWidgetKind[];
+}[], specs: readonly FilterTypeSpec[]): FilterRules;
+
+// @public
 export interface FilterRuntime<TRow> {
     arrayExtraKeys: string[];
     defs: readonly FilterDef<TRow>[];
@@ -5666,6 +5923,9 @@ export interface FilterRuntime<TRow> {
     numberExtraKeys: string[];
     registry: FilterTypeRegistry;
 }
+
+// @public
+export const FILTERS_CONTROL: FeatureSlotKey<unknown>;
 
 // @public
 export const FILTERS_FORM: FeatureSlotKey<FiltersFormSlotProps<unknown>>;
@@ -6015,6 +6275,16 @@ export interface FindControllerOptions {
 }
 
 // @public
+export interface FindFocusGrid {
+    readonly focusCell: (cell: GridCell) => void;
+    readonly selectRange: (range: CellRange | null) => void;
+    readonly trackFocus?: (cell: GridCell) => void;
+}
+
+// @public
+export type FindFocusState = Pick<FindInTableState, "open" | "query" | "current" | "walk">;
+
+// @public
 export interface FindInTableState {
     current: GridCell | null;
     index: number;
@@ -6027,6 +6297,7 @@ export interface FindInTableState {
     query: string;
     setOpen: (open: boolean) => void;
     setQuery: (query: string) => void;
+    walk?: number;
 }
 
 // @public
@@ -6085,6 +6356,7 @@ export interface FindSnapshot {
     readonly open: boolean;
     readonly pending: string | null;
     readonly query: string;
+    readonly walk: number;
 }
 
 // @public
@@ -6116,10 +6388,21 @@ export function finishShellLive<TShell extends PipelineShell, TLive extends {
 export function finiteSparklineValues(values: readonly number[]): number[];
 
 // @public
+export const FIRST_WINDOW_VIEWPORT_PX = 800;
+
+// @public
 export interface FirstLoadLatch {
     readonly isLoading: (loading: boolean, rowsPresent: boolean) => boolean;
     readonly observe: (loading: boolean, rowsPresent: boolean) => void;
 }
+
+// @public
+export function firstWindow(input: {
+    readonly count: number;
+    readonly estimate: (index: number) => number;
+    readonly overscan: number;
+    readonly viewport?: number;
+}): KeyedVirtualization;
 
 // @public
 export function fittedPinOffset(visibleColumns: readonly ColumnMetadata<never>[], pinOffset: (key: string) => PinOffset | undefined, widths: Readonly<Record<string, number>> | undefined, boxWidth: number | undefined): (key: string) => PinOffset | undefined;
@@ -6140,7 +6423,30 @@ export interface FlattenedColumns<TRow> {
 export function flattenFeatures<TFeature>(list: readonly FeatureListEntry<TFeature>[]): readonly TFeature[];
 
 // @public
+export const FLOATING_MENU_STYLE: {
+    readonly position: "fixed";
+    readonly margin: 0;
+    readonly display: "flex";
+    readonly flexDirection: "column";
+    readonly overflowY: "auto";
+};
+
+// @public
+export function floatMenu(menu: HTMLDetailsElement, list: HTMLElement, place: PlaceFloatingMenu): () => void;
+
+// @public
 export function focusAfterAggregationRemoval(root: ParentNode | null, remainingKeys: readonly string[], removedIndex: number): void;
+
+// @public
+export function focusAfterRemoval(input: FocusAfterRemovalInput): boolean;
+
+// @public
+export interface FocusAfterRemovalInput {
+    readonly control: string;
+    readonly index: number;
+    readonly otherwise: readonly string[];
+    readonly root: ParentNode | null;
+}
 
 // @public
 export function focusEditorOnMount(node: {
@@ -6151,7 +6457,10 @@ export function focusEditorOnMount(node: {
 export function focusExportTrigger(root?: Pick<ParentNode, "querySelector"> | undefined): boolean;
 
 // @public
-export function focusWasDropped(trigger: HTMLElement): boolean;
+export function focusWasDropped(trigger: Element): boolean;
+
+// @public
+export function followPivotField(step: -1 | 0 | 1, usable: string): (() => void) | undefined;
 
 // @public
 export function formatGroupBy(value: GroupByInput): string | undefined;
@@ -6233,6 +6542,9 @@ export type FormulaValue = {
 };
 
 // @public
+export function forwardUrlAdapter(adapter: UrlStateAdapter, given: UrlStateAdapter): void;
+
+// @public
 export type FrontendEngineFactory<TRow> = (options: CreateTableEngineOptions<TRow>) => TableEngine<TRow>;
 
 // @public
@@ -6279,10 +6591,14 @@ export interface FrontendSourceViewState {
     readonly limit: number;
     readonly page: number;
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly SortLevel[];
 }
+
+// @public
+export const FULL_LINE_STYLE: {
+    readonly gridColumn: "1 / -1";
+    readonly minWidth: "0";
+};
 
 // @public
 export interface FullscreenContribution {
@@ -6323,10 +6639,13 @@ export interface GetCellSpanArgs<TRow> {
 }
 
 // @public
+export function givenUrlAdapter(adapter: UrlStateAdapter): UrlStateAdapter;
+
+// @public
 export const GRID_FOCUS_ANNOUNCER: FeatureSlotKey<GridFocusAnnouncerSlotProps<unknown>>;
 
 // @public
-export const GRID_LABELS: Pick<Required<TableLabels>, "gridRangeCopied" | "gridRangeCopyFailed" | "gridRangePasted" | "gridRangePasteFailed" | "gridRangeFilled" | "gridRangeFillFailed" | "gridFillHandle" | "selectionAverage" | "editUndone" | "editRedone" | "editNothingToUndo" | "gridCellPosition" | "gridRangeSelection">;
+export const GRID_LABELS: Pick<Required<TableLabels>, "gridRangeCopied" | "gridRangeCopyFailed" | "gridRangePasted" | "gridRangePasteFailed" | "gridRangeFilled" | "gridRangeFillFailed" | "gridFillHandle" | "selectionAverage" | "editUndone" | "editRedone" | "editNothingToUndo" | "editUndoFailed" | "editRedoFailed" | "gridCellPosition" | "gridRangeSelection">;
 
 // @public
 export interface GridCell {
@@ -6401,10 +6720,7 @@ export interface GridFocusAnnouncerSlotProps<TFocus = unknown> {
 export interface GridFocusController<TRow> {
     readonly attach: (container: HTMLElement | null) => void;
     readonly cellAt: (rowId: string, columnKey: string) => GridCell | undefined;
-    readonly clickHeader: (col: number, event: {
-        ctrlKey?: boolean;
-        metaKey?: boolean;
-    }, sortable?: boolean) => void;
+    readonly clickHeader: (col: number, event: GridHeaderClick, sortable?: boolean) => void;
     readonly configure: (options: GridFocusControllerOptions<TRow>) => void;
     readonly copyCells: (cell?: GridCell, cut?: boolean) => void;
     readonly enterCell: (cell: GridCell) => void;
@@ -6491,10 +6807,23 @@ export interface GridFocusState {
     selectColumn: (col: number, extend?: boolean) => void;
     selectRange: (range: CellRange | null) => void;
     toggleColumn: (col: number) => void;
+    trackFocus?: (cell: GridCell) => void;
+}
+
+// @public
+export interface GridHeaderClick {
+    // (undocumented)
+    readonly ctrlKey?: boolean;
+    // (undocumented)
+    readonly currentTarget?: EventTarget | null;
+    // (undocumented)
+    readonly metaKey?: boolean;
+    readonly target?: EventTarget | null;
 }
 
 // @public
 export interface GridKeyEvent extends GridKeyPress {
+    altKey?: boolean;
     preventDefault: () => void;
     shiftKey?: boolean;
     target?: unknown;
@@ -6732,9 +7061,28 @@ export interface GroupedRowModelOptions<TRow> {
 }
 
 // @public
+export interface GroupedTableView<TRow, TCollapsed> {
+    readonly aggregates: GroupingAggregates<TRow>["aggregates"];
+    readonly collapseAll: () => void;
+    readonly collapsed: TCollapsed;
+    readonly collapseToDepth: (depth: number) => void;
+    readonly entries: GroupedRowModel<TRow>["entries"];
+    readonly expandAll: () => void;
+    readonly groupBy: readonly string[];
+    readonly setGroupBy: (key: GroupByInput) => void;
+    readonly showMore: (entry: {
+        readonly scope: "groups" | "rows";
+        readonly groupKey?: string;
+    }) => void;
+}
+
+// @public
 export function groupedViewSource<TSource extends {
     readonly allFilteredRows?: readonly unknown[];
 }>(source: TSource): TSource;
+
+// @public
+export function groupFunctionsAnew<TRow>(functions: Pick<GroupingProjectionInput<TRow>, "groupAggregates" | "groupSort" | "groupFilter">): Pick<GroupingProjectionInput<TRow>, "groupAggregates" | "groupSort" | "groupFilter">;
 
 // @public
 export interface GroupHeaderCardSlotProps<TRow = unknown, TSelection = unknown, TColumn = ColumnModel<TRow>> {
@@ -6761,6 +7109,10 @@ export interface GroupHeaderRowSlotProps<TRow = unknown, TSelection = unknown, T
     getCellProps: (column: TColumn) => Record<string, unknown>;
     labels: Required<TableLabels>;
     leadingCells: number;
+    measured?: {
+        readonly measure: (element: Element | null) => void;
+        readonly index: number;
+    };
     onShowMore: (entry: {
         scope: "groups" | "rows";
         groupKey?: string;
@@ -6876,6 +7228,9 @@ export interface GroupingContribution<TRow> {
 
 // @public
 export interface GroupingDragEventLike {
+    readonly clientX?: number;
+    // (undocumented)
+    readonly clientY?: number;
     readonly currentTarget: EventTarget | null;
     readonly dataTransfer: DataTransfer | null;
     readonly defaultPrevented: boolean;
@@ -7196,20 +7551,7 @@ export function groupingProjectionBundle<TRow, TCollapsed extends Pick<GroupColl
     readonly groupRowPageSize?: number;
     readonly onGroupLoadMore?: (groupKey: string) => void;
     readonly whenActive?: () => boolean;
-}): {
-    readonly groupBy: readonly string[];
-    readonly collapsed: TCollapsed;
-    readonly aggregates: GroupingAggregates<TRow>["aggregates"];
-    readonly entries: GroupedRowModel<TRow>["entries"];
-    readonly setGroupBy: (key: GroupByInput) => void;
-    readonly showMore: (entry: {
-        readonly scope: "groups" | "rows";
-        readonly groupKey?: string;
-    }) => void;
-    readonly expandAll: () => void;
-    readonly collapseAll: () => void;
-    readonly collapseToDepth: (depth: number) => void;
-} | undefined;
+}): GroupedTableView<TRow, TCollapsed> | undefined;
 
 // @public
 export interface GroupingProjectionInput<TRow> {
@@ -7386,7 +7728,7 @@ export function hasGroupingColumnDrag(event: Pick<DragEvent, "dataTransfer">): b
 // @public
 export function hasLoadedChildren<TRow>(row: TRow, rows: readonly TRow[], options: {
     readonly getChildren?: (row: TRow) => readonly TRow[] | undefined;
-    readonly getParentId?: (row: TRow) => string | undefined;
+    readonly getParentId?: (row: TRow) => string | null | undefined;
     readonly rowKey: (row: TRow) => string;
 }): boolean;
 
@@ -7420,6 +7762,9 @@ export function headerFilterInsideSelector(input: {
     readonly sharedHost: boolean;
     readonly nestedSelector?: string;
 }): string;
+
+// @public
+export function headerFilterLabel(def: Pick<FilterDef, "key" | "label">, labels: Pick<TableLabels, "filters">): string;
 
 // @public
 export interface HeaderFilterMultiModel {
@@ -7522,9 +7867,6 @@ export function headerSelectionOf(visibleIds: readonly string[], selected: Reado
 
 // @public
 export type HeaderSelectionState = "all" | "some" | "none";
-
-// @public
-export function headerSortDir(table: Pick<DesktopHeaderLeafContext<unknown, LeafColumn>["table"], "sortBy" | "sortDir" | "source">, key: string): "asc" | "desc" | undefined;
 
 // @public
 export function hideAllColumns<TRow>(rows: readonly ColumnMenuRow<TRow>[], layout: UseColumnLayoutResult<TRow>): void;
@@ -7686,8 +8028,6 @@ export interface IncrementalViewConfig<TRow> {
     paging?: GroupPaging;
     rowPageSize?: number;
     search?: string;
-    sortBy?: string;
-    sortDir?: SortDirection;
     sortLevels?: readonly SortLevel[];
     summaryRow?: (rows: readonly TRow[]) => Partial<Record<string, DisplayValue>>;
 }
@@ -7756,7 +8096,7 @@ export type IntersectionOf<TUnion> = (TUnion extends unknown ? (part: TUnion) =>
 export function invokeCleanups(cleanups: readonly (() => void)[]): readonly unknown[];
 
 // @public
-export function isBodyEligible<TRow>(chrome: Pick<BodyChrome<TRow>, "grouping" | "tree" | "isPaged" | "source" | "body">): boolean;
+export function isBodyEligible<TRow>(chrome: Pick<WindowableBody<TRow>, "grouping" | "tree" | "isPaged" | "source" | "body">): boolean;
 
 // @public
 export function isBooleanEditor(editor: CellEditor | null): boolean;
@@ -7783,6 +8123,9 @@ export function isColumnGroupSummaryKey(key: string): boolean;
 export function isCommandPaletteArmed(commandPalette: boolean | object | undefined, registered: readonly unknown[] | undefined): boolean;
 
 // @public
+export function isComposingKey(event: object): boolean;
+
+// @public
 export function isContextMenuArmed(contextMenu: boolean | object | undefined, registered: readonly unknown[] | undefined): boolean;
 
 // @public
@@ -7799,6 +8142,9 @@ export function isCustomEditor(editor: CellEditor | null): editor is {
     type: "custom";
     render: CustomCellEditorRender;
 };
+
+// @public
+export function isDangerColor(color: string | undefined): boolean;
 
 // @public
 export function isDeclarativeFilters<TRow>(filters: DisplayValue | undefined): filters is readonly FilterDef<TRow>[];
@@ -7835,6 +8181,9 @@ export function isFirstEditableColumn(columns: readonly {
     key: string;
     editable?: unknown;
 }[], key: string): boolean;
+
+// @public
+export function isFromPopup(element: unknown, target: unknown): boolean;
 
 // @public
 export function isGridColumnSelected(input: {
@@ -7892,6 +8241,9 @@ export interface ItemNavigationLayout {
 export function itemsPerLineByWidth(lineWidth: number, itemWidth: number, gap: number): number;
 
 // @public
+export function joinFilters<TRow, TValues>(read: () => readonly (RowFilter<TRow, TValues> | undefined)[]): RowFilter<TRow, TValues>;
+
+// @public
 export const KEYED_WINDOW: FeatureSlotKey<KeyedWindowSlotProps<unknown, unknown>>;
 
 // @public
@@ -7918,7 +8270,9 @@ export interface KeyedWindowSlotProps<TWindow = unknown, TNode = unknown> {
     enabled: boolean;
     estimateSize: number;
     getScrollElement?: () => Element | null;
+    itemCount?: number;
     keys: readonly string[];
+    lastItemOf?: (index: number) => number;
     onEndReached?: () => void;
     overscan?: number;
     scrollMargin?: number;
@@ -7931,6 +8285,9 @@ export interface KitEnvironment {
     readonly labels?: Partial<TableLabels>;
     readonly locale?: string;
 }
+
+// @public
+export function lastCardLineItem(lines: readonly CardLine[], line: number | undefined): number | undefined;
 
 // @public
 export type LayoutStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -7998,6 +8355,11 @@ export interface LeafSortProps {
 }
 
 // @public
+export const LINE_START_STYLE: {
+    readonly gridColumnStart: "1";
+};
+
+// @public
 export function lineCount(count: number, perLine: number): number;
 
 // @public
@@ -8008,6 +8370,11 @@ export function lineItems<TRow>(rows: readonly TRow[], line: number, perLine: nu
 
 // @public
 export function lineOfIndex(index: number, perLine: number): number;
+
+// @public
+export function listenForFindShortcut(page: Document, scope: Pick<FindShortcutScope, "pointerDown" | "focusIn"> & {
+    readonly keyDown: (event: KeyboardEvent) => void;
+}): () => void;
 
 // @public
 export function liveColumnLayout<TRow>(chrome: Pick<RuntimeChromeInput<TRow>, "columnLayoutLive" | "allColumns" | "columnLayout">): ColumnLayoutContribution | undefined;
@@ -8089,6 +8456,11 @@ export function loadEditConflictStore(): Promise<void>;
 export function localizedColumnPath(column: Pick<ColumnModel<unknown>, "key" | "i18n">, locale: string | undefined): string;
 
 // @public
+export interface LocalizedFeature {
+    readonly localeLabels?: FeatureLocaleLabels;
+}
+
+// @public
 export function logicalAlign(align: ColumnModel["align"]): "start" | "center" | "end";
 
 // @public
@@ -8114,6 +8486,9 @@ export const MAX_COLUMN_WIDTH = 4000;
 export const MAX_LIMIT = 500;
 
 // @public
+export function measuredItemsPerLine(container: Element | null, windowed: boolean): number | undefined;
+
+// @public
 export interface MeasuredRailWidths {
     readonly actions?: number;
     readonly edgeEnd?: number;
@@ -8136,6 +8511,16 @@ export function measureRowDetailAsPair(isMobile: boolean, renderRowDetail: unkno
 
 // @public
 export function measureWindowScrollMargin(root: Element | null): number;
+
+// @public
+export interface MeasuringVirtualizer<TElement, TKey> {
+    readonly indexFromElement: (element: TElement) => number;
+    readonly itemSizeCache: ReadonlyMap<TKey, number>;
+    readonly options: {
+        readonly getItemKey: (index: number) => TKey;
+        readonly estimateSize: (index: number) => number;
+    };
+}
 
 // @public
 export type MenuNavigationAction = {
@@ -8212,6 +8597,16 @@ export function mergeProps<T extends Props>(base: T, overrides?: Props): T;
 export const MIN_COLUMN_WIDTH = 60;
 
 // @public
+export function missingFeature(input: MissingFeatureUse): readonly string[];
+
+// @public
+export interface MissingFeatureUse {
+    readonly entry: string;
+    readonly feature: string;
+    readonly uses: Readonly<Record<string, unknown>>;
+}
+
+// @public
 export const MOBILE_BREAKPOINT_PX = 768;
 
 // @public
@@ -8280,7 +8675,6 @@ export interface NestedTableDefaults {
     labels: TableLabels | undefined;
     searchable: boolean;
     tableLabel: string;
-    urlSync: false;
 }
 
 // @public
@@ -8344,7 +8738,10 @@ export function nextCommandIndex(key: string, at: number, count: number): number
 export function nextPinSide(current: PinnedSide): PinnedSide;
 
 // @public
-export function nextSort(current: Partial<SortLevel>, key: string): Partial<SortLevel>;
+export function nextSortLevels(levels: readonly SortLevel[], key: string): readonly SortLevel[];
+
+// @public
+export type NoCall = [never, never, never, never];
 
 // @public
 export type NoFeatureState = Readonly<Record<never, never>>;
@@ -8381,6 +8778,9 @@ export function numberCellText(value: number | bigint): string;
 export type NumberOp = (typeof NUMBER_OPS)[number];
 
 // @public
+export function observeCardGrid(list: Element, report: (grid: CardGrid) => void): () => void;
+
+// @public
 export function observeEdit<TRow>(handler: EditEventHandler<TRow> | undefined, event: EditEvent<TRow>): void;
 
 // @public
@@ -8403,6 +8803,9 @@ export function offersAllMatching(selection: {
 }, total: number): boolean;
 
 // @public
+export const ONE_CARD_PER_LINE: CardGrid;
+
+// @public
 export function onRowRekeyMoves<TRow>(store: TableStore, target: RowRekeyable<TRow>): () => void;
 
 // @public
@@ -8410,6 +8813,9 @@ export function onRowRekeys<TRow>(store: TableStore, handler: RowRekeyHandler<TR
 
 // @public
 export const OPEN_PALETTE_COMMAND = "command-palette";
+
+// @public
+export function openEditorFromCell(element: HTMLElement, activation?: EditActivation): () => void;
 
 // @public
 export interface OpenRowPatchStreamOptions {
@@ -8473,6 +8879,9 @@ export interface OverlayChrome {
         readonly toggleColumnGroup: unknown;
         readonly setName: unknown;
     };
+    readonly columns?: readonly {
+        readonly key: string;
+    }[];
     // (undocumented)
     readonly detail?: DetailContribution;
     // (undocumented)
@@ -8525,6 +8934,9 @@ export interface OverlayDismissOptions {
 
 // @public
 export function overlayFeatureOptions<TOptions extends object, TResolved extends TOptions = TOptions>(patches: Readonly<Record<string, unknown>>, featureLabels: readonly Partial<TableLabels>[], options: TOptions): TResolved;
+
+// @public
+export function pageItemsOf(container: Element | null, box: Element | null, perLine: number): number;
 
 // @public
 export type PageSelector<TRow, TPage> = (page: TPage) => {
@@ -8623,12 +9035,6 @@ export const PARAM_SEARCH = "q";
 // @public
 export const PARAM_SORT = "sort";
 
-// @public (undocumented)
-export const PARAM_SORT_BY = "sortBy";
-
-// @public (undocumented)
-export const PARAM_SORT_DIR = "sortDir";
-
 // @public
 export function parseBooleanChoice(value: FilterValue): BooleanChoice;
 
@@ -8676,6 +9082,7 @@ export interface PatchFeature<TRow = unknown> extends FeatureRegistration<TRow> 
     apply?(input: FeatureApplyInput<TRow>): FeaturePatch<TRow>;
     readonly contrast?: ContrastRules;
     readonly labels?: Partial<TableLabels>;
+    readonly localeLabels?: FeatureLocaleLabels;
     readonly rank?: number;
 }
 
@@ -8898,6 +9305,19 @@ export interface PivotFieldProps<TNode = unknown> {
 }
 
 // @public
+export interface PivotLeafColumn<TCell extends DisplayValue | undefined = DisplayValue | undefined> {
+    readonly accessor: (row: PivotRow) => TCell;
+    readonly align: "end";
+    readonly group: readonly string[] | undefined;
+    readonly header: string;
+    readonly key: string;
+    readonly meta: {
+        readonly pivotLeaf: PivotColumnLeaf;
+    };
+    readonly mobileLabel: string;
+}
+
+// @public
 export interface PivotLeafColumnLayout {
     readonly group: readonly string[] | undefined;
     readonly header: string;
@@ -9004,6 +9424,24 @@ export function pivotTableLayout(result: PivotResult, options?: {
 }): PivotTableLayout;
 
 // @public
+export interface PivotTableParts<TCell extends DisplayValue | undefined> {
+    readonly caption: (row: PivotRow) => string;
+    readonly leafColumns: readonly PivotLeafColumn<TCell>[];
+    readonly rowHeaderLabel: string;
+    readonly table: {
+        readonly rows: readonly PivotRow[];
+        readonly rowKey: (row: PivotRow) => string;
+        readonly summaryRow: (() => Partial<Record<string, TCell>>) | undefined;
+    };
+}
+
+// @public
+export function pivotTableParts<TCell extends DisplayValue | undefined = DisplayValue | undefined>(result: PivotResult, options: {
+    readonly fields?: readonly PivotField[];
+    readonly labels?: TableLabels;
+}): PivotTableParts<TCell>;
+
+// @public
 export interface PivotUrlState {
     collapsed: readonly string[];
     config: PivotConfig;
@@ -9042,9 +9480,21 @@ export interface PivotZoneProps<TNode = unknown> {
 }
 
 // @public
+export type PlaceFloatingMenu = (list: HTMLElement, trigger: HTMLElement, dir: "ltr" | "rtl") => void;
+
+// @public
+export function placeMenuAtPoint(menu: HTMLElement, at: {
+    readonly x: number;
+    readonly y: number;
+}): void;
+
+// @public
 export type PlainSlotKey<TProps> = FeatureSlotKey<TProps> & {
     readonly __draw?: undefined;
 };
+
+// @public
+export function planCardLines(items: readonly CardLineItem[], perLine: number): readonly CardLine[];
 
 // @public
 export function planFeatureRegistration<TFeature>(retained: readonly RegisteredFeature<TFeature>[], next: readonly RegisteredFeature<TFeature>[], same: (current: TFeature, next: TFeature) => boolean): FeatureRegistrationPlan<TFeature>;
@@ -9063,7 +9513,7 @@ export function preferLastById<TFeature extends {
 // @public
 export function preparedBodyEntries<TRow>(rows: readonly BodyRowEntry<TRow>[], tree?: {
     entries: readonly TreeEntry<TRow>[];
-}): readonly BodyRowEntry<TRow>[];
+}, firstEntry?: number): readonly BodyRowEntry<TRow>[];
 
 // @public
 export function preserveEditorFocusOnLayoutChange(): void;
@@ -9141,14 +9591,14 @@ export interface QueryContribution {
     readonly extra?: ExtraFilters;
     readonly limit: number;
     readonly page: number;
+    readonly pageCount?: number;
     readonly search: string;
     readonly setExtras?: (extra: ExtraFilters) => void;
     readonly setLimit: (limit: number) => void;
     readonly setPage: (page: number) => void;
     readonly setSearch: (search: string) => void;
-    readonly setSort: (key?: string, dir?: SortDirection) => void;
-    readonly sortBy?: string;
-    readonly sortDir?: SortDirection;
+    readonly setSortLevels: (levels: readonly SortLevel[]) => void;
+    readonly sortLevels?: readonly SortLevel[];
     readonly total?: number;
 }
 
@@ -9245,6 +9695,7 @@ export interface QuerySourceFrame<TRow> {
     readonly groupAggregations: GroupAggregateOps | undefined;
     readonly hasNextPage: boolean;
     readonly isFetchingNextPage: boolean;
+    readonly pageCount?: number;
     readonly rows: readonly TRow[];
     readonly total: number;
 }
@@ -9310,6 +9761,9 @@ export interface RangeWidgetState {
 export function readableRowLabel<TRow>(chrome: Pick<RuntimeChromeInput<TRow>, "columnLayout" | "getRowId">, row: TRow): string;
 
 // @public
+export function readCardGrid(list: Element | null): CardGrid;
+
+// @public
 export function readCollapsedGroups(params: URLSearchParams, prefix?: string): string[] | undefined;
 
 // @public
@@ -9355,13 +9809,7 @@ export function readRangeWidget(extra: ExtraFilters, lowKey: string, highKey: st
 export function readRowPins(params: URLSearchParams, prefix?: string): RowPinState | undefined;
 
 // @public
-export function readSortDir(params: URLSearchParams, prefix?: string): SortDirection | undefined;
-
-// @public
-export function readSortLevels(params: URLSearchParams, prefix?: string): {
-    key: string;
-    dir: SortDirection;
-}[];
+export function readSortLevels(params: URLSearchParams, prefix?: string): SortLevel[] | undefined;
 
 // @public
 export function readStoredColumnLayout(storage: LayoutStorage | undefined, storageKey: string): ColumnLayoutState | null;
@@ -9459,7 +9907,32 @@ export function rekeyTableRows(store: TableStore, log: RowPatchLog<unknown>): vo
 export const RELATIVE_NAMED: readonly ["today", "yesterday", "tomorrow", "thisWeek", "thisMonth", "previousMonth"];
 
 // @public
+export const RELATIVE_PRESET_LABEL_KEYS: {
+    readonly today: "relToday";
+    readonly yesterday: "relYesterday";
+    readonly tomorrow: "relTomorrow";
+    readonly thisWeek: "relThisWeek";
+    readonly thisMonth: "relThisMonth";
+    readonly previousMonth: "relPreviousMonth";
+    readonly last: "relLastN";
+    readonly next: "relNextN";
+};
+
+// @public
 export type RelativePreset = (typeof RELATIVE_NAMED)[number] | "last" | "next";
+
+// @public
+export interface RelativeTokenEditor {
+    readonly counted: boolean;
+    readonly n: number;
+    readonly options: HeaderFilterOption[];
+    readonly preset: RelativePreset;
+    readonly writeCount: (n: string | number | null) => string;
+    readonly writePreset: (preset: string) => string;
+}
+
+// @public
+export function relativeTokenEditor(token: string, labels: Readonly<Pick<Required<TableLabels>, (typeof RELATIVE_PRESET_LABEL_KEYS)[RelativePreset]>>): RelativeTokenEditor;
 
 // @public
 export const REMAINING_FEATURE_OWNERSHIP: {};
@@ -9469,6 +9942,9 @@ export type RemainingFeatureDomain = keyof typeof REMAINING_FEATURE_OWNERSHIP;
 
 // @public
 export function rememberAppliedFeatures(options: object, list: readonly PatchFeature[]): void;
+
+// @public
+export function rememberedGroupTotals<TRow>(mapper: (rows: readonly TRow[]) => unknown, remember: (read: () => unknown) => () => unknown): (rows: readonly TRow[]) => unknown;
 
 // @public
 export function removeAggregation(overrides: Readonly<Partial<Record<string, string>>>, columnKey: string, declaredByDeveloper: boolean): Readonly<Partial<Record<string, string>>>;
@@ -10044,6 +10520,14 @@ export interface RowExpansionState {
 }
 
 // @public
+export interface RowFilter<TRow, TValues> {
+    // (undocumented)
+    (row: TRow, values: TValues): boolean;
+    // (undocumented)
+    prepare?: (values: TValues) => RowTest<TRow>;
+}
+
+// @public
 export function rowFlashSignature(isCellFlashing: ((rowId: string, columnKey: string) => boolean) | undefined, rowId: string, columns: readonly {
     readonly key: string;
 }[]): string;
@@ -10168,7 +10652,7 @@ export interface RowMoveView<TRow> {
         readonly entries: readonly GroupedFlatEntry<TRow>[];
     };
     readonly rowLabel: (row: TRow) => string;
-    readonly sortBy?: string;
+    readonly sortLevels?: readonly SortLevel[];
     readonly tree?: TreeContribution<TRow>;
 }
 
@@ -10355,6 +10839,14 @@ export interface RowPinState {
 }
 
 // @public
+export interface RowPositions {
+    readonly find: (id: string) => number | undefined;
+}
+
+// @public
+export function rowPositions<TRow>(rows: readonly TRow[], getRowId: (row: TRow) => string): RowPositions;
+
+// @public
 export interface RowRekeyable<TRow = unknown> {
     readonly rekey: (moves: RowRekeyMoves<TRow>) => void;
 }
@@ -10365,6 +10857,7 @@ export type RowRekeyHandler<TRow = unknown> = (log: RowPatchLog<TRow>) => void;
 // @public
 export interface RowRekeyMoves<TRow = unknown> {
     readonly ids: ReadonlyMap<string, string>;
+    readonly removed?: ReadonlySet<string>;
     readonly rows: ReadonlyMap<string, TRow>;
 }
 
@@ -10422,6 +10915,7 @@ export interface RowReorderController<TRow> {
 // @public
 export interface RowReorderControllerOptions<TRow> {
     confirmMove?: RowMoveConfirmHandler<TRow>;
+    dropsInside?: () => boolean;
     enabled: boolean;
     getMoveMenu?: (row: TRow, view?: TableRuntimeView<TRow>) => RowMoveMenuModel<TRow> | undefined;
     getRowId?: (row: TRow) => string;
@@ -10459,6 +10953,9 @@ export interface RowReorderDigest {
     overPosition?: string | null;
     pendingMove: unknown;
 }
+
+// @public
+export function rowReorderDropCellStyle(edge: "before" | "inside" | "after" | undefined): CssProperties | undefined;
 
 // @public
 export function rowReorderDropStyle(attrs: {
@@ -10616,6 +11113,7 @@ export interface RowReorderState<TRow, TDragEvent = unknown, TKeyEvent = unknown
     rowAttrs: (rowId: string, localIndex: number) => {
         "data-dragging"?: "";
         "data-drop"?: RowDropPosition;
+        style?: CssProperties;
     };
     selectMoveTarget: RowCallback<[target: NoInfer<RowMoveTarget<TRow>>], void>;
 }
@@ -10659,6 +11157,9 @@ export function rowStyleArmed(rowStyle: RowStyle<unknown> | undefined, rowHeight
 
 // @public
 export function rowStyleSignature(style: CssProperties | undefined): string;
+
+// @public
+export type RowTest<TRow> = ((row: TRow) => boolean) | undefined;
 
 // @public
 export type RowTreeMoveHandler<TRow> = (row: TRow, fromParent: RowTreeParentRef<TRow>, toParent: RowTreeParentRef<TRow>, position: number) => unknown;
@@ -10759,6 +11260,9 @@ export function safeLocalStorage(): Pick<Storage, "getItem" | "setItem" | "remov
 export function safeSheetName(name: string): string;
 
 // @public
+export function sameCardGrid(a: CardGrid, b: CardGrid): boolean;
+
+// @public
 export function sameFilterTree(tree: QueryFilterGroup, snapshot: FilterTreeSnapshot | undefined): boolean;
 
 // @public
@@ -10774,7 +11278,7 @@ export function sanitizeStoredLayout(parsed: unknown): ColumnLayoutState | null;
 export const SAVED_VIEW_GLYPH_PATHS: Readonly<Record<SavedViewControlKey, readonly string[]>>;
 
 // @public
-export const SAVED_VIEW_LABELS: Pick<Required<TableLabels>, "savedViews" | "saveView" | "viewName" | "deleteView" | "renameView" | "moveViewUp" | "moveViewDown" | "setDefaultView" | "defaultViewBadge" | "readOnlyViewBadge">;
+export const SAVED_VIEW_LABELS: Pick<Required<TableLabels>, "savedViews" | "saveView" | "viewName" | "deleteView" | "renameView" | "moveViewUp" | "moveViewDown" | "setDefaultView" | "defaultViewBadge" | "readOnlyViewBadge" | "savedViewsError">;
 
 // @public
 export const SAVED_VIEWS: FeatureSlotKey<SavedViewsSlotProps<unknown>>;
@@ -10881,6 +11385,9 @@ export interface SavedViewsControllerOptions {
 }
 
 // @public
+export function savedViewsErrorText(error: unknown, labels: Pick<TableLabels, "savedViewsError">): string | undefined;
+
+// @public
 export interface SavedViewsPanelChromeProps<TNode = unknown, TStyle = CssProperties> {
     className?: string;
     footer?: TNode;
@@ -10949,13 +11456,14 @@ export interface SavedViewsPanelSurfaceProps<TNode = unknown> {
 
 // @public
 export interface SavedViewsSlotProps<TOptions = unknown> {
-    labels: Pick<Required<TableLabels>, "savedViews" | "saveView" | "viewName" | "deleteView">;
+    labels: Pick<Required<TableLabels>, "savedViews" | "saveView" | "viewName" | "deleteView"> & Pick<TableLabels, "savedViewsError">;
     options: TOptions;
 }
 
 // @public
 export interface SavedViewsSnapshot {
     readonly defaultView: SavedView | undefined;
+    readonly error?: unknown;
     readonly views: readonly SavedView[];
 }
 
@@ -10982,7 +11490,7 @@ export const SCROLLED_CELL_STYLE: Readonly<{
 }>;
 
 // @public
-export function scrollResetKeys(source: Pick<TableSource<unknown>, "search" | "sortBy" | "sortDir" | "paginationMode" | "page">, activeFilterCount: number): readonly (string | number)[];
+export function scrollResetKeys(source: Pick<TableSource<unknown>, "search" | "sortLevels" | "paginationMode" | "page">, activeFilterCount: number): readonly (string | number)[];
 
 // @public
 export const SEARCH_DEBOUNCE_MS = 300;
@@ -11051,6 +11559,7 @@ export const SELECTION_LIVE: ChromeStageKey;
 export interface SelectionContribution {
     readonly acrossPages?: boolean;
     readonly allMatching?: boolean;
+    getId?(this: void, row: unknown): string;
     readonly replace: (ids: readonly string[] | undefined) => void;
     readonly selectedIds: ReadonlySet<string>;
 }
@@ -11206,6 +11715,7 @@ export interface ServerSourceFrame<TRow> {
     readonly hasNextPage: boolean;
     readonly isFetchingNextPage: boolean;
     readonly isLoading: boolean;
+    readonly pageCount?: number;
     readonly query: TableQuery;
     readonly queryKey: string;
     readonly rows: readonly TRow[];
@@ -11221,8 +11731,6 @@ export interface ServerSourceViewState {
     readonly page: number;
     readonly search: string;
     readonly setPage: (page: number) => void;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly SortLevel[];
 }
 
@@ -11278,6 +11786,7 @@ export interface ShellBodyInput<TRef> {
         readonly rows: readonly unknown[];
         readonly paddingTop: number;
         readonly paddingBottom: number;
+        readonly firstEntry?: number;
         readonly measureElement?: unknown;
         readonly measureRowPair?: unknown;
     };
@@ -11326,10 +11835,18 @@ export function shouldEscapeClose(event: {
 export function showAllColumns<TRow>(rows: readonly ColumnMenuRow<TRow>[], layout: UseColumnLayoutResult<TRow>): void;
 
 // @public
+export function shownItemSize<TElement extends Element, TKey>(size: number, element: TElement, virtualizer: MeasuringVirtualizer<TElement, TKey>): number;
+
+// @public
 export function showsCards(state: ViewsFeatureState | undefined): boolean;
 
 // @public
 export function showSimpleFilterFields(headerFiltersOn: boolean, filterFields?: boolean): boolean;
+
+// @public
+export function showsNothing<TRow>(column: {
+    readonly accessor?: (row: TRow) => unknown;
+}, row: TRow): boolean;
 
 // @public
 export const SIDE_PANEL: FeatureSlotKey<Omit<SidePanelChromeProps<unknown, SidePanelEntry, KeyboardEvent>, "slots">>;
@@ -11367,6 +11884,7 @@ export interface SidePanelFrameProps<TNode = unknown> {
 
 // @public
 export interface SidePanelKeyEvent {
+    readonly currentTarget?: EventTarget | null;
     readonly key: string;
     preventDefault(): void;
     stopPropagation(): void;
@@ -11414,7 +11932,7 @@ export interface SidePanelSlots<TNode = unknown, TPanel extends SidePanelEntry =
 export function sidePanelTabId(prefix: string, key: string): string;
 
 // @public
-export function sidePanelTabIndex(key: string, at: number, count: number): number | undefined;
+export function sidePanelTabIndex(key: string, at: number, count: number, rtl?: boolean): number | undefined;
 
 // @public
 export interface SidePanelTabModel<TPanel extends SidePanelModelPanel = SidePanelModelPanel> {
@@ -11442,6 +11960,9 @@ export interface SidePanelTabProps<TPanel extends SidePanelEntry = SidePanelEntr
     readonly panel: TPanel;
     readonly selected: boolean;
 }
+
+// @public
+export function singleSort(levels: readonly SortLevel[]): SortLevel | undefined;
 
 // @public
 export interface SliceCell<T> {
@@ -11474,6 +11995,9 @@ export interface SlotFill<TNode = unknown> {
     readonly id: string;
     readonly render: (props: never) => TNode;
 }
+
+// @public
+export type SlotFillMap<TNode> = ReadonlyMap<string, readonly SlotFill<TNode>[]>;
 
 // @public
 export function slotFillsOf<TNode>(features: readonly {
@@ -11554,7 +12078,7 @@ export type SortDirection = "asc" | "desc";
 export function sortedColumnName(columns: readonly {
     readonly key: string;
     readonly header?: unknown;
-}[], sortBy: string | undefined): string | undefined;
+}[], key: string | undefined): string | undefined;
 
 // @public
 export function sortIndexOf(levels: readonly {
@@ -11596,10 +12120,6 @@ export interface SourceViewKeyInput {
     readonly page: number;
     // (undocumented)
     readonly search: string;
-    // (undocumented)
-    readonly sortBy: string | undefined;
-    // (undocumented)
-    readonly sortDir: string | undefined;
     // (undocumented)
     readonly sortLevels: readonly SortLevel[];
 }
@@ -11781,6 +12301,11 @@ export function stopEditKeys(event: Readonly<{
 }>): void;
 
 // @public
+export function storedValue<TRow>(column: {
+    readonly accessor?: (row: TRow) => unknown;
+}, row: TRow): unknown;
+
+// @public
 export interface StoreReader<T> {
     // (undocumented)
     readonly getSnapshot: () => T;
@@ -11909,6 +12434,20 @@ export interface TableAssistantComposerState {
     readonly busy: boolean | undefined;
     readonly send: () => void;
 }
+
+// @public
+export type TableAssistantControlStyle = Readonly<{
+    inlineSize: string;
+    blockSize: string;
+    minInlineSize: string;
+    margin: number;
+    padding: number;
+    boxSizing: "border-box";
+    borderRadius: string;
+    display: "inline-flex";
+    alignItems: "center";
+    justifyContent: "center";
+}>;
 
 // @public
 export type TableAssistantFace<TNode = unknown> = Exclude<TNode, undefined>;
@@ -12313,6 +12852,30 @@ export interface TableErrorState {
 export function tableErrorState<TRow>(source: TableSource<TRow>): TableErrorState | undefined;
 
 // @public
+export interface TableFilters<TRow> {
+    readonly loadOptions: (defs: readonly FilterDef<TRow>[]) => () => void;
+    readonly plan: (engine: FilterEngine, config: {
+        readonly columns: readonly ColumnMetadata<TRow>[];
+        readonly data?: readonly TRow[];
+        readonly declaredFilters?: readonly FilterDef<TRow>[];
+        readonly filterTypes?: readonly FilterTypeSpec[];
+        readonly featureHost?: FeatureHostState;
+        readonly locale?: string;
+        readonly filterFn?: (row: TRow, extra: ExtraFilters) => boolean;
+    }) => {
+        readonly engineKey: number;
+        readonly runtime: FilterRuntime<TRow>;
+        readonly filterFn: (row: TRow, extra: ExtraFilters) => boolean;
+        readonly filterTreeFn: (row: TRow, tree: QueryFilterGroup) => boolean;
+    };
+    readonly withFacets: (engine: FilterEngine, source: TableSource<TRow>, plan: {
+        readonly runtime: FilterRuntime<TRow>;
+        readonly filterFn?: (row: TRow, extra: ExtraFilters) => boolean;
+        readonly filterTreeFn?: (row: TRow, tree: QueryFilterGroup) => boolean;
+    }) => TableSource<TRow>;
+}
+
+// @public
 export interface TableLabels {
     actions?: string;
     addGroupingColumn?: string;
@@ -12401,11 +12964,20 @@ export interface TableLabels {
     collapseGroup?: string;
     collapseRow?: string;
     columnActions?: string;
+    columnMoved?: (change: {
+        column: string;
+        position: number;
+        total: number;
+    }) => string;
     columnName?: string;
     columnNameRequired?: string;
     columnRenamed?: (info: {
         previous: string;
         name: string;
+    }) => string;
+    columnResized?: (change: {
+        column: string;
+        width: number;
     }) => string;
     columns?: string;
     commandEmpty?: string;
@@ -12428,8 +13000,10 @@ export interface TableLabels {
     editCell?: string;
     editConflict?: string;
     editNothingToUndo?: string;
+    editRedoFailed?: string;
     editRedone?: (cells: number) => string;
     editRow?: string;
+    editUndoFailed?: string;
     editUndone?: (cells: number) => string;
     enterFullscreen?: string;
     errorMessage?: string;
@@ -12631,6 +13205,7 @@ export interface TableLabels {
     saveAll?: string;
     saveColumnName?: string;
     savedViews?: string;
+    savedViewsError?: string;
     saveRow?: string;
     saveView?: string;
     search?: string;
@@ -12706,9 +13281,8 @@ export function tableMinWidth<TRow>(columns: readonly ColumnMetadata<TRow>[], op
 
 // @public
 export type TableOperation = {
-    readonly type: "setSort";
-    readonly key?: string;
-    readonly dir?: SortDirection;
+    readonly type: "setSortLevels";
+    readonly levels: readonly SortLevel[];
 } | {
     readonly type: "setSearch";
     readonly search: string;
@@ -12735,8 +13309,6 @@ export interface TableQuery extends QueryExtensions {
     limit: number;
     page: number;
     search: string;
-    sortBy: string | undefined;
-    sortDir: SortDirection | undefined;
     sortLevels: readonly SortLevel[];
 }
 
@@ -12752,8 +13324,6 @@ export interface TableQueryInput {
     readonly limit: number;
     readonly page: number;
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly SortLevel[];
     readonly supports?: QuerySupport;
 }
@@ -12772,8 +13342,7 @@ export interface TableQueryParams {
     limit?: number;
     page?: number;
     search?: string;
-    sortBy?: string;
-    sortDir?: SortDirection;
+    sortLevels?: readonly SortLevel[];
 }
 
 // @public
@@ -12795,6 +13364,7 @@ export interface TableRuntime<TRow = unknown> {
     featureIds(): readonly string[];
     labels(): Readonly<Record<string, unknown>> | undefined;
     rowAt(localIndex: number): TRow | undefined;
+    subscribe?(listener: () => void): () => void;
     view(): TableRuntimeView<TRow> | undefined;
 }
 
@@ -12848,7 +13418,7 @@ export interface TableRuntimeView<TRow = unknown> {
     readonly rowLabel: RowCallback<[row: NoInfer<TRow>], string>;
     readonly rows: readonly TRow[];
     readonly selection?: SelectionContribution;
-    readonly sortBy?: string;
+    readonly sortLevels?: readonly SortLevel[];
     readonly sourceCapabilities?: TableSourceCapabilities;
     readonly tree?: TreeContribution<TRow>;
     readonly views?: ViewsContribution;
@@ -12874,8 +13444,7 @@ export interface TableSnapshot<TRow = unknown> {
     readonly revisions: TableRevisions;
     readonly search: string;
     readonly selectedIds: readonly string[];
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
+    readonly sortLevels: readonly SortLevel[];
     readonly total: number;
 }
 
@@ -12902,13 +13471,13 @@ export interface TableSource<TRow> extends TableStateMutators {
     readonly isLoading: boolean;
     readonly limit: number;
     readonly page: number;
+    readonly pageCount?: number;
     readonly paginationMode: ResolvedPaginationMode;
     readonly queryAggregates?: readonly QueryAggregate[];
     refetch?: () => Promise<unknown> | void;
+    requestPaginationMode?: (mode: PaginationMode | undefined) => void;
     readonly rows: readonly TRow[];
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly tableEngine?: TableEngine<TRow>;
     readonly total: number;
 }
@@ -12936,21 +13505,21 @@ export interface TableStateMutators {
     setLimit: (next: number) => void;
     setPage: (next: number) => void;
     setSearch: (next: string) => void;
-    setSort: (key: string | undefined, dir?: SortDirection) => void;
+    setSortLevels: (levels: readonly SortLevel[]) => void;
     sortLevels: readonly SortLevel[];
     toggleSortLevel: (key: string) => void;
 }
 
 // @public
 export interface TableStatusAnnouncementOptions {
+    columnName?: (key: string) => string | undefined;
     labels: Required<TableLabels>;
     limit: number;
     page: number;
+    pageCount?: number;
     paged: boolean;
     shown: number;
-    sortBy?: string;
-    sortColumnName?: string;
-    sortDir?: SortDirection;
+    sortLevels?: readonly SortLevel[];
     total: number;
 }
 
@@ -12982,8 +13551,6 @@ export interface TableViewState {
     readonly limit: number;
     readonly page: number;
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly SortLevel[];
 }
 
@@ -13009,12 +13576,16 @@ export interface TableViewStore extends ViewStateSubscription<TableViewState>, O
 // @public
 export interface TableVirtualization<TRow> {
     enabled: boolean;
+    firstEntry?: number;
     measureElement?: (node: Element | null) => void;
     measureRowPair?: RowPairMeasurer$1;
     paddingBottom: number;
     paddingTop: number;
     rows: readonly VirtualTableRow<TRow>[];
 }
+
+// @public
+export function tabStopItem(last: number, count: number, perLine: number, lines: readonly number[] | undefined): number;
 
 // @public
 export function tabTrapTarget<T>(focusables: readonly T[], current: T | null, backwards: boolean): T | undefined;
@@ -13071,6 +13642,9 @@ export function toAggregateOrdered(value: AggregateOrderedValue): {
 export function toggleCollapsedColumnGroup(collapsedIds: readonly string[], id: string): string[];
 
 // @public
+export function toggledItem<T>(items: readonly T[], item: T): T[];
+
+// @public
 export function toggleId(set: ReadonlySet<string>, id: string): Set<string>;
 
 // @public
@@ -13102,6 +13676,9 @@ export function toolbarSortOptions(override: readonly SortByOption[] | undefined
 
 // @public
 export type TotalCountCapability = "exact" | "loaded";
+
+// @public
+export function trackDirtyCell<TRow>(dirty: Pick<DirtyCellState, "mark" | "confirm"> | undefined, saves: Pick<CellSaveState<TRow>, "track"> | undefined, save: Omit<Parameters<CellSaveState<TRow>["track"]>[0], "onSaved">): void;
 
 // @public
 export const TREE_CELL: FeatureSlotKey<TreeCellProps<unknown, unknown>>;
@@ -13170,6 +13747,9 @@ export interface TreeExpansionState {
 export function treeExportExpandedIds<TRow>(entries: readonly TreeEntry<TRow>[]): Set<string>;
 
 // @public
+export function treeFilter<TRow>(engine: Pick<FilterEngine, "evaluateTree">, input: Pick<FilterRuntime<TRow>, "defs" | "registry">): RowFilter<TRow, QueryFilterGroup>;
+
+// @public
 export function treeRowAria<TRow>(entry: TreeEntry<TRow> | undefined): {
     readonly "aria-level"?: number;
     readonly "aria-expanded"?: boolean;
@@ -13211,6 +13791,9 @@ export interface TreeToggleProps<TRow> {
 export interface TreeToggleSlots<TNode = unknown> {
     readonly Button: (props: TreeToggleButtonProps) => TNode;
 }
+
+// @public
+export function trimItemSizes<TKey>(sizes: Map<TKey, number>, count: number, keyAt: (index: number) => TKey): void;
 
 // @public
 export interface UndoRedoToolbarProps {
@@ -13261,6 +13844,12 @@ export interface UrlStateAdapter {
         push?: boolean;
     }): void;
     subscribe(onChange: () => void): () => void;
+}
+
+// @public
+export interface UrlStateOptions {
+    readonly adapter?: UrlStateAdapter;
+    readonly key?: string;
 }
 
 // @public
@@ -13348,8 +13937,6 @@ export interface UseTableUrlStateResult extends TableStateMutators {
     limit: number;
     page: number;
     search: string;
-    sortBy: string | undefined;
-    sortDir: SortDirection | undefined;
 }
 
 // @public
@@ -13378,6 +13965,9 @@ export const VIEW_BODY: RowSlotKey<ViewBodyDraw>;
 
 // @public
 export const VIEW_CONTROL_LABELS: Pick<Required<TableLabels>, "densityComfortable" | "densityCompact" | "enterFullscreen" | "exitFullscreen">;
+
+// @public
+export const VIEW_ITEM_SELECTOR = "[data-adapttable-part=\"view-item\"]";
 
 // @public
 export const VIEW_MODE_LABELS: Pick<Required<TableLabels>, "viewModeTable" | "viewModeCards">;
@@ -13424,6 +14014,13 @@ export interface ViewModeDef<TRender> {
 export const viewModeSlice: UrlSliceSpec<string, {
     readonly defaultMode: string;
 }>;
+
+// @public
+export interface ViewNotifier<TRow> {
+    readonly commit: (listener: TableQueryListener | undefined) => void;
+    readonly dispose: () => void;
+    readonly note: (source: TableSource<TRow>) => void;
+}
 
 // @public
 export const VIEWS_FEATURE: DefinedFeature<unknown, Readonly<Record<never, never>>, Readonly<Record<never, never>>>;
@@ -13510,7 +14107,18 @@ export function virtualItemMeta(item: VirtualItemMeta): VirtualItemMeta;
 export const VIRTUALIZE_LABELS: Pick<Required<TableLabels>, "noticeVirtualizePaged">;
 
 // @public
-export function virtualizeIgnoredOnPage<TRow>(virtualize: boolean, chrome: Pick<BodyChrome<TRow>, "grouping" | "tree" | "source">): boolean;
+export interface VirtualizeFeature {
+    apply?(input: unknown): {
+        readonly virtualize: boolean;
+    } & Exclude<VirtualizeInput, boolean>;
+    readonly id: string;
+    readonly labels?: {
+        readonly noticeVirtualizePaged?: string;
+    };
+}
+
+// @public
+export function virtualizeIgnoredOnPage<TRow>(virtualize: boolean, chrome: Pick<WindowableBody<TRow>, "grouping" | "tree" | "source">): boolean;
 
 // @public
 export type VirtualizeInput = boolean | {
@@ -13551,6 +14159,21 @@ export function warnDuplicateColumnKeys(columns: readonly {
 }[]): void;
 
 // @public
+export function warnEditableWithoutWriter(editable: boolean, host: {
+    readonly onCellEdit?: unknown;
+    readonly onRowEdit?: unknown;
+    readonly onBatchEdit?: unknown;
+    readonly onCellPaste?: unknown;
+    readonly onCellFill?: unknown;
+}): void;
+
+// @public
+export function warnUnappliedColumnLayout(layout: Partial<ColumnLayoutState> | undefined): void;
+
+// @public
+export function watchBoxEnd(box: HTMLElement, onNearEnd: () => void): () => void;
+
+// @public
 export function watchClickedOpener(doc: Document): ClickedOpener;
 
 // @public
@@ -13561,6 +14184,25 @@ export type WidthColumn = Pick<ColumnModel<unknown>, "key" | "width">;
 
 // @public
 export const WINDOW_ROW_THRESHOLDS: WindowThresholds;
+
+// @public
+export interface WindowableBody<TRow> {
+    readonly body: string;
+    readonly grouping: {
+        readonly entries: readonly unknown[];
+    } | undefined;
+    readonly isPaged: boolean;
+    readonly source: {
+        readonly error: unknown;
+        readonly paginationMode: string;
+    };
+    readonly tree: {
+        readonly entries: readonly {
+            readonly row: TRow;
+            readonly key: string;
+        }[];
+    } | undefined;
+}
 
 // @public
 export type WindowBinding = "react" | "vue" | "angular";
@@ -13602,6 +14244,7 @@ export interface WindowVirtualizer {
     readonly measureElement: (node: Element | null) => void;
     readonly options: {
         readonly scrollMargin?: number;
+        readonly gap?: number;
     };
 }
 
@@ -13687,10 +14330,7 @@ export function writeRangeWidget(op: RangeOp | undefined, a: string, b: string, 
 export function writeRowPins(params: URLSearchParams, state: RowPinState, prefix?: string): void;
 
 // @public
-export function writeSortLevels(params: URLSearchParams, levels: readonly {
-    key: string;
-    dir: SortDirection;
-}[], prefix?: string): void;
+export function writeSortLevels(params: URLSearchParams, levels: readonly SortLevel[] | undefined, prefix?: string): void;
 
 // @public
 export function writeStoredColumnLayout(storage: LayoutStorage | undefined, storageKey: string, next: ColumnLayoutState, fallback: ColumnLayoutState): void;

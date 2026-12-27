@@ -6,12 +6,15 @@
 import { type Attrs } from "@adapttable/angular";
 import {
   afterEveryRender,
+  afterNextRender,
   afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
+  computed,
   Directive,
   ElementRef,
   inject,
+  Injector,
   input,
 } from "@angular/core";
 import { BrnButton } from "@spartan-ng/brain/button";
@@ -21,6 +24,12 @@ import {
   BrnFieldControlDescribedBy,
 } from "@spartan-ng/brain/field";
 import { BrnInput } from "@spartan-ng/brain/input";
+import { injectBrnProgress } from "@spartan-ng/brain/progress";
+import { BrnSeparator } from "@spartan-ng/brain/separator";
+import {
+  BrnTooltip,
+  provideBrnTooltipDefaultOptions,
+} from "@spartan-ng/brain/tooltip";
 
 /** Internal Helm button: behavior stays in Brain. */
 @Directive({
@@ -70,13 +79,156 @@ export class HlmNativeSelect {}
 })
 export class HlmNativeOption {}
 
+/** Internal Helm badge: a pill for a count or a value that can be removed. */
+@Directive({
+  selector: "[adaptHlmBadge]",
+  host: { class: "at-spartan-badge", "data-slot": "badge" },
+})
+export class HlmBadge {}
+
+/** Internal Helm alert, in its destructive variant. */
+@Directive({
+  selector: "[adaptHlmAlert]",
+  host: {
+    class: "at-spartan-alert",
+    "data-slot": "alert",
+    "data-variant": "destructive",
+  },
+})
+export class HlmAlert {}
+
+/** Internal Helm separator: the role and orientation stay in Brain. */
+@Directive({
+  selector: "[adaptHlmSeparator]",
+  hostDirectives: [
+    { directive: BrnSeparator, inputs: ["orientation", "decorative"] },
+  ],
+  host: { class: "at-spartan-separator", "data-slot": "separator" },
+})
+export class HlmSeparator {}
+
+/** Internal Helm card: one bordered surface. */
+@Directive({
+  selector: "[adaptHlmCard]",
+  host: { class: "at-spartan-card", "data-slot": "card" },
+})
+export class HlmCard {}
+
+/** Internal Helm card header: the line above the content. */
+@Directive({
+  selector: "[adaptHlmCardHeader]",
+  host: { class: "at-spartan-card-header", "data-slot": "card-header" },
+})
+export class HlmCardHeader {}
+
+/** Internal Helm card title. */
+@Directive({
+  selector: "[adaptHlmCardTitle]",
+  host: { class: "at-spartan-card-title", "data-slot": "card-title" },
+})
+export class HlmCardTitle {}
+
+/** Internal Helm card content. */
+@Directive({
+  selector: "[adaptHlmCardContent]",
+  host: { class: "at-spartan-card-content", "data-slot": "card-content" },
+})
+export class HlmCardContent {}
+
+/** Internal Helm card footer: the line below the content. */
+@Directive({
+  selector: "[adaptHlmCardFooter]",
+  host: { class: "at-spartan-card-footer", "data-slot": "card-footer" },
+})
+export class HlmCardFooter {}
+
+/** The Helm card and its parts, imported together. */
+export const HLM_CARD = [
+  HlmCard,
+  HlmCardHeader,
+  HlmCardTitle,
+  HlmCardContent,
+  HlmCardFooter,
+] as const;
+
+/** Internal Helm progress track: the value and its ARIA stay in Brain. */
+@Directive({
+  selector: "brn-progress[adaptHlmProgress]",
+  host: { class: "at-spartan-progress", "data-slot": "progress" },
+})
+export class HlmProgress {}
+
+/**
+ * Internal Helm progress indicator. It fills from the start of the line in
+ * either direction; with no value its stylesheet animates it instead.
+ */
+@Directive({
+  selector: "brn-progress-indicator[adaptHlmProgressIndicator]",
+  host: {
+    class: "at-spartan-progress-indicator",
+    "data-slot": "progress-indicator",
+    "[style.inline-size.%]": "percent()",
+  },
+})
+export class HlmProgressIndicator {
+  private readonly progress = injectBrnProgress();
+  /** How much of the track is filled, or nothing while that is unknown. */
+  protected readonly percent = computed(() => {
+    const value = this.progress.value();
+    return value === null || value === undefined
+      ? null
+      : (value / this.progress.max()) * 100;
+  });
+}
+
+/** Internal Helm tooltip: hover, focus and placement stay in Brain. */
+@Directive({
+  selector: "[adaptHlmTooltip]",
+  hostDirectives: [
+    { directive: BrnTooltip, inputs: ["brnTooltip: adaptHlmTooltip"] },
+  ],
+  providers: [
+    provideBrnTooltipDefaultOptions({
+      tooltipContentClasses: "at-spartan-tooltip",
+      arrowClasses: () => "at-spartan-tooltip-arrow",
+    }),
+  ],
+})
+export class HlmTooltip {}
+
+/** Give an element an attribute, or none, writing only what differs. */
+function setOrRemove(
+  element: HTMLElement,
+  name: string,
+  value: string | null
+): void {
+  if (element.getAttribute(name) === value) return;
+  if (value === null) element.removeAttribute(name);
+  else element.setAttribute(name, value);
+}
+
 /** Internal Helm checkbox style applied to Brain's focusable button. */
 @Directive({ selector: "brn-checkbox[adaptHlmCheckbox]" })
 export class HlmCheckbox {
   private readonly checkbox = inject(BrnCheckbox);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** The record a host-held box shows, whatever a click made of it. */
+  readonly held = input<Attrs | "">("", { alias: "adaptHlmCheckbox" });
 
   constructor() {
+    const injector = inject(Injector);
+    // Brain flips its box before the host has agreed.
+    this.checkbox.checkedChange.subscribe(() => {
+      afterNextRender(
+        () => {
+          const held = this.held();
+          if (held === "" || held.checked === undefined) return;
+          this.checkbox.checked.set(held.checked === true);
+          this.checkbox.indeterminate.set(held.indeterminate === true);
+        },
+        { injector }
+      );
+    });
     afterRenderEffect(() => {
       this.checkbox.class();
       this.checkbox
@@ -90,20 +242,19 @@ export class HlmCheckbox {
       // must not remove the marker from the actual control.
       for (const name of ["data-adapttable-part", "data-spartan-part"]) {
         const value = host.getAttribute(name);
-        if (value !== null) button.setAttribute(name, value);
+        if (value === null) continue;
+        button.setAttribute(name, value);
         host.removeAttribute(name);
       }
       for (const name of ["aria-invalid", "aria-busy", "data-conflict"]) {
-        const value = host.getAttribute(name);
-        if (value === null) button.removeAttribute(name);
-        else button.setAttribute(name, value);
+        setOrRemove(button, name, host.getAttribute(name));
       }
-      const value = host.dataset.value;
-      if (value === undefined) button.removeAttribute("value");
-      else button.setAttribute("value", value);
-      if (this.checkbox.required())
-        button.setAttribute("aria-required", "true");
-      else button.removeAttribute("aria-required");
+      setOrRemove(button, "value", host.dataset.value ?? null);
+      setOrRemove(
+        button,
+        "aria-required",
+        this.checkbox.required() ? "true" : null
+      );
     });
   }
 }
@@ -126,7 +277,7 @@ export class HlmCheckbox {
   `,
   template: `<label
     ><brn-checkbox
-      adaptHlmCheckbox
+      [adaptHlmCheckbox]="attrs()"
       data-spartan-part="checkbox"
       [class]="userClass() ?? ''"
       [checked]="attrs()['checked'] === true"

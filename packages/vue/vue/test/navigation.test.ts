@@ -17,6 +17,8 @@ import {
 } from "vue";
 
 import { extendFeature } from "../src/features/tableFeature";
+import { tree } from "../src/features/tree";
+import { urlState } from "../src/features/urlState";
 import { DesktopTableChrome } from "../src/layout/tableChrome";
 import { FILL_HANDLE_CONTROL, FIND_BUTTON } from "../src/navigation/contracts";
 import {
@@ -144,7 +146,6 @@ function mounted(overrides: Partial<UseDataTableShellOptions<Row>> = {}) {
     data: rows,
     columns,
     rowKey: (row) => row.id,
-    urlSync: false,
     features: features(),
     ...overrides,
   });
@@ -177,6 +178,7 @@ function mounted(overrides: Partial<UseDataTableShellOptions<Row>> = {}) {
                   SortButton: (control) =>
                     h("button", control.attrs, [control.content]),
                   SelectionCheckbox: (control) => h("input", control.attrs),
+                  TreeToggle: (control) => h("button", control.attrs),
                 },
               }),
               shell.renderNavigationAfter(),
@@ -274,6 +276,67 @@ it("projects row focus, column selection, statistics and range callbacks", async
   focus.selectColumn(1);
   expect(view.shell.gridFocus.value).toBeUndefined();
 });
+it("keeps marking the matches when cell navigation is taken out", async () => {
+  const find = extendFeature(findInTable(), draws);
+  const view = mounted({
+    features: [extendFeature(cellNavigation(), draws), find],
+  });
+  await nextTick();
+  view.shell.find.value?.openBar?.();
+  view.shell.find.value?.setQuery("Grace");
+  await nextTick();
+  const marked = () =>
+    [...view.root.querySelectorAll("[data-cell-match]")].map(
+      (cell) => cell.textContent
+    );
+  expect(marked()).toEqual(["Grace"]);
+  expect(view.root.querySelector("[data-grid-cell]")).not.toBeNull();
+  view.options.value = { ...view.options.value, features: [find] };
+  await nextTick();
+  expect(view.root.querySelector("[data-grid-cell]")).toBeNull();
+  expect(marked()).toEqual(["Grace"]);
+  view.options.value = { ...view.options.value, features: [] };
+  await nextTick();
+  expect(marked()).toEqual([]);
+});
+it("counts the rows a reader can reach when a branch is closed", async () => {
+  const view = mounted({
+    data: [...rows, { id: "h", name: "Hedy", score: 20 }],
+    features: [
+      extendFeature(cellNavigation(), draws),
+      tree<Row>({
+        getParentId: (row) => (row.id === "g" ? "a" : undefined),
+      }),
+    ],
+  });
+  await nextTick();
+  const grid = element(view.root, '[role="grid"]');
+  expect(grid.getAttribute("aria-rowcount")).toBe("2");
+  const first = element(view.root, '[data-grid-cell="0:0"]');
+  first.focus();
+  await key(first, "End", { ctrlKey: true });
+  expect(document.activeElement).toBe(
+    element(view.root, '[data-grid-cell="1:1"]')
+  );
+  view.shell.tree.value?.expansion.toggle("a");
+  await nextTick();
+  expect(grid.getAttribute("aria-rowcount")).toBe("3");
+});
+it("counts the whole list while a page of it is drawn", async () => {
+  const view = mounted({
+    data: Array.from({ length: 60 }, (_, index) => ({
+      id: String(index),
+      name: `Row ${index}`,
+      score: index,
+    })),
+    features: [extendFeature(cellNavigation(), draws)],
+  });
+  await nextTick();
+  expect(view.root.querySelectorAll("tbody tr").length).toBeLessThan(60);
+  expect(
+    element(view.root, '[role="grid"]').getAttribute("aria-rowcount")
+  ).toBe("60");
+});
 it("uses the actual projected span cells and ignores summary rows", async () => {
   const view = mounted();
   await nextTick();
@@ -300,7 +363,8 @@ it("flushes find before Saved Views, walks the latest hits and rejects stale com
   vi.useFakeTimers();
   const first = createMemoryAdapter();
   const second = createMemoryAdapter("find=Grace");
-  const view = mounted({ urlAdapter: first, urlSync: true });
+  const adapter = shallowRef(first);
+  const view = mounted({ features: [urlState({ adapter }), ...features()] });
   await nextTick();
   const find = view.shell.find.value;
   if (!find) throw new Error("Missing find");
@@ -313,7 +377,7 @@ it("flushes find before Saved Views, walks the latest hits and rejects stale com
   first.setSearch("find=Ada");
   await nextTick();
   expect(view.shell.find.value?.query).toBe("Ada");
-  view.options.value = { ...view.options.value, urlAdapter: second };
+  adapter.value = second;
   await nextTick();
   expect(view.shell.find.value?.query).toBe("Grace");
   find.next();

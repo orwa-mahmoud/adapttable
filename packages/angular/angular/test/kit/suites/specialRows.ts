@@ -24,7 +24,15 @@ export function specialRowsTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { cellSpan, extraRows, rowAppearance } = kit.features;
+  const {
+    cellSpan,
+    extraRows,
+    rowActions,
+    rowAppearance,
+    rowDetail,
+    rowReorder,
+    selection,
+  } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     /**
      * Spanning and special rows through the each kit table: merged cells, the
@@ -84,7 +92,6 @@ export function specialRowsTests(
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="mobile"
           [features]="features"
         />
@@ -271,6 +278,70 @@ export function specialRowsTests(
       });
     });
 
+    describe(`the ${kit.name} table's dragged row`, () => {
+      it("draws the drop line on every cell of the row under it, over their own look", async () => {
+        const shadow = "0 1px 0 0 green";
+        features = [
+          rowReorder<Person>(() => undefined),
+          selection(),
+          rowDetail<Person>(Banner),
+          rowActions<Person>([
+            { key: "open", label: "Open", onClick: () => undefined },
+          ]),
+          rowAppearance<Person>({
+            rowStyle: () => ({
+              color: "red",
+              opacity: 0.8,
+              boxShadow: shadow,
+            }),
+          }),
+        ];
+        const fixture = await mount();
+        const cells = (row: number) => [...only("row", row).children];
+        const marks = (row: number) =>
+          cells(row).map((cell) => (cell as HTMLElement).style.boxShadow);
+        const looks = () =>
+          parts("row").map(({ style }) => [
+            style.color,
+            style.opacity,
+            style.boxShadow,
+          ]);
+        const own = ["red", "0.8", shadow];
+        const still = cells(0).map((cell) => cell.getAttribute("style"));
+        // Handle, checkbox, toggle, three fields and the actions.
+        expect(marks(1)).toEqual(Array(7).fill(""));
+        expect(looks()).toEqual([own, own, own]);
+
+        const press = async (key: string) => {
+          only("row-reorder-handle").dispatchEvent(
+            new KeyboardEvent("keydown", { key, bubbles: true })
+          );
+          await fixture.whenStable();
+        };
+        await press(" ");
+        await press("ArrowDown");
+        const line = "inset 0 -2px 0 0 currentcolor";
+        expect(marks(1).map((mark) => mark.toLowerCase())).toEqual(
+          Array(7).fill(line)
+        );
+        expect(marks(0)).toEqual(Array(7).fill(""));
+        expect(marks(2)).toEqual(Array(7).fill(""));
+        expect(cells(0).map((cell) => cell.getAttribute("style"))).toEqual(
+          still
+        );
+        const [lifted, target, other] = looks();
+        expect([lifted![0], lifted![2]]).toEqual(["red", shadow]);
+        expect(Number(lifted![1])).toBeLessThan(0.8);
+        expect([target![0], target![1]]).toEqual(["red", "0.8"]);
+        expect(target![2]!.toLowerCase()).toBe(`${line}, ${shadow}`);
+        expect(other).toEqual(own);
+
+        await press("Escape");
+        expect(marks(1)).toEqual(Array(7).fill(""));
+        expect(looks()).toEqual([own, own, own]);
+      });
+    });
+
     describe(`the ${kit.name} table's row appearance`, () => {
       const appearance = rowAppearance<Person>({
         rowClassName: (row) =>
@@ -288,7 +359,9 @@ export function specialRowsTests(
         expect(first!.style.fontWeight).toBe("bold");
         expect(first!.style.height).toBe("40px");
         expect(third!.className).toBe("is-kernel");
-        expect(third!.style.display).toBe("block");
+        // A grid in a kit that draws its own card, so a line's cards are
+        // equally tall. Neither shows a list marker.
+        expect(["block", "grid"]).toContain(third!.style.display);
       });
     });
   });

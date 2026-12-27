@@ -11,76 +11,47 @@ import {
   type DataTableSlots,
   DataTableSurfaceChrome,
   defaultConfirm,
+  featureRowControls,
   FULLSCREEN_MODEL,
   GROUP_ROW,
   keepTableControls,
-  renderFeatureSlot,
+  keptAttrs,
+  renderRequiredSlot,
+  sortGlyph,
+  TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   useDataTableShell,
+  useHostSlots,
+  useTableSurface,
   withKitEnvironment,
 } from "@adapttable/vue/adapter";
 import { ConfigProvider } from "reka-ui";
-import {
-  computed,
-  h,
-  onBeforeUnmount,
-  onBeforeUpdate,
-  shallowRef,
-  watch,
-} from "vue";
+import { computed } from "vue";
 
 import { provideRekaClasses } from "./context";
 import { rekaButton } from "./controls/basic";
-import { rekaSelectionCheckbox } from "./controls/checkbox";
 import { provideRekaPortalContainer } from "./controls/portal";
 import { useRekaLibrary } from "./libraryEnvironment";
-import { ROW_ACTIONS_CONTROL, rowActionsControlKey } from "./rowActionsSlot";
 import { rekaSurfaceControls } from "./surfaceControls";
-import {
-  rekaColumnGroupToggle,
-  rekaHierarchyControls,
-  rekaResizeHandle,
-} from "./tableControls";
+import { rekaHierarchyControls, rekaResizeHandle } from "./tableControls";
 
 // The binding owns the table state. This component only chooses Reka paint.
 defineOptions({ inheritAttrs: false });
-const {
-  searchable = true,
-  pager = true,
-  forceMobile = undefined,
-  urlSync = undefined,
-  multiSort = undefined,
-  fitColumns = undefined,
-  collapsibleColumnGroups = undefined,
-  isLoading = undefined,
-  isFetching = undefined,
-  ...props
-} = defineProps<DataTableProps<TRow>>();
+const props = withDefaults(
+  defineProps<DataTableProps<TRow>>(),
+  TABLE_PROP_DEFAULTS
+);
 const emit = defineEmits<{
   "update:columnLayout": [layout: ColumnLayoutState];
   "update:density": [density: TableDensity];
 }>();
 const content = defineSlots<DataTableSlots<TRow>>();
-const card = shallowRef(content.card);
-const footer = shallowRef(content.footer);
-onBeforeUpdate(() => {
-  card.value = content.card;
-  footer.value = content.footer;
-});
-const kit = useRekaLibrary();
+const { card, footer } = useHostSlots(content);
+const kit = useRekaLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
   withKitEnvironment(
     {
       ...props,
-      searchable,
-      pager,
-      forceMobile,
-      urlSync,
-      multiSort,
-      fitColumns,
-      collapsibleColumnGroups,
-      isLoading,
-      isFetching,
       footer: footer.value,
       confirm: props.confirm ?? defaultConfirm,
       onDensityChange: (density: TableDensity) => {
@@ -93,7 +64,7 @@ const shell = useDataTableShell<TRow>(() =>
     kit.value
   )
 );
-const names = computed(() => ({
+const names = keptAttrs(() => ({
   ...props.classNames,
   root: ["at-reka", props.classNames?.root].filter(Boolean).join(" "),
 }));
@@ -102,63 +73,25 @@ const fullscreen = shell.state.get(FULLSCREEN_MODEL);
 provideRekaPortalContainer(() => fullscreen.value?.container);
 const options = computed(() => ({
   ...props,
-  searchable,
-  pager,
-  forceMobile,
-  urlSync,
-  multiSort,
-  fitColumns,
-  collapsibleColumnGroups,
-  isLoading,
-  isFetching,
   classNames: names.value,
 }));
 function controls(): TableChromeSlots<TRow> {
   return {
-    SortButton: ({ attrs, content }) => rekaButton(attrs, content),
-    SelectionCheckbox: (control) =>
-      shell.table.isMobile.value
-        ? h(
-            "label",
-            {
-              style: {
-                display: "inline-flex",
-                minWidth: "44px",
-                minHeight: "44px",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-              },
-            },
-            [rekaSelectionCheckbox(control)]
-          )
-        : rekaSelectionCheckbox(control),
-    ColumnGroupToggle: rekaColumnGroupToggle,
+    SortButton: ({ attrs, content, context }) =>
+      rekaButton(attrs, [content, sortGlyph(context.sortDir)]),
+    ...featureRowControls(shell, () => ({
+      layout: props.rowActionsLayout,
+      classNames: names.value,
+    })),
     ResizeHandle: rekaResizeHandle,
-    RowActions: ({ controls: actions }) => {
-      if (!shell.slotFills.value.get(ROW_ACTIONS_CONTROL.id)?.length)
-        throw new Error(
-          "AdaptTable: Reka UI row actions require rowActions() or rowPinning() from @adapttable/reka-ui."
-        );
-      return renderFeatureSlot(
-        rowActionsControlKey<TRow>(),
-        shell.slotFills.value,
-        {
-          controls: actions,
-          layout: props.rowActionsLayout,
-          label: shell.table.labels.value.rowActionsMenu,
-          classNames: names.value,
-        }
-      );
-    },
     ...rekaHierarchyControls<TRow>(),
-    GroupRow: (control) => {
-      if (!shell.slotFills.value.get(GROUP_ROW.id)?.length)
-        throw new Error(
-          "AdaptTable: Reka group rows require grouping() from @adapttable/reka-ui/grouping."
-        );
-      return renderFeatureSlot(GROUP_ROW, shell.slotFills.value, control);
-    },
+    GroupRow: (control) =>
+      renderRequiredSlot(
+        GROUP_ROW,
+        shell.slotFills.value,
+        control,
+        "AdaptTable: Reka group rows require grouping() from @adapttable/reka-ui/grouping."
+      ),
     card: card.value,
     cell: content.cell,
     header: content.header,
@@ -167,30 +100,9 @@ function controls(): TableChromeSlots<TRow> {
   };
 }
 /** One controls object while the host's slots stay the same. */
-const tableControls = keepTableControls(controls, (kept) => [
-  kept.card,
-  kept.cell,
-  kept.header,
-  kept.headerActions,
-  kept.footer,
-]);
-const rootElement = shallowRef<HTMLElement | null>(null);
-const scrollElement = shallowRef<HTMLElement | null>(null);
-const surface = {
-  rootElement: () => rootElement.value,
-  scrollElement: () => scrollElement.value,
-};
-watch([rootElement, scrollElement], () => shell.setSurface(surface), {
-  immediate: true,
-  flush: "sync",
-});
-onBeforeUnmount(() => shell.setSurface(null));
-const rootRef = (element: HTMLElement | null) => {
-  rootElement.value = element;
-};
-const scrollRef = (element: HTMLElement | null) => {
-  scrollElement.value = element;
-};
+const tableControls = keepTableControls(controls);
+const { attach, rootRef, scrollRef } = useTableSurface();
+attach(shell);
 defineExpose<DataTableHandle<TRow>>(shell.handle);
 </script>
 

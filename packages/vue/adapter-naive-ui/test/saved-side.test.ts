@@ -15,7 +15,6 @@ const base = {
   data: rows,
   columns: [{ key: "name" }],
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   searchable: false,
 };
 async function key(
@@ -183,6 +182,36 @@ it("renders management rows with native rename input and preserves host rejectio
   expect(
     find(host, part("saved-view-default")).classList.contains("n-tag")
   ).toBe(true);
+});
+
+it("says what a saved view's buttons do in Naive UI's tooltip", async () => {
+  const { host } = mount(() =>
+    h(SavedViewsPanel, {
+      views: [{ name: "Personal", search: "" }],
+      onApply: vi.fn(),
+      onRename: vi.fn(),
+      onMove: vi.fn(),
+      onSetDefault: vi.fn(),
+      onRemove: vi.fn(),
+    })
+  );
+  await tick();
+  const row = find(host, part("saved-view-row"));
+  const [apply, rename] = [
+    ...row.querySelectorAll<HTMLButtonElement>("button"),
+  ];
+  // The view's name stays the button's name; what it does is its description.
+  expect(apply?.textContent).toBe("Personal");
+  expect(apply?.getAttribute("aria-description")).toBeTruthy();
+  expect(apply?.hasAttribute("title")).toBe(false);
+  const label = rename?.getAttribute("aria-label") ?? "";
+  expect(label).not.toBe("");
+  expect(rename?.hasAttribute("title")).toBe(false);
+  expect(document.querySelector(".n-tooltip")).toBeNull();
+  rename?.dispatchEvent(new MouseEvent("mouseenter"));
+  await vi.waitFor(() =>
+    expect(document.querySelector(".n-tooltip")?.textContent).toContain(label)
+  );
 });
 
 it("keeps side-panel tab state controlled and connects unique native tab targets", async () => {

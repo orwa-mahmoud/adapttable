@@ -259,8 +259,7 @@ describe("multi-sort", () => {
   it("single-sorts on a plain click, with no chain and no badges", () => {
     const { container } = renderHarness({ override: { multiSort: true } });
     fireEvent.click(sortButton("Name"));
-    expect(lastSource.sortBy).toBe("name");
-    expect(lastSource.sortLevels).toHaveLength(0);
+    expect(lastSource.sortLevels).toEqual([{ key: "name", dir: "asc" }]);
     expect(
       container.querySelector('[data-adapttable-part="sort-index"]')
     ).toBeNull();

@@ -42,6 +42,7 @@ import {
         <select
           class="form-select form-select-sm"
           data-ng-bootstrap-part="rows-per-page"
+          data-adapttable-part="rows-per-page"
           [attr.aria-label]="l.rowsPerPage"
           [adaptAttrs]="{ value: p.limit }"
           (change)="p.onLimitChange(+$any($event.target).value)"
@@ -65,7 +66,7 @@ import {
           })
         }}</span>
       }
-      <div data-ng-bootstrap-part="pager">
+      <div data-ng-bootstrap-part="pager" data-adapttable-part="pager">
         <span>{{
           l.pageOf({
             page: p.page,
@@ -92,6 +93,7 @@ import {
                 class="page-link"
                 type="button"
                 data-ng-bootstrap-part="page-prev"
+                data-adapttable-part="page-prev"
                 [attr.aria-label]="l.previousPage"
                 [disabled]="p.page <= 1"
                 (click)="p.onPageChange(p.page - 1)"
@@ -105,6 +107,7 @@ import {
                   <span
                     class="page-link"
                     data-ng-bootstrap-part="page-ellipsis"
+                    data-adapttable-part="page-ellipsis"
                     aria-hidden="true"
                     >…</span
                   >
@@ -115,6 +118,7 @@ import {
                     class="page-link"
                     type="button"
                     data-ng-bootstrap-part="page-number"
+                    data-adapttable-part="page-number"
                     [attr.aria-label]="l.goToPage(+slot.item)"
                     [attr.aria-current]="slot.item === p.page ? 'page' : null"
                     (click)="p.onPageChange(+slot.item)"
@@ -129,6 +133,7 @@ import {
                 class="page-link"
                 type="button"
                 data-ng-bootstrap-part="page-next"
+                data-adapttable-part="page-next"
                 [attr.aria-label]="l.nextPage"
                 [disabled]="p.page >= p.totalPages"
                 (click)="p.onPageChange(p.page + 1)"

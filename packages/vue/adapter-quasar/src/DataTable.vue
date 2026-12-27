@@ -9,65 +9,40 @@ import {
   type DataTableSlots,
   DataTableSurfaceChrome,
   defaultConfirm,
+  featureRowControls,
   GROUP_ROW,
   keepTableControls,
+  keptAttrs,
   provideDataTableClassNames,
-  renderFeatureSlot,
+  renderRequiredSlot,
+  TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   useDataTableShell,
+  useHostSlots,
+  useTableSurface,
   withKitEnvironment,
 } from "@adapttable/vue/adapter";
-import {
-  computed,
-  onBeforeUnmount,
-  onBeforeUpdate,
-  shallowRef,
-  watch,
-} from "vue";
 
 import { useQuasarLibrary } from "./libraryEnvironment";
-import { ROW_ACTIONS_CONTROL, rowActionsControlKey } from "./rowActionsSlot";
 import { quasarTableControls } from "./table/controls";
 import { quasarSurfaceControls } from "./table/surface";
 
 defineOptions({ inheritAttrs: false });
-const {
-  searchable = true,
-  pager = true,
-  forceMobile = undefined,
-  urlSync = undefined,
-  multiSort = undefined,
-  fitColumns = undefined,
-  collapsibleColumnGroups = undefined,
-  isLoading = undefined,
-  isFetching = undefined,
-  ...props
-} = defineProps<DataTableProps<TRow>>();
+const props = withDefaults(
+  defineProps<DataTableProps<TRow>>(),
+  TABLE_PROP_DEFAULTS
+);
 const emit = defineEmits<{
   "update:columnLayout": [layout: ColumnLayoutState];
   "update:density": [density: TableDensity];
 }>();
 const slots = defineSlots<DataTableSlots<TRow>>();
-const card = shallowRef(slots.card);
-const footer = shallowRef(slots.footer);
-onBeforeUpdate(() => {
-  card.value = slots.card;
-  footer.value = slots.footer;
-});
-const kit = useQuasarLibrary();
+const { card, footer } = useHostSlots(slots);
+const kit = useQuasarLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
   withKitEnvironment(
     {
       ...props,
-      searchable,
-      pager,
-      forceMobile,
-      urlSync,
-      multiSort,
-      fitColumns,
-      collapsibleColumnGroups,
-      isLoading,
-      isFetching,
       footer: footer.value,
       confirm: props.confirm ?? defaultConfirm,
       onDensityChange: (density: TableDensity) => {
@@ -80,34 +55,22 @@ const shell = useDataTableShell<TRow>(() =>
     kit.value
   )
 );
-const names = computed(() => props.classNames ?? {});
+const names = keptAttrs(() => props.classNames ?? {});
 provideDataTableClassNames(() => names.value);
 function controls(): TableChromeSlots<TRow> {
   return {
     ...quasarTableControls<TRow>(),
-    RowActions: ({ controls: actions }) => {
-      if (!shell.slotFills.value.get(ROW_ACTIONS_CONTROL.id)?.length)
-        throw new Error(
-          "AdaptTable: Quasar row actions require rowActions() or rowPinning() from @adapttable/quasar."
-        );
-      return renderFeatureSlot(
-        rowActionsControlKey<TRow>(),
+    ...featureRowControls(shell, () => ({
+      layout: props.rowActionsLayout,
+      classNames: names.value,
+    })),
+    GroupRow: (props) =>
+      renderRequiredSlot(
+        GROUP_ROW,
         shell.slotFills.value,
-        {
-          controls: actions,
-          layout: props.rowActionsLayout,
-          label: shell.table.labels.value.rowActionsMenu,
-          classNames: names.value,
-        }
-      );
-    },
-    GroupRow: (props) => {
-      if (!shell.slotFills.value.get(GROUP_ROW.id)?.length)
-        throw new Error(
-          "AdaptTable: Quasar group rows require grouping() from @adapttable/quasar/grouping."
-        );
-      return renderFeatureSlot(GROUP_ROW, shell.slotFills.value, props);
-    },
+        props,
+        "AdaptTable: Quasar group rows require grouping() from @adapttable/quasar/grouping."
+      ),
     card: card.value,
     cell: slots.cell,
     header: slots.header,
@@ -116,31 +79,10 @@ function controls(): TableChromeSlots<TRow> {
   };
 }
 /** One controls object while the host's slots stay the same. */
-const tableControls = keepTableControls(controls, (kept) => [
-  kept.card,
-  kept.cell,
-  kept.header,
-  kept.headerActions,
-  kept.footer,
-]);
-const root = shallowRef<HTMLElement | null>(null);
-const scroll = shallowRef<HTMLElement | null>(null);
-const surface = {
-  rootElement: () => root.value,
-  scrollElement: () => scroll.value,
-};
-watch([root, scroll], () => shell.setSurface(surface), {
-  immediate: true,
-  flush: "sync",
-});
-onBeforeUnmount(() => shell.setSurface(null));
+const tableControls = keepTableControls(controls);
+const { attach, rootRef, scrollRef } = useTableSurface();
+attach(shell);
 defineExpose<DataTableHandle<TRow>>(shell.handle);
-function setRoot(element: HTMLElement | null): void {
-  root.value = element;
-}
-function setScroll(element: HTMLElement | null): void {
-  scroll.value = element;
-}
 </script>
 
 <template>
@@ -150,11 +92,12 @@ function setScroll(element: HTMLElement | null): void {
     :model="shell"
     :options="{
       ...props,
-      searchable,
+      searchable: props.searchable,
+      classNames: names,
     }"
     :slots="quasarSurfaceControls(tableControls())"
     :content="slots"
-    :root-ref="setRoot"
-    :scroll-ref="setScroll"
+    :root-ref="rootRef"
+    :scroll-ref="scrollRef"
   />
 </template>

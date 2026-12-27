@@ -16,7 +16,12 @@ import {
   VIEWS_FEATURE,
   type ViewsOptions,
 } from "@adapttable/core/binding";
-import type { FeatureMountContext, TableFeature } from "@adapttable/vue";
+import type {
+  FeatureMountContext,
+  NoCall,
+  RowTypedFeature,
+  TableFeature,
+} from "@adapttable/vue";
 import { computed, toValue, watchEffect } from "vue";
 
 import { useUrlSlice } from "../url/useUrlSlice";
@@ -85,6 +90,8 @@ function useViewsMount<TRow>(context: FeatureMountContext<TRow>): void {
   );
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function views<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Switch the table between view modes: the built-in `table` and `cards`, and
  * layouts the host draws in place of the body with a render function. The
@@ -97,6 +104,9 @@ function useViewsMount<TRow>(context: FeatureMountContext<TRow>): void {
  *
  * @public
  */
+export function views<TRow>(
+  options?: ViewsOptions<CustomLayoutRender<TRow>>
+): TableFeature<TRow>;
 export function views<TRow>(
   options: ViewsOptions<CustomLayoutRender<TRow>> = {}
 ): TableFeature<TRow> {

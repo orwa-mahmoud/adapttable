@@ -1,5 +1,9 @@
 import {
+  ASSISTANT_MENU_PROPS,
+  assistantExampleIds,
+  isComposingKey,
   type TableAssistantMenuProps,
+  useFullscreenContainer,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import {
@@ -8,7 +12,7 @@ import {
   ElDropdownItem,
   ElDropdownMenu,
 } from "element-plus";
-import { defineComponent, h, type PropType, shallowRef, watch } from "vue";
+import { defineComponent, h, shallowRef, watch } from "vue";
 
 import { elementButton } from "../controls/button";
 
@@ -33,12 +37,18 @@ function menuItem(item: TableAssistantMenuProps["items"][number]) {
 export const ElementExamplesMenu = defineComponent(
   (props: TableAssistantMenuProps) => {
     const active = useScopeActivity();
+    const container = useFullscreenContainer();
     const dropdown = shallowRef<DropdownInstance>();
     const trigger = shallowRef<HTMLElement | null>(null);
     const open = shallowRef(false);
     let generation = 0;
     watch(
-      [active, () => props.disabled, () => props.items, () => props.onSelect],
+      [
+        () => active.value,
+        () => props.disabled,
+        () => assistantExampleIds(props.items),
+        () => props.onSelect,
+      ],
       () => {
         generation++;
         dropdown.value?.handleClose();
@@ -48,7 +58,7 @@ export const ElementExamplesMenu = defineComponent(
     // The menu closes itself on Escape and hands focus back to its trigger,
     // so an Escape inside it never reaches the surface around the trigger.
     const keydown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing) return;
+      if (event.key !== "Escape" || isComposingKey(event)) return;
       event.preventDefault();
       event.stopPropagation();
       dropdown.value?.handleClose();
@@ -68,6 +78,7 @@ export const ElementExamplesMenu = defineComponent(
           hideTimeout: 0,
           disabled: props.disabled,
           maxHeight: props.maxHeight,
+          appendTo: container(),
           onVisibleChange: (value: boolean) => {
             open.value = value;
           },
@@ -113,29 +124,6 @@ export const ElementExamplesMenu = defineComponent(
   },
   {
     name: "ElementExamplesMenu",
-    props: {
-      label: { type: String as PropType<TableAssistantMenuProps["label"]> },
-      part: { type: String as PropType<TableAssistantMenuProps["part"]> },
-      className: {
-        type: String as PropType<TableAssistantMenuProps["className"]>,
-      },
-      icon: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          TableAssistantMenuProps["icon"]
-        >,
-        default: undefined,
-      },
-      disabled: {
-        type: Boolean as PropType<TableAssistantMenuProps["disabled"]>,
-        default: undefined,
-      },
-      items: { type: Array as PropType<TableAssistantMenuProps["items"]> },
-      onSelect: {
-        type: Function as PropType<TableAssistantMenuProps["onSelect"]>,
-      },
-      maxHeight: {
-        type: String as PropType<TableAssistantMenuProps["maxHeight"]>,
-      },
-    },
+    props: ASSISTANT_MENU_PROPS,
   }
 );

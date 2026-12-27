@@ -193,6 +193,9 @@ the handler an `info.key` naming the request, and `responseKey` is where the
 answer's key comes back:
 
 ```tsx
+import { serializeTableQuery, useServerData } from "@adapttable/react";
+import { useState } from "react";
+
 const [rows, setRows] = useState<Person[]>([]);
 const [answered, setAnswered] = useState<string>();
 
@@ -202,7 +205,9 @@ const source = useServerData<Person>({
   loading,
   responseKey: answered,
   onQueryChange: async (query, { signal, key }) => {
-    const res = await fetch(`/api/people?${toParams(query)}`, { signal });
+    const res = await fetch(`/api/people?${serializeTableQuery(query)}`, {
+      signal,
+    });
     const page = await res.json();
     setRows(page.items);
     setAnswered(key);
@@ -361,8 +366,8 @@ presented as the whole set.
 
 ## Controlling what is open
 
-Groups start expanded and collapse on their own. To hold that state yourself,
-pass the pair:
+Groups start expanded and collapse on their own. `defaultCollapsedGroupIds`
+names the groups that start closed. To hold that state yourself, pass the pair:
 
 ```tsx
 import { groupingPanel } from "@adapttable/mantine/grouping-panel";
@@ -396,10 +401,10 @@ import { useGroupCollapseUrlState } from "@adapttable/react";
 const groups = useGroupCollapseUrlState({ urlKey: "people" });
 
 <DataTable
-  {...groups}
-  features={[groupingPanel("team")]}
+  data={rows}
   columns={columns}
   rowKey={rowKey}
+  features={[groupingPanel("team", groups)]}
 />;
 ```
 
@@ -440,7 +445,8 @@ import { groupingPanel } from "@adapttable/mantine/grouping-panel";
 **To sort by an aggregate, compare the leaves** — an aggregate is a function of
 its rows, and comparing the rendered aggregate cell would mean comparing
 ReactNodes, which is not an ordering. Both props apply at every level of a
-nested group.
+nested group. Both may read your own state, such as a threshold: a new function
+is asked again over the same rows.
 
 ### The order things happen in
 
@@ -596,7 +602,12 @@ export function People() {
 - **Shared mapper.** `groupAggregates(rows)` uses the same `(rows) => cells`
   shape as `summaryRow` (`SummaryRowFn` on `@adapttable/react`); reuse
   one function for both if the math is identical — or build both with
-  `aggregate()` (below).
+  `aggregate()` (below). It may read your own state, such as a currency. A new
+  function is asked for every group's total again, which reads every row, and
+  the groups are drawn again only when a total changed. The same function costs
+  nothing, so in React keep it with `useCallback` or outside the component when
+  the table holds many rows. In Vue and Angular one function that reads a ref or
+  a signal is enough: the totals follow it.
 - **Session aggregation overrides.** Each active column has its own operation.
   Reader choices overlay the developer's `aggregatable.default`, declared
   `groupAggregates`, or original `query.aggregates`. Removing a developer
@@ -617,19 +628,47 @@ The mapper above is a function you write. When the sums are ordinary, declare
 them instead and `aggregate()` returns that same mapper:
 
 ```tsx
-import { aggregate } from "@adapttable/core";
+import { type ColumnDef, DataTable } from "@adapttable/mantine";
 import { groupingPanel } from "@adapttable/mantine/grouping-panel";
+import { aggregate } from "@adapttable/react";
 
-<DataTable
-  features={[
-    groupingPanel("role", {
-      groupAggregates: aggregate({ budget: "sum", team: "count" }, { columns }),
-    }),
-  ]}
-  summaryRow={aggregate({ budget: "sum" }, { columns })}
-  columns={columns}
-  // …
-/>;
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  role: string;
+  budget: number;
+}
+
+const columns: ColumnDef<Person>[] = [
+  { key: "name" },
+  { key: "team" },
+  { key: "role" },
+  {
+    key: "budget",
+    accessor: (r) => `$${r.budget.toLocaleString()}`,
+    sortValue: (r) => r.budget,
+  },
+];
+
+export function People({ people }: { people: Person[] }) {
+  return (
+    <DataTable
+      data={people}
+      columns={columns}
+      rowKey={(r) => r.id}
+      features={[
+        groupingPanel("role", {
+          groupAggregates: aggregate(
+            { budget: "sum", team: "count" },
+            { columns }
+          ),
+        }),
+      ]}
+      summaryRow={aggregate({ budget: "sum" }, { columns })}
+    />
+  );
+}
 ```
 
 Built in: `sum`, `avg`, `count`, `min`, `max`. Pass your own function for
@@ -699,8 +738,9 @@ options go in the second argument:
 | `groupPageSize`             | `number`                                                        | —       | Top-level groups shown before a "Show more groups" row.                                           |
 | `groupRowPageSize`          | `number`                                                        | —       | Rows shown per group before a "Show more in this group" row.                                      |
 | `onGroupLoadMore`           | `(groupKey: string) => void`                                    | —       | Server tier: fetch the rest of a group.                                                           |
+| `defaultCollapsedGroupIds`  | `readonly string[]`                                             | —       | Groups closed on the first render, by group key. Later toggles own the set.                       |
 | `collapsedGroupIds`         | `readonly string[]`                                             | —       | Controlled collapsed group keys (ephemeral — not URL-synced).                                     |
-| `onCollapsedGroupIdsChange` | `(ids: string[]) => void`                                       | —       | Controlled collapse channel; uncontrolled mode uses internal state.                               |
+| `onCollapsedGroupIdsChange` | `(ids: string[]) => void`                                       | —       | Told the closed groups on every change; pair it with `collapsedGroupIds` to hold them.            |
 
 `labels` on `DataTable` overrides group headers, panel controls, menu actions,
 aggregation names, and announcement templates.

@@ -26,6 +26,8 @@ export interface GroupingExtras<TRow = unknown> {
   readonly groupAggregates?: (rows: readonly TRow[]) => unknown;
   /** Controlled collapse state. */
   readonly collapsedGroupIds?: readonly string[];
+  /** The groups that start closed, while the table holds the state. */
+  readonly defaultCollapsedGroupIds?: readonly string[];
   /** Told when a group opens or closes. */
   readonly onCollapsedGroupIdsChange?: (ids: string[]) => void;
   /** Fetch the rest of a group on demand. */

@@ -257,15 +257,37 @@ for (const kind of ["row", "batch"] as const)
       expect(value.state().draft).toBe("newer");
       expect(value.state().commit).toBeUndefined();
     });
-    it("keeps equivalent reconfiguration alive and revokes changed callback continuations", async () => {
+    it("follows a save through a render that hands over new functions", async () => {
       const save = deferred<void>();
-      const commit = () => save.promise;
-      const value = mount(kind, { columns, onCommit: commit });
+      const committed = vi.fn();
+      const value = mount(kind, {
+        columns,
+        onCommit: () => save.promise,
+        validateRow: () => undefined,
+        onEditCommit: committed,
+      });
       value.set("name", "new");
       value.save();
-      value.configure({ columns, onCommit: commit });
+      const next = vi.fn();
+      value.configure({
+        columns: [...columns],
+        onCommit: next,
+        validateRow: () => undefined,
+        onEditCommit: committed,
+      });
       expect(value.state().commit?.phase).toBe("saving");
-      value.configure({ columns, onCommit: () => undefined });
+      save.resolve();
+      await tick();
+      expect(value.state().open).toBe(false);
+      expect(committed).toHaveBeenCalledOnce();
+      expect(next).not.toHaveBeenCalled();
+    });
+    it("lets go of a save when the table can no longer edit", async () => {
+      const save = deferred<void>();
+      const value = mount(kind, { columns, onCommit: () => save.promise });
+      value.set("name", "new");
+      value.save();
+      value.configure({ columns, enabled: false });
       expect(value.state().commit).toBeUndefined();
       save.resolve();
       await tick();

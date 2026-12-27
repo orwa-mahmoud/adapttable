@@ -7,15 +7,7 @@ import {
 } from "@adapttable/vue/adapter";
 import UCard from "@nuxt/ui/components/Card.vue";
 import UModal from "@nuxt/ui/components/Modal.vue";
-import {
-  defineComponent,
-  h,
-  onMounted,
-  type PropType,
-  shallowRef,
-  useId,
-  watch,
-} from "vue";
+import { defineComponent, h, onMounted, shallowRef, useId, watch } from "vue";
 
 import NuxtButton from "../controls/NuxtButton.vue";
 import NuxtManagedPopover from "../controls/NuxtManagedPopover";
@@ -292,12 +284,6 @@ export const NuxtRowMoveMenu = /*#__PURE__*/ defineComponent(
   },
   {
     name: "NuxtRowMoveMenu",
-    props: {
-      label: { type: String as PropType<RowMoveMenuSlotProps["label"]> },
-      items: { type: Array as PropType<RowMoveMenuSlotProps["items"]> },
-      confirmation: {
-        type: Object as PropType<RowMoveMenuSlotProps["confirmation"]>,
-      },
-    },
+    props: ["label", "items", "confirmation"],
   }
 );

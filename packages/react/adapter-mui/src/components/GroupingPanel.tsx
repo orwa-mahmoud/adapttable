@@ -1,14 +1,18 @@
 /** The interactive row-grouping strip, rendered with MUI controls. */
 import {
   GripIcon,
+  type GroupingPanelAggregationRemoveProps,
   type GroupingPanelChipProps,
   GroupingPanelChrome,
   type GroupingPanelChromeProps,
   type GroupingPanelDropZoneProps,
   type GroupingPanelRemoveZoneProps,
+  type GroupingPanelRestoreProps,
   type GroupingPanelSelectProps,
   type GroupingPanelSlots,
   type GroupingPanelSurfaceProps,
+  PressArea,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import {
   Box,
@@ -35,6 +39,44 @@ function addControlWidth(label: string): string {
  */
 function dropZoneWidth(): number {
   return 12;
+}
+
+function AggregationRemove({
+  label,
+  onRemove,
+  ...rest
+}: Readonly<GroupingPanelAggregationRemoveProps>) {
+  return (
+    <IconButton
+      size="small"
+      aria-label={label}
+      onClick={onRemove}
+      style={useMobileTarget()}
+      {...rest}
+    >
+      <PressArea>{"\u00d7"}</PressArea>
+    </IconButton>
+  );
+}
+
+function AggregationRestore({
+  label,
+  disabled,
+  onRestore,
+  ...rest
+}: Readonly<GroupingPanelRestoreProps>) {
+  return (
+    <Button
+      size="small"
+      variant="outlined"
+      disabled={disabled}
+      onClick={onRestore}
+      style={useMobileTarget()}
+      {...rest}
+    >
+      {label}
+    </Button>
+  );
 }
 
 const slots: GroupingPanelSlots = {
@@ -288,13 +330,15 @@ const slots: GroupingPanelSlots = {
     <Box
       component="span"
       sx={{
-        pl: 1.5,
-        pr: 0.5,
+        paddingInlineStart: 1.5,
+        paddingInlineEnd: 0.5,
         minHeight: 36,
         display: "inline-flex",
         alignItems: "center",
         gap: 0.5,
-        borderRadius: 999,
+        // A multiple of the theme's own radius: round at MUI's default, and
+        // squarer wherever the theme is.
+        borderRadius: 4.5,
         bgcolor: "action.hover",
         maxWidth: "100%",
       }}
@@ -316,11 +360,7 @@ const slots: GroupingPanelSlots = {
       )}
     </Box>
   ),
-  AggregationRemove: ({ label, onRemove, ...rest }) => (
-    <IconButton size="small" aria-label={label} onClick={onRemove} {...rest}>
-      {"\u00d7"}
-    </IconButton>
-  ),
+  AggregationRemove,
   AggregationPicker: ({ label, options, onToggle, disabled, ...rest }) => {
     const available = options.filter((option) => !option.checked);
     return (
@@ -355,17 +395,7 @@ const slots: GroupingPanelSlots = {
       </TextField>
     );
   },
-  AggregationRestore: ({ label, disabled, onRestore, ...rest }) => (
-    <Button
-      size="small"
-      variant="outlined"
-      disabled={disabled}
-      onClick={onRestore}
-      {...rest}
-    >
-      {label}
-    </Button>
-  ),
+  AggregationRestore,
 };
 
 /** Configure row grouping by drag, keyboard, or kit-native selects. @public */

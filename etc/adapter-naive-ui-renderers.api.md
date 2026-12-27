@@ -37,7 +37,7 @@ export const NaiveMobileCards: (<TRow>(props: {
 };
 
 // @public
-export function naiveTableControls<TRow>(): Pick<TableChromeSlots<TRow>, "SortButton" | "SelectionCheckbox" | "ColumnGroupToggle" | "ResizeHandle" | "TreeToggle" | "RowDetailToggle">;
+export function naiveTableControls<TRow>(): Pick<TableChromeSlots<TRow>, "SortButton" | "ResizeHandle" | "TreeToggle" | "RowDetailToggle">;
 
 // (No @packageDocumentation comment for this package)
 

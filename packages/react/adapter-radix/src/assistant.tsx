@@ -5,6 +5,7 @@
  * a real modal with the focus trap and backdrop the primitive already owns.
  */
 import {
+  assistantButtonStyle,
   createAdapterTableAssistantFeature,
   type TableAssistantBadgeProps,
   type TableAssistantButtonProps,
@@ -28,6 +29,7 @@ import {
   TextArea,
 } from "@radix-ui/themes";
 
+import { keepOnComposingEscape } from "./components/composingEscape";
 import { usePortalContainer } from "./components/portalContainer";
 import { NativeSelect } from "./components/primitives";
 
@@ -65,7 +67,7 @@ function AssistantButton({
         type="button"
         size={launcher ? "4" : "1"}
         radius={launcher ? "full" : undefined}
-        {...(launcher ? { style: { width: 56, height: 56 } } : {})}
+        style={assistantButtonStyle(part)}
         variant={variant === "primary" ? "solid" : "ghost"}
         color={variant === "primary" ? undefined : "gray"}
         aria-label={label}
@@ -97,6 +99,7 @@ function AssistantButton({
       disabled={disabled}
       onClick={onClick}
     >
+      {icon}
       {children ?? label}
     </Button>
   );
@@ -193,6 +196,7 @@ function AssistantSheet({
       }}
     >
       <Dialog.Content
+        onEscapeKeyDown={keepOnComposingEscape}
         container={portalContainer}
         aria-label={label}
         dir={dir}
@@ -248,11 +252,6 @@ function AssistantWindow({
 }
 
 /**
- * Ask this table a question, in Radix Themes.
- *
- * @public
- */
-/**
  * The dictation language chooser, in Radix Themes.
  *
  * Drawn only beside a mic that is already there, and only when more than one
@@ -261,24 +260,18 @@ function AssistantWindow({
  */
 function AssistantLanguageChip({
   label,
-  value,
-  options,
   part,
-  className,
   onChange,
-  disabled,
+  ...chooser
 }: Readonly<TableAssistantLanguageChipProps>) {
   return (
     <NativeSelect
       size="1"
       width="7.5rem"
-      className={className}
       aria-label={label}
       data-adapttable-part={part}
-      value={value}
-      disabled={disabled}
-      options={options}
       onValueChange={onChange}
+      {...chooser}
     />
   );
 }
@@ -355,6 +348,11 @@ function AssistantMenu({
   );
 }
 
+/**
+ * Ask this table a question, in Radix Themes.
+ *
+ * @public
+ */
 export function TableAssistant(props: Readonly<TableAssistantProps>) {
   return (
     <TableAssistantChrome

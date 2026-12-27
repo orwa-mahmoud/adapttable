@@ -33,6 +33,12 @@ export interface FindInTableState {
   index: number;
   /** The cell the walk is on, or `null`. */
   current: GridCell | null;
+  /**
+   * Which deliberate move brought the reader to `current`: a new number for
+   * each step and for a link that opened the bar, `0` while the query is being
+   * typed. A grid takes focus to the match on a new number only.
+   */
+  walk?: number;
   /** Step to the next hit, wrapping at the end. */
   next: () => void;
   /** Step to the previous hit, wrapping at the start. */

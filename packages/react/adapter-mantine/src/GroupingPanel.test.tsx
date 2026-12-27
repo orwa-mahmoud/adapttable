@@ -174,4 +174,33 @@ describe("Mantine GroupingPanel", () => {
       screen.getByRole("region", { name: "Drop here to remove grouping" })
     ).toHaveAttribute("data-drop-active", "true");
   });
+
+  it("fades the chip in the air, and fills the way out only under it", () => {
+    const dragging = (overRemove: boolean) =>
+      panelState({
+        drag: { key: "team", source: "chip", overRemove },
+        chipDragProps: () => ({
+          draggable: true,
+          "data-grouping-dragging": true,
+        }),
+      });
+    const panel = (overRemove: boolean) => (
+      <GroupingPanel
+        state={dragging(overRemove)}
+        columns={columns}
+        labels={resolveLabels(undefined)}
+        mobile={false}
+      />
+    );
+    const { rerender } = renderMantine(panel(false));
+    expect(
+      document.querySelector('[data-adapttable-part="grouping-chip"]')
+    ).toHaveStyle({ opacity: "0.5" });
+    const remove = screen.getByRole("region", {
+      name: "Drop here to remove grouping",
+    });
+    expect(remove.style.background).toBe("");
+    rerender(panel(true));
+    expect(remove.style.background).toBe("var(--mantine-color-red-light)");
+  });
 });

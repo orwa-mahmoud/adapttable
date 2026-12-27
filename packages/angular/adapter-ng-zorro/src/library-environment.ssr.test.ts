@@ -30,12 +30,7 @@ const COLUMNS: ColumnDef<City>[] = [
   imports: [AdaptDataTable, Dir],
   template: `
     <div dir="rtl">
-      <adapt-data-table
-        [data]="cities"
-        [columns]="columns"
-        [rowKey]="rowKey"
-        [urlSync]="false"
-      />
+      <adapt-data-table [data]="cities" [columns]="columns" [rowKey]="rowKey" />
     </div>
   `,
 })
@@ -49,12 +44,7 @@ class DirectionApp {
   selector: "app-root",
   imports: [AdaptDataTable],
   template: `
-    <adapt-data-table
-      [data]="cities"
-      [columns]="columns"
-      [rowKey]="rowKey"
-      [urlSync]="false"
-    />
+    <adapt-data-table [data]="cities" [columns]="columns" [rowKey]="rowKey" />
   `,
 })
 class LocaleApp {

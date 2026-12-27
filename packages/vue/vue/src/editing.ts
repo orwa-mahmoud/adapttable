@@ -7,6 +7,7 @@ import {
   coreRowEditing,
   coreUndoRedoButtons,
   EDITABLE_CELL,
+  openEditorFromCell,
   ROW_EDIT_ACTIONS,
   type RowEditIcons,
   undoRedoToolbarProps,
@@ -17,24 +18,25 @@ import {
 } from "@adapttable/core/editing";
 import type {
   FeatureMountContext,
+  NoCall,
+  RowTypedFeature,
   StaticTableFeature,
   TableFeature,
 } from "@adapttable/vue";
 import { computed, watch } from "vue";
 
 import { UNDO_REDO_CONTROL } from "./actions/contracts";
-import { drawnRowEditing } from "./editing/editableUnitModel";
 import {
+  type EditHistoryOptions,
   type TableEditingOptions,
   useTableEditing,
 } from "./editing/editingModels";
+import { editingModelKey } from "./editing/rowEditor";
 import { toolbarEntry } from "./features/toolbarEntries";
 import {
   editHistoryModelKey,
   type EditingChromeModel,
   editingChromeModelKey,
-  editingDrawnKey,
-  editingModelKey,
 } from "./layout/modelChannels";
 export type EditingOptions<TRow> = Omit<
   TableEditingOptions<TRow>,
@@ -119,7 +121,13 @@ function useEditing<TRow>(context: FeatureMountContext<TRow>): void {
         : undefined,
     };
   });
-  context.state.set(editingDrawnKey<TRow>(), drawnRowEditing);
+  watch(
+    [context.root, context.active, () => context.options.value.editActivation],
+    ([root, live, activation], _old, onCleanup) => {
+      if (root && live) onCleanup(openEditorFromCell(root, activation));
+    },
+    { immediate: true, flush: "sync" }
+  );
   watch(
     model.bundle,
     (value) => context.state.set(editingModelKey<TRow>(), value),
@@ -136,6 +144,12 @@ function useEditing<TRow>(context: FeatureMountContext<TRow>): void {
     { immediate: true, flush: "sync" }
   );
 }
+/** The row is the table's own when the feature is written inside it. @public */
+export function editing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+export function editing<TRow>(
+  onCellEdit: NonNullable<TableEditingOptions<TRow>["onCellEdit"]>,
+  extras?: EditingOptions<TRow>
+): TableFeature<TRow>;
 export function editing<TRow>(
   onCellEdit: NonNullable<TableEditingOptions<TRow>["onCellEdit"]>,
   extras: EditingOptions<TRow> = {}
@@ -144,10 +158,17 @@ export function editing<TRow>(
   return {
     id: base.id,
     labels: base.labels,
+    contrast: base.contrast,
     apply: (input) => ({ ...base.apply?.(input), editingModel: useEditing }),
     requiredSlots: [EDITABLE_CELL],
   };
 }
+/** The row is the table's own when the feature is written inside it. @public */
+export function rowEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+export function rowEditing<TRow>(
+  onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>,
+  extras?: EditingOptions<TRow>
+): TableFeature<TRow>;
 export function rowEditing<TRow>(
   onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>,
   extras: EditingOptions<TRow> = {}
@@ -156,10 +177,17 @@ export function rowEditing<TRow>(
   return {
     id: base.id,
     labels: base.labels,
+    contrast: base.contrast,
     apply: (input) => ({ ...base.apply?.(input), editingModel: useEditing }),
     requiredSlots: [EDITABLE_CELL, ROW_EDIT_ACTIONS],
   };
 }
+/** The row is the table's own when the feature is written inside it. @public */
+export function batchEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+export function batchEditing<TRow>(
+  onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>,
+  extras?: EditingOptions<TRow>
+): TableFeature<TRow>;
 export function batchEditing<TRow>(
   onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>,
   extras: EditingOptions<TRow> = {}
@@ -168,6 +196,7 @@ export function batchEditing<TRow>(
   return {
     id: base.id,
     labels: base.labels,
+    contrast: base.contrast,
     apply: (input) => ({ ...base.apply?.(input), editingModel: useEditing }),
     requiredSlots: [EDITABLE_CELL, BATCH_EDIT_BAR],
   };
@@ -194,7 +223,7 @@ export function dirtyIndicators(): StaticTableFeature {
   return coreDirtyIndicators();
 }
 export function editHistory(
-  options: boolean | { readonly depth?: number } = true
+  options: boolean | EditHistoryOptions = true
 ): StaticTableFeature {
   return coreEditHistory(options);
 }
@@ -206,6 +235,7 @@ export type {
   RowEditActionsProps,
 } from "./editing/rowEditChrome";
 export * from "./editing/rowEditChrome";
+export { editingModelKey } from "./editing/rowEditor";
 export type { StaticTableFeature, TableFeature } from "./features/tableFeature";
 export type { EditingChromeModel } from "./layout/modelChannels";
 export {
@@ -213,7 +243,6 @@ export {
   editableCellSlotKey,
   editHistoryModelKey,
   editingChromeModelKey,
-  editingModelKey,
   rowEditActionsSlotKey,
 } from "./layout/modelChannels";
 export type { ExternalStoreOptions } from "./store";

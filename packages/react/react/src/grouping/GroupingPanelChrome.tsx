@@ -36,6 +36,8 @@ import {
 
 import { LiveRegion } from "../a11y/LiveRegion";
 import type { ColumnDef } from "../columnDef";
+import { MobileTarget } from "../kit/mobileTarget";
+import { keepFocusNear } from "../overlays/keepFocusNear";
 
 export type {
   GroupingPanelAggregationRemoveProps,
@@ -256,190 +258,197 @@ export function GroupingPanelChrome<TRow>({
         };
 
   return (
-    <Surface
-      label={labels.groupingPanel}
-      mobile={mobile}
-      dir={dir}
-      {...(mobile ? {} : ontoPanel())}
-      data-adapttable-part="grouping-panel"
-    >
-      {state.groupBy.map((key, index) => {
-        const label = byKey.has(key)
-          ? groupingColumnName(byKey.get(key)!)
-          : key;
-        return (
-          // Each boundary is drawn WITH the chip it sits before, inside one
-          // inline-flex row. Drawn beside the chips instead, the boundary
-          // before the first one floated off on its own — and dropping there
-          // is the only way to group by a new field FIRST.
-          <span
-            key={key}
-            data-adapttable-part="grouping-item"
-            style={{ display: "inline-flex", alignItems: "center" }}
-            {...(mobile ? {} : ontoChip(index))}
-          >
-            {!mobile ? (
-              <DropZone
-                label={labels.groupingDropColumns}
-                empty={false}
-                {...boundary(index)}
-                data-adapttable-part="grouping-drop-zone"
+    <MobileTarget.Provider value={mobile === true}>
+      <Surface
+        label={labels.groupingPanel}
+        mobile={mobile}
+        dir={dir}
+        {...(mobile ? {} : ontoPanel())}
+        data-adapttable-part="grouping-panel"
+      >
+        {state.groupBy.map((key, index) => {
+          const label = byKey.has(key)
+            ? groupingColumnName(byKey.get(key)!)
+            : key;
+          return (
+            // Each boundary is drawn WITH the chip it sits before, inside one
+            // inline-flex row. Drawn beside the chips instead, the boundary
+            // before the first one floated off on its own — and dropping there
+            // is the only way to group by a new field FIRST.
+            <span
+              key={key}
+              data-adapttable-part="grouping-item"
+              style={{ display: "inline-flex", alignItems: "center" }}
+              {...(mobile ? {} : ontoChip(index))}
+            >
+              {mobile ? null : (
+                <DropZone
+                  label={labels.groupingDropColumns}
+                  empty={false}
+                  {...boundary(index)}
+                  data-adapttable-part="grouping-drop-zone"
+                />
+              )}
+              <Chip
+                label={label}
+                level={index + 1}
+                dragProps={state.chipDragProps(key)}
+                keyboardProps={{
+                  ...state.chipKeyboardProps(key, label),
+                  // This render's labels, so the name and its language agree
+                  // the moment the locale changes.
+                  "aria-label": labels.moveGroupingColumn(label),
+                }}
+                onRemove={() => {
+                  keepFocusNear("grouping-panel");
+                  state.remove(key);
+                }}
+                removeLabel={labels.removeGroupingColumn(label)}
+                data-adapttable-part="grouping-chip"
               />
-            ) : null}
-            <Chip
-              label={label}
-              level={index + 1}
-              dragProps={state.chipDragProps(key)}
-              keyboardProps={{
-                ...state.chipKeyboardProps(key, label),
-                // This render's labels, so the name and its language agree
-                // the moment the locale changes.
-                "aria-label": labels.moveGroupingColumn(label),
-              }}
-              onRemove={() => state.remove(key)}
-              removeLabel={labels.removeGroupingColumn(label)}
-              data-adapttable-part="grouping-chip"
-            />
-            {!mobile && index === state.groupBy.length - 1 ? (
-              <DropZone
-                label={labels.groupingDropColumns}
-                empty={false}
-                {...boundary(index + 1)}
-                data-adapttable-part="grouping-drop-zone"
-              />
-            ) : null}
-          </span>
-        );
-      })}
-      {!mobile && state.groupBy.length === 0 ? (
-        <DropZone
-          label={labels.groupingDropColumns}
-          empty
-          dragging={drag !== undefined}
-          active={drag?.overIndex === 0}
-          dropProps={state.dropProps(0)}
-          data-adapttable-part="grouping-drop-zone"
-        />
-      ) : null}
-      <Select
-        label={labels.addGroupingColumn}
-        value=""
-        options={available}
-        onChange={state.add}
-        disabled={available.length === 0}
-        data-adapttable-part="grouping-add"
-      />
-      {/* Aggregations own the line under the grouping chips — never mixed
-          onto the chip row, even when the strip still has room. */}
-      {state.groupBy.length > 0 && (items.length > 0 || offered.length > 0) ? (
-        <fieldset
-          ref={aggregationsRef}
-          aria-label={labels.groupingAggregations}
-          data-adapttable-part="grouping-aggregations"
-          style={{
-            display: "flex",
-            flex: "1 0 100%",
-            width: "100%",
-            flexWrap: "wrap",
-            alignItems: "center",
-            gap: "0.5rem",
-            minWidth: 0,
-            minInlineSize: 0,
-            margin: 0,
-            padding: 0,
-            border: "none",
-          }}
-        >
-          {items.map((item) => {
-            const name = nameOf(item.columnKey);
-            return (
-              <span
-                key={item.columnKey}
-                data-adapttable-aggregation={item.columnKey}
-              >
-                <AggregationItem
-                  label={name}
-                  readOnly={!item.editable}
-                  readOnlyLabel={labels.groupingAggregationReadOnly}
-                  data-adapttable-part="grouping-aggregation-item"
-                >
-                  {item.editable ? (
-                    <>
-                      <Select
-                        label={labels.groupingAggregationFor(name)}
-                        value={item.operationId ?? ""}
-                        options={groupingAggregationOptions(item, labels)}
-                        onChange={(value) => {
-                          if (value === "") return;
-                          state.setAggregateOperation(item.columnKey, value);
-                        }}
-                        disabled={!state.canSetAggregates}
-                        data-adapttable-part="grouping-aggregation-operation"
-                      />
-                      <AggregationRemove
-                        label={labels.groupingRemoveAggregation(name)}
-                        onRemove={() => {
-                          pendingRemovalIndex.current = items.findIndex(
-                            (entry) => entry.columnKey === item.columnKey
-                          );
-                          state.removeAggregate(item.columnKey);
-                        }}
-                        data-adapttable-part="grouping-aggregation-remove"
-                      />
-                    </>
-                  ) : null}
-                </AggregationItem>
-              </span>
-            );
-          })}
-          <AggregationPicker
-            label={labels.groupingAddAggregation}
-            options={offered.map((candidate) => ({
-              value: candidate.columnKey,
-              label: nameOf(candidate.columnKey),
-              checked: candidate.active,
-            }))}
-            onToggle={(value, checked) => {
-              if (checked) {
-                state.addAggregate(value);
-                return;
-              }
-              pendingRemovalIndex.current = items.findIndex(
-                (entry) => entry.columnKey === value
-              );
-              state.removeAggregate(value);
-            }}
-            disabled={!state.canSetAggregates || offered.length === 0}
-            data-adapttable-part="grouping-aggregation-add"
+              {!mobile && index === state.groupBy.length - 1 ? (
+                <DropZone
+                  label={labels.groupingDropColumns}
+                  empty={false}
+                  {...boundary(index + 1)}
+                  data-adapttable-part="grouping-drop-zone"
+                />
+              ) : null}
+            </span>
+          );
+        })}
+        {!mobile && state.groupBy.length === 0 ? (
+          <DropZone
+            label={labels.groupingDropColumns}
+            empty
+            dragging={drag !== undefined}
+            active={drag?.overIndex === 0}
+            dropProps={state.dropProps(0)}
+            data-adapttable-part="grouping-drop-zone"
           />
-          {state.aggregations.hasDefaults && !state.aggregations.atDefaults ? (
-            <AggregationRestore
-              label={labels.groupingRestoreAggregations}
-              disabled={!state.canSetAggregates}
-              onRestore={state.restoreAggregateDefaults}
-              data-adapttable-part="grouping-aggregations-restore"
+        ) : null}
+        <Select
+          label={labels.addGroupingColumn}
+          value=""
+          options={available}
+          onChange={state.add}
+          disabled={available.length === 0}
+          data-adapttable-part="grouping-add"
+        />
+        {/* Aggregations own the line under the grouping chips — never mixed
+          onto the chip row, even when the strip still has room. */}
+        {state.groupBy.length > 0 &&
+        (items.length > 0 || offered.length > 0) ? (
+          <fieldset
+            ref={aggregationsRef}
+            aria-label={labels.groupingAggregations}
+            data-adapttable-part="grouping-aggregations"
+            style={{
+              display: "flex",
+              flex: "1 0 100%",
+              width: "100%",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "0.5rem",
+              minWidth: 0,
+              minInlineSize: 0,
+              margin: 0,
+              padding: 0,
+              border: "none",
+            }}
+          >
+            {items.map((item) => {
+              const name = nameOf(item.columnKey);
+              return (
+                <span
+                  key={item.columnKey}
+                  data-adapttable-aggregation={item.columnKey}
+                >
+                  <AggregationItem
+                    label={name}
+                    readOnly={!item.editable}
+                    readOnlyLabel={labels.groupingAggregationReadOnly}
+                    data-adapttable-part="grouping-aggregation-item"
+                  >
+                    {item.editable ? (
+                      <>
+                        <Select
+                          label={labels.groupingAggregationFor(name)}
+                          value={item.operationId ?? ""}
+                          options={groupingAggregationOptions(item, labels)}
+                          onChange={(value) => {
+                            if (value === "") return;
+                            state.setAggregateOperation(item.columnKey, value);
+                          }}
+                          disabled={!state.canSetAggregates}
+                          data-adapttable-part="grouping-aggregation-operation"
+                        />
+                        <AggregationRemove
+                          label={labels.groupingRemoveAggregation(name)}
+                          onRemove={() => {
+                            pendingRemovalIndex.current = items.findIndex(
+                              (entry) => entry.columnKey === item.columnKey
+                            );
+                            state.removeAggregate(item.columnKey);
+                          }}
+                          data-adapttable-part="grouping-aggregation-remove"
+                        />
+                      </>
+                    ) : null}
+                  </AggregationItem>
+                </span>
+              );
+            })}
+            <AggregationPicker
+              label={labels.groupingAddAggregation}
+              options={offered.map((candidate) => ({
+                value: candidate.columnKey,
+                label: nameOf(candidate.columnKey),
+                checked: candidate.active,
+              }))}
+              onToggle={(value, checked) => {
+                if (checked) {
+                  state.addAggregate(value);
+                  return;
+                }
+                pendingRemovalIndex.current = items.findIndex(
+                  (entry) => entry.columnKey === value
+                );
+                state.removeAggregate(value);
+              }}
+              disabled={!state.canSetAggregates || offered.length === 0}
+              data-adapttable-part="grouping-aggregation-add"
             />
-          ) : null}
-        </fieldset>
-      ) : null}
-      <LiveRegion part="grouping-announcer" statusRole={false}>
-        {announcement}
-      </LiveRegion>
-      {/* The way out of a grouping, on a line of its own: a target squeezed in
+            {state.aggregations.hasDefaults &&
+            !state.aggregations.atDefaults ? (
+              <AggregationRestore
+                label={labels.groupingRestoreAggregations}
+                disabled={!state.canSetAggregates}
+                onRestore={state.restoreAggregateDefaults}
+                data-adapttable-part="grouping-aggregations-restore"
+              />
+            ) : null}
+          </fieldset>
+        ) : null}
+        <LiveRegion part="grouping-announcer" statusRole={false}>
+          {announcement}
+        </LiveRegion>
+        {/* The way out of a grouping, on a line of its own: a target squeezed in
           beside the chips is one a reader never finds. It exists only while a
           chip is in the air, so it takes the line BELOW them — a line that
           appears above the chips moves the one under the pointer, and a drag
           whose source is pulled away the instant it starts never begins. */}
-      {drag?.source === "chip" ? (
-        <span style={{ display: "flex", flex: "1 0 100%", width: "100%" }}>
-          <RemoveZone
-            label={labels.groupingDropToRemove}
-            active={drag.overRemove === true}
-            dropProps={state.removeDropProps()}
-            data-adapttable-part="grouping-remove-zone"
-          />
-        </span>
-      ) : null}
-    </Surface>
+        {drag?.source === "chip" ? (
+          <span style={{ display: "flex", flex: "1 0 100%", width: "100%" }}>
+            <RemoveZone
+              label={labels.groupingDropToRemove}
+              active={drag.overRemove === true}
+              dropProps={state.removeDropProps()}
+              data-adapttable-part="grouping-remove-zone"
+            />
+          </span>
+        ) : null}
+      </Surface>
+    </MobileTarget.Provider>
   );
 }

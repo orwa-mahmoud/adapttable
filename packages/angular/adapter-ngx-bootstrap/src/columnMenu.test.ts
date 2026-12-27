@@ -1,4 +1,5 @@
 import type { ColumnDef, ColumnLayoutState } from "@adapttable/angular";
+import { columnLayout } from "@adapttable/ngx-bootstrap/column-layout";
 import { columnMenu } from "@adapttable/ngx-bootstrap/column-menu";
 import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
@@ -44,7 +45,6 @@ const COLUMNS: ColumnDef<City>[] = [
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [features]="features"
       [forceMobile]="false"
       (columnLayoutChange)="layouts.push($event)"
@@ -72,7 +72,6 @@ class Host {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
     />
   `,
@@ -186,6 +185,12 @@ describe("the unstyled Angular Columns menu", () => {
     ).toEqual(["Name", "Country", "Population"]);
     const search = part<HTMLInputElement>("column-menu-search")!;
     expect(search.closest("[data-ngx-bootstrap-overlay]")).not.toBeNull();
+    // A fullscreen table shows what its root holds and nothing beside it.
+    expect(
+      search
+        .closest("[data-ngx-bootstrap-overlay]")
+        ?.closest('[data-adapttable-part="root"]')
+    ).toBeTruthy();
     const documentKeydown = vi.fn();
     document.addEventListener("keydown", documentKeydown);
     expect(pressEscapeFrom(search).defaultPrevented).toBe(true);
@@ -276,14 +281,15 @@ describe("a controlled column layout", () => {
         [data]="data"
         [columns]="columns"
         [rowKey]="rowKey"
-        [urlSync]="false"
         [forceMobile]="false"
         [columnLayout]="layout()"
+        [features]="features"
         (columnLayoutChange)="layout.set($event)"
       />
     `,
   })
   class Controlled {
+    readonly features = [columnLayout()];
     readonly data = CITIES;
     readonly columns = COLUMNS;
     readonly rowKey = (row: City) => row.id;

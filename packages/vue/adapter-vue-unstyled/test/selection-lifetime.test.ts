@@ -25,7 +25,6 @@ it("retires retained native selection controls while a table is suspended and af
         columns: [{ key: "id" }],
         rowKey: (row) => row.id,
         forceMobile: false,
-        urlSync: false,
       })
   );
   const view = mountNative(() =>
@@ -81,7 +80,6 @@ it("retires removed row controls and lets the current header select a replacemen
       columns: [{ key: "id" }],
       rowKey: (row) => row.id,
       forceMobile: false,
-      urlSync: false,
     })
   );
   await tick();
@@ -120,7 +118,6 @@ it("does not mutate retained selection state while its controls are unavailable"
       columns: [{ key: "id" }],
       rowKey: (row) => row.id,
       forceMobile: false,
-      urlSync: false,
     })
   );
   await tick();

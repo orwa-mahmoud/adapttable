@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { DataTable } from "./DataTable";
 import { filters } from "./filters";
 import { headerFilters } from "./header-filters";
+import { urlState } from "./url-state";
 
 interface Invoice {
   id: string;
@@ -72,7 +73,7 @@ describe("external filters", () => {
         data={ROWS}
         columns={COLUMNS}
         rowKey={(row) => row.id}
-        urlSync={false}
+
         features={[filters<Invoice>([STATUS, TEAM])]}
       />
     );
@@ -88,7 +89,7 @@ describe("external filters", () => {
         data={ROWS}
         columns={COLUMNS}
         rowKey={(row) => row.id}
-        urlSync={false}
+
         features={[filters<Invoice>([STATUS, TEAM]), headerFilters()]}
       />
     );
@@ -110,7 +111,7 @@ describe("external filters", () => {
         data={ROWS}
         columns={COLUMNS}
         rowKey={(row) => row.id}
-        urlSync={false}
+
         features={[
           filters<Invoice>([{ ...STATUS }, { ...TEAM, external: true }]),
         ]}
@@ -126,8 +127,8 @@ describe("external filters", () => {
         data={ROWS}
         columns={COLUMNS}
         rowKey={(row) => row.id}
-        urlAdapter={adapter}
-        features={[filters<Invoice>([STATUS, TEAM])]}
+
+        features={[urlState({ adapter }), filters<Invoice>([STATUS, TEAM])]}
       />
     );
     const rowIds = () =>

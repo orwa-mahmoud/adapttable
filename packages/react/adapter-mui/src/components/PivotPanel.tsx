@@ -1,8 +1,8 @@
 /** The pivot configuration panel, in MUI. */
 import {
+  createPivotField,
   type PivotAddProps,
   type PivotAggProps,
-  type PivotFieldProps,
   PivotPanelChrome,
   type PivotPanelChromeProps,
   type PivotPanelSlots,
@@ -58,61 +58,28 @@ const slots: PivotPanelSlots = {
       {children}
     </Stack>
   ),
-  Field: ({
-    label,
-    onMoveUp,
-    onMoveDown,
-    onRemove,
-    moveUpLabel,
-    moveDownLabel,
-    removeLabel,
-    aggregation,
-    ...rest
-  }: PivotFieldProps) => (
-    // A panel is as often in a sidebar as in a page, so the row wraps rather
-    // than squeezing: a field name and an aggregation that shrink to "s…" say
-    // less than the same controls on two lines.
-    <Stack
-      direction="row"
-      spacing={0.5}
-      useFlexGap
-      sx={{ alignItems: "center", flexWrap: "wrap", minWidth: 0 }}
-      {...rest}
-    >
-      <Typography variant="body2" sx={{ flex: "1 1 auto", minWidth: 0 }}>
-        {label}
-      </Typography>
-      {aggregation}
-      {/* Glyph-only controls are MUI's IconButton, not a text Button held to
-          its 64px minimum: three of those and an aggregation do not fit a
-          sidebar, and the field they belong to is what gets squeezed. */}
-      <IconButton
-        size="small"
-        sx={NO_SHRINK}
-        aria-label={`${moveUpLabel}: ${label}`}
-        disabled={!onMoveUp}
-        onClick={onMoveUp}
+  Field: /* @__PURE__ */ createPivotField(
+    ({ label, children, ...rest }) => (
+      // A panel is as often in a sidebar as in a page, so the row wraps rather
+      // than squeezing: a field name and an aggregation that shrink to "s…" say
+      // less than the same controls on two lines.
+      <Stack
+        direction="row"
+        spacing={0.5}
+        useFlexGap
+        sx={{ alignItems: "center", flexWrap: "wrap", minWidth: 0 }}
+        {...rest}
       >
-        {"↑"}
-      </IconButton>
-      <IconButton
-        size="small"
-        sx={NO_SHRINK}
-        aria-label={`${moveDownLabel}: ${label}`}
-        disabled={!onMoveDown}
-        onClick={onMoveDown}
-      >
-        {"↓"}
-      </IconButton>
-      <IconButton
-        size="small"
-        sx={NO_SHRINK}
-        aria-label={`${removeLabel}: ${label}`}
-        onClick={onRemove}
-      >
-        {"✕"}
-      </IconButton>
-    </Stack>
+        <Typography variant="body2" sx={{ flex: "1 1 auto", minWidth: 0 }}>
+          {label}
+        </Typography>
+        {children}
+      </Stack>
+    ),
+    // Glyph-only controls are MUI's IconButton, not a text Button held to its
+    // 64px minimum: three of those and an aggregation do not fit a sidebar, and
+    // the field they belong to is what gets squeezed.
+    (props) => <IconButton size="small" sx={NO_SHRINK} {...props} />
   ),
   Add: ({ label, options, onAdd }: PivotAddProps) => (
     <TextField
@@ -133,7 +100,7 @@ const slots: PivotPanelSlots = {
       ))}
     </TextField>
   ),
-  Agg: ({ label, value, options, onChange }: PivotAggProps) => (
+  Agg: ({ label, value, options, optionLabels, onChange }: PivotAggProps) => (
     <TextField
       select
       size="small"
@@ -146,7 +113,7 @@ const slots: PivotPanelSlots = {
     >
       {options.map((option) => (
         <MenuItem key={option} value={option}>
-          {option}
+          {optionLabels?.[option] ?? option}
         </MenuItem>
       ))}
     </TextField>

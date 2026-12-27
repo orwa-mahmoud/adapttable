@@ -1,18 +1,35 @@
-import { Skeleton, Table } from "antd";
+import { featureSlotKey, loadingLineWidth } from "@adapttable/react/adapter";
+import { Card, Flex, Skeleton, Table } from "antd";
 
 import { SR_ONLY } from "./srOnly";
 
-function skeletonLineWidth(isActions: boolean, index: number): string {
-  if (isActions) return "72px";
-  if (index === 0) return "70%";
-  return "55%";
-}
+/** The width of the placeholder line of a row's actions. */
+export const ACTIONS_LINE_WIDTH = "72px";
 
 function skeletonWidth(index: number, total: number): string {
   if (index === 0) return "34%";
   if (index === total - 1) return "12%";
   return `${Math.max(12, Math.floor(72 / Math.max(total - 2, 1)))}%`;
 }
+
+/** What the placeholder rows of a table that keeps its header are drawn from. */
+export interface LoadingRowsProps {
+  readonly columnCount: number;
+  readonly rowCount: number;
+  readonly loadingLabel: string;
+  readonly hasActions: boolean;
+}
+
+/** Placeholder rows under a header that stays, which header filters bring. */
+export const LOADING_ROWS = /* @__PURE__ */ featureSlotKey<LoadingRowsProps>(
+  "antd-loading-rows",
+  { single: true }
+);
+
+/** One placeholder line. */
+export const line = (width: string) => (
+  <Skeleton.Input active size="small" style={{ width }} />
+);
 
 export function SkeletonTable({
   columnCount,
@@ -36,16 +53,12 @@ export function SkeletonTable({
   const skeletonColumns = Array.from({ length: totalColumns }, (_, i) => {
     const isActions = Boolean(hasActions && i === totalColumns - 1);
     const width = isActions ? "96px" : skeletonWidth(i, dataColumns);
-    const lineWidth = skeletonLineWidth(isActions, i);
+    const lineWidth = isActions ? ACTIONS_LINE_WIDTH : loadingLineWidth(i);
     return {
       key: `skeleton-${i}`,
       width,
-      title: (
-        <Skeleton.Input active size="small" style={{ width: lineWidth }} />
-      ),
-      render: () => (
-        <Skeleton.Input active size="small" style={{ width: lineWidth }} />
-      ),
+      title: line(lineWidth),
+      render: () => line(lineWidth),
     };
   });
   const rows = Array.from({ length: rowCount }, (_, i) => ({
@@ -60,15 +73,17 @@ export function SkeletonTable({
       data-adapttable-part="loading"
     >
       {mobile ? (
-        <div data-adapttable-part="loading-cards">
+        <Flex vertical gap="small" data-adapttable-part="loading-cards">
           {cards.map((row) => (
-            <div key={row} data-adapttable-part="loading-card">
-              {skeletonColumns.slice(0, 4).map((column) => (
-                <div key={column.key}>{column.render()}</div>
-              ))}
-            </div>
+            <Card key={row} size="small" data-adapttable-part="loading-card">
+              <Flex vertical gap="small">
+                {skeletonColumns.slice(0, 4).map((column) => (
+                  <div key={column.key}>{column.render()}</div>
+                ))}
+              </Flex>
+            </Card>
           ))}
-        </div>
+        </Flex>
       ) : (
         <div data-adapttable-part="loading-table">
           <Table

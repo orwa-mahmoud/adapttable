@@ -9,6 +9,7 @@
  * own `TReorder`, so a React kit and an Angular kit fill the same shapes with
  * their own types.
  */
+import type { CssProperties } from "../contracts/cssProperties";
 import type { RowCallback } from "../contracts/rowCallback";
 import { featureStateKey } from "../features/featureKeys";
 import type { TableRuntimeView } from "../features/tableRuntime";
@@ -302,13 +303,17 @@ export interface RowReorderState<
   confirmMove: () => void;
   /** Cancel the move shown by the kit confirmation surface. */
   cancelMove: () => void;
-  /** Indicator attributes for a row. */
+  /**
+   * Indicator attributes for a row, and the paint a binding draws them with:
+   * the lifted row fades and the drop edge is a line.
+   */
   rowAttrs: (
     rowId: string,
     localIndex: number
   ) => {
     "data-dragging"?: "";
     "data-drop"?: RowDropPosition;
+    style?: CssProperties;
   };
   /**
    * The drop target under a drag, current on every hover. When present,

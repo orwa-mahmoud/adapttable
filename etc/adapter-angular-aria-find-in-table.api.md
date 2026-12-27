@@ -7,7 +7,7 @@
 import { AdaptTableFeature } from '@adapttable/angular';
 import { FindBarProps } from '@adapttable/angular/adapter';
 import { FindBarSlots } from '@adapttable/angular/adapter';
-import { FindButtonProps } from '@adapttable/angular/adapter';
+import { FindButtonSlotProps } from '@adapttable/angular/adapter';
 import { FindInTableState } from '@adapttable/angular';
 import { FindSearchProps } from '@adapttable/angular/adapter';
 import * as i0 from '@angular/core';
@@ -33,8 +33,6 @@ export class AdaptFindBar {
 
 // @internal
 export class AdaptFindSearch {
-    constructor();
-    protected changed(event: Event): void;
     readonly props: InputSignal<FindSearchProps<KeyboardEvent>>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptFindSearch, "adapt-find-search", never, {
@@ -50,8 +48,7 @@ export class AdaptFindSearch {
 
 // @internal
 export class AdaptFindStep {
-    protected glyph(): string;
-    readonly props: InputSignal<FindButtonProps>;
+    readonly props: InputSignal<FindButtonSlotProps>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptFindStep, "adapt-find-step", never, {
         "props": {

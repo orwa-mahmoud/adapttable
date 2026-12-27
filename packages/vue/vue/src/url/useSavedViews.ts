@@ -34,6 +34,11 @@ export interface UseSavedViewsOptions extends SavedViewsControllerOptions {
 export interface UseSavedViewsResult {
   readonly views: ComputedRef<readonly SavedView[]>;
   readonly defaultView: ComputedRef<SavedView | undefined>;
+  /**
+   * Why the last change was not kept, or the list did not load. Absent again
+   * after the next change that is kept, or a load that succeeds.
+   */
+  readonly error: ComputedRef<unknown>;
   readonly save: (name: string) => void;
   readonly apply: (name: string) => void;
   readonly remove: (name: string) => void;
@@ -186,6 +191,7 @@ export function useSavedViews(
   return {
     views: computed(() => snapshot.value.views),
     defaultView: computed(() => snapshot.value.defaultView),
+    error: computed(() => snapshot.value.error),
     save: (name: string): void =>
       run(() => {
         const trimmed = name.trim();

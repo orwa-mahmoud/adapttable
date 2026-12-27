@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { scheduleTick, useElementRef } from "@adapttable/vue/adapter";
+import {
+  type KitInputProps,
+  scheduleTick,
+  useElementRef,
+} from "@adapttable/vue/adapter";
 import {
   type ComponentPublicInstance,
   computed,
-  type CSSProperties,
   shallowRef,
   useAttrs,
 } from "vue";
@@ -17,23 +20,12 @@ const {
   disabled = false,
   inputStyle = undefined,
   inputRef = undefined,
+  inputClass = undefined,
   ...props
-} = defineProps<{
-  value: string;
-  type?:
-    | "text"
-    | "search"
-    | "number"
-    | "date"
-    | "datetime-local"
-    | "time"
-    | "email"
-    | "url"
-    | "tel"
-    | "textarea";
-  disabled?: boolean;
-  inputStyle?: CSSProperties;
-  inputRef?: (element: HTMLInputElement | HTMLTextAreaElement | null) => void;
+} = defineProps<KitInputProps>();
+defineSlots<{
+  /** Drawn inside the field, before the text, by Vuestic UI's own slot. */
+  prependInner?: () => unknown;
 }>();
 const emit = defineEmits<{ change: [value: string] }>();
 const attrs = useAttrs();
@@ -77,6 +69,8 @@ const hostAttrs = computed((): Record<string, unknown> => {
   return {
     ...host,
     style: [attrs.style, inputStyle],
+    // Vuestic UI's text input takes the native field's class as a prop.
+    ...(kitNamesField && inputClass ? { inputClass } : {}),
     ...(kitNamesField
       ? {
           inputAriaLabel: text(attrs["aria-label"]) ?? "",
@@ -143,5 +137,9 @@ defineExpose({ input, focus: () => input.value?.focus() });
 
 <template>
   <VaTextarea v-if="type === 'textarea'" :ref="setControl" v-bind="hostAttrs" />
-  <VaInput v-else :ref="setControl" v-bind="hostAttrs" :type="type" />
+  <VaInput v-else :ref="setControl" v-bind="hostAttrs" :type="type">
+    <template v-if="$slots.prependInner" #prependInner>
+      <slot name="prependInner" />
+    </template>
+  </VaInput>
 </template>

@@ -4,14 +4,21 @@ import {
   type ExportCsvOptions,
 } from "@adapttable/angular";
 import { type ExportTable } from "@adapttable/angular/adapter";
+import { buildFormulaColumns } from "@adapttable/angular/formula";
+import { type ExportPayload } from "@adapttable/core";
 import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
+import { pdfWriter } from "@adapttable/core/pdf";
 import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect, vi } from "vitest";
 
+import {
+  drawnText,
+  latinTestFont,
+} from "../../../../../shared/core/src/export/testPdf";
 import { type AngularKitUnderTest, isChecked } from "../kit";
 
 /**
@@ -60,17 +67,17 @@ export function exportPrintTests(
       imports: [AdaptDataTable],
       template: `<adapt-data-table
         [data]="rows()"
-        [columns]="columns"
+        [columns]="columnsOf()"
         [rowKey]="rowKey"
         [features]="features()"
         [defaults]="{ limit: 2, page: page() }"
         [defaultColumnLayout]="{ hidden: hidden() }"
         [summaryRow]="summary()"
-        [urlSync]="false"
-        [forceMobile]="false"
+        [forceMobile]="mobile()"
       />`,
     })
     class ExportTableHost {
+      readonly mobile = input(false);
       readonly rows = input<readonly ExportCity[]>(EXPORT_CITIES);
       readonly features = input<readonly AdaptTableFeature[]>([]);
       readonly hidden = input<readonly string[]>([]);
@@ -81,9 +88,21 @@ export function exportPrintTests(
           ) => Partial<Record<string, string | number>>)
         | undefined
       >();
-      readonly columns = EXPORT_COLUMNS;
+      readonly columnsOf = input(EXPORT_COLUMNS);
       readonly rowKey = (row: ExportCity) => row.id;
     }
+    // The phone-only column comes first, so a rectangle read against the wrong
+    // list is off by one.
+    const DEVICE_COLUMNS: ColumnDef<ExportCity>[] = [
+      {
+        key: "id",
+        header: "Code",
+        accessor: (row) => row.id,
+        hideOnDesktop: true,
+      },
+      EXPORT_COLUMNS[0]!,
+      { ...EXPORT_COLUMNS[1]!, hideOnMobile: true },
+    ];
 
     async function mountExport(
       options: ExportCsvOptions<ExportCity>,
@@ -91,6 +110,8 @@ export function exportPrintTests(
       inputs: {
         rows?: readonly ExportCity[];
         hidden?: readonly string[];
+        columnsOf?: ColumnDef<ExportCity>[];
+        mobile?: boolean;
         page?: number;
         summary?: (
           rows: readonly ExportCity[]
@@ -150,6 +171,43 @@ export function exportPrintTests(
       };
     }
 
+    describe("a long export through the table", () => {
+      it("says why it failed, runs it again and offers the file", async () => {
+        const warn = vi
+          .spyOn(console, "warn")
+          .mockImplementation(() => undefined);
+        const onExportAll = vi
+          .fn<() => Promise<{ url: string }>>()
+          .mockRejectedValueOnce(new Error("The report server is busy"))
+          .mockResolvedValueOnce({ url: "https://example.test/cities.csv" });
+        const { element, one, settle } = await mountExport({
+          scope: "all",
+          onExportAll,
+        });
+        const text = (name: string) =>
+          element.querySelector(kitSelector(name))?.textContent ?? "";
+        one<HTMLButtonElement>("export-csv-button").click();
+        await vi.waitFor(async () => {
+          await settle();
+          expect(text("export-progress-message")).toContain(
+            "The report server is busy"
+          );
+        });
+        expect(warn).toHaveBeenCalled();
+        one<HTMLButtonElement>("export-progress-retry").click();
+        await vi.waitFor(async () => {
+          await settle();
+          expect(
+            one<HTMLAnchorElement>("export-progress-download").getAttribute(
+              "href"
+            )
+          ).toBe("https://example.test/cities.csv");
+        });
+        expect(text("export-progress-message")).not.toContain("busy");
+        expect(onExportAll).toHaveBeenCalledTimes(2);
+      });
+    });
+
     describe("the table export context", () => {
       it("includes hidden columns in an explicitly all-column file", async () => {
         const mounted = await mountExport({ columns: "all" }, [columnMenu()], {
@@ -166,6 +224,41 @@ export function exportPrintTests(
           ["Dubai", "UAE"],
           ["Amman", "Jordan"],
         ]);
+      });
+
+      it.each([true, false])(
+        "writes the columns one layout hides, on a phone: %s",
+        async (mobile) => {
+          const mounted = await mountExport({}, [], {
+            columnsOf: DEVICE_COLUMNS,
+            mobile,
+          });
+          const table = await mounted.download();
+          expect(table.headers).toEqual(["Code", "Name", "Country"]);
+          expect(table.rows[0]).toEqual(["1", "Dubai", "UAE"]);
+        }
+      );
+
+      it("reads a range against the columns on screen", async () => {
+        const mounted = await mountExport(
+          { scope: "range" },
+          [cellNavigation()],
+          { columnsOf: DEVICE_COLUMNS }
+        );
+        const first = mounted.one<HTMLElement>("cell");
+        first.focus();
+        await mounted.settle();
+        first.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "ArrowDown",
+            shiftKey: true,
+            bubbles: true,
+          })
+        );
+        await mounted.settle();
+        const table = await mounted.download();
+        expect(table.headers).toEqual(["Name"]);
+        expect(table.rows).toEqual([["Dubai"], ["Amman"]]);
       });
 
       it("exports a keyboard range from a nonzero page", async () => {
@@ -422,6 +515,150 @@ export function exportPrintTests(
     afterEach(() => {
       document.body.replaceChildren();
       vi.unstubAllGlobals();
+    });
+
+    interface Member {
+      id: string;
+      age: number;
+      active: boolean;
+    }
+
+    @Component({
+      selector: "state-word",
+      template: `{{ value() ? "on" : "off" }}`,
+    })
+    class StateWord {
+      readonly value = input<unknown>();
+    }
+
+    @Component({
+      imports: [AdaptDataTable],
+      template: `<adapt-data-table
+        [data]="rows"
+        [columns]="columns"
+        [rowKey]="rowKey"
+        [features]="features"
+        [forceMobile]="false"
+      />`,
+    })
+    class TypedHost {
+      readonly tables: ExportTable[] = [];
+      readonly rows: Member[] = [
+        { id: "1", age: 36, active: true },
+        { id: "2", age: 45, active: false },
+      ];
+      readonly columns: ColumnDef<Member>[] = [
+        { key: "age" },
+        { key: "active", cell: StateWord },
+      ];
+      readonly rowKey = (row: Member) => row.id;
+      readonly features = [
+        exportCsv<Member>({
+          writer: {
+            extension: "csv",
+            build: ({ table }) => {
+              this.tables.push(table);
+              return {
+                text: "export",
+                parts: ["export"],
+                mimeType: "text/plain",
+              };
+            },
+          },
+        }),
+      ];
+    }
+
+    it("gives the file and a cell component the value of a key column", async () => {
+      vi.stubGlobal("URL", {
+        ...URL,
+        createObjectURL: () => "blob:export",
+        revokeObjectURL: () => undefined,
+      });
+      vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+        () => undefined
+      );
+      const fixture = TestBed.createComponent(TypedHost);
+      const element = fixture.nativeElement as HTMLElement;
+      document.body.append(element);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      expect(
+        [...element.querySelectorAll(kitSelector("cell"))].map((cell) =>
+          cell.textContent?.trim()
+        )
+      ).toEqual(["36", "on", "45", "off"]);
+      element
+        .querySelector<HTMLButtonElement>(kitSelector("export-csv-button"))!
+        .click();
+      const { tables } = fixture.componentInstance;
+      await vi.waitFor(() => expect(tables).toHaveLength(1));
+      expect(tables[0]!.rows).toEqual([
+        [36, true],
+        [45, false],
+      ]);
+    });
+
+    interface Priced {
+      id: string;
+      name: string;
+      price: number;
+    }
+
+    @Component({
+      imports: [AdaptDataTable],
+      template: `<adapt-data-table
+        [data]="rows"
+        [columns]="columns"
+        [rowKey]="rowKey"
+        [features]="features"
+        [forceMobile]="false"
+      />`,
+    })
+    class RtlPdfHost {
+      readonly files: ExportPayload[] = [];
+      readonly rows: Priced[] = [{ id: "1", name: "Person 3", price: 505.25 }];
+      readonly columns: ColumnDef<Priced>[] = [
+        { key: "name" },
+        ...buildFormulaColumns<Priced>([
+          { key: "unitTotal", formula: "=price * 2" },
+        ]).columns,
+      ];
+      readonly rowKey = (row: Priced) => row.id;
+      readonly features = [
+        exportCsv<Priced>({
+          writer: pdfWriter({ font: latinTestFont(), direction: "rtl" }),
+          onAfterExport: ({ file }) => {
+            this.files.push(file);
+          },
+        }),
+      ];
+    }
+
+    it("names a formula column in words and writes numbers forwards in a right-to-left PDF", async () => {
+      vi.stubGlobal("URL", {
+        ...URL,
+        createObjectURL: () => "blob:rtl",
+        revokeObjectURL: () => undefined,
+      });
+      vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+        () => undefined
+      );
+      const fixture = TestBed.createComponent(RtlPdfHost);
+      const element = fixture.nativeElement as HTMLElement;
+      document.body.append(element);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      expect(element.querySelector("thead")?.textContent).toContain(
+        "Unit Total"
+      );
+      element
+        .querySelector<HTMLButtonElement>(kitSelector("export-csv-button"))!
+        .click();
+      const { files } = fixture.componentInstance;
+      await vi.waitFor(() => expect(files).toHaveLength(1));
+      for (const text of ["Unit Total", "Person 3", "1010.5"])
+        expect(drawnText(files[0]!.parts[0], text)).toBe(text);
     });
   });
 }

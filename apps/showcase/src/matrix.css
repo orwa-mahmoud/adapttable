@@ -274,6 +274,134 @@
 .mx-demo > .hint-row:first-child {
   border-radius: var(--r-lg) var(--r-lg) 0 0;
 }
+/* The line under a table where the page says what the host received. It
+   closes the box, with the box's own gutter. */
+.mx-demo > [data-demo-log] {
+  display: flex;
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-block-start: 1px solid var(--page-border-soft);
+}
+
+/* ---------- the phone preview ---------- */
+/* A table drawn as phone cards on a wider screen stands in a phone-sized
+   frame (`.phone-frame`, in `styles.css`). Three layouts follow the width:
+
+     up to 480px   the screen is the phone, so the frame is not drawn;
+     from 481px    the switches run across the top and the phone stands on a
+                   tinted stage, with the host's line as its caption;
+     from 900px    the switches move into a column beside the stage and stay
+                   in view while the cards scroll past.
+
+   The frame is matched as a child of the body, so the rows a table adds and
+   removes while it scrolls never ask the browser to match these rules again. */
+@media (min-width: 481px) {
+  .mx-demo:has(> .mx-demo__body > .phone-frame) {
+    background: var(--page-surface-2);
+  }
+  .mx-demo:has(> .mx-demo__body > .phone-frame) > .hint-row {
+    border-radius: calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0;
+    background: var(--page-surface);
+  }
+  .mx-demo:has(> .mx-demo__body > .phone-frame) > .mx-demo__body {
+    padding-block: var(--sp-5);
+  }
+  .mx-demo__body > .phone-frame {
+    box-shadow: var(--shadow-lift);
+  }
+  .mx-demo:has(> .mx-demo__body > .phone-frame) > [data-demo-log] {
+    justify-content: center;
+    padding-block: 0 var(--sp-5);
+    border-block-start: 0;
+    text-align: center;
+  }
+}
+
+@media (min-width: 900px) {
+  .mx-demo:has(> .mx-demo__body > .phone-frame) {
+    display: grid;
+    grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);
+    grid-template-rows: 1fr auto;
+    grid-template-areas:
+      "switches stage"
+      "switches caption";
+  }
+  /* The column's surface, as tall as the box however short its switches are. */
+  .mx-demo:has(> .mx-demo__body > .phone-frame)::before {
+    content: "";
+    grid-area: switches;
+    border-inline-end: 1px solid var(--page-border);
+    border-start-start-radius: calc(var(--r-lg) - 1px);
+    border-end-start-radius: calc(var(--r-lg) - 1px);
+    background: var(--page-surface);
+  }
+  .mx-demo:has(> .mx-demo__body > .phone-frame) > .hint-row {
+    grid-area: switches;
+    align-self: start;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: var(--sp-4);
+    min-inline-size: 0;
+    padding: var(--sp-5);
+    border-block-end: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .mx-demo:has(> .mx-demo__body > .phone-frame) > .mx-demo__body {
+    grid-area: stage;
+  }
+  .mx-demo:has(> .mx-demo__body > .phone-frame) > [data-demo-log] {
+    grid-area: caption;
+  }
+
+  /* Each group of switches fills the column and wraps inside it. */
+  .mx-demo:has(> .mx-demo__body > .phone-frame) > .hint-row > .seg {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .mx-demo:has(> .mx-demo__body > .phone-frame) > .hint-row .seg__btn {
+    justify-content: center;
+  }
+  .mx-demo:has(> .mx-demo__body > .phone-frame) > .hint-row > .seg > .seg__btn {
+    flex: 1 1 auto;
+  }
+  /* A group's name is only its accessible name while the groups share a row.
+     In the column it is drawn above the group, from that same name. The empty
+     alternative text keeps a screen reader from hearing it a second time. */
+  .mx-demo:has(> .mx-demo__body > .phone-frame) > .hint-row > .seg[aria-label] {
+    position: relative;
+    margin-block-start: calc(var(--fs-micro) * 1.5 + var(--sp-2));
+  }
+  .mx-demo:has(> .mx-demo__body > .phone-frame)
+    > .hint-row
+    > .seg[aria-label]::before {
+    content: attr(aria-label) / "";
+    position: absolute;
+    inset-block-end: calc(100% + var(--sp-2));
+    inset-inline-start: 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: var(--track-key);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ink-2);
+  }
+  /* A hint that wraps keeps its mark on the first line. */
+  .mx-demo:has(> .mx-demo__body > .phone-frame) > .hint-row > .hint {
+    align-items: baseline;
+  }
+}
+
+/* The switches follow the reader down the cards on a screen tall enough to
+   hold them all; 80px clears the page's sticky bar. */
+@media (min-width: 900px) and (min-height: 640px) {
+  .mx-demo:has(> .mx-demo__body > .phone-frame) > .hint-row {
+    position: sticky;
+    inset-block-start: 80px;
+  }
+}
 
 /* A panel beside a table. The panel column takes only the width its own
    card needs — a saved-views list is as wide as its longest view name, and

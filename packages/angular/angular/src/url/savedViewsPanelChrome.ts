@@ -19,6 +19,7 @@ import {
   SAVED_VIEW_LABELS,
   type SavedViewRowControlModel,
   savedViewRowControls,
+  savedViewsErrorText,
 } from "@adapttable/core/binding";
 import { NgTemplateOutlet } from "@angular/common";
 import {
@@ -27,6 +28,7 @@ import {
   computed,
   DestroyRef,
   inject,
+  Injector,
   input,
   signal,
   TemplateRef,
@@ -35,6 +37,7 @@ import {
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
+import { keepFocusNear } from "../focus/keepFocusNear";
 
 const SAVED_VIEW_GROUPS = [SAVED_VIEW_LABELS] as const;
 
@@ -62,7 +65,7 @@ const ROW_LAYOUT: SavedViewsRowLayout = {
     flexWrap: "nowrap",
     alignItems: "center",
     gap: "6px",
-    flex: "1 1 9rem",
+    flex: "1 1 12rem",
     minWidth: "0",
   },
   controls: {
@@ -227,6 +230,14 @@ export class AdaptSavedViewsRowChrome {
       @for (row of rows(); track row.viewName) {
         <adapt-saved-views-row-chrome [row]="row" [slots]="slots()" />
       }
+      @if (errorProps(); as props) {
+        <div role="alert" data-adapttable-part="views-error">
+          <ng-container
+            [adaptControl]="slots().Empty"
+            [adaptControlProps]="props"
+          />
+        </div>
+      }
     </ng-template>
     <ng-template #footerTpl>
       @if (footerNode(); as node) {
@@ -269,8 +280,16 @@ export class AdaptSavedViewsPanelChrome {
   /** A note under the list. A string, or a template the host fills. */
   readonly footer = input<TemplateRef<unknown> | string>();
 
+  /**
+   * The `error` of `injectSavedViews`. While there is one, a line under the
+   * views says they could not be updated; the reason itself is never shown.
+   */
+  readonly error = input<unknown>();
+
   /** Class on the card. */
   readonly className = input<string>();
+
+  private readonly injector = inject(Injector);
 
   private readonly rename = createSavedViewRenameController();
 
@@ -311,6 +330,12 @@ export class AdaptSavedViewsPanelChrome {
     message: this.resolved().savedViews,
   }));
 
+  /** The line that says a change to the views was not kept. */
+  protected readonly errorProps = computed(() => {
+    const message = savedViewsErrorText(this.error(), this.resolved());
+    return message === undefined ? undefined : { message };
+  });
+
   /** A host template, when the footer is one. */
   protected readonly footerNode = computed(() => {
     const footer = this.footer();
@@ -340,6 +365,7 @@ export class AdaptSavedViewsPanelChrome {
 
   /** Hand the draft to the host and close the field. */
   protected commitRename(): void {
+    this.keepFocus();
     this.rename.commit((from, to) => {
       this.onRename()(from, to);
     });
@@ -347,12 +373,17 @@ export class AdaptSavedViewsPanelChrome {
 
   /** Close the field without renaming. */
   protected cancelRename(): void {
+    this.keepFocus();
     this.rename.cancel();
   }
 
   /** Keep the half-typed name. */
   protected setDraft(next: string): void {
     this.rename.setDraft(next);
+  }
+
+  private keepFocus(): void {
+    keepFocusNear("saved-views-panel", this.injector);
   }
 
   private rowModel(
@@ -402,6 +433,7 @@ export class AdaptSavedViewsPanelChrome {
           this.onSetDefault()(view.name);
         },
         onRemove: () => {
+          this.keepFocus();
           this.onRemove()(view.name);
         },
       }),

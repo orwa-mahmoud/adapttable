@@ -75,8 +75,10 @@ const east: RowGroupRef = { id: "g:e", label: "East", levels: [] };
 describe("rowMoveView", () => {
   it("narrows the runtime view to what a move reads", () => {
     const tree = { entries: TREE };
-    expect(rowMoveView(view({ sortBy: "name", tree }))).toMatchObject({
-      sortBy: "name",
+    expect(
+      rowMoveView(view({ sortLevels: [{ key: "name", dir: "asc" }], tree }))
+    ).toMatchObject({
+      sortLevels: [{ key: "name", dir: "asc" }],
       tree,
       grouping: undefined,
     });
@@ -152,6 +154,16 @@ describe("rowReorderRuntimeOptions", () => {
       position: 0,
     });
     expect(onTreeMove).toHaveBeenCalledTimes(1);
+  });
+
+  it("drops inside a row only where rows nest", () => {
+    const flat = rowReorderRuntimeOptions(runtime(view()), vi.fn());
+    const nested = rowReorderRuntimeOptions(
+      runtime(view({ tree: { entries: TREE } })),
+      vi.fn()
+    );
+    expect(flat.dropsInside?.()).toBe(false);
+    expect(nested.dropsInside?.()).toBe(true);
   });
 
   it("resolves tree drops and menus against the view of the moment", () => {

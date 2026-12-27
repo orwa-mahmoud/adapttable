@@ -8,11 +8,8 @@ import {
   extendFeature,
   type SavedViewsControllerOptions,
 } from "@adapttable/angular";
-import {
-  coreSavedViews,
-  SAVED_VIEWS,
-  slotRender,
-} from "@adapttable/angular/adapter";
+import { SAVED_VIEWS, slotRender } from "@adapttable/angular/adapter";
+import { savedViews as bindingSavedViews } from "@adapttable/angular/features";
 import { SAVED_VIEWS_ENTRY } from "@adapttable/angular/toolbar";
 import { AdaptSavedViewsMenu } from "@adapttable/ng-bootstrap";
 
@@ -31,7 +28,7 @@ export { AdaptSavedViewsPanel } from "@adapttable/ng-bootstrap";
 export function savedViews(
   options: SavedViewsControllerOptions
 ): AdaptTableFeature {
-  return extendFeature(coreSavedViews(options), [
+  return extendFeature(bindingSavedViews(options), [
     SAVED_VIEWS_ENTRY,
     slotRender(SAVED_VIEWS, () => AdaptSavedViewsMenu),
   ]);

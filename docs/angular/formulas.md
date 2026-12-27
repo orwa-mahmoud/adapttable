@@ -1,7 +1,7 @@
 # Angular formula columns
 
 `buildFormulaColumns()` converts formula specifications into Angular
-`ColumnDef` values. Import it from `@adapttable/angular/formula`; neither kit has
+`ColumnDef` values. Import it from `@adapttable/angular/formula`; no kit has
 a `/formula` factory. The formula engine is opt-in, and the host keeps the
 formula list and source rows.
 
@@ -62,8 +62,7 @@ export class FormulaLines {
 
 Use `@adapttable/ng-zorro` for the root component when using that kit; the
 formula imports stay on the binding.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Expressions, references and errors
 

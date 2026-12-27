@@ -1,6 +1,7 @@
 import { devices, expect, type Page, test } from "@playwright/test";
 
 import { builtAdapters } from "../apps/showcase/matrix.mjs";
+import { MOBILE_BOUNDED_HEIGHT } from "../apps/showcase/src/shared/mobileScenario";
 
 /**
  * The /mobile/ page at an actual phone size.
@@ -100,7 +101,10 @@ for (const kit of KITS) {
     await expect(region).toBeVisible();
     await expect(region).toHaveAccessibleName(/\S/);
     await expect(region).toHaveAttribute("tabindex", "0");
-    await expect(region).toHaveCSS("max-height", "240px");
+    await expect(region).toHaveCSS(
+      "max-height",
+      `${String(MOBILE_BOUNDED_HEIGHT)}px`
+    );
     await expect(region).toHaveCSS("overflow-y", "auto");
     await expect(list).toHaveAttribute("data-adapttable-part", "cards");
     await expect(cards).toHaveCount(cardCount);

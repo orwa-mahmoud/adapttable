@@ -10,7 +10,6 @@ import {
   createVNode,
   defineComponent,
   h,
-  type PropType,
   type SetupContext,
   type VNodeChild,
 } from "vue";
@@ -81,9 +80,7 @@ const BvnDisclosure = defineComponent(
   },
   {
     name: "BvnDisclosure",
-    props: {
-      control: { type: Object as PropType<DisclosureControl>, required: true },
-    },
+    props: ["control"],
   }
 );
 

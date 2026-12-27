@@ -110,6 +110,20 @@ describe("createFindMatcher", () => {
     expect(reads.count).toBe(11);
   });
 
+  it("finds nothing once the query is cleared, and reads every cell for the next", () => {
+    const reads = { count: 0 };
+    const columns = counted(reads);
+    const match = createFindMatcher<Row>();
+    expect(match({ query: "person 12", rows, columns })).not.toEqual([]);
+    reads.count = 0;
+    expect(match({ query: "  ", rows, columns })).toEqual([]);
+    expect(reads.count).toBe(0);
+    expect(match({ query: "person 129", rows, columns })).toEqual([
+      { row: 129, col: 0 },
+    ]);
+    expect(reads.count).toBe(rows.length);
+  });
+
   it("scans again when the query broadens or the inputs change", () => {
     const reads = { count: 0 };
     const columns = counted(reads);

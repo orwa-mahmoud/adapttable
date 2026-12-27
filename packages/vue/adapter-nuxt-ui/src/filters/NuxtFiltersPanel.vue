@@ -5,6 +5,7 @@ import {
   filterViewKey,
   type FilterWidget,
   filterWidgetComponent,
+  funnelGlyph,
   useDataTableClassNames,
   useFeatureState,
 } from "@adapttable/vue/adapter";
@@ -40,10 +41,8 @@ const controls: FilterPanelSlots<unknown> = {
         },
       },
       () => [
-        h(
-          "svg",
+        funnelGlyph(
           {
-            viewBox: "0 0 24 24",
             width: 16,
             height: 16,
             "aria-hidden": "true",
@@ -51,13 +50,7 @@ const controls: FilterPanelSlots<unknown> = {
             class: names.value.filtersIcon,
             "data-adapttable-part": "filters-icon",
           },
-          [
-            h("path", {
-              d: "M3 4h18l-7 8v7l-4 2v-9z",
-              fill: "none",
-              stroke: "currentColor",
-            }),
-          ]
+          {}
         ),
         control.label,
         control.count

@@ -12,7 +12,7 @@
 import type { PinOffset } from "../columns/columnLayoutModel";
 import type { ColumnMetadata } from "../contracts/columns";
 import { asGesture } from "../editing/editHistory";
-import { coveredAddressSet, type GetCellSpan } from "../rows/cellSpan";
+import { coveredCellTest, type GetCellSpan } from "../rows/cellSpan";
 import type { CellEdit } from "./cellEdits";
 import { type CellRange, isSingleCell } from "./cellRange";
 import type { GridCell } from "./gridFocus";
@@ -65,7 +65,7 @@ export function cellNavigationChannels<TRow>(
   GridFocusControllerOptions<TRow>,
   "isCoveredCell" | "onPaste" | "onFill" | "onUndo" | "onRedo"
 > {
-  const covered = coveredAddressSet({
+  const covers = coveredCellTest({
     rows: options.rows,
     columns: options.columns,
     getCellSpan: options.host.getCellSpan,
@@ -73,7 +73,7 @@ export function cellNavigationChannels<TRow>(
     pinOffset: options.pinOffset,
   });
   return {
-    isCoveredCell: (cell: GridCell) => covered.has(`${cell.row}:${cell.col}`),
+    isCoveredCell: (cell: GridCell) => covers(cell.row, cell.col),
     onPaste: asGesture(cellPasteHandler(options.host), options.record),
     onFill: asGesture(cellFillHandler(options.host), options.record),
     onUndo: options.undo,

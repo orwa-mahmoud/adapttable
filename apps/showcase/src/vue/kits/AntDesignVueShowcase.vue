@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { DataTable } from "@adapttable/ant-design-vue";
+import { cards } from "@adapttable/ant-design-vue/cards";
 import { columnMenu } from "@adapttable/ant-design-vue/column-menu";
 import { densityChooser } from "@adapttable/ant-design-vue/density";
 import { fullscreen } from "@adapttable/ant-design-vue/fullscreen";
+import { search } from "@adapttable/ant-design-vue/search";
 import { selection } from "@adapttable/ant-design-vue/selection";
+import { urlState } from "@adapttable/ant-design-vue/url-state";
 import { Button, ConfigProvider, Tag, theme } from "ant-design-vue";
 import arEG from "ant-design-vue/es/locale/ar_EG";
 import enUS from "ant-design-vue/es/locale/en_US";
@@ -11,7 +14,14 @@ import { h } from "vue";
 
 import type { Order } from "../workspace/data";
 import KitShowcase from "./KitShowcase.vue";
-const features = [columnMenu(), densityChooser(), fullscreen()];
+const features = [
+  urlState({ key: "kit-ant-design-vue-orders" }),
+  search(),
+  cards(),
+  columnMenu(),
+  densityChooser(),
+  fullscreen(),
+];
 const statusColor = {
   Review: "warning",
   Ready: "success",

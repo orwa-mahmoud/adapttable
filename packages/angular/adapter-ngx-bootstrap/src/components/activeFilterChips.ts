@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * The chips for every active filter, each removable, and a clear-all.
  */
@@ -17,17 +18,15 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
     @if (p.chips.length > 0) {
       <ul data-adapttable-part="chips" [attr.aria-label]="p.labels.filters">
         @for (chip of p.chips; track chip.key) {
-          <li data-adapttable-part="chip">
+          <li class="badge text-bg-secondary" data-adapttable-part="chip">
             {{ chip.label }}
             <button
-              class="btn btn-outline-secondary btn-sm"
+              class="btn-close btn-close-white"
               type="button"
               data-adapttable-part="chip-remove"
               [attr.aria-label]="p.labels.removeFilter(chip.label)"
               (click)="chip.onRemove()"
-            >
-              ×
-            </button>
+            ></button>
           </li>
         }
         <li data-adapttable-part="chip">

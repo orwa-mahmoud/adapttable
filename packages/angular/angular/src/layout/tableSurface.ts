@@ -1,5 +1,5 @@
 import { type Attrs } from "@adapttable/angular";
-import { gridRowCount, treeTableAria } from "@adapttable/core/binding";
+import { gridRowCount } from "@adapttable/core/binding";
 import {
   computed,
   Directive,
@@ -34,7 +34,8 @@ export abstract class AdaptTableSurface<TRow> {
     const view = this.view();
     const attrs = view.grid ? view.grid.tableAttrs() : view.table.tableAttrs();
     const tree = view.tree?.();
-    if (tree) return { ...attrs, ...treeTableAria(tree.entries.length) };
+    if (tree)
+      return { ...attrs, ...tree.drawing.tableAria(tree.entries.length) };
     if (!view.grid && view.virtualization().enabled) {
       return { ...attrs, "aria-rowcount": gridRowCount(view.table.source()) };
     }

@@ -34,6 +34,7 @@ import {
 } from "react";
 
 import { INLINE_DIALOG, Text as KitText, TextInput } from "./kitPrimitives";
+import { usePanelFocus } from "./usePanelFocus";
 
 /** The shared Columns-menu contract, declared once in core. */
 export type ColumnMenuProps<TRow> = ColumnMenuSlotProps<TRow>;
@@ -49,40 +50,40 @@ const DEFAULT_PARTS = new Set(["views-save"]);
  * small and default, a rename's save primary, the rest small text buttons at
  * their own width (a saved view fills its row, starting at its edge).
  */
-export const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function Button(
-    {
-      elementRef,
-      variant,
-      tone: _tone,
-      fullWidth: _fullWidth,
-      justify: _justify,
-      busy,
-      style,
-      type: htmlType = "button",
-      ...rest
-    },
-    ref
-  ) {
-    "use no memo";
-    const part = rest["data-adapttable-part"] ?? "";
-    const trigger = TRIGGER_PARTS.has(part);
-    let type: "default" | "primary" | "text" = "text";
-    if (trigger || DEFAULT_PARTS.has(part)) type = "default";
-    else if (variant === "filled") type = "primary";
-    return (
-      <AntButton
-        ref={mergeRefs(ref, elementRef)}
-        htmlType={htmlType}
-        size={trigger ? undefined : "small"}
-        type={type}
-        loading={busy}
-        style={part === "views-item" ? { ...VIEW_ITEM, ...style } : style}
-        {...rest}
-      />
-    );
-  }
-);
+export const Button = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function Button(
+  {
+    elementRef,
+    variant,
+    tone: _tone,
+    fullWidth: _fullWidth,
+    justify: _justify,
+    busy,
+    style,
+    type: htmlType = "button",
+    ...rest
+  },
+  ref
+) {
+  const part = rest["data-adapttable-part"] ?? "";
+  const trigger = TRIGGER_PARTS.has(part);
+  let type: "default" | "primary" | "text" = "text";
+  if (trigger || DEFAULT_PARTS.has(part)) type = "default";
+  else if (variant === "filled") type = "primary";
+  return (
+    <AntButton
+      ref={mergeRefs(ref, elementRef)}
+      htmlType={htmlType}
+      size={trigger ? undefined : "small"}
+      type={type}
+      loading={busy}
+      style={part === "views-item" ? { ...VIEW_ITEM, ...style } : style}
+      {...rest}
+    />
+  );
+});
 
 const VIEW_ITEM: CSSProperties = { flex: 1, justifyContent: "flex-start" };
 
@@ -109,7 +110,6 @@ export function IconButton({
   type: htmlType = "button",
   ...rest
 }: Readonly<KitIconButtonProps>) {
-  "use no memo";
   if (rest["data-adapttable-part"] === "column-menu-grip") {
     return (
       <span
@@ -145,7 +145,6 @@ const LABEL: CSSProperties = { flex: 1, fontSize: 14 };
 
 /** A row's name, faded and struck through while its column is hidden. */
 function Text(props: Readonly<KitTextProps>) {
-  "use no memo";
   const { tone, style, ...rest } = props;
   if (rest["data-adapttable-part"] === "column-menu-label") {
     return (
@@ -170,7 +169,6 @@ function Select({
   style,
   "aria-label": ariaLabel,
 }: Readonly<KitSelectProps>) {
-  "use no memo";
   return (
     <Flex vertical gap={4} data-adapttable-part={rootPart} style={style}>
       <span style={{ fontSize: 12 }}>{label}</span>
@@ -192,7 +190,6 @@ function Select({
 
 /** The rule above the injected rows, and a wider one above the footer. */
 export function Divider({ style, ...data }: Readonly<KitDividerProps>) {
-  "use no memo";
   const injected = data["data-adapttable-part"] === "column-menu-separator";
   return (
     <AntDivider
@@ -222,7 +219,6 @@ export function renameFieldOf(
     onBlur,
     onKeyDown,
   }) {
-    "use no memo";
     const { token } = theme.useToken();
     return (
       <>
@@ -300,16 +296,24 @@ export function panelPopover(
     dir,
     "aria-label": label,
   }) {
-    "use no memo";
+    const { panelRef, afterOpenChange } = usePanelFocus();
     return (
       <AntPopover
+        afterOpenChange={afterOpenChange}
         trigger="click"
         open={open}
         onOpenChange={onOpenChange}
         placement={dir === "rtl" ? "bottomLeft" : "bottomRight"}
         autoAdjustOverflow={overflow}
         content={
-          <dialog open aria-label={label} dir={dir} style={INLINE_DIALOG}>
+          <dialog
+            ref={panelRef}
+            open
+            tabIndex={-1}
+            aria-label={label}
+            dir={dir}
+            style={INLINE_DIALOG}
+          >
             {children}
           </dialog>
         }

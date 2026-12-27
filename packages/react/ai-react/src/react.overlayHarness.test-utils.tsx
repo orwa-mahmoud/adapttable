@@ -14,6 +14,7 @@ import {
   applyTableFeatures,
   columnMenu,
   columnSelectionCheckbox,
+  selection,
 } from "@adapttable/react/features";
 import { act, render, waitFor } from "@testing-library/react";
 import { expect } from "vitest";
@@ -88,6 +89,7 @@ export async function mountShell() {
     features: [
       columnMenu(),
       columnSelectionCheckbox(),
+      selection(),
       tableAgent({
         tableId: "react-overlays",
         columns: { secret: { readable: false } },

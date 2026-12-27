@@ -184,8 +184,14 @@ describe("composed engine pilot", () => {
 
       const basic = createBasicTableEngine(options);
       const full = createTableEngine(options);
-      basic.configure({ sortBy: "name", sortDir: "asc", search: "n1" });
-      full.configure({ sortBy: "name", sortDir: "asc", search: "n1" });
+      basic.configure({
+        sortLevels: [{ key: "name", dir: "asc" }],
+        search: "n1",
+      });
+      full.configure({
+        sortLevels: [{ key: "name", dir: "asc" }],
+        search: "n1",
+      });
       expect(basic.rows("full").map((row) => row.id)).toEqual(
         full.rows("full").map((row) => row.id)
       );

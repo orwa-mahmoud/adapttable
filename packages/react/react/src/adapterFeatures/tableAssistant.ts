@@ -5,6 +5,7 @@
  * component directly as well. This feature exists for hosts that would rather
  * compose it the way they compose every other optional part.
  */
+
 import { createElement } from "react";
 
 import type { TableAssistantProps } from "../assistant/TableAssistantChrome";

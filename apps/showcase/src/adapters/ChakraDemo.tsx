@@ -1,5 +1,6 @@
 import { DataTable } from "@adapttable/chakra";
 import { bulkActions as bulkActions_ } from "@adapttable/chakra/bulk-actions";
+import { cards } from "@adapttable/chakra/cards";
 import { cellNavigation as cellNavigation_ } from "@adapttable/chakra/cell-navigation";
 import { collapsibleColumnGroups as columnGroups_ } from "@adapttable/chakra/column-groups";
 import { columnMenu as columnMenu_ } from "@adapttable/chakra/column-menu";
@@ -27,14 +28,18 @@ import { nestedTable as nestedTable_ } from "@adapttable/chakra/nested-table";
 import { print as print_ } from "@adapttable/chakra/print";
 import { resizableColumns as resizableColumns_ } from "@adapttable/chakra/resizable-columns";
 import { rowActions as rowActions_ } from "@adapttable/chakra/row-actions";
+import { rowPinning } from "@adapttable/chakra/row-pinning";
 import { rowReorder as rowReorder_ } from "@adapttable/chakra/row-reorder";
 import { savedViews as savedViews_ } from "@adapttable/chakra/saved-views";
+import { search } from "@adapttable/chakra/search";
+import { selection as selection_ } from "@adapttable/chakra/selection";
 import { sidePanel as sidePanel_ } from "@adapttable/chakra/side-panel";
 import {
   selectionStats as selectionStats_,
   statusBar as statusBar_,
 } from "@adapttable/chakra/status-bar";
 import { tree as tree_ } from "@adapttable/chakra/tree";
+import { urlState } from "@adapttable/chakra/url-state";
 import type { ColumnLayoutState } from "@adapttable/core";
 import type {
   ColumnDef,
@@ -47,6 +52,9 @@ import { kitChromeFeatures } from "./chromeFeatures";
 
 /** This kit's factories, handed to the shared builder. */
 const KIT_CHROME = {
+  cards,
+  search,
+  urlState,
   cellNavigation: cellNavigation_,
   columnSelectionCheckbox: columnSelection_,
   densityChooser: densityChooser_,
@@ -64,6 +72,7 @@ const KIT_CHROME = {
   print: print_,
   resizableColumns: resizableColumns_,
   rowActions: rowActions_,
+  rowPinning,
   savedViews: savedViews_,
   undoRedoButtons: undoRedoButtons_,
   bulkActions: bulkActions_,
@@ -74,6 +83,7 @@ const KIT_CHROME = {
   filters: filters_,
   filterTypes: filterTypes_,
   findInTable: findInTable_,
+  selection: selection_,
   selectionStats: selectionStats_,
   sidePanel: sidePanel_,
   statusBar: statusBar_,
@@ -176,7 +186,7 @@ const nestedOrders = (row: Person) => ({
       data={demoOrders(row)}
       columns={DEMO_ORDER_COLUMNS}
       rowKey={(order) => order.id}
-      features={nestedInnerFeatures<DemoOrder>()}
+      features={[cards(), ...nestedInnerFeatures<DemoOrder>()]}
     />
   ),
 });
@@ -224,6 +234,7 @@ export function ChakraDemo({
   columnMenu,
   filterControls,
   bulkActions,
+  rowSelection,
   statusBar,
   contextMenu,
   densityChooser,
@@ -293,6 +304,8 @@ export function ChakraDemo({
   /** Bulk actions, which are what turn row selection on. Defaults to on
    *  unless the page is focused. */
   bulkActions?: boolean;
+  /** Row selection with no bulk bar. */
+  rowSelection?: boolean;
   statusBar?: boolean;
   contextMenu?: boolean;
   densityChooser?: boolean;
@@ -408,6 +421,7 @@ export function ChakraDemo({
                     undoRedoButtons,
                     urlKey,
                     bulkActions,
+                    rowSelection,
                     bulkActionList: makeBulkActions(locale, demoRowHandlers),
                     collapsibleColumnGroups: columns.collapsibleColumnGroups,
                     columnMenu,

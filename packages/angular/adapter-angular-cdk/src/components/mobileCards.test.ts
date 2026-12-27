@@ -152,7 +152,6 @@ class Detail {
       [tableLabel]="tableLabel()"
       [labels]="labels()"
       [dir]="dir()"
-      [urlSync]="false"
       [forceMobile]="mobile()"
       [maxHeight]="maxHeight()"
       [features]="shownFeatures()"
@@ -249,6 +248,25 @@ function part(name: string, root: ParentNode = document): HTMLElement {
 afterEach(() => {
   document.body.replaceChildren();
   vi.unstubAllGlobals();
+});
+
+describe("card structure", () => {
+  it("puts the title on the controls' line and the fields below it", async () => {
+    await mount();
+    const card = part("card");
+    const header = card.querySelector(".adapt-cdk-card-header");
+    const title = header?.querySelector(".adapt-cdk-card-title");
+    expect(title?.textContent?.trim()).toBe("Ada");
+    expect(title?.querySelector("[data-card-identity]")).not.toBeNull();
+    expect(header?.querySelector('input[type="checkbox"]')).not.toBeNull();
+    const body = card.querySelector(".adapt-cdk-card-body");
+    expect(
+      parts("card-label", body ?? undefined).map((label) =>
+        label.textContent?.trim()
+      )
+    ).toEqual(["Budget"]);
+    expect(body?.textContent).not.toContain("Ada");
+  });
 });
 
 describe("mobile card reach", () => {

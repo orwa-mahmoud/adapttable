@@ -30,7 +30,6 @@ export class ReviewNote {}
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features"
-      [urlSync]="false"
     />
   `,
 })

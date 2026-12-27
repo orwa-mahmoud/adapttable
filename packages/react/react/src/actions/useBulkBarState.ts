@@ -8,7 +8,9 @@ import {
   bulkBarModel,
   type BulkBarState,
 } from "@adapttable/core/binding";
+import { useMemo } from "react";
 
+import { useKept } from "../hooks/useKept";
 import type { SelectionState } from "../selection/useSelection";
 import { useBulkActionRunner } from "./useBulkActionRunner";
 export type { BulkActionContext } from "@adapttable/core";
@@ -57,19 +59,20 @@ export function useBulkBarState({
     },
   });
   const errorMessage = bulkActionErrorMessage(error);
-  const ids = [...selectedIds];
+  const ids = useMemo(() => [...selectedIds], [selectedIds]);
   const {
     expandable,
     scope,
     banner: model,
   } = bulkBarModel(selection, total, labels);
-  const banner = {
+  const banner = useKept({
     text: model.text,
     action: model.action,
     onClick: model.command === "clear" ? clear : selection.selectAllMatching,
-  };
-  return {
-    selectedCount,
+  });
+  return useKept({
+    // Everything that matches, once the selection reaches past the page.
+    selectedCount: selection.allMatching ? total : selectedCount,
     ids,
     pending,
     errorMessage,
@@ -78,5 +81,5 @@ export function useBulkBarState({
     expandable,
     scope,
     banner,
-  };
+  });
 }

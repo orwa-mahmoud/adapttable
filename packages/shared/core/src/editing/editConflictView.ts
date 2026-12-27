@@ -287,9 +287,9 @@ export function resolveConflictChoice<TRow>(
       const choice = handler(conflict);
       if (choice === "keep" || choice === "take") return choice;
     } catch (error) {
-      const detail = error instanceof Error ? error.message : String(error);
       devWarn(
-        `onEditConflict threw (${detail}) — the table used editConflictPolicy instead`
+        "onEditConflict threw — the table used editConflictPolicy instead",
+        error
       );
     }
   }

@@ -2,7 +2,7 @@ import type { Attrs } from "@adapttable/vue";
 import { h, type VNodeChild } from "vue";
 
 import { Button } from "../components/button";
-import { shadcnControlAttrs } from "../controls";
+import { shadcnControlAttrs, shadcnDangerClass } from "../controls";
 import { cn } from "../lib/utils";
 
 export { shadcnInput } from "../controls";
@@ -15,7 +15,11 @@ export function shadcnActionButton(attrs: Attrs, content: VNodeChild) {
       variant: "outline",
       type: "button",
       ...shadcnControlAttrs(attrs),
-      class: cn("min-h-11 sm:min-h-9", attrs.class as string | undefined),
+      class: cn(
+        "min-h-11 sm:min-h-9",
+        shadcnDangerClass(attrs),
+        attrs.class as string | undefined
+      ),
     },
     () => content
   );

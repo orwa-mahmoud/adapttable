@@ -9,6 +9,8 @@
  * draws them, an optional group holds undo and redo together, and the kit's
  * own surface shows a long export's progress.
  */
+
+import { controlName } from "@adapttable/core/binding";
 import type { ComponentType, ReactElement, ReactNode } from "react";
 
 import type { AdapterCommandPaletteTriggerProps } from "../adapterFeatures/commandPalette";
@@ -166,14 +168,15 @@ export function createDensityButton(
     if (!props) return null;
     const { density, onDensityChange } = props;
     const compact = density === "compact";
+    const value = compact ? labels.densityCompact : labels.densityComfortable;
     return (
       <Button
         variant="outlined"
-        aria-label={labels.density}
+        aria-label={controlName(labels.density, value)}
         data-adapttable-part="density-toggle"
         onClick={() => onDensityChange(compact ? "comfortable" : "compact")}
       >
-        {compact ? labels.densityCompact : labels.densityComfortable}
+        {value}
       </Button>
     );
   };

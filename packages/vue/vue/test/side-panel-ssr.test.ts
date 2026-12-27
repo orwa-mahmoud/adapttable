@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createSSRApp, defineComponent, h, nextTick } from "vue";
 import { renderToString } from "vue/server-renderer";
 
-import { SIDE_PANEL_CONTROL, SIDE_PANEL_MODEL } from "../src/actions/contracts";
+import { SIDE_PANEL_CONTROL, SIDE_PANEL_STATE } from "../src/actions/contracts";
 import { SidePanelChrome } from "../src/actions/sidePanelChrome";
 import { extendFeature, resolveLabels, slotRender } from "../src/adapter";
 import { sidePanel } from "../src/side-panel";
@@ -19,7 +19,6 @@ it("hydrates the controlled server panel in place without admitting server reque
       data: [{ id: "a", name: "Ada" }],
       columns: [{ key: "name" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       features: [
         extendFeature(
           sidePanel({
@@ -33,7 +32,7 @@ it("hydrates the controlled server panel in place without admitting server reque
         ),
       ],
     });
-    const model = shell.state.get(SIDE_PANEL_MODEL);
+    const model = shell.state.get(SIDE_PANEL_STATE);
     return () => {
       const value = model.value;
       if (!value) throw new Error("Expected the side-panel model");

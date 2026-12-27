@@ -8,45 +8,45 @@
   ></li>
 </ng-template>
 <ng-template
-  #checkbox
-  let-attrs="attrs"
-  let-label="label"
-  let-className="className"
-  let-rowId="rowId"
+  #card
+  let-content="content"
+  let-summaryList="summaryList"
+  let-controls="controls"
+  let-title="title"
+  let-body="body"
+  let-footer="footer"
+  let-detail="detail"
+  let-selected="selected"
 >
-  <adapt-selection-checkbox
-    part="checkbox"
-    [className]="className"
-    [attrs]="attrs"
-  />
-</ng-template>
-<ng-template
-  #rowActions
-  let-row="row"
-  let-actions="actions"
-  let-confirm="confirm"
-  let-labels="labels"
-  let-layout="layout"
-  let-render="render"
-  let-classNames="classNames"
->
-  <adapt-row-actions
-    [minTargetSize]="44"
-    [row]="row"
-    [actions]="actions"
-    [confirm]="confirm"
-    [labels]="labels"
-    [layout]="layout"
-    [render]="render"
-    [classNames]="classNames"
-  />
-</ng-template>
-<ng-template #card let-content="content" let-summaryList="summaryList">
   @if (summaryList) {
     <ng-container *ngTemplateOutlet="content" />
   } @else {
-    <mat-card style="padding: 16px">
-      <ng-container *ngTemplateOutlet="content" />
+    <mat-card
+      appearance="outlined"
+      class="adapt-material-card"
+      [class.adapt-material-card-selected]="selected"
+    >
+      @if (controls || title) {
+        <div class="adapt-material-card-header">
+          <ng-container *ngTemplateOutlet="controls" />
+          @if (title) {
+            <mat-card-title class="adapt-material-card-title">
+              <ng-container *ngTemplateOutlet="title" />
+            </mat-card-title>
+          }
+        </div>
+      }
+      <mat-card-content class="adapt-material-card-body">
+        <ng-container *ngTemplateOutlet="body" />
+      </mat-card-content>
+      @if (footer) {
+        <mat-card-actions class="adapt-material-card-footer">
+          <ng-container *ngTemplateOutlet="footer" />
+        </mat-card-actions>
+      }
+      @if (detail) {
+        <ng-container *ngTemplateOutlet="detail" />
+      }
     </mat-card>
   }
 </ng-template>
@@ -56,8 +56,6 @@
   [maxHeight]="maxHeight()"
   [slots]="{
     spacer: spacer,
-    checkbox: checkbox,
-    rowActions: rowActions,
     card: card,
   }"
 />

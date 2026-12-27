@@ -9,7 +9,15 @@ import {
   type SavedViewsControllerOptions,
   type SavedViewsState,
 } from "@adapttable/angular";
-import type { SavedViewsSlotProps } from "@adapttable/angular/adapter";
+import {
+  AdaptComposingKeys,
+  AdaptFieldEscape,
+  AdaptPanelFocus,
+  isComposingKey,
+  keepFocusNear,
+  savedViewsErrorText,
+  type SavedViewsSlotProps,
+} from "@adapttable/angular/adapter";
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -28,6 +36,7 @@ import { NzCardModule } from "ng-zorro-antd/card";
 import { NzDividerModule } from "ng-zorro-antd/divider";
 import { NzInputModule } from "ng-zorro-antd/input";
 import { NzPopoverModule } from "ng-zorro-antd/popover";
+import { NzTypographyModule } from "ng-zorro-antd/typography";
 
 import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
 import { OVERLAY_Z } from "./overlayPlacement";
@@ -40,13 +49,25 @@ import { OVERLAY_Z } from "./overlayPlacement";
 @Component({
   selector: "adapt-saved-views-menu",
   imports: [
+    AdaptComposingKeys,
+    AdaptFieldEscape,
+    AdaptPanelFocus,
     NzButtonModule,
     NzCardModule,
     NzDividerModule,
     NzInputModule,
     NzPopoverModule,
+    NzTypographyModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: `
+    @media (max-width: 767px) {
+      button[data-adapttable-part="views-delete"] {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `
     @let l = props().labels;
     <div #root style="position: relative">
@@ -56,6 +77,7 @@ import { OVERLAY_Z } from "./overlayPlacement";
         nz-popover
         [nzPopoverTrigger]="null"
         [nzPopoverVisible]="popover.open()"
+        (nzPopoverVisibleChange)="popover.visibleChange($event)"
         [nzPopoverBackdrop]="false"
         [nzPopoverContent]="content"
         [nzPopoverPlacement]="
@@ -65,7 +87,8 @@ import { OVERLAY_Z } from "./overlayPlacement";
         "
         [nzPopoverOverlayStyle]="overlayStyle"
         type="button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
+        data-adapttable-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
         [attr.data-active]="popover.open() ? '' : null"
@@ -75,36 +98,68 @@ import { OVERLAY_Z } from "./overlayPlacement";
       </button>
       <ng-template #content>
         @if (popover.open()) {
-          <div #panel [dir]="direction()" [style]="panelStyle">
+          <div
+            adaptComposingKeys
+            #panel
+            role="dialog"
+            [attr.aria-label]="l.savedViews"
+            adaptPanelFocus
+            data-adapttable-part="views-panel"
+            [dir]="direction()"
+            [style]="panelStyle"
+          >
             @for (view of views()?.views() ?? []; track view.name) {
-              <div [style]="rowStyle">
-                <button nz-button type="button" (click)="apply(view.name)">
+              <div data-adapttable-part="views-row" [style]="rowStyle">
+                <button
+                  nz-button
+                  type="button"
+                  data-adapttable-part="views-item"
+                  style="flex: 1 1 auto; min-width: 0; justify-content: flex-start; text-align: start"
+                  (click)="apply(view.name)"
+                >
                   <span>{{ view.name }} </span>
                 </button>
                 <button
                   nz-button
                   type="button"
+                  data-adapttable-part="views-delete"
                   [attr.aria-label]="l.deleteView + ': ' + view.name"
-                  (click)="views()?.remove(view.name)"
+                  [disabled]="view.readOnly === true"
+                  (click)="remove(view.name)"
                 >
                   <span>× </span>
                 </button>
               </div>
             }
-            <nz-divider />
-            <div [style]="rowStyle">
+            <nz-divider data-adapttable-part="views-divider" />
+            @if (errorText(); as text) {
+              <span
+                nz-typography
+                nzType="danger"
+                role="alert"
+                data-adapttable-part="views-error"
+                style="display: block"
+                >{{ text }}</span
+              >
+            }
+            <div data-adapttable-part="views-save-row" [style]="rowStyle">
               <input
                 #nameInput
                 nz-input
+                data-adapttable-part="views-input"
                 [style]="inputStyle"
                 [attr.aria-label]="l.viewName"
                 [attr.placeholder]="l.viewName"
                 [value]="name()"
                 (input)="name.set($any($event.target).value)"
+                [adaptFieldEscape]="name() !== ''"
+                (fieldEscape)="name.set('')"
+                (keydown.enter)="saveOnEnter($event)"
               />
               <button
                 nz-button
                 type="button"
+                data-adapttable-part="views-save"
                 [disabled]="trimmed() === ''"
                 (click)="save()"
               >
@@ -140,6 +195,10 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected readonly trimmed = computed(() => this.name().trim());
   /** The views, once the props say where they are kept. */
   protected readonly views = signal<SavedViewsState | undefined>(undefined);
+  /** Said in the menu while the last change to the views was not kept. */
+  protected readonly errorText = computed(() =>
+    savedViewsErrorText(this.views()?.error(), this.props().labels)
+  );
 
   private readonly injector = inject(Injector);
   private readonly nameInput =
@@ -182,6 +241,20 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected apply(name: string): void {
     this.views()?.apply(name);
     this.popover.close();
+    // The pressed view goes away with the panel.
+    this.trigger()?.nativeElement.focus();
+  }
+
+  protected remove(name: string): void {
+    keepFocusNear("views-panel", this.injector);
+    this.views()?.remove(name);
+  }
+
+  /** Enter saves, except where it picks a word in an input method. */
+  protected saveOnEnter(event: Event): void {
+    if (isComposingKey(event)) return;
+    event.preventDefault();
+    if (this.trimmed() !== "") this.save();
   }
 
   protected save(): void {

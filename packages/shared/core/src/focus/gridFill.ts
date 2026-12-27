@@ -113,7 +113,7 @@ export function fillGridDown<TRow>(
         firstRowIndex: session.firstRow(),
       });
       count = edits.length;
-      return session.options.onFill?.(edits);
+      return count > 0 ? session.options.onFill?.(edits) : undefined;
     },
     () =>
       session.say(

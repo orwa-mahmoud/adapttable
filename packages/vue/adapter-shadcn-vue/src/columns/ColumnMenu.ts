@@ -4,66 +4,34 @@ import {
   useColumnMenu,
   withProps,
 } from "@adapttable/vue/adapter";
-import {
-  createVNode,
-  defineComponent,
-  h,
-  type PropType,
-  type SetupContext,
-} from "vue";
+import { createVNode, defineComponent, h, type SetupContext } from "vue";
 
 import { columnClassNames, columnControls } from "./controls";
 import { useManagedPanel } from "./ManagedPanel";
 
-const propNames = {
-  allColumns: {
-    type: Array as PropType<ColumnMenuSlotProps<unknown>["allColumns"]>,
-  },
-  layout: { type: Object as PropType<ColumnMenuSlotProps<unknown>["layout"]> },
-  labels: { type: Object as PropType<ColumnMenuSlotProps<unknown>["labels"]> },
-  hasRowActions: {
-    type: Boolean as PropType<ColumnMenuSlotProps<unknown>["hasRowActions"]>,
-    default: undefined,
-  },
-  hasRowReorder: {
-    type: Boolean as PropType<ColumnMenuSlotProps<unknown>["hasRowReorder"]>,
-    default: undefined,
-  },
-  onAutoSize: {
-    type: Function as PropType<ColumnMenuSlotProps<unknown>["onAutoSize"]>,
-  },
-  onAutoSizeColumn: {
-    type: Function as PropType<
-      ColumnMenuSlotProps<unknown>["onAutoSizeColumn"]
-    >,
-  },
-  onSortColumn: {
-    type: Function as PropType<ColumnMenuSlotProps<unknown>["onSortColumn"]>,
-  },
-  onFilterColumn: {
-    type: Function as PropType<ColumnMenuSlotProps<unknown>["onFilterColumn"]>,
-  },
-  onRenameColumn: {
-    type: Function as PropType<ColumnMenuSlotProps<unknown>["onRenameColumn"]>,
-  },
-  sortBy: { type: String as PropType<ColumnMenuSlotProps<unknown>["sortBy"]> },
-  sortDir: {
-    type: String as PropType<ColumnMenuSlotProps<unknown>["sortDir"]>,
-  },
-  groupingPanel: {
-    type: Object as PropType<ColumnMenuSlotProps<unknown>["groupingPanel"]>,
-  },
-  dir: { type: String as PropType<ColumnMenuSlotProps<unknown>["dir"]> },
-  featureHost: {
-    type: Object as PropType<ColumnMenuSlotProps<unknown>["featureHost"]>,
-  },
-  classNames: {
-    type: Object as PropType<ColumnMenuSlotProps<unknown>["classNames"]>,
-  },
-  container: {
-    type: Object as PropType<ColumnMenuSlotProps<unknown>["container"]>,
-  },
-};
+/** Written bare in a template, a boolean prop is true. */
+const declaredProps = {
+  allColumns: null,
+  layout: null,
+  labels: null,
+  hasRowActions: { type: Boolean, default: undefined },
+  hasRowReorder: { type: Boolean, default: undefined },
+  onAutoSize: null,
+  onAutoSizeColumn: null,
+  onSortColumn: null,
+  onFilterColumn: null,
+  onRenameColumn: null,
+  onAnnounce: null,
+  sortLevels: null,
+  groupingPanel: null,
+  dir: null,
+  featureHost: null,
+  classNames: null,
+  container: null,
+} satisfies Record<keyof ColumnMenuSlotProps<unknown>, unknown>;
+const propNames = Object.keys(
+  declaredProps
+) as (keyof ColumnMenuSlotProps<unknown>)[];
 const Presentation = defineComponent(
   (props: ColumnMenuSlotProps<unknown>) => {
     const model = useColumnMenu(() => ({
@@ -73,14 +41,11 @@ const Presentation = defineComponent(
     const slots = { ...columnControls, Panel: useManagedPanel() };
     return () => h(ColumnMenuChrome, { model, slots });
   },
-  { name: "ShadcnColumnMenu", props: propNames }
+  { name: "ShadcnColumnMenu", props: declaredProps }
 );
-export const ColumnMenu = /* @__PURE__ */ withProps(
-  function ColumnMenu<TRow>(
-    props: ColumnMenuSlotProps<TRow>,
-    context: Pick<SetupContext, "attrs">
-  ) {
-    return createVNode(Presentation, { ...context.attrs, ...props });
-  },
-  Object.keys(propNames) as (keyof typeof propNames)[]
-);
+export const ColumnMenu = /* @__PURE__ */ withProps(function ColumnMenu<TRow>(
+  props: ColumnMenuSlotProps<TRow>,
+  context: Pick<SetupContext, "attrs">
+) {
+  return createVNode(Presentation, { ...context.attrs, ...props });
+}, propNames);

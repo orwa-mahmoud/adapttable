@@ -80,7 +80,7 @@ export interface GroupedEntriesForStrategyOptions<TRow> {
   rowPageSize?: number;
   paging?: GroupPaging;
   /**
-   * What `aggregates`, `sort` and `filter` would answer, as a value — see
+   * What `aggregates` would answer, as a value — see
    * `IncrementalViewConfig.derivedKey`. Without it a reader's aggregation
    * choice is stored and never shown: the cached groups look unchanged.
    */

@@ -1,6 +1,8 @@
 import {
+  type RowMoveFrame,
+  type RowMoveFrameDraw,
   type RowMoveMenuSlotProps,
-  useScopeActivity,
+  useRowMoveFrame,
 } from "@adapttable/vue/adapter";
 import {
   AlertDialogCancel,
@@ -17,181 +19,129 @@ import {
   DropdownMenuTrigger,
   useDirection,
 } from "reka-ui";
-import { defineComponent, h, type PropType, shallowRef, watch } from "vue";
+import { defineComponent, h } from "vue";
 
 import { shadcnPortal } from "../lib/portal";
 import { shadcnAction } from "../tableControls";
 
-export const ShadcnMoveMenu = defineComponent(
-  (props: RowMoveMenuSlotProps) => {
-    const active = useScopeActivity();
-    const dir = useDirection();
-    const open = shallowRef(false);
-    const trigger = shallowRef<HTMLElement | null>(null);
-    let generation = 0;
-    watch(
-      active,
-      (live) => {
-        generation++;
-        if (!live) open.value = false;
-      },
-      { flush: "sync" }
-    );
-    const captureTrigger = (element: Element | null) => {
-      trigger.value = element instanceof HTMLElement ? element : null;
-    };
-    return () => {
-      const ticket = generation;
-      const current = () => active.value && ticket === generation;
-      const confirmation = props.confirmation;
-      const cancel = () => {
-        if (current() && props.confirmation === confirmation)
-          confirmation?.onCancel();
-      };
-      const button = (confirm: boolean) =>
-        confirm
-          ? shadcnAction(
-              {
-                "data-adapttable-part": "row-move-confirm",
-                onClick: () => {
-                  if (current() && props.confirmation === confirmation)
-                    confirmation?.onConfirm();
-                },
-              },
-              confirmation?.confirmLabel
-            )
-          : h(
-              AlertDialogCancel,
-              {
-                asChild: true,
-                "data-adapttable-part": "row-move-cancel",
-              },
-              { default: () => shadcnAction({}, confirmation?.cancelLabel) }
-            );
-      const menuItems = props.items.map((item) =>
-        h(
-          DropdownMenuItem,
+/** The menu of destinations, and the question a move can ask first. */
+function shadcnMoveParts(
+  props: RowMoveMenuSlotProps,
+  dir: string | undefined,
+  frame: RowMoveFrame,
+  { confirmation, finish, select, ...draw }: RowMoveFrameDraw
+) {
+  const button = (confirm: boolean) =>
+    confirm
+      ? shadcnAction(
           {
-            key: item.id,
-            disabled: item.disabled,
-            title: item.disabledReason,
-            asChild: true,
-            "data-adapttable-part": "row-move-menu-item",
-            onSelect: () => {
-              if (current() && props.items.includes(item) && !item.disabled)
-                item.onSelect();
-            },
+            "data-adapttable-part": "row-move-confirm",
+            onClick: () => finish("onConfirm"),
           },
-          {
-            default: () =>
-              shadcnAction(
-                {
-                  variant: "ghost",
-                  class: "w-full justify-start data-highlighted:bg-accent",
-                  disabled: item.disabled,
-                },
-                item.label
-              ),
-          }
+          confirmation?.confirmLabel
         )
-      );
-      const menuContent = () =>
-        h(
-          DropdownMenuContent,
+      : h(
+          AlertDialogCancel,
           {
-            "data-slot": "dropdown-menu-content",
-            class:
-              "adapttable-shadcn-vue z-50 min-w-40 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
-            "data-adapttable-part": "row-move-menu-content",
-            "aria-label": props.label,
-            sideOffset: 5,
-            onCloseAutoFocus: (event: Event) => {
-              if (!current() || props.confirmation) event.preventDefault();
-            },
+            asChild: true,
+            "data-adapttable-part": "row-move-cancel",
           },
-          { default: () => menuItems }
+          { default: () => shadcnAction({}, confirmation?.cancelLabel) }
         );
-      const menuChildren = () => [
-        h(DropdownMenuTrigger, { asChild: true }, () =>
+  const menuItems = props.items.map((item) =>
+    h(
+      DropdownMenuItem,
+      {
+        key: item.id,
+        disabled: item.disabled,
+        title: item.disabledReason,
+        asChild: true,
+        "data-adapttable-part": "row-move-menu-item",
+        onSelect: () => select(item),
+      },
+      {
+        default: () =>
           shadcnAction(
             {
-              ref: captureTrigger,
-              "data-adapttable-part": "row-move-menu-trigger",
-              "aria-label": props.label,
+              variant: "ghost",
+              class: "w-full justify-start data-highlighted:bg-accent",
+              disabled: item.disabled,
             },
-            props.label
-          )
-        ),
-        shadcnPortal(DropdownMenuPortal, menuContent),
-      ];
-      const confirmChildren = [
-        h(AlertDialogTitle, null, { default: () => confirmation?.title }),
-        h(AlertDialogDescription, null, {
-          default: () => confirmation?.description,
-        }),
-        h("div", { class: "flex flex-wrap justify-end gap-2" }, [
-          button(false),
-          button(true),
-        ]),
-      ];
-      const confirmContent = () =>
-        h(
-          AlertDialogContent,
-          {
-            dir: dir.value,
-            "data-slot": "alert-dialog-content",
-            class:
-              "adapttable-shadcn-vue fixed start-1/2 top-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border border-border bg-background p-6 shadow-lg sm:max-w-lg rtl:translate-x-1/2",
-            "data-adapttable-part": "row-move-confirmation",
-            onCloseAutoFocus: (event: Event) => {
-              event.preventDefault();
-              if (
-                current() &&
-                !props.confirmation &&
-                trigger.value?.isConnected
-              )
-                trigger.value.focus();
-            },
-          },
-          { default: () => confirmChildren }
-        );
-      const confirmPortal = () =>
-        shadcnPortal(AlertDialogPortal, () => [
-          h(AlertDialogOverlay, { class: "fixed inset-0 z-50 bg-black/50" }),
-          confirmContent(),
-        ]);
-      return h("span", { "data-adapttable-part": "row-move-menu" }, [
-        h(
-          DropdownMenuRoot,
-          {
-            open: active.value && open.value,
-            "onUpdate:open": (value: boolean) => {
-              if (current()) open.value = value;
-            },
-          },
-          { default: menuChildren }
-        ),
-        h(
-          AlertDialogRoot,
-          {
-            open: active.value && confirmation !== undefined,
-            "onUpdate:open": (value: boolean) => {
-              if (!value) cancel();
-            },
-          },
-          { default: confirmPortal }
-        ),
-      ]);
-    };
+            item.label
+          ),
+      }
+    )
+  );
+  const menuContent = () =>
+    h(
+      DropdownMenuContent,
+      {
+        "data-slot": "dropdown-menu-content",
+        class:
+          "adapttable-shadcn-vue z-50 min-w-40 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
+        "data-adapttable-part": "row-move-menu-content",
+        "aria-label": props.label,
+        sideOffset: 5,
+        onCloseAutoFocus: draw.onMenuClosed,
+      },
+      { default: () => menuItems }
+    );
+  const menuChildren = () => [
+    h(DropdownMenuTrigger, { asChild: true }, () =>
+      shadcnAction(
+        {
+          ref: frame.setTrigger,
+          "data-adapttable-part": "row-move-menu-trigger",
+          "aria-label": props.label,
+        },
+        props.label
+      )
+    ),
+    shadcnPortal(DropdownMenuPortal, menuContent),
+  ];
+  const confirmChildren = [
+    h(AlertDialogTitle, null, { default: () => confirmation?.title }),
+    h(AlertDialogDescription, null, {
+      default: () => confirmation?.description,
+    }),
+    h("div", { class: "flex flex-wrap justify-end gap-2" }, [
+      button(false),
+      button(true),
+    ]),
+  ];
+  const confirmContent = () =>
+    h(
+      AlertDialogContent,
+      {
+        dir: dir,
+        "data-slot": "alert-dialog-content",
+        class:
+          "adapttable-shadcn-vue fixed start-1/2 top-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border border-border bg-background p-6 shadow-lg sm:max-w-lg rtl:translate-x-1/2",
+        "data-adapttable-part": "row-move-confirmation",
+        onCloseAutoFocus: draw.onDialogClosed,
+      },
+      { default: () => confirmChildren }
+    );
+  const confirmPortal = () =>
+    shadcnPortal(AlertDialogPortal, () => [
+      h(AlertDialogOverlay, { class: "fixed inset-0 z-50 bg-black/50" }),
+      confirmContent(),
+    ]);
+  return { menu: menuChildren, dialog: confirmPortal };
+}
+
+export const ShadcnMoveMenu = defineComponent(
+  (props: RowMoveMenuSlotProps) => {
+    const dir = useDirection();
+    const frame = useRowMoveFrame(
+      { menu: DropdownMenuRoot, dialog: AlertDialogRoot },
+      props
+    );
+    return () =>
+      frame.draw((draw) => shadcnMoveParts(props, dir.value, frame, draw));
   },
   {
     name: "ShadcnMoveMenu",
-    props: {
-      label: { type: String as PropType<RowMoveMenuSlotProps["label"]> },
-      items: { type: Array as PropType<RowMoveMenuSlotProps["items"]> },
-      confirmation: {
-        type: Object as PropType<RowMoveMenuSlotProps["confirmation"]>,
-      },
-    },
+    props: ["label", "items", "confirmation"],
   }
 );

@@ -1,6 +1,7 @@
 import { h } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { cellSpan } from "../src/cell-span";
 import { collapsibleColumnGroups } from "../src/column-groups";
 import { extraRows } from "../src/extra-rows";
@@ -42,7 +43,6 @@ export function rowHierarchyFixture(mobile: boolean) {
     data: hierarchyRows,
     columns: hierarchyColumns,
     rowKey: (row: HierarchyRow) => row.id,
-    urlSync: false,
     searchable: false,
     forceMobile: mobile,
     dir: "rtl" as const,
@@ -51,6 +51,7 @@ export function rowHierarchyFixture(mobile: boolean) {
     h(DataTable<HierarchyRow>, {
       ...common,
       features: [
+        cards(),
         tree<HierarchyRow>({
           getChildren: (row) => row.children,
           defaultExpandedIds: ["a"],
@@ -64,7 +65,7 @@ export function rowHierarchyFixture(mobile: boolean) {
                 data: row.children ?? [],
                 columns: hierarchyColumns,
                 rowKey: (child) => child.id,
-                urlSync: false,
+                features: [cards()],
                 forceMobile: mobile,
                 searchable: false,
               }),
@@ -76,6 +77,7 @@ export function rowHierarchyFixture(mobile: boolean) {
     h(DataTable<HierarchyRow>, {
       ...common,
       features: [
+        cards(),
         rowDetail((row: HierarchyRow) => h("p", `Detail: ${row.name}`), {
           defaultExpandedRowIds: ["b"],
         }),

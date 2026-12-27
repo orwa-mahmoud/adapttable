@@ -27,9 +27,12 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { exportCsv } from "../src/export";
 import { filters } from "../src/filters";
+import { multiSort } from "../src/multi-sort";
 import { rowActions } from "../src/row-actions";
+import { search } from "../src/search";
 import {
   deferred,
   find,
@@ -54,8 +57,8 @@ const columns: readonly ColumnDef<Row>[] = [
 const base: DataTableProps<Row> = {
   data: rows,
   columns,
+  features: [search()],
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: false,
 };
 afterEach(() => vi.restoreAllMocks());
@@ -81,6 +84,7 @@ describe("native table surfaces", () => {
     async (forceMobile) => {
       const props = shallowRef<DataTableProps<Row>>({
         ...base,
+        features: [search(), cards()],
         forceMobile,
         data: [],
         isLoading: true,
@@ -149,6 +153,8 @@ describe("native table surfaces", () => {
           rowActionsTrigger: "trigger",
         },
         features: [
+          search(),
+          cards(),
           rowActions<Row>([
             { key: "open", label: "Open", onClick: run },
             {
@@ -223,6 +229,7 @@ describe("native table surfaces", () => {
       rowActionsLayout: "menu",
       confirm,
       features: [
+        search(),
         rowActions<Row>([
           {
             key: "remove",
@@ -256,6 +263,31 @@ describe("native table surfaces", () => {
     expect(run).toHaveBeenCalledOnce();
   });
 
+  it("places a row's open menu beside its button, and hands focus back on Escape", async () => {
+    const view = mountNative(() =>
+      h(DataTable<Row>, {
+        ...base,
+        rowActionsLayout: "menu",
+        features: [
+          search(),
+          rowActions<Row>([{ key: "open", label: "Open", onClick: vi.fn() }]),
+        ],
+      })
+    );
+    await tick();
+    const menu = find<HTMLDetailsElement>(view.host, part("row-actions-menu"));
+    const list = find<HTMLElement>(menu, part("row-actions-list"));
+    expect(list.style.top).toBe("");
+    menu.open = true;
+    menu.dispatchEvent(new Event("toggle"));
+    await vi.waitFor(() => expect(list.style.top).not.toBe(""));
+    find<HTMLButtonElement>(list, part("action-button")).dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+    );
+    expect(menu.open).toBe(false);
+    expect(document.activeElement).toBe(menu.querySelector("summary"));
+  });
+
   it("leaves a host disclosure open when an inline action is chosen", async () => {
     const run = vi.fn();
     const view = mountNative(() =>
@@ -265,6 +297,7 @@ describe("native table surfaces", () => {
           ...base,
           rowActionsLayout: "buttons",
           features: [
+            search(),
             rowActions<Row>([{ key: "open", label: "Open", onClick: run }]),
           ],
         }),
@@ -292,7 +325,7 @@ describe("native table surfaces", () => {
         {
           ...base,
           columns: own,
-          multiSort: true,
+          features: [search(), multiSort()],
           classNames: { sortIndex: "rank", headerActions: "actions" },
         },
         {
@@ -391,7 +424,7 @@ describe("native table surfaces", () => {
     const view = mountNative(() =>
       h(DataTable<Row>, {
         ...base,
-        features: [exportCsv<Row>({ request })],
+        features: [search(), exportCsv<Row>({ request })],
         classNames: { exportSpinner: "busy" },
       })
     );
@@ -422,6 +455,7 @@ describe("native table surfaces", () => {
           ...base,
           rowActionsLayout: "menu",
           features: [
+            search(),
             rowActions<Row>([{ key: "open", label: "Open", onClick: vi.fn() }]),
           ],
           columns: [
@@ -491,6 +525,7 @@ describe("active filter chip ownership", () => {
             data: undefined,
             source: controlled.value,
             features: [
+              search(),
               filters<Row>([
                 {
                   key: "team",
@@ -596,7 +631,7 @@ describe("active filter chip ownership", () => {
               ...(replacement.value ? second.value : first.value),
               isFetching: refresh.value % 2 === 1,
             },
-            features: [feature],
+            features: [search(), feature],
           });
       },
     });

@@ -160,3 +160,58 @@ describe("antd Enter opens the focused cell", () => {
     expect(editor()).toBeNull();
   });
 });
+
+/**
+ * antd counts every record it draws. The grid counts rows, so a group header,
+ * an extra row or a pinned row must not move the cells that follow it.
+ */
+describe("antd numbers its rows as the grid does", () => {
+  const MIXED: Row[] = [
+    { id: "a", name: "Ada", team: "Core" },
+    { id: "b", name: "Grace", team: "Web" },
+    { id: "c", name: "Linus", team: "Core" },
+  ];
+  const editable = columns.map((column) => ({ ...column, editable: true }));
+
+  it.each([
+    ["under group headers", { groupBy: "team" }, ["Ada", "Linus", "Grace"]],
+    [
+      "after an extra row",
+      {
+        extraRows: [{ key: "s", kind: "separator" as const, beforeRowId: "a" }],
+      },
+      ["Ada", "Grace", "Linus"],
+    ],
+    [
+      "with a pinned row drawn first",
+      {
+        pinnedRowIds: { top: ["c"], bottom: [] },
+        onPinnedRowIdsChange: () => undefined,
+      },
+      ["Ada", "Grace", "Linus"],
+    ],
+  ])("%s", (_, props, names) => {
+    render(
+      <DataTable
+        data={MIXED}
+        columns={editable}
+        rowKey={(r) => r.id}
+        urlSync={false}
+        forceMobile={false}
+        cellNavigation
+        onCellEdit={() => undefined}
+        {...props}
+      />
+    );
+    for (const [index, name] of names.entries()) {
+      expect(cellAt(index, 0)).toHaveTextContent(name);
+    }
+
+    const cell = cellAt(1, 0)!;
+    act(() => cell.focus());
+    fireEvent.keyDown(cell, { key: "Enter" });
+    expect(
+      document.querySelector('[data-adapttable-part="edit-cell-editor"]')
+    ).toHaveValue(names[1]);
+  });
+});

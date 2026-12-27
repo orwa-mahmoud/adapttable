@@ -40,6 +40,8 @@ export type {
 export { useColumnLayoutStorageState } from "./columns/useColumnLayoutStorageState";
 export type {
   DirtyEdits,
+  EditHistoryHandle,
+  EditHistoryOptions,
   TableEditingModel,
   TableEditingOptions,
   UseDirtyCellsOptions,
@@ -58,6 +60,10 @@ export {
 export type {
   ComposedFeature,
   FeatureMountContext,
+  NoCall,
+  RowTypedFactory,
+  RowTypedFeature,
+  RowTypedFeatureList,
   StaticFeatureHost,
   StaticTableFeature,
   TableFeature,
@@ -79,6 +85,7 @@ export { useRangeFilter as useRangeFilterWidget } from "./filters/useRangeFilter
 export type { GroupCollapseOptions } from "./grouping/groupCollapse";
 export { useGroupCollapse } from "./grouping/groupCollapse";
 export { useGroupPaging } from "./grouping/groupPaging";
+export { useDataTable } from "./headlessDataTable";
 export type {
   GroupRowModel,
   RowDetailModel,
@@ -225,10 +232,10 @@ export type { UrlSliceOptions } from "./url/useUrlSlice";
 export { useUrlSlice } from "./url/useUrlSlice";
 export type {
   TableRail,
+  useDataTableBase,
   UseDataTableOptions,
   UseDataTableResult,
 } from "./useDataTable";
-export { useDataTable } from "./useDataTable";
 export type {
   DataTableHandle,
   DataTableSurface,
@@ -380,6 +387,7 @@ export type { CellSpanOptions } from "@adapttable/core";
 export {
   applyRowPin,
   SAVED_VIEW_VERSION,
+  serializeTableQuery,
   type ServerFilterKeys,
   serverFilterKeys,
   type ServerFilterKeysInput,
@@ -398,6 +406,7 @@ export type {
   FeatureSlotKey,
   FeatureStateKey,
   FilterEngine,
+  FilterRules,
   HeaderGroupCell,
   HeaderSelectionState,
   HtmlGroupedHeaderCell,

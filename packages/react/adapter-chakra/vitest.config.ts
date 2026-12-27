@@ -8,10 +8,10 @@ export default mergeConfig(sharedConfig, {
     coverage: {
       exclude: ["src/test-utils.tsx"],
       thresholds: {
-        statements: 96,
-        branches: 91,
-        functions: 97,
-        lines: 98,
+        statements: 99,
+        branches: 94,
+        functions: 99,
+        lines: 99,
       },
     },
   },

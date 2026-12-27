@@ -1,11 +1,14 @@
 /**
- * The column-layout family — `@adapttable/ant-design-vue/column-layout`.
+ * Column layout — `@adapttable/ant-design-vue/column-layout`.
  *
- * Its own entry, so a table that imports one member alone loads that member
- * alone.
+ * `columnLayout()` applies the layout a table is given and draws no control;
+ * `columnLayoutFamily()` is the controls that change one. Its own entry, so a
+ * table that imports one member alone loads that member alone.
  */
 import type { StaticTableFeature } from "@adapttable/vue";
 import { columnLayoutFamilyList } from "@adapttable/vue/adapter";
+
+export { columnLayout } from "@adapttable/vue/features";
 
 import { columnMenu } from "./column-menu";
 import { fitColumns } from "./fit-columns";

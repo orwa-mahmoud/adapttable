@@ -83,7 +83,6 @@ function mountQueryTable(mode: "paged" | "infinite" = "paged") {
           rowKey: (row) => row.id,
           forceMobile: false,
           searchable: false,
-          urlSync: false,
         });
     },
   });
@@ -114,10 +113,10 @@ function mountQueryTable(mode: "paged" | "infinite" = "paged") {
     );
     if (params.filters?.name)
       rows = rows.filter((row) => row.name === params.filters?.name);
-    if (params.sortBy === "name")
+    const sort = params.sortLevels?.[0];
+    if (sort?.key === "name")
       rows.sort(
-        (a, b) =>
-          a.name.localeCompare(b.name) * (params.sortDir === "desc" ? -1 : 1)
+        (a, b) => a.name.localeCompare(b.name) * (sort.dir === "desc" ? -1 : 1)
       );
     const page = params.page ?? 1,
       limit = params.limit ?? 2;
@@ -167,12 +166,11 @@ describe("actual TanStack Vue Query table source", () => {
     expect(second.params.page).toBe(2);
     view.answer(second);
     await vi.waitFor(() => expect(view.rowIds()).toEqual(["linus", "bea"]));
-    view.source.value.setSort("name", "desc");
+    view.source.value.setSortLevels([{ key: "name", dir: "desc" }]);
     const sorted = await requestAt(view, 2);
     expect(sorted.params).toMatchObject({
       page: 1,
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
     });
     view.answer(sorted);
     await vi.waitFor(() => expect(view.rowIds()).toEqual(["linus", "grace"]));

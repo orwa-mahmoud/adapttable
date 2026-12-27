@@ -45,7 +45,8 @@ export function useNaiveTableStyle() {
   return computed(() => ({
     "--adapttable-naive-font": theme.value.fontFamily,
     "--adapttable-naive-text": theme.value.textColor2,
-    "--adapttable-naive-muted": theme.value.textColor3,
+    // Naive's faintest text, dark enough to read as a small label.
+    "--adapttable-naive-muted": `color-mix(in srgb, ${theme.value.textColor3} 75%, ${theme.value.textColor1})`,
     "--adapttable-naive-border": theme.value.borderColor,
     "--adapttable-naive-background": theme.value.tableColor,
     "--adapttable-naive-header": theme.value.tableHeaderColor,

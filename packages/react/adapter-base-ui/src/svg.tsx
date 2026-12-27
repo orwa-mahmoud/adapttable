@@ -6,7 +6,8 @@
 import type { ReactNode } from "react";
 
 export interface IconProps {
-  size?: number;
+  /** The glyph's width and height: pixels, or a CSS length such as `1em`. */
+  size?: number | string;
 }
 
 export function Svg({

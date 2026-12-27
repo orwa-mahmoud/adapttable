@@ -12,10 +12,22 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 @Component({
   selector: "adapt-filter-chips",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: `
+    @media (max-width: 767px) {
+      button[data-adapttable-part="chip-remove"] {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `
     @let p = props();
     @if (p.chips.length > 0) {
-      <ul data-adapttable-part="chips" [attr.aria-label]="p.labels.filters">
+      <ul
+        data-adapttable-part="chips"
+        [attr.aria-label]="p.labels.filters"
+        style="list-style: none; overflow-wrap: anywhere"
+      >
         @for (chip of p.chips; track chip.key) {
           <li data-adapttable-part="chip">
             {{ chip.label }}

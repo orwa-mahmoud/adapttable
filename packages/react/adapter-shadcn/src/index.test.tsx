@@ -6,6 +6,7 @@ import {
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { cards } from "./cards";
 import { DataTable, SavedViewsPanel, shadcnClassNames } from "./index";
 
 interface Row {
@@ -66,6 +67,7 @@ function CardHarness() {
       columns={columns}
       rowKey={(r) => r.id}
       forceMobile
+      features={[cards()]}
       renderCard={(row, card) => (
         <p>
           {row.name} · {card.fields.length}

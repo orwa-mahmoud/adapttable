@@ -25,6 +25,7 @@ describe("@adapttable/core/query", () => {
     expect(query.serializeFilterTree).toBe(core.serializeFilterTree);
     expect(query.isActiveFilterTree).toBe(core.isActiveFilterTree);
     expect(query.isFilterGroup).toBe(core.isFilterGroup);
+    expect(query.serializeTableQuery).toBe(core.serializeTableQuery);
     expect(query.FILTER_TREE_PARAM).toBe(core.FILTER_TREE_PARAM);
     expect(query.FILTER_TREE_VERSION).toBe(core.FILTER_TREE_VERSION);
   });

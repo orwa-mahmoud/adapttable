@@ -47,8 +47,16 @@ export interface TableActionSource<TRow = unknown> {
   readonly actions: () => DeclaredTableActions<TRow> | undefined;
   /** The row behind a row key, among the rows the table holds. */
   readonly rowFor: (rowKey: string) => TRow | undefined;
-  /** The current selection, or `undefined` when the table has none. */
+  /**
+   * The current selection, by the ids the host's own handlers get, or
+   * `undefined` when the table has none.
+   */
   readonly selectedIds: () => readonly string[] | undefined;
+  /**
+   * The ids the table selects these rows by, in the same order, for a table
+   * with `selection({ getId })`. Absent, they are the row keys.
+   */
+  readonly selectionIds?: (rowKeys: readonly string[]) => readonly string[];
 }
 
 /** The capability key an action is offered under. */
@@ -206,26 +214,31 @@ function bulkCapability<TRow>(
   const live = (): BulkAction | undefined =>
     source.actions()?.bulk.find((action) => action.key === declared.key);
   /** The selection and the action, or why the action cannot run now. */
-  const target = (args: unknown): { ids: string[]; action: BulkAction } => {
+  const target = (
+    args: unknown
+  ): { rowKeys: readonly string[]; ids: string[]; action: BulkAction } => {
     const action = live();
     if (!action || action.ai === false) {
       throw new Error(`the "${declared.label}" action is no longer offered`);
     }
     const asked = rowKeysOf(args);
-    const selected = source.selectedIds() ?? [];
+    // Compared by the ids the table holds, and the handler gets those as they
+    // are, as a press on the selection bar gives them. Taken back from the
+    // keys, an id that is another row's key would name that other row.
+    const ids = [...(source.selectedIds() ?? [])];
+    const asIds = source.selectionIds?.(asked) ?? asked;
+    const keyOf = new Map(asIds.map((id, index) => [id, asked[index]!]));
     const same =
-      asked.length === selected.length &&
-      asked.every((key) => selected.includes(key));
+      asked.length === ids.length && ids.every((id) => keyOf.has(id));
     if (!same) {
       throw new Error(
         "the selection has changed since it was read; read it again before running the action"
       );
     }
-    if (selected.length === 0) throw new Error("nothing is selected");
-    const ids = [...selected];
+    if (ids.length === 0) throw new Error("nothing is selected");
     const reason = action.disabledReason?.(ids);
     if (reason) throw new Error(reason);
-    return { ids, action };
+    return { rowKeys: ids.map((id) => keyOf.get(id) ?? id), ids, action };
   };
   const ai = approvalOf(declared.ai, declared.confirm);
   return {
@@ -243,9 +256,12 @@ function bulkCapability<TRow>(
       return action !== undefined && action.ai !== false;
     },
     plan: (_context, args) => {
-      const { ids } = target(args);
+      const { rowKeys } = target(args);
       return {
-        proposals: ids.map((rowKey) => ({ rowKey, column: declared.label })),
+        proposals: rowKeys.map((rowKey) => ({
+          rowKey,
+          column: declared.label,
+        })),
       };
     },
     execute: async (_context, args) => {

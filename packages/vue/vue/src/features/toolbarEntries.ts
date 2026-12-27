@@ -11,6 +11,7 @@ import {
   type FeatureRender,
   featureSlotKey,
   type FeatureStateKey,
+  FILTERS_CONTROL,
   type SlotFill,
   slotRender,
 } from "@adapttable/core/binding";
@@ -51,7 +52,7 @@ export const TOOLBAR_EXTRAS =
  * @public
  */
 export const FILTERS_PANEL = featureSlotKey<Readonly<Record<string, never>>>(
-  "vue-filters-panel",
+  FILTERS_CONTROL.id,
   { single: true }
 );
 

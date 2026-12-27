@@ -12,8 +12,12 @@ import {
   BULK_BAR,
   coreBulkActions,
   slotRender,
+  withSelectionCheckbox,
 } from "@adapttable/angular/adapter";
-import { AdaptBulkBar } from "@adapttable/angular-material";
+import {
+  AdaptBulkBar,
+  AdaptSelectionCheckbox,
+} from "@adapttable/angular-material";
 
 /**
  * Actions that run against the selected rows. Composing it makes the rows
@@ -24,7 +28,8 @@ import { AdaptBulkBar } from "@adapttable/angular-material";
  * @public
  */
 export function bulkActions(actions: readonly BulkAction[]): AdaptTableFeature {
-  return extendFeature(coreBulkActions(actions), [
-    slotRender(BULK_BAR, () => AdaptBulkBar),
-  ]);
+  return extendFeature(
+    withSelectionCheckbox(coreBulkActions(actions), AdaptSelectionCheckbox),
+    [slotRender(BULK_BAR, () => AdaptBulkBar)]
+  );
 }

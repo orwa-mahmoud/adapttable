@@ -198,6 +198,15 @@ describe("injectTableData", () => {
     expect(ids(source())).toEqual(["2"]);
   });
 
+  it("filters its rows by the filters it is given, with no engine option", async () => {
+    config = { filters: [{ key: "team", type: "text", label: "Team" }] };
+    const { host, source, settle } = await mount();
+    expect(host.data.runtime().defs.map((def) => def.key)).toEqual(["team"]);
+    source().setExtra("team", "Web");
+    await settle();
+    expect(ids(source())).toEqual(["2"]);
+  });
+
   it("loads a filter's own option list once and hands it to the runtime", async () => {
     const load = vi.fn(() =>
       Promise.resolve([{ value: "Core", label: "Core team" }])

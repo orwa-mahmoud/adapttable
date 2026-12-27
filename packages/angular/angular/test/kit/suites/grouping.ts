@@ -7,7 +7,7 @@ import { Component, computed, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect } from "vitest";
 
-import type { AngularKitUnderTest } from "../kit";
+import { type AngularKitUnderTest, isChecked } from "../kit";
 
 /**
  * The shared `grouping.test.ts` suite: behaviour every Angular kit shows.
@@ -31,14 +31,15 @@ export function groupingTests(
       title: string;
       team: string;
       points: number;
+      status?: string;
     }
 
     const ROWS: Task[] = [
-      { id: "1", title: "Ship", team: "Core", points: 3 },
-      { id: "2", title: "Test", team: "Web", points: 5 },
-      { id: "3", title: "Plan", team: "Core", points: 2 },
-      { id: "4", title: "Fix", team: "Core", points: 4 },
-      { id: "5", title: "Demo", team: "Web", points: 1 },
+      { id: "1", title: "Ship", team: "Core", points: 3, status: "Open" },
+      { id: "2", title: "Test", team: "Web", points: 5, status: "Open" },
+      { id: "3", title: "Plan", team: "Core", points: 2, status: "Done" },
+      { id: "4", title: "Fix", team: "Core", points: 4, status: "Open" },
+      { id: "5", title: "Demo", team: "Web", points: 1, status: "Done" },
     ];
 
     const COLS: ColumnDef<Task>[] = [
@@ -58,7 +59,6 @@ export function groupingTests(
           [data]="data()"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="mobile()"
           [dir]="direction()"
           [paginationMode]="paginationMode()"
@@ -152,6 +152,41 @@ export function groupingTests(
     });
 
     describe(`grouping (${kit.name} Angular)`, () => {
+      for (const mobile of [false, true]) {
+        it(`puts back a ${mobile ? "card " : ""}group checkbox the host refuses`, async () => {
+          const asked: (readonly string[])[] = [];
+          const settle = await mount(
+            [
+              selection({
+                selectedIds: ["1"],
+                onSelectionChange: (ids: readonly string[]) => {
+                  asked.push(ids);
+                },
+              }),
+              grouping<Task>("team"),
+            ],
+            { mobile }
+          );
+          const box = (index: number) => all("group-select")[index]!;
+          const mixed = (element: HTMLElement) =>
+            element instanceof HTMLInputElement
+              ? element.indeterminate
+              : element.getAttribute("aria-checked") === "mixed";
+          expect(mixed(box(0))).toBe(true);
+          for (const times of [1, 2]) {
+            box(1).click();
+            await settle();
+            expect(asked).toHaveLength(times);
+            expect(isChecked(box(1))).toBe(false);
+          }
+          box(0).click();
+          await settle();
+          expect(asked).toHaveLength(3);
+          expect(isChecked(box(0))).toBe(false);
+          expect(mixed(box(0))).toBe(true);
+        });
+      }
+
       it("draws one header per group with its count and subtotal, rows beneath", async () => {
         await mount([grouping<Task>("team", { groupAggregates: sumPoints })]);
         expect(texts("group-label")).toEqual(["Core", "Web"]);
@@ -209,7 +244,9 @@ export function groupingTests(
           const icon = () => toggle().querySelector<SVGElement>("svg")!;
           const rowPart = mobile ? "card" : "row";
           expect(all(rowPart)).toHaveLength(5);
-          expect(toggle().getAttribute("aria-label")).toBe("Collapse group");
+          expect(toggle().getAttribute("aria-label")).toBe(
+            "Collapse group: Core"
+          );
           expect(icon().getAttribute("aria-hidden")).toBe("true");
           expect(icon().style.transform).toBe("rotate(90deg)");
           expect(getComputedStyle(wrapper()).transform === "scaleX(-1)").toBe(
@@ -217,7 +254,9 @@ export function groupingTests(
           );
           toggle().click();
           await settle();
-          expect(toggle().getAttribute("aria-label")).toBe("Expand group");
+          expect(toggle().getAttribute("aria-label")).toBe(
+            "Expand group: Core"
+          );
           expect(toggle().getAttribute("aria-expanded")).toBe("false");
           expect(icon().style.transform).toBe("");
           expect(getComputedStyle(wrapper()).transform === "scaleX(-1)").toBe(
@@ -235,7 +274,7 @@ export function groupingTests(
         const settle = await mount([grouping("team")]);
         const toggle = all("group-toggle")[0]!;
         expect(toggle.getAttribute("aria-expanded")).toBe("true");
-        expect(toggle.getAttribute("aria-label")).toBe("Collapse group");
+        expect(toggle.getAttribute("aria-label")).toBe("Collapse group: Core");
 
         toggle.click();
         await settle();
@@ -247,7 +286,7 @@ export function groupingTests(
         ]);
         const collapsed = all("group-toggle")[0]!;
         expect(collapsed.getAttribute("aria-expanded")).toBe("false");
-        expect(collapsed.getAttribute("aria-label")).toBe("Expand group");
+        expect(collapsed.getAttribute("aria-label")).toBe("Expand group: Core");
         expect(all("group-row")[0]!.getAttribute("data-collapsed")).toBe(
           "true"
         );
@@ -262,6 +301,86 @@ export function groupingTests(
           "group:Web",
           "Test",
           "Demo",
+        ]);
+      });
+
+      it("closes the groups it is told from the start, and lets them open", async () => {
+        let closed: string[] = [];
+        const first = await mount([
+          grouping("team", {
+            onCollapsedGroupIdsChange: (ids) => {
+              closed = ids;
+            },
+          }),
+        ]);
+        all("group-toggle")[0]!.click();
+        await first();
+        document.body.replaceChildren();
+
+        const settle = await mount([
+          grouping("team", { defaultCollapsedGroupIds: closed }),
+        ]);
+        expect(bodyOrder()).toEqual([
+          "group:Core",
+          "group:Web",
+          "Test",
+          "Demo",
+        ]);
+        all("group-toggle")[0]!.click();
+        await settle();
+        expect(bodyOrder()).toHaveLength(7);
+      });
+
+      it("nests a second level, and closes one branch alone", async () => {
+        const settle = await mount([grouping<Task>(["team", "status"])]);
+        const drawn = () =>
+          bodyOrder().map((line) => line.replace(/^group:/, "- "));
+        expect(drawn()).toEqual([
+          "- Core",
+          "- Open",
+          "Ship",
+          "Fix",
+          "- Done",
+          "Plan",
+          "- Web",
+          "- Open",
+          "Test",
+          "- Done",
+          "Demo",
+        ]);
+        // The first team's open tasks.
+        all("group-toggle")[1]!.click();
+        await settle();
+        expect(drawn()).toEqual([
+          "- Core",
+          "- Open",
+          "- Done",
+          "Plan",
+          "- Web",
+          "- Open",
+          "Test",
+          "- Done",
+          "Demo",
+        ]);
+        all("group-toggle")[0]!.click();
+        await settle();
+        expect(drawn()).toEqual([
+          "- Core",
+          "- Web",
+          "- Open",
+          "Test",
+          "- Done",
+          "Demo",
+        ]);
+        // The branch opens again as it was left.
+        all("group-toggle")[0]!.click();
+        await settle();
+        expect(drawn().slice(0, 5)).toEqual([
+          "- Core",
+          "- Open",
+          "- Done",
+          "Plan",
+          "- Web",
         ]);
       });
 
@@ -312,7 +431,7 @@ export function groupingTests(
         const settle = await mount([grouping("team", { groupPageSize: 1 })]);
         expect(texts("group-label")).toEqual(["Core"]);
         const more = all("group-more")[0]!;
-        expect(more.textContent.trim()).toBe("Show 1 more groups");
+        expect(more.textContent.trim()).toBe("Show 1 more group");
         expect(all("group-more-row")).toHaveLength(1);
         more.click();
         await settle();
@@ -328,6 +447,64 @@ export function groupingTests(
         all("group-toggle")[1]!.click();
         await settle();
         expect(all("card")).toHaveLength(3);
+      });
+
+      it("steps a nested group's card in, and the cards of its rows", async () => {
+        await mount([grouping<Task>(["team", "status"])], { mobile: true });
+        const steps = [
+          ...document.querySelector(kitSelector("cards"))!.children,
+        ].map((item) => (item as HTMLElement).style.marginInlineStart);
+        // Core, Open, Ship, Fix, Done, Plan, then Web the same way.
+        const nested = "1.25rem";
+        expect(steps).toEqual([
+          "",
+          nested,
+          nested,
+          nested,
+          nested,
+          nested,
+          "",
+          nested,
+          nested,
+          nested,
+          nested,
+        ]);
+      });
+
+      it("stands the button for more rows as deep as its group's heading", async () => {
+        await mount(
+          [grouping<Task>(["team", "status"], { groupRowPageSize: 1 })],
+          { mobile: true }
+        );
+        const step = (name: string) => {
+          const item = all(name).at(0)?.closest("li");
+          return item?.style.marginInlineStart;
+        };
+        expect(step("group-more")).toBe("1.25rem");
+      });
+
+      it("keeps the button for more rows of one level of groups flush", async () => {
+        await mount([grouping("team", { groupRowPageSize: 1 })], {
+          mobile: true,
+        });
+        const more = all("group-more");
+        expect(more.length).toBeGreaterThan(0);
+        for (const button of more)
+          expect(button.closest("li")?.style.marginInlineStart).toBe("");
+      });
+
+      it("keeps the cards of one level of groups flush", async () => {
+        await mount([grouping("team")], { mobile: true });
+        for (const card of all("card"))
+          expect(card.style.marginInlineStart).toBe("");
+      });
+
+      it("gives a group card's toggle a whole fingertip", async () => {
+        await mount([grouping("team")], { mobile: true });
+        for (const toggle of all("group-toggle")) {
+          const { minWidth, minHeight } = getComputedStyle(toggle);
+          expect([minWidth, minHeight]).toEqual(["44px", "44px"]);
+        }
       });
 
       it("groups by a column dragged from its header into the panel", async () => {

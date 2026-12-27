@@ -60,6 +60,7 @@ import {
 } from "../rows/extraRows";
 import { extraHostFillStyle } from "../rows/rowPresentation";
 import type { BulkAction, RowAction, TableLabels } from "../types";
+import type { UrlStateAdapter } from "../url/urlStateAdapter";
 import type { SidePanelEntry } from "./currentHost";
 import type { FeaturePatch, PatchFeature } from "./featurePatch";
 
@@ -553,6 +554,48 @@ export function coreUndoRedoButtons(): CoreFeature {
 }
 
 /**
+ * Rows drawn as cards on a narrow screen.
+ *
+ * @public
+ */
+export function coreCards(): CoreFeature {
+  return coreFeature("cards");
+}
+
+/**
+ * The toolbar's search field.
+ *
+ * @public
+ */
+export function coreSearch(): CoreFeature {
+  return coreFeature("search");
+}
+
+/**
+ * Where a table keeps its view in the address.
+ *
+ * @public
+ */
+export interface UrlStateOptions {
+  /**
+   * The namespace of this table's parameters (`left.q`, `right.page`), so
+   * several tables share one address. Left out, the names stand bare.
+   */
+  readonly key?: string;
+  /** The adapter to read and write; the browser's own address when absent. */
+  readonly adapter?: UrlStateAdapter;
+}
+
+/**
+ * The table's view kept in the address, so a link or a reload shows it again.
+ *
+ * @public
+ */
+export function coreUrlState(options: UrlStateOptions = {}): CoreFeature {
+  return coreFeature("url-state", { urlState: options });
+}
+
+/**
  * Sorting by more than one column at a time.
  *
  * @public
@@ -571,15 +614,13 @@ export function coreFitColumns(): CoreFeature {
 }
 
 /**
- * A checkbox per column header for column selection.
+ * A checkbox per column header for column selection. Row checkboxes come with
+ * {@link coreSelection} or {@link coreBulkActions}.
  *
  * @public
  */
 export function coreColumnSelectionCheckbox(): CoreFeature {
-  return define("column-selection-checkbox", {
-    selectable: true,
-    columnSelectionCheckbox: true,
-  });
+  return define("column-selection-checkbox", { columnSelectionCheckbox: true });
 }
 
 /**
@@ -921,11 +962,7 @@ export function coreRowPinning(options: FeaturePatch = {}): CoreFeature {
  * @public
  */
 export function coreSelectionStats(): CoreFeature {
-  return define(
-    "selection-stats",
-    { selectable: true, selectionStats: true },
-    GRID_LABELS
-  );
+  return define("selection-stats", { selectionStats: true }, GRID_LABELS);
 }
 
 /**

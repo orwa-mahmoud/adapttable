@@ -140,6 +140,8 @@ for (const kit of ANGULAR_KITS) {
     const columns = angularPart(kit, page, "column-menu-button", root);
     for (let attempt = 0; attempt < 2; attempt++) {
       await columns.click();
+      // The menu closed last time may still be fading out.
+      await expect(columns).toHaveAttribute("aria-expanded", "true");
       await expect(angularPart(kit, page, "column-menu-panel")).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(columns).toBeFocused();

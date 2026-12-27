@@ -3,6 +3,7 @@
  * "select all" and "clear" buttons and one labelled checkbox per value, each
  * with the value's count.
  */
+
 import type { CSSProperties, ReactElement } from "react";
 
 import {

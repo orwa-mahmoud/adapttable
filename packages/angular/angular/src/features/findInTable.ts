@@ -10,9 +10,10 @@ import {
   type AdaptTableFeature,
   FEATURE_IMPLEMENTATIONS,
   FIND_IN_TABLE_IMPLEMENTATION,
-  withFeatureImplementation,
 } from "@adapttable/angular";
 import { coreFindInTable } from "@adapttable/core/binding";
+
+import { withFeatureCode } from "../featureCode";
 
 /**
  * Add the find bar, opened with Ctrl/Cmd+F with focus anywhere in the table,
@@ -24,7 +25,7 @@ import { coreFindInTable } from "@adapttable/core/binding";
  * @public
  */
 export function findInTable(): AdaptTableFeature {
-  return withFeatureImplementation(
+  return withFeatureCode(
     coreFindInTable(),
     FEATURE_IMPLEMENTATIONS.findInTable,
     FIND_IN_TABLE_IMPLEMENTATION

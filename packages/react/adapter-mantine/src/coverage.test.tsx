@@ -199,11 +199,11 @@ describe("ColumnMenu hidden column", () => {
     );
     await user.click(screen.getByRole("button", { name: "Columns" }));
     await screen.findByText("Reset columns");
-    // The eye control for the hidden column reports aria-pressed=false.
+    // The eye control for the hidden column is drawn off.
     const eye = document.querySelector<HTMLElement>(
       '[aria-label="Show column: Bravo"]'
     )!;
-    expect(eye).toHaveAttribute("aria-pressed", "false");
+    expect(eye).not.toHaveAttribute("data-active");
     fireEvent.click(eye);
     expect(layout.toggleVisible).toHaveBeenCalledWith("b");
   });
@@ -282,7 +282,7 @@ describe("Toolbar onChange + placeholder branches", () => {
       .getAllByText("Name")
       .find((el) => el.closest('[role="option"]'))!;
     fireEvent.click(option);
-    expect(adapter.getSearch()).toContain("sortBy=name");
+    expect(adapter.getSearch()).toContain("sort=name%3A");
   });
 
   it("commits a new limit from the footer rows-per-page select", () => {
