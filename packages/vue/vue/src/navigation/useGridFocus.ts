@@ -15,6 +15,7 @@ import {
   type GridFocusState,
   gridRowAttributes,
   isComposingKey,
+  isFromPopup,
   isGridColumnSelected,
   reportedCellRange,
 } from "@adapttable/core/binding";
@@ -202,8 +203,9 @@ export function useGridFocus<TRow>(
         },
         onMouseEnter: () => enterCell(cell),
         onMouseUp: () => run(controller.releaseCell),
-        onFocus: (event: FocusEvent) => {
-          if (event.target === event.currentTarget) trackFocus(cell);
+        // A link or an editor in the cell puts the reader there as well.
+        onFocusin: (event: FocusEvent) => {
+          if (!isFromPopup(event.currentTarget, event.target)) trackFocus(cell);
         },
       };
       cellHandlers.set(key, handlers);

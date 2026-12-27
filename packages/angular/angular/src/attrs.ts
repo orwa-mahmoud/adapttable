@@ -29,6 +29,7 @@ const EVENTS: Readonly<Record<string, string>> = {
   onChange: "input",
   onKeyDown: "keydown",
   onFocus: "focus",
+  onFocusIn: "focusin",
   onBlur: "blur",
   onDragStart: "dragstart",
   onDragOver: "dragover",

@@ -224,8 +224,8 @@ export function keepFocusOnMoved(
  * Keep the keyboard in the table while its rows or columns are drawn anew. A
  * browser takes the focus off an editor or a button whose row it moves, and
  * off one whose row left the data: the first takes it back, and the second
- * hands it to the control now in its place. A focused cell is the grid's own
- * to follow.
+ * hands it to the control now in its place. The place of a focused cell is the
+ * grid's own to fill.
  *
  * @param drawn - Reads what is about to be drawn, tracked.
  * @param root - The table's element.
@@ -254,7 +254,6 @@ export function keepHeldFocus(
         table &&
         element instanceof HTMLElement &&
         element.closest("[data-row-id]") &&
-        !element.matches("td,th") &&
         table.contains(element)
           ? {
               element,
@@ -271,7 +270,12 @@ export function keepHeldFocus(
       const was = held;
       held = undefined;
       was?.release();
-      if (was && !isHeld() && !was.element.isConnected)
+      if (
+        was &&
+        !isHeld() &&
+        !was.element.isConnected &&
+        !was.element.matches("td,th")
+      )
         focusBeside(was.element, was.places);
     },
     { injector }

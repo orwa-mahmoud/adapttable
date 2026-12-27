@@ -116,3 +116,42 @@ it("keeps one tab stop when the active row or column leaves the table", async ()
   expect(tabStops()).toEqual(["0:0"]);
   expect(document.activeElement?.getAttribute("data-grid-cell")).toBe("0:0");
 });
+
+it("goes on from a cell whose own link took the focus", async () => {
+  const Table = defineComponent({
+    setup() {
+      const grid = useGridFocus({
+        enabled: true,
+        rows: [{ id: "a" }, { id: "b" }],
+        rowCount: 2,
+        columns: [{ key: "id" }],
+      });
+      return () =>
+        h("table", grid.value.getGridProps(), [
+          h(
+            "tbody",
+            [0, 1].map((row) =>
+              h("tr", [
+                h("td", grid.value.getCellProps({ row, col: 0 }), [
+                  h("a", { href: "#there" }, "Open"),
+                ]),
+              ])
+            )
+          ),
+        ]);
+    },
+  });
+  const root = document.createElement("div");
+  document.body.append(root);
+  const app = createApp(Table);
+  app.mount(root);
+  stops.push(() => {
+    app.unmount();
+    root.remove();
+  });
+  root.querySelectorAll("a")[1]!.focus();
+  await nextTick();
+  expect([...root.querySelectorAll("td")].map((cell) => cell.tabIndex)).toEqual(
+    [-1, 0]
+  );
+});
