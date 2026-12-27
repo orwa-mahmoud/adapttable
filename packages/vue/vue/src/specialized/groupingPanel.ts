@@ -353,6 +353,10 @@ export function groupingPanel<TRow>(
       disposed = true;
     });
     const tableRuntime = context.runtime;
+    // The panel stays mounted while the host declares it anew, so its
+    // aggregates are the ones the table has now.
+    const groupAggregates = () =>
+      (context.options.value as GroupingExtras<TRow>).groupAggregates;
     const setGroupBy: typeof context.source.value.setGroupBy = (value) => {
       if (disposed || !context.active.value) return;
       const state = tableRuntime.view()?.groupingState;
@@ -378,8 +382,15 @@ export function groupingPanel<TRow>(
     };
     const controller = createGroupingPanelController({
       runtime,
-      groupAggregates: extras.groupAggregates,
+      groupAggregates: groupAggregates(),
     });
+    watch(
+      groupAggregates,
+      (latest) => {
+        controller.configure({ runtime, groupAggregates: latest });
+      },
+      { flush: "sync" }
+    );
     const snapshot = useExternalStore(controller, {
       active: context.active,
     });
@@ -399,7 +410,7 @@ export function groupingPanel<TRow>(
       { immediate: true, flush: "sync" }
     );
     const model = computed(() => {
-      const declared = declaredAggregates(extras.groupAggregates);
+      const declared = declaredAggregates(groupAggregates());
       const state = groupingPanelState({
         interactions: controller.interactions(snapshot.value, declared),
         groupBy: parseGroupBy(context.source.value.groupBy),
