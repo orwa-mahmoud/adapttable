@@ -25,7 +25,7 @@ it.each([false, true])(
     // The page the browser draws first: the actions are there, turned off.
     for (const name of ["action-button", "pinned-top"])
       expect(html).toContain(`data-adapttable-part="${name}"`);
-    expect(html).not.toContain('data-adapttable-part="resize-handle"');
+    expect(html.includes('data-adapttable-part="resize-handle"')).toBe(!mobile);
     expect(html).toContain("Child");
     expect(html).toContain("Host note");
     expect(html).toContain("q-btn");

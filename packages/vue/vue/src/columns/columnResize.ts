@@ -10,6 +10,7 @@ import { watch } from "vue";
 
 import { toVueAttrs } from "../attrs";
 import { COLUMN_RESIZE_MODEL } from "../layout/modelChannels";
+import { useDrawnControls } from "../store";
 export type {
   ColumnResizeHandleOptions,
   ColumnResizeHandleProps,
@@ -18,16 +19,19 @@ export type {
 export function mountColumnResize<TRow>(
   context: FeatureMountContext<TRow>
 ): void {
+  const drawn = useDrawnControls(context.active);
   watch(
     // A column that goes away in mid-drag is left alone by `setWidth`; new rows
     // and new columns leave the drag be.
-    context.active,
-    (_current, _previous, onCleanup) => {
-      if (!context.active.value) {
+    [context.active, drawn],
+    ([, shown], _previous, onCleanup) => {
+      if (!shown) {
         context.state.set(COLUMN_RESIZE_MODEL, undefined);
         return;
       }
       const controller = new AbortController();
+      // Drawn before the table is on the page, the handles answer nothing yet.
+      if (!context.active.value) controller.abort();
       onCleanup(() => controller.abort());
       const setWidth = (column: string, width: number): void => {
         if (controller.signal.aborted || !context.active.value) return;

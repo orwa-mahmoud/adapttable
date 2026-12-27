@@ -35,6 +35,7 @@ import { elementRef, toVueAttrs } from "../attrs";
 import {
   type ExternalStoreOptions,
   requireScope,
+  useDrawnControls,
   useExternalStore,
   useOptionFields,
   useScopeActivity,
@@ -82,6 +83,7 @@ export function useGridFocus<TRow>(
       (toValue(activity.active) ?? true) &&
       options.value.enabled
   );
+  const drawn = useDrawnControls(active);
   const configuration = computed(() => ({
     ...options.value,
     enabled: active.value,
@@ -304,7 +306,8 @@ export function useGridFocus<TRow>(
               }
             : {}),
         }),
-      columnCheckbox: enabled && current.headerCheckbox === true,
+      columnCheckbox:
+        drawn.value && current.enabled && current.headerCheckbox === true,
       isColumnSelected: (col) =>
         isGridColumnSelected(
           {

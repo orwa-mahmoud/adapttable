@@ -5,12 +5,15 @@ import {
 } from "@adapttable/core/conformance";
 import {
   type cards,
+  type cellNavigation,
+  type columnSelectionCheckbox,
   type editHistory,
   type editing,
   type filters,
   type findInTable,
   type grouping,
   type headerFilters,
+  type resizableColumns,
   type rowActions,
   type rowDetail,
   type rowPinning,
@@ -29,12 +32,15 @@ import { find, part, settle, type VueKitTable } from "./harness";
 export interface VueHydrationKit extends VueKitTable {
   /** The kit's `cards`. */
   readonly cards: typeof cards;
+  readonly cellNavigation: typeof cellNavigation;
+  readonly columnSelectionCheckbox: typeof columnSelectionCheckbox;
   readonly editHistory: typeof editHistory;
   readonly editing: typeof editing;
   readonly filters: typeof filters;
   readonly findInTable: typeof findInTable;
   readonly grouping: typeof grouping;
   readonly headerFilters: typeof headerFilters;
+  readonly resizableColumns: typeof resizableColumns;
   readonly rowActions: typeof rowActions;
   readonly rowDetail: typeof rowDetail;
   readonly rowPinning: typeof rowPinning;
@@ -110,6 +116,15 @@ export function hydrationTests(
       features: () => [kit.cards(), kit.selection(), kit.grouping<Row>("team")],
       drawn: "group-card",
     },
+    "a table with resize handles and column checkboxes": {
+      forceMobile: false,
+      features: () => [
+        kit.resizableColumns(),
+        kit.cellNavigation(),
+        kit.columnSelectionCheckbox(),
+      ],
+      drawn: "resize-handle",
+    },
     "a table beside its panel, with a pinned row, row actions and undo": {
       forceMobile: false,
       features: () => [
@@ -138,7 +153,7 @@ export function hydrationTests(
   const partsOf = (root: ParentNode) =>
     [
       ...root.querySelectorAll<HTMLElement>(
-        "[data-adapttable-part]:not([hidden])"
+        '[data-adapttable-part]:not([hidden], [data-adapttable-part="grid-announcer"])'
       ),
     ].map(({ dataset }) =>
       [dataset.adapttablePart, dataset.rowId].join(" ").trim()
