@@ -66,11 +66,27 @@ the plain presentation contract accepted by a kit's `TableAssistant`.
 `open` and `onOpenChange` support controlled presentation; omit `open` to keep
 it inside the composable.
 
-A panel inside a table reads approval, progress, context, and standing
-permissions from feature state. A panel outside the table can receive the same
-values through `tableAgent({ bridge })` and the composable's `approval`,
-`progress`, `contextInputs`, and `alwaysAllow` options. Pass the approval to the
-kit surface so it can render the requested widget, table, or modal review.
+A panel beside the table needs the session alone: approvals, progress, context
+and standing permissions come from the table behind it, and the panel asks the
+reader itself, in the widget, table or modal review the agent requested.
+
+```vue
+<script setup lang="ts">
+import { TableAssistant } from "@adapttable/vue-unstyled/assistant";
+</script>
+
+<template>
+  <TableAssistant
+    :assistant="assistant.view.value"
+    :open="assistant.open.value"
+    @open-change="assistant.setOpen"
+  />
+</template>
+```
+
+A panel inside the table reads them from feature state. The composable's
+`approval`, `progress`, `contextInputs` and `alwaysAllow` options replace any of
+them, and the panel's own `approval` prop does too.
 
 Use `TableAssistant` and `AgentApproval`, or the `tableAssistant()` and
 `agentApproval()` table features, from `@adapttable/vue-unstyled/assistant` for

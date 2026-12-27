@@ -125,6 +125,23 @@ Render.props = renderProps;
   }
 }
 
+/* A chip is as tall as its buttons and never wider than the panel: a long
+ * column name breaks inside it. */
+.adapttable-element-grouping [data-adapttable-part="grouping-chip"] {
+  block-size: auto;
+  max-inline-size: 100%;
+}
+.adapttable-element-grouping [data-adapttable-part="grouping-chip-handle"] {
+  block-size: auto;
+  min-inline-size: 0;
+  flex-shrink: 1;
+}
+.adapttable-element-grouping [data-adapttable-part="grouping-chip-handle"],
+.adapttable-element-grouping [data-adapttable-part="grouping-chip-handle"] * {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* Keep insertion boundaries stable so the target never moves under the pointer. */
 .adapttable-element-grouping [data-adapttable-part="grouping-drop-zone"] {
   display: inline-flex;
@@ -142,6 +159,7 @@ Render.props = renderProps;
 }
 .adapttable-element-grouping
   [data-adapttable-part="grouping-drop-zone"][data-empty] {
+  max-inline-size: 100%;
   min-inline-size: 9rem;
   min-block-size: 44px;
   padding: 0.5rem;

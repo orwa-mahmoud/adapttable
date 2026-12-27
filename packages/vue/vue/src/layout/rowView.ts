@@ -1,7 +1,11 @@
 import { defineComponent, h, type VNode, type VNodeChild } from "vue";
 
 import { sameAttrs } from "../attrs";
-import type { DesktopTableModel, TableRowModel } from "./tableModels";
+import {
+  type DesktopTableModel,
+  fitsContainer,
+  type TableRowModel,
+} from "./tableModels";
 
 /**
  * What drawing a row reads besides the row itself. A different object in any
@@ -130,6 +134,7 @@ export function desktopRowContext<TRow>(
     actionsLabel: model.actionsLabel,
     columnCount: model.columnCount,
     expandLabel: model.expandLabel,
+    fitted: fitsContainer(model.attrs),
     reorderLabel: model.reorderLabel,
     selectable: model.headerCheckboxAttrs !== undefined,
     spacerStart: model.columnSpacers?.start,

@@ -1,0 +1,15 @@
+import { it } from "vitest";
+
+import { treeSelectionTests } from "../../vue/test/kit/treeSelection";
+import { DataTable } from "../src";
+import { cards } from "../src/cards";
+import { selection } from "../src/selection";
+import { tree } from "../src/tree";
+
+for (const test of treeSelectionTests({
+  DataTable,
+  cards,
+  selection,
+  tree,
+}))
+  it(test.name, test.run);

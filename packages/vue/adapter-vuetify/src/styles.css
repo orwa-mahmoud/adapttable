@@ -151,6 +151,17 @@
   inline-size: 1%;
   white-space: nowrap;
 }
+/* The checkbox fills its column: a fitted table keeps the column's width, so
+ * room at its sides would push the checkbox over the first cell. */
+.adapttable-vuetify
+  .adapttable-vuetify-table.v-table
+  :is(
+    [data-adapttable-part="selection-header"],
+    [data-adapttable-part="selection-cell"]
+  ) {
+  padding-inline: 0;
+  text-align: center;
+}
 
 /* Row actions stay on one line, so a row is only as tall as its density. */
 :where(.adapttable-vuetify) [data-adapttable-part="actions-cell"] {

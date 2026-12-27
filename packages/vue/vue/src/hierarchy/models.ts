@@ -13,6 +13,7 @@ import type { VNodeChild } from "vue";
 
 import type { Attrs } from "../attrs";
 import type { ColumnDef } from "../columnDef";
+import type { RowSelection } from "../selection/selection";
 export type TableGrouping<TRow> = GroupedTableView<TRow, GroupCollapseState>;
 export interface TableTree<TRow> {
   readonly entries: readonly TreeEntry<TRow>[];
@@ -21,6 +22,8 @@ export interface TableTree<TRow> {
   readonly loadingIds: ReadonlySet<string>;
   readonly failedIds: ReadonlySet<string>;
   readonly columnKey: string | undefined;
+  /** The table's selection by whole branches, when a tick takes the branch. */
+  readonly selectBranches?: (selection: RowSelection) => RowSelection;
 }
 export interface TableRowDetail<TRow> {
   readonly expansion: RowExpansionState;

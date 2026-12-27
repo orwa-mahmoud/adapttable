@@ -112,15 +112,23 @@ function reviewSlots(slots: TableAssistantSlots): ApprovalReviewSlots {
       ),
   };
 }
+/**
+ * The write waiting on the reader: the one the panel is given, else the one
+ * its conversation knows of, for a panel beside the table.
+ */
+function pendingApproval(props: TableAssistantChromeProps) {
+  return props.approval ?? props.assistant.approval;
+}
 function review(
   props: TableAssistantChromeProps,
   expanded?: boolean,
   onExpand?: () => void,
   onBack?: () => void
 ) {
-  return props.approval
+  const pending = pendingApproval(props);
+  return pending
     ? h(ApprovalReviewChrome, {
-        pending: props.approval,
+        pending,
         labels: props.labels,
         slots: reviewSlots(props.slots),
         expanded,
@@ -187,7 +195,7 @@ function modal(
   props: TableAssistantChromeProps,
   state: ChromeState
 ): VNodeChild {
-  const pending = props.approval;
+  const pending = pendingApproval(props);
   if (pending?.presentation !== "modal") return null;
   const copy = resolveFeatureLabels(props.labels, ASSISTANT_GROUPS);
   const owner = state.generation.value;
@@ -197,7 +205,7 @@ function modal(
         if (
           state.active.value &&
           state.generation.value === owner &&
-          props.approval === pending
+          pendingApproval(props) === pending
         )
           pending.reject();
       })
@@ -225,7 +233,7 @@ function launcher(
   contained: boolean
 ) {
   const copy = resolveFeatureLabels(props.labels, ASSISTANT_GROUPS);
-  const pending = props.approval;
+  const pending = pendingApproval(props);
   const control =
     !props.open && props.launcher !== false
       ? props.slots.Button({
@@ -453,7 +461,7 @@ function messages(props: TableAssistantChromeProps, state: ChromeState) {
   const working =
     (assistant.busy ?? assistantIsBusy(assistant.status)) &&
     !assistantQuestion(assistant.messages) &&
-    !props.approval;
+    !pendingApproval(props);
   return h(
     "ul",
     {
@@ -541,8 +549,9 @@ function status(props: TableAssistantChromeProps) {
     : null;
 }
 function approval(props: TableAssistantChromeProps, state: ChromeState) {
-  if (!props.approval) return null;
-  if (props.approval.presentation === "widget")
+  const pending = pendingApproval(props);
+  if (!pending) return null;
+  if (pending.presentation === "widget")
     return h(
       "div",
       {
@@ -571,7 +580,8 @@ function contents(
 ) {
   const copy = resolveFeatureLabels(props.labels, ASSISTANT_GROUPS);
   const fullReview =
-    props.approval?.presentation === "widget" && state.reviewExpanded.value;
+    pendingApproval(props)?.presentation === "widget" &&
+    state.reviewExpanded.value;
   return h(
     "div",
     {
@@ -797,8 +807,8 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
     const container = useFullscreenContainer();
     watch(
       [
-        () => approvalIdentity(props.approval),
-        () => props.approval?.presentation,
+        () => approvalIdentity(pendingApproval(props)),
+        () => pendingApproval(props)?.presentation,
         () => props.assistant.send,
         () => props.open,
         () => active.value,
@@ -938,7 +948,7 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
       }
     );
     watch(
-      () => approvalIdentity(props.approval),
+      () => approvalIdentity(pendingApproval(props)),
       () => {
         keepFocus(
           '[data-adapttable-part="assistant-approval"],[data-adapttable-part="assistant-approval-full"]'

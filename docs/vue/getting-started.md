@@ -484,7 +484,8 @@ Server component setup does not activate browser resources. Use the same initial
 rows, labels, direction, URL state and `forceMobile` value during SSR and
 hydration. The initial responsive surface is desktop unless explicitly forced.
 For request-specific URL state, pass a request-local memory adapter seeded from
-the incoming URL and reuse the seed on the client. A query library's own SSR and
+the incoming URL and let the browser read the same address, as
+[URL state on a server](./url-state.md#on-a-server) shows. A query library's own SSR and
 `KeepAlive` policies remain that library's responsibility.
 
 Continue with the [Vue feature guide](./features.md) for composition examples,
