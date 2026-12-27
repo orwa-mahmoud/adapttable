@@ -204,8 +204,8 @@ export const ExportCsvButton = /* @__PURE__ */ createExportCsvButton(
   ExportProgressSurface
 );
 
-/** Print the table. */
-export const PrintButton = /* @__PURE__ */ createPrintButton(ToolbarButton);
+/** Print the table, beside the export and drawn as it is. */
+export const PrintButton = /* @__PURE__ */ createPrintButton(AccentButton);
 
 /** Switch between comfortable and compact rows. */
 export const DensityButton = /* @__PURE__ */ createDensityButton(ToolbarButton);
