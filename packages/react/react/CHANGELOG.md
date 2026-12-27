@@ -1,5 +1,13 @@
 # @adapttable/react
 
+## 4.0.1
+
+### Patch Changes
+
+- Updated dependencies [944f93e]
+  - @adapttable/core@6.0.1
+  - @adapttable/i18n@4.1.1
+
 ## 4.0.0
 
 ### Major Changes

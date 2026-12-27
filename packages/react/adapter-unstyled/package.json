@@ -1,6 +1,6 @@
 {
   "name": "@adapttable/unstyled",
-  "version": "6.0.0",
+  "version": "6.0.1",
   "description": "Headless, unstyled AdaptTable adapter — semantic HTML with class + data-attribute hooks for Tailwind, shadcn/ui, or your own CSS.",
   "keywords": [
     "react",
@@ -507,7 +507,7 @@
     "clean": "rimraf dist coverage .turbo"
   },
   "dependencies": {
-    "@adapttable/react": "4.0.0"
+    "@adapttable/react": "4.0.1"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",

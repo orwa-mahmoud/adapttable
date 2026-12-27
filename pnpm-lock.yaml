@@ -1275,7 +1275,7 @@ importers:
         specifier: workspace:*
         version: link:../../shared/core
       '@adapttable/i18n':
-        specifier: 4.1.0
+        specifier: 4.1.1
         version: link:../../shared/i18n
       '@tanstack/angular-virtual':
         specifier: ^6.0.6
@@ -1624,7 +1624,7 @@ importers:
         specifier: workspace:*
         version: link:../../shared/core
       '@adapttable/i18n':
-        specifier: 4.1.0
+        specifier: 4.1.1
         version: link:../../shared/i18n
       '@tanstack/react-virtual':
         specifier: ^3.14.10
@@ -1694,7 +1694,7 @@ importers:
   packages/vue/adapter-ant-design-vue:
     dependencies:
       '@adapttable/vue':
-        specifier: 0.13.0
+        specifier: 0.13.1
         version: link:../vue
     devDependencies:
       '@adapttable/i18n':
@@ -1710,7 +1710,7 @@ importers:
   packages/vue/adapter-bootstrap-vue-next:
     dependencies:
       '@adapttable/vue':
-        specifier: 0.13.0
+        specifier: 0.13.1
         version: link:../vue
     devDependencies:
       '@adapttable/i18n':
@@ -1729,7 +1729,7 @@ importers:
   packages/vue/adapter-element-plus:
     dependencies:
       '@adapttable/vue':
-        specifier: 0.13.0
+        specifier: 0.13.1
         version: link:../vue
     devDependencies:
       '@adapttable/i18n':
@@ -1745,7 +1745,7 @@ importers:
   packages/vue/adapter-naive-ui:
     dependencies:
       '@adapttable/vue':
-        specifier: 0.13.0
+        specifier: 0.13.1
         version: link:../vue
     devDependencies:
       '@adapttable/i18n':
@@ -1764,7 +1764,7 @@ importers:
   packages/vue/adapter-nuxt-ui:
     dependencies:
       '@adapttable/vue':
-        specifier: 0.13.0
+        specifier: 0.13.1
         version: link:../vue
     devDependencies:
       '@iconify-json/lucide':
@@ -1780,7 +1780,7 @@ importers:
   packages/vue/adapter-quasar:
     dependencies:
       '@adapttable/vue':
-        specifier: 0.13.0
+        specifier: 0.13.1
         version: link:../vue
     devDependencies:
       '@quasar/vite-plugin':
@@ -1802,7 +1802,7 @@ importers:
   packages/vue/adapter-reka-ui:
     dependencies:
       '@adapttable/vue':
-        specifier: 0.13.0
+        specifier: 0.13.1
         version: link:../vue
     devDependencies:
       '@adapttable/i18n':
@@ -1821,7 +1821,7 @@ importers:
   packages/vue/adapter-shadcn-vue:
     dependencies:
       '@adapttable/vue':
-        specifier: 0.13.0
+        specifier: 0.13.1
         version: link:../vue
       '@lucide/vue':
         specifier: ^1.28.0
@@ -1858,7 +1858,7 @@ importers:
   packages/vue/adapter-vue-ark-ui:
     dependencies:
       '@adapttable/vue':
-        specifier: 0.13.0
+        specifier: 0.13.1
         version: link:../vue
     devDependencies:
       '@adapttable/i18n':
@@ -1877,7 +1877,7 @@ importers:
   packages/vue/adapter-vue-headless-ui:
     dependencies:
       '@adapttable/vue':
-        specifier: 0.13.0
+        specifier: 0.13.1
         version: link:../vue
     devDependencies:
       '@adapttable/i18n':
@@ -1896,7 +1896,7 @@ importers:
   packages/vue/adapter-vue-unstyled:
     dependencies:
       '@adapttable/vue':
-        specifier: 0.13.0
+        specifier: 0.13.1
         version: link:../vue
     devDependencies:
       '@adapttable/i18n':
@@ -1912,7 +1912,7 @@ importers:
   packages/vue/adapter-vuestic-ui:
     dependencies:
       '@adapttable/vue':
-        specifier: 0.13.0
+        specifier: 0.13.1
         version: link:../vue
     devDependencies:
       '@adapttable/i18n':
@@ -1928,7 +1928,7 @@ importers:
   packages/vue/adapter-vuetify:
     dependencies:
       '@adapttable/vue':
-        specifier: 0.13.0
+        specifier: 0.13.1
         version: link:../vue
     devDependencies:
       '@adapttable/i18n':
@@ -1956,11 +1956,11 @@ importers:
         specifier: workspace:*
         version: link:../../shared/ai
       '@adapttable/vue':
-        specifier: 0.13.0
+        specifier: 0.13.1
         version: link:../vue
     devDependencies:
       '@adapttable/vue-unstyled':
-        specifier: 0.7.0
+        specifier: 0.7.1
         version: link:../adapter-vue-unstyled
       vue:
         specifier: ^3.5.43
@@ -1972,7 +1972,7 @@ importers:
         specifier: workspace:*
         version: link:../../shared/core
       '@adapttable/i18n':
-        specifier: 4.1.0
+        specifier: 4.1.1
         version: link:../../shared/i18n
       '@tanstack/virtual-core':
         specifier: ^3.17.11

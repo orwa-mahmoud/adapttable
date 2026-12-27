@@ -1,5 +1,13 @@
 # @adapttable/server
 
+## 0.8.1
+
+### Patch Changes
+
+- 944f93e: The package pages list every feature with its import and its guide, beside clips of the table at work.
+- Updated dependencies [944f93e]
+  - @adapttable/core@6.0.1
+
 ## 0.8.0
 
 ### Minor Changes

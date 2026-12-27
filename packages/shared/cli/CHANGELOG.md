@@ -1,5 +1,11 @@
 # @adapttable/cli
 
+## 3.9.1
+
+### Patch Changes
+
+- 944f93e: The package pages list every feature with its import and its guide, beside clips of the table at work.
+
 ## 3.9.0
 
 ### Minor Changes
