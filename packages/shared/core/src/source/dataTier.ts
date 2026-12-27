@@ -11,6 +11,7 @@
  */
 
 import type { FacetMap, TableQuery } from "../contracts/query";
+import { isThenable } from "../editing/storePlumbing";
 import type { FilterDef } from "../filters/filterDefs";
 import { devWarn } from "../utils/devWarn";
 
@@ -108,7 +109,14 @@ export function createQueryEmitter(seenKey?: string): QueryEmitter {
     controller?.abort();
     const next = new AbortController();
     controller = next;
-    void listener(query, { signal: next.signal, key });
+    const answer: unknown = listener(query, { signal: next.signal, key });
+    if (isThenable(answer)) {
+      // A request this table cancelled rejects, and nobody waits for it. Any
+      // other failure is the host's to see.
+      void Promise.resolve(answer).catch((reason: unknown) => {
+        if (!next.signal.aborted) throw reason;
+      });
+    }
     return () => next.abort();
   };
   return {
