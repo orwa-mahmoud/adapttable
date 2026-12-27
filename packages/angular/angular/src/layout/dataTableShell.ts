@@ -2299,7 +2299,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
     const reorder = resources.use(
       "reorder",
-      [features.some((feature) => feature.id === "row-reorder"), grouping],
+      [
+        features.some((feature) => feature.id === "row-reorder"),
+        grouping,
+        tree,
+      ],
       (injector) =>
         featureImplementation(
           features,
@@ -2307,7 +2311,13 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         )?.({
           features: liveFeatures,
           runtime: () =>
-            tableRuntimeFor(table, viewSource, liveFeatures, grouping),
+            tableRuntimeFor(
+              table,
+              viewSource,
+              liveFeatures,
+              grouping,
+              computed(() => ({ tree: tree?.() }))
+            ),
           injector,
         })
     );
