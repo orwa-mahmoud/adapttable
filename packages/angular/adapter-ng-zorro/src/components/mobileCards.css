@@ -1,3 +1,8 @@
+/* A gap sets the cards apart; without one their borders read as one frame. */
+.adapt-ng-zorro-mobile [data-adapttable-part="cards"] {
+  gap: 12px;
+  padding: 12px;
+}
 /* A row card is NG-ZORRO's small card: the controls and the row's title in
    its head, one field to a line in its body, the actions in its action bar. */
 .adapt-ng-zorro-mobile .adapt-ng-zorro-card {
