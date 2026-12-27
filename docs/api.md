@@ -3501,6 +3501,8 @@ the longest) and `LoadingStatus` (says to a screen reader that rows are loading,
 for placeholder rows inside a table),
 `isComposingKey(event)` (whether a key belongs to an input method, in Safari
 too),
+`isFromOtherPopup(root, target)` (whether a key was pressed in a popup that does
+not hold the table),
 `isFromPopup(element, target)` (whether an event that reached an element comes
 from a dialog, menu or list opened there, drawn inside it or through a portal),
 `useMenuKeyboard` / `MenuKeyboard` (focus, arrows, Home, End and Escape for a

@@ -12,6 +12,7 @@ import {
   createFindMatcher,
   createFindShortcutScope,
   type FindInTableState,
+  isFromOtherPopup,
   isFromPopup,
   listenForFindShortcut,
   scrollCurrentMatchIntoView,
@@ -25,7 +26,6 @@ import {
   watch,
 } from "vue";
 
-import { isFromOtherPopup } from "../actions/lifecycle";
 import {
   type ExternalStoreOptions,
   isHydrating,

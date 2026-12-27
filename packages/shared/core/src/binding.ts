@@ -2033,7 +2033,7 @@ export {
   placeMenuAtPoint,
 } from "./overlays/floatingMenu";
 export { placeBeside, type PlaceBesideOptions } from "./overlays/placeBeside";
-export { isFromPopup } from "./overlays/popupEvent";
+export { isFromOtherPopup, isFromPopup } from "./overlays/popupEvent";
 export { focusWasDropped, restoreFocusSoon } from "./overlays/restoreFocus";
 export {
   computePagination,

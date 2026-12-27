@@ -2,6 +2,14 @@ import { createTheme, type Theme, ThemeProvider } from "@mui/material";
 import { type ReactNode, useCallback } from "react";
 
 /**
+ * A theme that adds nothing to the one above. MUI reports a theme function with
+ * no provider over it, and an app without one is a normal app: under this, the
+ * function always has a theme to read. `vars` is named, on the prototype, so MUI
+ * does not clear the CSS variables of the theme above.
+ */
+const NOTHING_ADDED = Object.create({ vars: undefined }) as Partial<Theme>;
+
+/**
  * Points every MUI portal under the table at the fullscreen element while the
  * table is fullscreen.
  *
@@ -52,5 +60,9 @@ export function FullscreenPortals({
     },
     [container]
   );
-  return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
+  return (
+    <ThemeProvider theme={NOTHING_ADDED}>
+      <ThemeProvider theme={theme}>{children}</ThemeProvider>
+    </ThemeProvider>
+  );
 }

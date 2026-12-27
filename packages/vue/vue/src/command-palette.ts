@@ -4,6 +4,7 @@ import {
   createCommandPaletteController,
   DEFAULT_SHORTCUTS,
   isComposingKey,
+  isFromOtherPopup,
   listenForShortcuts,
   OPEN_PALETTE_COMMAND,
   settledFilterTree,
@@ -18,7 +19,7 @@ import {
   type CommandPaletteOptions,
   EXPORT_MODEL,
 } from "./actions/contracts";
-import { featureActivity, isFromOtherPopup } from "./actions/lifecycle";
+import { featureActivity } from "./actions/lifecycle";
 import { toolbarEntry } from "./features/toolbarEntries";
 import { useExternalStore } from "./store";
 /** The page, telling its listeners only of the events that pass. */

@@ -23,20 +23,6 @@ export function connectWhileActive<TRow>(
     { immediate: true, flush: "sync" }
   );
 }
-/**
- * Whether a key was pressed in a menu, a dialog or a panel that does not hold
- * the table: one drawn inside the table, or put elsewhere on the page. It
- * answers its own keys.
- *
- * @param root - The table's root.
- * @param target - Where the key was pressed.
- */
-export function isFromOtherPopup(root: Element, target: unknown): boolean {
-  if (!(target instanceof Node)) return false;
-  let around: Element | null = root;
-  while (around && !around.contains(target)) around = around.parentElement;
-  return isFromPopup(around, target);
-}
 export function ownsTableEvent(root: HTMLElement, event: Event): boolean {
   const target = event.target;
   return (

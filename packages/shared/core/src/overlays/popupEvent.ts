@@ -25,3 +25,20 @@ export function isFromPopup(element: unknown, target: unknown): boolean {
   const popup = from?.closest(POPUPS) ?? null;
   return popup !== null && popup !== element && element.contains(popup);
 }
+
+/**
+ * Whether a key was pressed in a popup that does not hold the table: one drawn
+ * inside the table, or put elsewhere on the page. It answers its own keys.
+ *
+ * @param root - The table's root.
+ * @param target - Where the key was pressed.
+ * @returns Whether the key belongs to such a popup.
+ *
+ * @internal
+ */
+export function isFromOtherPopup(root: Element, target: unknown): boolean {
+  if (!(target instanceof Node)) return false;
+  let around: Element | null = root;
+  while (around && !around.contains(target)) around = around.parentElement;
+  return isFromPopup(around, target);
+}

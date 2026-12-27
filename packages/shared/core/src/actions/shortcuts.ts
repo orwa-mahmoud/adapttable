@@ -12,6 +12,7 @@
  * because Shift is part of the chord rather than part of the letter.
  */
 import type { ChordKeyEvent } from "../find/findBar";
+import { isFromOtherPopup } from "../overlays/popupEvent";
 import { createTableClaims, keyPressOf } from "./tableClaims";
 
 /**
@@ -218,6 +219,8 @@ export function listenForShortcuts(
       if (!own.isConnected) return;
       const holder = PALETTES.holder(press.target);
       if (holder ? holder !== own : event.defaultPrevented) return;
+      // A dialog or panel elsewhere on the page answers its own keys.
+      if (!holder && isFromOtherPopup(own, press.target)) return;
     }
     handle(press);
   };
