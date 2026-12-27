@@ -3,6 +3,7 @@ import {
   type ColumnDef,
   type ColumnLayoutState,
 } from "@adapttable/angular";
+import { fitColumns } from "@adapttable/angular/features";
 import {
   collectConformanceTests,
   type ConformanceTest,
@@ -23,7 +24,15 @@ export function columnToolsTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { columnMenu, multiSort, resizableColumns } = kit.features;
+  const {
+    columnMenu,
+    multiSort,
+    resizableColumns,
+    rowActions,
+    rowDetail,
+    rowReorder,
+    selection,
+  } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     /**
      * Column tools on the each kit table: a multi-sort badge, a resize handle,
@@ -62,6 +71,9 @@ export function columnToolsTests(
     let mobile = false;
     let dir: "ltr" | "rtl" = "ltr";
     const renamed = vi.fn();
+
+    @Component({ template: "More" })
+    class More {}
 
     @Component({
       imports: [AdaptDataTable],
@@ -238,6 +250,35 @@ export function columnToolsTests(
           expectColumnWidths(190);
         }
       );
+
+      it("gives the controls beside fitted columns the width they need", async () => {
+        features = [
+          fitColumns(),
+          rowDetail(More),
+          rowReorder<City>(() => undefined),
+          selection(),
+          rowActions<City>([
+            { key: "open", label: "Open", onClick: () => undefined },
+          ]),
+        ];
+        await mount();
+        // A fitted table reads the widths of its first row and nothing else.
+        const table = document.querySelector("table")!;
+        expect(table.style.tableLayout).toBe("fixed");
+        const width = (name: string) =>
+          table.querySelector<HTMLElement>(
+            `thead [data-adapttable-part="${name}"]`
+          )!.style.inlineSize;
+        for (const rail of [
+          "expand-header",
+          "reorder-header",
+          "selection-header",
+          "actions-header",
+        ]) {
+          expect(width(rail)).toMatch(/px$/);
+          expect(Number.parseFloat(width(rail))).toBeGreaterThanOrEqual(44);
+        }
+      });
 
       it("clamps a desktop drag to the minimum column width", async () => {
         features = [resizableColumns()];
