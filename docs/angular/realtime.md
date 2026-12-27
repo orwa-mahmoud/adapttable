@@ -98,9 +98,17 @@ build.
 For changed-cell feedback, use `applyRowPatchesWithLog` to obtain `{ rows,
 events }`, call `injectChangedCellFlash({ enabled: true }).mark(events)`, and
 pass the flash reader through `[isCellFlashing]`. The shell stamps `data-flash`
-on matching desktop cells and mobile values. The unstyled kit needs your CSS
-for a visible tint. Reduced-motion preferences suppress the flash, and the
-injector clears timers when destroyed.
+on matching desktop cells and mobile values, and in every kit your stylesheet
+decides what the mark looks like:
+
+```css
+[data-flash] {
+  background-color: color-mix(in srgb, orange 35%, transparent);
+}
+```
+
+A cell stays marked for 1,200 ms, or for `durationMs`. Reduced-motion
+preferences suppress the flash, and the injector clears timers when destroyed.
 
 Keep connection status and failures available as text, not only animation.
 Pause/Resume should be reachable by touch and keyboard. For live updates that
