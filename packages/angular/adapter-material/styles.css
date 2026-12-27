@@ -257,12 +257,16 @@
   padding: 32px;
   text-align: center;
 }
-/* A table with no rows says so in the middle, its clear button below. */
-.adapt-material [data-adapttable-part="empty"] {
+/* No rows, or a failed load: the message in the middle, its button below. */
+.adapt-material
+  :is([data-adapttable-part="empty"], [data-adapttable-part="error"]) {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
+}
+.adapt-material [data-adapttable-part="error"] > p {
+  margin: 0;
 }
 .adapt-material .adapt-material-loading-line {
   display: block;
