@@ -290,6 +290,9 @@
   [data-adapttable-part="resize-handle"]:focus-visible {
   outline-offset: -2px;
 }
+[data-adapttable-kit="spartan"] [data-adapttable-part="load-more"] {
+  padding: 0.75rem;
+}
 [data-adapttable-kit="spartan"] [data-adapttable-part="cards"] {
   display: grid;
   gap: 0.75rem;
