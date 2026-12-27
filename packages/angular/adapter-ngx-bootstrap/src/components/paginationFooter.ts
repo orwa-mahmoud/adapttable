@@ -251,9 +251,8 @@ export class AdaptPaginationFooter {
 
   protected selectPage(page: number, link = "page-number"): void {
     const pagination = this.pagination();
-    if (page === pagination.page) return;
     this.pressed = link;
-    pagination.onPageChange(page);
+    if (page !== pagination.page) pagination.onPageChange(page);
   }
 
   /**

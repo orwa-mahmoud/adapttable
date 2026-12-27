@@ -216,6 +216,8 @@ export function dataTableTests(
         expect(document.activeElement).toBe(link("page-number", "2"));
         await press(link("page-number", "1"));
         expect(document.activeElement).toBe(link("page-number", "1"));
+        await press(link("page-number", "1"));
+        expect(document.activeElement).toBe(link("page-number", "1"));
         await press(link("page-next"));
         expect(parts("footer")[0]!.contains(document.activeElement)).toBe(true);
       });
