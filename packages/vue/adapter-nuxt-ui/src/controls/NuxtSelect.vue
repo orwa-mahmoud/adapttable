@@ -39,6 +39,12 @@ const selected = computed(() => {
   );
   return index < 0 ? undefined : index;
 });
+/** A value that is none of the choices is still what the control holds. */
+const unlisted = computed(() =>
+  selected.value === undefined && props.control.value !== ""
+    ? props.control.value
+    : undefined
+);
 useControlElementRef(
   () => select.value?.triggerRef ?? null,
   () => [
@@ -65,6 +71,7 @@ function update(index: unknown): void {
     "
     :items="items"
     :model-value="selected"
+    :placeholder="unlisted"
     :class="className"
     :portal="portal ?? false"
     :size="size"
