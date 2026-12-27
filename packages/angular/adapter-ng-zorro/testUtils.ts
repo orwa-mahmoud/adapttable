@@ -60,7 +60,7 @@ const KIT_SELECTORS: Readonly<Record<string, string>> = {
   "views-menu": "adapt-saved-views-menu > div",
   "views-button": "adapt-saved-views-menu > div > button",
   "views-panel":
-    ".ant-popover-inner-content > div:has(> nz-divider):has(input)",
+    '.ant-popover-inner-content > div:has(> [data-adapttable-part="views-save-row"])',
   "views-row":
     ".ant-popover-inner-content > div > div:has(> button):not(:has(input))",
   "views-item":

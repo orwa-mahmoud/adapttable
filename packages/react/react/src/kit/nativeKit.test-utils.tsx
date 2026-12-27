@@ -31,7 +31,7 @@ import {
   createAdapterUndoRedoButtons,
 } from "../adapterFeatures/editing";
 import { createAdapterExportCsvFeature } from "../adapterFeatures/exportCsv";
-import { findButtonRender } from "../adapterFeatures/findButton";
+import { createAdapterFindInTableFeature } from "../adapterFeatures/findButton";
 import { createAdapterGroupingFeature } from "../adapterFeatures/grouping";
 import {
   createAdapterRowActionsFeature,
@@ -65,7 +65,6 @@ import {
 } from "../features/factories";
 import { useTableFeatures } from "../features/featureHost";
 import { filters as coreFilters } from "../features/filters";
-import { findInTable as coreFindInTable } from "../features/find-in-table";
 import { fullscreen as coreFullscreen } from "../features/fullscreen";
 import {
   extendFeature,
@@ -81,7 +80,6 @@ import {
   FILL_HANDLE,
   FILTER_HEADER,
   FILTER_POPOVER,
-  FIND_BAR,
   SAVED_VIEWS,
   TOOLBAR_EXTRAS,
 } from "../features/slotKeys";
@@ -727,13 +725,13 @@ export const commandPalette = createAdapterCommandPaletteFeature(
   createCommandPaletteButton(Button)
 );
 
-const FindBar = createFindBar(testPrimitives);
+const findInTableOf = createAdapterFindInTableFeature(
+  createFindBar(testPrimitives),
+  createFindButton(Button)
+);
 /** Find in the rows, from the toolbar's button. */
 export const findInTable = (): StaticTableFeature =>
-  extendFeature(coreFindInTable(), [
-    slotRender(FIND_BAR, (props) => <FindBar {...props} />),
-    findButtonRender(createFindButton(Button)),
-  ]);
+  findInTableOf({ button: true });
 
 const DensityButton = createDensityButton(Button);
 /** Choose how tall the rows are. */
