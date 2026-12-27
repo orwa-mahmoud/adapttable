@@ -102,6 +102,7 @@ export function toVueStyle(style: unknown): unknown {
 const attributeAliases: Readonly<Record<string, string>> = {
   className: "class",
   htmlFor: "for",
+  tabIndex: "tabindex",
 };
 /** Neutral onChange means input for text, change for checkboxes and selects. */
 export function toVueAttrs(
