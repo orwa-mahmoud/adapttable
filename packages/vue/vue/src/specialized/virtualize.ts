@@ -50,6 +50,7 @@ import {
 
 import { useFeatureNotice } from "../features/featureNotices";
 import type { TableBodyProjection } from "../layout/modelChannels";
+import { scrollBoxOf } from "../layout/scrollBox";
 import {
   projectedRowOpen,
   projectedRowSpans,
@@ -145,11 +146,12 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
       context.source.value.paginationMode === "paged" &&
       context.table.labels.value.noticeVirtualizePaged
   );
+  const element = computed(() => scrollBoxOf(context));
   // A card list scrolls a line at a time: several cards share a line where
   // the list is wide enough, so the window counts lines.
   const grid = useCardGrid({
     enabled: () => enabled.value && mobile.value,
-    root: () => context.root.value,
+    root: () => element.value,
     drawn: () =>
       scrollSlots.value.length > 0 ? context.table.bodyRegion.value : "none",
   });
@@ -162,12 +164,6 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
     () => context.active.value && (enabled.value || columnsWindowed.value)
   );
   const elementMode = computed(() => options.value.maxHeight !== undefined);
-  const element = computed(
-    () =>
-      context.root.value?.querySelector<HTMLElement>(
-        '[data-adapttable-part="scroll-box"]'
-      ) ?? null
-  );
   watch(
     [element, context.active],
     ([node, active], _old, cleanup) => {

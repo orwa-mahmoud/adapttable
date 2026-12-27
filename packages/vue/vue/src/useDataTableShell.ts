@@ -114,6 +114,7 @@ import {
   rowPinningModelKey,
   type TableBodyProjection,
 } from "./layout/modelChannels";
+import { SCROLL_BOX } from "./layout/scrollBox";
 import { useScrollReset } from "./layout/scrollReset";
 import {
   type MobileCardsModel,
@@ -1235,6 +1236,7 @@ export function useDataTableShell<TRow>(
     { immediate: true, flush: "sync" }
   );
   const surface = shallowRef<DataTableSurface | null>(null);
+  const scrollBox = state.get(SCROLL_BOX);
   const handle: DataTableHandle<TRow> = {
     runtime,
     getView: publish,
@@ -1305,6 +1307,8 @@ export function useDataTableShell<TRow>(
     setSurface: (next: DataTableSurface | null): void => {
       surface.value = next;
       root.value = next?.rootElement?.() ?? null;
+      const box = next?.scrollElement() ?? undefined;
+      if (box !== scrollBox.value) state.set(SCROLL_BOX, box);
     },
   };
 }
