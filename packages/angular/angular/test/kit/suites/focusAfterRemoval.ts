@@ -26,9 +26,11 @@ export function focusAfterRemovalTests(
     columnMenu,
     filters,
     findInTable,
+    grouping,
     groupingPanel,
     rowActions,
     rowEditing,
+    rowPinning,
     savedViews,
     selection,
   } = kit.features;
@@ -214,6 +216,34 @@ export function focusAfterRemovalTests(
           expect(all("column-menu-submenu")).toHaveLength(0);
           expect(item.contains(document.activeElement)).toBe(true);
         });
+      });
+
+      it("follows a row to where it is pinned, and back", async () => {
+        const press = await mount([rowPinning()]);
+        const row = (id: string) =>
+          document.querySelector<HTMLElement>(`[data-row-id="${id}"]`)!;
+        await press(all("action-button", row("2"))[0]!);
+        expect(row("2").dataset.rowPin).toBe("top");
+        expect(row("2").contains(document.activeElement)).toBe(true);
+        await press(all("action-button", row("2")).at(-1)!);
+        expect(row("2").dataset.rowPin).toBeUndefined();
+        expect(row("2").contains(document.activeElement)).toBe(true);
+      });
+
+      it("goes to the group that Show more reveals", async () => {
+        const press = await mount([
+          grouping<Row>("name", { groupPageSize: 1 }),
+        ]);
+        const more = document.querySelector<HTMLElement>(
+          `${kitSelector("group-more")} button, button${kitSelector("group-more")}`
+        )!;
+        await press(more);
+        expect(all("group-toggle")).toHaveLength(2);
+        const revealed = all("group-toggle")[1]!;
+        expect(
+          document.activeElement === revealed ||
+            revealed.contains(document.activeElement)
+        ).toBe(true);
       });
 
       it("stays in the panel when a view is deleted", async () => {

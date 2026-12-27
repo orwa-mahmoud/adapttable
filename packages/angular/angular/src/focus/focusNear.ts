@@ -1,5 +1,5 @@
 import { focusAfterRemoval } from "@adapttable/core/binding";
-import { afterNextRender, type Injector } from "@angular/core";
+import { afterNextRender, ElementRef, type Injector } from "@angular/core";
 
 const CONTROLS =
   'button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex]:not([tabindex="-1"])';
@@ -100,6 +100,68 @@ export function keepRowFocus(injector: Injector): void {
         index: 0,
         otherwise: ROW_CONTROLS,
       });
+    },
+    { injector }
+  );
+}
+
+/**
+ * Keep the keyboard on a row that is about to be drawn in another place, such
+ * as one that is pinned. Call it before the row moves: if the pressed control
+ * is then gone, focus goes to the row's own actions where it now stands.
+ *
+ * @param rowId - The row that moves.
+ * @param injector - The table's injector, whose next drawing is waited for.
+ */
+export function keepFocusOnMovedRow(rowId: string, injector: Injector): void {
+  const table = injector.get<ElementRef<HTMLElement> | null>(ElementRef, null, {
+    optional: true,
+  })?.nativeElement;
+  if (!table || !isHeld()) return;
+  afterNextRender(
+    () => {
+      if (isHeld()) return;
+      const row = table.querySelector(`[data-row-id="${CSS.escape(rowId)}"]`);
+      focusAfterRemoval({
+        root: row,
+        control: partSelector("action-button"),
+        index: 0,
+        otherwise: ROW_CONTROLS,
+      });
+    },
+    { injector }
+  );
+}
+
+/** A row of the body, or a card of the list. */
+const BODY_ENTRY = `tbody > *,${partSelector("cards")} > *`;
+
+/**
+ * Keep the keyboard where a "show more" row stood, once the rows it offered
+ * are drawn: on the first control of the row now in its place, else on the
+ * nearest one before it. Call it as the row's button is pressed.
+ *
+ * @param injector - The caller's injector, whose next drawing is waited for.
+ */
+export function keepFocusOnRevealed(injector: Injector): void {
+  const entry = document.activeElement?.closest(BODY_ENTRY);
+  const list = entry?.parentElement;
+  if (!entry || !list) return;
+  const at = [...list.children].indexOf(entry);
+  afterNextRender(
+    () => {
+      if (isHeld()) return;
+      const [place, ...before] = [...list.children].slice(0, at + 1).reverse();
+      [place, ...before].some(
+        (row) =>
+          row !== undefined &&
+          focusAfterRemoval({
+            root: row,
+            control: CONTROLS,
+            index: 0,
+            otherwise: [],
+          })
+      );
     },
     { injector }
   );
