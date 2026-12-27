@@ -1081,3 +1081,24 @@
   padding: 2px 8px;
   font-size: 0.8125rem;
 }
+
+/* Where the system replaces every colour, an outline shows what a fill shows
+   elsewhere: what is chosen, and which entry the keyboard is on. */
+@media (forced-colors: active) {
+  .at-headless [aria-current="page"],
+  .at-headless-tab[data-headlessui-state~="selected"],
+  .at-headless-density-option[aria-checked="true"],
+  .at-headless-listbox-item[data-headlessui-state~="selected"],
+  .at-headless-button[data-adapttable-part="column-menu-pin"][data-active],
+  .at-headless-group-drop[data-active],
+  .at-headless-group-remove[data-active] {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+  .at-headless-select-item[data-headlessui-state~="active"],
+  .at-headless-menu-item[data-headlessui-state~="active"],
+  .at-headless-listbox-item[data-headlessui-state~="active"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
