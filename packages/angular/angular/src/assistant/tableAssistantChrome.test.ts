@@ -1233,6 +1233,51 @@ describe("AdaptTableAssistantChrome", () => {
     expect(part("assistant-approval-full")).toBeNull();
     expect(part("assistant-conversation")?.hidden).toBe(false);
   });
+  it.each([
+    ["mouse", "assistant-input"],
+    ["touch", null],
+  ])(
+    "hands the focus of an answered review on after a %s press",
+    async (pointerType, focused) => {
+      const approval: AgentApprovalPending = {
+        decisions: ["pending"],
+        proposals: [{ rowKey: "1", column: "name", after: "Updated" }],
+        approve: () => fixture.componentInstance.extras.set({}),
+        reject: () => undefined,
+        decideAt: () => undefined,
+        presentation: "widget",
+      };
+      const fixture = await mounted({ approval });
+      const button = part("agent-approval-approve")!;
+      const press = new MouseEvent("pointerdown", { bubbles: true });
+      Object.defineProperty(press, "pointerType", { value: pointerType });
+      button.dispatchEvent(press);
+      button.focus();
+      button.click();
+      await settle(fixture);
+      expect(part("assistant-approval")).toBeNull();
+      expect(
+        document.activeElement?.getAttribute("data-adapttable-part") ?? null
+      ).toBe(focused);
+    }
+  );
+  it("leaves the focus where the reader put it when a review closes", async () => {
+    const approval: AgentApprovalPending = {
+      decisions: ["pending"],
+      proposals: [{ rowKey: "1", column: "name", after: "Updated" }],
+      approve: () => undefined,
+      reject: () => undefined,
+      decideAt: () => undefined,
+      presentation: "widget",
+    };
+    const fixture = await mounted({ approval });
+    const outside = document.createElement("button");
+    document.body.append(outside);
+    outside.focus();
+    fixture.componentInstance.extras.set({});
+    await settle(fixture);
+    expect(document.activeElement).toBe(outside);
+  });
   it("keeps derived control props stable across unchanged checks", async () => {
     const onRun = vi.fn();
     const messageAction = vi.fn(() => ({ label: "Next", onRun }));

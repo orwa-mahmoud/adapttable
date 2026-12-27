@@ -436,6 +436,19 @@ export class AdaptTableAssistantChrome {
     effect(() => {
       if (!this.review()) this.expanded.set(false);
     });
+    // The answered review takes its buttons with it. Read before it is drawn
+    // without them, so whoever pressed one goes on to the message box.
+    let answered = false;
+    effect(() => {
+      if (this.review()) return;
+      answered = this.reviewHoldsFocus();
+    });
+    afterRenderEffect(() => {
+      if (this.review() || !answered) return;
+      answered = false;
+      const held = document.activeElement;
+      if (held === null || held === document.body) this.messageBox()?.focus();
+    });
     // Read alone: a turn's other changes must not cancel the pending focus.
     const isOpen = computed(() => this.props().open);
     let wasOpen: boolean | undefined;
@@ -451,9 +464,7 @@ export class AdaptTableAssistantChrome {
         surface &&
         (wasOpen !== true || previousSurface !== surface)
       ) {
-        const composer = surface.querySelector<HTMLElement>(
-          '[data-adapttable-part="assistant-input"]'
-        );
+        const composer = this.messageBox();
         composer?.focus();
         // A kit may activate its focus trap after the embedded view mounts.
         // Finish opening after that activation; never refocus during a turn.
@@ -499,7 +510,35 @@ export class AdaptTableAssistantChrome {
       previousSurface = surface;
     });
   }
+
+  private messageBox(): HTMLElement | null | undefined {
+    return this.surface()?.nativeElement.querySelector<HTMLElement>(
+      '[data-adapttable-part="assistant-input"]'
+    );
+  }
+
+  /**
+   * Whether a button of the review holds focus. After a tap it does not count:
+   * the message box would open the keyboard of a phone.
+   */
+  private reviewHoldsFocus(): boolean {
+    if (this.tapped) return false;
+    const held = this.surface()?.nativeElement.ownerDocument.activeElement;
+    return (
+      held?.closest(
+        '[data-adapttable-part="assistant-approval"],[data-adapttable-part="assistant-approval-full"]'
+      ) != null
+    );
+  }
+
+  /** The surface was last used by touch. */
+  private tapped = false;
+  protected onPointerDown(event: PointerEvent): void {
+    this.tapped = event.pointerType === "touch";
+  }
+
   protected onKeyDown(event: KeyboardEvent): void {
+    this.tapped = false;
     if (event.key !== "Escape" || event.defaultPrevented) return;
     // An approval dialog open above the panel owns Escape, even before it
     // has taken focus from the composer.
