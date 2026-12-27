@@ -120,6 +120,16 @@ export type FiltersUi = "popover" | "drawer" | "header";
  */
 export type Failure = "off" | "builtin" | "replaced";
 
+/**
+ * What the data hook sorts by: the stable set, and the columns only some pages
+ * show. A source that had never heard of a key would sort by nothing.
+ */
+const SORT_COLUMNS: typeof BASE_COLUMNS = [
+  ...BASE_COLUMNS,
+  { key: "team", sortValue: (row) => row.team },
+  { key: "remote", sortValue: (row) => isRemote(row) },
+];
+
 /** The failure the lab simulates. */
 const DEMO_FAILURE = new Error("The people service did not answer (503).");
 
@@ -1071,8 +1081,8 @@ function Frontend({
   const sourceColumns = useMemo(
     () =>
       formulaColumns && formulaColumns.length > 0
-        ? [...BASE_COLUMNS, ...formulaColumns]
-        : BASE_COLUMNS,
+        ? [...SORT_COLUMNS, ...formulaColumns]
+        : SORT_COLUMNS,
     [formulaColumns]
   );
   const source = useFrontendData<Person>({
@@ -1084,8 +1094,7 @@ function Frontend({
     // second ask, so the button is worth pressing.
     refetch: onRecover,
     // The formula columns join the stable set: a click on one of their headers
-    // sorts by a key only they can resolve, and a source that had never heard
-    // of the key would quietly sort by nothing.
+    // sorts by a key only they can resolve.
     columns: sourceColumns,
     arrayExtraKeys: DEMO_FILTER_RUNTIME.arrayExtraKeys,
     numberExtraKeys: DEMO_FILTER_RUNTIME.numberExtraKeys,
