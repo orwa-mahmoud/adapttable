@@ -110,6 +110,16 @@
   inline-size: 1%;
   white-space: nowrap;
 }
+/* The checkbox fills its column: a fitted table keeps the column's width, so
+ * room at its sides would push the checkbox over the first cell. */
+.adapttable-quasar-table
+  :is(
+    [data-adapttable-part="selection-header"],
+    [data-adapttable-part="selection-cell"]
+  ) {
+  padding-inline: 0;
+  text-align: center;
+}
 .adapttable-quasar-table th {
   position: relative;
   font-weight: 600;

@@ -1,9 +1,7 @@
 /** Structural table markup. Every interactive control is an adapter slot. */
 import {
-  DESKTOP_SELECTION_WIDTH,
   EXTRA_ROW_PARTS,
   extraUncoveredColSpans,
-  isRecord,
 } from "@adapttable/core/binding";
 import {
   Comment,
@@ -411,14 +409,9 @@ export const DesktopTableChrome = /* @__PURE__ */ withProps(
       attrs: Attrs,
       row?: TableRowModel<TRow>
     ) => railCellAttrs(model, name, header, attrs, row);
-    // As narrow as its content; a table that fits its container gives a column
-    // the width it asks for, whatever stands in it.
-    const { style: tableStyle } = model.attrs;
+    // As narrow as its content, where the table takes its columns' widths.
     const selectionRail = {
-      width:
-        isRecord(tableStyle) && tableStyle.tableLayout === "fixed"
-          ? `${DESKTOP_SELECTION_WIDTH}px`
-          : "1%",
+      width: "1%",
       minWidth: "44px",
       whiteSpace: "nowrap",
       textAlign: "center",
