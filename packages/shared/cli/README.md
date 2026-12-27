@@ -1,5 +1,7 @@
 # @adapttable/cli
 
+[![AdaptTable's assistant at work: it filters people to two teams, groups them, switches the salary from average to minimum, hides a column and shows it again, then pins Salary](https://adapttable.orwamahmoud.com/media/ai/assistant.gif)](https://adapttable.orwamahmoud.com/react/demo/mantine/ai/)
+
 A data table in your app with one command. It finds your framework and your UI kit,
 writes a starter table drawn with that kit, and prints the exact install line. It also
 moves your code from one major version to the next.
@@ -23,6 +25,77 @@ AdaptTable — detected Mantine.
 
 **[Live demo](https://adapttable.orwamahmoud.com/react/demo/)** · **[Getting started](https://adapttable.orwamahmoud.com/react/getting-started/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
 
+## What you get
+
+One command sets up the table. Everything here is an import away, drawn with your own UI kit:
+
+[![AdaptTable: one headless engine, the same table drawn by Mantine, MUI, Chakra, Ant Design, Radix, shadcn and Tailwind](https://adapttable.orwamahmoud.com/media/core/tour.gif)](https://adapttable.orwamahmoud.com/react/demo/)
+
+<!-- clips: react/mui filtering -->
+
+**Filtering**: filter the rows, then remove the filter by its chip
+
+[![MUI data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/react/mui/filtering-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mui/filtering/)
+
+<!-- /clips -->
+
+<!-- clips: vue/vuetify editing -->
+
+**Editing**: double-click a cell, change it, undo it
+
+[![Vuetify data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/vue/vuetify/editing-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuetify/editing/)
+
+<!-- /clips -->
+
+<!-- clips: angular/material grouping -->
+
+**Grouping**: fold the groups and change their order
+
+[![Angular Material data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/angular/material/grouping-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/material/grouping/)
+
+<!-- /clips -->
+
+<!-- clips: vue/element-plus pivot -->
+
+**Pivot**: add a field to the rows, fold a group, remove the field
+
+[![Element Plus data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/vue/element-plus/pivot-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/element-plus/pivot/)
+
+<!-- /clips -->
+
+<!-- clips: react/shadcn columns -->
+
+**Columns**: hide a column, show it again, drag another one wider
+
+[![shadcn data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/react/shadcn/columns-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/shadcn/columns/)
+
+<!-- /clips -->
+
+<!-- clips: react/chakra mobile-cards -->
+
+**Mobile cards**: rows become cards on a phone
+
+[![Chakra data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/react/chakra/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/react/demo/chakra/mobile-cards/)
+
+<!-- /clips -->
+
+**RTL**: the whole table mirrors for Arabic, not just the text
+
+[![AdaptTable in Arabic: the table, its filters and its menus mirror right to left](https://adapttable.orwamahmoud.com/media/core/parts/rtl.gif)](https://adapttable.orwamahmoud.com/react/demo/mantine/rtl/)
+
+And every one of these, one import each:
+
+- **Find**: [global search](https://adapttable.orwamahmoud.com/react/search/), [multi-column sorting](https://adapttable.orwamahmoud.com/react/sorting/), [filtering](https://adapttable.orwamahmoud.com/react/filtering/), [header filters](https://adapttable.orwamahmoud.com/react/header-filters/) and a nested [AND/OR filter tree](https://adapttable.orwamahmoud.com/react/filter-tree/).
+- **Edit**: [inline cell editing](https://adapttable.orwamahmoud.com/react/cell-editing/), row and batch editing, validation, undo and redo, and [copy, paste and fill](https://adapttable.orwamahmoud.com/react/cell-navigation/).
+- **Analyse**: [row grouping](https://adapttable.orwamahmoud.com/react/row-grouping/), [aggregation](https://adapttable.orwamahmoud.com/react/aggregation/), [pivot tables](https://adapttable.orwamahmoud.com/react/pivot/), [spreadsheet formulas](https://adapttable.orwamahmoud.com/react/formulas/) and [sparkline columns](https://adapttable.orwamahmoud.com/react/sparkline/).
+- **Arrange**: [show, hide, reorder, pin and resize columns](https://adapttable.orwamahmoud.com/react/column-management/), [column groups](https://adapttable.orwamahmoud.com/react/column-groups/), [row reordering](https://adapttable.orwamahmoud.com/react/row-reordering/) and [row pinning](https://adapttable.orwamahmoud.com/react/row-pinning/).
+- **Nest**: [tree data](https://adapttable.orwamahmoud.com/react/tree-data/), [row expansion](https://adapttable.orwamahmoud.com/react/row-expansion/) and [nested tables](https://adapttable.orwamahmoud.com/react/nested-tables/).
+- **Act**: [selection and bulk actions](https://adapttable.orwamahmoud.com/react/selection/), [row actions](https://adapttable.orwamahmoud.com/react/row-actions/), a [command palette](https://adapttable.orwamahmoud.com/react/command-palette/) and context menus.
+- **Share**: [links that reopen the same view](https://adapttable.orwamahmoud.com/react/url-state/), [saved views](https://adapttable.orwamahmoud.com/react/saved-views/), and [CSV, XLSX and PDF export](https://adapttable.orwamahmoud.com/react/exporting/).
+- **Scale**: [client or server data](https://adapttable.orwamahmoud.com/data-tiers/), [live updates](https://adapttable.orwamahmoud.com/react/realtime/) and [virtualization](https://adapttable.orwamahmoud.com/react/virtualization/).
+- **Reach**: [automatic mobile cards](https://adapttable.orwamahmoud.com/react/mobile/), [20 languages and RTL](https://adapttable.orwamahmoud.com/react/i18n-rtl/), [accessible markup](https://adapttable.orwamahmoud.com/react/accessibility/) and [server rendering](https://adapttable.orwamahmoud.com/react/ssr-rsc/).
+- **Ask**: an [AI assistant](https://adapttable.orwamahmoud.com/ai-integrations/) that works the table, with approval before a write.
+
 ## Features
 
 - **Detects your UI kit** from `package.json` — Mantine, MUI, Chakra, Ant Design, Radix,
@@ -30,8 +103,8 @@ AdaptTable — detected Mantine.
   nine Angular kits; the thirteen Vue kits.
 - **Prints the exact install command** for the matching adapter plus the peer
   packages it needs; run it yourself with your package manager.
-- **Scaffolds a working table** wired to your kit, not a blank file: sortable, with
-  filtering, selection, editing, grouping and every other feature one import away.
+- **Scaffolds a working table** wired to your kit, not a blank file, with the full
+  AdaptTable feature set ready to import.
 - **Moves your code to the next major** — `migrate-v3`, `migrate-v4`, `migrate-v5` and
   `migrate-v6` rewrite what each major changed, in React, Vue and Angular code, and list
   what needs your decision with its file and line.

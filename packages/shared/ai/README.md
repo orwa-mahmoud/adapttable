@@ -1,18 +1,12 @@
 # @adapttable/ai
 
+[![AdaptTable's assistant at work: it filters people to two teams, groups them, switches the salary from average to minimum, hides a column and shows it again, then pins Salary](https://adapttable.orwamahmoud.com/media/ai/assistant.gif)](https://adapttable.orwamahmoud.com/react/demo/mantine/ai/)
+
 Let an assistant work your table. It filters, sorts, groups, exports and edits through the
 features the table already has, within the permissions you set, and a write can wait for a
 person's approval. Bring any model: no model SDK is bundled.
 
 **[Try the playground](https://adapttable.orwamahmoud.com/react/demo/mantine/ai/)** · **[Guide](https://adapttable.orwamahmoud.com/ai-integrations/)** · **[API](https://adapttable.orwamahmoud.com/ai/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
-
-<!-- clips: react/mantine ai -->
-
-**AI**: ask the assistant for a view, then approve a change
-
-[![Mantine data table: the assistant changes the view, proposes an edit, and applies it once it is approved](https://adapttable-media.orwamahmoud.com/react/mantine/ai-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mantine/ai/)
-
-<!-- /clips -->
 
 ```bash
 npm install @adapttable/ai
@@ -77,6 +71,14 @@ defaults to `"stage"`, so an edit is staged before it is saved.
 
 Ask the live table — the assistant runs the same capabilities the page
 already wired.
+
+<!-- clips: react/mantine ai -->
+
+**AI**: ask the assistant for a view, then approve a change
+
+[![Mantine data table: the assistant changes the view, proposes an edit, and applies it once it is approved](https://adapttable-media.orwamahmoud.com/react/mantine/ai-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mantine/ai/)
+
+<!-- /clips -->
 
 **Filter, sort, and page size** — active people, salary high first, then 10 rows a page
 

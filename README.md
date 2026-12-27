@@ -32,6 +32,11 @@ cards share the same filters, sorting, and selection. An optional AI assistant
 can query and edit rows through the actions and permissions the application
 exposes.
 
+Ask the table a question and watch it work: in 48 seconds the assistant filters
+rows, groups them, calculates aggregates, and pins a column.
+
+https://github.com/user-attachments/assets/a6433115-2185-478c-8ee6-ddd64bc1e0f9
+
 The 70-second feature tour shows eight kits across React, Angular, and Vue.
 
 https://github.com/user-attachments/assets/2896fd69-9463-4000-8871-f78d08055a84
@@ -187,11 +192,6 @@ writes through its own callbacks. Integrations include HTTP, MCP, AG-UI,
 AI SDK, and OpenAI tools. With voice input enabled, users can dictate a
 request and review it before sending.
 [Integration guide](https://adapttable.orwamahmoud.com/ai-integrations/)
-
-The 48-second demo shows the assistant filtering rows, grouping them,
-calculating aggregates, and pinning a column.
-
-https://github.com/user-attachments/assets/a6433115-2185-478c-8ee6-ddd64bc1e0f9
 
 ## Documentation
 
