@@ -41,6 +41,21 @@ export function headlessSidePanel(props: SidePanelPresentationProps) {
         default: () => sidePanelContent(tab.panel),
       }
     );
+  // Headless UI's tabs read their arrows left to right in every language.
+  const mirrored = (event: KeyboardEvent): void => {
+    const list = event.currentTarget;
+    if (props.dir !== "rtl" || !(list instanceof HTMLElement)) return;
+    const step = { ArrowLeft: 1, ArrowRight: -1 }[event.key];
+    if (step === undefined) return;
+    const { length } = view.tabs;
+    const at = (view.selectedIndex + step + length) % length;
+    const next = view.tabs[at];
+    if (!next) return;
+    event.preventDefault();
+    event.stopPropagation();
+    props.onSelect(next.key);
+    list.querySelectorAll<HTMLElement>('[role="tab"]')[at]?.focus();
+  };
   const content = () => [
     header(
       h(
@@ -49,6 +64,7 @@ export function headlessSidePanel(props: SidePanelPresentationProps) {
           "aria-label": view.tablistLabel,
           class: names.sidePanelTabs,
           "data-adapttable-part": "side-panel-tabs",
+          onKeydownCapture: mirrored,
         },
         { default: tabs }
       )
