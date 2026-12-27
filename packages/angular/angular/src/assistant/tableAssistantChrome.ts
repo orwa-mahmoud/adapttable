@@ -17,6 +17,7 @@ import {
   assistantRejoinable,
   type AssistantStrings,
   assistantWithGreeting,
+  focusedElement,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
 import { NgTemplateOutlet } from "@angular/common";
@@ -47,7 +48,6 @@ import {
   type ApprovalReviewSlots,
 } from "../editing/approvalReviewChrome";
 import { AdaptComposingKeys } from "../focus/composingKeys";
-import { focusedElement } from "../focus/focusedElement";
 import {
   AdaptAssistantComposer,
   type AssistantComposerProps,
@@ -585,7 +585,8 @@ export class AdaptTableAssistantChrome {
    */
   private reviewHoldsFocus(): boolean {
     if (this.tapped) return false;
-    const held = focusedElement();
+    const anchor = this.launcherAnchor()?.nativeElement;
+    const held = anchor && focusedElement(anchor.ownerDocument);
     return held?.closest(APPROVAL_REVIEWS) != null;
   }
 

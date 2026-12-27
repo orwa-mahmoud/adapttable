@@ -4,12 +4,14 @@
  * Range, clipboard, fill and history are not imported here. A binding that
  * wants them composes those handlers through {@link createGridFocusController}.
  */
+import { focusedElement } from "../a11y/focusedElement";
 import { isTextEntryTarget } from "../actions/shortcuts";
 import { columnText } from "../columns/columnText";
 import type { ColumnMetadata } from "../contracts/columns";
 import { cellIdentity } from "../editing/cellIdentity";
 import { isThenable, stateCell } from "../editing/storePlumbing";
 import { GRID_LABELS } from "../labelGroups/gridLabels";
+import { ownElements } from "../layout/ownElements";
 import { isFromPopup } from "../overlays/popupEvent";
 import type { TableStore } from "../state/tableStore";
 import type { Direction, TableLabels } from "../types";
@@ -17,6 +19,7 @@ import type { CellEdit } from "./cellEdits";
 import {
   type CellRange,
   cellRangeBounds,
+  isInCellRange,
   isSingleCell,
   singleCellRange,
 } from "./cellRange";
@@ -418,7 +421,8 @@ export function writeAdmittedEdits<TRow>(
   edits: CellEdit<TRow>[],
   write: (edits: CellEdit<TRow>[]) => unknown
 ): unknown {
-  const { admitEdits, getRowId, rows } = session.options;
+  const { admitEdits, getRowId, rows, columns, isCoveredCell } =
+    session.options;
   const version = session.gestureVersion;
   const cellOf = ({ row, columnKey }: CellEdit<TRow>): string =>
     cellIdentity(getRowId?.(row) ?? String(rows.indexOf(row)), columnKey);
@@ -429,8 +433,18 @@ export function writeAdmittedEdits<TRow>(
     }
     return write(current);
   };
-  if (!admitEdits || edits.length === 0) return send(edits);
-  const admitted = admitEdits(edits);
+  // A merged cell hides the ones under it: nobody would see them written.
+  const places = new Map(rows.map((row, index) => [row, index]));
+  const seen = edits.filter(
+    ({ row, columnKey }) =>
+      !isCoveredCell?.({
+        row: (places.get(row) ?? 0) + session.firstRow(),
+        col: columns.findIndex(({ key }) => key === columnKey),
+      })
+  );
+  if (seen.length === 0 && edits.length > 0) return someAdmitted(seen);
+  if (!admitEdits || seen.length === 0) return send(seen);
+  const admitted = admitEdits(seen);
   if (!isThenable(admitted)) return send(someAdmitted(admitted));
   const gesture: AwaitingGesture = { version, overtaken: new Set() };
   session.awaiting.add(gesture);
@@ -830,15 +844,17 @@ export function composeGridNavigation<TRow>(
     });
   };
   const cellElement = (cell: GridCell): HTMLElement | null =>
-    session.container?.querySelector<HTMLElement>(
+    ownElements(
+      session.container,
       `[${GRID_CELL_ATTR}="${gridCellAttr(cell)}"]`
-    ) ?? null;
+    )[0] ?? null;
   const restoreReplacedFocus = (): void => {
     const lost = focusedCell;
     const { active } = session.snapshot;
     const container = session.container;
     if (!lost || lost.isConnected || !active || !container) return;
-    const { activeElement, body } = container.ownerDocument;
+    const { body } = container.ownerDocument;
+    const activeElement = focusedElement(container.ownerDocument);
     if (activeElement !== null && activeElement !== body) {
       focusedCell = null;
       return;
@@ -1044,8 +1060,16 @@ export function composeGridNavigation<TRow>(
     },
     trackFocus(cell) {
       session.pending = null;
-      if (!sameGridCell(cell, session.snapshot.active))
+      const { active, range } = session.snapshot;
+      if (sameGridCell(cell, active)) return;
+      session.batch(() => {
         session.write({ active: cell });
+        // Tab and a screen reader move the focus with no key of the grid. A
+        // copy is then of the cell they went to. While moved rows are still
+        // to be followed, the numbers of the range are the old ones.
+        if (range && !before && !isInCellRange(range, cell))
+          selectRange(singleCellRange(cell));
+      });
     },
     clickHeader(col, event, sortable) {
       parts?.clickHeader?.(session, col, event, sortable);

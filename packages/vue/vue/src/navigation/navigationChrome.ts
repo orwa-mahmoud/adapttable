@@ -8,6 +8,8 @@ import {
   type FindBarProps,
   type FindBarSlots as NeutralFindBarSlots,
   findMatchCountText,
+  focusedControl,
+  focusedElement,
   type GridFocusState,
   handleFindBarKey,
   resolveFeatureLabels,
@@ -93,11 +95,7 @@ const FindBarStructure = /*#__PURE__*/ defineComponent(
     const focusRef = (node: { focus(): void } | null): void => {
       if (!node || node === input) return;
       input = node;
-      previous =
-        typeof document !== "undefined" &&
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null;
+      previous = focusedControl();
       scheduleTick(() => {
         if (live && props.find.open) node.focus();
       });
@@ -108,7 +106,7 @@ const FindBarStructure = /*#__PURE__*/ defineComponent(
       scheduleTick(() => {
         if (
           target?.isConnected &&
-          target.ownerDocument.activeElement === target.ownerDocument.body
+          focusedElement(target.ownerDocument) === target.ownerDocument.body
         )
           target.focus();
       });

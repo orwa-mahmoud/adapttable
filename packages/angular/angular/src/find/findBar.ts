@@ -11,6 +11,7 @@ import {
   findMatchCountText,
   type FindSearchProps,
   type FindStrings,
+  focusedElement,
   handleFindBarKey,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
@@ -30,7 +31,6 @@ import {
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
-import { focusedElement } from "../focus/focusedElement";
 import { type FocusOrigin, focusOrigin, returnFocus } from "../focus/focusNear";
 
 const FIND_GROUPS = [FIND_LABELS] as const;

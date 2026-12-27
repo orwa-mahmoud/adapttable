@@ -381,9 +381,10 @@ import { virtualize } from "@adapttable/quasar/virtualize";
   parent-id data. Use refs or getters for controlled expansion. Lazy children
   come from the host's `onLoadChildren` callback and updated data; pending loads
   use `QSpinner`. Tree arrow keys follow the table's direction.
-- `rowDetail(render, defaultExpandedRowIds, options)` renders a panel beneath a
-  desktop row or inside a mobile card. `nestedTable(factory, defaults, options)`
+- `rowDetail(render, options)` renders a panel beneath a
+  desktop row or inside a mobile card. `nestedTable(factory, options)`
   accepts a host-rendered child table, so the child keeps its own row type and kit.
+  Both take `defaultExpandedRowIds`, or `expandedRowIds` with `onExpandedRowIdsChange`.
 - `rowActions(actions, handlers)` requests host actions, duplication and deletion.
   The host updates its data after accepting a request. Set `rowActionsLayout` to
   `"menu"` for a `QMenu`; the default renders inline `QBtn` controls.

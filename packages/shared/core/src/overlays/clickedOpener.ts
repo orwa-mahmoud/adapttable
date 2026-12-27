@@ -7,6 +7,8 @@
  *
  * @public
  */
+import { focusedElement } from "../a11y/focusedElement";
+
 export interface ClickedOpener {
   /**
    * The focused control, or the button last clicked when focus is on the
@@ -36,7 +38,7 @@ export function watchClickedOpener(doc: Document): ClickedOpener {
   doc.addEventListener("click", onClick, true);
   return {
     current(ignore) {
-      const active = doc.activeElement;
+      const active = focusedElement(doc);
       const inside =
         ignore != null && active instanceof Node && ignore.contains(active);
       const focused =

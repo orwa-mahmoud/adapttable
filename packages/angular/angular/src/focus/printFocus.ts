@@ -1,7 +1,5 @@
 /** The keyboard comes back to the button that prints. */
-import { focusWasDropped } from "@adapttable/core/binding";
-
-import { focusedElement } from "./focusedElement";
+import { focusedElement, focusWasDropped } from "@adapttable/core/binding";
 
 /** When to look, in milliseconds: at once, then once the print frame is gone. */
 const CHECKS = [0, 100, 350, 700];

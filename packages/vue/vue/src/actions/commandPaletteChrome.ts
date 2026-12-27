@@ -7,6 +7,7 @@ import {
   type CommandPaletteChromeProps as NeutralProps,
   type CommandPaletteSlots as NeutralSlots,
   createCommandList,
+  focusedElement,
   isComposingKey,
   resolveFeatureLabels,
   runCommand,
@@ -122,9 +123,9 @@ export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
       const doc = back?.ownerDocument;
       if (
         back?.isConnected &&
-        (!doc?.activeElement ||
-          doc.activeElement === doc.body ||
-          surface.value?.contains(doc.activeElement))
+        (!(doc && focusedElement(doc)) ||
+          focusedElement(doc) === doc.body ||
+          surface.value?.contains(focusedElement(doc)))
       )
         back.focus();
     };
@@ -164,7 +165,7 @@ export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
       const arrived = element !== null && input.value !== element;
       input.value = element;
       if (!arrived || !props.open || !active.value) return;
-      const current = element.ownerDocument.activeElement;
+      const current = focusedElement(element.ownerDocument);
       if (opener === null && current instanceof HTMLElement) opener = current;
       if (managed.value) return;
       const currentLifetime = lifetime();
@@ -243,7 +244,7 @@ export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
       ];
       const target = tabTrapTarget(
         targets,
-        root.ownerDocument.activeElement,
+        focusedElement(root.ownerDocument),
         event.shiftKey
       );
       if (target instanceof HTMLElement) {

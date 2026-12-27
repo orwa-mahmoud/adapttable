@@ -1,5 +1,6 @@
 /** Column-menu structure and keyboard wiring; kits supply every control. */
 /** Column-menu structure and keyboard wiring; kits supply every control. */
+import { focusedElement } from "@adapttable/core/binding";
 import {
   defineComponent,
   h,
@@ -470,7 +471,7 @@ const ColumnMenuRowChrome = /*#__PURE__*/ defineComponent(
                                 if (
                                   trigger?.isConnected &&
                                   submenu.value?.contains(
-                                    trigger.ownerDocument.activeElement
+                                    focusedElement(trigger.ownerDocument)
                                   )
                                 )
                                   trigger.focus();

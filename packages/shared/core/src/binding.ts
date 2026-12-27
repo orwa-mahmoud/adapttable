@@ -1367,6 +1367,7 @@ export {
   focusAfterRemoval,
   type FocusAfterRemovalInput,
 } from "./a11y/focusAfterRemoval";
+export { focusedControl, focusedElement } from "./a11y/focusedElement";
 export { holdFocusThroughMove } from "./a11y/holdFocusThroughMove";
 export { keepPagerFocus } from "./a11y/pagerFocus";
 export type {
@@ -1977,6 +1978,7 @@ export {
   resolveDensity,
 } from "./layout/density";
 export { resolveAssembly, rowFlashSignature } from "./layout/leanAssembly";
+export { ownElements } from "./layout/ownElements";
 export type {
   SidePanelKeyEvent,
   SidePanelModel,

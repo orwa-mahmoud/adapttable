@@ -11,7 +11,7 @@ models as the other bindings.
 The examples below use Unstyled. For another kit, import `groupingPanel`,
 `rowReorder` and `virtualize` from that adapter's corresponding focused entries.
 Use `@adapttable/vue/pivot`, `/formula`, `/sparkline` and `/stream` for shared data
-helpers. Reka UI, shadcn-vue, Ark UI and Headless UI also forward formula, sparkline and stream helpers
+helpers. Unstyled, Reka UI, shadcn-vue, Ark UI and Headless UI also forward formula, sparkline and stream helpers
 through their matching kit entries; other kits do not need to export aliases
 to render those results.
 
@@ -283,7 +283,7 @@ selected operation to `onChange` rather than changing `config` in place.
 
 `buildFormulaColumns<TRow extends object>(specs)` returns
 `VueFormulaColumnsResult<TRow>` from `@adapttable/vue/formula`, also re-exported
-by the `/formula` entry of Reka UI, shadcn-vue, Ark UI and Headless UI. It retains the neutral `FormulaColumnsResult` fields `errors` (parser messages
+by the `/formula` entry of Unstyled, Reka UI, shadcn-vue, Ark UI and Headless UI. It retains the neutral `FormulaColumnsResult` fields `errors` (parser messages
 by column key) and `cycles` (keys involved in dependency cycles), but its `columns` are
 `readonly ColumnDef<TRow>[]` with Vue-compatible string headers. Inspect both
 error and cycle fields before combining those columns with the table's ordinary

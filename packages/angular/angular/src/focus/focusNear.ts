@@ -1,5 +1,6 @@
 import {
   focusAfterRemoval,
+  focusedElement,
   holdFocusThroughMove,
 } from "@adapttable/core/binding";
 import {
@@ -11,7 +12,6 @@ import {
 } from "@angular/core";
 
 import { onBrowser } from "../hooks/platform";
-import { focusedElement } from "./focusedElement";
 
 const CONTROLS =
   'button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex]:not([tabindex="-1"])';
@@ -312,11 +312,11 @@ export function keepHeldFocus(
       drawn();
       held?.release();
       const table = root();
-      const element = focusedElement();
+      const element = table && focusedElement(table.ownerDocument);
       held =
         table &&
         element instanceof HTMLElement &&
-        element.closest("[data-row-id]") &&
+        element.closest(BODY_ENTRY) &&
         table.contains(element)
           ? {
               element,

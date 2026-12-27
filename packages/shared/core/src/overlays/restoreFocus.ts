@@ -14,6 +14,7 @@
  * finish leaving after the first two frames and drop focus then, so the
  * same check runs again until that teardown has had time to finish.
  */
+import { focusedElement } from "../a11y/focusedElement";
 
 /**
  * Whether focus ended up somewhere that means nobody claimed it: the document
@@ -25,7 +26,7 @@
  * @public
  */
 export function focusWasDropped(trigger: Element): boolean {
-  const active = document.activeElement;
+  const active = focusedElement();
   if (active === null || active === document.body) return true;
   // An ancestor of the trigger is a container holding it, not a peer chosen
   // over it.
@@ -51,7 +52,7 @@ export function restoreFocusSoon(element: HTMLElement | null): () => void {
     if (element.isConnected) element.focus();
   };
   const reclaimIfDropped = (): void => {
-    if (document.activeElement === element) return;
+    if (focusedElement() === element) return;
     if (!focusWasDropped(element)) return;
     focusIfPresent();
   };

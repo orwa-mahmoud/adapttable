@@ -25,6 +25,7 @@ import {
   assistantQuestion,
   assistantRejoinable,
   assistantWithGreeting,
+  focusedElement,
   resolveFeatureLabels,
   type TableAssistantProps as NeutralTableAssistantProps,
 } from "@adapttable/core/binding";
@@ -937,9 +938,9 @@ export function TableAssistantChrome({
     )
       return;
     composer?.focus();
-    if (document.activeElement === composer) focusedComposer.current = composer;
+    if (focusedElement() === composer) focusedComposer.current = composer;
     const frame = requestAnimationFrame(() => {
-      const active = composer.ownerDocument.activeElement;
+      const active = focusedElement(composer.ownerDocument);
       // A native focus trap may activate on the enclosing dialog. Finish
       // that handoff, but respect a reader who already focused another control.
       if (
@@ -948,7 +949,7 @@ export function TableAssistantChrome({
       )
         return;
       composer.focus();
-      if (composer.ownerDocument.activeElement === composer)
+      if (focusedElement(composer.ownerDocument) === composer)
         focusedComposer.current = composer;
     });
     return () => cancelAnimationFrame(frame);

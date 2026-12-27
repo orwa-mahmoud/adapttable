@@ -5,6 +5,7 @@
  */
 import type { TableLabels } from "@adapttable/core";
 import {
+  focusedElement,
   keepPagerFocus,
   pagesInAll,
   paginationSlots,
@@ -97,7 +98,7 @@ const PRESSED = /*#__PURE__*/ new WeakMap<Element, Pressed>();
 
 /** Remember what holds the focus: the draw that follows may turn it off. */
 function rememberFocus(page: number): void {
-  const held = document.activeElement;
+  const held = focusedElement();
   const footer = held?.closest('[data-adapttable-part="footer"]');
   if (held && footer) PRESSED.set(footer, { held, page });
 }

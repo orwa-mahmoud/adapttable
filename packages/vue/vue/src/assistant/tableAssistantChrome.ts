@@ -15,6 +15,8 @@ import {
   assistantRejoinable,
   assistantWithGreeting,
   assistantWorkingText,
+  focusedControl,
+  focusedElement,
   isComposingKey,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
@@ -143,10 +145,7 @@ const ApprovalModalContent = /*#__PURE__*/ defineComponent(
     const root = shallowRef<HTMLElement | null>(null);
     let previous: HTMLElement | null = null;
     onMounted(() => {
-      previous =
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null;
+      previous = focusedControl();
       scheduleTick(() => {
         const target = root.value?.querySelector<HTMLElement>(
           'button:not(:disabled), [tabindex="0"]'
@@ -155,7 +154,7 @@ const ApprovalModalContent = /*#__PURE__*/ defineComponent(
       });
     });
     onBeforeUnmount(() => {
-      if (root.value?.contains(document.activeElement) && previous?.isConnected)
+      if (root.value?.contains(focusedElement()) && previous?.isConnected)
         previous.focus();
     });
     return () =>
@@ -889,11 +888,8 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
           (previous?.[0] !== true || previous?.[2] !== element.value)
         ) {
           // A conversation that is open from the start has an opener too.
-          if (
-            (previous?.[0] !== true || !previousFocus) &&
-            document.activeElement instanceof HTMLElement
-          )
-            previousFocus = document.activeElement;
+          if (previous?.[0] !== true || !previousFocus)
+            previousFocus = focusedControl() ?? previousFocus;
           element.value
             .querySelector<HTMLElement>(
               '[data-adapttable-part="assistant-input"]'
@@ -932,10 +928,10 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
      * reader has not moved on by then.
      */
     const keepFocus = (parts: string): void => {
-      const held = document.activeElement;
+      const held = focusedElement();
       if (!element.value?.contains(held) || !held?.closest(parts)) return;
       scheduleTick(() => {
-        const now = document.activeElement;
+        const now = focusedElement();
         const lost =
           now === null || now === document.body || now.matches(":disabled");
         if (lost) focusComposer();

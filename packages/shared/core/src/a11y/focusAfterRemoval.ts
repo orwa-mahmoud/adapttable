@@ -5,6 +5,8 @@
  * from the top. A control that removes itself sends focus to the one that
  * took its place, else to somewhere close that is still there.
  */
+import { focusedElement } from "./focusedElement";
+
 const CONTROLS =
   'input:not([type="hidden"]),button,select,textarea,[tabindex]:not([tabindex="-1"])';
 
@@ -52,7 +54,7 @@ function focusControl(part: Element, preventScroll = false): boolean {
     )
       continue;
     target.focus({ preventScroll });
-    if (target.ownerDocument.activeElement === target) return true;
+    if (focusedElement(target.ownerDocument) === target) return true;
   }
   return false;
 }

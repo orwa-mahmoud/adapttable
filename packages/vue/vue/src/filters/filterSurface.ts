@@ -1,5 +1,5 @@
 /** The session of a kit's filter panel, apart from how the kit draws it. */
-import { isComposingKey } from "@adapttable/core/binding";
+import { focusedElement, isComposingKey } from "@adapttable/core/binding";
 import { onMounted, shallowRef, watch } from "vue";
 
 import { useFeatureState } from "../featureState";
@@ -100,7 +100,7 @@ export function useFilterSurface(
       if (open || !wasOpen || managed()) return;
       const panel = own.panel();
       const root = own.root ? panel?.closest(own.root) : undefined;
-      const focused = panel?.ownerDocument.activeElement;
+      const focused = panel && focusedElement(panel.ownerDocument);
       if (
         focused &&
         focused !== root &&
@@ -117,7 +117,7 @@ export function useFilterSurface(
           !anchor?.isConnected
         )
           return;
-        const now = anchor.ownerDocument.activeElement;
+        const now = focusedElement(anchor.ownerDocument);
         // Focus the reader has moved somewhere of their own stays there.
         if (
           !now?.isConnected ||
@@ -165,7 +165,8 @@ export function useFilterSurface(
     focusPanel: () => {
       const panel = own.panel();
       if (!opened() || !panel) return;
-      const { activeElement, body } = panel.ownerDocument;
+      const { body } = panel.ownerDocument;
+      const activeElement = focusedElement(panel.ownerDocument);
       const root = own.root ? panel.closest(own.root) : null;
       // Focus the reader already took to a field of the panel stays there.
       if ([null, body, root, props.anchor].includes(activeElement))

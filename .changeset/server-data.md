@@ -25,3 +25,5 @@ Tables with server data:
 - A server that answers with groups is drawn in full: the rows inside a group
   are selected and edited like any other, and groups that only count their rows
   are shown. A parent goes by the rows inside its nested groups.
+- A request the table replaced no longer prints "Uncaught (in promise) AbortError"
+  in the console. A failure of the server still does.

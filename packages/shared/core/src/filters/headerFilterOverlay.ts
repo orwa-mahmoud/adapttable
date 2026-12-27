@@ -9,6 +9,7 @@
  * kit remounts the overlay's form fresh the next time it opens.
  */
 
+import { focusedElement } from "../a11y/focusedElement";
 import type { ExtraFilters } from "../contracts/columns";
 import type { TableSource } from "../source/TableSource";
 import { isComposingKey } from "../utils/composingKey";
@@ -212,7 +213,7 @@ export function watchOverlayDismiss(
     // Native <select> lists live outside the DOM. While that list is open the
     // select stays focused inside the overlay, so a click that lands on the
     // document after picking an option is not an outside click.
-    const active = doc.activeElement;
+    const active = focusedElement(doc);
     return (
       active instanceof HTMLSelectElement &&
       active.closest(insideSelector) !== null

@@ -1,7 +1,5 @@
-import { nextCommandIndex } from "@adapttable/core/binding";
+import { focusedElement, nextCommandIndex } from "@adapttable/core/binding";
 import { afterNextRender, Directive, ElementRef, inject } from "@angular/core";
-
-import { focusedElement } from "./focusedElement";
 
 const CONTROLS =
   'button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])';
@@ -11,13 +9,14 @@ const CONTROLS =
  * `false` when the control took no focus, as one that is not drawn yet.
  */
 function focusInside(panel: HTMLElement): boolean {
-  if (panel.contains(focusedElement())) return true;
+  const page = panel.ownerDocument;
+  if (panel.contains(focusedElement(page))) return true;
   const target = panel.matches(CONTROLS)
     ? panel
     : panel.querySelector<HTMLElement>(CONTROLS);
   // The panel may not be in place yet, and the page must not jump to it.
   target?.focus({ preventScroll: true });
-  return !target || focusedElement() === target;
+  return !target || focusedElement(page) === target;
 }
 
 /** How many frames a library may take to place a panel before it shows it. */
@@ -32,9 +31,10 @@ function focusWhenShown(
   opener: Element | null,
   frames = FRAMES_TO_SHOW
 ): void {
+  const page = panel.ownerDocument;
   // The panel closed, or the reader went elsewhere.
-  if (!panel.isConnected || focusedElement() !== opener) return;
-  const view = panel.ownerDocument.defaultView;
+  if (!panel.isConnected || focusedElement(page) !== opener) return;
+  const view = page.defaultView;
   if (!view || frames === 0 || focusInside(panel)) return;
   view.requestAnimationFrame(() => {
     focusWhenShown(panel, opener, frames - 1);
@@ -53,7 +53,7 @@ export class AdaptPanelFocus {
   constructor() {
     const panel = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     afterNextRender(() => {
-      focusWhenShown(panel, focusedElement());
+      focusWhenShown(panel, focusedElement(panel.ownerDocument));
     });
   }
 }
@@ -82,7 +82,7 @@ export class AdaptMenuKeys {
 
   /** Focus the first entry, for a menu that stays drawn while it is closed. */
   focusFirst(): void {
-    focusWhenShown(this.menu, focusedElement());
+    focusWhenShown(this.menu, focusedElement(this.menu.ownerDocument));
   }
 
   protected walk(event: KeyboardEvent): void {
@@ -95,7 +95,9 @@ export class AdaptMenuKeys {
         '[role="menuitem"]:not(:disabled)'
       ),
     ];
-    const at = entries.indexOf(focusedElement() as HTMLElement);
+    const at = entries.indexOf(
+      focusedElement(this.menu.ownerDocument) as HTMLElement
+    );
     // From the menu itself, ArrowUp goes to the last entry.
     const from = at < 0 && event.key === "ArrowUp" ? 0 : at;
     const next = nextCommandIndex(event.key, from, entries.length);

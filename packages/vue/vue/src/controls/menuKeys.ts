@@ -1,5 +1,5 @@
 /** Keyboard and first focus for a library menu that brings neither. */
-import { isComposingKey } from "@adapttable/core/binding";
+import { focusedElement, isComposingKey } from "@adapttable/core/binding";
 const ENABLED_ITEM = '[role="menuitem"]:not([aria-disabled="true"])';
 
 /** The enabled items that belong to this menu itself, not to a submenu. */
@@ -24,7 +24,7 @@ export function menuHost(instance: unknown): HTMLElement | null {
  * @public
  */
 export function focusFirstMenuItem(menu: HTMLElement): void {
-  const focused = menu.ownerDocument.activeElement;
+  const focused = focusedElement(menu.ownerDocument);
   if (
     focused &&
     focused !== menu.ownerDocument.body &&

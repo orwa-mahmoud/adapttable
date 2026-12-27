@@ -9,6 +9,7 @@ import {
   type FindBarSlots as NeutralFindBarSlots,
   findMatchCountText,
   type FindSearchProps as NeutralFindSearchProps,
+  focusedElement,
   handleFindBarKey,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
@@ -89,7 +90,7 @@ export function FindBarChrome({
     if (field === null || field === taken.current) return;
     taken.current = field;
     if (opener.current === null) {
-      const active = document.activeElement;
+      const active = focusedElement();
       if (active instanceof HTMLElement) opener.current = active;
     }
     focusEditorOnMount(field);

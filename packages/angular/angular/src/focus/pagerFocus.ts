@@ -1,8 +1,6 @@
 /** The keyboard stays in the pager when a page button turns itself off. */
-import { keepPagerFocus } from "@adapttable/core/binding";
+import { focusedElement, keepPagerFocus } from "@adapttable/core/binding";
 import { afterNextRender, type Injector } from "@angular/core";
-
-import { focusedElement } from "./focusedElement";
 
 /**
  * Go to a page, and keep the focus among the page buttons once it is drawn:

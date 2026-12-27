@@ -1,5 +1,9 @@
 /** Saved-view disclosure and keyboard wiring, shared by every Vue kit. */
-import { isComposingKey, savedViewsErrorText } from "@adapttable/core/binding";
+import {
+  focusedElement,
+  isComposingKey,
+  savedViewsErrorText,
+} from "@adapttable/core/binding";
 import {
   defineComponent,
   h,
@@ -76,7 +80,7 @@ export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
       const anchor = trigger.value;
       if (!anchor) return;
       const doc = anchor.ownerDocument;
-      const focused = doc.activeElement;
+      const focused = focusedElement(doc);
       // Apply may navigate and focus a new host surface before closing.
       if (
         focused === doc.body ||

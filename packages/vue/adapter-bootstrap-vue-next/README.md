@@ -188,8 +188,8 @@ batch changes are written only through their explicit Save controls.
 `columnSelectionCheckbox()` adds `BFormCheckbox` controls to the column headers.
 `selectionStats()` and `statusBar()` share one localized statistics strip.
 `findInTable({ button: true })` adds the optional search action and find bar.
-Sparklines and host-owned row streams are available through `/sparkline` and
-`/stream` without adding another table controller.
+Sparklines and host-owned row streams come from `@adapttable/vue/sparkline` and
+`@adapttable/vue/stream`, without adding another table controller.
 
 ## Host-owned actions and exports
 

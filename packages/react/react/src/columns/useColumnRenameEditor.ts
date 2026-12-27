@@ -1,5 +1,6 @@
 import {
   createColumnRenameEditor,
+  focusedControl,
   isComposingKey,
 } from "@adapttable/core/binding";
 import {
@@ -97,11 +98,7 @@ export function useColumnRenameEditor({
     // focus and the reader's next keystrokes go to the trigger instead —
     // the draft never changes, and Enter quietly commits the old name.
     cancelRestore.current();
-    returnFocus.current =
-      typeof document !== "undefined" &&
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
+    returnFocus.current = focusedControl();
     editor.begin();
   }, [editor]);
 

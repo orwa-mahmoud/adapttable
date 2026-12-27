@@ -1,5 +1,5 @@
 /** Whether a closing menu may hand the focus back to its trigger. */
-import { focusWasDropped } from "@adapttable/core/binding";
+import { focusedElement, focusWasDropped } from "@adapttable/core/binding";
 
 /**
  * Whether somebody holds the focus as a menu closes: a dialog or a field that
@@ -16,9 +16,7 @@ export function focusWasTaken(
   closing: EventTarget | null | undefined
 ): boolean {
   if (!trigger || focusWasDropped(trigger)) return false;
-  return !(
-    closing instanceof Element && closing.contains(document.activeElement)
-  );
+  return !(closing instanceof Element && closing.contains(focusedElement()));
 }
 
 /**

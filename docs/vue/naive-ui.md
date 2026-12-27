@@ -75,8 +75,9 @@ or use the headless binding with their own presentation.
 - `DataTable` uses the binding's outer layout for search, status, loading and
   pagination.
 
-The [Vue feature guide](./features.md) covers feature composition. The package
-README lists every feature entry point and its Naive UI control.
+The [Vue feature guide](./features.md) covers feature composition and lists every
+feature entry point. The package README names the Naive UI control behind each
+feature.
 
 ## Every feature, recorded
 

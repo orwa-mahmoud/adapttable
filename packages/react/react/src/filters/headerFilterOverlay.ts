@@ -17,6 +17,7 @@ import {
 } from "@adapttable/core";
 import {
   createHeaderFilterOverlay,
+  focusedElement,
   HEADER_FILTER_SESSION_ATTR,
   headerFilterInsideSelector,
   isHeaderFilterOpen,
@@ -144,7 +145,7 @@ export function usePointerDismiss(
  * the copy that holds the focus answers for it.
  */
 function holdsFocus(sessionId: string, nestedSelector?: string): boolean {
-  const active = document.activeElement;
+  const active = focusedElement();
   if (active === null || active === document.body) return true;
   const own = `[${HEADER_FILTER_SESSION_ATTR}="${sessionId}"]`;
   return (
