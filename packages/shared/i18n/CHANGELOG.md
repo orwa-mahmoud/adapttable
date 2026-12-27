@@ -1,5 +1,120 @@
 # @adapttable/i18n
 
+## 4.1.0
+
+### Minor Changes
+
+- 23b155b: A table that follows its UI library's language no longer downloads the assistant's strings unless it composes the assistant or the approval strip: about 2.3 KB less per language (gzip). With either feature the two halves load side by side and the table changes language once. `@adapttable/i18n/table-labels` serves `loadTableLabels` and `@adapttable/i18n/assistant-labels` serves `loadAssistantLabels`; `loadLabels`, `@adapttable/i18n/catalog` and `@adapttable/i18n/locales/<tag>` stay complete. A kit loads through `useKitLocaleLabels` and `withAssistantLocaleLabels`, new on `@adapttable/react/adapter` and `@adapttable/vue/adapter`.
+
+### Patch Changes
+
+- d534915: - The code of a table with `tableAgent()` is smaller: 42.2 to 35.5 KiB gzip in React and 39.9 to 35.4 in Vue.
+  - The assistant sets a filter of your own type with the values that type stores.
+  - When a browser grants the microphone but cannot record it, dictation reports an error instead of a refusal, and the microphone is released.
+  - The assistant finds an operator, a column or a choice by name in a browser set to Turkish.
+  - Dictation restarted right after it was stopped keeps listening, and Stop and a removed table both release the microphone.
+  - Stop pressed while the browser asks for the microphone is kept: nothing is recorded once the reader allows it.
+  - In Vue, the assistant makes every change of an answer, such as a filter and then a sort, and saves every row it edits or deletes in one step. A capability of your own can make several changes in a row.
+  - When a request is refused or cannot reach the backend, the assistant says it could not answer and what to try, in all 20 languages. `assistant.errorCode` is `request-failed`, `assistant.error` holds the message, and the console the full error. A message written by your own transport or backend is shown as it is.
+  - When an undo is refused, the assistant says so in plain words, in all 20 languages. `assistant.errorCode` is then `undo-failed`.
+  - When a connection breaks or Stop is pressed after the assistant changed the table, the panel shows what it did, with Undo.
+  - The assistant reads the nested columns of a server table, and a cell its column leaves empty as empty.
+  - In Vue and Angular, the assistant selects the rows it names, and runs a bulk action on your own ids, in a table with `selection({ getId })`.
+  - In React and Angular, the assistant's receipt shows the change of a cell it filled in or cleared, as it does in Vue.
+- 5cdc4b0: The assistant's button is a 56 px circle in every kit, and `assistantButtonStyle` on `@adapttable/react/adapter` and `@adapttable/vue/adapter` gives a kit of your own the same size. A change that waits for approval shows as a dot on the button's corner. On a phone the assistant keeps clear of the screen's edge in seven Vue kits.
+  
+  "No results" sits in the middle of the table with its clear button below in eight Angular kits, BootstrapVue Next, Vuestic UI, Element Plus and Quasar. Naive UI's row menu opens over the cards instead of being cut off by their list.
+  
+  With header filters on, the table's header stays in place in every kit when no row matches, and while the rows of a changed filter load: the filter stays open with the cursor in it. "No results" with its "Clear all", or placeholder rows, show where the rows were.
+  
+  - In Arabic, Farsi, Hebrew and Urdu the arrow in an approval, and in the receipt of what the assistant did, points from the old value to the new one.
+  - While the assistant waits for an answer, its box is named "Your answer" and its button "Answer" in React.
+  - In a right-to-left page, the small corner of a message's bubble is beside the one who said it, in React and Vue.
+  - A proposal taller than the assistant scrolls within its own height, clear of the message box, and a long conversation has one scroll bar. A long error or value wraps, and the **New messages** button stands in the middle.
+  - In Angular CDK, Material and NG-ZORRO, an assistant on a right-to-left page opens its sheet from that side without a `dir` of its own.
+  - **Vue**: choosing an example puts the cursor in the message box.
+  - In every React kit, Retry is disabled while the retry it started is under way.
+- d534915: Your own types flow through a table's features.
+  
+  - A callback written inside `features` knows the table's row, in React and in a Vue template: `editing((row) => save(row.id))`, `rowAppearance`, `cellSpan`, `grouping`, `rowDetail`, `tree`, `filters` and the rest need no annotation. `aggregate({ budget: "sum" }, { columns })` takes its row from the columns, and `exportCsv()`, `exportXlsx()` and `exportPdf()` compile on their own in any table.
+  - `getParentId` accepts `null` for a root row.
+  - `applyRowPatches` and the updater a row stream hands to `onPatch` return the kind of array they are given, so `useState(rows)` and its setter work with them as they are.
+  - Every entry exports the types its own functions take and return. React's `tree()` options are `TreeFeatureOptions`, from `@adapttable/react/features`, the name Vue and Angular use.
+  - A development warning about a handler that threw, an export that was refused or filter options that did not load carries the error itself, with its stack.
+  - A `groupAggregates` function that reads your own state, such as a currency, gives new totals when you hand over a new one over the same rows. The same function reads no row again. A column's own `calculate` does the same.
+  - In Vue and Angular, group totals, `groupFilter` and `groupSort` follow the refs or signals they read.
+- b8b08b8: The controls of a React table say more to a screen reader, and the keyboard stays in the table.
+  
+  - A group's toggle and its checkbox name their group ("Collapse group: Asia", "Select all: Asia"), the density button its value ("Density: Compact"), and each field of a row or batch being edited its column ("Edit cell: Price").
+  - The Columns and Saved views buttons announce a dialog. A column's eye and pin say their state once, in their name: a stylesheet that reads `aria-pressed` on them reads `data-active` instead.
+  - Moving a column with the arrow keys says where it stands now, "Price moved to 3 of 8", and resizing one says its new width, in all 20 languages.
+  - A sort by several columns is announced level by level: "Sorted by Name, ascending. Sorted by Age, descending".
+  - The number of selected rows is announced as it changes.
+  - The command palette scrolls the highlighted command into view and says when no command matches.
+  - On a phone, the sort direction button shows the direction it is named after.
+  - The multiple choice in a header row opens a dialog named after its column, and MUI's text filter box is named after its filter.
+  - Removing a filter chip, a grouping or a saved view, clearing the selection and closing find keep the keyboard focus in the table.
+  - Focus also stays near after a condition of the AND/OR builder or a pivot field is removed, a batch is saved or dropped, and a row's editing ends, also while a select's list is open. A pivot field keeps the focus as its buttons move it, and focus returns to where the reader was once a change of the assistant is decided.
+  - One Escape closes one layer: a select's open list before the Columns menu or header filter around it, the command palette before a panel under it, and the Columns or Saved views menu before a dialog around the table.
+  - A command of the palette can move the focus, and the focus stays where the command puts it.
+  - The Columns, Saved views, Filters and header filter panels take the focus when they open in Ant Design, Mantine, MUI, Unstyled and shadcn, so Tab goes on inside them, and Escape gives it back to their button.
+  - The row move menu is walked with the arrow keys in Ant Design, Unstyled and shadcn, and the question before a move opens with the focus on the answer that keeps the row, in Mantine too.
+  - Unstyled and shadcn's row actions menu gives the focus back to its button when an entry is chosen.
+  - In Unstyled and shadcn, the row move menu closes after a move, and a press outside cancels its question. The menu and the choices of a header's filter row are no longer cut off by a short table.
+  - A server-rendered React table with `fullscreen()` hydrates without a mismatch.
+  - Ant Design's row actions menu takes the focus when it opens, is walked with the arrow keys and gives the focus back to its button. Its entries are 44 px targets on a card.
+  - The Saved views menu says "Saved views could not be updated", in all 20 languages, when a view could not be saved or deleted; `labels.savedViewsError` changes the words and `classNames.viewsError` styles the line in Unstyled and shadcn. `SavedViewsPanel` shows the same line when it is given the `error` of `useSavedViews`.
+- d534915: - Double-clicking anywhere in an editable cell opens its editor, also below the value in a tall row. With `editActivation: "click"` one click anywhere in the cell does.
+  - A paste or a fill commits what typing the same text would: `42` is a number in a number column, `TRUE` is `true`, and `New, Hot` is two choices. A select takes a choice by its value or by the label it shows, also a label that holds a comma, and a date or time editor takes only text that is one. Any other text leaves the cell as it is.
+  - Find in table keeps every letter you type: the match is selected and scrolled into view while the cursor stays in the box, and Enter and the arrows walk to a match and take focus there.
+  - An arrow key held with Alt, Ctrl or Cmd on a card, and any key held with Alt in a cell, stays the browser's: Alt+Left goes back.
+  - Keys typed into a text field or a list inside the table, such as a filter in a header, stay in that field: the arrows, Home and End move its cursor, and Ctrl+C, V and Z work on its own text.
+  - A `Date` stored as midnight UTC opens in the date editor on the day the table shows, west of Greenwich too.
+  - Enter and Escape that belong to a Japanese, Chinese or Korean input method stay with it: in a cell or row editor, a saved view's name, a renamed column, an open filter panel, React's command palette and assistant, and in Angular's Columns and Views panels.
+  - When a live change adds or removes rows above the focused cell, the focus and the selection stay on their rows, so Enter, a paste and a copy act on the row the reader chose. A sort that puts other rows between the selected ones clears the selection.
+  - Undo puts back the value a column stores: with an `editValue` and a `parseValue`, or a number or multi-select editor, `onCellEdit` receives the number or the list, not its text.
+  - An undo or a redo the host refuses is said to have failed and stays available, in all 20 languages. An undo reaches its row under the id the server gave it.
+  - Opening a `<details>` in a cell, or using a switch, a combobox or editable text there, no longer runs `onRowClick` as well.
+  - A paste or Ctrl+D over cells nobody can edit no longer calls `onPaste` or `onFill` with an empty list.
+  - In a React table with groups or a tree, and in an Angular table with groups, a tree or pinned rows, the keyboard, paste, fill, copy, find, the selection's figures and an export of the selected range act on the row you see. Scrolling to a row in a long list follows the same rows.
+  - When a live sort, a filter or a refetch takes the row of an open cell editor off the page, `onEditCancel` receives the text that was typed.
+  - The arrow keys walk a menu, list or dialog opened over the table and leave the focused cell where it is.
+  - A React table whose editable columns take only a paste or a fill is no longer told in development that its cells cannot be edited.
+  - A click on a control in a column header, or in a panel opened from it, is that control's own and selects no column.
+  - A click, a key or a drag in a dialog, a menu or a list opened from a header, a row, a card or a cell stays there: it sorts no column, opens no row, moves no column and leaves the focused cell where it is. A right-click in it opens the browser's own menu, so a filter's text field can paste.
+  - In React, Escape in a cell's select editor closes its open list, and the next one cancels the edit.
+  - Counted labels read right for one, two and many in every language: "1 Zelle kopiert" in German, "Show 1 more group" in English.
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [4ff2e7b]
+- Updated dependencies [d534915]
+- Updated dependencies [06a3513]
+- Updated dependencies [8214422]
+- Updated dependencies [54e9ab7]
+- Updated dependencies [96476e1]
+- Updated dependencies [23b155b]
+- Updated dependencies [57c879c]
+- Updated dependencies [069559c]
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [5c6d883]
+- Updated dependencies [5e18fb7]
+- Updated dependencies [b8b08b8]
+- Updated dependencies [cd0edbb]
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [93e3c64]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [96476e1]
+- Updated dependencies [d534915]
+  - @adapttable/core@6.0.0
+
 ## 4.0.7
 
 ### Patch Changes

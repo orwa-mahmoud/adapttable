@@ -1,5 +1,78 @@
 # @adapttable/ai
 
+## 0.11.0
+
+### Minor Changes
+
+- 5c6d883: A table's sort is one list, `sortLevels`, and `setSortLevels` sets it. `setSort`, `sortBy` and `sortDir` are gone. `npx @adapttable/cli migrate-v6` rewrites your code.
+  
+  - `source.setSort("name", "desc")` is `source.setSortLevels([{ key: "name", dir: "desc" }])`, and an empty list clears the sort.
+  - `defaults: { sortBy: "name" }` is `defaults: { sortLevels: [{ key: "name", dir: "asc" }] }`.
+  - A sort by one column is a list of one level. A query handler that reads `query.sortBy` and `query.sortDir` reads `query.sortLevels[0]`.
+  - The address holds `sort=name:desc`. Links and saved views with `sortBy` and `sortDir` still open sorted, and `parseTableQuery` reads both forms. A backend that parses the query string itself reads `sort`.
+  - The engine takes `{ type: "setSortLevels", levels }`, and `createTableEngine` takes `defaults.sortLevels`.
+  - `@adapttable/ai`: the capability `view.setSort` is `view.setSortLevels`, with `{ levels: [{ key, dir }] }`, so an assistant can sort by several columns. The context, the observation and `view.describe` give `sortLevels`. A backend or a policy that names the capability uses the new name.
+  - `@adapttable/ai`: the context's `pinnedRows` takes only `{ top, bottom }`, two lists of row ids.
+  - A sort by several columns blocks dragging rows, as a sort by one does.
+  - A `FilterEngine` you write by hand adds the member `createTableFilters`, exported from `@adapttable/core/binding`. An engine made by `createFilterEngine` has it.
+  - The defaults a nested table is handed (`NestedTableDefaults`) have no `urlSync`: a table keeps its view in memory unless it composes `urlState()`. Remove a binding such as `[urlSync]="d.urlSync"`.
+  - `coreColumnSelectionCheckbox()` and `coreSelectionStats()` work on the selected cells and add no row checkboxes. Compose `coreSelection()` or `coreBulkActions()` for them.
+  - `@adapttable/core/binding`: `nextSortLevels`, `sortLevelOf` and `readSortLevels` take the place of `nextSort`, `headerSortDir` and `readSortDir`. `PARAM_SORT_BY` and `PARAM_SORT_DIR` are on `@adapttable/core/query`.
+
+### Patch Changes
+
+- d534915: - The code of a table with `tableAgent()` is smaller: 42.2 to 35.5 KiB gzip in React and 39.9 to 35.4 in Vue.
+  - The assistant sets a filter of your own type with the values that type stores.
+  - When a browser grants the microphone but cannot record it, dictation reports an error instead of a refusal, and the microphone is released.
+  - The assistant finds an operator, a column or a choice by name in a browser set to Turkish.
+  - Dictation restarted right after it was stopped keeps listening, and Stop and a removed table both release the microphone.
+  - Stop pressed while the browser asks for the microphone is kept: nothing is recorded once the reader allows it.
+  - In Vue, the assistant makes every change of an answer, such as a filter and then a sort, and saves every row it edits or deletes in one step. A capability of your own can make several changes in a row.
+  - When a request is refused or cannot reach the backend, the assistant says it could not answer and what to try, in all 20 languages. `assistant.errorCode` is `request-failed`, `assistant.error` holds the message, and the console the full error. A message written by your own transport or backend is shown as it is.
+  - When an undo is refused, the assistant says so in plain words, in all 20 languages. `assistant.errorCode` is then `undo-failed`.
+  - When a connection breaks or Stop is pressed after the assistant changed the table, the panel shows what it did, with Undo.
+  - The assistant reads the nested columns of a server table, and a cell its column leaves empty as empty.
+  - In Vue and Angular, the assistant selects the rows it names, and runs a bulk action on your own ids, in a table with `selection({ getId })`.
+  - In React and Angular, the assistant's receipt shows the change of a cell it filled in or cleared, as it does in Vue.
+- d534915: Copied cells and exported files hold what the table shows.
+  
+  - A column that names only its `key` keeps its value's type in a file: Excel sums a number and shows a boolean as `TRUE`, and a negative number in a CSV is `-5`. A formula column's numbers are numbers in Excel too. A custom cell in Vue and Angular receives the value itself. Excel keeps 15 digits of a number, so a long numeric id needs `exportValue: (row) => String(row.id)`.
+  - `rowsToCsv`, `buildTableXlsx`, `buildTablePdf` and `buildExportTable` write the value of such a column as well.
+  - A copied date, and a date in a CSV, is its day, with its time when it has one: `2026-03-15 09:30`. Several choices are copied and exported as a list, `New, Hot`, which pastes back as the same choices.
+  - In React, exporting a grouped or tree table with `virtualize()` writes every row, not the ones on screen.
+  - A PDF of a right-to-left table draws numbers, prices, percentages and dates the way they read, and `-5` keeps its sign in front. An Arabic sentence with a number in it stays whole in a left-to-right cell.
+  - A cell whose accessor returns `null`, `undefined` or an empty text, in a column without a renderer of its own, stays empty for find, copy, exports, the status bar and the assistant. `formatValue` or `exportValue` gives it a text.
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [4ff2e7b]
+- Updated dependencies [d534915]
+- Updated dependencies [06a3513]
+- Updated dependencies [8214422]
+- Updated dependencies [54e9ab7]
+- Updated dependencies [96476e1]
+- Updated dependencies [23b155b]
+- Updated dependencies [57c879c]
+- Updated dependencies [069559c]
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [5c6d883]
+- Updated dependencies [5e18fb7]
+- Updated dependencies [b8b08b8]
+- Updated dependencies [cd0edbb]
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [93e3c64]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [96476e1]
+- Updated dependencies [d534915]
+  - @adapttable/core@6.0.0
+
 ## 0.10.0
 
 ### Minor Changes

@@ -1,5 +1,43 @@
 # @adapttable/ai-vue
 
+## 0.2.0
+
+### Minor Changes
+
+- 80ea6e0: For the tables of this release: `@adapttable/react` 4, `@adapttable/vue` 0.13 and `@adapttable/angular` 0.17. Update them together with your kit. An assistant sorts with `view.setSortLevels`, by one column or several.
+
+### Patch Changes
+
+- d534915: A table assistant removed from the page in the middle of a turn hands work its transport named to `onDetach` and leaves the backend running.
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [23b155b]
+- Updated dependencies [57c879c]
+- Updated dependencies [069559c]
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [5c6d883]
+- Updated dependencies [5e18fb7]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [93e3c64]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [96476e1]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [2ee542a]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [f59c5c4]
+  - @adapttable/ai@0.11.0
+  - @adapttable/vue@0.13.0
+
 ## 0.1.23
 
 ### Patch Changes
