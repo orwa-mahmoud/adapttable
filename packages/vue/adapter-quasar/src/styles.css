@@ -117,6 +117,7 @@
     [data-adapttable-part="selection-header"],
     [data-adapttable-part="selection-cell"]
   ) {
+  min-inline-size: 44px;
   padding-inline: 0;
   text-align: center;
 }
