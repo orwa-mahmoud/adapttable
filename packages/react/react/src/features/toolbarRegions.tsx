@@ -52,8 +52,9 @@ function ColumnMenuRegion<TRow>({
       slot={COLUMN_MENU}
       props={{
         allColumns: chrome.allColumns,
+        // A card has no column to size, so the menu leaves both sizes out.
         onAutoSize: view.autoSizeColumns,
-        onAutoSizeColumn: view.autoSizeColumn,
+        onAutoSizeColumn: chrome.isMobile ? undefined : view.autoSizeColumn,
         onSortColumn: (key, dir) => source.setSortLevels([{ key, dir }]),
         onFilterColumn: () => {
           view.setFiltersOpen(true);
@@ -79,11 +80,13 @@ function SavedViewsEntry(): ReactNode {
   return region ? <SavedViewsRegion {...region} /> : null;
 }
 
-/** The column menu's toolbar entry; the menu is a desktop control. */
+/** The column menu's toolbar entry, above rows and cards alike. */
 function ColumnMenuEntry(): ReactNode {
   const region = useFeatureState(TABLE_REGION_STATE);
-  return region && !region.view.chrome.isMobile ? (
-    <ColumnMenuRegion {...region} />
+  return region ? (
+    <MobileTarget.Provider value={region.view.chrome.isMobile}>
+      <ColumnMenuRegion {...region} />
+    </MobileTarget.Provider>
   ) : null;
 }
 

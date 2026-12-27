@@ -26,7 +26,6 @@ import {
   BrnCollapsibleTrigger,
 } from "@spartan-ng/brain/collapsible";
 import {
-  BrnPopover,
   BrnPopoverContent,
   BrnPopoverTrigger,
 } from "@spartan-ng/brain/popover";
@@ -38,7 +37,7 @@ import {
   HlmNativeSelect,
   HlmSeparator,
 } from "../helm/controls";
-import { HlmPopoverLabel } from "../helm/popover";
+import { HlmPopover, HlmPopoverLabel } from "../helm/popover";
 import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
 
 /** The menu's props, with the row type erased as every slot erases it. */
@@ -292,7 +291,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
   selector: "adapt-column-menu",
   imports: [
     AdaptComposingKeys,
-    BrnPopover,
+    HlmPopover,
     HlmPopoverLabel,
     BrnPopoverContent,
     BrnPopoverTrigger,
@@ -307,7 +306,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
     @let p = props();
     <div
       #root
-      brnPopover
+      adaptHlmPopover
       [adaptHlmPopoverLabel]="p.labels.columns"
       [state]="popover.open() ? 'open' : 'closed'"
       (closed)="restoreTrigger()"

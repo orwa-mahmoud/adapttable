@@ -1,7 +1,9 @@
 ---
 "@adapttable/ai": patch
+"@adapttable/ai-angular": patch
 "@adapttable/ai-react": patch
 "@adapttable/ai-vue": patch
+"@adapttable/angular": patch
 "@adapttable/core": patch
 "@adapttable/react": patch
 "@adapttable/vue": patch

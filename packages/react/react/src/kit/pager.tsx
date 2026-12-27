@@ -144,6 +144,7 @@ export function createPager(
     const { pagination } = view.table;
     const { source, labels } = view;
     const { safePage, totalPages, fromIndex, toIndex } = pagination;
+    const { pagesInAll = totalPages } = pagination;
     return (
       <Frame
         rowsPerPage={
@@ -170,7 +171,7 @@ export function createPager(
         }
         pageOf={
           <Caption>
-            {labels.pageOf({ page: safePage, total: totalPages })}
+            {labels.pageOf({ page: safePage, total: pagesInAll })}
           </Caption>
         }
         pages={

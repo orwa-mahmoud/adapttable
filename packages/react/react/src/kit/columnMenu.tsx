@@ -27,7 +27,13 @@ import {
   showAllColumns,
   unpinAllColumns,
 } from "@adapttable/core/binding";
-import { type CSSProperties, type ReactElement, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactElement,
+  useContext,
+  useRef,
+  useState,
+} from "react";
 
 import { LiveRegion } from "../a11y/LiveRegion";
 import {
@@ -46,6 +52,7 @@ import { keepFocusNear, keepFocusOnRedrawn } from "../overlays/keepFocusNear";
 import { useEscapeClose } from "../overlays/useEscapeClose";
 import { anchoredTrigger } from "./anchoredTrigger";
 import { type KitRenameFieldProps, RenameForm } from "./columnRename";
+import { MobileTarget } from "./mobileTarget";
 import { spaceBelow } from "./panelHeight";
 import { type KitUsePartClass, noPartClass } from "./partClass";
 import type { KitPrimitivesOf } from "./primitives";
@@ -576,6 +583,8 @@ export function createColumnMenu(
     groupingPanel,
     dir,
   }: Readonly<ColumnMenuSlotProps<TRow>>): ReactElement {
+    // A card has no column to size.
+    const overCards = useContext(MobileTarget);
     const look = useLook();
     const classOf = usePartClass();
     const drag = useColumnDragState();
@@ -709,14 +718,16 @@ export function createColumnMenu(
           {look.footerDivider === false ? null : (
             <Divider style={look.divider} />
           )}
-          <Button
-            fullWidth
-            justify="start"
-            data-adapttable-part="column-menu-auto-size"
-            onClick={onAutoSize}
-          >
-            {labels.autoSizeColumns}
-          </Button>
+          {overCards ? null : (
+            <Button
+              fullWidth
+              justify="start"
+              data-adapttable-part="column-menu-auto-size"
+              onClick={onAutoSize}
+            >
+              {labels.autoSizeColumns}
+            </Button>
+          )}
           <Button
             fullWidth
             justify="start"

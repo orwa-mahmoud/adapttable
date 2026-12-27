@@ -133,7 +133,7 @@ export interface ServerSourceFrame<TRow> {
   readonly queryKey: string;
   /** The rows to show: the host's page, or every page so far when appending. */
   readonly rows: readonly TRow[];
-  /** Pages the reader can reach, when a cursor source cannot count its rows. */
+  /** Pages the reader can reach in a cursor source: those with a token. */
   readonly pageCount?: number;
   /** Whether this is the first load — fetching with nothing shown yet. */
   readonly isLoading: boolean;
@@ -215,13 +215,12 @@ export interface ServerSourceHandoff {
   readonly generation: number;
 }
 
-/** Whether the pages are counted by the tokens: paged, with no row count. */
+/** Whether the pages to go to are those with a token, whatever the total. */
 const countsByTrail = <TRow>({
   supports,
   paginationMode,
-  total,
 }: ServerSourceConfig<TRow>): boolean =>
-  supports?.cursor === true && paginationMode === "paged" && total <= 0;
+  supports?.cursor === true && paginationMode === "paged";
 
 /**
  * Create one table's server tier.

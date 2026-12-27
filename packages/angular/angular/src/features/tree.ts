@@ -54,6 +54,12 @@ export interface TreeFeatureOptions<TRow> {
   readonly defaultExpandedIds?: readonly string[];
   /** Told the next open ids whenever a node opens or closes. */
   readonly onExpandedIdsChange?: (ids: string[]) => void;
+  /**
+   * Ticking a row ticks everything under it, open or folded, and a parent
+   * shows as partly selected while only some of it is. Off, a tick is about
+   * the one row.
+   */
+  readonly selectDescendants?: boolean;
 }
 
 /**

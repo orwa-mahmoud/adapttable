@@ -216,6 +216,47 @@ export function dataTableColumnMenuWiringTests(
           expect(lastLayout(onColumnLayoutChange).pinned).toEqual({});
         });
       });
+
+      it("hides and moves the fields of a phone's cards", async () => {
+        renderHarness(
+          <DataTable
+            data={[{ id: "a", name: "Alice", city: "Dubai", team: "Core" }]}
+            columns={["name", "city", "team"].map((key) => ({
+              key,
+              header: key,
+            }))}
+            rowKey={(row: { id: string }) => row.id}
+            urlSync={false}
+            forceMobile
+            features={[kit.features.cards(), kit.features.columnMenu()]}
+          />
+        );
+        const card = () =>
+          document.querySelector('[data-adapttable-part="card"]')?.textContent;
+        expect(card()).toMatch(/Dubai.*Core/);
+        fireEvent.click(
+          document.querySelector('[data-adapttable-part="column-menu-button"]')!
+        );
+        const item = await waitFor(() => {
+          const found = [
+            ...document.querySelectorAll<HTMLElement>(
+              '[data-adapttable-part="column-menu-item"]'
+            ),
+          ].find((candidate) => candidate.textContent?.includes("city"));
+          expect(found).toBeDefined();
+          return found!;
+        });
+        const control = (name: string) =>
+          item.querySelector<HTMLElement>(`[data-adapttable-part="${name}"]`)!;
+        fireEvent.keyDown(control("column-menu-grip"), { key: "ArrowDown" });
+        await waitFor(() => {
+          expect(card()).toMatch(/Core.*Dubai/);
+        });
+        fireEvent.click(control("column-menu-visibility"));
+        await waitFor(() => {
+          expect(card()).not.toContain("Dubai");
+        });
+      });
     });
   });
 }

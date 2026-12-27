@@ -106,6 +106,40 @@ attempt retries. The binding exposes `loadingIds` and `failedIds` through
 `injectTree` for a custom error/retry surface. A late completion after the
 injection context is destroyed cannot update that controller.
 
+## Selecting branches
+
+Compose [`selection()`](./selection.md) with `tree()` and each row has its
+checkbox, on the table and on the cards. A tick is about that one row, and
+select all covers the rows the tree shows. Where a parent stands for everything
+under it, such as a folder, say so:
+
+```ts
+import { selection } from "@adapttable/angular-unstyled/selection";
+import { tree } from "@adapttable/angular-unstyled/tree";
+
+interface Folder {
+  id: string;
+  name: string;
+  folders?: readonly Folder[];
+}
+
+export const folderFeatures = (onSelectionChange: (ids: string[]) => void) => [
+  tree<Folder>({
+    getChildren: (row) => row.folders,
+    selectDescendants: true,
+  }),
+  selection<Folder>({ onSelectionChange }),
+];
+```
+
+Ticking a parent then ticks its whole branch, open or folded, and select all
+covers every loaded row. A parent shows as partly selected while only some of
+its rows are; it joins the selection with the last of them and leaves it with
+the first. `onSelectionChange` receives every id, parents included.
+
+Children that have not been fetched yet are not in the selection: a branch
+loaded after its parent was ticked brings unticked rows.
+
 ## Interaction and composition
 
 Disclosures are keyboard-activatable kit buttons with `aria-expanded`,

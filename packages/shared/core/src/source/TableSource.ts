@@ -49,9 +49,9 @@ export interface TableSource<TRow> extends TableStateMutators {
   /** Total row count across all pages (server total or full array length). */
   readonly total: number;
   /**
-   * Pages the reader can reach, when the source pages without counting its
-   * rows: a cursor source with no total. It takes the place of the count
-   * `total` would give; leave it out when `total` is known.
+   * Pages the reader can reach, when that is not every page `total` counts: a
+   * cursor source opens the pages it holds a token for. The pager offers these
+   * and names the rest of the count beside them.
    */
   readonly pageCount?: number;
   /**
