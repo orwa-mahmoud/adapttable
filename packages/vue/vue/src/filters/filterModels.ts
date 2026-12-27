@@ -99,6 +99,11 @@ export function useFilterOptions<TRow>(
       });
       if (typeof options !== "function") {
         answered = undefined;
+        // A checklist lists what the server counted instead.
+        if (options === "auto" && toValue(definition).type !== "checklist")
+          devWarn(
+            `filter "${key}" uses options: "auto" on a tier with no full dataset — provide an options array or loader.`
+          );
         show({
           options: Array.isArray(options) ? options : [],
           loading: false,

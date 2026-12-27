@@ -149,6 +149,7 @@ export function createTableFilters<TRow>(
         declaredFilters,
         locale,
         data: data ?? [],
+        holdsRows: data !== undefined,
         loadedOptions: loaded,
         ...extensions,
         optionCache,

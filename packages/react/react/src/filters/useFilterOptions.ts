@@ -88,7 +88,8 @@ export function useFilterOptions<TRow>(
 
   // Warn from an effect, not the render path (render stays pure; devWarn
   // already dedupes, this just keeps StrictMode double-renders silent too).
-  const isLeftoverAuto = source === "auto";
+  // A checklist lists what the server counted instead.
+  const isLeftoverAuto = source === "auto" && def.type !== "checklist";
   useEffect(() => {
     if (!isLeftoverAuto) return;
     devWarn(

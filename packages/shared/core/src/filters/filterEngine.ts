@@ -46,6 +46,11 @@ export interface FilterEngine {
     declaredFilters: readonly FilterDef<TRow>[] | undefined;
     locale: string | undefined;
     data: readonly TRow[];
+    /**
+     * `false` when `data` stands in for rows the table does not hold, so
+     * `options: "auto"` has nothing to read and stays as it is written.
+     */
+    holdsRows?: boolean;
     loadedOptions: Record<string, readonly { value: string; label: string }[]>;
     filterTypes: readonly FilterTypeSpec[] | undefined;
     featureHost: FeatureHostState | undefined;
@@ -276,10 +281,9 @@ function buildRuntimeOn<TRow>(
   } = input;
   readFilterTreesWith(filterTreeKey);
   const filterKey = filterSemanticKey(input);
-  const materialized = materializeAutoOptions(
-    resolveFilterDefs(columns, declaredFilters, locale),
-    data
-  );
+  const defs = resolveFilterDefs(columns, declaredFilters, locale);
+  const materialized =
+    input.holdsRows === false ? defs : materializeAutoOptions(defs, data);
   const withAsync = materialized.map((def) => {
     if (typeof def.options !== "function") return def;
     const loaded = loadedOptions[def.key];
