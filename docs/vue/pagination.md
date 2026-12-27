@@ -2,7 +2,7 @@
 
 Page Vue tables or use infinite loading with reactive sources, synchronized query state and native page controls.
 
-The native table renders page controls for `paginationMode="paged"`. `defaults.limit` supplies the initial page size; source and URL state own later changes.
+The native table renders page controls for `paginationMode="paged"`. `defaults.limit` supplies the initial page size; source and URL state own later changes. A table given a `source` starts with that source's own: pass `defaults` to `useServerData`, not to the table; development warns otherwise.
 
 ```vue
 <script setup lang="ts">

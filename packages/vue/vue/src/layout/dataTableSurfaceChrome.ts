@@ -577,7 +577,10 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
                 page: pagination.safePage,
                 totalPages: pagination.totalPages,
                 limit: source.limit,
-                pageSizeOptions: table.pageSizeOptions.value,
+                // Every row of a grouped table is on one page.
+                pageSizeOptions: shell.grouping.value
+                  ? []
+                  : table.pageSizeOptions.value,
                 // Rows nobody counted have no range to show.
                 total:
                   source.pageCount === undefined ? source.total : undefined,
