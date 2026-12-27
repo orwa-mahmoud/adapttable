@@ -110,4 +110,42 @@ describe("createFilterOptionsLoader", () => {
     expect(later).toHaveBeenCalledTimes(1);
     expect(onLoaded).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    ["before", true],
+    ["after", false],
+  ] as const)(
+    "hands a list to the next listener, settled %s it came",
+    async (_, settledFirst) => {
+      let answer = (_options: { value: string; label: string }[]): void =>
+        undefined;
+      const options = vi.fn(
+        () =>
+          new Promise<{ value: string; label: string }[]>((done) => {
+            answer = done;
+          })
+      );
+      const defs = [{ key: "who", type: "select", options }] as never[];
+      const loader = createFilterOptionsLoader();
+      const first = vi.fn();
+      const second = vi.fn();
+      const list = [{ value: "a", label: "A" }];
+      // The filters change while the list is on its way.
+      const release = loader.load(defs, first);
+      release();
+      if (settledFirst) {
+        answer(list);
+        await Promise.resolve();
+      }
+      loader.load(defs, second);
+      release();
+      if (!settledFirst) {
+        answer(list);
+        await Promise.resolve();
+      }
+      expect(options).toHaveBeenCalledTimes(1);
+      expect(first).not.toHaveBeenCalled();
+      expect(second.mock.calls).toEqual([["who", list]]);
+    }
+  );
 });

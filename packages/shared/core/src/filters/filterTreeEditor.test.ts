@@ -153,6 +153,32 @@ describe("filterTreeConditionModel", () => {
     expect(model.withValue("b")).toMatchObject({ value: "b" });
   });
 
+  it("holds the value its editor shows from the start", () => {
+    expect(newFilterTreeCondition(def("active", "boolean"), registry)).toEqual({
+      key: "active",
+      op: "eq",
+      value: true,
+    });
+    const day = [def("day", "dateRange")];
+    const model = (op: string, value?: unknown) =>
+      filterTreeConditionModel(
+        { key: "day", op, value },
+        day,
+        registry,
+        labels
+      )!;
+    const relative = model("on", "2026-01-01").withOp("relative");
+    expect(relative.value).toBe("today");
+    expect(model("relative", relative.value).value).toMatchObject({
+      kind: "relative",
+      preset: "today",
+    });
+    expect(model("relative", "today").withOp("empty").value).toBeUndefined();
+    expect(newFilterTreeCondition(day[0]!, registry)).not.toHaveProperty(
+      "value"
+    );
+  });
+
   it("falls back to the first def, and offers no operator choice for one", () => {
     const one = resolveFilterRegistry([
       { ...textSpec, type: "one", ops: ["eq"] },
