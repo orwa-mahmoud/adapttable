@@ -24,7 +24,7 @@ export function treeTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { cards, selection, tree, virtualize } = kit.features;
+  const { cards, rowReorder, selection, tree, virtualize } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     /**
      * Tree rows through the each kit table: the chevron in the tree column, the
@@ -513,6 +513,90 @@ export function treeTests(
         expect(rowIds("row")).toEqual(["1", "4"]);
         expect(parts("tree-cell")).toEqual([]);
         expect(rowById("1").textContent).toContain("Ada");
+      });
+    });
+
+    describe("rows that are moved", () => {
+      const reordered = vi.fn();
+      const adopted = vi.fn();
+      const grip = (id: string) => parts("row-reorder-handle", rowById(id))[0]!;
+      async function mountMoving() {
+        people = TEAM;
+        features = [
+          tree<Person>({
+            getChildren: (row) => row.reports,
+            defaultExpandedIds: ["1"],
+          }),
+          rowReorder<Person>(reordered, {
+            movePolicy: "auto",
+            onTreeMove: (row, from, to, position) => {
+              adopted(row.id, from.id, to.id, position);
+            },
+          }),
+        ];
+        reordered.mockClear();
+        adopted.mockClear();
+        const { settle } = await mount();
+        expect(rowIds("row")).toEqual(["1", "2", "5", "4"]);
+        const press = async (id: string, ...keys: string[]) => {
+          grip(id).focus();
+          for (const key of keys) {
+            grip(id).dispatchEvent(
+              new KeyboardEvent("keydown", {
+                key,
+                bubbles: true,
+                cancelable: true,
+              })
+            );
+            await settle();
+          }
+        };
+        return { press, settle };
+      }
+
+      it("keeps a row among its siblings, by their positions", async () => {
+        const { press } = await mountMoving();
+        await press("2", " ", "ArrowDown", " ");
+        expect(reordered.mock.calls.map(([from, to]) => [from, to])).toEqual([
+          [0, 1],
+        ]);
+        expect(adopted).not.toHaveBeenCalled();
+      });
+
+      it("hands a row to another parent, by keyboard and by drag", async () => {
+        const { press, settle } = await mountMoving();
+        await press("5", " ", "ArrowDown", " ");
+        expect(adopted.mock.calls).toEqual([["5", "1", null, 2]]);
+        adopted.mockClear();
+        const payloads = new Map<string, string>();
+        const transfer = {
+          effectAllowed: "none",
+          dropEffect: "none",
+          setData: (type: string, value: string) => {
+            payloads.set(type, value);
+          },
+          getData: (type: string) => payloads.get(type) ?? "",
+        };
+        const drag = (type: string) => {
+          const event = new MouseEvent(type, {
+            bubbles: true,
+            cancelable: true,
+          });
+          Object.defineProperty(event, "dataTransfer", { value: transfer });
+          return event;
+        };
+        const target = rowById("2");
+        vi.spyOn(target, "getBoundingClientRect").mockReturnValue(
+          new DOMRect(0, 0, 300, 40)
+        );
+        grip("4").dispatchEvent(drag("dragstart"));
+        await settle();
+        target.dispatchEvent(drag("dragover"));
+        await settle();
+        target.dispatchEvent(drag("drop"));
+        await settle();
+        expect(adopted.mock.calls).toEqual([["4", null, "1", 0]]);
+        expect(reordered).not.toHaveBeenCalled();
       });
     });
 

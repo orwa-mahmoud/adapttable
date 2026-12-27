@@ -7,6 +7,18 @@
 export const TABLE_ROOT = '[data-adapttable-part="root"]';
 
 /**
+ * The root of the table an element hosts, or of the one it stands in.
+ *
+ * @param element - The table's host element, or an element inside the table.
+ * @returns The table's root, or `null`.
+ *
+ * @internal
+ */
+export function tableRootOf(element: Element): Element | null {
+  return element.querySelector(TABLE_ROOT) ?? element.closest(TABLE_ROOT);
+}
+
+/**
  * The elements of one table, without those of a table nested in it.
  *
  * @param scope - The table, an element inside it or one around it.

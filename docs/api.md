@@ -1539,7 +1539,11 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
   fixed panel under its trigger, or above it where the window has more room, at
   its full width and inside the window.
 - `ownElements(scope, selector)` — what a selector finds in one table, without
-  the matches of a table nested in one of its rows.
+  the matches of a table nested in one of its rows; `tableRootOf(element)` — the
+  root of the table an element hosts or stands in. `eventOrigin(event)` — where an
+  event started, inside a shadow root too.
+- `listenForShortcuts(node, shortcuts, onCommand, root?)` — a table's shortcuts on
+  the page. With `root`, one table answers: the innermost around the focus.
 - `createAllMatchingScope(): AllMatchingScope` — selection's "all matching"
   scope. `createHighlightStore(options: HighlightStoreOptions):
 HighlightStore` (`HighlightSnapshot`, `highlightDuration`,

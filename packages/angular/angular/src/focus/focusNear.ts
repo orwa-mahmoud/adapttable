@@ -121,6 +121,54 @@ function focusBeside(
   places.some(([around, at]) => around.isConnected && focusPlace(around, at));
 }
 
+/** Where the focus was, and what stands in for it should that be gone. */
+export interface FocusOrigin {
+  /** What held the focus. */
+  readonly element: HTMLElement;
+  /** Its place in each part of the page around it. */
+  readonly places: ReturnType<typeof placesOf>;
+  /** The button of the open panel it was in. */
+  readonly trigger: HTMLElement | null;
+}
+
+/** Remember what holds the focus as something opens over it. */
+export function focusOrigin(): FocusOrigin | undefined {
+  const element = focusedElement();
+  if (!(element instanceof HTMLElement) || element === document.body)
+    return undefined;
+  const panel = element.closest('[role="dialog"],[role="menu"]');
+  return {
+    element,
+    places: placesOf(element),
+    // Not in a dialog of the page that holds the whole table.
+    trigger:
+      panel && !panel.querySelector(partSelector("root"))
+        ? document.querySelector<HTMLElement>(
+            '[aria-haspopup][aria-expanded="true"]'
+          )
+        : null,
+  };
+}
+
+/**
+ * Take the focus back to where it was. An editor or a panel may have closed
+ * as it lost the focus: then its cell, or the panel's button, takes it.
+ *
+ * @param origin - What {@link focusOrigin} remembered.
+ */
+export function returnFocus({ element, places, trigger }: FocusOrigin): void {
+  if (element.isConnected) {
+    element.focus();
+    return;
+  }
+  // What closes is still drawn, and still holds the focus.
+  queueMicrotask(() => {
+    if (isHeld()) return;
+    if (trigger?.isConnected) trigger.focus();
+    else focusBeside(element, places);
+  });
+}
+
 /**
  * Keep the keyboard beside a button that disables itself or makes room when it
  * is pressed: "undo" on the last change, "clear all" once nothing is filtered,
@@ -221,12 +269,24 @@ export function keepFocusOnMoved(
   );
 }
 
+/** The button in a row whose menu, drawn outside the row, has the focus. */
+function rowTriggerOf(held: Element, table: Element): Element | null {
+  if (
+    held.closest("[data-row-id]") ||
+    !held.closest('[role$="dialog"],[role="menu"]')
+  )
+    return null;
+  return table.querySelector(
+    '[data-row-id] [aria-haspopup][aria-expanded="true"]'
+  );
+}
+
 /**
  * Keep the keyboard in the table while its rows or columns are drawn anew. A
  * browser takes the focus off an editor or a button whose row it moves, and
  * off one whose row left the data: the first takes it back, and the second
- * hands it to the control now in its place. The place of a focused cell is the
- * grid's own to fill.
+ * hands it to the control now in its place, also from the row's open menu. The
+ * place of a focused cell is the grid's own to fill.
  *
  * @param drawn - Reads what is about to be drawn, tracked.
  * @param root - The table's element.
@@ -243,6 +303,8 @@ export function keepHeldFocus(
         element: HTMLElement;
         places: ReturnType<typeof placesOf>;
         release: () => void;
+        /** The open menu of a row that has the focus, drawn elsewhere. */
+        menu?: Element | null;
       }
     | undefined;
   effect(
@@ -262,6 +324,14 @@ export function keepHeldFocus(
               release: holdFocusThroughMove(element, table),
             }
           : undefined;
+      const trigger = table && element && rowTriggerOf(element, table);
+      if (trigger instanceof HTMLElement)
+        held = {
+          element: trigger,
+          places: placesOf(trigger),
+          release: () => undefined,
+          menu: element,
+        };
     },
     { injector }
   );
@@ -271,13 +341,12 @@ export function keepHeldFocus(
       const was = held;
       held = undefined;
       was?.release();
-      if (
-        was &&
-        !isHeld() &&
-        !was.element.isConnected &&
-        !was.element.matches("td,th")
-      )
-        focusBeside(was.element, was.places);
+      if (!was || was.element.isConnected || was.element.matches("td,th"))
+        return;
+      // A menu may still be drawn as it goes, its button already gone.
+      if (was.menu && focusedElement() === was.menu)
+        (was.menu as HTMLElement).blur();
+      focusBeside(was.element, was.places);
     },
     { injector }
   );

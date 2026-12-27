@@ -3,7 +3,7 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import { Component, input } from "@angular/core";
+import { Component, effect, Injector, input, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect, vi } from "vitest";
 
@@ -21,6 +21,7 @@ export function rowEditingTests(
   const { Table: AdaptDataTable, kitSelector } = kit;
   const {
     batchEditing,
+    cellNavigation,
     dirtyIndicators,
     editHistory,
     editing,
@@ -165,6 +166,61 @@ export function rowEditingTests(
           expect(message).toContain("A title is required");
         }
       );
+
+      it("has the first field ready for a key pressed right after Edit", async () => {
+        await mount([rowEditing(vi.fn())]);
+        const begin = all("row-edit-begin")[0]!;
+        begin.focus();
+        begin.click();
+        // No frame passes between the press and the next key.
+        expect(document.activeElement).toBe(editors()[0]);
+      });
+
+      it("opens for a press the host makes from an effect of its own", async () => {
+        const settle = await mount([rowEditing(vi.fn())]);
+        const asked = signal(false);
+        const failed = vi.spyOn(console, "error");
+        effect(
+          () => {
+            if (asked()) all("row-edit-begin")[0]!.click();
+          },
+          { injector: TestBed.inject(Injector) }
+        );
+        asked.set(true);
+        await settle();
+        expect(editors()).toHaveLength(2);
+        expect(failed).not.toHaveBeenCalled();
+        failed.mockRestore();
+      });
+
+      it("has it ready as well after a host action that opens the row", async () => {
+        await mount([
+          rowEditing(vi.fn()),
+          rowActions<Task>([{ key: "edit", label: "Change", editsRow: true }]),
+        ]);
+        const change = [...document.querySelectorAll("button")].find(
+          (button) => button.textContent.trim() === "Change"
+        )!;
+        change.focus();
+        change.click();
+        expect(document.activeElement).toBe(editors()[0]);
+      });
+
+      it("has a cell's editor ready for a key pressed right after Enter", async () => {
+        await mount([cellNavigation(), editing(vi.fn())]);
+        const cell = document.querySelector<HTMLElement>(
+          '[data-row-id="1"] td[data-column-key="title"]'
+        )!;
+        cell.focus();
+        cell.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "Enter",
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+        expect(document.activeElement).toBe(editors()[0]);
+      });
 
       it("leaves the focus on the field the reader types in", async () => {
         const settle = await mount([rowEditing(vi.fn())]);

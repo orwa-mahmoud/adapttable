@@ -127,7 +127,7 @@ export class AdaptHeaderFilterTrigger {
         () => this.panel()?.nativeElement
       );
       const outside = (event: Event): void => {
-        if (overlayContains(anchor, event.target)) return;
+        if (overlayContains(anchor, event.composedPath()[0] ?? null)) return;
         this.filter.overlay.setOpen(false);
       };
       const escape = (event: KeyboardEvent): void => {

@@ -15,7 +15,9 @@ export function injectOutsidePress(
 ): void {
   assertInInjectionContext(injectOutsidePress);
   const pressed = (event: MouseEvent): void => {
-    if (!root()?.contains(event.target as Node)) close();
+    const open = root();
+    // In a shadow root the page sees the host as the target.
+    if (!open || !event.composedPath().includes(open)) close();
   };
   document.addEventListener("mousedown", pressed, true);
   inject(DestroyRef).onDestroy(() => {

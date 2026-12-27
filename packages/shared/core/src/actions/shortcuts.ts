@@ -212,9 +212,12 @@ export function listenForShortcuts(
   const onKeyDown = (event: Event): void => {
     if (!(event instanceof KeyboardEvent)) return;
     const press = keyPressOf(event);
-    if (root) {
+    const own = root?.();
+    if (own) {
+      // A view a router keeps for later is alive, and not on the page.
+      if (!own.isConnected) return;
       const holder = PALETTES.holder(press.target);
-      if (holder ? holder !== root() : event.defaultPrevented) return;
+      if (holder ? holder !== own : event.defaultPrevented) return;
     }
     handle(press);
   };

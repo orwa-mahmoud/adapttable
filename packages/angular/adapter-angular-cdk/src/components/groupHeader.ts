@@ -103,7 +103,7 @@ export class AdaptGroupMore {
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection) {
+          @if (view.selectState()) {
             <input
               data-adapttable-cdk-control
               cdkMonitorElementFocus
@@ -200,7 +200,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection) {
+          @if (view.selectState()) {
             <label class="adapt-fingertip">
               <input
                 data-adapttable-cdk-control

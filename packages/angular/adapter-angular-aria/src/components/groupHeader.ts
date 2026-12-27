@@ -96,7 +96,7 @@ export class AdaptGroupMore {
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection) {
+          @if (view.selectState()) {
             <input [adaptAttrs]="selectionAttrs()" />
           }
         } @else {
@@ -187,7 +187,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection) {
+          @if (view.selectState()) {
             <label class="adapt-fingertip">
               <input [adaptAttrs]="selectionAttrs()"
             /></label>

@@ -154,6 +154,7 @@ import {
 import { DOCUMENT, type NgComponentOutlet } from "@angular/common";
 import {
   afterRenderEffect,
+  ApplicationRef,
   ChangeDetectorRef,
   computed,
   contentChild,
@@ -198,6 +199,7 @@ import {
   keepingBusyFocus,
 } from "../focus/focusNear";
 import { keepingPrintFocus } from "../focus/printFocus";
+import { drawNow } from "../hooks/drawNow";
 import { onBrowser } from "../hooks/platform";
 import { staggerMounted } from "../motion/mountStagger";
 import { selectionIdOf } from "../selection/selectionId";
@@ -791,6 +793,14 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   /** The box a host's own layout scrolls in, while one is drawn. */
   private layoutScrollBox: () => HTMLElement | null = () => null;
   private readonly injector = inject(Injector);
+  private readonly app = inject(ApplicationRef);
+  /**
+   * Draw what a key or a press just opened before the next key arrives, so
+   * that key is typed into the editor.
+   */
+  private readonly draw = (): void => {
+    drawNow(this.app);
+  };
   private readonly hostDocument = inject(DOCUMENT);
   private readonly pendingTasks = inject(PendingTasks);
   private readonly reducedMotion = injectPrefersReducedMotion();
@@ -1886,6 +1896,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
               columns: table.allColumns(),
               rowKey: table.rowKey,
             }).begin();
+            this.draw();
           },
           host: computed(
             () =>
@@ -2299,7 +2310,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
     const reorder = resources.use(
       "reorder",
-      [features.some((feature) => feature.id === "row-reorder"), grouping],
+      [
+        features.some((feature) => feature.id === "row-reorder"),
+        grouping,
+        tree,
+      ],
       (injector) =>
         featureImplementation(
           features,
@@ -2307,7 +2322,13 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         )?.({
           features: liveFeatures,
           runtime: () =>
-            tableRuntimeFor(table, viewSource, liveFeatures, grouping),
+            tableRuntimeFor(
+              table,
+              viewSource,
+              liveFeatures,
+              grouping,
+              computed(() => ({ tree: tree?.() }))
+            ),
           injector,
         })
     );
@@ -2516,6 +2537,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
     const emptyUnderHeader = filters?.keepsHeader;
     const surface = buildSurfaceBody({
+      draw: this.draw,
       features,
       emptyUnderHeader,
       table,

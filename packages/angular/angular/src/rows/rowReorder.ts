@@ -5,9 +5,13 @@ import {
 } from "@adapttable/angular";
 import type { TableSource } from "@adapttable/core";
 import type { RowReorderState as NeutralRowReorderState } from "@adapttable/core/binding";
-import type { Injector, Signal } from "@angular/core";
+import { computed, type Injector, type Signal } from "@angular/core";
 
-import { type RuntimeGrouping, tableRuntimeFor } from "../layout/tableRuntime";
+import {
+  type RuntimeGrouping,
+  type RuntimeTableOptions,
+  tableRuntimeFor,
+} from "../layout/tableRuntime";
 
 /**
  * Headless reorder state — core's contract with Angular's drag and key events.
@@ -34,6 +38,8 @@ export interface RowReorderStateOptions<TRow> {
   readonly features: readonly AdaptTableFeature[];
   /** The grouped entries, when the table groups its rows. */
   readonly grouping?: Signal<RuntimeGrouping<TRow> | undefined>;
+  /** The tree, when the table's rows are one: a row then moves among its siblings. */
+  readonly tree?: Signal<RuntimeTableOptions<TRow>["tree"]>;
   /** The injector to run effects in. */
   readonly injector?: Injector;
 }
@@ -50,11 +56,18 @@ export interface RowReorderStateOptions<TRow> {
 export function injectRowReorder<TRow>(
   options: RowReorderStateOptions<TRow>
 ): Signal<RowReorderState<TRow>> | undefined {
-  const { table, source, features, grouping, injector } = options;
+  const { table, source, features, grouping, tree, injector } = options;
   return rowReorderModel(
     {
       features,
-      runtime: () => tableRuntimeFor(table, source, features, grouping),
+      runtime: () =>
+        tableRuntimeFor(
+          table,
+          source,
+          features,
+          grouping,
+          computed(() => ({ tree: tree?.() }))
+        ),
       injector,
     },
     injectRowReorder

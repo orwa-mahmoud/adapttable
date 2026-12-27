@@ -31,14 +31,17 @@ import {
   rowEditSaveBlocked,
 } from "@adapttable/core/editing";
 import {
+  ApplicationRef,
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   type Type,
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
+import { drawNow } from "../hooks/drawNow";
 import {
   AdaptCellEditorOutlet,
   type CustomEditorMoves,
@@ -180,7 +183,12 @@ export class AdaptRowEditActionsChrome<TRow> {
     const { editLabel, begin } = this.controls();
     return this.button(
       { part: "row-edit-begin", label: editLabel, icon: this.icons()?.begin },
-      begin
+      () => {
+        begin();
+        // The fields are drawn within the press that opened them, so that the
+        // next key, however soon, is typed into the first.
+        drawNow(this.app);
+      }
     );
   });
 
@@ -203,6 +211,8 @@ export class AdaptRowEditActionsChrome<TRow> {
       cancel
     );
   });
+
+  private readonly app = inject(ApplicationRef);
 
   /** One control. Its press is not also a press on the row. */
   private button(

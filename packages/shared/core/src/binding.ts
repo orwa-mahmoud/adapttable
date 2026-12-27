@@ -1980,7 +1980,7 @@ export {
   resolveDensity,
 } from "./layout/density";
 export { resolveAssembly, rowFlashSignature } from "./layout/leanAssembly";
-export { ownElements } from "./layout/ownElements";
+export { ownElements, tableRootOf } from "./layout/ownElements";
 export type {
   SidePanelKeyEvent,
   SidePanelModel,

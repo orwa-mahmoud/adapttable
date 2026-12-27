@@ -24,11 +24,7 @@ export class AdaptComposingKeys {
       const view = panel.ownerDocument.defaultView;
       if (!view) return;
       const hold = (event: KeyboardEvent): void => {
-        if (
-          isComposingKey(event) &&
-          event.target instanceof Node &&
-          panel.contains(event.target)
-        )
+        if (isComposingKey(event) && event.composedPath().includes(panel))
           event.stopPropagation();
       };
       view.addEventListener("keydown", hold, true);

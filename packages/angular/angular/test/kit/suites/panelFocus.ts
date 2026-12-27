@@ -3,7 +3,7 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import { Component, input } from "@angular/core";
+import { Component, input, ViewEncapsulation } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect, vi } from "vitest";
 
@@ -22,7 +22,10 @@ export function panelFocusTests(
   const { Table: AdaptDataTable, kitSelector } = kit;
   const {
     columnMenu,
+    commandPalette,
+    editing,
     filters,
+    findInTable,
     groupingPanel,
     headerFilters,
     rowReorder,
@@ -40,7 +43,7 @@ export function panelFocusTests(
       { id: "3", name: "Cy", team: "Web" },
     ];
     const COLUMNS: ColumnDef<Row>[] = [
-      { key: "name", header: "Name" },
+      { key: "name", header: "Name", editable: true },
       { key: "team", header: "Team", groupable: true },
     ];
     const FILTERS = [{ key: "name", type: "text", label: "Name" }] as const;
@@ -59,6 +62,35 @@ export function panelFocusTests(
     })
     class Host {
       readonly features = input<readonly AdaptTableFeature[]>([]);
+      readonly data = ROWS;
+      readonly columns = COLUMNS;
+      readonly rowKey = (row: Row) => row.id;
+    }
+
+    /** A table inside a web component, whose events the page sees as its own. */
+    @Component({
+      imports: [AdaptDataTable],
+      encapsulation: ViewEncapsulation.ShadowDom,
+      template: `
+        <adapt-data-table
+          [data]="data"
+          [columns]="columns"
+          [rowKey]="rowKey"
+          [forceMobile]="false"
+          [features]="features"
+        />
+      `,
+    })
+    class ShadowHost {
+      readonly features = [
+        filters([...FILTERS]),
+        savedViews({ storageKey: "views" }),
+        groupingPanel("team"),
+        rowReorder<Row>(() => undefined, {
+          movePolicy: "auto",
+          onGroupMove: () => undefined,
+        }),
+      ];
       readonly data = ROWS;
       readonly columns = COLUMNS;
       readonly rowKey = (row: Row) => row.id;
@@ -123,6 +155,161 @@ export function panelFocusTests(
             trigger.textContent.trim()
           );
           await press(trigger);
+        }
+      });
+
+      it("shows one toolbar panel at a time to a keyboard, and one Escape closes it", async () => {
+        const press = await mount([
+          columnMenu(),
+          savedViews({ storageKey: "views" }),
+          filters([...FILTERS]),
+        ]);
+        const [columns, views, filter] = [
+          "column-menu-button",
+          "views-button",
+          "filters-button",
+        ].map((name) => all(name)[0]!);
+        const opened = () =>
+          [columns, views, filter].filter(
+            (button) => button?.getAttribute("aria-expanded") === "true"
+          );
+        // Enter on a button clicks it with no press before.
+        for (const button of [columns, views, filter, columns, filter, views]) {
+          await press(button!);
+          await vi.waitFor(() => {
+            expect(opened()).toEqual([button]);
+          });
+        }
+        walk("Escape");
+        await vi.waitFor(() => {
+          expect(opened()).toEqual([]);
+          expect(focused()).toBe(views);
+        });
+      });
+
+      /** Open what a shortcut opens, and leave it again by Escape. */
+      async function visit(key: string, field: string) {
+        focused().dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key,
+            ctrlKey: true,
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+        await vi.waitFor(() => {
+          expect(all(field)).toHaveLength(1);
+        });
+        all(field)[0]!.focus();
+        walk("Escape");
+        await vi.waitFor(() => {
+          expect(all(field)).toHaveLength(0);
+        });
+      }
+
+      it("goes back to the cell whose editor find was opened from", async () => {
+        await mount([editing<Row>(() => undefined), findInTable()]);
+        const row = document.querySelector('[data-row-id="2"]')!;
+        all("edit-cell-activate", row)[0]!.dispatchEvent(
+          new MouseEvent("dblclick", { bubbles: true })
+        );
+        await vi.waitFor(() => {
+          expect(all("edit-cell-editor", row)).toHaveLength(1);
+        });
+        all("edit-cell-editor", row)[0]!.focus();
+        await visit("f", "find-input");
+        await vi.waitFor(() => {
+          expect(row.contains(focused())).toBe(true);
+        });
+      });
+
+      it("goes back to the panel the command palette was opened over, or to its button", async () => {
+        const press = await mount([
+          columnMenu(),
+          commandPalette({ button: true }),
+        ]);
+        const button = all("column-menu-button")[0]!;
+        await press(button);
+        await reached(button, "column-menu-panel");
+        all("column-menu-search")[0]!.focus();
+        await visit("k", "command-input");
+        await vi.waitFor(() => {
+          const [panel] = all("column-menu-panel");
+          expect(focused() === button || panel?.contains(focused())).toBe(true);
+        });
+      });
+
+      // jsdom fails on the `:focus` Taiga UI asks its fields for there.
+      if (kit.name !== "taiga-ui")
+        it("keeps a panel open for a press inside it, in a shadow root", async () => {
+          const fixture = TestBed.createComponent(ShadowHost);
+          const host = fixture.nativeElement as HTMLElement;
+          document.body.append(host);
+          fixture.autoDetectChanges();
+          await fixture.whenStable();
+          const inTable = host.shadowRoot!;
+          // A kit draws its panels in the table, or in its library's own layer.
+          const find = (name: string) =>
+            all(name, inTable)[0] ?? all(name, document)[0];
+          const press = async (element: HTMLElement) => {
+            for (const type of ["mousedown", "mouseup", "click"])
+              element.dispatchEvent(
+                new MouseEvent(type, {
+                  bubbles: true,
+                  cancelable: true,
+                  composed: true,
+                  detail: 1,
+                })
+              );
+            await fixture.whenStable();
+          };
+          for (const [button, field] of [
+            ["filters-button", "filter-input"],
+            ["views-button", "views-input"],
+          ] as const) {
+            await press(find(button)!);
+            await vi.waitFor(() => {
+              expect(find(field)).toBeDefined();
+            });
+            await press(find(field)!);
+            expect(find(field)).toBeDefined();
+          }
+        });
+
+      it("walks a menu with its keys, in a shadow root", async () => {
+        const fixture = TestBed.createComponent(ShadowHost);
+        const host = fixture.nativeElement as HTMLElement;
+        document.body.append(host);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        const inTable = host.shadowRoot!;
+        const items = () => [
+          ...all("row-move-menu-item", inTable),
+          ...all("row-move-menu-item"),
+        ];
+        const inside = () =>
+          (inTable.activeElement ?? document.activeElement) as HTMLElement;
+        const trigger = all("row-move-menu-trigger", inTable)[0]!;
+        trigger.focus();
+        trigger.click();
+        await fixture.whenStable();
+        await vi.waitFor(() => {
+          expect(items().length).toBeGreaterThan(1);
+        });
+        const menu = items()[0]!.closest('[role="menu"]');
+        // Some kits offer the places as plain buttons, which Tab walks.
+        if (!menu) return;
+        items()[0]!.focus();
+        for (const place of [1, 0]) {
+          inside().dispatchEvent(
+            new KeyboardEvent("keydown", {
+              key: place === 1 ? "ArrowDown" : "ArrowUp",
+              bubbles: true,
+              composed: true,
+              cancelable: true,
+            })
+          );
+          expect(inside()).toBe(items()[place]);
         }
       });
 

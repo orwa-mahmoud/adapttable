@@ -237,8 +237,8 @@ export class AdaptMaterialPopover {
     },
   ]);
   protected outside(event: MouseEvent): void {
-    if (!(event.target instanceof Node) || this.origin().contains(event.target))
-      return;
+    const target = event.composedPath()[0];
+    if (!(target instanceof Node) || this.origin().contains(target)) return;
     this.dismiss.emit();
   }
   protected keydown(event: KeyboardEvent): void {

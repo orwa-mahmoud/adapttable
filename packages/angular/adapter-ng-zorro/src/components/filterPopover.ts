@@ -166,11 +166,11 @@ export class AdaptFilterPopover {
       const anchor = this.anchor().nativeElement;
       const card = this.card()?.nativeElement;
       const onClick = (event: MouseEvent): void => {
-        if (!(event.target instanceof Node) || !document.contains(event.target))
-          return;
+        const target = event.composedPath()[0];
+        if (!(target instanceof Node) || !target.isConnected) return;
         if (
-          overlayContains(this.anchor().nativeElement, event.target) ||
-          overlayContains(this.card()?.nativeElement, event.target)
+          overlayContains(this.anchor().nativeElement, target) ||
+          overlayContains(this.card()?.nativeElement, target)
         )
           return;
         onClose();

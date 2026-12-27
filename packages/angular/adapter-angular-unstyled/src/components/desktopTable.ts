@@ -27,11 +27,24 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
     NgTemplateOutlet,
   ],
   templateUrl: "./desktopTable.html",
-  // No weight of its own, so a page's own rule for the button wins.
+  // No weight of their own, so a page's own rules for these parts win.
   styles: `
     :where([data-adapttable-part="sort-button"]) {
       color: inherit;
       font: inherit;
+    }
+    :where([data-adapttable-part="header-cell"]) {
+      position: relative;
+    }
+    :where([data-adapttable-part="resize-handle"]) {
+      position: absolute;
+      inset-inline-end: 0;
+      top: 0;
+      width: 8px;
+      height: 100%;
+      cursor: col-resize;
+      touch-action: none;
+      user-select: none;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

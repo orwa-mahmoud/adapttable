@@ -176,7 +176,7 @@ export class AdaptFilterPopover {
   private readonly card = viewChild<ElementRef<HTMLElement>>("card");
 
   protected outside(event: MouseEvent): void {
-    const target = event.target;
+    const target = event.composedPath()[0];
     const card = this.card()?.nativeElement;
     if (
       !(target instanceof Node) ||

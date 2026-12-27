@@ -203,7 +203,9 @@ function trapTab(event: KeyboardEvent, panel: HTMLElement): void {
     event.preventDefault();
     return;
   }
-  const active = document.activeElement;
+  // A shadow root names its own focused element, the page only its host.
+  const { activeElement: active } = panel.getRootNode() as
+    Document | ShadowRoot;
   if (event.shiftKey && (active === first || active === panel)) {
     event.preventDefault();
     last.focus();

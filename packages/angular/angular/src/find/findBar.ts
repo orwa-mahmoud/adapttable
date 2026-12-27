@@ -31,6 +31,7 @@ import {
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
+import { type FocusOrigin, focusOrigin, returnFocus } from "../focus/focusNear";
 
 const FIND_GROUPS = [FIND_LABELS] as const;
 
@@ -154,23 +155,23 @@ export class AdaptFindBarChrome {
   readonly slots = input.required<FindBarSlots>();
 
   /** What find was opened from: focus returns there when the bar closes. */
-  private opener: Element | null = null;
+  private opener: FocusOrigin | undefined;
 
   private readonly takeFocus = (field: { focus: () => void } | null): void => {
-    if (field) this.opener ??= focusedElement();
+    if (field) this.opener ??= focusOrigin();
     focusEditorOnMount(field);
   };
 
   constructor() {
     afterRenderEffect(() => {
-      if (this.find().open || this.opener === null) return;
-      const opener = this.opener;
-      this.opener = null;
+      const { opener } = this;
+      if (this.find().open || !opener) return;
+      this.opener = undefined;
       // A grid takes the focus to the last match in this same render.
       queueMicrotask(() => {
         const now = focusedElement();
         if (now !== null && now !== document.body && now.isConnected) return;
-        if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+        returnFocus(opener);
       });
     });
   }
