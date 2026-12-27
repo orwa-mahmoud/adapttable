@@ -138,6 +138,8 @@ export interface KitCardTextProps extends KitDataAttributes {
 export interface KitCardSelectProps {
   /** Whether the row is selected. */
   readonly checked: boolean;
+  /** Whether only some of a tree row's branch is selected. */
+  readonly indeterminate?: boolean;
   /** Toggle the row. */
   readonly onToggle: () => void;
   /** The control's name. */
@@ -358,6 +360,7 @@ export function createMobileCards<TExtra>(
       selected,
       expanded,
       onToggleSelect,
+      partlySelected,
       onToggleExpand,
       renderDetail,
       editing,
@@ -456,6 +459,7 @@ export function createMobileCards<TExtra>(
               <Select
                 aria-label={labels.selectRow}
                 checked={selected}
+                indeterminate={partlySelected}
                 onToggle={() => onToggleSelect(id)}
               />
             ) : null

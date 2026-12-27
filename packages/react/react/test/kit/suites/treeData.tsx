@@ -3,7 +3,7 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import { type ColumnDef } from "@adapttable/react";
-import { act, fireEvent } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { useState } from "react";
 import { expect, vi } from "vitest";
 
@@ -114,6 +114,68 @@ export function treeDataTests(
       it("shows the roots folded", () => {
         table();
         expect(names()).toEqual(["src", "README.md"]);
+      });
+
+      describe("selecting rows", () => {
+        /** The box of a row, by its name; the header's comes first. */
+        const box = (name?: string) => {
+          const at = name === undefined ? 0 : names().indexOf(name) + 1;
+          return screen.getAllByRole<HTMLInputElement>("checkbox", {
+            name: /^Select (all|row)/,
+          })[at]!;
+        };
+        /** The ids the host was last told of. */
+        function select(extra?: Record<string, unknown>) {
+          const onSelectionChange = vi.fn<(ids: string[]) => void>();
+          table({
+            forceMobile: false,
+            defaultExpandedIds: ["src", "lib"],
+            features: [kit.features.selection({ onSelectionChange })],
+            ...extra,
+          });
+          return () =>
+            [...(onSelectionChange.mock.lastCall?.[0] ?? [])].sort((a, b) =>
+              a.localeCompare(b)
+            );
+        }
+
+        it("takes every row the tree shows with select all", () => {
+          const selected = select({ defaultExpandedIds: ["src"] });
+          fireEvent.click(box());
+          expect(selected()).toEqual(["index", "lib", "readme", "src"]);
+          expect(box("lib")).toBeChecked();
+        });
+
+        it("ticks one row at a time by default", () => {
+          const selected = select();
+          fireEvent.click(box("src"));
+          expect(selected()).toEqual(["src"]);
+          expect(box("lib")).not.toBeChecked();
+        });
+
+        it("ticks a branch with its parent, and marks a parent of some", () => {
+          const selected = select({ selectDescendants: true });
+          fireEvent.click(box("util.ts"));
+          expect(selected()).toEqual(["lib", "util"]);
+          expect(box("lib")).toBeChecked();
+          expect(box("src")).toBePartiallyChecked();
+          fireEvent.click(box("src"));
+          expect(selected()).toEqual(["index", "lib", "src", "util"]);
+          fireEvent.click(box("index.ts"));
+          expect(selected()).toEqual(["lib", "util"]);
+          expect(box("src")).toBePartiallyChecked();
+        });
+
+        it("takes the folded rows of a branch too", () => {
+          const selected = select({
+            selectDescendants: true,
+            defaultExpandedIds: [],
+          });
+          fireEvent.click(box("src"));
+          expect(selected()).toEqual(["index", "lib", "src", "util"]);
+          fireEvent.click(box());
+          expect(selected()).toEqual(["index", "lib", "readme", "src", "util"]);
+        });
       });
 
       it("renders nothing tree-shaped without the prop", () => {

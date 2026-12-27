@@ -67,6 +67,11 @@ export interface SelectionState {
   headerState: HeaderSelectionState;
   /** Whether a specific id is selected. */
   isSelected: (id: string) => boolean;
+  /**
+   * Whether a row is not selected and something under it is, in a tree that
+   * selects whole branches.
+   */
+  isPartlySelected?: (id: string) => boolean;
   /** Toggle a single id. */
   toggle: (id: string) => void;
   /**

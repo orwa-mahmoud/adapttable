@@ -111,6 +111,7 @@ const SELECT_TARGET: CSSProperties = {
 /** The checkbox inside a whole 44 px label, so a thumb finds it. */
 function Select({
   checked,
+  indeterminate,
   onToggle,
   "aria-label": label,
 }: Readonly<KitCardSelectProps>) {
@@ -121,6 +122,7 @@ function Select({
         id={id}
         aria-label={label}
         checked={checked}
+        indeterminate={indeterminate}
         onChange={onToggle}
         styles={{
           body: { minHeight: 44, alignItems: "center" },

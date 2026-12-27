@@ -196,16 +196,17 @@ Options of the `grouping` feature from `@adapttable/<kit>/grouping` (`GroupingEx
 Options of the `tree` feature from `@adapttable/<kit>/tree`. Their type in React
 and Vue is `TreeFeatureOptions`, on the binding's `/features` entry.
 
-| Option                | Type                                          | Default      | Description                                                |
-| --------------------- | --------------------------------------------- | ------------ | ---------------------------------------------------------- |
-| `getChildren`         | `(row: TRow) => readonly TRow[] \| undefined` | —            | A row's children, in nested data.                          |
-| `getParentId`         | `(row: TRow) => string \| null \| undefined`  | —            | The id of a row's parent, in a flat list.                  |
-| `hasChildren`         | `(row: TRow) => boolean`                      | —            | Whether a row has children not fetched yet (server trees). |
-| `defaultExpandedIds`  | `readonly string[]`                           | —            | Nodes that start open, while the table holds the state.    |
-| `expandedIds`         | `readonly string[]`                           | —            | Controlled tree expansion: the ids currently open.         |
-| `onExpandedIdsChange` | `(ids: string[]) => void`                     | —            | Fired after the table opens or closes a node.              |
-| `treeColumn`          | `string`                                      | first column | Key of the column that carries the chevron.                |
-| `onLoadChildren`      | `(row: TRow) => void \| Promise<void>`        | —            | Load a branch when it first opens.                         |
+| Option                | Type                                          | Default      | Description                                                                                                                           |
+| --------------------- | --------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `getChildren`         | `(row: TRow) => readonly TRow[] \| undefined` | —            | A row's children, in nested data.                                                                                                     |
+| `getParentId`         | `(row: TRow) => string \| null \| undefined`  | —            | The id of a row's parent, in a flat list.                                                                                             |
+| `hasChildren`         | `(row: TRow) => boolean`                      | —            | Whether a row has children not fetched yet (server trees).                                                                            |
+| `defaultExpandedIds`  | `readonly string[]`                           | —            | Nodes that start open, while the table holds the state.                                                                               |
+| `expandedIds`         | `readonly string[]`                           | —            | Controlled tree expansion: the ids currently open.                                                                                    |
+| `onExpandedIdsChange` | `(ids: string[]) => void`                     | —            | Fired after the table opens or closes a node.                                                                                         |
+| `treeColumn`          | `string`                                      | first column | Key of the column that carries the chevron.                                                                                           |
+| `selectDescendants`   | `boolean`                                     | `false`      | Ticking a row ticks its whole branch; a parent shows as partly selected. See [selecting branches](./tree-data.md#selecting-branches). |
+| `onLoadChildren`      | `(row: TRow) => void \| Promise<void>`        | —            | Load a branch when it first opens.                                                                                                    |
 
 ### Virtualization
 

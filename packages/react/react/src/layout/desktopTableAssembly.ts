@@ -197,6 +197,8 @@ export interface DesktopRowWiring<TRow> {
   labels: Required<TableLabels>;
   /** Selection state, `undefined` when selection is off. */
   selected: boolean | undefined;
+  /** Whether only some of a tree row's branch is selected. */
+  partlySelected?: boolean;
   /** Expansion state, `undefined` when expansion is off. */
   expanded: boolean | undefined;
   /** Whether the actions column is injected. */

@@ -121,6 +121,7 @@ function LiveTree<TRow>({
       loadingIds: lazyChildren.loadingIds,
       failedIds: lazyChildren.failedIds,
       columnKey: treeColumnKey(columns, props.treeColumn),
+      selectDescendants: props.selectDescendants,
     };
   }, [
     treeEntries,
@@ -130,6 +131,7 @@ function LiveTree<TRow>({
     props.getChildren,
     props.getParentId,
     props.treeColumn,
+    props.selectDescendants,
     columns,
   ]);
 
@@ -157,6 +159,12 @@ export interface TreeFeatureOptions<TRow> {
   hasChildren?: (row: TRow) => boolean;
   /** The key of the column that carries the indent and the chevron. */
   treeColumn?: string;
+  /**
+   * Ticking a row ticks everything under it, open or folded, and a parent
+   * shows as partly selected while only some of it is. Off, a tick is about
+   * the one row.
+   */
+  selectDescendants?: boolean;
   /** Load a branch's children when it opens for the first time. */
   onLoadChildren?: (row: TRow) => void | Promise<void>;
   /** The open branches, for a host that holds them. */

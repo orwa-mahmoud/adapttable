@@ -112,6 +112,7 @@ const SELECT_TARGET: CSSProperties = {
 /** The row's checkbox inside a 44 px label, so the whole target toggles it. */
 function Select({
   checked,
+  indeterminate,
   onToggle,
   "aria-label": label,
 }: Readonly<KitCardSelectProps>) {
@@ -122,6 +123,7 @@ function Select({
         id={id}
         aria-label={label}
         checked={checked}
+        indeterminate={indeterminate}
         onToggle={onToggle}
       />
     </label>
