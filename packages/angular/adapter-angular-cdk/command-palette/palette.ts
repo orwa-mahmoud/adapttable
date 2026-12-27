@@ -44,6 +44,7 @@ import {
       cdkConnectedOverlayPanelClass="adapt-cdk-modal-overlay"
       (backdropClick)="props().onClose()"
       (overlayKeydown)="keydown($event)"
+      (detach)="props().onClose()"
     >
       <div
         role="dialog"

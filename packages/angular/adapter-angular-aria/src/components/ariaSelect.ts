@@ -53,6 +53,7 @@ export interface AriaChoice {
       [cdkConnectedOverlayOpen]="expanded()"
       [cdkConnectedOverlayHasBackdrop]="false"
       (overlayOutsideClick)="expanded.set(false)"
+      (detach)="expanded.set(false)"
     >
       <ng-template ngComboboxPopup [combobox]="trigger">
         <div class="adapt-aria adapt-aria-popup">

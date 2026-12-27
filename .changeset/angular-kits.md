@@ -24,4 +24,5 @@ Panels and groups:
 
 - In a table inside a web component, filters, saved views, menus and the command palette stay open when they are pressed, menus and dialogs keep their keys, and the fullscreen button leaves fullscreen again.
 - A group the server only counts shows no checkbox, as none of its rows can be selected yet.
+- A menu, panel or dialog that is open closes with its page when a route reuse strategy keeps the page for later.
 - The Saved views menu draws its divider once there is a view above it.

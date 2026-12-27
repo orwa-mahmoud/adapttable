@@ -3,7 +3,14 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import { Component, input, ViewEncapsulation } from "@angular/core";
+import {
+  Component,
+  input,
+  type TemplateRef,
+  viewChild,
+  ViewContainerRef,
+  ViewEncapsulation,
+} from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect, vi } from "vitest";
 
@@ -65,6 +72,29 @@ export function panelFocusTests(
       readonly data = ROWS;
       readonly columns = COLUMNS;
       readonly rowKey = (row: Row) => row.id;
+    }
+
+    /** A page a route reuse strategy keeps: off the document, still alive. */
+    @Component({
+      imports: [AdaptDataTable],
+      template: `
+        <ng-container #outlet />
+        <ng-template #page>
+          <adapt-data-table
+            [data]="data"
+            [columns]="columns"
+            [rowKey]="rowKey"
+            [forceMobile]="false"
+            [features]="features()"
+          />
+        </ng-template>
+      `,
+    })
+    class KeptPage extends Host {
+      readonly outlet = viewChild.required("outlet", {
+        read: ViewContainerRef,
+      });
+      readonly page = viewChild.required<TemplateRef<unknown>>("page");
     }
 
     /** A table inside a web component, whose events the page sees as its own. */
@@ -275,6 +305,54 @@ export function panelFocusTests(
             expect(find(field)).toBeDefined();
           }
         });
+
+      it.each([
+        ["column-menu-button", "column-menu-search", "popover"],
+        ["views-button", "views-input", "popover"],
+        ["filters-button", "filters-form", "popover"],
+        ["filters-button", "filters-form", "drawer"],
+        ["command-palette-button", "command-input", "popover"],
+        ["row-move-menu-trigger", "row-move-menu-item", "popover"],
+      ] as const)(
+        "takes the panel of %s along when its page is kept for later (%s, %s)",
+        async (button, content, mode) => {
+          const fixture = TestBed.createComponent(KeptPage);
+          fixture.componentRef.setInput("features", [
+            columnMenu(),
+            savedViews({ storageKey: "views" }),
+            filters([...FILTERS], { mode }),
+            commandPalette({ button: true }),
+            groupingPanel("team"),
+            rowReorder<Row>(() => undefined, {
+              movePolicy: "auto",
+              onGroupMove: () => undefined,
+            }),
+          ]);
+          document.body.append(fixture.nativeElement as HTMLElement);
+          fixture.autoDetectChanges();
+          const { outlet, page } = fixture.componentInstance;
+          outlet().createEmbeddedView(page());
+          await fixture.whenStable();
+          const open = async () => {
+            const trigger = all(button)[0]!;
+            trigger.focus();
+            trigger.click();
+            await vi.waitFor(() => {
+              expect(all(content).length).toBeGreaterThan(0);
+            });
+          };
+          await open();
+          const kept = outlet().detach()!;
+          await vi.waitFor(() => {
+            expect(all(content)).toHaveLength(0);
+          });
+          outlet().insert(kept);
+          await fixture.whenStable();
+          // Drawn in the table, it is still open; from a layer, it reopens.
+          if (all(content).length === 0) await open();
+          expect(all(content).length).toBeGreaterThan(0);
+        }
+      );
 
       it("walks a menu with its keys, in a shadow root", async () => {
         const fixture = TestBed.createComponent(ShadowHost);

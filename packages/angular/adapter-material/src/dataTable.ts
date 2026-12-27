@@ -9,13 +9,16 @@ import {
   AdaptGridFocusAnnouncer,
   AdaptSlot,
   AdaptTableStatusAnnouncer,
+  closeWithTable,
   type KitEnvironment,
   provideAdaptTableState,
 } from "@adapttable/angular/adapter";
 import { Directionality } from "@angular/cdk/bidi";
+import { Dialog } from "@angular/cdk/dialog";
 import {
   FullscreenOverlayContainer,
   OverlayContainer,
+  OverlayKeyboardDispatcher,
 } from "@angular/cdk/overlay";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
@@ -25,6 +28,7 @@ import {
   type Type,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
+import { MatDialog } from "@angular/material/dialog";
 
 import { AdaptDesktopTable } from "./components/desktopTable";
 import { AdaptErrorState } from "./components/errorState";
@@ -64,6 +68,14 @@ export type {
     // the table's selects, menus and popovers render into a CDK overlay
     // container that follows the page into fullscreen.
     { provide: OverlayContainer, useClass: FullscreenOverlayContainer },
+    {
+      provide: OverlayKeyboardDispatcher,
+      useFactory: () =>
+        closeWithTable(inject(OverlayKeyboardDispatcher, { skipSelf: true })),
+    },
+    // Dialogs open through the two services above, as the table has them.
+    Dialog,
+    MatDialog,
     provideAdaptTableState(),
   ],
 })

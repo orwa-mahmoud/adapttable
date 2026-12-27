@@ -339,6 +339,11 @@ export {
 } from "./grouping/tableGrouping";
 export { AdaptIcon } from "./icon";
 export {
+  closeWithTable,
+  type OverlayList,
+  whenTakenAway,
+} from "./layout/closeWithTable";
+export {
   AdaptDataTableShell,
   type BodyCellView,
   type BodyRow,

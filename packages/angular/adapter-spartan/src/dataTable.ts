@@ -27,6 +27,7 @@ import { AdaptPaginationFooter } from "./components/paginationFooter";
 import { AdaptTableRegion } from "./components/tableRegion";
 import { AdaptTableSkeleton } from "./components/tableSkeleton";
 import { HlmButton } from "./helm/controls";
+import { provideTableOverlays } from "./helm/tableOverlays";
 
 export type {
   BodyCellView,
@@ -54,7 +55,7 @@ export type {
   ],
   templateUrl: "./dataTable.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [provideAdaptTableState()],
+  providers: [provideTableOverlays(), provideAdaptTableState()],
 })
 export class AdaptDataTable<TRow> extends AdaptDataTableShell<TRow> {
   private readonly inheritedDirection = inject(Directionality, {

@@ -73,6 +73,7 @@ import {
         [cdkConnectedOverlayPositions]="positions"
         (overlayOutsideClick)="outside($event)"
         (overlayKeydown)="key($event)"
+        (detach)="p.open ? p.onClose() : undefined"
       >
         <div
           #card

@@ -9,11 +9,13 @@ import {
   AdaptGridFocusAnnouncer,
   AdaptSlot,
   AdaptTableStatusAnnouncer,
+  closeWithTable,
   type KitEnvironment,
   provideAdaptTableState,
 } from "@adapttable/angular/adapter";
 import { A11yModule } from "@angular/cdk/a11y";
 import { Dir, Directionality } from "@angular/cdk/bidi";
+import { OverlayKeyboardDispatcher } from "@angular/cdk/overlay";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 
@@ -50,7 +52,14 @@ export type {
   ],
   templateUrl: "./dataTable.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [provideAdaptTableState()],
+  providers: [
+    {
+      provide: OverlayKeyboardDispatcher,
+      useFactory: () =>
+        closeWithTable(inject(OverlayKeyboardDispatcher, { skipSelf: true })),
+    },
+    provideAdaptTableState(),
+  ],
 })
 export class AdaptDataTable<TRow> extends AdaptDataTableShell<TRow> {
   private readonly inheritedDirection = inject(Directionality, {

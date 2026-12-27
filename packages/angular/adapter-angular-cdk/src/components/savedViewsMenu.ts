@@ -75,6 +75,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         cdkConnectedOverlay
         [cdkConnectedOverlayOrigin]="origin"
         [cdkConnectedOverlayOpen]="popover.open()"
+        (detach)="popover.close()"
         [cdkConnectedOverlayHasBackdrop]="false"
         [cdkConnectedOverlayDisableClose]="true"
         [cdkConnectedOverlayViewportMargin]="8"

@@ -119,6 +119,7 @@ export class AdaptAssistantInput {
       cdkConnectedOverlayPanelClass="adapt-cdk-modal-overlay"
       (backdropClick)="props().onClose()"
       (overlayKeydown)="keydown($event)"
+      (detach)="props().open ? props().onClose() : undefined"
     >
       <section
         role="dialog"

@@ -13,6 +13,7 @@ import {
   type CommandPaletteSurfaceProps,
   injectCommandPalette,
   type ToolbarEntrySlotProps,
+  whenTakenAway,
 } from "@adapttable/angular/adapter";
 import { Directionality } from "@angular/cdk/bidi";
 import { NgTemplateOutlet } from "@angular/common";
@@ -21,6 +22,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   viewChild,
@@ -65,6 +67,11 @@ class AdaptCommandSurface {
   private readonly direction = inject(Directionality);
 
   constructor() {
+    const { nativeElement: host } = inject<ElementRef<Element>>(ElementRef);
+    afterRenderEffect((onCleanup) => {
+      const { onClose } = this.props();
+      onCleanup(whenTakenAway(host, onClose));
+    });
     afterRenderEffect((onCleanup) => {
       const element = this.modal()?.getElement();
       if (!element) return;

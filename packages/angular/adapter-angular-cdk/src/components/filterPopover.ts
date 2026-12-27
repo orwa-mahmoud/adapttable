@@ -57,6 +57,7 @@ import {
         cdkConnectedOverlayPanelClass="adapt-cdk-overlay"
         (overlayOutsideClick)="outside($event)"
         (overlayKeydown)="keydown($event)"
+        (detach)="p.open ? p.onClose() : undefined"
       >
         <section
           #card
