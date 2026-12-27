@@ -44,7 +44,7 @@ export interface PaginationFooterProps {
   readonly ready?: boolean;
   /** 1-based current page. */
   readonly page: number;
-  /** Pages in the whole matching set. */
+  /** Pages the reader can go to: what the buttons offer. */
   readonly totalPages: number;
   /** Rows per page. */
   readonly limit: number;
@@ -134,6 +134,12 @@ export function renderPaginationFooter(
     else props.onPageChange(page + delta);
   };
   const sizes = props.pageSizeOptions;
+  // A cursor source opens the pages it holds a token for, and may still know
+  // how many all its rows fill.
+  const pagesInAll = Math.max(
+    pages,
+    Math.ceil((props.total ?? 0) / Math.max(props.limit, 1))
+  );
   const button = (attrs: Attrs, child: VNodeChild) =>
     controls.Button({ attrs, content: child });
   const footer = {
@@ -179,7 +185,7 @@ export function renderPaginationFooter(
         style: ROW_STYLE,
       },
       [
-        h("span", labels.pageOf({ page, total: pages })),
+        h("span", labels.pageOf({ page, total: pagesInAll })),
         button(
           {
             type: "button",

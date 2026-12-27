@@ -253,6 +253,42 @@ export function pagerConformanceTests(
       },
     },
     {
+      name: `${kit.name}: a counted cursor source offers the pages it can open and names them all`,
+      async run() {
+        const view = mount(kit, () => {
+          const source = useServerData<Row>({
+            rows: ROWS.slice(0, 5),
+            total: 137,
+            nextCursor: "t2",
+            defaults: { limit: 5 },
+            supports: { cursor: true },
+            paginationMode: "paged",
+            forceMobile: false,
+            urlSync: false,
+          });
+          return () =>
+            h(kit.DataTable, {
+              source: source.value,
+              columns: COLUMNS,
+              rowKey,
+              forceMobile: false,
+            });
+        });
+        try {
+          await settle();
+          const footer = tableFooters(view.container)[0];
+          expect(footer?.textContent).toContain("Page 1 of 28");
+          expect(footer?.textContent).toContain("1–5 of 137");
+          const pages = [
+            ...(footer?.querySelectorAll('[aria-label^="Go to page"]') ?? []),
+          ].map((button) => button.getAttribute("aria-label"));
+          expect(pages).toEqual(["Go to page 1", "Go to page 2"]);
+        } finally {
+          view.unmount();
+        }
+      },
+    },
+    {
       name: `${kit.name}: the table's paginationMode reaches a server source`,
       async run() {
         const options = shallowRef<Served>({ table: "infinite" });

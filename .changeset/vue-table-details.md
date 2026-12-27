@@ -20,3 +20,5 @@
 - A long column name breaks inside its chip in the grouping panel on a narrow screen, and the chip is as tall as its buttons.
 - The Saved views menu draws its line only under saved views.
 - Development says where `defaults` go when a table has a `source`: `useServerData({ defaults })`.
+- An infinite server list keeps the rows it has loaded when the next page fails, with the error and Retry under them.
+- The pager of a cursor source offers the pages it can open and still names them all when the server counts its rows: "Page 2 of 28".

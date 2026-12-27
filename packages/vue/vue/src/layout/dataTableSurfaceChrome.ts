@@ -278,15 +278,14 @@ function bodyContent<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
   const names = options.classNames ?? NO_CLASS_NAMES;
   // A host view mode replaces the body; the error state stays the kit's.
   const custom = shell.state.get(viewsModelKey()).value?.body;
-  if (custom !== undefined && !table.errorState.value)
+  // An infinite list keeps its rows while the error stands under them.
+  const failed = table.errorState.value;
+  if (custom !== undefined && (!failed || failed.keepsRows))
     return h(Fragment, null, [custom()]);
   const headerAlone = shell.emptyUnderHeader.value;
   const region = table.bodyRegion.value;
   if (!headerAlone) {
-    if (
-      region === "skeleton" ||
-      (region === "empty" && !table.errorState.value)
-    )
+    if (region === "skeleton" || (region === "empty" && !failed))
       return rowlessState(props);
     if (!table.rows.value.length) return createCommentVNode();
   }
@@ -465,7 +464,9 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
       slots.Button({ attrs, content: child });
     const sidePanelLayout = shell.sidePanelLayout.value;
     const body = (): VNodeChild[] => {
-      if (table.errorState.value) return [null];
+      const failed = table.errorState.value;
+      if (failed && !failed.keepsRows) return [errorState(props)];
+      if (failed) return [scroll(), errorState(props)];
       // Beside the scroll box, so a wide table never scrolls it out of sight.
       return shell.emptyUnderHeader.value
         ? [scroll(), rowlessState(props)]
@@ -546,7 +547,6 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
         shell.renderBatchEditBar(),
         shell.renderAgentApproval({ ...names }),
         shell.renderNavigationBefore({ ...names }),
-        errorState(props),
         table.isRefreshing.value ? refreshLine(props) : null,
         shell.groupingPanel.value ? shell.renderGroupingPanel() : null,
         // Drawn inside a component in either case: what the body reads
@@ -583,7 +583,9 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
                   : table.pageSizeOptions.value,
                 // Rows nobody counted have no range to show.
                 total:
-                  source.pageCount === undefined ? source.total : undefined,
+                  source.pageCount === undefined || source.total > 0
+                    ? source.total
+                    : undefined,
                 fromIndex: pagination.fromIndex,
                 toIndex: pagination.toIndex,
                 onPageChange: (page) => table.setPage(page),
