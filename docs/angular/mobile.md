@@ -107,10 +107,10 @@ slice using the load-more area and explicit control. Set `paginationMode`
 explicitly if your product requires pages on both layouts. With a prebuilt
 source, configure its mode and mobile state consistently with the shell.
 
-The desktop column menu and stacked grouped-header rows are not card controls.
-The current column layout still affects the fields. Mobile sorting has its own
-sort select. Use [Column management](./column-management.md) for host-controlled
-arrangements.
+With `columnMenu()`, the Columns menu above the cards hides, moves and renames
+their fields; see [Column management](./column-management.md). Stacked
+grouped-header rows are not drawn on cards. Mobile sorting has its own sort
+select.
 
 ## Interactions stay with the shell
 

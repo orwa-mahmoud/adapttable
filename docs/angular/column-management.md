@@ -158,9 +158,9 @@ on the table take the root element to measure. Preserve the complete header
 and cell attribute records so sticky offsets, width styles and resize behavior
 reach the correct DOM elements.
 
-The desktop Columns menu is not drawn on the card layout. The same controlled
-layout still affects card fields; use useful mobile visibility defaults or
-host-owned controls when users need to change the arrangement on a phone.
+On a phone the Columns menu stays in the toolbar above the cards. Hiding, moving
+and renaming a column change the cards' fields; pins and widths wait for the
+desktop table.
 
 See [Column groups](./column-groups.md), [Columns](./columns.md),
 [Cell navigation](./cell-navigation.md), [Saved views](./saved-views.md) and
