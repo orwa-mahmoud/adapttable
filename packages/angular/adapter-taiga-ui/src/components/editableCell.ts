@@ -42,6 +42,7 @@ import {
 
 import { TAIGA_CONTROLS } from "../taigaControls";
 import { AdaptTaigaEditorValidation } from "./editorValidation";
+import { closesOpenList } from "./openList";
 
 /**
  * Native editable cell — the kit fill for `EDITABLE_CELL`.
@@ -296,7 +297,8 @@ export class AdaptNativeCellEditor {
   }
 
   protected onKeyDown(event: KeyboardEvent): void {
-    this.props().onEditorKeyDown(event);
+    // The first Escape closes an open list, the next one the editor.
+    if (!closesOpenList(event)) this.props().onEditorKeyDown(event);
     // Stop at the editor so composed cellNavigation does not steal arrow
     // keys from the caret (core's stopCellEditKeyboard).
     stopCellEditKeyboard(event);

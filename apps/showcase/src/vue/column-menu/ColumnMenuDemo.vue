@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { getLabels } from "@adapttable/i18n/catalog";
 import {
   type ColumnDef,
   type ColumnLayoutState,
@@ -11,6 +10,8 @@ import { cards } from "@adapttable/vue-unstyled/cards";
 import { columnMenu } from "@adapttable/vue-unstyled/column-menu";
 import { search } from "@adapttable/vue-unstyled/search";
 import { computed, defineComponent, h, onErrorCaptured, shallowRef } from "vue";
+
+import { getLabels } from "../../shared/demoLabels";
 
 interface Person {
   readonly id: string;

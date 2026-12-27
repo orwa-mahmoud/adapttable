@@ -7,7 +7,7 @@ import { Component, computed, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect } from "vitest";
 
-import { type AngularKitUnderTest, isChecked } from "../kit";
+import { type AngularKitUnderTest, checkboxIn, isChecked } from "../kit";
 
 /**
  * The shared `grouping.test.ts` suite: behaviour every Angular kit shows.
@@ -184,6 +184,40 @@ export function groupingTests(
           expect(asked).toHaveLength(3);
           expect(isChecked(box(0))).toBe(false);
           expect(mixed(box(0))).toBe(true);
+        });
+      }
+
+      for (const mobile of [false, true]) {
+        const place = mobile ? "card" : "row";
+        it(`marks a ${place}, and its group, by the id the selection gives it`, async () => {
+          let selected: readonly string[] = [];
+          const settle = await mount(
+            [
+              selection<Task>({
+                getId: (task) => `task-${task.id}`,
+                onSelectionChange: (ids) => {
+                  selected = ids;
+                },
+              }),
+              grouping<Task>("team"),
+            ],
+            { mobile }
+          );
+          const marked = () =>
+            all(place).filter((row) => row.hasAttribute("data-selected"));
+          all("group-select")[1]!.click();
+          await settle();
+          expect(selected).toEqual(["task-2", "task-5"]);
+          expect(isChecked(all("group-select")[1]!)).toBe(true);
+          expect(isChecked(all("group-select")[0]!)).toBe(false);
+          expect(marked().map((row) => row.dataset.rowId)).toEqual(["2", "5"]);
+          checkboxIn(all(place)[0]!).click();
+          await settle();
+          expect(selected).toEqual(["task-2", "task-5", "task-1"]);
+          expect(marked()).toHaveLength(3);
+          if (!mobile) {
+            expect(all(place)[0]!.getAttribute("aria-selected")).toBe("true");
+          }
         });
       }
 

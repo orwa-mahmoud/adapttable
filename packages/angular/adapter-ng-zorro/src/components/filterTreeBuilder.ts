@@ -167,6 +167,7 @@ export class AdaptTreeButton {
       [nzGhost]="true"
       nzSize="small"
       style="grid-column: 1 / -1; margin-block-end: 0; padding-block-end: 4px; border-block-end: 1px solid color-mix(in srgb, currentColor 14%, transparent)"
+      (keydown)="onKeyDown($event)"
     >
       <nz-collapse-panel
         [nzHeader]="summary"
@@ -190,6 +191,19 @@ export class AdaptTreeButton {
 export class AdaptTreeDisclosure {
   /** The disclosure's props. */
   readonly props = input.required<AngularFilterTreeDisclosureProps>();
+
+  /** NG-ZORRO's header is a button for the pointer alone; a key presses it. */
+  protected onKeyDown(event: KeyboardEvent): void {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const header = event.target;
+    if (
+      !(header instanceof HTMLElement) ||
+      !header.matches(".ant-collapse-header")
+    )
+      return;
+    event.preventDefault();
+    header.click();
+  }
 }
 
 /** The filter tree's NG-ZORRO controls. */

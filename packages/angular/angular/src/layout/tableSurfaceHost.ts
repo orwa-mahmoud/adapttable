@@ -107,9 +107,9 @@ import {
 } from "@angular/core";
 
 import type { RowEditActionsProps } from "../editing/rowEditGate";
-import { rowIsDirty } from "../editing/rowEditingHelpers";
 import type { TableGrouping } from "../grouping/tableGrouping";
 import type { RowReorderState } from "../rows/rowReorder";
+import { selectionIdOf } from "../selection/selectionId";
 import { frontendRowModelOf } from "../source/rowModel";
 import type { TableRowDetail } from "../tree/tableRowDetail";
 import type { TableTree } from "../tree/tableTree";
@@ -511,6 +511,10 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
     featureOptions,
   } = input;
   const virtualization = computed(() => bodyWindow().virtualization);
+  // The rows read these two alone, so a letter typed in an editor, which
+  // makes the editing state anew, leaves every row as it is.
+  const dirtyRows = computed(() => editing?.().dirty);
+  const editsRows = computed(() => editing?.().rowEditing !== undefined);
   const renderModel = computed(() => {
     const window = bodyWindow();
     const entries = window.groupingEntries;
@@ -525,7 +529,7 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
       getRowId: rowKey(),
       rowEntries: window.virtualization.rows,
       columnWindow: columnWindow(),
-      editing: editing?.(),
+      editing: { rowEditing: editsRows() || undefined },
       rowReorder: input.reorder?.(),
       grouping: entries === undefined ? undefined : { entries },
       renderRowDetail: rowDetail?.(),
@@ -690,7 +694,7 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
       ...attrs,
       ...click,
       "data-clickable": click ? "" : undefined,
-      "data-dirty": rowIsDirty(editing?.(), args.id) ? "" : undefined,
+      "data-dirty": dirtyRows()?.isRowDirty(args.id) ? "" : undefined,
       style: {
         ...click?.style,
         ...(typeof attrs.style === "object" && attrs.style !== null
@@ -927,6 +931,24 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
     density: density(),
     labels: labels(),
   }));
+  // A group's box ticks its rows by the ids the selection holds.
+  const groupSlots = computed((): readonly BodySlot<TRow>[] => {
+    const slots = body();
+    const rowId = rowKey();
+    const selectionId = selectionIdOf(table.featureOptions, rowId);
+    if (selection === undefined || selectionId === rowId) return slots;
+    return slots.map((slot) =>
+      slot.kind === "group"
+        ? {
+            ...slot,
+            entry: {
+              ...slot.entry,
+              leafIds: slot.entry.leafRows.map(selectionId),
+            },
+          }
+        : slot
+    );
+  });
   const groupHeaders =
     (grouping &&
       featureImplementation(
@@ -935,7 +957,7 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
       )?.<TRow>({
         table,
         grouping,
-        slots: body,
+        slots: groupSlots,
         columns: renderedColumns,
         selection,
         leadingCells: computed(() => renderModel().leadingCells),

@@ -68,6 +68,9 @@ describe("safeSheetName", () => {
     );
     expect(safeSheetName("   ")).toBe("Sheet1");
     expect(safeSheetName("x".repeat(50))).toHaveLength(31);
+    expect(safeSheetName("'Ada's list'")).toBe("Ada's list");
+    expect(safeSheetName(`${"x".repeat(30)}'s`)).toBe("x".repeat(30));
+    expect(safeSheetName("'")).toBe("Sheet1");
   });
 });
 
@@ -89,6 +92,44 @@ describe("buildTableXlsx", () => {
   it("keeps a number a number and a numeric-looking string a string", () => {
     expect(sheet).toContain("<v>1200.5</v>");
     expect(sheet).toContain('t="inlineStr"><is><t xml:space="preserve">01730');
+  });
+
+  it("orders the sheet's parts as the format requires", () => {
+    const parts = [
+      "sheetPr",
+      "sheetViews",
+      "sheetFormatPr",
+      "cols",
+      "sheetData",
+    ].map((part) => sheet.indexOf(`<${part}>`) + sheet.indexOf(`<${part} `));
+    expect(parts).toEqual([...parts].sort((a, b) => a - b));
+  });
+
+  it("writes a day before March 1900 as text", () => {
+    const born = (joined: Date) =>
+      textOf(
+        buildTableXlsx({
+          rows: [{ ...ROWS[0]!, joined }],
+          columns: COLUMNS.slice(4),
+        })
+      );
+    expect(born(new Date(1815, 11, 10))).toContain(">1815-12-10</t>");
+    expect(born(new Date(1900, 1, 28))).toContain(">1900-02-28</t>");
+    expect(born(new Date(1900, 2, 1))).toContain("<v>61</v>");
+  });
+
+  it("cuts a text at the most one Excel cell holds", () => {
+    const text = (name: string) =>
+      />(x[^<]*)<\/t>/.exec(
+        textOf(
+          buildTableXlsx({
+            rows: [{ ...ROWS[0]!, name }],
+            columns: COLUMNS.slice(0, 1),
+          })
+        )
+      )?.[1];
+    expect(text("x".repeat(32_767))).toHaveLength(32_767);
+    expect(text("x".repeat(40_000))).toHaveLength(32_767);
   });
 
   it("keeps a boolean a boolean", () => {

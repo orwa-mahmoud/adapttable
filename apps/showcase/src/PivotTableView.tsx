@@ -1,17 +1,10 @@
-import { sidePanel as antdSidePanel } from "@adapttable/antd/side-panel";
-import { sidePanel as baseUiSidePanel } from "@adapttable/base-ui/side-panel";
-import { sidePanel as chakraSidePanel } from "@adapttable/chakra/side-panel";
 import {
   pivot,
   type PivotConfig,
   type PivotField,
   type PivotRow,
 } from "@adapttable/core/pivot";
-import { getLabels } from "@adapttable/i18n/catalog";
 import type {} from "@adapttable/mantine";
-import { sidePanel as mantineSidePanel } from "@adapttable/mantine/side-panel";
-import { sidePanel as muiSidePanel } from "@adapttable/mui/side-panel";
-import { sidePanel as radixSidePanel } from "@adapttable/radix/side-panel";
 import type { FeatureProps, SidePanelOptions } from "@adapttable/react";
 import {
   columnGroups,
@@ -19,13 +12,13 @@ import {
   type TableFeature,
 } from "@adapttable/react/features";
 import { pivotTableModel } from "@adapttable/react/pivot";
-import { sidePanel as shadcnSidePanel } from "@adapttable/shadcn/side-panel";
-import { sidePanel as unstyledSidePanel } from "@adapttable/unstyled/side-panel";
 import { Suspense, useMemo } from "react";
 
 import { initialDemoLocale } from "./demoPresentation";
 import { kitClassNames, kitTable } from "./kitProviders";
+import { kitResource } from "./kitResource";
 import type { Locale } from "./people";
+import { getLabels } from "./shared/demoLabels";
 import {
   PIVOT_AGGREGATORS,
   pivotCellFormat,
@@ -80,35 +73,22 @@ export interface PivotTableViewProps<TRow> {
 }
 
 /**
- * `kit`'s side-panel feature, by kit key.
- *
- * A side panel is drawn by the adapter, so a table that shows one has to
- * import that kit's factory — a prop alone brings no panel. Synchronous
- * because a feature is a plain object: there is nothing to suspend on, and a
- * lazily-armed feature would render the table once without its panel.
+ * `kit`'s side-panel feature. A side panel is drawn by the adapter, so a table
+ * that shows one has to import that kit's factory — a prop alone brings no
+ * panel.
  */
-const SIDE_PANELS: Record<
-  string,
-  (options: SidePanelOptions) => TableFeature<never>
-> = {
-  mantine: mantineSidePanel,
-  mui: muiSidePanel,
-  chakra: chakraSidePanel,
-  antd: antdSidePanel,
-  radix: radixSidePanel,
-  "base-ui": baseUiSidePanel,
-  shadcn: shadcnSidePanel,
-  tailwind: unstyledSidePanel,
-};
-
-/** `kit`'s side-panel feature, falling back to Mantine's for an unknown key. */
-export function kitSidePanel<TRow>(
-  kit: string,
-  options: SidePanelOptions
-): TableFeature<TRow> {
-  const make = SIDE_PANELS[kit] ?? mantineSidePanel;
-  return make(options) as TableFeature<TRow>;
-}
+const SIDE_PANEL = kitResource<{
+  readonly sidePanel: (options: SidePanelOptions) => TableFeature<never>;
+}>({
+  mantine: () => import("@adapttable/mantine/side-panel"),
+  mui: () => import("@adapttable/mui/side-panel"),
+  chakra: () => import("@adapttable/chakra/side-panel"),
+  antd: () => import("@adapttable/antd/side-panel"),
+  radix: () => import("@adapttable/radix/side-panel"),
+  "base-ui": () => import("@adapttable/base-ui/side-panel"),
+  shadcn: () => import("@adapttable/shadcn/side-panel"),
+  tailwind: () => import("@adapttable/unstyled/side-panel"),
+});
 
 /** What a line is called, and — on a subtotal — the control that folds it. */
 function RowHeader({
@@ -172,40 +152,67 @@ export function PivotTableView<TRow>({
     });
   }, [rows, config, collapsed, fields, labels, onToggleFold]);
 
-  const Table = kitTable<PivotRow>(kit);
   return (
     <div className="pivot-table-wrap" data-testid="pivot-table">
       <Suspense fallback={null}>
-        <Table
-          dir={locale === "ar" ? "rtl" : "ltr"}
-          // The docked builder is what pivoted this table, so it travels with
-          // it — and a panel is drawn by the kit, which means importing the
-          // kit's own feature rather than passing a prop.
-          features={[
-            columnGroups(),
-            rowAppearance<PivotRow>({
-              rowClassName: (row) => `pivot-line pivot-line--${row.kind}`,
-            }),
-            RANGE_FEATURE,
-            ...(sidePanel ? [kitSidePanel<PivotRow>(kit, sidePanel)] : []),
-          ]}
-          data={model.rows}
-          columns={model.columns}
-          rowKey={model.rowKey}
-          summaryRow={model.summaryRow}
+        <PivotTable
+          kit={kit}
+          model={model}
           labels={labels}
-          classNames={kitClassNames(kit)}
-          // The page is about the pivot: no search box beside it.
-          searchable={false}
-          // A pivot is a shape, not a feed: every line of it is meant to be
-          // read together, so the page shows them all. Paged mode with a limit
-          // above any pivot this dataset can produce is what keeps the
-          // rows-per-page control out of a page about one feature.
-          defaults={{ limit: 500 }}
-          paginationMode="paged"
-          stickyHeader
+          dir={locale === "ar" ? "rtl" : "ltr"}
+          sidePanel={sidePanel}
         />
       </Suspense>
     </div>
+  );
+}
+
+/** The kit's own table over the pivot's rows, with the panel docked beside it. */
+function PivotTable({
+  kit,
+  model,
+  labels,
+  dir,
+  sidePanel,
+}: Readonly<{
+  kit: string;
+  model: ReturnType<typeof pivotTableModel>;
+  labels: ReturnType<typeof getLabels>;
+  dir: "ltr" | "rtl";
+  sidePanel: SidePanelOptions | undefined;
+}>) {
+  const Table = kitTable<PivotRow>(kit);
+  // The docked builder is what pivoted this table, so it travels with it — and
+  // a panel is drawn by the kit, which means its own feature rather than a prop.
+  const panel = SIDE_PANEL.useKit(kit);
+  return (
+    <Table
+      dir={dir}
+      features={[
+        columnGroups(),
+        rowAppearance<PivotRow>({
+          rowClassName: (row) => `pivot-line pivot-line--${row.kind}`,
+        }),
+        RANGE_FEATURE,
+        ...(sidePanel
+          ? [panel.sidePanel(sidePanel) as TableFeature<PivotRow>]
+          : []),
+      ]}
+      data={model.rows}
+      columns={model.columns}
+      rowKey={model.rowKey}
+      summaryRow={model.summaryRow}
+      labels={labels}
+      classNames={kitClassNames(kit)}
+      // The page is about the pivot: no search box beside it.
+      searchable={false}
+      // A pivot is a shape, not a feed: every line of it is meant to be read
+      // together, so the page shows them all. Paged mode with a limit above any
+      // pivot this dataset can produce is what keeps the rows-per-page control
+      // out of a page about one feature.
+      defaults={{ limit: 500 }}
+      paginationMode="paged"
+      stickyHeader
+    />
   );
 }

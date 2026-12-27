@@ -109,6 +109,7 @@ export function defaultCsvValue<TRow>(
   if (column.accessor || column.sortValue) return fromSort ?? "";
   // A column with only a key shows the value at that path.
   const atKey = getPath(row, column.key);
+  if (typeof atKey === "bigint") return String(atKey);
   return isTypedCell(atKey) ? atKey : "";
 }
 

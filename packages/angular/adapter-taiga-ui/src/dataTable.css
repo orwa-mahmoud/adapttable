@@ -244,3 +244,9 @@
   outline: 2px solid var(--tui-background-accent-1);
   outline-offset: -2px;
 }
+/* A search field is cleared by Taiga's own cross. The fields of the Columns
+ * menu and the filters open outside the table's element. */
+tui-textfield
+  input[type="search"][data-adapttable-part]::-webkit-search-cancel-button {
+  display: none;
+}

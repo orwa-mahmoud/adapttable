@@ -27,8 +27,14 @@ release and credit you in the advisory unless you prefer to remain anonymous.
 
 ## Scope
 
-AdaptTable is a client-side React UI library: it renders data you give it and
-syncs table state to the URL. It performs no network requests of its own and
-ships no styles in the unstyled adapter. The most relevant classes of issue
-are therefore around rendering untrusted data (XSS) and URL-state handling.
+AdaptTable is a table library for React, Vue and Angular: it renders data you
+give it and syncs table state to the URL. The tables make no network requests of
+their own. The most relevant classes of issue are therefore:
+
+- **Rendering untrusted data** (XSS), in cells, exports and formulas.
+- **URL state**, which anyone can write into a link, and `@adapttable/server`,
+  which turns that link into a query your backend runs.
+- **The AI packages**, which send what your configuration allows to the endpoint
+  you name, and let a model act on the table within the permissions you give it.
+
 Reports in those areas are especially welcome.

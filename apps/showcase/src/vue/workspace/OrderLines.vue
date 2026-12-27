@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { getLabels } from "@adapttable/i18n/catalog";
 import {
   type ColumnDef,
   DataTable,
@@ -8,6 +7,7 @@ import {
 import { cards } from "@adapttable/vue-unstyled/cards";
 import { computed } from "vue";
 
+import { getLabels } from "../../shared/demoLabels";
 import { workspaceCopy } from "./copy";
 import { money, type Order, type OrderLine, type WorkspaceProps } from "./data";
 const props = defineProps<

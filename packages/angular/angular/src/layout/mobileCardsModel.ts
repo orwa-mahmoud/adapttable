@@ -6,7 +6,6 @@ import {
   type MobileCardContext,
   type MobileCardField,
   type MobileCardRenderer,
-  type SelectionState,
 } from "@adapttable/angular";
 import { treeCardStyle } from "@adapttable/core";
 import {
@@ -83,7 +82,7 @@ interface CardList<TRow> {
   readonly value: TemplateRef<CellContext<TRow>> | undefined;
   readonly render: MobileCardRenderer<TRow> | undefined;
   readonly className: string | undefined;
-  readonly selection: Pick<SelectionState, "isSelected"> | undefined;
+  readonly isSelected: (row: TRow) => boolean;
   readonly detail: TableRowDetail<TRow> | undefined;
   /** How deep the groups that hold the rows are nested, from zero. */
   readonly groupLevel: number;
@@ -154,7 +153,7 @@ function cardBody<TRow>(
     row: entry.row,
     index: entry.index,
     fields,
-    selected: !summary && (list.selection?.isSelected(entry.id) ?? false),
+    selected: !summary && list.isSelected(entry.row),
     expanded:
       !summary && (list.detail?.expansion.isExpanded(entry.id) ?? false),
   };
@@ -255,7 +254,8 @@ export abstract class AdaptMobileCardsModel<
       value: this.fieldValue,
       render: view.renderCard(),
       className: view.classNames().card,
-      selection: view.selection?.state(),
+      isSelected: (row) =>
+        view.selection?.isSelected(view.selectionRowId(row)) ?? false,
       detail: view.rowDetail?.(),
       groupLevel: Math.max(0, (view.grouping?.()?.groupBy.length ?? 1) - 1),
     };

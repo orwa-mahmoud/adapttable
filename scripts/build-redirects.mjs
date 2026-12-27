@@ -43,6 +43,7 @@ import {
 import {
   LEGACY_SITE,
   legacyRoute,
+  RETIRED_ROUTES,
   usesNativeArchiveRouting,
 } from "./legacy-routes.mjs";
 import { listPackages } from "./packages.mjs";
@@ -235,10 +236,54 @@ export const packageNameShortcuts = (served) =>
   });
 
 /**
+ * The addresses a dynamic rule answers, as the host matches them: `*` takes
+ * anything, an empty rest included, and `:name` one segment that is not empty.
+ *
+ * @param {string} from - A rule's source.
+ * @returns {RegExp}
+ */
+const dynamicSource = (from) =>
+  new RegExp(
+    `^${from
+      .split(/(\*|:[A-Za-z]\w*)/)
+      .map((part) => {
+        if (part === "*") return ".*";
+        if (/^:[A-Za-z]/.test(part)) return "[^/]+";
+        return RegExp.escape(part);
+      })
+      .join("")}$`
+  );
+
+/**
+ * The rules of {@link RETIRED_ROUTES}: each address that serves no page, to a
+ * page the site serves.
+ *
+ * @param {ReadonlySet<string>} served - Every route the site serves.
+ * @returns {string[]}
+ */
+export const retiredRoutes = (served) =>
+  RETIRED_ROUTES.filter(
+    ([from, to]) => !served.has(from) && served.has(to)
+  ).map(([from, to]) => `${from} ${to} 301`);
+
+/** What is wrong with one rule; {@link redirectFaults} names the rule. */
+const ruleFaults = (from, to, served) => {
+  if (/[*:]/.test(from)) {
+    const pattern = dynamicSource(from);
+    return [...served]
+      .filter((route) => pattern.test(route))
+      .map((route) => `takes the served page ${route}`);
+  }
+  if (served.has(from)) return ["a served page answers this address"];
+  const lost = to.startsWith("/") && !served.has(new URL(to, ORIGIN).pathname);
+  return lost ? ["no page is served there"] : [];
+};
+
+/**
  * What is wrong with a `_redirects` table against the pages the site serves:
- * a static rule that forwards to an on-site route with no page, or one whose
- * source is itself a served page, which the host would answer with the
- * redirect instead.
+ * a static rule that forwards to an on-site route with no page, or a rule of
+ * either kind that answers a served page's address. The host reads the table
+ * before the pages, so such a rule hides the page.
  *
  * @param {string} table
  * @param {readonly string[]} routes - Every route the site serves.
@@ -246,29 +291,61 @@ export const packageNameShortcuts = (served) =>
  */
 export const redirectFaults = (table, routes) => {
   const served = new Set(routes);
-  const faults = [];
-  for (const line of table.split("\n")) {
-    if (!/^\/\S* \S+ \d{3}$/.test(line)) continue;
-    const [from, to] = line.split(" ");
-    if (/[*:]/.test(from)) continue;
-    if (served.has(from)) {
-      faults.push(`${from} → ${to}: a served page answers this address`);
-      continue;
-    }
-    if (to.startsWith("/") && !served.has(new URL(to, ORIGIN).pathname))
-      faults.push(`${from} → ${to}: no page is served there`);
-  }
-  return faults;
+  return table
+    .split("\n")
+    .filter((line) => /^\/\S* \S+ \d{3}$/.test(line))
+    .flatMap((line) => {
+      const [from, to] = line.split(" ");
+      return ruleFaults(from, to, served).map(
+        (fault) => `${from} → ${to}: ${fault}`
+      );
+    });
 };
 
 /** Cloudflare's per-file limits for `_redirects`. */
 export const REDIRECT_LIMITS = Object.freeze({ static: 2000, dynamic: 100 });
 
+/** The rules of one demo at its `short` address; see {@link kitShortcuts}. */
+const shortcutsOf = (short, demo, routes) => {
+  const owned = routes.filter((route) => route.startsWith(short));
+  if (owned.length === 0) {
+    return {
+      statics: [`${short.slice(0, -1)} ${demo} 301`, `${short} ${demo} 301`],
+      splats: [`${short}* ${demo}:splat 301`],
+    };
+  }
+  const beneath = routes.filter(
+    (route) => route !== demo && route.startsWith(demo)
+  );
+  if (beneath.length === 0) return { statics: [], splats: [] };
+  // A splat would take the guide itself, since it also answers an empty rest.
+  // A placeholder needs a segment, so the guide at the short root stays a page
+  // and one pair of rules covers every demo beneath it, which keeps the table
+  // inside the host's static-rule limit as more kits ship.
+  if (owned.every((route) => route === short)) {
+    return {
+      statics: [],
+      splats: [
+        `${short}:page ${demo}:page/ 301`,
+        `${short}:page/ ${demo}:page/ 301`,
+      ],
+    };
+  }
+  // A kit with guides beneath its address keeps them: a rule per demo page.
+  const statics = beneath.flatMap((page) => {
+    const from = `${short}${page.slice(demo.length)}`;
+    return owned.includes(from)
+      ? []
+      : [`${from} ${page} 301`, `${from.slice(0, -1)} ${page} 301`];
+  });
+  return { statics, splats: [] };
+};
+
 /**
  * The address a kit's demo answers without `/demo/`: `/react/mui/columns`
  * reaches `/react/demo/mui/columns/`. A kit with no page of its own under that
  * address takes it whole, as one splat rule. A kit whose only guide is the
- * short root keeps that page and uses a splat for every path beneath it. A
+ * short root keeps that page and answers the paths beneath it by placeholder. A
  * kit with further guides under the same address keeps those pages, and each
  * demo page beneath it that is not already served answers by a rule of its
  * own.
@@ -277,33 +354,14 @@ export const REDIRECT_LIMITS = Object.freeze({ static: 2000, dynamic: 100 });
  * @returns {{ statics: string[], splats: string[] }}
  */
 export const kitShortcuts = (routes) => {
-  const served = new Set(routes);
   const statics = [];
   const splats = [];
   for (const demo of routes) {
     const kit = /^\/([^/]+)\/demo\/([^/]+)\/$/.exec(demo);
     if (!kit) continue;
-    const short = `/${kit[1]}/${kit[2]}/`;
-    const owned = routes.filter((route) => route.startsWith(short));
-    if (owned.length === 0) {
-      statics.push(`${short.slice(0, -1)} ${demo} 301`, `${short} ${demo} 301`);
-      splats.push(`${short}* ${demo}:splat 301`);
-      continue;
-    }
-    // A splat would steal a guide that lives under the kit address, so those
-    // kits keep a static rule per demo page. When only the kit guide sits at
-    // the short root, one splat covers every demo beneath it and stays inside
-    // the host's static-rule limit as more kits ship.
-    if (owned.every((route) => route === short)) {
-      splats.push(`${short}* ${demo}:splat 301`);
-      continue;
-    }
-    for (const page of routes) {
-      if (page === demo || !page.startsWith(demo)) continue;
-      const from = `${short}${page.slice(demo.length)}`;
-      if (served.has(from)) continue;
-      statics.push(`${from} ${page} 301`, `${from.slice(0, -1)} ${page} 301`);
-    }
+    const rules = shortcutsOf(`/${kit[1]}/${kit[2]}/`, demo, routes);
+    statics.push(...rules.statics);
+    splats.push(...rules.splats);
   }
   return { statics, splats };
 };
@@ -352,6 +410,7 @@ export const redirectsTable = (root) => {
     ...statics,
     ...kitlessFeatures(served),
     ...packageNameShortcuts(served),
+    ...retiredRoutes(served),
   ]) {
     const from = rule.split(" ")[0];
     if (listed.has(from)) continue;

@@ -11613,6 +11613,9 @@ the character it stopped on, `buildFormulaColumns` names the column in
 The absence is deliberate — a formula language grows one "just add" at a time —
 and an absence that says so beats one that quietly reads `1e5` as `1`.
 
+A formula holds up to 8,192 characters and 256 nested levels. Anything beyond
+that is reported the same way.
+
 ## Values are tagged, and errors are values
 
 A value is `{ kind: "number" | "text" | "boolean" | "blank" | "error" }`
@@ -11640,21 +11643,21 @@ formula's answer is always a finite number or an error.
 
 ## Functions
 
-| Function                                      | Result                                                                          |
-| --------------------------------------------- | ------------------------------------------------------------------------------- |
-| `SUM(values…)`                                | Sum after numeric coercion; non-numeric text is skipped.                        |
-| `AVG(values…)`                                | Mean after numeric coercion; no numbers returns `#DIV/0!`.                      |
-| `MIN(values…)` / `MAX(values…)`               | Smallest or largest value after numeric coercion; no numbers returns `0`.       |
-| `ABS(value)`                                  | Absolute numeric value.                                                         |
-| `ROUND(value, places)`                        | Number rounded to the requested decimal places; halves round away from zero.    |
-| `POWER(base, exponent)`                       | `base` raised to `exponent`; a non-real or non-finite result returns `#VALUE!`. |
-| `SQRT(value)`                                 | Square root; a negative value returns `#VALUE!`.                                |
-| `IF(test, yes, no)`                           | One branch selected by spreadsheet truthiness.                                  |
-| `AND(values…)` / `OR(values…)` / `NOT(value)` | Boolean logic.                                                                  |
-| `CONCAT(values…)`                             | Values joined as text.                                                          |
-| `LEN(value)`                                  | Length of the displayed text.                                                   |
-| `UPPER(value)` / `LOWER(value)`               | Text converted to upper or lower case.                                          |
-| `COALESCE(values…)`                           | First value that is neither blank nor an error.                                 |
+| Function                                      | Result                                                                            |
+| --------------------------------------------- | --------------------------------------------------------------------------------- |
+| `SUM(values…)`                                | Sum after numeric coercion; non-numeric text is skipped.                          |
+| `AVG(values…)`                                | Mean of the numbers; empty cells are left out, and no numbers returns `#DIV/0!`.  |
+| `MIN(values…)` / `MAX(values…)`               | Smallest or largest number; empty cells are left out, and no numbers returns `0`. |
+| `ABS(value)`                                  | Absolute numeric value.                                                           |
+| `ROUND(value, places)`                        | Number rounded to the requested decimal places; halves round away from zero.      |
+| `POWER(base, exponent)`                       | `base` raised to `exponent`; a non-real or non-finite result returns `#VALUE!`.   |
+| `SQRT(value)`                                 | Square root; a negative value returns `#VALUE!`.                                  |
+| `IF(test, yes, no)`                           | One branch selected by spreadsheet truthiness.                                    |
+| `AND(values…)` / `OR(values…)` / `NOT(value)` | Boolean logic.                                                                    |
+| `CONCAT(values…)`                             | Values joined as text.                                                            |
+| `LEN(value)`                                  | Length of the displayed text.                                                     |
+| `UPPER(value)` / `LOWER(value)`               | Text converted to upper or lower case.                                            |
+| `COALESCE(values…)`                           | First value that is neither blank nor an error.                                   |
 
 For compound growth, write `=POWER(1 + rate, years)`. `POWER` and `SQRT` are
 functions only: they do not expand the grammar or reinterpret the unsupported
@@ -13791,6 +13794,8 @@ cell type, never its text:
 | `boolean`                   | boolean (`TRUE` / `FALSE`)                                       |
 | `Date` at midnight          | date serial with the `yyyy-mm-dd` format                         |
 | any other valid `Date`      | date-and-time serial with the `yyyy-mm-dd hh:mm` format          |
+| `Date` before March 1900    | its text, since a spreadsheet has no date that early             |
+| text over 32,767 characters | its first 32,767, the most one Excel cell holds                  |
 | `string`                    | text, including text that looks numeric: `"01730"` stays `01730` |
 | empty string, `null`, other | empty cell                                                       |
 
@@ -13834,8 +13839,8 @@ Widths are in the spreadsheet's character units:
 
 `sheetName` defaults to `"Sheet1"`. Excel refuses a workbook whose sheet name
 breaks its rules, so the name is corrected rather than passed through: each
-of `: \ / ? * [ ]` becomes a space, the result is trimmed and cut to 31
-characters, and an empty result becomes `"Sheet1"`.
+of `: \ / ? * [ ]` becomes a space, spaces and apostrophes at either end go,
+the result is cut to 31 characters, and an empty result becomes `"Sheet1"`.
 `"Q1: payroll/draft"` is written as `"Q1  payroll draft"`.
 
 ## Grouped and tree exports
@@ -34746,6 +34751,79 @@ backend too. `parseValue` converts a draft; `validate` returns a message or
 `undefined`, synchronously or asynchronously. `validateRow` and `applyEdit` in
 the editing extras support cross-field rules without mutating the original row.
 
+## Use your own component as the editor
+
+For an autocomplete, a colour picker or any control the built-in editors do not
+cover, give the column a `custom` editor. Its `render` returns a component or an
+`ng-template`. A component receives the controls it declares as inputs:
+
+```ts
+import {
+  afterNextRender,
+  Component,
+  ElementRef,
+  inject,
+  input,
+} from "@angular/core";
+import type { ColumnDef, CustomCellEditorCtrl } from "@adapttable/angular";
+
+@Component({
+  selector: "app-swatch-editor",
+  template: `
+    @for (swatch of swatches; track swatch) {
+      <button
+        type="button"
+        [attr.aria-label]="ctrl().label + ': ' + swatch"
+        [attr.aria-pressed]="swatch === draft()"
+        (keydown)="onKey($event)"
+        (click)="pick(swatch)"
+      >
+        {{ swatch }}
+      </button>
+    }
+  `,
+})
+export class SwatchEditor {
+  readonly draft = input.required<string>();
+  readonly ctrl = input.required<CustomCellEditorCtrl>();
+  readonly swatches = ["Red", "Teal", "Gold"];
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  constructor() {
+    afterNextRender(() => {
+      this.ctrl().focusRef(this.host.nativeElement.querySelector("button"));
+    });
+  }
+
+  /** Enter and Space press the button; Escape and Tab stay the table's. */
+  onKey(event: KeyboardEvent): void {
+    if (event.key !== "Enter" && event.key !== " ") {
+      this.ctrl().onKeyDown(event);
+    }
+  }
+
+  pick(swatch: string): void {
+    this.ctrl().setDraft(swatch);
+    this.ctrl().commit();
+  }
+}
+
+export const columns: readonly ColumnDef<{ id: string; colour: string }>[] = [
+  {
+    key: "colour",
+    editable: true,
+    editor: { type: "custom", render: () => SwatchEditor },
+  },
+];
+```
+
+The inputs an editor can declare are `ctrl`, the whole contract, and each of its
+fields: `draft`, `setDraft`, `commit`, `cancel`, `onKeyDown`, `onBlur`,
+`focusRef`, `label`, `error`, `validating`, `errorId` and `conflict`. A template
+receives the same names, with `ctrl` as `let-ctrl`. The table keeps activation,
+validation, the save and the return of focus; the draft is a string, and
+`parseValue` turns it into the stored value.
+
 ## Cell, row and batch commits
 
 Choose the commit boundary that matches the operation:
@@ -36753,8 +36831,10 @@ See [Column groups](./column-groups.md), [Columns](./columns.md),
 # Angular saved views
 
 `savedViews({ storageKey })` adds a toolbar menu that captures and restores
-the table's view under a name. A view contains recognized URL state, such as
-search, sort, filters and layout. It does not copy rows or persist an edit.
+the table's view under a name. A view contains recognized URL state: page, page size,
+search, sort, grouping and filters. The column layout is part of a view when it
+lives in the URL, as [column management](./column-management.md) shows. A view
+does not copy rows or persist an edit.
 
 ```ts
 import { Component } from "@angular/core";
@@ -36807,7 +36887,7 @@ The default list lives in `localStorage` under `storageKey`. `storage: null`
 keeps it in memory. Blocked or absent storage also falls back to memory;
 unreadable or corrupt stored data yields an empty list.
 
-For shared views, provide a `SavedViewsStore` from `@adapttable/core` with
+For shared views, provide a `SavedViewsStore` from `@adapttable/angular` with
 async `list()`, `save(view)` and `remove(name)`. Optional
 `reorder(names)` persists list order. Without it, moving a view changes only
 the current session's order. `store` replaces the local-storage backend.
@@ -37533,7 +37613,7 @@ cancellation signals so the kit's busy/error/retry UI reflects real progress.
 
 The convenience factory fixes the writer to XLSX. For lower-level file building,
 `xlsxWriter` and `buildTableXlsx` are neutral helpers under
-`@adapttable/core/xlsx`; they do not require an Angular renderer. The factory's
+`@adapttable/angular/xlsx`; they do not require an Angular renderer. The factory's
 options deliberately omit a `writer` property.
 
 The export action remains a normal keyboard- and touch-accessible kit control.
@@ -37902,8 +37982,8 @@ Injection functions such as `injectTableData`, `injectPivotUrlState` and
 `injectRowPatchStream` need an Angular injection context, or their documented
 explicit injector option. Do not create a long-lived global injector to retain
 a per-request table. Signal subscriptions, event listeners, measurements and
-transport connections must end with their owner. For a browser-only realtime
-feed, keep it disabled during SSR and enable it after client render.
+transport connections must end with their owner. `injectRowPatchStream` opens
+its connection in the browser only; on the server its status stays `"idle"`.
 
 Loading and error states should be deterministic too. Render the available
 initial page or an honest loading/error state; do not claim that a mounted
@@ -38982,14 +39062,16 @@ or reconcile after a gap. Invalid default-format frames with no valid patches
 leave the row array unchanged. Validate incoming business values and permissions
 at your service boundary; do not let a feed grant new editing rights.
 
-The injector opens the feed as part of its reactive lifecycle. On an SSR route,
-enable a browser-only feed after client render when it should not connect on
-the server, while keeping the initial rows identical for hydration.
+The injector opens the feed as part of its reactive lifecycle, in the browser
+only. A server render opens no connection and its status stays `"idle"`, so keep
+the initial rows identical for hydration.
 
 ## Apply a patch without a stream
 
 `applyRowPatches`, `updateRow`, `insertRow`, `upsertRow`, `removeRow` and
-`rekeyRow` are neutral helpers from `@adapttable/core`. Apply them inside
+`rekeyRow` are neutral helpers from `@adapttable/core`; add that package to your
+application to import them. `applyRowPatches`, `updateRow` and `rekeyRow` also
+come from `@adapttable/angular`. Apply them inside
 `rows.update(...)` for a save response, timer or an existing host socket.
 Updates preserve untouched row objects and no-op patches preserve the array
 reference. Stable keys retain selection and expansion identity; an update to a
@@ -39001,9 +39083,17 @@ build.
 For changed-cell feedback, use `applyRowPatchesWithLog` to obtain `{ rows,
 events }`, call `injectChangedCellFlash({ enabled: true }).mark(events)`, and
 pass the flash reader through `[isCellFlashing]`. The shell stamps `data-flash`
-on matching desktop cells and mobile values. The unstyled kit needs your CSS
-for a visible tint. Reduced-motion preferences suppress the flash, and the
-injector clears timers when destroyed.
+on matching desktop cells and mobile values, and in every kit your stylesheet
+decides what the mark looks like:
+
+```css
+[data-flash] {
+  background-color: color-mix(in srgb, orange 35%, transparent);
+}
+```
+
+A cell stays marked for 1,200 ms, or for `durationMs`. Reduced-motion
+preferences suppress the flash, and the injector clears timers when destroyed.
 
 Keep connection status and failures available as text, not only animation.
 Pause/Resume should be reachable by touch and keyboard. For live updates that
@@ -39241,8 +39331,9 @@ const rowKey = (person: Person) => person.id;
 
 A leaf column's `key` supplies the default accessor and caption. Add `accessor`
 when the value does not come from that property path. Supply stable, unique row
-IDs through `rowKey`. Replace the host's row array to publish changes; the table
-never owns or mutates the data.
+IDs through `rowKey`. To publish changes, replace the host's row array, or keep it
+in a `ref` and `push` to it, `splice` it or assign one of its rows. An array in a
+`shallowRef` has to be replaced. The table never owns or mutates the data.
 
 A row is drawn again when its object changes. To change a row, put a new object
 in its place, or hand the table reactive row objects:
@@ -39256,7 +39347,9 @@ function setScore(id: string, score: number) {
 ```
 
 Writing to a plain row object and handing over a new array that holds the same
-object leaves that row as it was drawn.
+object leaves that row as it was drawn. Writing to a reactive row object redraws
+its cells; the table sorts, filters and groups by the new value once the row or the
+array is replaced.
 
 `selection({ selectedIds, onSelectionChange })` keeps the selected ids in the
 host. To reject a request, leave `selectedIds` unchanged. The same request
@@ -44455,7 +44548,8 @@ once the owning scope is live, and hold their default on the server.
 | Search and sorting  | `pager` defaults to true, and `false` leaves the built-in pager out while the table keeps paging; `search()` from `/search` draws the search field: `searchable` defaults to true; `searchDebounceMs` defaults to the engine's 300ms interval; `searchPlaceholder` overrides the placeholder label. Compose `multiSort()` from `/multi-sort` for shift-key sort levels.                                                                                                                                                                                           |
 | Layout              | `forceMobile`, `mobileBreakpoint` and `sortByOptions` configure `cards()` from `/cards`; `columnLayout`, `defaultColumnLayout`, `columnWidths`. A passed layout's hidden columns, order, pins, widths and names apply with a layout feature: `columnLayout()` from `/column-layout`, or the columns menu, resizing, fitting, collapsible groups, context menu or Saved Views. Compose `columnGroups()` or `collapsibleColumnGroups()` from `/column-groups` to draw group headings; cards honor the resulting visibility. Renaming is `columnMenu({ onRename })`. |
 | Selection           | Compose `selection()` from `/selection`. `selectedIds` controls it; `defaultSelectedIds` starts the table's own selection.                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| Rows                | `onRowClick` activates a row or card; `isCellFlashing` marks changed cells with `data-flash`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Rows                | `onRowClick` activates a row or card; `isCellFlashing` marks changed cells with `data-flash`; `onRowsChange(rows)` hears the rows the table holds whenever they change, first load included; `prefetch(row)` runs when the pointer enters a desktop row, to warm what a click would load; `animate` animates rows and cards as they mount, off by default and skipped under reduced motion.                                                                                                                                                                       |
+| Scrolling           | `maxHeight` bounds the scroll body and keeps the toolbar and pager outside it; `stickyHeader` keeps the header in view, at `stickyTop` pixels from the top of the page or at 0 inside `maxHeight`; `scrollToTopOnChange` (default true) scrolls the page back to the table's top when the search, sort, filters or page change while that top is out of view, `scrollTopGap` pixels (default 8) above it.                                                                                                                                                         |
 | Labels and styling  | `tableLabel`, `labels`, `dir`, `locale`, `classNames`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | Local source status | `isLoading`, `isFetching`, `error`, `refetch`; a supplied source owns its status.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Extensions          | `features?: readonly ComposedFeature<NoInfer<TRow>>[]`. Compose factories from the native feature entries; the row type is inferred from the data/columns contract.                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -44614,6 +44708,17 @@ Additional class hooks land on their corresponding functional elements:
   `loadingCell`, `loadingCards`, `loadingCard`, `loadingLine`.
 - Affordances and announcements: `searchIcon`, `exportSpinner`,
   `gridAnnouncer`, `rowReorderAnnouncer`, `tableStatusAnnouncer`.
+- Filter panel: `filtersAnchor`, `filtersHeader`, `filtersTitle`, `filtersIcon`, `filtersBody`, `filtersFooter`, `filtersClose`, `filtersCount`, `filtersBackdrop`, `filterOptionsLoading`, `filterHeaderTrigger`, `filterHeaderRow`, `filterHeaderCell`, `filterHeaderMenu`.
+- Column menu: `columnMenu`, `columnMenuButton`, `columnMenuPanel`, `columnMenuHeader`, `columnMenuTitle`, `columnMenuSearch`, `columnMenuBulk`, `columnMenuBulkButton`, `columnMenuItem`, `columnMenuGrip`, `columnMenuVisibility`, `columnMenuLabel`, `columnMenuPin`, `columnMenuMore`, `columnMenuSubmenu`, `columnMenuAction`, `columnMenuChoice`, `columnMenuChoiceLabel`, `columnMenuChoiceSelect`, `columnMenuSeparator`, `columnMenuAutoSize`, `columnMenuReset`.
+- Renaming a column: `columnRenameForm`, `columnRenameLabel`, `columnRenameInput`, `columnRenameError`, `columnRenameSave`, `columnRenameCancel`, `columnRenameAnnouncer`, `headerRenameButton`, `headerRenameForm`, `headerRenameLabel`, `headerRenameInput`, `headerRenameError`, `headerRenameSave`, `headerRenameCancel`, `headerRenameAnnouncer`.
+- Bulk actions and selection: `bulkBar`, `bulkCount`, `bulkButton`, `bulkClear`, `bulkError`, `selectAllBanner`, `selectAllText`, `selectAllButton`, `columnSelect`.
+- Commands, context menu and side panel: `commandPalette`, `commandPaletteButton`, `commandInput`, `commandItem`, `commandEmpty`, `contextMenu`, `contextMenuItem`, `contextMenuSeparator`, `sidePanel`, `sidePanelHeader`, `sidePanelTabs`, `sidePanelTab`, `sidePanelBody`, `sidePanelClose`.
+- Export and print: `exportCsvButton`, `exportProgress`, `exportProgressBar`, `exportProgressMessage`, `exportProgressButton`, `exportProgressDownload`, `printButton`.
+- Navigation and status: `fillHandle`, `findBar`, `findInput`, `findButton`, `statusBar`, `statusItem`, `selectionStats`, `densityToggle`, `fullscreenToggle`.
+- Groups and details: `groupCell`, `groupCard`, `groupSelect`, `groupFooterRow`, `groupFooterCell`, `groupMoreRow`, `groupMoreCell`, `expandButton`, `cardDetail`.
+- Grouping panel: `groupingPanel`, `groupingDropZone`, `groupingItem`, `groupingChip`, `groupingChipHandle`, `groupingChipRemove`, `groupingAdd`, `groupingAggregations`, `groupingAggregationItem`, `groupingAggregationOperation`, `groupingAggregationRemove`, `groupingAggregationAdd`, `groupingAggregationsRestore`, `groupingRemoveZone`.
+- Moving rows and virtual windows: `reorderHeader`, `reorderCell`, `rowReorderHandle`, `rowReorderButtons`, `rowReorderUp`, `rowReorderDown`, `virtualSpacer`.
+- Assistant approvals: `agentApproval`, `agentApprovalButton`.
 
 ## Adapter shell and structural Chrome
 

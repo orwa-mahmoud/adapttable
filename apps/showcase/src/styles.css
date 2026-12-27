@@ -2658,3 +2658,10 @@ a {
     display: none;
   }
 }
+
+/* A totals row has a name and a budget. The Angular cells mark it, and what
+   they draw for a person is left out. */
+[data-total-row]:not(adapt-demo-budget, :has(.identity)),
+[data-total-row] > :not(.identity) {
+  display: none !important;
+}

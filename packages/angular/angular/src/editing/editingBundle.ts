@@ -137,6 +137,8 @@ export function editingBundleFor<TRow>(options: {
       ((dirty: DirtyEdits) => void) | undefined,
     injector: options.injector,
   });
+  // One object while the marks stay, whatever is typed in an editor.
+  const marks = computed(() => dirtyMarkerView(tracked(), armed.dirtyMarkers));
   const rowEditIcons = options.featureOptions.rowEditIcons as
     RowEditIcons | undefined;
   const lifecycle = {
@@ -230,7 +232,7 @@ export function editingBundleFor<TRow>(options: {
       state: cellState(),
       validation: validation(),
       saving: saving(),
-      dirty: dirtyMarkerView(tracked(), armed.dirtyMarkers),
+      dirty: marks(),
       rowEditing: rowEditing?.(),
       rowEditIcons,
       batch: batch?.(),

@@ -12,11 +12,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  EnvironmentInjector,
+  inject,
   input,
   type Type,
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
+import { keepFocusOnRevealed } from "../focus/focusNear";
 
 export type {
   GroupMoreButtonProps,
@@ -64,6 +67,9 @@ export class AdaptGroupMoreButtonChrome {
   /** The kit's components for each part. */
   readonly slots = input.required<GroupMoreButtonSlots>();
 
+  /** Outlives this button, which goes with the last page it offers. */
+  private readonly injector = inject(EnvironmentInjector);
+
   protected readonly buttonProps = computed((): GroupMoreButtonSlotProps => {
     const scope = this.scope();
     const remaining = this.remaining();
@@ -76,6 +82,7 @@ export class AdaptGroupMoreButtonChrome {
           ? labels.moreGroups(remaining)
           : labels.moreRowsInGroup(remaining),
       onClick: () => {
+        keepFocusOnRevealed(this.injector);
         onShowMore({ scope, groupKey });
       },
     };

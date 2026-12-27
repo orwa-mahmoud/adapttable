@@ -121,11 +121,13 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                 </button>
               </div>
             }
-            <mat-divider
-              data-adapttable-part="views-divider"
-              class="adapt-material-views-divider"
-              style="margin-block: 8px"
-            />
+            @if (views()?.views()?.length) {
+              <mat-divider
+                data-adapttable-part="views-divider"
+                class="adapt-material-views-divider"
+                style="margin-block: 8px"
+              />
+            }
             @if (errorText(); as text) {
               <p
                 role="alert"

@@ -1,8 +1,8 @@
 import { getDirection } from "@adapttable/i18n";
-import { getLabels } from "@adapttable/i18n/catalog";
 import { useState } from "react";
 
 import type { Locale } from "./people";
+import { getLabels } from "./shared/demoLabels";
 
 /** The page asked the kit provider, not the table props, to own direction and labels. */
 export function librarySettingOnly(): boolean {

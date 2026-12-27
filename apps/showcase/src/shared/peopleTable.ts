@@ -14,7 +14,6 @@ import {
   updateRow,
 } from "@adapttable/core";
 import { type Direction, getDirection } from "@adapttable/i18n";
-import { getLabels } from "@adapttable/i18n/catalog";
 
 import {
   allocationCount,
@@ -43,6 +42,7 @@ import {
   timelineDays,
   utilization,
 } from "../people";
+import { getLabels } from "./demoLabels";
 
 /** How a page presents its tables: language, direction and labels. */
 export interface ShowcasePresentation {

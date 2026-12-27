@@ -13,10 +13,13 @@
  * search over the sort values the record keeps with its sorted rows, then
  * copied in one pass.
  */
-import type { SortableValue } from "../contracts/columns";
 import type { SortLevel } from "../contracts/query";
 import type { RowPatchLog } from "../contracts/rows";
-import { compareSortEntries, compareSortLevel } from "../sort/compare";
+import {
+  compareSortEntries,
+  compareSortLevel,
+  type SortKey,
+} from "../sort/compare";
 import type { IncrementalView, IncrementalViewConfig } from "./incremental";
 import { attachIncrementalView } from "./incrementalView";
 import { rowPatchLogStartsAt } from "./patch";
@@ -155,9 +158,9 @@ export function derivedRecord<TRow>(
 interface SortEntry<TRow> {
   readonly row: TRow;
   /** The first level's value. */
-  readonly value: SortableValue;
+  readonly value: SortKey;
   /** The values of the levels after the first, when there are any. */
-  readonly rest?: readonly SortableValue[];
+  readonly rest?: readonly SortKey[];
   /** Position in the rows the entry was read from, for ties while they sort. */
   readonly index: number;
 }
@@ -166,18 +169,18 @@ interface SortEntry<TRow> {
 function sortReaders<TRow>(
   levels: readonly SortLevel[],
   config: IncrementalViewConfig<TRow>
-): ((row: TRow) => SortableValue)[] {
+): ((row: TRow) => SortKey)[] {
   return levels.map((level) => sortValueReader(level.key, config));
 }
 
 function entryOf<TRow>(
   row: TRow,
   index: number,
-  readers: readonly ((row: TRow) => SortableValue)[]
+  readers: readonly ((row: TRow) => SortKey)[]
 ): SortEntry<TRow> {
   const value = readers[0]!(row);
   if (readers.length === 1) return { row, index, value };
-  const rest: SortableValue[] = [];
+  const rest: SortKey[] = [];
   for (let level = 1; level < readers.length; level++) {
     rest.push(readers[level]!(row));
   }

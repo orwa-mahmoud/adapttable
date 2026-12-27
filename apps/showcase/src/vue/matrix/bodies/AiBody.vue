@@ -19,7 +19,6 @@ import type {
   BatchRowEdit,
   RowPinState,
 } from "@adapttable/core";
-import { getLabels } from "@adapttable/i18n/catalog";
 import type { AgentApprovalPending, TableFeature } from "@adapttable/vue";
 import { computed, shallowRef } from "vue";
 
@@ -64,6 +63,7 @@ import {
   withApprovalOverride,
 } from "../../../shared/aiDemo";
 import { demoTransport, UNSUPPORTED_REPLIES } from "../../../shared/aiScenario";
+import { getLabels } from "../../../shared/demoLabels";
 import { KitTable } from "../KitTable";
 import { vueHref } from "../routes";
 import { useShowcaseKit } from "../showcaseKit";

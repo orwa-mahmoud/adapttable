@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { getLabels } from "@adapttable/i18n/catalog";
 import {
   type CellEdit,
   type ColumnDef,
@@ -19,6 +18,8 @@ import { selection } from "@adapttable/vue-unstyled/selection";
 import { selectionStats, statusBar } from "@adapttable/vue-unstyled/status-bar";
 import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { computed, shallowRef } from "vue";
+
+import { getLabels } from "../../shared/demoLabels";
 interface Row {
   id: string;
   name: string;

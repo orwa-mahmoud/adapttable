@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { getLabels } from "@adapttable/i18n/catalog";
 import {
   type ColumnDef,
   DataTable,
@@ -11,6 +10,7 @@ import { selection } from "@adapttable/vue-unstyled/selection";
 import { computed, shallowRef } from "vue";
 
 import { VUE_NATIVE_BASELINE, VUE_NATIVE_PAGES } from "../../matrix.mjs";
+import { getLabels } from "../shared/demoLabels";
 
 interface Person {
   id: string;

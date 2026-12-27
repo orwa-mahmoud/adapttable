@@ -135,6 +135,67 @@ export function rowEditingTests(
         );
       });
 
+      it.each(["row", "batch"])(
+        "tells a screen reader why a field of a %s was refused",
+        async (unit) => {
+          const refuse = vi.fn();
+          const options = {
+            validateRow: (row: Task) =>
+              row.title === "" ? "A title is required" : undefined,
+          };
+          const settle = await mount([
+            unit === "row"
+              ? rowEditing<Task>(refuse, options)
+              : batchEditing<Task>(refuse, options),
+          ]);
+          if (unit === "row") all("row-edit-begin")[0]!.click();
+          await settle();
+          type(editors()[0]!, "");
+          await settle();
+          one(unit === "row" ? "row-edit-save" : "batch-edit-save").click();
+          await settle();
+          expect(refuse).not.toHaveBeenCalled();
+          await vi.waitFor(() => {
+            expect(editors()[0]!.getAttribute("aria-invalid")).toBe("true");
+          });
+          const message = editors()[0]!
+            .getAttribute("aria-describedby")!
+            .split(" ")
+            .map((id) => document.getElementById(id)?.textContent.trim());
+          expect(message).toContain("A title is required");
+        }
+      );
+
+      it("leaves the focus on the field the reader types in", async () => {
+        const settle = await mount([rowEditing(vi.fn())]);
+        all("row-edit-begin")[0]!.click();
+        await settle();
+        const second = editors()[1]!;
+        second.focus();
+        type(second, "8");
+        await settle();
+        expect(document.activeElement).toBe(second);
+        type(editors()[0]!, "Sail");
+        await settle();
+        expect(document.activeElement).toBe(second);
+      });
+
+      it("holds each cell's own edit button under the field, so the row keeps its size", async () => {
+        const settle = await mount([editing(vi.fn()), rowEditing(vi.fn())]);
+        const idle = all("edit-cell-activate").slice(0, 2);
+        const texts = idle.map((button) => button.textContent.trim());
+        all("row-edit-begin")[0]!.click();
+        await settle();
+        const held = editors().map((field) =>
+          field.closest("td")!.querySelector(kitSelector("edit-cell-activate"))
+        );
+        expect(held.map((button) => button?.textContent.trim())).toEqual(texts);
+        for (const button of held) {
+          const layer = button!.closest<HTMLElement>("[aria-hidden='true']");
+          expect(layer?.style.visibility).toBe("hidden");
+        }
+      });
+
       it("throws the drafts away on cancel", async () => {
         const onRowEdit = vi.fn();
         const settle = await mount([rowEditing(onRowEdit)]);

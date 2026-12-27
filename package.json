@@ -56,7 +56,7 @@
     "node:support:verify": "node scripts/node-support-harness.mjs verify",
     "api:reports": "node scripts/api-reports.mjs --local",
     "api:check": "node scripts/api-reports.mjs",
-    "release:gated": "pnpm run build && pnpm run publint && changeset publish",
+    "release:gated": "pnpm run build && pnpm run publint && node scripts/published-manifests.mjs && changeset publish",
     "check:parts": "node scripts/check-parts-parity.mjs",
     "check:features": "node scripts/check-feature-classification.mjs && node scripts/check-feature-parity.mjs && node scripts/check-feature-typing.mjs",
     "check:boundary": "node scripts/check-framework-boundary.mjs && node scripts/check-boundary-consumers.mjs && node scripts/check-package-split-destinations.mjs && node scripts/check-core-dependencies.mjs && node scripts/check-binding-core-imports.mjs && node scripts/check-core-layering.mjs && node scripts/check-react-feature-boundary.mjs && node scripts/check-removed-paths.mjs",

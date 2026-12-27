@@ -436,23 +436,33 @@
                 [style.box-shadow]="paint?.boxShadow"
               >
                 @let actionsCell = v.actionsCells().get(rowId(entry.row))!;
-                @if (actionsCell.rowEdit; as rowEdit) {
-                  <ng-container
-                    [adaptSlot]="rowEditActionsSlot"
-                    [adaptSlotProps]="rowEdit"
-                    [adaptSlotTable]="v.table"
-                  />
-                }
-                @if (actionsCell.actions.length > 0) {
-                  <ng-container
-                    [ngComponentOutlet]="v.rowActionButtons ?? null"
-                    [ngComponentOutletInputs]="{
-                      view: v,
-                      row: entry.row,
-                      actions: actionsCell.actions,
-                    }"
-                  />
-                }
+                <!-- The buttons stand as far apart as Save and Cancel do. A host's
+                     own actions are laid out by the host. -->
+                <span
+                  [style]="
+                    v.renderRowActions()
+                      ? 'display: contents'
+                      : 'display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; vertical-align: middle'
+                  "
+                >
+                  @if (actionsCell.rowEdit; as rowEdit) {
+                    <ng-container
+                      [adaptSlot]="rowEditActionsSlot"
+                      [adaptSlotProps]="rowEdit"
+                      [adaptSlotTable]="v.table"
+                    />
+                  }
+                  @if (actionsCell.actions.length > 0) {
+                    <ng-container
+                      [ngComponentOutlet]="v.rowActionButtons ?? null"
+                      [ngComponentOutletInputs]="{
+                        view: v,
+                        row: entry.row,
+                        actions: actionsCell.actions,
+                      }"
+                    />
+                  }
+                </span>
               </td>
             }
           </ng-template>

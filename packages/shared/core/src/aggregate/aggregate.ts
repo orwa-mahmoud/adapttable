@@ -91,9 +91,10 @@ export interface AggregateOptions<TRow> {
  * @returns The number, or `undefined` when it is not summable.
  */
 export function toAggregateNumber(
-  value: AggregateOrderedValue
+  value: AggregateOrderedValue | bigint
 ): number | undefined {
   if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "bigint") return Number(value);
   if (typeof value === "string" && value.trim() !== "") {
     const n = Number(value);
     if (Number.isFinite(n)) return n;

@@ -1,5 +1,4 @@
 import { applyRowPatchesWithLog, updateRow } from "@adapttable/core";
-import { getLabels } from "@adapttable/i18n/catalog";
 import {
   type CellProps,
   type ColumnDef,
@@ -18,6 +17,7 @@ import { initialDemoDirection, initialDemoLocale } from "./demoPresentation";
 import { kitClassNames, KitProvider, kitTable } from "./kitProviders";
 import type { FeatureBodyProps } from "./matrix/featureBodies";
 import { useNavHeight } from "./sections";
+import { getLabels } from "./shared/demoLabels";
 import {
   type BigPerson,
   makeBigList,

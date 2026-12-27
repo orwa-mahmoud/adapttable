@@ -65,10 +65,17 @@ describe("parseClipboardTable", () => {
     expect(parseClipboardTable("a\r\nb")).toEqual([["a"], ["b"]]);
   });
 
-  it("keeps what an unterminated quote carries", () => {
-    // A clipboard truncated mid-cell is still worth its content; throwing it
-    // away would lose the whole paste over one missing character.
-    expect(parseClipboardTable('"a\tb')).toEqual([["a\tb"]]);
+  it("keeps the quotes of a cell that only starts with one", () => {
+    // Spreadsheets copy these cells as they are; reading the quote as an
+    // opening one drops it, or takes every later row into the same cell.
+    expect(parseClipboardTable('"Best" buy\tb\nc\td')).toEqual([
+      ['"Best" buy', "b"],
+      ["c", "d"],
+    ]);
+    expect(parseClipboardTable('"abc\tx\r\nrow2\ty')).toEqual([
+      ['"abc', "x"],
+      ["row2", "y"],
+    ]);
   });
 
   it("has nothing to say about empty text", () => {

@@ -9,9 +9,9 @@ import {
   tableAgent,
   useTableAssistant,
 } from "@adapttable/ai-vue";
-import { getLabels } from "@adapttable/i18n/catalog";
 import { computed, shallowRef } from "vue";
 
+import { getLabels } from "../../shared/demoLabels";
 import { workspaceCopy } from "./copy";
 import type { Order } from "./data";
 

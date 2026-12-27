@@ -17,4 +17,4 @@ export const DOCS_VERSIONS = [
 ];
 
 /** The picker's name for the current docs. */
-export const CURRENT_VERSION_LABEL = "v4 (latest)";
+export const CURRENT_VERSION_LABEL = "v6 (latest)";

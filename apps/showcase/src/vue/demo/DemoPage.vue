@@ -400,7 +400,7 @@ function reset(): void {
     /></component>
     <DemoTable v-else :lab="lab" />
     <section class="mx-section">
-      <h2>Explore {{ adapter.label }} features</h2>
+      <h2 class="mx-h2">Explore {{ adapter.label }} features</h2>
       <nav class="mx-rail" aria-label="Vue feature examples">
         <a
           v-for="feature in featuresOf(adapter)"
@@ -411,15 +411,19 @@ function reset(): void {
       </nav>
     </section>
     <MoreExamples :kit-key="adapter.key" />
-    <section class="vue-demo__discovery">
-      <h2>Build a connected workspace</h2>
-      <p>
+    <section class="mx-section vue-demo__discovery">
+      <h2 class="mx-h2">Build a connected workspace</h2>
+      <p class="mx-section__lead">
         Explore an order desk, dispatch planning and revenue review, with shared
         selection and host-owned updates.
       </p>
-      <a :href="vueHref('unstyled/workspace')">Order workspace</a>
-      <a :href="vueHref('unstyled/navigation')">Keyboard navigation and find</a>
-      <a :href="vueHref('unstyled/actions')">Actions and export controls</a>
+      <nav class="mx-rail" aria-label="Vue workspaces">
+        <a :href="vueHref('unstyled/workspace')">Order workspace</a>
+        <a :href="vueHref('unstyled/navigation')"
+          >Keyboard navigation and find</a
+        >
+        <a :href="vueHref('unstyled/actions')">Actions and export controls</a>
+      </nav>
     </section>
   </main>
 </template>

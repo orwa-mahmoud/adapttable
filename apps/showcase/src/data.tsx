@@ -454,7 +454,24 @@ export function makeColumns(
     // rather than in the middle of the set they already know.
     ...(options?.formulas ?? []),
   ];
-  return grouped ? groupPeopleColumns(leaves, locale) : leaves;
+  const drawn = leaves.map((column) => withoutTotals(column, locale));
+  return grouped ? groupPeopleColumns(drawn, locale) : drawn;
+}
+
+/** A column that leaves a totals row blank, but for its name and its budget. */
+function withoutTotals(
+  column: ColumnDef<Person>,
+  locale: Locale
+): ColumnDef<Person> {
+  const { accessor, key } = column;
+  if (!accessor || key === "budget") return column;
+  return {
+    ...column,
+    accessor: (row) => {
+      const name = key === "person" ? personName(row, locale) : "";
+      return row.isTotal ? <strong>{name}</strong> : accessor(row);
+    },
+  };
 }
 
 /**

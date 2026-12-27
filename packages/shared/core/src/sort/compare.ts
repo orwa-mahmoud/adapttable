@@ -2,7 +2,10 @@
 import type { SortableValue, SortDirection } from "../contracts/columns";
 export type { SortLevel } from "../contracts/query";
 
-function sortsLast(value: SortableValue): boolean {
+/** What the table sorts by: a sort value, or a whole number past 2^53. */
+export type SortKey = SortableValue | bigint;
+
+function sortsLast(value: SortKey): boolean {
   return (
     value === null ||
     value === undefined ||
@@ -13,15 +16,19 @@ function sortsLast(value: SortableValue): boolean {
 /**
  * Compare two sortable primitives for ascending order. `null` / `undefined` /
  * `NaN` sort last. Values of one type compare as that type — numbers
- * numerically, booleans false-first, strings locale-aware. Values of different
- * types order by type — booleans, then numbers, then strings — so a column
- * that mixes `10` and `"11"` still has one consistent order.
+ * numerically, bigints among them, booleans false-first, strings
+ * locale-aware. Values of different types order by type — booleans, then
+ * numbers, then strings — so a column that mixes `10` and `"11"` still has one
+ * consistent order.
  *
  * @returns Negative if `a < b`, positive if `a > b`, `0` if equal.
  *
  * @public
  */
-export function compareValues(a: SortableValue, b: SortableValue): number {
+export function compareValues(
+  a: SortableValue | bigint,
+  b: SortableValue | bigint
+): number {
   // Two texts first: they are what most sorts compare.
   if (typeof a === "string" && typeof b === "string") {
     return a === b ? 0 : a.localeCompare(b);
@@ -41,14 +48,23 @@ export function compareValues(a: SortableValue, b: SortableValue): number {
     if (aLast && bLast) return 0;
     return aLast ? 1 : -1;
   }
-  if (a === b) return 0;
-  return typeRank(a) - typeRank(b) || String(a).localeCompare(String(b));
+  return a === b ? 0 : compareKinds(a!, b!);
+}
+
+/** Order two values that are not two texts or two numbers. */
+function compareKinds(
+  a: NonNullable<SortKey>,
+  b: NonNullable<SortKey>
+): number {
+  // Of one type here are two booleans, or numbers with a bigint among them,
+  // which `<` compares exactly.
+  return typeRank(a) - typeRank(b) || Number(a > b) - Number(a < b);
 }
 
 /** Where an orderable value's type sits when two values' types differ. */
-function typeRank(value: SortableValue): number {
+function typeRank(value: SortKey): number {
   if (typeof value === "boolean") return 0;
-  if (typeof value === "number") return 1;
+  if (typeof value === "number" || typeof value === "bigint") return 1;
   return 2;
 }
 
@@ -63,8 +79,8 @@ function typeRank(value: SortableValue): number {
  * @returns Negative if `a` belongs before `b`.
  */
 export function compareSortEntries(
-  a: { value: SortableValue; index: number },
-  b: { value: SortableValue; index: number },
+  a: { value: SortKey; index: number },
+  b: { value: SortKey; index: number },
   direction: SortDirection
 ): number {
   return compareSortLevel(a.value, b.value, direction) ?? a.index - b.index;
@@ -80,8 +96,8 @@ export function compareSortEntries(
  * @returns The ordering, or `undefined` when this level does not decide.
  */
 export function compareSortLevel(
-  a: SortableValue,
-  b: SortableValue,
+  a: SortKey,
+  b: SortKey,
   direction: SortDirection
 ): number | undefined {
   const cmp = compareValues(a, b);

@@ -17,6 +17,7 @@ import {
   inject,
   InjectionToken,
   signal,
+  type Type,
   ViewEncapsulation,
 } from "@angular/core";
 
@@ -52,7 +53,6 @@ import {
   noticeStyle,
 } from "../shared/demoNotice";
 import { SHOWCASE_PRESENTATION } from "./data";
-import { AdaptShowcaseLandingTable, FEATURE_BODIES } from "./featureBodies";
 import { AdaptShowcaseNav } from "./nav";
 import { SHOWCASE_DARK, SHOWCASE_KIT } from "./showcaseKit";
 import { AdaptShowcaseWordmark } from "./wordmark";
@@ -81,6 +81,8 @@ export { AdaptShowcaseWordmark } from "./wordmark";
 export interface MatrixPageContext {
   readonly route: MatrixRoute;
   readonly root: string;
+  /** The demo the page shows. */
+  readonly body: Type<unknown>;
 }
 
 /** The page the entry resolved from the served markup. */
@@ -197,15 +199,8 @@ export class AdaptShowcaseMatrixPage {
     return feature ? feature.notes[this.adapter().key] : undefined;
   });
 
-  readonly body = computed(() => {
-    const feature = this.feature();
-    if (!feature) return AdaptShowcaseLandingTable;
-    const body = FEATURE_BODIES[feature.slug];
-    if (!body) {
-      throw new Error(`No Angular demo body for feature "${feature.slug}"`);
-    }
-    return body;
-  });
+  /** The demo under the seam, loaded by the entry before the page starts. */
+  readonly body = signal(this.page.body).asReadonly();
 
   private copyTimer: number | undefined;
 

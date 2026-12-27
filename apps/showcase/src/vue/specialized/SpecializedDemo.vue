@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { getLabels } from "@adapttable/i18n/catalog";
 import {
   buildFormulaColumns,
   useFormulaUrlState,
@@ -21,6 +20,8 @@ import { rowReorder } from "@adapttable/vue-unstyled/row-reorder";
 import { search } from "@adapttable/vue-unstyled/search";
 import { virtualize } from "@adapttable/vue-unstyled/virtualize";
 import { computed, h, shallowRef } from "vue";
+
+import { getLabels } from "../../shared/demoLabels";
 interface Sale {
   id: string;
   team: string;
