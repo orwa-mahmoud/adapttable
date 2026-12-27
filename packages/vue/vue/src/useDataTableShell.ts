@@ -86,6 +86,7 @@ import {
   renderFeatureSlot,
 } from "./features/tableFeature";
 import { FILTERS_PANEL, renderToolbarEntries } from "./features/toolbarEntries";
+import { unappliedDefaults } from "./features/unappliedDefaults";
 import { useDefaultWindowFeatures } from "./features/useDefaultWindow";
 import { useFirstScreenful } from "./features/useFirstScreenful";
 import { createFeatureState, provideFeatureState } from "./featureState";
@@ -580,6 +581,7 @@ export function useDataTableShell<TRow>(
     if (!composes("grouping", "grouping-panel"))
       devWarn(() => missingGrouping(source.value));
     devWarn(() => missingFilters(resolved.value, table.allColumns.value));
+    devWarn(() => unappliedDefaults(resolved.value));
     devWarn(() => missingFigures(resolved.value, slotFills.value));
   });
   const mergedActions = computed(() =>

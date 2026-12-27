@@ -50,7 +50,7 @@ export interface PaginationFooterProps {
   readonly limit: number;
   /** The table's own page size, which `pageSizeOptions` already holds. */
   readonly defaultLimit?: number;
-  /** The page sizes to offer. */
+  /** The page sizes to offer; none of them leaves the choice out. */
   readonly pageSizeOptions: readonly number[];
   /** Rows in the whole matching set; omitted when the source cannot count, which hides the range. */
   readonly total?: number;
@@ -142,23 +142,25 @@ export function renderPaginationFooter(
     onVnodeUpdated: ({ el }: VNode) => keepFocus(el, page),
   };
   return h("div", footer, [
-    h("div", { style: ROW_STYLE }, [
-      h("span", { style: { whiteSpace: "nowrap" } }, labels.rowsPerPage),
-      controls.Select({
-        attrs: {
-          "aria-label": labels.rowsPerPage,
-          "data-adapttable-part": "rows-per-page",
-          class: names.rowsPerPage,
-        },
-        label: labels.rowsPerPage,
-        value: String(props.limit),
-        options: sizes.map((size) => ({
-          value: String(size),
-          label: String(size),
-        })),
-        onChange: (value) => props.onLimitChange(Number(value)),
-      }),
-    ]),
+    sizes.length === 0
+      ? null
+      : h("div", { style: ROW_STYLE }, [
+          h("span", { style: { whiteSpace: "nowrap" } }, labels.rowsPerPage),
+          controls.Select({
+            attrs: {
+              "aria-label": labels.rowsPerPage,
+              "data-adapttable-part": "rows-per-page",
+              class: names.rowsPerPage,
+            },
+            label: labels.rowsPerPage,
+            value: String(props.limit),
+            options: sizes.map((size) => ({
+              value: String(size),
+              label: String(size),
+            })),
+            onChange: (value) => props.onLimitChange(Number(value)),
+          }),
+        ]),
     props.total === undefined
       ? null
       : h(

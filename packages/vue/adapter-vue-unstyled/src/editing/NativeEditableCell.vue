@@ -76,9 +76,26 @@ const controls: EditableCellChromeSlots<TRow> = {
             );
           },
         },
-        control.controller.selectOptions.map((option) =>
-          h("option", { value: option.value, key: option.value }, option.label)
-        )
+        [
+          // A draft that is none of the choices is still what the cell holds.
+          multiple ||
+          control.controller.selectOptions.some(
+            (option) => option.value === control.controller.draft
+          )
+            ? null
+            : h(
+                "option",
+                { value: control.controller.draft, hidden: true },
+                control.controller.draft
+              ),
+          ...control.controller.selectOptions.map((option) =>
+            h(
+              "option",
+              { value: option.value, key: option.value },
+              option.label
+            )
+          ),
+        ]
       );
     }
     const type = editor === "boolean" ? "checkbox" : editorInputType(editor);

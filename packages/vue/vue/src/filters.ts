@@ -213,8 +213,10 @@ export interface FiltersOptions {
   /** Include the optional advanced AND/OR builder using the adapter's Tree slot. */
   readonly tree?: boolean;
   /**
-   * Draw the per-field form in the panel. Default on; `false` leaves only
-   * the AND/OR builder there, opened.
+   * Draw the per-field form in the panel. Default on, except beside
+   * `headerFilters()` while the table draws header cells, which then hold the
+   * fields. `false` leaves only the AND/OR builder there, opened; `true` keeps
+   * the fields in the panel everywhere.
    */
   readonly fields?: boolean;
   /** Chips for state the app keeps itself, drawn with the filter chips. */

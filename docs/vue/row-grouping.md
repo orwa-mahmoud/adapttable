@@ -126,6 +126,12 @@ slots and renders either the desktop or mobile group structure.
 `mountGrouping(context: FeatureMountContext<TRow>): void` is the binding's
 scope-owned model installer; use `grouping()` for ordinary table composition.
 
+### A grouped table is one page
+
+While the table is grouped it renders every filtered row, whatever the page
+size: the footer counts them all, the page-size choice is left out, and
+select-all selects the rows that are shown. Ungrouping returns to pages.
+
 ### Visible rows and loaded rows
 
 `TableRowInventory<TRow>` distinguishes `visibleRows` from `loadedRows`.

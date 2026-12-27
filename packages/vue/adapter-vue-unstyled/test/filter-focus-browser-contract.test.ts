@@ -219,9 +219,10 @@ describe("native filter browser focus contract", () => {
     clear.click();
     await tick();
     expect(clear.disabled).toBe(true);
-    // jsdom keeps disabled controls focused; Chromium blurs them to body.
-    blurDisabledControl(clear);
-    expect(document.activeElement).toBe(document.body);
+    // The panel keeps the focus: Done takes it as Clear turns off.
+    expect(document.activeElement).toBe(
+      find(document.body, part("filters-done"))
+    );
     escape();
     await tick();
     expect(document.body.querySelector(part("filters-panel"))).toBeNull();

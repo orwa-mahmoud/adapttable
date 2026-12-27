@@ -42,17 +42,25 @@ function isLost(held: Element): boolean {
  *
  * @param held - What held the focus as it was pressed.
  * @param next - Moves the focus on. False while there is nowhere to go yet.
+ * @param within - Focus that moves inside it has not gone elsewhere: a menu
+ *   passes it between its items and its button as it closes.
  */
-export function holdFocus(held: Element | null, next: () => boolean): void {
+export function holdFocus(
+  held: Element | null,
+  next: () => boolean,
+  within?: Element
+): void {
   release?.();
   if (!(held instanceof HTMLElement)) return;
   const page = held.ownerDocument;
   if (held === page.body) return;
   const elsewhere = (event: Event): void => {
     // Printing goes through a frame that takes the focus and leaves.
-    if (event.target === held || event.target instanceof HTMLIFrameElement)
-      if (event.type !== "pointerdown") return;
-    stop();
+    const stays =
+      event.target === held ||
+      event.target instanceof HTMLIFrameElement ||
+      (event.target instanceof Node && within?.contains(event.target));
+    if (event.type === "pointerdown" || !stays) stop();
   };
   const find = (): void => {
     if (!isLost(held)) return;
@@ -92,7 +100,7 @@ function focusIn(
 
 /** Everything Tab reaches, and what may hold a group of such controls. */
 const REACHED =
-  'a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])';
+  'a[href],button,summary,input,select,textarea,[tabindex]:not([tabindex="-1"])';
 const SURFACE = `dialog,[role="dialog"],${TABLE}`;
 
 /** Focus one control, when it is there and takes it. */
@@ -204,6 +212,23 @@ export function holdRowFocus(controls: readonly string[]): void {
 }
 
 const ACTION = part("action-button");
+const MENU = part("row-actions-trigger");
+
+/**
+ * The control of a row an action was pressed on. A menu may draw its items
+ * outside the row, so there it is the button that opened the menu, which is
+ * also where a closing menu returns the focus.
+ */
+function actionControl(): Element | null {
+  const held = document.activeElement;
+  const opener =
+    held?.closest(MENU) ??
+    held?.closest("[data-row-id]")?.querySelector(MENU) ??
+    document.querySelector(`${MENU}[aria-expanded="true"]`);
+  if (!opener) return held;
+  if (opener.matches(REACHED)) return opener;
+  return opener.querySelector(REACHED);
+}
 
 /**
  * Remember which action of which row was pressed. Its question may take the
@@ -213,8 +238,8 @@ const ACTION = part("action-button");
  *   same action of the row now in its place.
  */
 export function rememberRowAction(): () => void {
-  const held = document.activeElement;
-  const pressed = held?.closest(ACTION);
+  const held = actionControl();
+  const pressed = held?.closest(`${ACTION},${MENU}`);
   const row = pressed?.closest("[data-row-id]") ?? null;
   const table = row?.closest(TABLE) ?? null;
   if (!row || !pressed) return () => undefined;
@@ -222,19 +247,23 @@ export function rememberRowAction(): () => void {
   const rowIndex = rowsOf(table).indexOf(row);
   const index = [...row.querySelectorAll(ACTION)].indexOf(pressed);
   return () => {
-    holdFocus(held, () => {
-      // Turned off, but there: the host is still at work.
-      if (held?.isConnected) return false;
-      const rows = rowsOf(table);
-      const place =
-        rows.find((candidate) => idOf(candidate) === id) ??
-        rows[Math.min(rowIndex, rows.length - 1)];
-      return focusAfterRemoval({
-        root: place ?? table,
-        control: ACTION,
-        index,
-        otherwise: [part("row-actions-trigger"), ANY],
-      });
-    });
+    holdFocus(
+      held,
+      () => {
+        // Turned off, but there: the host is still at work.
+        if (held?.isConnected) return false;
+        const rows = rowsOf(table);
+        const place =
+          rows.find((candidate) => idOf(candidate) === id) ??
+          rows[Math.min(rowIndex, rows.length - 1)];
+        return focusAfterRemoval({
+          root: place ?? table,
+          control: ACTION,
+          index: Math.max(index, 0),
+          otherwise: [MENU, ANY],
+        });
+      },
+      row
+    );
   };
 }

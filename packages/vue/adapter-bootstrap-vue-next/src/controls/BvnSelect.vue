@@ -20,6 +20,10 @@ const field = computed((): HTMLSelectElement | null => {
 const options = computed(() =>
   props.options.map((option) => ({ value: option.value, text: option.label }))
 );
+/** The value is none of the choices, so the list says what the control holds. */
+const unlisted = computed(() =>
+  props.options.every((option) => option.value !== props.value)
+);
 /**
  * The host owns the value. A native select keeps the option the user picked,
  * so it is set back to the value the host still holds once the host has had
@@ -50,5 +54,9 @@ defineExpose({ focus, blur: () => field.value?.blur() });
     :disabled="disabled"
     size="sm"
     @update:model-value="change"
-  />
+  >
+    <template v-if="unlisted" #first>
+      <option :value="props.value" hidden>{{ props.value }}</option>
+    </template>
+  </BFormSelect>
 </template>

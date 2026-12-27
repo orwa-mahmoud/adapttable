@@ -11,9 +11,10 @@ import {
   type SavedViewsPanelSlots as NeutralPanelSlots,
 } from "@adapttable/core/binding";
 import {
+  cloneVNode,
   defineComponent,
-  Fragment,
   h,
+  isVNode,
   onScopeDispose,
   type PropType,
   type VNodeChild,
@@ -224,10 +225,11 @@ export const SavedViewsPanelChrome = /*#__PURE__*/ defineComponent(
             `AdaptTable: required adapter control slot "SavedViewsPanel.${key}" is missing.`
           );
       const children: VNodeChild[] = props.views.length
-        ? props.views.map((view, index) =>
+        ? props.views.map((view, index) => {
+            const row = rowFor(view, index);
             // Named, so a view that moves takes its own row along.
-            h(Fragment, { key: view.name }, [rowFor(view, index)])
-          )
+            return isVNode(row) ? cloneVNode(row, { key: view.name }) : row;
+          })
         : [controls.Empty({ message: labels.savedViews })];
       const errorText = savedViewsErrorText(props.error, labels);
       if (errorText !== undefined)

@@ -14,7 +14,7 @@ import {
   type selection,
   type undoRedoButtons,
 } from "@adapttable/vue/features";
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 
 import { find, mountTable, part, settle, type VueKitTable } from "./harness";
 
@@ -134,6 +134,35 @@ export function focusKeptTests(
       asked?.onConfirm();
       await change({ data: rows });
       expect(focused()).toEqual({ part: "action-button", row: "bea" });
+    });
+
+    it("goes to the next row's menu once a delete from the menu took its row", async () => {
+      let rows = ROWS;
+      const { root, change, press } = await mount({
+        rowActionsLayout: "menu",
+        confirm: (request: ConfirmRequest) => request.onConfirm(),
+        features: [
+          kit.rowActions<Row>([], {
+            onDuplicateRow: () => undefined,
+            onDeleteRow: (row) => {
+              rows = rows.filter((other) => other.id !== row.id);
+            },
+          }),
+        ],
+      });
+      await press(inRow(root, "ada", "row-actions-trigger"));
+      const item = await vi.waitFor(() => {
+        const found = [
+          ...document.querySelectorAll<HTMLElement>(part("action-button")),
+        ].find((element) => /delete/i.test(element.outerHTML));
+        if (!found) throw new Error("The menu has no Delete");
+        return found;
+      });
+      item.focus();
+      item.click();
+      await settle();
+      await change({ data: rows });
+      expect(focused().row).toBe("bea");
     });
 
     it("goes to Redo once nothing is left to undo, and back", async () => {
