@@ -17,6 +17,7 @@ import {
   AGENT_APPROVAL_STATE,
   AGENT_PROGRESS_STATE,
   AGENT_VIEW_STATE,
+  type AgentApprovalPending,
 } from "@adapttable/angular/adapter";
 import { isPlatformBrowser } from "@angular/common";
 import {
@@ -123,7 +124,7 @@ export function injectTableAssistant(
     const state = snapshot();
     return {
       ...tableAssistantFields(state, store),
-      approval: approval() ?? null,
+      approval: approval() ?? (state.approval as AgentApprovalPending | null),
       open: readMaybe(options).open ?? uncontrolledOpen(),
       setOpen,
     };

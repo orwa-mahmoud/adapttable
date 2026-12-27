@@ -216,26 +216,30 @@ export class AdaptTableAssistantChrome {
       onAnswer: message.question ? props.assistant.answer : undefined,
     }));
   });
+  /**
+   * The write waiting on the reader: the one the host passes, else the one the
+   * assistant read from the table behind its session.
+   */
+  protected readonly approval = computed(
+    (): AgentApprovalPending | null =>
+      this.props().approval ?? this.props().assistant.approval ?? null
+  );
   protected readonly working = computed(
     () =>
       Boolean(this.props().assistant.busy) &&
       !assistantQuestion(this.messages()) &&
-      !this.props().approval
+      !this.approval()
   );
   protected readonly widgetApproval = computed(
     (): AgentApprovalPending | null =>
-      this.props().approval?.presentation === "widget"
-        ? (this.props().approval ?? null)
-        : null
+      this.approval()?.presentation === "widget" ? this.approval() : null
   );
   protected readonly review = computed(() =>
     approvalReview(this.widgetApproval(), this.props().labels)
   );
   protected readonly modalReview = computed(() =>
     approvalReview(
-      this.props().approval?.presentation === "modal"
-        ? (this.props().approval ?? null)
-        : null,
+      this.approval()?.presentation === "modal" ? this.approval() : null,
       this.props().labels
     )
   );
@@ -248,7 +252,7 @@ export class AdaptTableAssistantChrome {
   protected readonly modalSheet = computed(() => {
     const review = this.modalReview();
     const children = this.modalContent();
-    const approval = this.props().approval;
+    const approval = this.approval();
     return review && children && approval
       ? {
           label: review.summary,
@@ -269,10 +273,7 @@ export class AdaptTableAssistantChrome {
   );
   protected readonly launcherButton = computed(
     (): TableAssistantButtonProps => ({
-      label: assistantLauncherName(
-        this.props().labels,
-        !!this.props().approval
-      ),
+      label: assistantLauncherName(this.props().labels, !!this.approval()),
       part: "assistant-launcher",
       variant: "subtle",
       iconOnly: true,

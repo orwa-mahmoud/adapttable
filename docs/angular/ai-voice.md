@@ -112,9 +112,9 @@ usable answer has the code `request-failed`, a refused undo `undo-failed`; recei
 report actual table outcomes. Suggestions are filtered against capabilities the table
 currently offers. `clear()` refuses while a turn is in flight.
 
-For a panel outside the table, wire approval and view bridge values from the
-agent integration; also wire revocable always-allow state when that policy is
-enabled. Controlled `messages` with `onMessagesChange` let the host persist a
+A panel outside the table needs the session alone. The write waiting for the
+reader, progress, the live view and "always allow" come from the table behind
+it. Controlled `messages` with `onMessagesChange` let the host persist a
 conversation. Durable recovery uses `onDetach` and `resumeHandle`; merely
 rendering the panel does not preserve work across a reload.
 
