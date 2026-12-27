@@ -250,6 +250,13 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+/* A row's action buttons stand apart. Edit controls take a line of their own. */
+.adapttable-vue-unstyled
+  [data-adapttable-part="actions-cell"]
+  > :not([data-adapttable-part="row-edit-actions"])
+  + * {
+  margin-inline-start: 0.25rem;
+}
 /* Save and Cancel stand apart, in a row, a card and the batch bar. */
 .adapttable-vue-unstyled
   :is(
