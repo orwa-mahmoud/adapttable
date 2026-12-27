@@ -738,6 +738,7 @@
   font-size: var(--fs-small);
   font-weight: 550;
   color: var(--ink-2);
+  text-decoration: none;
   transition:
     color var(--dur-state) var(--ease),
     border-color var(--dur-state) var(--ease),

@@ -59,6 +59,17 @@
 .vue-demo .mx-demo__body {
   padding: 0;
 }
+/* These kits draw a table with no frame and no gutter of its own, so the
+   page's frame gives them one. */
+.vue-demo
+  .mx-demo:is(
+    [data-adapter="naive-ui"],
+    [data-adapter="quasar"],
+    [data-adapter="shadcn-vue"]
+  )
+  .mx-demo__body {
+  padding: var(--sp-4);
+}
 .vue-demo__dialog {
   inline-size: min(28rem, calc(100vw - 2rem));
   max-block-size: calc(100dvh - 2rem);
@@ -92,10 +103,8 @@
   background: var(--page-surface);
   min-block-size: 44px;
 }
-.vue-demo__discovery a {
-  display: inline-block;
-  margin-inline-end: 1rem;
-  padding-block: 0.5rem;
+.vue-demo .mx-section > .mx-rail {
+  margin-block-start: var(--sp-4);
 }
 @media (max-width: 600px) {
   .vue-demo__install code {

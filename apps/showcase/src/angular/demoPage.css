@@ -117,15 +117,25 @@ adapt-showcase-demo-page *::after {
   border-radius: 12px;
   overflow: visible;
 }
+/* These kits draw a table with no frame and no gutter of its own, so the
+   page's card gives them one. */
+.angular-demo
+  .demo-surface:is(
+    [data-angular-kit="ng-bootstrap"],
+    [data-angular-kit="ngx-bootstrap"]
+  ) {
+  padding: 14px;
+}
+/* A browser draws a light track under a dark accent. */
+.demo-surface[data-angular-kit="angular-cdk"][data-bs-theme="dark"] progress {
+  accent-color: #8ea2ff;
+}
 @media (max-width: 920px) {
   .angular-kits {
     display: flex;
   }
 }
 @media (max-width: 700px) {
-  .angular-demo .demo-surface {
-    padding: 0;
-  }
   .angular-options {
     padding: 12px;
   }
