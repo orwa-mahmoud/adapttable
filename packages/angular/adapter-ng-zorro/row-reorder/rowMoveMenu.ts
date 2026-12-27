@@ -167,7 +167,7 @@ export class AdaptRowMoveMenu {
     effect((onCleanup) => {
       if (!this.open()) return;
       const onDown = (event: MouseEvent): void => {
-        const target = event.target as Node | null;
+        const target = (event.composedPath()[0] ?? null) as Node | null;
         if (
           this.root()?.nativeElement.contains(target) ||
           this.panel()?.nativeElement.contains(target)

@@ -16,8 +16,13 @@ export function closeOnKeyboardClick(
 ): void {
   effect((onCleanup) => {
     if (!open()) return;
-    const clicked = ({ detail, target }: MouseEvent): void => {
-      if (detail !== 0 || !(target instanceof Node) || !target.isConnected)
+    const clicked = (event: MouseEvent): void => {
+      const target = event.composedPath()[0];
+      if (
+        event.detail !== 0 ||
+        !(target instanceof Node) ||
+        !target.isConnected
+      )
         return;
       if (!inside().some((element) => element?.contains(target))) close();
     };

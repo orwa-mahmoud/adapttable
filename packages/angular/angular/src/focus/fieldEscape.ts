@@ -34,7 +34,7 @@ export class AdaptFieldEscape {
       const view = field.ownerDocument.defaultView;
       if (!view) return;
       const take = (event: KeyboardEvent): void => {
-        if (event.key !== "Escape" || event.target !== field) return;
+        if (event.key !== "Escape" || event.composedPath()[0] !== field) return;
         if (isComposingKey(event)) {
           event.stopImmediatePropagation();
           return;

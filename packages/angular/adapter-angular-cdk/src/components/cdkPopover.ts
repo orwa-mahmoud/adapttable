@@ -115,10 +115,8 @@ export class AdaptCdkPopover {
       ?.focus();
   }
   protected outside(event: MouseEvent): void {
-    if (
-      event.target instanceof Node &&
-      this.anchor().nativeElement.contains(event.target)
-    )
+    const target = event.composedPath()[0];
+    if (target instanceof Node && this.anchor().nativeElement.contains(target))
       return;
     this.close();
   }

@@ -19,12 +19,19 @@ const AROUND =
 const partSelector = (name: string): string =>
   `[data-adapttable-part="${name}"]`;
 
+/** What holds the focus; inside a shadow root, the element and not its host. */
+function focusedElement(): Element | null {
+  let held = document.activeElement;
+  while (held?.shadowRoot?.activeElement) held = held.shadowRoot.activeElement;
+  return held;
+}
+
 /**
  * Whether something on the page holds focus. A button that is disabled does
  * not: the browser is about to take the focus off it.
  */
 function isHeld(): boolean {
-  const held = document.activeElement;
+  const held = focusedElement();
   return (
     held !== null &&
     held !== document.body &&
@@ -64,7 +71,7 @@ function focusPlace(group: Element, at: number): boolean {
  * @public
  */
 export function keepFocusNear(part: string, injector: Injector): void {
-  const pressed = document.activeElement;
+  const pressed = focusedElement();
   const group = pressed?.closest(partSelector(part));
   if (!pressed || !group) return;
   const around = group.closest(AROUND) ?? document;
@@ -129,7 +136,7 @@ export interface FocusOrigin {
 
 /** Remember what holds the focus as something opens over it. */
 export function focusOrigin(): FocusOrigin | undefined {
-  const element = document.activeElement;
+  const element = focusedElement();
   if (!(element instanceof HTMLElement) || element === document.body)
     return undefined;
   const panel = element.closest('[role="dialog"],[role="menu"]');
@@ -174,7 +181,7 @@ export function returnFocus({ element, places, trigger }: FocusOrigin): void {
  * @param injector - The caller's injector, whose next drawing is waited for.
  */
 export function keepFocusBeside(injector: Injector): void {
-  const pressed = document.activeElement;
+  const pressed = focusedElement();
   if (!pressed || pressed === document.body) return;
   const places = placesOf(pressed);
   afterNextRender(
@@ -211,7 +218,7 @@ export function keepingBusyFocus(
     { injector }
   );
   return () => {
-    const pressed = document.activeElement;
+    const pressed = focusedElement();
     if (!pressed || pressed === document.body) return;
     const places = placesOf(pressed);
     resume = () => {
@@ -238,7 +245,7 @@ export function keepFocusOnMoved(
   step: -1 | 1,
   injector: Injector
 ): void {
-  const pressed = document.activeElement;
+  const pressed = focusedElement();
   const own = partSelector(part);
   const moved = pressed?.closest(own);
   const around = moved?.closest(partSelector(list));
@@ -254,7 +261,7 @@ export function keepFocusOnMoved(
   const fromEnd = before.length - at;
   afterNextRender(
     () => {
-      if (isHeld() && document.activeElement !== pressed) return;
+      if (isHeld() && focusedElement() !== pressed) return;
       const buttons = buttonsOf(around.querySelectorAll(own)[place]);
       const same = step === -1 ? at : buttons.length - fromEnd;
       [buttons[same], buttons[same - step], ...buttons]
@@ -287,7 +294,7 @@ export function keepHeldFocus(
   effect(
     () => {
       drawn();
-      const element = root()?.ownerDocument.activeElement;
+      const element = focusedElement();
       held =
         element instanceof HTMLElement &&
         element.closest("[data-row-id]") &&
@@ -326,7 +333,7 @@ const ROW_CONTROLS = [
  * @param injector - The caller's injector, whose next drawing is waited for.
  */
 export function keepRowFocus(injector: Injector): void {
-  const row = document.activeElement?.closest("[data-row-id]");
+  const row = focusedElement()?.closest("[data-row-id]");
   if (!row) return;
   afterNextRender(
     () => {
@@ -382,7 +389,7 @@ const BODY_ENTRY = `tbody > *,${partSelector("cards")} > *`;
  * @param injector - The caller's injector, whose next drawing is waited for.
  */
 export function keepFocusOnRevealed(injector: Injector): void {
-  const entry = document.activeElement?.closest(BODY_ENTRY);
+  const entry = focusedElement()?.closest(BODY_ENTRY);
   const list = entry?.parentElement;
   if (!entry || !list) return;
   const at = [...list.children].indexOf(entry);

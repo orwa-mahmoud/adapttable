@@ -3,7 +3,7 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import { Component, input } from "@angular/core";
+import { Component, input, ViewEncapsulation } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect, vi } from "vitest";
 
@@ -62,6 +62,27 @@ export function panelFocusTests(
     })
     class Host {
       readonly features = input<readonly AdaptTableFeature[]>([]);
+      readonly data = ROWS;
+      readonly columns = COLUMNS;
+      readonly rowKey = (row: Row) => row.id;
+    }
+
+    /** A table inside a web component, whose events the page sees as its own. */
+    @Component({
+      imports: [AdaptDataTable],
+      encapsulation: ViewEncapsulation.ShadowDom,
+      template: `
+        <adapt-data-table
+          [data]="data"
+          [columns]="columns"
+          [rowKey]="rowKey"
+          [forceMobile]="false"
+          [features]="features"
+        />
+      `,
+    })
+    class ShadowHost {
+      readonly features = [filters([...FILTERS]), savedViews({})];
       readonly data = ROWS;
       readonly columns = COLUMNS;
       readonly rowKey = (row: Row) => row.id;
@@ -209,6 +230,43 @@ export function panelFocusTests(
           expect(focused() === button || panel?.contains(focused())).toBe(true);
         });
       });
+
+      // jsdom fails on the `:focus` Taiga UI asks its fields for there.
+      if (kit.name !== "taiga-ui")
+        it("keeps a panel open for a press inside it, in a shadow root", async () => {
+          const fixture = TestBed.createComponent(ShadowHost);
+          const host = fixture.nativeElement as HTMLElement;
+          document.body.append(host);
+          fixture.autoDetectChanges();
+          await fixture.whenStable();
+          const inTable = host.shadowRoot!;
+          // A kit draws its panels in the table, or in its library's own layer.
+          const find = (name: string) =>
+            all(name, inTable)[0] ?? all(name, document)[0];
+          const press = async (element: HTMLElement) => {
+            for (const type of ["mousedown", "mouseup", "click"])
+              element.dispatchEvent(
+                new MouseEvent(type, {
+                  bubbles: true,
+                  cancelable: true,
+                  composed: true,
+                  detail: 1,
+                })
+              );
+            await fixture.whenStable();
+          };
+          for (const [button, field] of [
+            ["filters-button", "filter-input"],
+            ["views-button", "views-input"],
+          ] as const) {
+            await press(find(button)!);
+            await vi.waitFor(() => {
+              expect(find(field)).toBeDefined();
+            });
+            await press(find(field)!);
+            expect(find(field)).toBeDefined();
+          }
+        });
 
       it("reaches a header filter from its funnel", async () => {
         const press = await mount([filters([...FILTERS]), headerFilters()]);

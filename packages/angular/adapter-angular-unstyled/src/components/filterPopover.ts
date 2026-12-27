@@ -113,8 +113,8 @@ export class AdaptFilterPopover {
       const { open, onClose } = this.props();
       if (!open) return;
       const onClick = (event: MouseEvent): void => {
-        const target = event.target as Node;
-        if (!document.contains(target)) return;
+        const target = event.composedPath()[0] as Node;
+        if (!target.isConnected) return;
         if (this.anchor().nativeElement.contains(target)) return;
         const card = this.card()?.nativeElement;
         if (card?.contains(target) || card?.contains(document.activeElement)) {

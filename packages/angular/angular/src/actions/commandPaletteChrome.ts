@@ -210,7 +210,7 @@ export class AdaptCommandPaletteChrome {
       this.opener ??= focusOrigin();
       const onDown = (event: PointerEvent) => {
         const node = this.surfaceBounds();
-        if (node && !node.contains(event.target as Node)) this.onClose()();
+        if (node && !event.composedPath().includes(node)) this.onClose()();
       };
       document.addEventListener("pointerdown", onDown);
       onCleanup(() => {

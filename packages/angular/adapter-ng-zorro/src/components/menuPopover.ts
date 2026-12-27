@@ -62,10 +62,12 @@ export function menuPopover(
       // A press, or a click of the keyboard's that no press comes before:
       // another menu opened by Enter takes this one's place.
       const onDown = (event: MouseEvent): void => {
+        // In a shadow root the page sees the host as the target.
+        const target = event.composedPath()[0] as Node;
         if (
-          !(event.target as Node).isConnected ||
-          overlayContains(elements.root(), event.target) ||
-          overlayContains(elements.panel(), event.target)
+          !target.isConnected ||
+          overlayContains(elements.root(), target) ||
+          overlayContains(elements.panel(), target)
         )
           return;
         close();
