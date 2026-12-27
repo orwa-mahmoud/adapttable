@@ -640,7 +640,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         options.onOpenChange(null);
       },
       side: options.side ?? this.sidePanelSide(),
-      labels: this.labels(),
+      labels: this.view()?.table.labels(),
     };
   });
   /** The composed features that cannot run, each with what to tell the reader. */

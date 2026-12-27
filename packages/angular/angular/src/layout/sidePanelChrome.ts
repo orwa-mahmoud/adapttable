@@ -155,6 +155,8 @@ export class AdaptSidePanelLayout {
   protected readonly viewBody = computed(() => this.published?.()?.() ?? null);
 }
 
+let nextPanelId = 0;
+
 /**
  * Renders the side panel, or nothing when there is nothing to show.
  *
@@ -228,13 +230,15 @@ export class AdaptSidePanelChrome {
   readonly side = input<SidePanelSide | undefined>("end");
   /** Labels; gaps fall back to English. */
   readonly labels = input<TableLabels | undefined>(undefined);
-  /** A unique id root, so two tables on a page do not collide. */
+  /** The id root. Each panel has one of its own, so two do not collide. */
   readonly idPrefix = input<string | undefined>(undefined);
   /** A kit's own class for the frame. */
   readonly className = input<string | undefined>(undefined);
   /** The kit's frame, tabs and close control. */
   readonly slots = input.required<SidePanelSlots>();
 
+  private readonly ownPrefix = `${DEFAULT_SIDE_PANEL_ID_PREFIX}-${String(nextPanelId++)}`;
+  private readonly prefix = computed(() => this.idPrefix() ?? this.ownPrefix);
   private readonly headerTpl = viewChild<TemplateRef<unknown>>("header");
   private readonly bodyTpl = viewChild<TemplateRef<unknown>>("body");
 
@@ -246,7 +250,7 @@ export class AdaptSidePanelChrome {
         label: panel.label ?? panel.key,
       })),
       openPanel: this.openPanel(),
-      idPrefix: this.idPrefix(),
+      idPrefix: this.prefix(),
       labels: this.labels(),
     })
   );
@@ -342,8 +346,7 @@ export class AdaptSidePanelChrome {
       },
     });
     if (key === undefined) return;
-    const prefix = this.idPrefix() ?? DEFAULT_SIDE_PANEL_ID_PREFIX;
-    const id = CSS.escape(sidePanelTabId(prefix, key));
+    const id = CSS.escape(sidePanelTabId(this.prefix(), key));
     const current = event.currentTarget;
     if (!(current instanceof Element)) return;
     current

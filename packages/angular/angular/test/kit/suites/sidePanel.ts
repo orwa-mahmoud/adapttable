@@ -94,6 +94,51 @@ export function sidePanelTests(
       });
     });
 
+    it("ties each table's tab to that table's own panel", async () => {
+      @Component({
+        imports: [AdaptDataTable],
+        template: `
+          @for (table of [1, 2]; track table) {
+            <adapt-data-table
+              [data]="[]"
+              [columns]="columns"
+              [rowKey]="rowKey"
+              [features]="features"
+            />
+          }
+        `,
+      })
+      class TwoTables {
+        readonly columns = [{ key: "name" }];
+        readonly rowKey = (row: { id: string }) => row.id;
+        readonly features = [
+          sidePanel({
+            panels: [
+              { key: "notes", label: "Notes", content: "Notes" },
+              { key: "help", label: "Help", content: "Help" },
+            ],
+            open: "notes",
+            onOpenChange: () => undefined,
+          }),
+        ];
+      }
+      const fixture = TestBed.createComponent(TwoTables);
+      document.body.append(fixture.nativeElement as HTMLElement);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      const panels = document.querySelectorAll(kitSelector("side-panel"));
+      expect(panels).toHaveLength(2);
+      for (const panel of panels) {
+        const tab = panel.querySelector('[role="tab"][aria-selected="true"]')!;
+        const body = document.getElementById(
+          tab.getAttribute("aria-controls")!
+        );
+        expect(panel.contains(body)).toBe(true);
+        expect(body?.getAttribute("aria-labelledby")).toBe(tab.id);
+      }
+      document.body.replaceChildren();
+    });
+
     describe("AdaptSidePanelFrame", () => {
       it("outlets a body without a header, and nothing when both are absent", async () => {
         @Component({
