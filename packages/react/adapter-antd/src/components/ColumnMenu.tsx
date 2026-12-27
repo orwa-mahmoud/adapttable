@@ -87,7 +87,11 @@ export const Button = /* @__PURE__ */ forwardRef<
 
 const VIEW_ITEM: CSSProperties = { flex: 1, justifyContent: "flex-start" };
 
-const GRIP: CSSProperties = { display: "inline-flex" };
+const GRIP: CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+};
 
 /** The toggles whose glyph is antd's icon; the others carry a caption. */
 const ICON_PARTS = new Set(["column-menu-visibility", "column-menu-pin"]);

@@ -191,6 +191,7 @@ export function Popover({
   children,
   open,
   onOpenChange,
+  side = "bottom",
   dir,
   "aria-label": label,
 }: Readonly<KitPopoverProps>) {
@@ -199,7 +200,7 @@ export function Popover({
       open={open}
       onOpenChange={(event) => onOpenChange?.(event.open)}
       closeOnEscape={false}
-      positioning={{ placement: "bottom-end", flip: false }}
+      positioning={{ placement: `${side}-end`, flip: false }}
       lazyMount
     >
       <ChakraPopover.Trigger asChild>

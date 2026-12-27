@@ -89,7 +89,7 @@ export function IconButton({
 const noop = (): void => undefined;
 
 /**
- * A panel under its button's end edge, never flipped, sized by `style`. The
+ * A panel at its button's end edge, on the side it opened on, sized by `style`. The
  * binding owns Escape, so Escape inside a field in it never closes the whole
  * panel.
  */
@@ -101,6 +101,7 @@ export function panelPopover(
     children,
     open,
     onOpenChange,
+    side = "bottom",
     dir,
     "aria-label": label,
   }) {
@@ -126,7 +127,7 @@ export function panelPopover(
         <BasePopover.Portal container={portalContainer}>
           <BasePopover.Positioner
             className="adapttable-popup-positioner"
-            side="bottom"
+            side={side}
             align="end"
             sideOffset={8}
             collisionAvoidance={{

@@ -53,6 +53,14 @@ export const Button = /* @__PURE__ */ forwardRef<
   );
 });
 
+/** The buttons that take the size the binding gives them, for a finger. */
+const SIZED_PARTS: ReadonlySet<string> = /* @__PURE__ */ new Set([
+  "views-delete",
+  "column-menu-visibility",
+  "column-menu-pin",
+  "column-menu-more",
+]);
+
 /** A native glyph button; the grip is a handle, not a button. */
 export function IconButton({
   elementRef,
@@ -82,7 +90,7 @@ export function IconButton({
       ref={elementRef}
       type={type}
       className={className}
-      style={part === "views-delete" ? style : undefined}
+      style={SIZED_PARTS.has(part ?? "") ? style : undefined}
       disabled={disabled}
       {...rest}
     />

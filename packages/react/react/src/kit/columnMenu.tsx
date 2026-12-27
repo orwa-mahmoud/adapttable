@@ -52,10 +52,11 @@ import { keepFocusNear, keepFocusOnRedrawn } from "../overlays/keepFocusNear";
 import { useEscapeClose } from "../overlays/useEscapeClose";
 import { anchoredTrigger } from "./anchoredTrigger";
 import { type KitRenameFieldProps, RenameForm } from "./columnRename";
-import { MobileTarget } from "./mobileTarget";
-import { spaceBelow } from "./panelHeight";
+import { MobileTarget, useMobileTarget } from "./mobileTarget";
+import { roomBeside } from "./panelHeight";
 import { type KitUsePartClass, noPartClass } from "./partClass";
 import type { KitPrimitivesOf } from "./primitives";
+import { usePanelOpen } from "./usePanelOpen";
 
 /**
  * The spacing and colours that keep the Columns menu in a kit's own rhythm.
@@ -169,10 +170,12 @@ function RowControls({
   }
 >): ReactElement {
   const { IconButton, Text } = kit;
+  const targetStyle = useMobileTarget();
   return (
     <>
       <IconButton
         data-adapttable-part="column-menu-visibility"
+        style={targetStyle}
         data-active={hidden ? undefined : ""}
         aria-label={controlName(
           hidden ? labels.showColumn : labels.hideColumn,
@@ -194,6 +197,7 @@ function RowControls({
       </Text>
       <IconButton
         data-adapttable-part="column-menu-pin"
+        style={targetStyle}
         data-active={pinned ? "" : undefined}
         aria-label={controlName(pinLabel, name)}
         variant={pinned ? "filled" : "text"}
@@ -390,13 +394,18 @@ function RowGrip<TRow>({
   }
 >): ReactElement {
   const { IconButton } = kit;
+  const targetStyle = useMobileTarget();
   const label = controlName(`${labels.moveStart} / ${labels.moveEnd}`, name);
   return (
     <IconButton
       data-adapttable-part="column-menu-grip"
       aria-label={label}
       disabled={!canMove}
-      style={{ ...look.grip, cursor: canMove ? "grab" : "default" }}
+      style={{
+        ...look.grip,
+        ...targetStyle,
+        cursor: canMove ? "grab" : "default",
+      }}
       {...(canMove
         ? columnReorderKeyProps(key, index, move, label, {
             column: name,
@@ -428,6 +437,7 @@ function RowItem<TRow>({
   groupingPanel,
 }: Readonly<RowItemProps<TRow>>): ReactElement {
   const { IconButton } = kit;
+  const targetStyle = useMobileTarget();
   const { key, name, hidden, pinned, canMove } = row;
   const [open, setOpen] = useState(false);
   const [moved, setMoved] = useState("");
@@ -487,6 +497,7 @@ function RowItem<TRow>({
       />
       <IconButton
         data-adapttable-part="column-menu-more"
+        style={targetStyle}
         aria-expanded={open}
         aria-label={controlName(labels.columnActions, name)}
         onClick={() => setOpen((value) => !value)}
@@ -588,9 +599,9 @@ export function createColumnMenu(
     const look = useLook();
     const classOf = usePartClass();
     const drag = useColumnDragState();
-    const [open, setOpen] = useState(false);
     const [query, setQuery] = useState("");
     const anchorRef = useRef<HTMLButtonElement | null>(null);
+    const { open, side, setOpen } = usePanelOpen(anchorRef);
     const allRows = columnMenuRows(allColumns, layout);
     const rows = filterColumnMenuRows(allRows, query);
     // One owner for Escape: it closes from wherever focus sits in the panel,
@@ -610,6 +621,7 @@ export function createColumnMenu(
       <Popover
         open={open}
         onOpenChange={setOpen}
+        side={side}
         part="column-menu-panel"
         placement="bottom-start"
         flush
@@ -629,7 +641,7 @@ export function createColumnMenu(
             ...look.panel,
             maxHeight:
               look.panel.maxHeight ??
-              spaceBelow(anchorRef.current, PANEL_MAX_HEIGHT, look.panelInset),
+              roomBeside(anchorRef.current, PANEL_MAX_HEIGHT, look.panelInset),
             overflowY: look.panel.overflowY ?? "auto",
           }}
         >
