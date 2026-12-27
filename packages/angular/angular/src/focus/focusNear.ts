@@ -1,4 +1,7 @@
-import { focusAfterRemoval } from "@adapttable/core/binding";
+import {
+  focusAfterRemoval,
+  holdFocusThroughMove,
+} from "@adapttable/core/binding";
 import {
   afterNextRender,
   afterRenderEffect,
@@ -235,17 +238,29 @@ export function keepHeldFocus(
 ): void {
   if (!onBrowser(injector)) return;
   let held:
-    { element: HTMLElement; places: ReturnType<typeof placesOf> } | undefined;
+    | {
+        element: HTMLElement;
+        places: ReturnType<typeof placesOf>;
+        release: () => void;
+      }
+    | undefined;
   effect(
     () => {
       drawn();
-      const element = root()?.ownerDocument.activeElement;
+      held?.release();
+      const table = root();
+      const element = table?.ownerDocument.activeElement;
       held =
+        table &&
         element instanceof HTMLElement &&
         element.closest("[data-row-id]") &&
         !element.matches("td,th") &&
-        root()?.contains(element)
-          ? { element, places: placesOf(element) }
+        table.contains(element)
+          ? {
+              element,
+              places: placesOf(element),
+              release: holdFocusThroughMove(element, table),
+            }
           : undefined;
     },
     { injector }
@@ -255,9 +270,9 @@ export function keepHeldFocus(
       drawn();
       const was = held;
       held = undefined;
-      if (!was || isHeld()) return;
-      if (was.element.isConnected) was.element.focus({ preventScroll: true });
-      else focusBeside(was.element, was.places);
+      was?.release();
+      if (was && !isHeld() && !was.element.isConnected)
+        focusBeside(was.element, was.places);
     },
     { injector }
   );
