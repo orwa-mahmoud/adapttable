@@ -71,7 +71,7 @@ export function focusAfterRemovalTests(
       imports: [AdaptDataTable],
       template: `
         <adapt-data-table
-          [data]="data"
+          [data]="data()"
           [columns]="columns"
           [rowKey]="rowKey"
           [forceMobile]="false"
@@ -83,7 +83,7 @@ export function focusAfterRemovalTests(
     class Host {
       readonly features = input<readonly AdaptTableFeature[]>([]);
       readonly defaults = input<{ extra?: Record<string, string> }>({});
-      readonly data = ROWS;
+      readonly data = input<readonly Row[]>(ROWS);
       readonly columns = COLUMNS;
       readonly rowKey = (row: Row) => row.id;
     }
@@ -135,6 +135,40 @@ export function focusAfterRemovalTests(
     });
 
     describe(`focus after a control is gone (${kit.name} Angular)`, () => {
+      it("stays in an open editor while live data moves its row, and by it once the row is gone", async () => {
+        const fixture = TestBed.createComponent(Host);
+        fixture.componentRef.setInput("features", [
+          editing<Row>(() => undefined),
+        ]);
+        document.body.append(fixture.nativeElement as HTMLElement);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        const receive = async (rows: readonly Row[]) => {
+          fixture.componentRef.setInput("data", rows);
+          await fixture.whenStable();
+        };
+        for (const [edited, other] of [ROWS, [...ROWS].reverse()] as const) {
+          await receive(ROWS);
+          all(
+            "edit-cell-activate",
+            document.querySelector(`[data-row-id="${edited!.id}"]`)!
+          )[0]!.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+          await fixture.whenStable();
+          const editor = first("edit-cell-editor");
+          editor.focus();
+          await receive([...ROWS].reverse());
+          expect(document.activeElement).toBe(editor);
+          await receive(ROWS);
+          expect(document.activeElement).toBe(editor);
+          await receive([other!]);
+          expect(all("edit-cell-editor")).toHaveLength(0);
+          expect(
+            document.activeElement?.closest<HTMLElement>("[data-row-id]")
+              ?.dataset.rowId
+          ).toBe(other!.id);
+        }
+      });
+
       it("stays among the filter chips, then in the table", async () => {
         const press = await mount(
           [

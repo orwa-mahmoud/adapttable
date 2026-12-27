@@ -192,7 +192,11 @@ import type {
   FiltersView,
   filtersViewFor,
 } from "../filters/tableFilters";
-import { keepFocusBeside, keepingBusyFocus } from "../focus/focusNear";
+import {
+  keepFocusBeside,
+  keepHeldFocus,
+  keepingBusyFocus,
+} from "../focus/focusNear";
 import { keepingPrintFocus } from "../focus/printFocus";
 import { onBrowser } from "../hooks/platform";
 import { staggerMounted } from "../motion/mountStagger";
@@ -2459,6 +2463,16 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       this.awaitedGridRow.set(waits ? index : undefined);
       if (!drawn) window.scrollToRowIndex?.(localIndex);
     };
+    resources.use("held-focus", [table], (injector) => {
+      keepHeldFocus(
+        () => {
+          table.source();
+          table.columns();
+        },
+        () => this.root()?.nativeElement ?? null,
+        injector
+      );
+    });
     resources.use("awaited-grid-row", [bodyWindow], (injector) =>
       effect(
         () => {
