@@ -298,6 +298,7 @@ export function panelPopover(
     children,
     open,
     onOpenChange,
+    part,
     dir,
     "aria-label": label,
   }) {
@@ -316,6 +317,7 @@ export function panelPopover(
             open
             tabIndex={-1}
             aria-label={label}
+            data-adapttable-part={part}
             dir={dir}
             style={INLINE_DIALOG}
           >
