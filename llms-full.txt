@@ -30115,8 +30115,8 @@ silently replaced with a React kit or native-HTML fallback.
 - Selection and boolean controls: `MatCheckbox`, with binding refs and semantic
   part names attached to the real input; the AND/OR filter
   builder: `MatExpansionPanel`
-- Progress, hints and marks: `MatProgressBar`, `MatProgressSpinner`, `MatTooltip`,
-  `MatBadge` and `MatDivider`
+- Progress, hints and marks: `MatProgressBar`, `MatProgressSpinner`, `MatTooltip`
+  and `MatDivider`; the number of active filters reads Material's badge tokens
 - Active-filter tokens: `MatChip`; mobile rows and assistant panels: `MatCard`
 - Row-action and assistant-example menus: `MatMenu`; filter cards, column/view
   controls, header filters, context and row-move menus: CDK connected overlays
@@ -30361,7 +30361,8 @@ Set overrides on `[data-adapttable-kit="spartan"]` so portalled surfaces share
 them. Set `.dark` or `data-theme="dark"` on the document element to cover both
 the table and CDK portals. No unprefixed global theme tokens are changed.
 The `ɵ`-prefixed exports only link the kit's secondary entries and are internal.
-In particular, `ɵHlmPopoverLabel` keeps the actual Brain popover pane's accessible
+`ɵHlmPopover` keeps a panel wider than the room beside its button inside the
+screen, and `ɵHlmPopoverLabel` keeps the actual Brain popover pane's accessible
 name synchronized with its owning control's localized label.
 
 An upstream Brain upgrade must review compatibility and the copied Helm layer,
@@ -32036,6 +32037,31 @@ listeners and refs, and removes them from an old target.
 Preserve `data-adapttable-part` names and documented `classNames` placement.
 Use logical CSS edges for pins and overlays. NG-ZORRO demonstrates how to keep
 direction on portalled controls without changing the whole document.
+
+## Give overlays the table's lifetime
+
+`@adapttable/angular/adapter` has the parts of an overlay a UI library may not
+bring:
+
+- `closeWithTable(list)` wraps the library's own `OverlayList`, such as the
+  CDK's `OverlayKeyboardDispatcher`, in a provider of the table's component. The
+  overlays that table opens then close when a route reuse strategy takes its page
+  away. `whenTakenAway(element, leave)` tells a dialog the same
+- `menuDisclosure(elements, injector)` is the open state of a toolbar menu: a
+  press outside it, another menu opened by the keyboard, or Escape closes it.
+  `MenuElements` names its wrapper, button and panel, and `MenuDisclosure` is what
+  it returns
+- `injectHydrated()` stays `false` on a server and in the draw that hydrates its
+  page. Open a dialog behind it, because a server's markup has no place for a
+  library's layer. `injectDrawn()` turns `true` once the component is in the page
+- `injectElementId(kind)` returns an id that is one of its kind on the page and the
+  same on the server and in the browser that hydrates it
+- `placeBeside(panel, trigger, dir, options)` puts a `position: fixed` panel under
+  its trigger, or above it where the window has more room. `PlaceBesideOptions`
+  sets the edge they share, `align`, and the panel's height
+
+For a pager of your own, `pagesInAll({ limit, total, totalPages })` counts every
+page the rows fill, also when a cursor source offers fewer page buttons.
 
 ## Prove behavior, not only markup
 
@@ -36100,8 +36126,8 @@ panel can inspect. `groupFooters` adds aligned subtotal rows. Set a column's
 The panel has an add control and removal/move controls as well as drag
 interaction. Keyboard users can move grouping chips and activate group
 toggles, and changes are announced through the binding's localized live region.
-Group selection applies to materialized member rows; a server count alone does
-not select unloaded records. Headers are structural entries, not records to
+Group selection applies to materialized member rows: a server group that brings
+its count without rows shows no checkbox. Headers are structural entries, not records to
 edit or send to a mutation endpoint. On mobile, collapsing a
 header card hides its member cards using the same state.
 
@@ -38576,9 +38602,9 @@ use [Localization and RTL](./i18n-rtl.md).
 
 # Angular toolbar and view controls
 
-The table's search and pagination work without a preset. Additional controls are
-opt-in features from the selected kit: density, fullscreen, export, saved
-views, commands and printing. Each contributes its own controls to the toolbar
+The table's sorting and pagination need no feature. Every other control, the
+[search box](./search.md) included, is an opt-in feature from the selected kit:
+density, fullscreen, export, saved views, commands and printing. Each contributes its own controls to the toolbar
 or status area, using native HTML in the unstyled kit and NG-ZORRO in that kit.
 
 ## Compose only the controls you need
@@ -38672,9 +38698,9 @@ The toolbar keeps them on the card layout too, and its inline order follows
 
 ## Preset and individual entries
 
-`standardFeatures()` from your kit's `/preset` returns these ten features:
-`columnMenu`, `resizableColumns`, `fitColumns`, `densityChooser`, `exportCsv`,
-`findInTable`, `fullscreen`, `multiSort`, `statusBar` and `headerFilters`.
+`standardFeatures()` from your kit's `/preset` returns these thirteen features:
+`urlState`, `search`, `cards`, `columnMenu`, `resizableColumns`, `fitColumns`,
+`densityChooser`, `exportCsv`, `findInTable`, `fullscreen`, `multiSort`, `statusBar` and `headerFilters`.
 Its optional `grouping`, `bulkActions`, `filters` and `savedViews`
 arguments add configured features. It does not automatically include cell
 editing, virtualization, a command palette or every separately available
@@ -38686,7 +38712,7 @@ graph matters. Angular kits expose individual feature entries and a `/preset`.
 ## State, focus and browser support
 
 - Density switches between comfortable and compact. The choice participates
-  in URL state; use a distinct `urlKey` for independent tables
+  in URL state; give independent tables a distinct `urlState({ key })`
 - Fullscreen is available where the browser supports it and requires a real
   user gesture. The state follows the document, including the browser's Escape
   action; a refused request does not mean the table entered fullscreen

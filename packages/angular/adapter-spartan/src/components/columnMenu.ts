@@ -84,6 +84,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
       <button
         adaptHlmButton
         type="button"
+        data-adapttable-part="column-menu-grip"
         data-spartan-part="column-menu-grip"
         [attr.aria-disabled]="r.canMove ? null : 'true'"
         [adaptAttrs]="
@@ -102,6 +103,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
       <button
         adaptHlmButton
         type="button"
+        data-adapttable-part="column-menu-visibility"
         data-spartan-part="column-menu-visibility"
         [attr.data-active]="r.hidden ? null : ''"
         [attr.aria-label]="
@@ -113,6 +115,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         <svg [adaptIcon]="r.hidden ? eyeOff : eyeOn"></svg>
       </button>
       <span
+        data-adapttable-part="column-menu-label"
         data-spartan-part="column-menu-label"
         [attr.data-hidden]="r.hidden ? '' : null"
         >{{ r.name }}</span
@@ -120,6 +123,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
       <button
         adaptHlmButton
         type="button"
+        data-adapttable-part="column-menu-pin"
         data-spartan-part="column-menu-pin"
         [attr.data-active]="r.pinned !== undefined ? '' : null"
         [attr.aria-label]="pinLabel(r, p) + ': ' + r.name"
@@ -255,6 +259,7 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
       <button
         adaptHlmButton
         type="button"
+        data-adapttable-part="column-menu-visibility"
         data-spartan-part="column-menu-visibility"
         [attr.data-active]="hidden ? null : ''"
         [attr.aria-label]="(hidden ? showLabel() : hideLabel()) + ': ' + name()"
@@ -263,6 +268,7 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
         <svg [adaptIcon]="hidden ? eyeOff : eyeOn"></svg>
       </button>
       <span
+        data-adapttable-part="column-menu-label"
         data-spartan-part="column-menu-label"
         [attr.data-hidden]="hidden ? '' : null"
         >{{ name() }}</span
@@ -270,6 +276,7 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
       <button
         adaptHlmButton
         type="button"
+        data-adapttable-part="column-menu-pin"
         data-spartan-part="column-menu-pin"
         [attr.data-active]="pinned ? '' : null"
         [attr.aria-label]="(pinned ? unpinLabel() : pinLabel()) + ': ' + name()"
@@ -334,15 +341,18 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
           #panel
           class="at-spartan-surface at-spartan-popover"
           data-adapttable-kit="spartan"
+          data-adapttable-part="column-menu-panel"
           data-spartan-part="column-menu-panel"
           [attr.aria-label]="p.labels.columns"
           [attr.dir]="p.dir ?? null"
           [style]="panelStyle"
         >
           <div data-spartan-part="column-menu-header">
-            <span data-spartan-part="column-menu-title">{{
-              p.labels.columns
-            }}</span>
+            <span
+              data-adapttable-part="column-menu-title"
+              data-spartan-part="column-menu-title"
+              >{{ p.labels.columns }}</span
+            >
           </div>
           <input
             adaptHlmInput
@@ -385,6 +395,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
           @if (p.hasRowReorder || p.hasRowActions) {
             <div
               adaptHlmSeparator
+              data-adapttable-part="column-menu-separator"
               data-spartan-part="column-menu-separator"
             ></div>
           }
@@ -415,6 +426,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
           <button
             adaptHlmButton
             type="button"
+            data-adapttable-part="column-menu-auto-size"
             data-spartan-part="column-menu-auto-size"
             (click)="p.onAutoSize()"
           >
@@ -423,6 +435,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
           <button
             adaptHlmButton
             type="button"
+            data-adapttable-part="column-menu-reset"
             data-spartan-part="column-menu-reset"
             (click)="p.layout.reset()"
           >

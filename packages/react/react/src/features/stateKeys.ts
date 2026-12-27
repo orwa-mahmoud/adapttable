@@ -119,6 +119,13 @@ export const GROUPED_BODY_STATE =
   tableStateKey<typeof desktopBodySlots>("grouped-body");
 
 /**
+ * What the grouping panel starts with, published while a server's page is drawn
+ * and taken over. From then on the source holds it.
+ */
+export const OPENING_GROUP_BY_STATE =
+  tableStateKey<readonly string[]>("opening-group-by");
+
+/**
  * The grouping panel's state for this render: its interactions with the
  * keys, columns and aggregations the table groups by. Published by the
  * grouping stage while the panel is composed.

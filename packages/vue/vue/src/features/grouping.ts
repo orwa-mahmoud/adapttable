@@ -59,14 +59,26 @@ interface GroupingPatch<TRow> extends GroupingExtras<TRow> {
   readonly groupBy?: MaybeRefOrGetter<string | readonly string[]>;
   readonly extraRows?: readonly ExtraRow[];
 }
-function useGrouping<TRow>(context: FeatureMountContext<TRow>): void {
+/**
+ * @param context - The table the grouping is mounted in.
+ * @param opening - What the table groups by while its source has no keys, for a
+ *   panel that has not written its own yet.
+ */
+function useGrouping<TRow>(
+  context: FeatureMountContext<TRow>,
+  opening?: () => readonly string[] | undefined
+): void {
   let disposed = false;
   onScopeDispose(() => {
     disposed = true;
   });
   const options = computed(() => context.options.value as GroupingPatch<TRow>);
   const keys = computed(() =>
-    parseGroupBy(toValue(options.value.groupBy) ?? context.source.value.groupBy)
+    parseGroupBy(
+      toValue(options.value.groupBy) ??
+        opening?.() ??
+        context.source.value.groupBy
+    )
   );
   const collapse = useGroupCollapse(() => ({
     ...options.value,

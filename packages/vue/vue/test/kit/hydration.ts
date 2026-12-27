@@ -12,6 +12,7 @@ import {
   type filters,
   type findInTable,
   type grouping,
+  type groupingPanel,
   type headerFilters,
   type resizableColumns,
   type rowActions,
@@ -39,6 +40,7 @@ export interface VueHydrationKit extends VueKitTable {
   readonly filters: typeof filters;
   readonly findInTable: typeof findInTable;
   readonly grouping: typeof grouping;
+  readonly groupingPanel: typeof groupingPanel;
   readonly headerFilters: typeof headerFilters;
   readonly resizableColumns: typeof resizableColumns;
   readonly rowActions: typeof rowActions;
@@ -115,6 +117,11 @@ export function hydrationTests(
       forceMobile: true,
       features: () => [kit.cards(), kit.selection(), kit.grouping<Row>("team")],
       drawn: "group-card",
+    },
+    "the grouping its panel starts with": {
+      forceMobile: false,
+      features: () => [kit.groupingPanel(["team"])],
+      drawn: "group-row",
     },
     "a table with resize handles and column checkboxes": {
       forceMobile: false,

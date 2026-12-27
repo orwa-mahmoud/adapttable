@@ -1,11 +1,10 @@
 import type { VirtualItemMeta } from "@adapttable/core";
 import { firstWindow } from "@adapttable/core/binding";
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo } from "react";
+
+import { useServing } from "../hooks/useServing";
 
 const NO_ITEMS: readonly VirtualItemMeta[] = [];
-const neverChanges = () => () => undefined;
-const live = () => false;
-const served = () => true;
 
 /**
  * The items a windowed list draws before there is a viewport to measure: in
@@ -28,7 +27,7 @@ export function useServedItems(list: {
 }): readonly VirtualItemMeta[] {
   const { enabled, count, sizeOf, overscan, gap, scrollMargin, getItemKey } =
     list;
-  const serving = useSyncExternalStore(neverChanges, live, served);
+  const serving = useServing();
   return useMemo(() => {
     if (!serving || !enabled) return NO_ITEMS;
     let start = scrollMargin;

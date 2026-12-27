@@ -19,7 +19,14 @@ import {
   restoreFocusSoon,
   watchOverlayDismiss,
 } from "@adapttable/core/binding";
-import { computed, effect, inject, Injector, type Signal } from "@angular/core";
+import {
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  type Signal,
+} from "@angular/core";
 
 import { injectElementId } from "../hooks/elementId";
 import { onBrowser } from "../hooks/platform";
@@ -92,7 +99,12 @@ export function injectHeaderFilterOverlay<TRow>(
       sessionId: id,
       sharedHost: false,
     });
-    const funnel = document.querySelector<HTMLElement>(
+    // In a shadow root the page cannot see the funnel.
+    const place = injector
+      .get<ElementRef<HTMLElement> | null>(ElementRef, null)
+      ?.nativeElement.getRootNode();
+    const scope = place instanceof ShadowRoot ? place : document;
+    const funnel = scope.querySelector<HTMLElement>(
       `${session} summary,${session} button`
     );
     funnel?.focus();

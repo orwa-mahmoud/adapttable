@@ -57,6 +57,7 @@ import { closeOnKeyboardClick } from "./keyboardClick";
       "
     >
       <span
+        data-adapttable-part="column-menu-grip"
         data-ng-bootstrap-part="column-menu-grip"
         [attr.aria-disabled]="r.canMove ? null : 'true'"
         [adaptAttrs]="
@@ -74,6 +75,7 @@ import { closeOnKeyboardClick } from "./keyboardClick";
       <button
         class="btn btn-outline-secondary btn-sm"
         type="button"
+        data-adapttable-part="column-menu-visibility"
         data-ng-bootstrap-part="column-menu-visibility"
         [attr.data-active]="r.hidden ? null : ''"
         [attr.aria-label]="
@@ -85,6 +87,7 @@ import { closeOnKeyboardClick } from "./keyboardClick";
         <svg [adaptIcon]="r.hidden ? eyeOff : eyeOn"></svg>
       </button>
       <span
+        data-adapttable-part="column-menu-label"
         data-ng-bootstrap-part="column-menu-label"
         [attr.data-hidden]="r.hidden ? '' : null"
         >{{ r.name }}</span
@@ -94,6 +97,7 @@ import { closeOnKeyboardClick } from "./keyboardClick";
         [class.btn-primary]="r.pinned !== undefined"
         [class.btn-outline-secondary]="!(r.pinned !== undefined)"
         type="button"
+        data-adapttable-part="column-menu-pin"
         data-ng-bootstrap-part="column-menu-pin"
         [attr.data-active]="r.pinned !== undefined ? '' : null"
         [attr.aria-label]="pinLabel(r, p) + ': ' + r.name"
@@ -234,6 +238,7 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
       <button
         class="btn btn-outline-secondary btn-sm"
         type="button"
+        data-adapttable-part="column-menu-visibility"
         data-ng-bootstrap-part="column-menu-visibility"
         [attr.data-active]="hidden ? null : ''"
         [attr.aria-label]="(hidden ? showLabel() : hideLabel()) + ': ' + name()"
@@ -242,6 +247,7 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
         <svg [adaptIcon]="hidden ? eyeOff : eyeOn"></svg>
       </button>
       <span
+        data-adapttable-part="column-menu-label"
         data-ng-bootstrap-part="column-menu-label"
         [attr.data-hidden]="hidden ? '' : null"
         >{{ name() }}</span
@@ -251,6 +257,7 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
         [class.btn-primary]="pinned"
         [class.btn-outline-secondary]="!pinned"
         type="button"
+        data-adapttable-part="column-menu-pin"
         data-ng-bootstrap-part="column-menu-pin"
         [attr.data-active]="pinned ? '' : null"
         [attr.aria-label]="(pinned ? unpinLabel() : pinLabel()) + ': ' + name()"
@@ -319,6 +326,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
             role="dialog"
             adaptComposingKeys
             #panel
+            data-adapttable-part="column-menu-panel"
             data-ng-bootstrap-part="column-menu-panel"
             [attr.aria-label]="p.labels.columns"
             [attr.dir]="p.dir ?? null"
@@ -326,9 +334,11 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
             [style.padding]="panelStyle().padding"
           >
             <div data-ng-bootstrap-part="column-menu-header">
-              <span data-ng-bootstrap-part="column-menu-title">{{
-                p.labels.columns
-              }}</span>
+              <span
+                data-adapttable-part="column-menu-title"
+                data-ng-bootstrap-part="column-menu-title"
+                >{{ p.labels.columns }}</span
+              >
             </div>
             <input
               class="form-control form-control-sm"
@@ -371,6 +381,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
             @if (p.hasRowReorder || p.hasRowActions) {
               <hr
                 class="dropdown-divider"
+                data-adapttable-part="column-menu-separator"
                 data-ng-bootstrap-part="column-menu-separator"
               />
             }
@@ -401,6 +412,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
             <button
               class="btn btn-outline-secondary btn-sm"
               type="button"
+              data-adapttable-part="column-menu-auto-size"
               data-ng-bootstrap-part="column-menu-auto-size"
               (click)="p.onAutoSize()"
             >
@@ -409,6 +421,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
             <button
               class="btn btn-outline-secondary btn-sm"
               type="button"
+              data-adapttable-part="column-menu-reset"
               data-ng-bootstrap-part="column-menu-reset"
               (click)="p.layout.reset()"
             >

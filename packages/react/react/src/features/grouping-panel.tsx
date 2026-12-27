@@ -11,15 +11,17 @@ import {
   groupingPanelAggregations,
 } from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
-import { declaredAggregates } from "@adapttable/core/grouping";
+import { declaredAggregates, parseGroupBy } from "@adapttable/core/grouping";
 import {
   type ReactNode,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
   useSyncExternalStore,
 } from "react";
 
+import { useServing } from "../hooks/useServing";
 import { GROUPING_PANEL_RENDER } from "./areaRegions";
 import {
   grouping,
@@ -37,7 +39,7 @@ import {
 } from "./providers";
 import { FRONTEND_ROW_MODEL } from "./rowModelKey";
 import { type ChromeExtraDraw, GROUPING_LIVE } from "./slotKeys";
-import { GROUPING_PANEL_VIEW_STATE } from "./stateKeys";
+import { GROUPING_PANEL_VIEW_STATE, OPENING_GROUP_BY_STATE } from "./stateKeys";
 import type { NoCall, RowTypedFeature, TableFeature } from "./tableFeature";
 import { TABLE_RUNTIME_RENDER } from "./tableRuntime";
 
@@ -70,9 +72,15 @@ function GroupingPanelProvider({
     controller.getTableSnapshot,
     controller.getTableSnapshot
   );
-  useEffect(() => {
+  // Before the browser paints, so no row shows ungrouped first.
+  useLayoutEffect(() => {
     controller.initialize(initialGroupBy);
   }, [controller, initialGroupBy]);
+  const serving = useServing();
+  const opening = useMemo(
+    () => (serving ? parseGroupBy(initialGroupBy) : undefined),
+    [initialGroupBy, serving]
+  );
 
   // A link, a saved view or a configuration change can carry an operation a
   // column no longer allows; the controller reconciles whenever its inputs do.
@@ -91,7 +99,9 @@ function GroupingPanelProvider({
   return (
     <FeatureStateScope stateKey={FRONTEND_ROW_MODEL} value={createTableEngine}>
       <FeatureStateScope stateKey={GROUPING_PANEL_STATE} value={value}>
-        {children}
+        <FeatureStateScope stateKey={OPENING_GROUP_BY_STATE} value={opening}>
+          {children}
+        </FeatureStateScope>
       </FeatureStateScope>
     </FeatureStateScope>
   );

@@ -41,7 +41,7 @@ export function servedWindowTests(
   within: (table: ReactElement) => ReactElement = (table) => table
 ): readonly ConformanceTest[] {
   const { DataTable } = kit;
-  const { cards, grouping, virtualize } = kit.features;
+  const { cards, grouping, groupingPanel, virtualize } = kit.features;
   return collectConformanceTests(({ describe, it }) => {
     const drawn = (root: Element) =>
       root.querySelectorAll("[data-row-id]").length;
@@ -55,10 +55,11 @@ export function servedWindowTests(
         ["rows", false, [virtualize()]],
         ["cards", true, [virtualize(), cards()]],
         ["groups", false, [virtualize(), grouping("team")]],
+        ["panel groups", false, [virtualize(), groupingPanel(["team"])]],
       ];
       it.each(lists)(
         "holds its first %s, and hydrates as it is",
-        async (_name, mobile, features) => {
+        async (name, mobile, features) => {
           const table = within(
             <DataTable<Row>
               data={ROWS}
@@ -73,6 +74,9 @@ export function servedWindowTests(
           const host = document.createElement("div");
           document.body.append(host);
           host.innerHTML = renderToString(table);
+          expect(
+            host.querySelector('[data-adapttable-part="group-row"]') !== null
+          ).toBe(name.endsWith("groups"));
           const served = drawn(host);
           expect(served).toBeGreaterThan(3);
           expect(served).toBeLessThan(80);

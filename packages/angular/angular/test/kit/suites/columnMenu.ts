@@ -117,6 +117,24 @@ export function columnMenuTests(
     });
 
     describe(`the ${kit.name} Angular Columns menu`, () => {
+      it("names its parts as every kit does", async () => {
+        const { open } = await mount();
+        await open();
+        for (const name of [
+          "column-menu-panel",
+          "column-menu-title",
+          "column-menu-grip",
+          "column-menu-visibility",
+          "column-menu-label",
+          "column-menu-pin",
+          "column-menu-reset",
+        ])
+          expect(
+            document.querySelector(`[data-adapttable-part="${name}"]`),
+            name
+          ).not.toBeNull();
+      });
+
       it("hides and shows a column, and keeps a locked one", async () => {
         const { fixture, part, headers, open, item, settle } = await mount();
         await open();

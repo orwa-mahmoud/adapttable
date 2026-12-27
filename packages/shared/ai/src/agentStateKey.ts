@@ -4,7 +4,7 @@
  * Defined here, beside the session it carries, so every framework's agent
  * binding publishes and reads the same key.
  */
-import { featureStateKey } from "@adapttable/core/binding";
+import { tableStateKey } from "@adapttable/core/binding";
 
 import type { AgentSession } from "./types";
 
@@ -13,4 +13,4 @@ import type { AgentSession } from "./types";
  *
  * @public
  */
-export const TABLE_AGENT_STATE = featureStateKey<AgentSession>("table-agent");
+export const TABLE_AGENT_STATE = tableStateKey<AgentSession>("table-agent");

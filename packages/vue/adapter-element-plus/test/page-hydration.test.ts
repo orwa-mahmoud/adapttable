@@ -10,6 +10,7 @@ import { editHistory, editing, undoRedoButtons } from "../src/editing";
 import { filters } from "../src/filters";
 import { findInTable } from "../src/find-in-table";
 import { grouping } from "../src/grouping";
+import { groupingPanel } from "../src/grouping-panel";
 import { headerFilters } from "../src/header-filters";
 import { resizableColumns } from "../src/resizable-columns";
 import { rowActions } from "../src/row-actions";
@@ -30,6 +31,7 @@ for (const test of hydrationTests({
   filters,
   findInTable,
   grouping,
+  groupingPanel,
   headerFilters,
   rowActions,
   rowDetail,
