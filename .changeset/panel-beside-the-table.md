@@ -1,8 +1,10 @@
 ---
 "@adapttable/ai": patch
 "@adapttable/ai-react": patch
+"@adapttable/ai-vue": patch
 "@adapttable/core": patch
 "@adapttable/react": patch
+"@adapttable/vue": patch
 ---
 
 An assistant panel beside the table shows the write that waits for the reader
