@@ -339,7 +339,9 @@ function finishStream(
   // client that loses the connection before it has run nothing.
   if (reply.toolCalls?.length)
     send("tool-calls", { toolCalls: reply.toolCalls });
-  send("done", {});
+  // What a JSON body says beside its answer closes the stream.
+  const { sessionId, pin, continueWithResults } = reply;
+  send("done", { sessionId, pin, continueWithResults });
 }
 
 function writeJson(res: ServerResponse, status: number, body: unknown): void {
