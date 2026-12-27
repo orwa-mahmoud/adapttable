@@ -204,13 +204,14 @@ function firstError(values: readonly FormulaValue[]): FormulaValue | undefined {
 }
 
 /**
- * Every number in a list, with non-numbers skipped rather than counted as 0 —
- * a spreadsheet skips a text cell in a SUM. Callers check {@link firstError}
+ * Every number in a list, with blanks and non-numbers skipped rather than
+ * counted as 0 — the mean of 10, 20 and an empty cell is 15. Callers check {@link firstError}
  * FIRST: an error is not a value to skip, it is one to propagate.
  */
 function numbersIn(values: readonly FormulaValue[]): number[] {
   const out: number[] = [];
   for (const value of values) {
+    if (value.kind === "blank") continue;
     const n = asNumber(value);
     if (n.kind === "number") out.push(n.value);
   }

@@ -46,6 +46,21 @@ function run(formula: string): FormulaValue {
 const shown = (formula: string) => formulaDisplay(run(formula));
 
 describe("parsing", () => {
+  it("answers formulas no call stack could hold, instead of throwing", () => {
+    const deep = (levels: number) =>
+      `=${"(".repeat(levels)}1${")".repeat(levels)}`;
+    expect(parseFormula(deep(200)).ok).toBe(true);
+    expect(parseFormula(deep(4000))).toEqual({
+      ok: false,
+      message: "too many nested levels",
+    });
+    expect(parseFormula(`=${"-".repeat(8000)}1`).ok).toBe(false);
+    expect(parseFormula(`=1${"+1".repeat(50_000)}`)).toEqual({
+      ok: false,
+      message: "longer than 8192 characters",
+    });
+  });
+
   it("accepts a formula with or without the leading =", () => {
     expect(shown("=1+1")).toBe("2");
     expect(shown("1+1")).toBe("2");
@@ -224,6 +239,20 @@ describe("built-in functions", () => {
     expect(shown("=POWER(1 + 0.05, 3)")).toBe("1.1576250000000001");
     expect(shown("=SQRT(9)")).toBe("3");
     expect(shown("=SQRT(2)")).toBe(String(Math.sqrt(2)));
+  });
+
+  it("leaves empty cells out of an average and an extreme", () => {
+    const answer = (text: string) =>
+      formulaDisplay(
+        evaluateFormula(parseFormula(text).node!, (key) =>
+          toFormulaValue({ q1: 10, q2: 20, q3: null }[key])
+        )
+      );
+    expect(answer("=AVG(q1, q2, q3)")).toBe("15");
+    expect(answer("=MIN(q1, q2, q3)")).toBe("10");
+    expect(answer("=MAX(-5, q3)")).toBe("-5");
+    expect(answer("=SUM(q1, q2, q3)")).toBe("30");
+    expect(answer("=AVG(q3)")).toBe(FORMULA_ERRORS.divideByZero);
   });
 
   it("coerces blanks, booleans and numeric text for POWER and SQRT", () => {

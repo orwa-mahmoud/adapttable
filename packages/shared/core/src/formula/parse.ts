@@ -84,6 +84,12 @@ export interface ParseResult {
 /** Thrown inside the parser and caught at its edge; never escapes. */
 class ParseFailure extends Error {}
 
+/** Characters a formula may have: the length spreadsheets accept. */
+const MAX_FORMULA_LENGTH = 8192;
+
+/** How deep brackets, calls and signs may nest, well inside any call stack. */
+const MAX_FORMULA_DEPTH = 256;
+
 /** The comparison operators, longest first so `<=` wins over `<`. */
 const COMPARISONS: readonly BinaryOp[] = ["<>", "<=", ">=", "=", "<", ">"];
 
@@ -101,8 +107,18 @@ function isNameChar(char: string): boolean {
  */
 class Cursor {
   private at = 0;
+  private depth = 0;
 
   constructor(private readonly text: string) {}
+
+  /** Read something that may hold another of itself, to a bounded depth. */
+  nested(read: () => FormulaNode): FormulaNode {
+    if (this.depth >= MAX_FORMULA_DEPTH) this.fail("too many nested levels");
+    this.depth++;
+    const node = read();
+    this.depth--;
+    return node;
+  }
 
   /** Skip any run of whitespace. */
   skip(): void {
@@ -217,8 +233,11 @@ function primary(cursor: Cursor): FormulaNode {
 
 /** `unary → "-" unary | primary` */
 function unary(cursor: Cursor): FormulaNode {
-  if (cursor.take("-")) return { kind: "unary", operand: unary(cursor) };
-  return primary(cursor);
+  return cursor.nested(() =>
+    cursor.take("-")
+      ? { kind: "unary", operand: unary(cursor) }
+      : primary(cursor)
+  );
 }
 
 /** The multiplicative operator at the cursor, if there is one. */
@@ -293,6 +312,12 @@ function expression(cursor: Cursor): FormulaNode {
 export function parseFormula(text: string): ParseResult {
   const body = text.trim().replace(/^=/, "");
   if (body.trim() === "") return { ok: false, message: "empty formula" };
+  if (body.length > MAX_FORMULA_LENGTH) {
+    return {
+      ok: false,
+      message: `longer than ${String(MAX_FORMULA_LENGTH)} characters`,
+    };
+  }
   const cursor = new Cursor(body);
   try {
     const node = expression(cursor);

@@ -120,7 +120,20 @@ function continueSeries(seed: readonly string[]): (step: number) => string {
   const series = arithmeticSeries(seed);
   if (series === null) return (step) => seed[(step - 1) % seed.length] ?? "";
   const { last, delta, places } = series;
-  return (step) => String(roundTo(last + delta * step, places));
+  const width = paddedWidth(seed);
+  return (step) => {
+    const value = roundTo(last + delta * step, places);
+    return value < 0 ? String(value) : String(value).padStart(width, "0");
+  };
+}
+
+/** The width of a zero-padded run, so 001, 002 goes on as 003; else 0. */
+function paddedWidth(seed: readonly string[]): number {
+  const width = seed[0]?.length ?? 0;
+  const padded =
+    seed.some((value) => /^0\d/.test(value)) &&
+    seed.every((value) => /^\d+$/.test(value) && value.length === width);
+  return padded ? width : 0;
 }
 
 /** How many decimal places a number is written with, exponent form included. */
