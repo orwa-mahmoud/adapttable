@@ -1,4 +1,4 @@
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 
 import { focusAfterRemoval } from "./focusAfterRemoval";
 
@@ -59,4 +59,15 @@ it("passes a wrapper Tab does not reach for the control inside it", () => {
   root.innerHTML = `<div data-remove tabindex="-1" id="cell"><button id="inner"></button></div>`;
   focusAfterRemoval({ root, control: REMOVE, index: 0, otherwise: [] });
   expect(focused()).toBe("inner");
+});
+
+it("leaves the page where it stands when the focus follows its own row", () => {
+  const root = strip("a");
+  const focus = vi.spyOn(HTMLElement.prototype, "focus");
+  const move = { root, control: REMOVE, index: 0, otherwise: [] };
+  focusAfterRemoval({ ...move, preventScroll: true });
+  expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+  focusAfterRemoval(move);
+  expect(focus).toHaveBeenLastCalledWith({ preventScroll: false });
+  focus.mockRestore();
 });

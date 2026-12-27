@@ -7,3 +7,5 @@
 - The side panel speaks the language of the UI library, and two tables on a page each tie their tabs to their own panel.
 - A server render opens no `injectRowPatchStream` connection.
 - Development says where `defaults` go when a table has a `source`, and names the filters whose `"auto"` choices it cannot derive.
+- On a phone, `columnMenu()` keeps the Columns menu above the cards: hiding, moving and renaming a column change their fields.
+- A group's caption breaks between words, never inside one, so its row keeps its height.

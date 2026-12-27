@@ -244,6 +244,15 @@ export function groupingTests(
         ]);
       });
 
+      it("keeps the words of a group's caption whole", async () => {
+        await mount([grouping("team")], { selectable: true });
+        // The caption and the count take their cell's rule.
+        for (const cell of all("group-cell")) {
+          expect(cell.style.overflowWrap).toBe("break-word");
+        }
+        expect(all("group-cell")).toHaveLength(2);
+      });
+
       it("shows every filtered row on one page while grouped", async () => {
         const many: Task[] = Array.from({ length: 30 }, (_, index) => ({
           id: String(index),

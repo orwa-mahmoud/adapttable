@@ -263,7 +263,8 @@ used as-is. The same reply arrives as events:
 - `transcript` — what the backend heard, on a voice turn
 - `ask-user` — the structured question
 - `tool-calls` — the calls, whole, exactly once
-- `done` — the calls are final
+- `done` — the calls are final. It carries what a JSON body says beside its
+  answer: `{ sessionId, pin, continueWithResults }`, each only when there is one
 - `error` — the turn failed; `{ code, message }`
 
 The calls travel whole and only before `done`: a client that loses the
