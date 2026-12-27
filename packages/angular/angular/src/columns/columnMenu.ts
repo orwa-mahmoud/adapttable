@@ -63,6 +63,11 @@ export interface ColumnRenameEditorState {
   readonly inputAttrs: () => Attrs;
 }
 
+/** One function for every record, so the input takes the focus as it opens. */
+const takeFocus = (element: HTMLElement | null): void => {
+  element?.focus();
+};
+
 let nextEditorId = 0;
 
 /**
@@ -152,9 +157,7 @@ export function injectColumnRenameEditor(
           event.stopPropagation();
           cancel();
         },
-        ref: (element: HTMLElement | null) => {
-          element?.focus();
-        },
+        ref: takeFocus,
       };
     },
   };

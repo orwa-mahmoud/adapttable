@@ -315,15 +315,18 @@ export function columnMenuTests(
         if (!input) throw new Error("input is not rendered");
         input.value = "  ";
         input.dispatchEvent(new Event("input"));
-        input.dispatchEvent(new Event("blur"));
+        // Leaving the blank field says what is wrong and keeps nobody in it.
+        const save = part<HTMLButtonElement>("column-rename-save", item(1))!;
+        save.focus();
         await settle();
+        expect(document.activeElement).toBe(save);
         expect(part("column-rename-error", item(1))?.textContent).toBe(
           "Enter a column name."
         );
         expect(input.getAttribute("aria-invalid")).toBe("true");
         input.value = "Nation";
         input.dispatchEvent(new Event("input"));
-        part<HTMLButtonElement>("column-rename-save", item(1))!.click();
+        save.click();
         await settle();
         expect(fixture.componentInstance.renames).toEqual([
           ["country", "Nation"],
