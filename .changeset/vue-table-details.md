@@ -27,3 +27,4 @@
 - The control of a tree branch carries `data-loading` while the rows under it are fetched, for a style of your own.
 - Quasar's column menu keeps each column on one line on a phone.
 - A failed load shows the message the server sent, in small text under "We couldn't load this data."
+- Vuestic UI: the Retry button on a failed load is written in the alert's own colour, light and dark.

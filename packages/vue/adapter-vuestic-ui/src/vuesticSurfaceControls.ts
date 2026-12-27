@@ -39,7 +39,10 @@ export function vuesticSurfaceControls<TRow>(
                 : null,
               retry
                 ? h("div", { class: "adapttable-vuestic-ui-error-retry" }, [
-                    vuesticButton(retry.attrs, retry.label),
+                    vuesticButton(
+                      { ...retry.attrs, tone: "alert" },
+                      retry.label
+                    ),
                   ])
                 : null,
             ],
