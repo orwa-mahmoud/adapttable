@@ -63,6 +63,15 @@ export function warnMissingCards<TRow>(use: CardsUse<TRow>): void {
   );
 }
 
+/** Say where a table's `source` takes its starting state. */
+export function warnUnreadDefaults(defaults: object | undefined): void {
+  const given = Object.keys(defaults ?? {});
+  if (given.length === 0) return;
+  devWarn(
+    `the table's \`defaults\` (${given.join(", ")}) start only rows given as \`data\`; a \`source\` starts from its own. Pass \`defaults\` to injectServerData() or the call that makes the source.`
+  );
+}
+
 /** What a table was given for its actions column, and the code it has. */
 export interface RowActionsUse {
   /** The composed features' merged options. */

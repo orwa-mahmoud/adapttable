@@ -215,6 +215,7 @@ import {
   warnMissingSearch,
   warnMissingUrlState,
   warnUnappliedColumnNames,
+  warnUnreadDefaults,
 } from "./missingFeatures";
 import { wireScrollReset } from "./scrollReset";
 import {
@@ -1292,6 +1293,25 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
   }
 
+  /**
+   * Say in development what a table that reads a source has to be given
+   * elsewhere: its starting state.
+   */
+  private noticeSourceNeeds(resources: FeatureResources): void {
+    if (!ngDevMode) return;
+    resources.use("source-needs", [], (injector) =>
+      effect(
+        () => {
+          const source = readMaybe(this.source());
+          // A table given its rows too starts from them, and reads them.
+          if (!source || this.data()) return;
+          warnUnreadDefaults(this.defaults());
+        },
+        { injector }
+      )
+    );
+  }
+
   /** Say in development that the application's adapter is not read. */
   private noticeUnreadAddress(resources: FeatureResources): void {
     if (!ngDevMode) return;
@@ -1533,6 +1553,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
     selectionRef.set(selection);
     this.noticeMissingGrouping(resources, source);
+    this.noticeSourceNeeds(resources);
     // The live layout arrives with a layout feature. Without one the columns
     // stay as declared.
     const layoutRef = resources.use("layout-ref", [], () =>
