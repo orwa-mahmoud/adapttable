@@ -45,6 +45,7 @@ import {
 import type { Attrs } from "../attrs";
 import { projectHeadlessRows } from "../rows/headlessRowsModel";
 import { useExternalStore, useScopeActivity } from "../store";
+import type { ResolvedTableOptions } from "../useDataTableShell";
 import { rowReorderModelKey } from "./rowReordering";
 export { rowReorderModelKey } from "./rowReordering";
 export type {
@@ -376,7 +377,9 @@ export function rowReorder<TRow>(
   function useRowReorderMount(context: FeatureMountContext<TRow>): void {
     // The feature stays mounted while the host declares it anew, so what it
     // was given is read from the table's options and not from this call.
-    const given = () => context.options.value as RowReorderPatch<TRow>;
+    const given = () =>
+      context.options.value as ResolvedTableOptions<TRow> &
+        RowReorderPatch<TRow>;
     let previousOrder: ReadonlyMap<string, number> | undefined;
     const hostOrder = computed(() => {
       const previous = previousOrder;
