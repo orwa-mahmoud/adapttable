@@ -199,10 +199,10 @@ function withoutTotals(column: ColumnDef<Person>): ColumnDef<Person> {
   return {
     ...column,
     cell: (context) => {
-      if (!context.row.isTotal) return cell(context);
-      return key === "person"
-        ? h("strong", personName(context.row, currentDataLocale()))
-        : "";
+      const name = personName(context.row, currentDataLocale());
+      return context.row.isTotal
+        ? h("strong", key === "person" ? name : "")
+        : cell(context);
     },
   };
 }

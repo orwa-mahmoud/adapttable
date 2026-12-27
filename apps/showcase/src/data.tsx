@@ -468,8 +468,8 @@ function withoutTotals(
   return {
     ...column,
     accessor: (row) => {
-      if (!row.isTotal) return accessor(row);
-      return key === "person" ? <strong>{personName(row, locale)}</strong> : "";
+      const name = key === "person" ? personName(row, locale) : "";
+      return row.isTotal ? <strong>{name}</strong> : accessor(row);
     },
   };
 }
