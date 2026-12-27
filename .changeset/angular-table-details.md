@@ -9,3 +9,4 @@
 - Development says where `defaults` go when a table has a `source`, and names the filters whose `"auto"` choices it cannot derive.
 - On a phone, `columnMenu()` keeps the Columns menu above the cards: hiding, moving and renaming a column change their fields.
 - A group's caption breaks between words, never inside one, so its row keeps its height.
+- With `virtualize()`, a server render holds the first rows or cards of a phone list, a tree, a grouped table or an infinite list, and the browser keeps them. An app that closes with a windowed table on the page ends without an error.

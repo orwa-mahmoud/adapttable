@@ -112,6 +112,7 @@ import {
   FILTERS_CONTROL,
   FIND_BAR,
   type FindBarProps,
+  FIRST_WINDOW_VIEWPORT_PX,
   flattenFeatures,
   GROUPING_PANEL,
   measuredToolbarHeight,
@@ -800,6 +801,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     onBrowser(this.injector),
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
   );
+  /** What a windowed body starts from where no screen has been measured. */
+  private readonly initialViewport = this.mountedInBrowser
+    ? undefined
+    : FIRST_WINDOW_VIEWPORT_PX;
   /** The window feature, once its code has loaded. */
   private readonly loadedWindow = signal<AdaptTableFeature | undefined>(
     undefined
@@ -2376,6 +2381,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       phone,
       printing: this.nativePrinting,
       lines: virtualizer?.lines,
+      initialViewport: this.initialViewport,
       pageOffset: injectMeasuredWindowScrollMargin,
     });
     this.viewBodySlot?.set(viewsLayout?.body ?? null);
@@ -2421,6 +2427,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           printing: this.nativePrinting,
           awaited: this.awaitedWindow,
           viewport: () => this.firstScreenfulHeight(),
+          initialViewport: this.initialViewport,
           rowDetail,
           extraRows,
           injector,

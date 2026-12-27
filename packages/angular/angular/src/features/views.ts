@@ -170,6 +170,7 @@ function attachViews<TRow>(
       overscan: computed(() => input.virtualOverscan() ?? VIRTUAL_OVERSCAN),
       scrollMargin: computed(() => input.virtualScrollMargin() ?? margin()),
       getScrollElement: inBox ? () => box() : undefined,
+      initialViewport: input.initialViewport,
       onEndReached: () => {
         if (input.printing?.() !== true && table.canLoadMore()) {
           table.loadMore();
