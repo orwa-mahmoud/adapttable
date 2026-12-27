@@ -12,6 +12,7 @@
  * trailing debounce, never pushing history; the walk's position stays
  * ephemeral, since the receiving page's data may differ.
  */
+import { adapterPage } from "../url/historyAdapter";
 import { PARAM_FIND } from "../url/serialize";
 import type { UrlStateAdapter } from "../url/urlStateAdapter";
 import { parseTableUrlState, updateTableUrlState } from "../url/urlStateCodec";
@@ -152,6 +153,8 @@ export function createFindController(
     FindControllerOptions,
     "adapter" | "urlKey"
   > | null = null;
+  /** The page the waiting query was typed on. */
+  let pendingPage: string | undefined;
   // Queries written to an adapter that has not shown them back yet, oldest
   // first, and what it showed before them. A router's adapter holds the search
   // it was built with, so a write shows only once the route has changed.
@@ -254,7 +257,13 @@ export function createFindController(
     return true;
   };
 
-  const flushPending = (): void => {
+  /**
+   * Write the query still waiting.
+   *
+   * @param page - The page the reader is on. A query typed on another one is
+   *   let go: the address is no longer that table's.
+   */
+  const settlePending = (page: string | undefined): void => {
     const destination = pendingDestination;
     const value = snapshot.pending;
     if (!destination || value === null) return;
@@ -265,15 +274,22 @@ export function createFindController(
     batch(() => {
       pendingDestination = null;
       write({ pending: null });
-      persist(value, destination);
+      if (page === pendingPage) persist(value, destination);
     });
+  };
+
+  const flushPending = (): void => {
+    if (pendingDestination)
+      settlePending(adapterPage(pendingDestination.adapter));
   };
 
   const schedulePersist = (next: string): void => {
     pendingDestination = { adapter: options.adapter, urlKey: options.urlKey };
     write({ pending: next.trim() });
+    pendingPage = adapterPage(options.adapter);
     if (timer) clearTimeout(timer);
-    timer = setTimeout(flushPending, URL_WRITE_DEBOUNCE_MS);
+    // The bar is still there, so the page it is on now is its own.
+    timer = setTimeout(() => settlePending(pendingPage), URL_WRITE_DEBOUNCE_MS);
   };
 
   const setQuery = (next: string): void => {
