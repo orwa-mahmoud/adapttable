@@ -311,6 +311,42 @@ export function editableCellTests(
       });
     });
 
+    it.each([false, true])(
+      "asks nothing of the rows while a letter is typed, in cards: %s",
+      async (mobile) => {
+        const rowClassName = vi.fn(() => "row");
+        const name = vi.fn((row: Shift) => row.name);
+        const fixture = TestBed.createComponent(AdaptDataTable);
+        fixture.componentRef.setInput("data", [ROW, { ...ROW, id: "2" }]);
+        fixture.componentRef.setInput("columns", [
+          { key: "name", accessor: name, editable: true },
+        ]);
+        fixture.componentRef.setInput("rowKey", (row: Shift) => row.id);
+        fixture.componentRef.setInput("forceMobile", mobile);
+        fixture.componentRef.setInput("features", [
+          kit.features.cards(),
+          kit.features.rowAppearance({ rowClassName }),
+          editing(vi.fn()),
+        ]);
+        document.body.append(fixture.nativeElement as HTMLElement);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        activates()[0]!.dispatchEvent(
+          new MouseEvent("dblclick", { bubbles: true })
+        );
+        await fixture.whenStable();
+        rowClassName.mockClear();
+        name.mockClear();
+        const field = editor() as HTMLInputElement;
+        field.value = "Grace";
+        field.dispatchEvent(new Event("input"));
+        await fixture.whenStable();
+        expect(field.value).toBe("Grace");
+        expect(rowClassName).not.toHaveBeenCalled();
+        expect(name).not.toHaveBeenCalled();
+      }
+    );
+
     it.each(["", "Legacy"])(
       "says what a select's cell holds when it is none of the choices: %j",
       async (team) => {
