@@ -323,10 +323,6 @@ export interface DemoColumnProps {
   columnLayout: ColumnLayoutState;
   onColumnLayoutChange: (next: ColumnLayoutState) => void;
   onColumnRename: (key: string, name: string) => void;
-  /** Whether table chrome follows the URL policy from {@link demoUrlSync}. */
-  urlSync?: boolean;
-  /** Namespace shared with the data hook (`live.find` beside `live.q`). */
-  urlKey?: string;
   collapsibleColumnGroups?: boolean;
   onCellEdit?: (
     row: Person,
@@ -1438,17 +1434,8 @@ export function DemoBody({
       onColumnLayoutChange,
       onColumnRename,
       collapsibleColumnGroups: columnGroups !== false,
-      urlSync: syncToUrl,
-      urlKey,
     }),
-    [
-      layout,
-      onColumnLayoutChange,
-      onColumnRename,
-      columnGroups,
-      syncToUrl,
-      urlKey,
-    ]
+    [layout, onColumnLayoutChange, onColumnRename, columnGroups]
   );
 
   return mode === "backend" ? (
