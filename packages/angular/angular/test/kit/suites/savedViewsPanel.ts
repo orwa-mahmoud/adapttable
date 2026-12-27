@@ -124,6 +124,48 @@ export function savedViewsPanelTests(
         expect(alert()).toBeNull();
       });
 
+      it("keeps the focus on a view that moves, as far as it goes", async () => {
+        const { host, root, detect } = mount();
+        document.body.append(root);
+        host.onMove.mockImplementation((name, delta) => {
+          host.views.update((views) => {
+            const next = [...views];
+            const at = next.findIndex((view) => view.name === name);
+            next.splice(at + delta, 0, ...next.splice(at, 1));
+            return next;
+          });
+        });
+        const rowOf = (name: string) =>
+          [
+            ...root.querySelectorAll<HTMLElement>(
+              '[data-adapttable-part="saved-view-row"]'
+            ),
+          ].find((row) => row.textContent.includes(name))!;
+        const move = async (name: string, label: string) => {
+          const button = [
+            ...rowOf(name).querySelectorAll<HTMLButtonElement>("button"),
+          ].find((entry) => entry.getAttribute("aria-label")?.includes(label))!;
+          button.focus();
+          button.click();
+          detect();
+          await vi.waitFor(() => {
+            expect(rowOf(name).contains(document.activeElement)).toBe(true);
+          });
+          return document.activeElement?.getAttribute("aria-label");
+        };
+        expect(await move("Mine", defaultLabels.moveViewDown)).toContain(
+          defaultLabels.moveViewDown
+        );
+        // At the end of the list the view can only go back.
+        expect(await move("Mine", defaultLabels.moveViewDown)).toContain(
+          defaultLabels.moveViewUp
+        );
+        expect(await move("Mine", defaultLabels.moveViewUp)).toContain(
+          defaultLabels.moveViewUp
+        );
+        root.remove();
+      });
+
       it("renames on Enter, but not on the one that picks a composed word", () => {
         const { root, host, detect } = mount();
         root

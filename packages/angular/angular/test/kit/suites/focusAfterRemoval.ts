@@ -23,13 +23,16 @@ export function focusAfterRemovalTests(
   const {
     batchEditing,
     bulkActions,
+    collapsibleColumnGroups,
     columnMenu,
     editHistory,
     editing,
+    exportCsv,
     filters,
     findInTable,
     grouping,
     groupingPanel,
+    print,
     rowActions,
     rowEditing,
     rowPinning,
@@ -49,7 +52,19 @@ export function focusAfterRemovalTests(
     ];
     const COLUMNS: ColumnDef<Row>[] = [
       { key: "name", header: "Name", groupable: true },
-      { key: "team", header: "Team", groupable: true, editable: true },
+      {
+        key: "team",
+        header: "Team",
+        groupable: true,
+        editable: true,
+        group: "Work",
+      },
+      {
+        key: "seat",
+        header: "Seat",
+        accessor: (row) => row.id,
+        group: "Work",
+      },
     ];
 
     @Component({
@@ -83,6 +98,15 @@ export function focusAfterRemovalTests(
     const inTheTable = () =>
       document.activeElement !== document.body &&
       first("root").contains(document.activeElement);
+
+    /** What a browser does to a button that is disabled while it is focused. */
+    function dropFocus(): void {
+      const elsewhere = document.createElement("button");
+      document.body.append(elsewhere);
+      elsewhere.focus();
+      elsewhere.remove();
+      expect(document.activeElement).toBe(document.body);
+    }
 
     async function mount(
       features: readonly AdaptTableFeature[],
@@ -288,6 +312,105 @@ export function focusAfterRemovalTests(
         expect(clear.matches(":disabled")).toBe(true);
         expect(document.activeElement).not.toBe(clear);
         expect(document.activeElement).not.toBe(document.body);
+      });
+
+      it.each(["Add condition", "Add group"])(
+        "stays in the filter builder when entries are added (%s)",
+        async (label) => {
+          const press = await mount([
+            filters([{ key: "name", type: "text", label: "Name" }]),
+          ]);
+          await press(first("filters-button"));
+          if (all("filter-tree-actions").length === 0) {
+            const advanced = [
+              ...document.querySelectorAll<HTMLElement>(
+                "button,summary,[role=button]"
+              ),
+            ].find((control) => control.textContent.includes("Advanced"));
+            await press(advanced!);
+          }
+          const add = () =>
+            buttons(document).find((button) =>
+              button.textContent?.includes(label)
+            )!;
+          await vi.waitFor(() => {
+            expect(add()).toBeDefined();
+          });
+          await press(add());
+          const builder = () => first("filter-tree-group");
+          expect(builder().contains(document.activeElement)).toBe(true);
+          expect(document.activeElement?.matches(":disabled")).toBe(false);
+          await press(add());
+          expect(builder().contains(document.activeElement)).toBe(true);
+        }
+      );
+
+      it("stays on the pin of a column that moves to an edge", async () => {
+        const press = await mount([columnMenu()]);
+        await press(first("column-menu-button"));
+        const pin = () =>
+          all("column-menu-pin").find((button) =>
+            button.getAttribute("aria-label")?.endsWith(": Team")
+          )!;
+        await press(pin());
+        expect(document.activeElement).toBe(pin());
+        await press(pin());
+        expect(document.activeElement).toBe(pin());
+      });
+
+      it("stays on the toggle of a column group that folds", async () => {
+        const press = await mount([collapsibleColumnGroups()]);
+        await press(first("column-group-toggle"));
+        expect(first("column-group-toggle").getAttribute("aria-expanded")).toBe(
+          "false"
+        );
+        expect(document.activeElement).toBe(first("column-group-toggle"));
+        await press(first("column-group-toggle"));
+        expect(document.activeElement).toBe(first("column-group-toggle"));
+      });
+
+      it("comes back to the export button once the file is built", async () => {
+        let finish = () => undefined as void;
+        const press = await mount([
+          exportCsv({
+            request: () =>
+              new Promise<undefined>((resolve) => {
+                finish = () => {
+                  resolve(undefined);
+                };
+              }),
+          }),
+        ]);
+        await press(first("export-csv-button"));
+        const button = first("export-csv-button");
+        expect(button.matches(":disabled")).toBe(true);
+        dropFocus();
+        finish();
+        await vi.waitFor(() => {
+          expect(first("export-csv-button").matches(":disabled")).toBe(false);
+          expect(document.activeElement).toBe(first("export-csv-button"));
+        });
+      });
+
+      it("comes back to the print button once the print frame is gone", async () => {
+        const press = await mount([
+          print(
+            () => {
+              const frame = document.createElement("iframe");
+              document.body.append(frame);
+              frame.focus();
+              setTimeout(() => {
+                frame.remove();
+              }, 20);
+            },
+            { button: true }
+          ),
+        ]);
+        await press(first("print-button"));
+        await vi.waitFor(() => {
+          expect(document.querySelector("iframe")).toBeNull();
+          expect(document.activeElement).toBe(first("print-button"));
+        });
       });
 
       it("goes back to the name field once a view is saved", async () => {

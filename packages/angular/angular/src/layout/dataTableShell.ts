@@ -189,6 +189,8 @@ import type {
   FiltersView,
   filtersViewFor,
 } from "../filters/tableFilters";
+import { keepingBusyFocus } from "../focus/focusNear";
+import { keepingPrintFocus } from "../focus/printFocus";
 import { onBrowser } from "../hooks/platform";
 import { staggerMounted } from "../motion/mountStagger";
 import { selectionIdOf } from "../selection/selectionId";
@@ -340,6 +342,33 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
 /** The print listener the row window publishes beside its virtualizers. */
 interface WindowPrint {
   readonly observePrint?: typeof observeTablePrint;
+}
+
+/** What the export button reads. The button is disabled while an export runs. */
+function exportToolbarOf(
+  exporter: Signal<Omit<ExportToolbar, "labels">> | undefined,
+  labels: Signal<ExportToolbar["labels"]>,
+  injector: Injector
+): Signal<ExportToolbar> | undefined {
+  if (!exporter) return undefined;
+  const holdFocus = keepingBusyFocus(
+    () => exporter().exportBusy === true,
+    injector
+  );
+  return computed(() => {
+    const state = exporter();
+    const start = state.onExportCsv;
+    return {
+      ...state,
+      onExportCsv:
+        start &&
+        (() => {
+          holdFocus();
+          start();
+        }),
+      labels: labels(),
+    };
+  });
 }
 
 /** What a feature's state amounts to for one reader, while the feature is on. */
@@ -2115,14 +2144,15 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         labels: table.labels(),
       })
     );
-    const exportToolbar = derived(exporter, (state): ExportToolbar => ({
-      ...state,
-      labels: table.labels(),
-    }));
+    const exportToolbar = exportToolbarOf(
+      exporter,
+      table.labels,
+      this.injector
+    );
     const printToolbar = computed((): PrintToolbar =>
       printToolbarProps(
         featureOptions.printButton === true,
-        featureOptions.onPrint as (() => void) | undefined,
+        keepingPrintFocus(featureOptions.onPrint as (() => void) | undefined),
         table.labels()
       )
     );
