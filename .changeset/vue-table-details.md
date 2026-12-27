@@ -26,3 +26,4 @@
 - A server source that supports grouping no longer says grouping is unavailable while its groups load.
 - The control of a tree branch carries `data-loading` while the rows under it are fetched, for a style of your own.
 - Quasar's column menu keeps each column on one line on a phone.
+- A failed load shows the message the server sent, in small text under "We couldn't load this data."

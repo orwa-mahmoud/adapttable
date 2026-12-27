@@ -123,6 +123,8 @@ export interface SurfaceErrorProps {
   readonly title: string;
   /** What to do about it. */
   readonly message: string;
+  /** The error's own message, to draw smaller than what to do about it. */
+  readonly detail?: string;
   /** Loads again, when the source can. */
   readonly retry?: SurfaceActionProps;
 }
@@ -409,6 +411,8 @@ function errorState<TRow>(
   const says = {
     title: labels.errorTitle,
     message: labels.errorMessage,
+    // An error thrown without a message has nothing to add.
+    detail: error.error.message || undefined,
     retry: error.retry ? { attrs: retry, label: labels.retry } : undefined,
   };
   return slots.Error && !content.error

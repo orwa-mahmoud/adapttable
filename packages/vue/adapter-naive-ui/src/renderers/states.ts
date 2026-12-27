@@ -32,6 +32,9 @@ export function NaiveError(props: SurfaceErrorProps): VNode {
     {
       default: () => [
         h("p", { class: "adapttable-naive-error-message" }, props.message),
+        props.detail
+          ? h("small", { class: "adapttable-naive-error-detail" }, props.detail)
+          : null,
         retry ? action(retry, "error") : null,
       ],
     }

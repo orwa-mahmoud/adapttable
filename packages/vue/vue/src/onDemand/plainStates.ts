@@ -26,19 +26,19 @@ export function plainEmpty(
   ];
 }
 
+/** A server's message can be one long word, such as an address. */
+const DETAIL_STYLE = { display: "block", overflowWrap: "anywhere" } as const;
+
 /** That loading failed, what to do, and the button that loads again. */
 export function plainError(
-  {
-    title,
-    message,
-    retry,
-  }: Pick<SurfaceErrorProps, "title" | "message" | "retry">,
+  { title, message, detail, retry }: Omit<SurfaceErrorProps, "attrs">,
   button: StateButton
 ): VNode[] {
   return [
     h("strong", title),
     h("p", message),
     h(Fragment, null, [
+      detail ? h("small", { style: DETAIL_STYLE }, detail) : null,
       retry ? button({ attrs: retry.attrs, content: retry.label }) : null,
     ]),
   ];

@@ -54,6 +54,14 @@ export function VuetifyError(props: SurfaceErrorProps): VNode {
       },
     },
     {
+      default: props.detail
+        ? () =>
+            h(
+              "small",
+              { class: "adapttable-vuetify-error-detail text-caption" },
+              props.detail
+            )
+        : undefined,
       append: retry ? () => action(retry, "error") : undefined,
     }
   );

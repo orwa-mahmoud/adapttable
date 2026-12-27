@@ -105,6 +105,14 @@ export function surfaceStateTests(
       expect(rowIds(root)).toEqual(NAMES);
     });
 
+    it("shows what the server said about a load that failed", async () => {
+      const { root, change } = await mount({ error: new Error("offline 503") });
+      const state = () => find(root, part("error"));
+      expect(find(state(), "small").textContent).toBe("offline 503");
+      await change({ error: new Error("") });
+      expect(state().querySelector("small")).toBeNull();
+    });
+
     it("offers no retry when the source cannot load again", async () => {
       const { root } = await mount({ error: new Error("offline") });
       expect(root.querySelector(part("error"))).not.toBeNull();
