@@ -21,6 +21,76 @@ pnpm add @adapttable/ai-vue @adapttable/vue-unstyled vue@^3.5.0
 With npm, write `npm install` in place of `pnpm add`. Any Vue kit takes the place of
 `@adapttable/vue-unstyled`, and no model SDK is needed.
 
+## Usage
+
+```vue
+<script setup lang="ts">
+import { shallowRef } from "vue";
+import {
+  type AgentSession,
+  tableAgent,
+  useTableAssistant,
+} from "@adapttable/ai-vue";
+import { assistantHttpTransport } from "@adapttable/ai/http";
+import { type ColumnDef, DataTable } from "@adapttable/vue-unstyled";
+import { TableAssistant } from "@adapttable/vue-unstyled/assistant";
+
+interface Order {
+  id: string;
+  customer: string;
+  total: number;
+}
+defineProps<{ orders: readonly Order[] }>();
+const columns: ColumnDef<Order>[] = [
+  { key: "customer", header: "Customer", sortable: true },
+  { key: "total", header: "Total", sortable: true },
+];
+
+const transport = assistantHttpTransport({ endpoint: "/api/agent" });
+const session = shallowRef<AgentSession>();
+const features = [
+  tableAgent({
+    tableId: "orders",
+    bridge: {
+      attach: (value) => {
+        session.value = value;
+      },
+    },
+  }),
+];
+const assistant = useTableAssistant(() => ({
+  session: session.value,
+  transport,
+}));
+const { view, open, setOpen } = assistant;
+</script>
+
+<template>
+  <DataTable
+    :data="orders"
+    :columns="columns"
+    :row-key="(order: Order) => order.id"
+    :features="features"
+  />
+  <TableAssistant :assistant="view" :open="open" @open-change="setOpen" />
+</template>
+```
+
+`/api/agent` is your backend, which calls the model: [connect a backend](https://adapttable.orwamahmoud.com/ai-http/).
+`TableAssistant` is the optional panel of each kit, at `@adapttable/<kit>/assistant`.
+
+`@adapttable/ai` comes with this package. Add it to your own dependencies when you import from
+it, as above.
+
+## Features
+
+- **Uses the table you have**: the assistant gets the features, columns and callbacks the table already composes, and nothing else.
+- **Approval before a write**: with `approval: "writes"`, a change waits for a yes, in a card, in the table or in a dialog.
+- **Undo**: a turn that changed the view or the data can be taken back.
+- **Voice**: `useSpeechInput` turns speech into a draft the reader checks before sending.
+- **Any model**: your backend calls it. The [HTTP protocol](https://adapttable.orwamahmoud.com/ai-http/) and the MCP, AG-UI, AI SDK and OpenAI tools come from `@adapttable/ai`.
+- **A panel in all thirteen Vue kits**, or your own from the refs `useTableAssistant` returns.
+
 ## A table agent
 
 ```ts
