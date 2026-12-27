@@ -196,14 +196,12 @@ export function peopleColumns(
 function withoutTotals(column: ColumnDef<Person>): ColumnDef<Person> {
   const { cell, key } = column;
   if (typeof cell !== "function" || key === "budget") return column;
+  const nameOf = (row: Person): string =>
+    key === "person" ? personName(row, currentDataLocale()) : "";
   return {
     ...column,
-    cell: (context) => {
-      const name = personName(context.row, currentDataLocale());
-      return context.row.isTotal
-        ? h("strong", key === "person" ? name : "")
-        : cell(context);
-    },
+    cell: (context) =>
+      context.row.isTotal ? h("strong", nameOf(context.row)) : cell(context),
   };
 }
 
