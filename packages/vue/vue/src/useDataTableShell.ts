@@ -95,6 +95,7 @@ import {
   treeModelKey,
 } from "./hierarchy/models";
 import { tableRowInventory } from "./hierarchy/rowInventory";
+import { useKeptMovedFocus } from "./keepMovedFocus";
 import { partKeeper } from "./keptPart";
 import type { HeaderDrawing } from "./layout/headerRows";
 import {
@@ -354,6 +355,7 @@ export function useDataTableShell<TRow>(
       pinning: pinning.value,
     })
   );
+  useKeptMovedFocus(() => rowInventory.value, root);
   const setupScope = getCurrentScope();
   const tableActive = shallowRef<Readonly<ShallowRef<boolean>>>();
   const madeSelection = keptPart(

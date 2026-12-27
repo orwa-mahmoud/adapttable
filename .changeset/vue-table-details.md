@@ -29,3 +29,9 @@
 - A failed load shows the message the server sent, in small text under "We couldn't load this data."
 - Vuestic UI: the Retry button on a failed load is written in the alert's own colour, light and dark.
 - Reka UI, Headless UI, Ark UI: the check mark of a ticked box reads in a dark theme.
+- The keyboard stays in the table once a batch of edits is saved.
+- A row that moves while its cell is edited, as live data arrives, keeps the editor's keyboard focus, and so does any other control of the row.
+- Vuetify: opening a filter panel takes the keyboard into it, from the toolbar and from a column.
+- Quasar: the row actions menu is a named menu, opens on its first action and answers the arrow keys.
+- The side panel's arrow keys take the keyboard to the tab they open when the panel is declared in the template, and Headless UI's follow a right-to-left table.
+- In the assistant's panel, undoing a turn or an action and taking a permission back leave the keyboard in the panel: on the next button of that kind, else in the message box.

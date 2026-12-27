@@ -1,0 +1,22 @@
+import { it } from "vitest";
+import { createVuetify } from "vuetify";
+import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
+
+import { filterPanelFocusTests } from "../../vue/test/kit/filterPanelFocus";
+import DataTable from "../src/DataTable.vue";
+import { filters } from "../src/filters";
+import { headerFilters } from "../src/header-filters";
+
+for (const test of filterPanelFocusTests({
+  DataTable,
+  filters,
+  headerFilters,
+  install: (app) =>
+    app.use(
+      createVuetify({
+        ssr: true,
+        icons: { defaultSet: "mdi", aliases, sets: { mdi } },
+      })
+    ),
+}))
+  it(test.name, test.run);
