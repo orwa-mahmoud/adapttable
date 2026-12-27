@@ -38,3 +38,4 @@
 - A table inside a row keeps to itself: Ctrl+F opens the find bar of the table the reader is in, and deleting a row of the outer table leaves the keyboard on its own next row.
 - Copy, paste and fill act where the reader clicked last, also when the click lands on the text of an editable cell, and dragging over that text selects.
 - A screen reader hears where a moved row went: "Row moved from 1 to 2".
+- While a filters panel has the keyboard, Ctrl+K and Ctrl+F open nothing behind it.

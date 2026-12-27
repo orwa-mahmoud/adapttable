@@ -10,6 +10,7 @@ import {
   createFindMatcher,
   createFindShortcutScope,
   type FindInTableState,
+  isFromPopup,
   scrollCurrentMatchIntoView,
 } from "@adapttable/core/binding";
 import {
@@ -128,7 +129,9 @@ export function useFindInTable<TRow>(
       if (!on || !root) return;
       const scope = createFindShortcutScope({
         contains: (target) =>
-          target instanceof Node && nearestFinder(target) === root,
+          target instanceof Node &&
+          nearestFinder(target) === root &&
+          !isFromPopup(root, target),
         openBar,
       });
       FINDERS.add(root);

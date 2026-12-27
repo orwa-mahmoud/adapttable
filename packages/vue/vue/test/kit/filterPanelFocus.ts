@@ -2,15 +2,24 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import type { filters, headerFilters } from "@adapttable/vue/features";
+import type {
+  commandPalette,
+  filters,
+  findInTable,
+  headerFilters,
+} from "@adapttable/vue/features";
 import { expect, vi } from "vitest";
 
 import { find, mountTable, part, settle, type VueKitTable } from "./harness";
 
 /** A Vue kit as the shared suite for the keyboard in a filter panel drives it. */
 export interface VueFilterPanelFocusKit extends VueKitTable {
+  /** The kit's command palette factory. */
+  readonly commandPalette: typeof commandPalette;
   /** The kit's filters factory. */
   readonly filters: typeof filters;
+  /** The kit's find factory. */
+  readonly findInTable: typeof findInTable;
   /** The kit's header filters factory. */
   readonly headerFilters: typeof headerFilters;
 }
@@ -56,5 +65,42 @@ export function filterPanelFocusTests(
           ).toBe(true);
         });
       });
+
+    it("leaves the table's shortcuts alone while its drawer is open", async () => {
+      const { root, unmount } = await mountTable(kit, {
+        data: [{ id: "ada", name: "Ada" }],
+        columns: [{ key: "name", header: "Name", filter: "text" }],
+        features: [
+          kit.filters(undefined, { mode: "drawer" }),
+          kit.commandPalette(),
+          kit.findInTable(),
+        ],
+      });
+      cleanup.push(unmount);
+      const place = find(root, part("filters-button"));
+      (place.matches("button") ? place : find(place, "button")).click();
+      await settle();
+      const drawer = await vi.waitFor(() =>
+        find(document, part("filters-panel"))
+      );
+      const field = find(drawer, "input,button");
+      field.focus();
+      for (const key of ["k", "f"]) {
+        field.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key,
+            ctrlKey: true,
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+        await settle();
+      }
+      expect(root.querySelector(part("find-bar"))).toBeNull();
+      const palettes = document.querySelectorAll<HTMLElement>(
+        part("command-input")
+      );
+      expect(palettes).toHaveLength(0);
+    });
   });
 }
