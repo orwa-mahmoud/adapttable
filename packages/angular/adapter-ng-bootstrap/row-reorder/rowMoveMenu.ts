@@ -14,6 +14,7 @@ import {
   effect,
   type ElementRef,
   input,
+  untracked,
   viewChild,
 } from "@angular/core";
 import {
@@ -72,6 +73,7 @@ const REORDER_BUTTON = {
         class="btn btn-outline-secondary btn-sm"
         #trigger
         [attr.aria-label]="p.label"
+        aria-haspopup="menu"
         data-adapttable-part="row-move-menu-trigger"
         [style]="triggerStyle"
       >
@@ -155,7 +157,9 @@ export class AdaptRowMoveMenu {
   constructor() {
     effect(() => {
       const confirmation = this.props().confirmation;
-      if (confirmation) this.details()?.open();
+      const details = this.details();
+      // Opening registers render callbacks, which an effect must not track.
+      if (confirmation) untracked(() => details?.open());
     });
   }
 }
