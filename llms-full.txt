@@ -28,7 +28,7 @@ and use it, or open a live starter in
 [StackBlitz (Mantine)](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/mantine)
 — or [any other kit](#try-it-in-stackblitz).
 
-A plain adapter `DataTable` is 44–50 KiB min+gzip (packed fixtures measured
+A plain adapter `DataTable` is 45–51 KiB min+gzip (packed fixtures measured
 2026-12-26 with React and the kit external). See the method and the rest of
 the grid in the [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable).
 
@@ -5051,6 +5051,7 @@ export function People() {
 
 - A header click cycles the column inactive → ascending → descending → cleared. A click on a different column starts it ascending.
 - Frontend tier (`data` / `useFrontendData`): rows are compared by `sortValue`, falling back to `formatValue`, `exportValue`, then the key's data path. Numbers and booleans compare numerically, everything else by locale-aware string comparison; the sort is stable.
+- A column that shows a number as text through `formatValue`, such as `$1,200`, is compared by that text, so `$1,200` comes before `$90`. Give it `sortValue: (row) => row.price` to sort by the number; without one, a development warning names the column.
 - `null` / `undefined` / `NaN` always sort last — in both directions. A descending sort never flips the blanks to the top.
 - The sort is one list, `sortLevels`: one level for a single sort, several with `multiSort()` composed, empty for none. A table with [`urlState()`](./url-state.md) keeps it in the URL as `sort=name:asc,hiredAt:desc`. `defaults` apply only while the URL is silent; clearing a defaulted sort writes an empty `sort=` so it does not come back.
 - `multiSort()` adds shift-click (or shift-Enter): each shift-click adds the column to the chain or advances it (asc → desc → removed). The first shift-click keeps the current sort as level one, so click Name then shift-click Salary sorts Name → Salary. Chained headers expose a 1-based `data-sort-index` for the order badge. A plain click resets the chain back to a single sort.
@@ -5786,7 +5787,9 @@ filter definition exists.
   behind a column.
 - **Model.** A `QueryFilterGroup` of `QueryCondition`s (`isFilterGroup`
   narrows a child). Combinators are `and` / `or`. Leaves name a field,
-  an operator from that type's registry, and a value.
+  an operator from that type's registry, and a value. A condition whose
+  operator its type does not have, such as `neq` on a `select`, is left out with
+  a development warning: it is never read as another operator.
 - **URL.** `ft=1.{…}` — versioned JSON. Unknown versions are dropped, never
   reinterpreted. Clear all drops `ft` with the flat `f_*` keys.
 - **Chips.** Tree leaves become chips via `useFilterTreeChips`. Removing a
@@ -10152,6 +10155,11 @@ state, so the panel, menu, URL, and Saved Views cannot disagree.
 
 ## Paging groups, and paging inside one
 
+On rows held in the browser, a grouped table shows every matching row: the page
+size waits until the grouping is off, the pager offers no page size, and select
+all takes every row shown. A group cut by a page would show a total that is not
+the group's. Keep a long table short with the two limits below.
+
 A table grouped by customer can have ten thousand groups. `groupPageSize` shows
 a screenful and offers the rest; `groupRowPageSize` does the same for the rows
 inside each group:
@@ -11167,7 +11175,7 @@ total per team **per quarter**" — and that second dimension has to become
 columns that were never in the data.
 
 `@adapttable/core/pivot` is a separate entry, so a table that never pivots
-never downloads the engine. It costs 1.5 KiB gzipped to the tables that import
+never downloads the engine. It costs 1.6 KiB gzipped to the tables that import
 it and nothing to the rest, which the bundle budget checks on every build.
 
 ▶ **See it working:** [pivot in Mantine](https://adapttable.orwamahmoud.com/react/demo/mantine/pivot/) — the same page exists for MUI, Chakra, antd, Radix, Base UI, shadcn and Tailwind.
@@ -11535,7 +11543,7 @@ A column whose value is `=[Unit Price] * Quantity`, typed by the user rather
 than written by you.
 
 `@adapttable/core/formula` is a separate entry, so a table with no computed
-columns never downloads a parser. It costs 2.9 KiB gzipped to the tables that
+columns never downloads a parser. It costs 3.1 KiB gzipped to the tables that
 import it and nothing to the rest, which the bundle budget checks on every
 build.
 
@@ -13380,8 +13388,11 @@ export function useNextAdapter() {
 />
 ```
 
-`push` is opt-in throughout: the default is a replace, because a table's every
-keystroke is not a page anyone wants to walk back through.
+A table always replaces the address and never adds a step to the history, in
+React, Vue and Angular alike: a table's every keystroke is not a page anyone
+wants to walk back through. Back leaves the page, and a link or a Back that
+lands on another address of the table moves the table to it. An adapter of your
+own that calls its router with a push adds the steps you want.
 
 The adapter reports no external changes on purpose. A router re-renders its
 tree on navigation, so the hook holding the adapter runs again and reads the
@@ -13518,9 +13529,10 @@ when there is no `window`, so nothing crashes under SSR either way.
 # React table exports — browser files and server-built jobs
 
 AdaptTable uses one `exportCsv()` feature for CSV, XLSX, PDF, and custom
-writers. Composing `exportCsv()`, `exportXlsx()` and `exportPdf()` together
-yields ONE button — the last format wins. Compose a single export feature
-with the writer you want. Small and medium exports can be built in the browser. Large
+writers. A table has one export button and one format at a time: composing
+`exportCsv()`, `exportXlsx()` and `exportPdf()` together keeps the last one.
+That is how `[...standardFeatures(), exportXlsx()]` turns the preset's CSV button
+into an Excel one. Compose the format you want. Small and medium exports can be built in the browser. Large
 server-backed exports can stay beside the data while the table shows progress,
 offers cancellation, and returns the finished download to the reader.
 
@@ -19782,13 +19794,13 @@ exports `DataTable<TRow>`. The props below are the shared core surface
 
 ### Data
 
-| Prop             | Type                                                   | Default  | Description                                                                                                                                                                  |
-| ---------------- | ------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source`         | `TableSource<TRow>`                                    | —        | Data + state contract from `useFrontendData` / `useQuerySource`; adapters make it optional when you pass `data` instead.                                                     |
-| `rowKey`         | `(row: TRow) => string`                                | —        | Stable React key extractor for a row (required).                                                                                                                             |
-| `features`       | `readonly TableFeature<TRow>[]`                        | —        | Compose opt-in features from `@adapttable/<kit>/<feature>` subpaths. The import is the switch, and the only way to arm a feature. See [feature composition](./features.md).  |
-| `defaults`       | `Partial<TableQueryParams> & { extra?: ExtraFilters }` | —        | Initial state applied while the URL is silent about a key (e.g. `{ limit: 10, sortLevels: [{ key: "name", dir: "asc" }] }`); the user's changes and explicit URL params win. |
-| `paginationMode` | `PaginationMode`                                       | `"auto"` | `"paged"`, `"infinite"`, or `"auto"` (mobile resolves to infinite, desktop to paged). `virtualize()` applies in infinite mode.                                               |
+| Prop             | Type                                                   | Default  | Description                                                                                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source`         | `TableSource<TRow>`                                    | —        | Data + state contract from `useFrontendData` / `useQuerySource`; adapters make it optional when you pass `data` instead.                                                                                                     |
+| `rowKey`         | `(row: TRow) => string`                                | —        | Stable React key extractor for a row (required).                                                                                                                                                                             |
+| `features`       | `readonly TableFeature<TRow>[]`                        | —        | Compose opt-in features from `@adapttable/<kit>/<feature>` subpaths. The import is the switch, and the only way to arm a feature. See [feature composition](./features.md).                                                  |
+| `defaults`       | `Partial<TableQueryParams> & { extra?: ExtraFilters }` | —        | Initial state applied while the URL is silent about a key (e.g. `{ limit: 10, sortLevels: [{ key: "name", dir: "asc" }] }`); the user's changes and explicit URL params win. With a `source`, pass it to the source instead. |
+| `paginationMode` | `PaginationMode`                                       | `"auto"` | `"paged"`, `"infinite"`, or `"auto"` (mobile resolves to infinite, desktop to paged). `virtualize()` applies in infinite mode.                                                                                               |
 
 Feature factory options are not `DataTable` props. For example, compose
 `columnMenu()`, `filters(defs)`, `editing(save)` or `virtualize()` in
@@ -21297,6 +21309,8 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
   "Delete view: Overdue"; `editFieldName` — the same for a field of a row
   form. `focusAfterRemoval` (`FocusAfterRemovalInput`) — moves focus to the
   next control of its kind when the pressed one is gone.
+  `keepPagerFocus(held)` — moves focus to the current page's button when the
+  page button pressed is now disabled, as "next" is on the last page.
 - `createAllMatchingScope(): AllMatchingScope` — selection's "all matching"
   scope. `createHighlightStore(options: HighlightStoreOptions):
 HighlightStore` (`HighlightSnapshot`, `highlightDuration`,
@@ -25889,13 +25903,13 @@ on 2026-12-26 with React and the UI kit external.
 | What you import                            | min+gzip   |
 | ------------------------------------------ | ---------- |
 | `useFrontendData` + `useDataTable` (react) | 19.1 KiB   |
-| every core export                          | 23.6 KiB   |
-| `DataTable` from an adapter                | ~44–50 KiB |
+| every core export                          | 23.8 KiB   |
+| `DataTable` from an adapter                | ~45–51 KiB |
 
 The first row is the one to read: a working headless table with the React
 binding costs less than everything core's main entry exports, because the parts
 you never import never arrive. The every-export row imports the whole main entry at
-once and measures 23.6 KiB.
+once and measures 23.8 KiB.
 It includes the composed session with one committed state and a staged
 row-model evaluator, the sources, the store and the filter, sort and paging
 models. Binding and kit machinery lives on `@adapttable/core/binding`, CSV and
@@ -25928,9 +25942,9 @@ Or install an adapter directly, e.g. `pnpm add @adapttable/mantine`. See
 
 ## Is AdaptTable production-ready?
 
-Yes. Core, the React binding and the React kits are **stable** and follow
-semantic versioning, so breaking changes ship only in a major release. The Vue
-and Angular packages are `0.x`, where a minor may carry one
+Yes. Core, the React, Vue and Angular bindings and their 30 kits are **stable**
+and follow semantic versioning, so breaking changes ship only in a major
+release. The AI and server packages are `0.x`, where a minor may carry one
 ([versioning](./versioning.md)). It is strict-TypeScript, dual
 ESM/CJS with `.d.ts` types, axe-audited for accessibility in CI, and enforces
 per-package coverage floors (adapter line floors 96–100%, branch floors
@@ -26061,7 +26075,7 @@ consumer fixtures in `scripts/bundle-budget.mjs`.
 - `@adapttable/ai` is a separate package. Eleven base graphs contain none
   of `createAgentSession`, `tableAgent`, `adapttable.agent.v1` or
   `@adapttable/ai` (`scripts/ai-isolation.mjs`).
-- Importing every core export measured 23.6 KiB gzip on 2026-12-26, and
+- Importing every core export measured 23.8 KiB gzip on 2026-12-27, and
   `scripts/bundle-ceilings.json` holds it there. The figure is the whole public surface, not a
   table's download. [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable).
 
@@ -26190,7 +26204,7 @@ libraries.
 
 <sub>Comparison as of August 2026, based on each project's public documentation; capabilities evolve, so verify against the latest docs. "Open-core" means a free, MIT/community edition plus paid Enterprise/Pro tiers (AG Grid Enterprise; MUI X DataGrid Pro/Premium); the advanced server-side data and infinite-loading features sit in those paid tiers. Verified against their own docs in August 2026: AG Grid puts pivoting, cell-range selection, the fill handle, tree data, clipboard operations and Excel export in Enterprise; MUI X puts pivoting, cell selection, the fill handle, clipboard paste and Excel export in Premium. AdaptTable ships all of them under MIT, with the prerequisites stated: cell-range selection, the fill handle and range copy all need `cellNavigation()`, and paste and fill write through editable columns and the composed `editing()` handler — the channel inline editing uses — unless `cellNavigation({ onPaste, onFill })` take the batch whole; cut reports its range to `onCut`. Pivoting is a separate engine plus its own panel rather than a one-line toggle. AG Grid and MUI X remain the more integrated spreadsheet-style products. Spotted something outdated or wrong? Please open an issue — we will correct it promptly.</sub>
 
-A plain AdaptTable adapter `DataTable` is 44–50 KiB min+gzip (packed fixtures
+A plain AdaptTable adapter `DataTable` is 45–51 KiB min+gzip (packed fixtures
 measured 2026-12-26 with React and the kit external). Competitor
 bundle sizes are not listed here — they depend on which paid modules you
 licence and are not produced by this repo's fixtures. Method and the rest of
@@ -31163,7 +31177,9 @@ host-fetched pages. The columns and visible controls remain the same.
 | `[source]` from anything else      | Your source controls rows, view state and capabilities             |
 
 Provide only the data contract you intend to use. A prebuilt source owns its
-query and URL setup; shell defaults do not reconfigure that source. A `[data]`
+query and URL setup. Give its `defaults`, such as `{ limit: 25 }`, to the call
+that makes it: `[defaults]` on the table starts `[data]` only, and a development
+warning says so. A `[data]`
 table keeps its view in the address when it composes
 [`urlState()`](./url-state.md). A prebuilt source does so by default: give it a
 `urlKey` for independent tables, or `urlSync: false` to stay in memory.
@@ -32655,8 +32671,11 @@ predicate while retaining the kit's controls.
 
 Choice filters accept `{ value, label }[]`, `"auto"`, or a function returning
 `Promise<readonly FilterOption[]>`. Auto options derive sorted distinct values
-from the full frontend dataset, capped at 50. A page from a server is not a
-complete options list: provide choices or an async loader there.
+from the full frontend dataset, capped at 50. A table that reads a `source`
+holds no full dataset, so a `"select"` or `"multiSelect"` with `"auto"` offers
+only "All" there, and a development warning names the filter: provide choices
+or an async loader. A `"checklist"` lists the source's `facets` instead, when
+the server sends them.
 
 Async fields show their loading state until the loader settles. A rejected
 loader leaves an empty list and a development warning; provide your own
@@ -41910,7 +41929,7 @@ walks the matching cells of the loaded ones; see [navigation](./navigation.md).
 
 Page Vue tables or use infinite loading with reactive sources, synchronized query state and native page controls.
 
-The native table renders page controls for `paginationMode="paged"`. `defaults.limit` supplies the initial page size; source and URL state own later changes.
+The native table renders page controls for `paginationMode="paged"`. `defaults.limit` supplies the initial page size; source and URL state own later changes. A table given a `source` starts with that source's own: pass `defaults` to `useServerData`, not to the table; development warns otherwise.
 
 ```vue
 <script setup lang="ts">
@@ -42602,8 +42621,10 @@ from your selected adapter so its own kit renders the controls. See
 `FilterHeaderControl` renders one compact search, select, boolean, range or
 multi-choice control. `FilterHeaderRow` places those controls in a second
 header row under the columns you supply. Import either from the native root
-or `/header-filters`. The existing `headerFilters()` feature, whose
-options are `HeaderFiltersOptions`, keeps its funnel buttons and popovers.
+or `/header-filters`. The `headerFilters()` feature, whose options are
+`HeaderFiltersOptions`, draws a funnel button and a popover in each header.
+`headerFilters({ closeOnSelect: true })` closes a popover once a complete
+choice is made, such as a select's value; by default it stays open.
 
 `FilterHeaderControlOptions<TRow>` extends `FilterHeaderControlProps<TRow>`
 with an optional `menuClassName` for multi-choice menus. The row accepts
@@ -43345,6 +43366,21 @@ row key and the three primary write callbacks, which the shell/factory supplies.
 editable columns and a row key. Native editors cover text, number, boolean,
 date/time and select controls; a custom editor uses the typed editor contract.
 
+| Option                                        | Type                                                                         | Does                                                                                                      |
+| --------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `validateRow`                                 | `(row) => string \| Record<string, string> \| undefined`, or a promise of it | Judges the row an edit would produce: a message for the row, or one per column key.                       |
+| `applyEdit`                                   | `(row, columnKey, value) => TRow`                                            | Builds that row; by default a copy with the value under the column key.                                   |
+| `onEditStart`, `onEditCancel`, `onEditCommit` | `(event) => void`                                                            | An editor opened, its draft was thrown away, or the host received the value.                              |
+| `onValidationFail`                            | `(event) => void`                                                            | A validator refused the value and the editor stayed open.                                                 |
+| `onEditError`                                 | `(event) => void`                                                            | The promise the handler returned rejected.                                                                |
+| `formatEditError`                             | `(error: unknown) => string`                                                 | The words the reader sees for a rejected save.                                                            |
+| `onEditRollback`                              | `(previous: TRow, columnKey: string) => void`                                | Puts the previous row back after a rejected save.                                                         |
+| `onDirtyChange`                               | `(dirty: DirtyEdits) => void`                                                | Hears which cells wait for their save.                                                                    |
+| `rowVersion`                                  | `(row: TRow) => string \| number`                                            | Tells when the row changed under an open draft.                                                           |
+| `editConflictPolicy`                          | `"keep" \| "take" \| "ask"`                                                  | Settles such a change by default: `"keep"` the draft, `"take"` the incoming value, or `"ask"` the reader. |
+| `onEditConflict`                              | `EditConflictHandler<TRow>`                                                  | Settles it in the host, before the policy.                                                                |
+| `editActivation`                              | `"doubleClick" \| "click"`                                                   | The gesture that opens an editor.                                                                         |
+
 Batch mode takes precedence over row mode when both are enabled. To use history
 with row or batch editing, also compose `editing(onCellEdit)` as the replay
 callback: undo/redo applies individual cell changes through that host callback.
@@ -43546,6 +43582,12 @@ load state) and `TableRowDetail` (expansion and renderer).
 slots and renders either the desktop or mobile group structure.
 `mountGrouping(context: FeatureMountContext<TRow>): void` is the binding's
 scope-owned model installer; use `grouping()` for ordinary table composition.
+
+### A grouped table is one page
+
+While the table is grouped it renders every filtered row, whatever the page
+size: the footer counts them all, the page-size choice is left out, and
+select-all selects the rows that are shown. Ungrouping returns to pages.
 
 ### Visible rows and loaded rows
 

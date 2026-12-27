@@ -44,8 +44,8 @@
     "total": 1.7
   },
   "core-formula": {
-    "initial": 3,
-    "total": 3
+    "initial": 3.2,
+    "total": 3.2
   },
   "core-stream": {
     "initial": 1.2,
@@ -763,8 +763,8 @@
     "app": 68.1
   },
   "angular-local-headless-table": {
-    "initial": 26.6,
-    "total": 26.6,
+    "initial": 26.9,
+    "total": 26.9,
     "app": 64.9
   },
   "angular-lean-table": {
@@ -782,7 +782,7 @@
     "total": 80.4,
     "app": 108.9,
     "esbuild": {
-      "initial": 69.8,
+      "initial": 70.4,
       "total": 236.3
     }
   },
@@ -912,7 +912,7 @@
     "app": 113.6
   },
   "angular-unstyled-plus-cellnavigation": {
-    "initial": 73.4,
+    "initial": 74.2,
     "total": 91.6,
     "app": 120.1
   },
@@ -927,7 +927,7 @@
     "app": 116.3
   },
   "angular-angular-material-plus-cell-navigation": {
-    "initial": 74.3,
+    "initial": 75.1,
     "total": 92.9,
     "app": 159.9
   },
