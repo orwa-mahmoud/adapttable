@@ -36,6 +36,7 @@ export function TreeDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
                 dark={dark}
                 urlKey={TREE_URL_KEY}
                 tree
+                rowSelection
                 focused
               />
             </DemoScenarioProvider>
