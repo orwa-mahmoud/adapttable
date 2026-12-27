@@ -94,11 +94,13 @@ export function useTableUrlStateFor(
   });
   // A store is created where state may change, never while a computed is
   // evaluated: creating one sets up its state.
-  const current = shallowRef(storeFor(adapter.value, namespace.value));
+  const storeAt = (url: UrlStateAdapter, key: string | undefined) =>
+    storeFor(url, key, { paginationMode: toValue(paginationMode) });
+  const current = shallowRef(storeAt(adapter.value, namespace.value));
   watch(
     [adapter, namespace],
     ([url, key]) => {
-      current.value = storeFor(url, key);
+      current.value = storeAt(url, key);
     },
     { flush: "sync" }
   );
