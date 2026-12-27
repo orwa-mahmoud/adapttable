@@ -598,6 +598,7 @@ export class AdaptMaterialCellEditor {
     readonly props: InputSignal<LabeledEditableCellEditorCtrl>;
     // (undocumented)
     protected readonly readMultiDraft: typeof readMultiDraft;
+    protected readonly unlisted: Signal<boolean>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptMaterialCellEditor, "adapt-material-cell-editor", never, {
         "props": {

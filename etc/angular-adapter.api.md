@@ -119,6 +119,7 @@ import { coreGroupingPanel } from '@adapttable/core/binding';
 import { coreRowActions } from '@adapttable/core/binding';
 import { coreSavedViews } from '@adapttable/core/binding';
 import { CssProperties } from '@adapttable/core';
+import { CustomCellEditorCtrl } from '@adapttable/core/binding';
 import { DEFAULT_SHORTCUTS } from '@adapttable/core/binding';
 import { defaultConfirm } from '@adapttable/core/binding';
 import { defaultFilterRegistry } from '@adapttable/core';
@@ -1218,6 +1219,7 @@ export class AdaptBatchEditCell<TRow> {
     readonly editor: InputSignal<Type<unknown>>;
     // (undocumented)
     protected readonly editorCtrl: Signal<LabeledEditableCellEditorCtrl>;
+    protected readonly editorMoves: Signal<CustomEditorMoves>;
     readonly errorClassName: InputSignal<string | undefined>;
     // (undocumented)
     protected readonly errorId: Signal<string>;
@@ -2415,7 +2417,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         onOpenPanel: (key: string) => void;
         onClose: () => void;
         side: SidePanelSide;
-        labels: TableLabels | undefined;
+        labels: Required<TableLabels> | undefined;
     } | undefined>;
     readonly sidePanelSide: InputSignal<SidePanelSide>;
     // @internal
@@ -2692,6 +2694,7 @@ export interface AdaptDesktopSlots {
 
 // @public
 export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
+    protected actionsRailStyle(): string | null;
     protected bodyRowAttrs(entry: BodyRow<TRow>, summary: boolean): Attrs;
     bodyTemplate(): TemplateRef<unknown> | undefined;
     protected readonly boxAttrs: Attrs;
@@ -2706,7 +2709,8 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
     readonly railMin: InputSignal<number>;
     protected railOffset(rail: "expand" | "reorder" | "selection"): string;
     protected railPin(): "start" | null;
-    protected railStyle(selection: boolean, offset: string, header: boolean): string;
+    protected railStyle(selection: boolean, offset: string, header: boolean, width?: number): string;
+    protected readonly reorderWidth = 64;
     protected rowBox(content: TemplateRef<unknown>, part: string | null, attrs: Attrs, wiring?: {
         readonly inert?: boolean;
         readonly dragging?: string | null;
@@ -2881,6 +2885,7 @@ export class AdaptEditableCellGate<TRow> {
     readonly editor: InputSignal<Type<unknown>>;
     // (undocumented)
     protected readonly editorCtrl: Signal<LabeledEditableCellEditorCtrl>;
+    protected readonly editorMoves: Signal<CustomEditorMoves>;
     readonly errorClassName: InputSignal<string | undefined>;
     // (undocumented)
     protected readonly errorId: Signal<string>;
@@ -4482,6 +4487,7 @@ export class AdaptRowEditCell<TRow> {
     readonly editor: InputSignal<Type<unknown>>;
     // (undocumented)
     protected readonly editorCtrl: Signal<LabeledEditableCellEditorCtrl>;
+    protected readonly editorMoves: Signal<CustomEditorMoves>;
     readonly errorClassName: InputSignal<string | undefined>;
     // (undocumented)
     protected readonly errorId: Signal<string>;
@@ -6294,6 +6300,9 @@ export function createAdapterTableAssistantFeature(component: Type<unknown>): Ad
 
 // @public
 export function createFilterFieldId(): string;
+
+// @public
+export type CustomEditorMoves = Pick<CustomCellEditorCtrl, "commit" | "cancel" | "conflict">;
 
 // @public
 export interface DataTable<TRow> {

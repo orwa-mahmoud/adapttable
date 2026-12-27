@@ -683,16 +683,6 @@ export function nextEditableCell<TRow>(options: {
   return stepEditableCell({ ...options, direction: 1 });
 }
 
-/** What a commit resolves to. */
-interface ResolvedCommit<TRow> {
-  readonly row: TRow;
-  readonly column: EditableColumnLike<TRow>;
-  /** The draft as its editor parses it, which a validator judges. */
-  readonly value: unknown;
-  /** What the host gets: the value it stored, when the draft still shows it. */
-  readonly sent: unknown;
-}
-
 /**
  * The value a row holds, while the draft is still the text it opened with. An
  * editor shows less than some values hold: a day of a date and time, and
@@ -730,7 +720,14 @@ export function resolveCommitValue<TRow>(options: {
   columns: readonly EditableColumnLike<TRow>[];
   rowKey: (row: TRow) => string;
   featureHost?: FeatureHostState;
-}): ResolvedCommit<TRow> | null {
+}): {
+  row: TRow;
+  column: EditableColumnLike<TRow>;
+  /** The draft as its editor parses it, which a validator judges. */
+  value: unknown;
+  /** What the host gets: the value it stored, when the draft still shows it. */
+  sent: unknown;
+} | null {
   const row = options.rows.find(
     (r) => options.rowKey(r) === options.commit.rowId
   );

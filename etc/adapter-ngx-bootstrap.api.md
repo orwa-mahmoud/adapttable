@@ -646,6 +646,7 @@ export class AdaptNativeCellEditor {
     readonly props: InputSignal<LabeledEditableCellEditorCtrl>;
     // (undocumented)
     protected readonly readMultiDraft: typeof readMultiDraft;
+    protected readonly unlisted: Signal<boolean>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptNativeCellEditor, "adapt-native-cell-editor", never, {
         "props": {
@@ -660,6 +661,7 @@ export class AdaptNativeCellEditor {
 
 // @public
 export class AdaptPaginationFooter {
+    constructor();
     readonly dir: InputSignal<"ltr" | "rtl">;
     readonly labels: InputSignal<TableLabels_2 | undefined>;
     // (undocumented)
@@ -669,7 +671,7 @@ export class AdaptPaginationFooter {
     // (undocumented)
     protected readonly resolvedLabels: Signal<Required<TableLabels_2>>;
     // (undocumented)
-    protected selectPage(page: number): void;
+    protected selectPage(page: number, link?: string): void;
     protected readonly slots: Signal<PaginationSlot[]>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptPaginationFooter, "adapt-pagination-footer", never, {

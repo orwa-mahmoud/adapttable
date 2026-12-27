@@ -2098,6 +2098,7 @@ export interface FilterEngine {
         declaredFilters: readonly FilterDef<TRow>[] | undefined;
         locale: string | undefined;
         data: readonly TRow[];
+        holdsRows?: boolean;
         loadedOptions: Record<string, readonly {
             value: string;
             label: string;

@@ -2676,7 +2676,7 @@ export function commitRowRekeys<TRow>(store: TableStore, previous: readonly TRow
 export function commitSearchOnBlur(commit: () => void): () => void;
 
 // @public
-export function compareValues(a: SortableValue, b: SortableValue): number;
+export function compareValues(a: SortableValue | bigint, b: SortableValue | bigint): number;
 
 // @public
 export function composeContextMenuExtra<TRow>(extra: ContextMenuItemsFactory<TRow> | undefined, registered: readonly ContextMenuItemsFactory<TRow>[] | undefined): ContextMenuItemsFactory<TRow> | undefined;
@@ -5697,6 +5697,7 @@ export interface FilterEngine {
         declaredFilters: readonly FilterDef<TRow>[] | undefined;
         locale: string | undefined;
         data: readonly TRow[];
+        holdsRows?: boolean;
         loadedOptions: Record<string, readonly {
             value: string;
             label: string;
@@ -8246,6 +8247,9 @@ export function itemsPerLineByWidth(lineWidth: number, itemWidth: number, gap: n
 export function joinFilters<TRow, TValues>(read: () => readonly (RowFilter<TRow, TValues> | undefined)[]): RowFilter<TRow, TValues>;
 
 // @public
+export function keepPagerFocus(held: Element | null): boolean;
+
+// @public
 export const KEYED_WINDOW: FeatureSlotKey<KeyedWindowSlotProps<unknown, unknown>>;
 
 // @public
@@ -10072,6 +10076,7 @@ export function resolveCommitValue<TRow>(options: {
     row: TRow;
     column: EditableColumnLike<TRow>;
     value: unknown;
+    sent: unknown;
 } | null;
 
 // @public

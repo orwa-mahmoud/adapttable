@@ -22,7 +22,11 @@ import { resolveRenderer } from "../cellRendering";
 import { AdaptControl } from "../control";
 import type { LabeledEditableCellEditorCtrl } from "./editableCellShared";
 
-/** What ends a custom editor's edit, and the question it may wait on. */
+/**
+ * What ends a custom editor's edit, and the question it may wait on.
+ *
+ * @public
+ */
 export type CustomEditorMoves = Pick<
   CustomCellEditorCtrl,
   "commit" | "cancel" | "conflict"

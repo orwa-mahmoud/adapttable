@@ -1926,7 +1926,6 @@ export interface DataTableProps<TRow> {
     readonly prefetch?: (row: TRow) => void;
     // (undocumented)
     readonly refetch?: () => void | Promise<unknown>;
-    // (undocumented)
     readonly rowActionsLayout?: RowActionsLayout;
     // (undocumented)
     readonly rowKey: (row: TRow) => string;
@@ -2859,6 +2858,7 @@ export interface FilterPanelClassNames {
     readonly filtersAnchor?: string;
     // (undocumented)
     readonly filtersBody?: string;
+    readonly filtersDrawer?: string;
     // (undocumented)
     readonly filtersFooter?: string;
     // (undocumented)
@@ -5931,6 +5931,7 @@ export function useFeatureLifecycle<TRow>(options: {
     readonly featureHost?: FeatureMountContext<TRow>["featureHost"];
     readonly filterRuntime: FeatureMountContext<TRow>["filterRuntime"];
     readonly options: FeatureMountContext<TRow>["options"];
+    readonly syncOptions?: () => void;
     readonly state: TableFeatureState;
     readonly active: Readonly<ShallowRef<boolean>>;
     readonly reconcile: () => void;

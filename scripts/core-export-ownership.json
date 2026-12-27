@@ -10952,6 +10952,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "keepPagerFocus",
+      "kind": "runtime",
+      "module": "a11y/pagerFocus.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "a11y/pagerFocus.ts#keepPagerFocus",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "KEYED_WINDOW",
       "kind": "runtime",
       "module": "features/slotContract.ts",

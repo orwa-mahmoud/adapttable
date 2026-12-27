@@ -1567,7 +1567,7 @@ export interface UseEditValidationOptions<TRow> {
 }
 
 // @public
-export function useFilterOptions<TRow>(def: Pick<FilterDef<TRow>, "key" | "options">): ResolvedFilterOptions;
+export function useFilterOptions<TRow>(def: Pick<FilterDef<TRow>, "key" | "options"> & Partial<Pick<FilterDef<TRow>, "type">>): ResolvedFilterOptions;
 
 // @public
 export function useFilterTreeChips<TRow>(options: UseFilterTreeChipsOptions<TRow>): readonly ActiveFilterChip[];

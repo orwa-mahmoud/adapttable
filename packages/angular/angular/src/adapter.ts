@@ -174,6 +174,7 @@ export {
   type ApprovalReviewChromeProps,
   type ApprovalReviewSlots,
 } from "./editing/approvalReviewChrome";
+export { type CustomEditorMoves } from "./editing/cellEditorOutlet";
 export {
   AdaptCellConflictNotice,
   AdaptEditableCellGate,

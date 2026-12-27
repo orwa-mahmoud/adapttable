@@ -1096,6 +1096,7 @@ export interface BatchEditCellProps<TRow> {
     display: ReactElement | string | number | null;
     editLabel: string;
     errorClassName?: string;
+    kitRendersError?: boolean;
     renderEditor: (ctrl: EditableCellEditorCtrl) => ReactElement;
     row: TRow;
     rowId: string;
@@ -4881,6 +4882,7 @@ export interface RowEditCellProps<TRow> {
     display: ReactElement | string | number | null;
     editLabel: string;
     errorClassName?: string;
+    kitRendersError?: boolean;
     renderEditor: (ctrl: EditableCellEditorCtrl) => ReactElement;
     rowAsking?: boolean;
     rowEditing: RowEditingState<TRow>;

@@ -2390,6 +2390,7 @@ export interface SelectionInjectOptions<TRow> {
 export function selectionModel<TRow>(table: {
     readonly options: Signal<Readonly<Record<string, unknown>>>;
     readonly source: Signal<TableSource<TRow>>;
+    readonly rows?: Signal<readonly TRow[]>;
     readonly rowKey: (row: TRow) => string;
     readonly labels: Signal<TableLabels | undefined>;
     readonly injector: Injector;

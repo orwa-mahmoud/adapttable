@@ -618,6 +618,7 @@ export class AdaptNativeCellEditor {
     readonly props: InputSignal<LabeledEditableCellEditorCtrl>;
     // (undocumented)
     protected readonly readMultiDraft: typeof readMultiDraft;
+    protected readonly unlisted: Signal<boolean>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptNativeCellEditor, "adapt-native-cell-editor", never, {
         "props": {

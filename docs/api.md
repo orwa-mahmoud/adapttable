@@ -4990,6 +4990,8 @@ groups)` builds that layout; the layout features file it under
   `injectCellSaveState` (`CellSaveStateInjectOptions`) track validators and
   rejected saves. `AdaptEditableCellGate` draws the activate control and the
   editor (`EDITABLE_CELL`, `EditableCellSlotProps`, `EditableCellSlots`,
+  `CustomEditorMoves` — how a column's own editor ends its edit: `commit`,
+  `cancel` and the `conflict` it may wait on —
   `LabeledEditableCellEditorCtrl` — core's `EditableCellEditorCtrl` with the
   field's label — `EditableCellActivateProps`,
   `EditableCellButtonProps`): Enter or F2 opens a cell, the editor takes
