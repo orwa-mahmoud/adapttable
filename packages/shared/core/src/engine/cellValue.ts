@@ -3,13 +3,15 @@
  */
 
 import type { ColumnMetadata, SortableValue } from "../contracts/columns";
+import type { SortKey } from "../sort/compare";
 import { resolveLocaleTag } from "../utils/localeTag";
 import { getPath, pathReader } from "../utils/path";
 
-function asSortable(value: unknown): SortableValue {
+function asSortable(value: unknown): SortKey {
   if (
     typeof value === "string" ||
     typeof value === "number" ||
+    typeof value === "bigint" ||
     typeof value === "boolean" ||
     value === null ||
     value === undefined
@@ -39,7 +41,8 @@ export function cellValue<TRow>(
 }
 
 /**
- * Sort key for one column. Prefers `sortValue`, then a primitive cell value.
+ * Sort key for one column. Prefers `sortValue`, then a primitive cell value,
+ * a bigint as its number.
  *
  * @public
  */
@@ -49,7 +52,8 @@ export function cellSortValue<TRow>(
   locale?: string
 ): SortableValue {
   if (column.sortValue) return column.sortValue(row);
-  return asSortable(cellValue(row, column, locale));
+  const key = asSortable(cellValue(row, column, locale));
+  return typeof key === "bigint" ? Number(key) : key;
 }
 
 /**
@@ -70,12 +74,12 @@ export function cellValueReader<TRow>(
 /**
  * How a column reads a row's sort key, prepared once: the same answer as
  * {@link cellSortValue}, with the `i18n` path resolved here rather than per
- * row.
+ * row, and a bigint kept whole.
  */
 export function cellSortReader<TRow>(
   column: ColumnMetadata<TRow>,
   locale?: string
-): (row: TRow) => SortableValue {
+): (row: TRow) => SortKey {
   const { sortValue } = column;
   if (sortValue) return (row) => sortValue.call(column, row);
   const read = cellValueReader(column, locale);

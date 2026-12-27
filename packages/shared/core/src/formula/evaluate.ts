@@ -130,6 +130,7 @@ export function isFormulaError(value: FormulaValue): boolean {
 export function toFormulaValue(raw: unknown): FormulaValue {
   if (raw === null || raw === undefined || raw === "") return FORMULA_BLANK;
   if (typeof raw === "number") return realResult(raw);
+  if (typeof raw === "bigint") return realResult(Number(raw));
   if (typeof raw === "boolean") return formulaBoolean(raw);
   if (typeof raw === "string") return formulaText(raw);
   // A date is a number in a spreadsheet, and its time is the number it is.

@@ -4,10 +4,10 @@
  * The basic and full row models both evaluate it from here.
  */
 import { columnValueInputs } from "../columns/columnValueInputs";
-import type { SortableValue } from "../contracts/columns";
 import type { SortLevel } from "../contracts/query";
 import { cellSortReader } from "../engine/cellValue";
 import { engineSearchText } from "../engine/searchText";
+import type { SortKey } from "../sort/compare";
 import { NO_SORT } from "../sort/sortLevels";
 import { stableKey } from "../utils/stableKey";
 import type { IncrementalViewConfig } from "./incremental";
@@ -106,7 +106,7 @@ export function rowMatcher<TRow>(
 export function sortValueReader<TRow>(
   key: string,
   config: IncrementalViewConfig<TRow>
-): (row: TRow) => SortableValue {
+): (row: TRow) => SortKey {
   const { getSortValue } = config;
   if (getSortValue) return (row) => getSortValue(row, key);
   const column = config.columns?.find((item) => item.key === key);
