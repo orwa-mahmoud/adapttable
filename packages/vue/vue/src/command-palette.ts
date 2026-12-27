@@ -2,9 +2,9 @@ import {
   commandPaletteCommands,
   coreCommandPalette,
   createCommandPaletteController,
-  createShortcutHandler,
   DEFAULT_SHORTCUTS,
   isComposingKey,
+  listenForShortcuts,
   OPEN_PALETTE_COMMAND,
   settledFilterTree,
 } from "@adapttable/core/binding";
@@ -18,9 +18,32 @@ import {
   type CommandPaletteOptions,
   EXPORT_MODEL,
 } from "./actions/contracts";
-import { featureActivity, ownsTableEvent } from "./actions/lifecycle";
+import { featureActivity, isFromOtherPopup } from "./actions/lifecycle";
 import { toolbarEntry } from "./features/toolbarEntries";
 import { useExternalStore } from "./store";
+/** The page, telling its listeners only of the events that pass. */
+function filteredEvents(
+  page: Document,
+  passes: (event: Event) => boolean
+): EventTarget {
+  const heard = new Map<unknown, (event: Event) => void>();
+  return {
+    addEventListener(type, listener) {
+      const hear = (event: Event): void => {
+        if (!passes(event)) return;
+        if (typeof listener === "function") listener.call(page, event);
+        else listener?.handleEvent(event);
+      };
+      heard.set(listener, hear);
+      page.addEventListener(type, hear);
+    },
+    removeEventListener(type, listener) {
+      const hear = heard.get(listener);
+      if (hear) page.removeEventListener(type, hear);
+    },
+    dispatchEvent: (event) => page.dispatchEvent(event),
+  };
+}
 function usePaletteMount<TRow>(context: FeatureMountContext<TRow>): void {
   const active = featureActivity(context);
   const controller = createCommandPaletteController({});
@@ -103,18 +126,22 @@ function usePaletteMount<TRow>(context: FeatureMountContext<TRow>): void {
     [context.root, context.active, () => config()?.shortcuts],
     ([root, live], _old, onCleanup) => {
       if (!root || !live) return;
-      const run = createShortcutHandler(
-        config()?.shortcuts ?? DEFAULT_SHORTCUTS,
-        (command) => {
-          if (command === OPEN_PALETTE_COMMAND) setOpen(true);
-        }
+      const answers = (event: Event) =>
+        enabled() &&
+        event instanceof KeyboardEvent &&
+        !isComposingKey(event) &&
+        !event.defaultPrevented &&
+        !isFromOtherPopup(root, event.composedPath()[0]);
+      onCleanup(
+        listenForShortcuts(
+          filteredEvents(root.ownerDocument, answers),
+          config()?.shortcuts ?? DEFAULT_SHORTCUTS,
+          (command) => {
+            if (command === OPEN_PALETTE_COMMAND) setOpen(true);
+          },
+          () => root
+        )
       );
-      const key = (event: KeyboardEvent) => {
-        if (enabled() && ownsTableEvent(root, event) && !isComposingKey(event))
-          run(event);
-      };
-      root.addEventListener("keydown", key);
-      onCleanup(() => root.removeEventListener("keydown", key));
     },
     { immediate: true, flush: "sync" }
   );
