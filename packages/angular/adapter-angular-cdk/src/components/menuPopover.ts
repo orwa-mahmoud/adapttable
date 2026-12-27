@@ -1,11 +1,8 @@
-/**
- * The toolbar menus' disclosure: a trigger and a panel that closes on an
- * outside press or Escape, hands focus back to the trigger on Escape, and
- * sits under its trigger inside the viewport. Native is this kit's kit, so
- * the popover is its own.
- */
-import { isComposingKey } from "@adapttable/angular/adapter";
-import { effect, type Injector, type Signal, signal } from "@angular/core";
+/** Disclosure state for the toolbar surfaces. CDK owns portal placement. */
+export {
+  type MenuDisclosure as MenuPopover,
+  menuDisclosure as menuPopover,
+} from "@adapttable/angular/adapter";
 
 /** The fixed panel's own style; the look stays with the host's CSS. */
 export const MENU_PANEL_STYLE: Readonly<Record<string, string>> = {
@@ -13,79 +10,3 @@ export const MENU_PANEL_STYLE: Readonly<Record<string, string>> = {
   "min-inline-size": "0",
   "overflow-y": "auto",
 };
-
-/** A toolbar menu's open state and the elements it watches. */
-export interface MenuPopover {
-  /** Whether the panel shows. */
-  readonly open: Signal<boolean>;
-  /** Open or close the panel. */
-  readonly toggle: () => void;
-  /** Close the panel. */
-  readonly close: () => void;
-}
-
-/**
- * A toolbar menu's disclosure over three elements: the wrapper (a press
- * inside it is not outside), the trigger (Escape returns focus to it) and
- * the panel (placed under the trigger while open).
- */
-export function menuPopover(
-  elements: {
-    readonly root: () => HTMLElement | undefined;
-    readonly trigger: () => HTMLElement | undefined;
-    readonly panel: () => HTMLElement | undefined;
-  },
-  injector: Injector
-): MenuPopover {
-  const open = signal(false);
-  const close = (): void => {
-    open.set(false);
-  };
-
-  effect(
-    (onCleanup) => {
-      if (!open()) return;
-      // A press, or a click of the keyboard's that no press comes before:
-      // another menu opened by Enter takes this one's place.
-      const onDown = (event: MouseEvent): void => {
-        // In a shadow root the page sees the host as the target.
-        const target = event.composedPath()[0] as Node;
-        if (!target.isConnected) return;
-        if (
-          elements.root()?.contains(target) ||
-          elements.panel()?.contains(target)
-        )
-          return;
-        close();
-      };
-      const onKey = (event: KeyboardEvent): void => {
-        if (
-          event.key !== "Escape" ||
-          event.defaultPrevented ||
-          isComposingKey(event)
-        )
-          return;
-        event.preventDefault();
-        close();
-        elements.trigger()?.focus();
-      };
-      document.addEventListener("mousedown", onDown);
-      document.addEventListener("click", onDown);
-      document.addEventListener("keydown", onKey);
-      onCleanup(() => {
-        document.removeEventListener("mousedown", onDown);
-        document.removeEventListener("click", onDown);
-        document.removeEventListener("keydown", onKey);
-      });
-    },
-    { injector }
-  );
-
-  return {
-    open: open.asReadonly(),
-    toggle: () => {
-      open.update((value) => !value);
-    },
-    close,
-  };
-}

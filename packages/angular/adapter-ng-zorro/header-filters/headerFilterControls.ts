@@ -2,12 +2,13 @@
  * The controls of a compact header filter: search, select, one bound of a
  * range, and a multiple choice.
  */
-import type {
-  FilterHeaderMultiProps,
-  FilterHeaderRangeProps,
-  FilterHeaderSearchProps,
-  FilterHeaderSelectProps,
-  FilterHeaderSlots,
+import {
+  type FilterHeaderMultiProps,
+  type FilterHeaderRangeProps,
+  type FilterHeaderSearchProps,
+  type FilterHeaderSelectProps,
+  type FilterHeaderSlots,
+  injectElementId,
 } from "@adapttable/angular/adapter";
 import { AdaptOverlayOrigin, OVERLAY_Z } from "@adapttable/ng-zorro";
 import {
@@ -25,13 +26,6 @@ import { NzCheckboxModule } from "ng-zorro-antd/checkbox";
 import { NzDropdownModule } from "ng-zorro-antd/dropdown";
 import { NzInputModule } from "ng-zorro-antd/input";
 import { NzSelectModule } from "ng-zorro-antd/select";
-
-let nextHeaderId = 0;
-
-function headerId(): string {
-  nextHeaderId += 1;
-  return `adapttable-header-select-${String(nextHeaderId)}`;
-}
 
 /** A text search in a header cell. */
 @Component({
@@ -87,7 +81,7 @@ class AdaptHeaderFilterSearch {
 class AdaptHeaderFilterSelect {
   /** The select's props. */
   readonly props = input.required<FilterHeaderSelectProps>();
-  protected readonly id = headerId();
+  protected readonly id = injectElementId("adapttable-header-select");
 }
 
 /** One bound of a number or date range. */

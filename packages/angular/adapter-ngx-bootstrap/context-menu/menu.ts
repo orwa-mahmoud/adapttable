@@ -10,17 +10,12 @@ import {
   type ContextMenuItemSlotProps,
   type ContextMenuSlots,
   type ContextMenuSurfaceSlotProps,
+  injectDrawn,
   injectLiveContextMenu,
   type TableContextMenuOptions,
 } from "@adapttable/angular/adapter";
 import { ɵinjectBootstrapOverlayContainer as injectBootstrapOverlayContainer } from "@adapttable/ngx-bootstrap";
-import {
-  afterNextRender,
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  signal,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import {
   BsDropdownDirective,
   BsDropdownMenuDirective,
@@ -132,15 +127,11 @@ export class AdaptContextMenuSeparator {
 })
 export class AdaptContextMenuSurface {
   protected readonly overlayContainer = injectBootstrapOverlayContainer();
-  protected readonly ready = signal(false);
+  // The portal boundary is selected after rendering. Opening before then
+  // makes ngx-bootstrap create an inline view that cannot move with it.
+  protected readonly ready = injectDrawn();
   /** The chrome's surface props. */
   readonly props = input.required<ContextMenuSurfaceSlotProps>();
-
-  constructor() {
-    // The portal boundary is selected after rendering. Opening before then
-    // makes ngx-bootstrap create an inline view that cannot move with it.
-    afterNextRender(() => this.ready.set(true));
-  }
 
   /** Escape closes the menu and goes no further. */
   protected readonly escape = closeOnEscape;

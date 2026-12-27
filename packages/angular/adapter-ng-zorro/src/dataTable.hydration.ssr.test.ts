@@ -13,9 +13,14 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 import type { ColumnDef } from "@adapttable/angular";
+import { commandPalette } from "@adapttable/ng-zorro/command-palette";
 import { standardFeatures } from "@adapttable/ng-zorro/preset";
 import { virtualize } from "@adapttable/ng-zorro/virtualize";
-import { Component, provideZonelessChangeDetection } from "@angular/core";
+import {
+  Component,
+  provideZonelessChangeDetection,
+  type Type,
+} from "@angular/core";
 import {
   bootstrapApplication,
   provideClientHydration,
@@ -68,6 +73,29 @@ class App {
   ];
 }
 
+/** A table whose command palette the page opens at once. */
+@Component({
+  selector: "app-root",
+  imports: [AdaptDataTable],
+  template: `
+    <adapt-data-table
+      [data]="cities"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [forceMobile]="false"
+      [features]="features"
+    />
+  `,
+})
+class PaletteApp {
+  readonly cities = CITIES;
+  readonly columns = COLUMNS;
+  readonly rowKey = (row: City) => row.id;
+  readonly features = [
+    commandPalette({ open: true, onOpenChange: () => undefined }),
+  ];
+}
+
 /**
  * The app's hydration providers. Angular picks the server's or the browser's
  * half when they are created, so each render creates its own.
@@ -95,11 +123,14 @@ const EARLY_EVENTS = "_ejsas";
 const SHELL = `<html><head></head><body><script id="ng-event-dispatch-contract">${CONTRACT}</script><app-root></app-root></body></html>`;
 
 /** Load the server's page at `url`, running its scripts as the browser would. */
-async function loadServerPage(url: string): Promise<void> {
+async function loadServerPage(
+  url: string,
+  component: Type<unknown> = App
+): Promise<void> {
   const html = await renderApplication(
     (context) =>
       bootstrapApplication(
-        App,
+        component,
         { providers: [...hydration(), provideServerRendering()] },
         context
       ),
@@ -209,5 +240,38 @@ describe("the NG-ZORRO table hydrating over its server render", () => {
     } finally {
       app.destroy();
     }
+  });
+
+  it("keeps the fixed layout of fitted columns", async () => {
+    // The page's features are the standard ones, and fit the columns.
+    await loadServerPage("/cities");
+    const layout = () =>
+      document.querySelector<HTMLElement>('[data-adapttable-part="table"]')!
+        .style.tableLayout;
+    expect(layout()).toBe("fixed");
+    const app = await bootstrapApplication(App, { providers: hydration() });
+    await app.whenStable();
+    expect(layout()).toBe("fixed");
+    app.destroy();
+  });
+
+  it("keeps the server's rows under a palette that starts open", async () => {
+    await loadServerPage("/cities", PaletteApp);
+    const server = rows();
+    expect(server).toHaveLength(CITIES.length);
+    const app = await bootstrapApplication(PaletteApp, {
+      providers: hydration(),
+    });
+    await vi.waitFor(() => {
+      expect(
+        document.querySelector('[data-adapttable-part="command-input"]')
+      ).not.toBeNull();
+    });
+    const palette = document
+      .querySelector('[data-adapttable-part="command-input"]')
+      ?.closest('[data-adapttable-part="command-palette"]');
+    expect(palette?.getAttribute("aria-label")).toBe("Command palette");
+    expect(rows().every((row, index) => row === server[index])).toBe(true);
+    app.destroy();
   });
 });

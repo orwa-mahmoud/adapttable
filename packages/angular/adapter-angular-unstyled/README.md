@@ -1,8 +1,8 @@
 # @adapttable/angular-unstyled
 
 A complete data table for Angular with native HTML controls and no theme. Every part
-has a `data-adapttable-part` name and a `classNames` key, for Tailwind or your own
-CSS.
+has a `data-adapttable-part` name for your own CSS, and `classNames` puts Tailwind or
+other classes on the cards, the rows and their controls.
 
 **[Live demo](https://adapttable.orwamahmoud.com/angular/demo/unstyled/)** · **[Guide](https://adapttable.orwamahmoud.com/angular/angular-unstyled/)** · **[All features](https://adapttable.orwamahmoud.com/angular/features/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
 

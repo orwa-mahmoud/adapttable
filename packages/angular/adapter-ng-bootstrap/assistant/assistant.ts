@@ -10,6 +10,7 @@ import {
   assistantSelectValue,
   assistantTextareaValue,
   createAdapterTableAssistantFeature,
+  injectElementId,
   tableAssistantButtonInlineStyle,
   type TableAssistantButtonProps,
   type TableAssistantComposerProps,
@@ -42,8 +43,6 @@ import {
 } from "@ng-bootstrap/ng-bootstrap/dropdown";
 
 export { AdaptAssistantBadge, AdaptAssistantPanel, AdaptAssistantWindow };
-
-let nextSheetId = 0;
 
 /** Every assistant action is a native button with an accessible name. @public */
 @Component({
@@ -126,7 +125,7 @@ export class AdaptAssistantInput {
 })
 export class AdaptAssistantSheet {
   readonly props = input.required<TableAssistantSheetProps>();
-  protected readonly titleId = `adapt-ng-bootstrap-assistant-${nextSheetId++}`;
+  protected readonly titleId = injectElementId("adapt-ng-bootstrap-assistant");
   private readonly content =
     viewChild.required<TemplateRef<unknown>>("content");
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);

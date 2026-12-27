@@ -6,6 +6,7 @@ import {
   AdaptFilterTreeChrome,
   type FilterOverlaySlotProps,
   type FiltersFormSlotProps,
+  injectElementId,
 } from "@adapttable/angular/adapter";
 import { NgTemplateOutlet } from "@angular/common";
 import {
@@ -138,7 +139,7 @@ export class AdaptFilterDrawer {
   /** The binding's overlay contract. */
   readonly props =
     input.required<FilterOverlaySlotProps<TemplateRef<unknown>>>();
-  protected readonly titleId = `adapt-ngx-bootstrap-filters-${nextDrawerId++}`;
+  protected readonly titleId = injectElementId("adapt-ngx-bootstrap-filters");
   private readonly content =
     viewChild.required<TemplateRef<unknown>>("content");
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -155,5 +156,3 @@ export class AdaptFilterDrawer {
     });
   }
 }
-
-let nextDrawerId = 0;

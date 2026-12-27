@@ -96,6 +96,7 @@ export class AdaptFiltersForm {
       cdkConnectedOverlayPanelClass="adapt-cdk-drawer-overlay"
       (backdropClick)="p.onClose()"
       (overlayKeydown)="keydown($event)"
+      (detach)="p.open ? p.onClose() : undefined"
     >
       <section
         role="dialog"

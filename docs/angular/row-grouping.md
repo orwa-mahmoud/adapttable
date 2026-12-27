@@ -277,8 +277,8 @@ panel can inspect. `groupFooters` adds aligned subtotal rows. Set a column's
 The panel has an add control and removal/move controls as well as drag
 interaction. Keyboard users can move grouping chips and activate group
 toggles, and changes are announced through the binding's localized live region.
-Group selection applies to materialized member rows; a server count alone does
-not select unloaded records. Headers are structural entries, not records to
+Group selection applies to materialized member rows: a server group that brings
+its count without rows shows no checkbox. Headers are structural entries, not records to
 edit or send to a mutation endpoint. On mobile, collapsing a
 header card hides its member cards using the same state.
 

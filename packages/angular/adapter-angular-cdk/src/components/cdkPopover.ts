@@ -56,6 +56,7 @@ export interface CdkPopoverTriggerContext {
         cdkConnectedOverlayPanelClass="adapt-cdk-overlay"
         (overlayOutsideClick)="outside($event)"
         (overlayKeydown)="keydown($event)"
+        (detach)="close()"
       >
         <div class="adapt-cdk-surface" [dir]="dir()">
           <ng-container [ngTemplateOutlet]="content()" />

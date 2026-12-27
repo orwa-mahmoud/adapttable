@@ -57,6 +57,7 @@ import { fitFilterOverlayHorizontally } from "./materialPopoverGeometry";
       (positionChange)="fitFilterOverlay()"
       (overlayOutsideClick)="outside($event)"
       (overlayKeydown)="keydown($event)"
+      (detach)="open() ? dismiss.emit() : undefined"
     >
       <mat-card
         appearance="outlined"

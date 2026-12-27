@@ -42,6 +42,7 @@ import {
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
+import { injectElementId } from "../hooks/elementId";
 import { AdaptIcon } from "../icon";
 import {
   AdaptAssistantContent,
@@ -217,7 +218,6 @@ export class AdaptAssistantReceipt {
   }));
 }
 
-let nextReceiptHeading = 0;
 /**
  * A message and its optional question, receipts, undo, and host action.
  * Use `li[adaptAssistantMessage]` inside a native conversation list.
@@ -286,7 +286,7 @@ export class AdaptAssistantMessage {
   readonly onAnswer = input<
     ((answer: { optionId?: string; text?: string }) => void) | undefined
   >();
-  protected readonly headingId = `assistant-receipts-${String(++nextReceiptHeading)}`;
+  protected readonly headingId = injectElementId("assistant-receipts");
   protected readonly expanded = signal(false);
   protected readonly tailInset = signal<number | undefined>(undefined);
   protected readonly mine = computed(() => this.message().role === "user");

@@ -14,6 +14,8 @@ import {
   type Signal,
 } from "@angular/core";
 
+import { injectElementId } from "../hooks/elementId";
+
 /**
  * Options for {@link injectColumnRenameEditor}.
  *
@@ -69,8 +71,6 @@ const takeFocus = (element: HTMLElement | null): void => {
   element?.focus();
 };
 
-let nextEditorId = 0;
-
 /**
  * An inline editor for one column's name, over core's rename editor.
  *
@@ -84,8 +84,7 @@ export function injectColumnRenameEditor(
 ): ColumnRenameEditorState {
   if (!options.injector) assertInInjectionContext(injectColumnRenameEditor);
   const injector = options.injector ?? inject(Injector);
-  nextEditorId += 1;
-  const inputId = `adapttable-rename-${String(nextEditorId)}`;
+  const inputId = injectElementId("adapttable-rename", injector);
   // The column arrives through a component's inputs, which are not set yet
   // while the component is being built; the effect below configures the
   // editor before anything can open it.
