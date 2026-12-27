@@ -21,7 +21,7 @@ function Frame({ rowsPerPage, range, pageOf, pages }: KitPagerFrameProps) {
         {rowsPerPage}
         {range}
       </HStack>
-      <HStack gap={1}>
+      <HStack gap={1} data-adapttable-part="pager">
         {pageOf}
         {pages}
       </HStack>

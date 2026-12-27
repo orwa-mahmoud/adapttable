@@ -94,6 +94,7 @@ const PAGE_PARTS: Partial<
 function Pages({ page, totalPages, onPageChange, labels }: KitPagesProps) {
   return (
     <Pagination
+      data-adapttable-part="pager"
       count={totalPages}
       page={page}
       onChange={(_, next) => onPageChange(next)}
