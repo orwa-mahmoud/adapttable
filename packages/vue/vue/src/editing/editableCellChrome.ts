@@ -8,6 +8,7 @@ import {
   type EditableCellActivateProps,
   type EditableCellButtonProps,
   type EditableCellSlotProps,
+  focusedElement,
   isComposingKey,
 } from "@adapttable/core/binding";
 import {
@@ -141,7 +142,8 @@ export function useEditableCellModel<TRow>(
   };
   /** The reader went to another cell while this one waited for its answer. */
   const wentElsewhere = () => {
-    const held = activate?.ownerDocument.activeElement?.closest(CELL);
+    const held =
+      activate && focusedElement(activate.ownerDocument)?.closest(CELL);
     return held != null && held !== activate?.closest(CELL);
   };
   const restoreFocus = () => {
@@ -172,7 +174,7 @@ export function useEditableCellModel<TRow>(
     () => unit.value.unit === "row" && ctrl.value.mode === "editing",
     (editing) => {
       if (editing || !(editorNode instanceof Element)) return;
-      const held = editorNode.ownerDocument.activeElement;
+      const held = focusedElement(editorNode.ownerDocument);
       if (editorNode.contains(held)) keepRowFocus(held);
     }
   );

@@ -5,6 +5,7 @@
  * back each remove or switch off the button that did it. The browser then
  * drops the focus on the page, and the next Tab starts from its top.
  */
+import { focusedElement } from "@adapttable/core/binding";
 import {
   type FocusEvent,
   type PointerEvent,
@@ -74,7 +75,8 @@ export function useKeptPanelFocus(
   useEffect(() => {
     const last = held.current;
     if (!last || !isGone(last.control)) return;
-    const { activeElement, body } = last.control.ownerDocument;
+    const { body } = last.control.ownerDocument;
+    const activeElement = focusedElement(last.control.ownerDocument);
     const lost =
       activeElement === null ||
       activeElement === body ||

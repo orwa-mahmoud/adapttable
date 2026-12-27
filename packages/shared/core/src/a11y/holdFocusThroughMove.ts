@@ -3,6 +3,7 @@
  * out and put back in, and the browser gives up the focus of whatever is taken
  * out: an open editor, a checkbox, a button.
  */
+import { focusedElement } from "./focusedElement";
 
 /** The part of a text field that is selected; other controls have none. */
 function selectionOf(held: HTMLElement): readonly [number, number] | undefined {
@@ -39,7 +40,8 @@ export function holdFocusThroughMove(
   return () => {
     root.removeEventListener("blur", leaving, true);
     root.removeEventListener("focusout", leaving, true);
-    const { activeElement, body } = held.ownerDocument;
+    const { body } = held.ownerDocument;
+    const activeElement = focusedElement(held.ownerDocument);
     if (!held.isConnected || (activeElement && activeElement !== body)) return;
     held.focus({ preventScroll: true });
     if (

@@ -11,6 +11,7 @@ import {
   type AgentApprovalProps,
   type AgentApprovalSlots as NeutralAgentApprovalSlots,
   approvalReview,
+  focusedElement,
 } from "@adapttable/core/binding";
 import {
   type ReactElement,
@@ -111,7 +112,7 @@ export function AgentApprovalChrome({
   // decided, unless the reader has gone elsewhere since.
   useEffect(() => {
     if (!open) return undefined;
-    const held = document.activeElement;
+    const held = focusedElement();
     if (held instanceof HTMLElement && !regionRef.current?.contains(held))
       opener.current = held;
     return () => {

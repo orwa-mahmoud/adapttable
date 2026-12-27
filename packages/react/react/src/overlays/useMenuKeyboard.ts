@@ -5,6 +5,7 @@
  * focus, walks the arrows and answers Escape. A kit that draws the menu in a
  * plain element or in a popover has no such keyboard, so it takes this one.
  */
+import { focusedElement } from "@adapttable/core/binding";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type RefObject,
@@ -68,7 +69,7 @@ function nextEntry(
   entries: readonly HTMLElement[]
 ): HTMLElement | undefined {
   const current = entries.findIndex(
-    (entry) => entry === entry.ownerDocument.activeElement
+    (entry) => entry === focusedElement(entry.ownerDocument)
   );
   switch (key) {
     case "ArrowDown":

@@ -2,7 +2,7 @@
  * The keyboard while rows change their order. Vue moves a row by taking its
  * element out and putting it back in, which takes the focus off it.
  */
-import { holdFocusThroughMove } from "@adapttable/core/binding";
+import { focusedElement, holdFocusThroughMove } from "@adapttable/core/binding";
 import { type ShallowRef, watch } from "vue";
 
 /**
@@ -23,7 +23,7 @@ export function useKeptMovedFocus(
   watch(rows, () => {
     end();
     const table = root.value;
-    const held = table?.ownerDocument.activeElement;
+    const held = table && focusedElement(table.ownerDocument);
     if (
       table &&
       held instanceof HTMLElement &&

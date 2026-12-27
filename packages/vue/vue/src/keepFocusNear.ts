@@ -1,10 +1,10 @@
-import { focusAfterRemoval } from "@adapttable/core/binding";
+import { focusAfterRemoval, focusedElement } from "@adapttable/core/binding";
 
 const part = (name: string): string => `[data-adapttable-part="${name}"]`;
 
 /** Whether nothing on the page holds focus. */
 const isLost = (): boolean => {
-  const held = document.activeElement;
+  const held = focusedElement();
   return held === null || held === document.body;
 };
 
@@ -28,7 +28,7 @@ const NEARBY = [
  */
 export function keepFocusNear(kind: string, group: string): void {
   const control = part(kind);
-  const pressed = document.activeElement?.closest(control);
+  const pressed = focusedElement()?.closest(control);
   if (!pressed) return;
   const surface = pressed.closest(SURFACE);
   const index = [...(surface ?? document).querySelectorAll(control)].indexOf(

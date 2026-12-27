@@ -1,5 +1,5 @@
 /** The keyboard stays in the pager when a page button turns itself off. */
-import { keepPagerFocus } from "@adapttable/core/binding";
+import { focusedElement, keepPagerFocus } from "@adapttable/core/binding";
 import { afterNextRender, type Injector } from "@angular/core";
 
 /**
@@ -17,7 +17,7 @@ export function keepingPagerFocus(
   injector: Injector
 ): (page: number) => void {
   return (page) => {
-    const held = globalThis.document?.activeElement ?? null;
+    const held = focusedElement();
     goTo(page);
     afterNextRender(
       () => {

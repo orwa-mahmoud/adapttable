@@ -11,6 +11,7 @@ import {
   findMatchCountText,
   type FindSearchProps,
   type FindStrings,
+  focusedElement,
   handleFindBarKey,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
@@ -156,7 +157,7 @@ export class AdaptFindBarChrome {
   private opener: Element | null = null;
 
   private readonly takeFocus = (field: { focus: () => void } | null): void => {
-    if (field) this.opener ??= document.activeElement;
+    if (field) this.opener ??= focusedElement();
     focusEditorOnMount(field);
   };
 
@@ -167,7 +168,7 @@ export class AdaptFindBarChrome {
       this.opener = null;
       // A grid takes the focus to the last match in this same render.
       queueMicrotask(() => {
-        const now = document.activeElement;
+        const now = focusedElement();
         if (now !== null && now !== document.body && now.isConnected) return;
         if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
       });

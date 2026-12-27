@@ -17,6 +17,7 @@ import {
   commandListView,
   type CommandPaletteSurfaceProps as NeutralCommandPaletteSurfaceProps,
   createCommandList,
+  focusedControl,
   isComposingKey,
   resolveFeatureLabels,
   runCommand,
@@ -275,9 +276,7 @@ export class AdaptCommandPaletteChrome {
     if (event.key !== "Tab" || !this.browser) return;
     const target = tabTrapTarget(
       focusablesIn(this.surfaceBounds()),
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null,
+      focusedControl(),
       event.shiftKey
     );
     if (!target) return;
@@ -288,10 +287,7 @@ export class AdaptCommandPaletteChrome {
   /** Focus the input when it arrives, and remember who opened the palette. */
   private focusInput(element: HTMLInputElement | null): void {
     if (!this.browser || !element) return;
-    this.opener ??=
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
+    this.opener ??= focusedControl();
     element.focus();
   }
 }

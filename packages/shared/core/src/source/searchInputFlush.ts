@@ -3,6 +3,7 @@
  * the next control the user reaches — a saved view, a filter, a sort — acts
  * on the term they typed rather than racing the debounce.
  */
+import { focusedElement } from "../a11y/focusedElement";
 
 const nothingToDisarm = (): void => undefined;
 
@@ -18,7 +19,7 @@ const nothingToDisarm = (): void => undefined;
  */
 export function commitSearchOnBlur(commit: () => void): () => void {
   if (typeof document === "undefined") return nothingToDisarm;
-  const target = document.activeElement;
+  const target = focusedElement();
   if (!(target instanceof HTMLElement) || target === document.body)
     return nothingToDisarm;
   const onBlur = (): void => {

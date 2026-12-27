@@ -4,6 +4,7 @@
  * Range, clipboard, fill and history are not imported here. A binding that
  * wants them composes those handlers through {@link createGridFocusController}.
  */
+import { focusedElement } from "../a11y/focusedElement";
 import { isTextEntryTarget } from "../actions/shortcuts";
 import { columnText } from "../columns/columnText";
 import type { ColumnMetadata } from "../contracts/columns";
@@ -854,7 +855,8 @@ export function composeGridNavigation<TRow>(
     const { active } = session.snapshot;
     const container = session.container;
     if (!lost || lost.isConnected || !active || !container) return;
-    const { activeElement, body } = container.ownerDocument;
+    const { body } = container.ownerDocument;
+    const activeElement = focusedElement(container.ownerDocument);
     if (activeElement !== null && activeElement !== body) {
       focusedCell = null;
       return;

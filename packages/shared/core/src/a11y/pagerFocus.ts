@@ -6,6 +6,8 @@
  * control gives focus up to the document, and the next Tab starts from the
  * top of the page.
  */
+import { focusedElement } from "./focusedElement";
+
 const OFF = ':disabled,[aria-disabled="true"]';
 const CURRENT_PAGE = '[aria-current="page"],[aria-current="true"]';
 
@@ -25,7 +27,8 @@ const LEVELS = 5;
  */
 export function keepPagerFocus(held: Element | null): boolean {
   if (!held?.matches(OFF)) return false;
-  const { activeElement: active, body } = held.ownerDocument;
+  const { body } = held.ownerDocument;
+  const active = focusedElement(held.ownerDocument);
   if (active && active !== held && active !== body) return false;
   let row = held.parentElement;
   let current: Element | null = null;
@@ -36,5 +39,5 @@ export function keepPagerFocus(held: Element | null): boolean {
   // Some kits mark a plain link inside the item that takes the focus.
   const target = current?.closest<HTMLElement>("button,[href],[tabindex]");
   target?.focus();
-  return target != null && held.ownerDocument.activeElement === target;
+  return target != null && focusedElement(held.ownerDocument) === target;
 }

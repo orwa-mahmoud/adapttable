@@ -3,6 +3,7 @@
 import {
   type ColumnRenameEditorOptions,
   createColumnRenameEditor,
+  focusedElement,
   isComposingKey,
 } from "@adapttable/core/binding";
 import {
@@ -80,8 +81,7 @@ export function useColumnRenameEditor(
     begin: (): void => {
       if (!active.value) return;
       generation += 1;
-      const candidate =
-        typeof document === "undefined" ? null : document.activeElement;
+      const candidate = focusedElement();
       returnFocus =
         typeof HTMLElement !== "undefined" && candidate instanceof HTMLElement
           ? candidate

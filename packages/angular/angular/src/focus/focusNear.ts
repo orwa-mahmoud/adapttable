@@ -1,5 +1,6 @@
 import {
   focusAfterRemoval,
+  focusedElement,
   holdFocusThroughMove,
 } from "@adapttable/core/binding";
 import {
@@ -27,7 +28,7 @@ const partSelector = (name: string): string =>
  * not: the browser is about to take the focus off it.
  */
 function isHeld(): boolean {
-  const held = document.activeElement;
+  const held = focusedElement();
   return (
     held !== null &&
     held !== document.body &&
@@ -67,7 +68,7 @@ function focusPlace(group: Element, at: number): boolean {
  * @public
  */
 export function keepFocusNear(part: string, injector: Injector): void {
-  const pressed = document.activeElement;
+  const pressed = focusedElement();
   const group = pressed?.closest(partSelector(part));
   if (!pressed || !group) return;
   const around = group.closest(AROUND) ?? document;
@@ -129,7 +130,7 @@ function focusBeside(
  * @param injector - The caller's injector, whose next drawing is waited for.
  */
 export function keepFocusBeside(injector: Injector): void {
-  const pressed = document.activeElement;
+  const pressed = focusedElement();
   if (!pressed || pressed === document.body) return;
   const places = placesOf(pressed);
   afterNextRender(
@@ -166,7 +167,7 @@ export function keepingBusyFocus(
     { injector }
   );
   return () => {
-    const pressed = document.activeElement;
+    const pressed = focusedElement();
     if (!pressed || pressed === document.body) return;
     const places = placesOf(pressed);
     resume = () => {
@@ -193,7 +194,7 @@ export function keepFocusOnMoved(
   step: -1 | 1,
   injector: Injector
 ): void {
-  const pressed = document.activeElement;
+  const pressed = focusedElement();
   const own = partSelector(part);
   const moved = pressed?.closest(own);
   const around = moved?.closest(partSelector(list));
@@ -209,7 +210,7 @@ export function keepFocusOnMoved(
   const fromEnd = before.length - at;
   afterNextRender(
     () => {
-      if (isHeld() && document.activeElement !== pressed) return;
+      if (isHeld() && focusedElement() !== pressed) return;
       const buttons = buttonsOf(around.querySelectorAll(own)[place]);
       const same = step === -1 ? at : buttons.length - fromEnd;
       [buttons[same], buttons[same - step], ...buttons]
@@ -249,7 +250,7 @@ export function keepHeldFocus(
       drawn();
       held?.release();
       const table = root();
-      const element = table?.ownerDocument.activeElement;
+      const element = table && focusedElement(table.ownerDocument);
       held =
         table &&
         element instanceof HTMLElement &&
@@ -297,7 +298,7 @@ const ROW_CONTROLS = [
  * @param injector - The caller's injector, whose next drawing is waited for.
  */
 export function keepRowFocus(injector: Injector): void {
-  const row = document.activeElement?.closest("[data-row-id]");
+  const row = focusedElement()?.closest("[data-row-id]");
   if (!row) return;
   afterNextRender(
     () => {
@@ -353,7 +354,7 @@ const BODY_ENTRY = `tbody > *,${partSelector("cards")} > *`;
  * @param injector - The caller's injector, whose next drawing is waited for.
  */
 export function keepFocusOnRevealed(injector: Injector): void {
-  const entry = document.activeElement?.closest(BODY_ENTRY);
+  const entry = focusedElement()?.closest(BODY_ENTRY);
   const list = entry?.parentElement;
   if (!entry || !list) return;
   const at = [...list.children].indexOf(entry);

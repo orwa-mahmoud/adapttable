@@ -8,6 +8,7 @@ import {
 import {
   cellRangeKey,
   createGridFocusController,
+  focusedElement,
   GRID_LABELS,
   gridCellAttributes,
   gridColumnHeaderAttributes,
@@ -138,7 +139,8 @@ export function useGridFocus<TRow>(
     run(() => controller.keyDown(event));
   };
   const syncFocus = (): void => {
-    const focused = element.value?.ownerDocument.activeElement;
+    const focused =
+      element.value && focusedElement(element.value.ownerDocument);
     if (active.value && !focused?.closest('[data-adapttable-part="find-bar"]'))
       controller.syncFocus();
   };

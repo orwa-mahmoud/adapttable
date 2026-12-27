@@ -1,5 +1,6 @@
 import {
   type FeatureStateKey,
+  focusedElement,
   handleSidePanelBodyKey,
   handleSidePanelTabKey,
   type SidePanelModel,
@@ -231,7 +232,7 @@ export const SidePanelChrome = /*#__PURE__*/ defineComponent(
               ownsRenderers() &&
               root?.isConnected &&
               origin?.isConnected &&
-              origin.ownerDocument.activeElement === origin
+              focusedElement(origin.ownerDocument) === origin
             )
               focusPanelTab(root, target.id);
           });

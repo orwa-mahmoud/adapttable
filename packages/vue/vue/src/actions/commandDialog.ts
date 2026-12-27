@@ -1,4 +1,5 @@
 /** The dialog around a kit's command palette, apart from how the kit draws it. */
+import { focusedElement } from "@adapttable/core/binding";
 import { type Component, h, type VNode } from "vue";
 
 import type { ManagedCommandPaletteSurfaceProps } from "./commandPaletteChrome";
@@ -25,7 +26,7 @@ export function commandDialogOpener(
   let opener: HTMLElement | null = null;
   return {
     capture: () => {
-      const current = document.activeElement;
+      const current = focusedElement();
       opener =
         props.getOpener() ?? (current instanceof HTMLElement ? current : null);
     },

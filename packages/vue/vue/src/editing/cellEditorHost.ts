@@ -1,4 +1,4 @@
-import { isComposingKey } from "@adapttable/core/binding";
+import { focusedElement, isComposingKey } from "@adapttable/core/binding";
 import {
   computed,
   type ComputedRef,
@@ -120,7 +120,7 @@ export function useCellEditorHost(
             active.value &&
             !popup.value &&
             host.value &&
-            !host.value.contains(document.activeElement)
+            !host.value.contains(focusedElement())
           )
             commit();
         });
