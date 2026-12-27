@@ -2223,7 +2223,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
     const columnMenuToolbar =
       table.featureOptions.enableColumnMenu === true
-        ? computed(() => (table.isMobile() ? undefined : columnMenuProps()))
+        ? columnMenuProps
         : undefined;
     const assembly = featureOptions.assembly as
       Partial<AssemblyFns<TRow>> | undefined;
