@@ -16,8 +16,9 @@ export class AdaptMaterialCheckboxAttrs implements AfterViewChecked {
     const host = this.element.nativeElement;
     const input = host.querySelector<HTMLInputElement>("input");
     if (!input) return;
-    input.dataset.adapttablePart = this.adaptCheckboxPart();
-    delete host.dataset.adapttablePart;
+    // Attributes, not `dataset`: a server's elements have none.
+    input.setAttribute("data-adapttable-part", this.adaptCheckboxPart());
+    host.removeAttribute("data-adapttable-part");
     for (const name of [
       "aria-invalid",
       "aria-describedby",

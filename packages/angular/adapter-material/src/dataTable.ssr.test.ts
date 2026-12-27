@@ -8,9 +8,14 @@ import "@angular/compiler";
  * Runs under `vitest.ssr.config.ts`: Node, and no browser testing platform.
  */
 import type { ColumnDef } from "@adapttable/angular";
+import { batchEditing } from "@adapttable/angular-material/batch-editing";
 import { standardFeatures } from "@adapttable/angular-material/preset";
 import { virtualize } from "@adapttable/angular-material/virtualize";
-import { Component, provideZonelessChangeDetection } from "@angular/core";
+import {
+  Component,
+  provideZonelessChangeDetection,
+  type Type,
+} from "@angular/core";
 import {
   bootstrapApplication,
   provideClientHydration,
@@ -61,14 +66,45 @@ class App {
   ];
 }
 
+@Component({
+  selector: "app-root",
+  imports: [AdaptDataTable],
+  template: `
+    <adapt-data-table
+      [data]="cities"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [forceMobile]="false"
+      [features]="features"
+    />
+  `,
+})
+class BatchApp {
+  readonly cities = CITIES;
+  readonly columns: ColumnDef<City>[] = [
+    {
+      key: "open",
+      header: "Open",
+      accessor: (row) => row.id === "1",
+      editable: true,
+      editor: "boolean",
+    },
+  ];
+  readonly rowKey = (row: City) => row.id;
+  readonly features = [batchEditing<City>(() => undefined)];
+}
+
 const SHELL = "<html><head></head><body><app-root></app-root></body></html>";
 
 /** Render the app on the server, with hydration annotations. */
-function renderOnServer(url: string): Promise<string> {
+function renderOnServer(
+  url: string,
+  Root: Type<unknown> = App
+): Promise<string> {
   return renderApplication(
     (context) =>
       bootstrapApplication(
-        App,
+        Root,
         {
           providers: [
             provideZonelessChangeDetection(),
@@ -122,6 +158,14 @@ describe("the Angular Material table on the server", () => {
     expect(addEventListener).not.toHaveBeenCalled();
     expect(html).toContain('data-adapttable-part="table"');
     expect(html).not.toContain('data-adapttable-part="cards"');
+  });
+
+  it("renders the checkboxes of a table in batch editing", async () => {
+    const html = await renderOnServer("/cities", BatchApp);
+    const boxes = [...html.matchAll(/<input\b[^>]*>/g)].filter((match) =>
+      match[0].includes('data-adapttable-part="edit-cell-editor"')
+    );
+    expect(boxes).toHaveLength(3);
   });
 
   it("renders the page the request's URL asks for", async () => {
