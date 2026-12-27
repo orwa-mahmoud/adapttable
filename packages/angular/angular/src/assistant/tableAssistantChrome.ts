@@ -595,6 +595,14 @@ export class AdaptTableAssistantChrome {
     this.tapped = event.pointerType === "touch";
   }
 
+  /**
+   * Written as a method, since Angular cancels the event of a template
+   * statement that evaluates to `false`.
+   */
+  protected onReviewKeyDown(): void {
+    this.tapped = false;
+  }
+
   protected onKeyDown(event: KeyboardEvent): void {
     this.tapped = false;
     if (event.key !== "Escape" || event.defaultPrevented) return;

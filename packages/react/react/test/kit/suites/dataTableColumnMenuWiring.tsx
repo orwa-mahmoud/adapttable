@@ -124,6 +124,16 @@ export function dataTableColumnMenuWiringTests(
     }
 
     describe(`<DataTable> (${kit.name}) column menu wiring`, () => {
+      it("names the open panel, so a style reaches it in every kit", async () => {
+        renderHarness(<Harness />);
+        const panel = '[data-adapttable-part="column-menu-panel"]';
+        expect(document.querySelector(panel)).toBeNull();
+        await openColumnActions("Name");
+        expect(document.querySelector(panel)?.textContent).toContain(
+          "Reset columns"
+        );
+      });
+
       it("sorts the table from the menu's sort actions", async () => {
         const { container } = renderHarness(<Harness />);
         await openColumnActions("Name");

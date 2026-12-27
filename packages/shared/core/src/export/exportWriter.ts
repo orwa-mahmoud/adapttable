@@ -178,11 +178,17 @@ function viewRowValues<TRow>(
   if (entry.role === "data") {
     return columns.map((column) => exportCellValue(entry.row, column));
   }
-  return columns.map((column) => {
-    const fromValues = entry.values?.[column.key];
-    if (fromValues !== undefined) return fromValues;
-    return column.key === entry.labelKey ? entry.label : "";
-  });
+  const free = columns.filter(
+    (column) => entry.values?.[column.key] === undefined
+  );
+  // A table often hides the column it is grouped by. Its groups then take
+  // their name in the first column that holds no figure of theirs.
+  const labelled =
+    free.find((column) => column.key === entry.labelKey) ?? free[0];
+  return columns.map(
+    (column) =>
+      entry.values?.[column.key] ?? (column === labelled ? entry.label : "")
+  );
 }
 
 /**

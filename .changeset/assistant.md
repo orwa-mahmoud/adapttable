@@ -20,3 +20,5 @@ The assistant:
   `editing()` alone, set `commit: "immediate"`, or compose `batchEditing()`.
 - Answering an approval, stopping or undoing a turn, or taking a permission back
   keeps the keyboard in the panel.
+- Setting the filters replaces the ones in force, so the agent can drop one and
+  an undo takes back the one it added.

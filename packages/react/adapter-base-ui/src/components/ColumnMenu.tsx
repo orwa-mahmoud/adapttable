@@ -102,6 +102,7 @@ export function panelPopover(
     open,
     onOpenChange,
     side = "bottom",
+    part,
     dir,
     "aria-label": label,
   }) {
@@ -138,6 +139,7 @@ export function panelPopover(
           >
             <BasePopover.Popup
               aria-label={label}
+              data-adapttable-part={part}
               className="adapttable-popup"
               dir={dir}
               style={style}

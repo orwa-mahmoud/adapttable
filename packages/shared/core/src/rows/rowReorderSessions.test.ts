@@ -196,3 +196,21 @@ it("keeps the completed move announcement after its host updates the source sess
   owner.controller.forSession().moveBy(0, 1, rows[0]!, 0, 3);
   expect(owner.controller.getSnapshot().announcement).toBe("1 to 2");
 });
+it("ends a move whose row leaves the table while it is held", async () => {
+  let current = rows;
+  const { controller, options } = setup({ rowAt: (index) => current[index] });
+  controller.dragStart(drag(), "b", 1);
+  controller.dragOver(drag(), 2);
+  current = [rows[2]!, rows[1]!];
+  controller.configure({ ...options });
+  await Promise.resolve();
+  expect(controller.getSnapshot().lifted?.rowId).toBe("b");
+  current = [rows[0]!, rows[2]!];
+  controller.configure({ ...options });
+  await Promise.resolve();
+  expect(controller.getSnapshot()).toMatchObject({
+    lifted: null,
+    overIndex: null,
+    announcement: "Cancelled",
+  });
+});

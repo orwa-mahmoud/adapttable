@@ -17,6 +17,7 @@ import {
   type KitTone,
   returnFocus,
 } from "@adapttable/react/adapter";
+import type { PopoverActions } from "@mui/material";
 import {
   Button as MuiButton,
   Checkbox as MuiCheckbox,
@@ -31,7 +32,14 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  type RefObject,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
 
 import { paperWith } from "./paperWith";
@@ -225,17 +233,34 @@ export function Checkbox({
   );
 }
 
-/** Under the trigger, one edge aligned, free to reach the window edge. */
-const below = (horizontal: "left" | "right") =>
+/** Beside the trigger, one edge aligned, free to reach the window edge. */
+const beside = (side: "top" | "bottom", horizontal: "left" | "right") =>
   ({
-    anchorOrigin: { vertical: "bottom", horizontal },
-    transformOrigin: { vertical: "top", horizontal },
+    anchorOrigin: { vertical: side, horizontal },
+    transformOrigin: {
+      vertical: side === "top" ? "bottom" : "top",
+      horizontal,
+    },
     marginThreshold: 0,
   }) as const;
-const BELOW = {
-  left: /* @__PURE__ */ below("left"),
-  right: /* @__PURE__ */ below("right"),
-};
+
+/**
+ * Keep an open popover beside its trigger while its content changes height:
+ * MUI places the paper as it opens, and again only when asked to.
+ */
+function usePlacedAgain(
+  paper: HTMLElement | null,
+  actions: RefObject<PopoverActions | null>
+): void {
+  useEffect(() => {
+    if (!paper || typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(() => {
+      actions.current?.updatePosition();
+    });
+    observer.observe(paper);
+    return () => observer.disconnect();
+  }, [paper, actions]);
+}
 
 /** The trigger's edge a panel lines up with, so that it opens over the page. */
 function edgeToAlign(trigger: HTMLElement): "left" | "right" {
@@ -258,12 +283,16 @@ export function Popover({
   className,
   style,
   placement,
+  side = "bottom",
   flush,
   dir,
   "aria-label": label,
 }: Readonly<KitPopoverProps>) {
   const anchorRef = useRef<HTMLButtonElement | null>(null);
   const [own, setOwn] = useState(false);
+  const [paper, setPaper] = useState<HTMLElement | null>(null);
+  const actions = useRef<PopoverActions | null>(null);
+  usePlacedAgain(paper, actions);
   const id = useId();
   const shown = open ?? own;
   // MUI's popover never flips, so a trigger past the middle of the page opens
@@ -287,14 +316,16 @@ export function Popover({
       })}
       <MuiPopover
         id={id}
+        action={actions}
         open={shown}
         // MUI reads the anchor's document even while the popover is closed, and
         // a server has none.
         anchorEl={shown ? () => anchorRef.current : null}
         onClose={() => set(false)}
-        {...(placement ? BELOW[edge] : undefined)}
+        {...(placement ? beside(side, edge) : undefined)}
         slotProps={{
           paper: paperWith(part, {
+            ref: setPaper,
             className,
             style,
             role,

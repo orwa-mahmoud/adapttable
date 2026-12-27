@@ -249,10 +249,11 @@ export function createGroupHeader(kit: KitGroupHeader): {
     } else if (entry.kind === "groupFooter") {
       label = labels.groupTotal(entry.label);
     }
-    const state =
-      selection && !plain
-        ? groupSelectionState(entry.leafIds, selection.selectedIds)
-        : "none";
+    // A group whose rows are still on the server has none to select.
+    const selects = selection && !plain && entry.leafIds.length > 0;
+    const state = selects
+      ? groupSelectionState(entry.leafIds, selection.selectedIds)
+      : "none";
     return (
       <>
         {plain ? (
@@ -267,7 +268,7 @@ export function createGroupHeader(kit: KitGroupHeader): {
             onToggle={() => props.onToggleCollapse(entry.key)}
           />
         )}
-        {selection && !plain && (
+        {selects && (
           <SelectAll
             data-adapttable-part="group-select"
             aria-label={controlName(labels.selectAll, entry.label)}

@@ -967,6 +967,7 @@ export {
   viewControlsToolbarProps,
 } from "./layout/shellPipeline";
 export {
+  announcedSortLevels,
   applyFeatureNoticesAttribute,
   cardPositionAttributes,
   cardSetSize,

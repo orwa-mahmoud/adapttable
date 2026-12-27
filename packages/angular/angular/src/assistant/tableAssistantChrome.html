@@ -16,7 +16,7 @@
     @if (approval(); as pending) {
       <div
         data-adapttable-part="assistant-approval-modal-content"
-        (keydown)="tapped = false"
+        (keydown)="onReviewKeyDown()"
         (pointerdown)="onPointerDown($event)"
       >
         <adapt-approval-review-chrome

@@ -94,7 +94,8 @@ function groupCaption<TRow>(
         expanded
       )
     );
-    if (model.selection) {
+    // A group whose rows are still on the server has none to select.
+    if (model.selection && entry.leafIds.length > 0) {
       if (!slots.Checkbox)
         throw new Error(
           'AdaptTable: required adapter control slot "GroupRow.Checkbox" is missing.'

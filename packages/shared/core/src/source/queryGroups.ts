@@ -87,6 +87,12 @@ export interface ServerGroupEntriesOptions<TRow> {
   aggregateOps?: GroupAggregateOps;
 }
 
+/** Every row the server sent under a group, however deep it nested them. */
+function rowsUnder<TRow>(node: QueryGroupRow<TRow>): readonly TRow[] {
+  const nested = node.groups?.flatMap((inner) => rowsUnder(inner)) ?? [];
+  return nested.length > 0 ? nested : (node.rows ?? []);
+}
+
 /**
  * Turn a server's group rows into the flat entries adapters render.
  *
@@ -126,7 +132,7 @@ export function serverGroupEntries<TRow>(
       const here = [...path, groupValueKey(node.value)];
       const groupKey = makeGroupRowKey(groupBy.slice(0, level + 1), here);
       const collapsed = collapsedGroupIds.has(groupKey);
-      const rows = node.rows ?? [];
+      const rows = rowsUnder(node);
       const label = formatGroupLabel(node.value, blankLabel);
 
       flat.push({

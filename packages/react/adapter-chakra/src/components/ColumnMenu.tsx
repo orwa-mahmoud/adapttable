@@ -192,6 +192,7 @@ export function Popover({
   open,
   onOpenChange,
   side = "bottom",
+  part,
   dir,
   "aria-label": label,
 }: Readonly<KitPopoverProps>) {
@@ -214,7 +215,13 @@ export function Popover({
       </ChakraPopover.Trigger>
       <KitPortal>
         <ChakraPopover.Positioner>
-          <ChakraPopover.Content aria-label={label} w="auto" p={0} dir={dir}>
+          <ChakraPopover.Content
+            aria-label={label}
+            data-adapttable-part={part}
+            w="auto"
+            p={0}
+            dir={dir}
+          >
             {children}
           </ChakraPopover.Content>
         </ChakraPopover.Positioner>
