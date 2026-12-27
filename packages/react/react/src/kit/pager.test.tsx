@@ -1,6 +1,6 @@
 import { computePagination, defaultLabels } from "@adapttable/core/binding";
 import { fireEvent, render, screen } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { testPrimitives } from "../internal/testPrimitives";
@@ -143,5 +143,33 @@ describe("createPaginationFooter", () => {
       { target: { value: "25" } }
     );
     expect(onLimitChange).toHaveBeenCalledWith(25);
+  });
+});
+
+describe("the keyboard on the last page", () => {
+  it("goes to the page shown when the press disables its own button", () => {
+    const PaginationFooter = createPaginationFooter(footer);
+    function Paged() {
+      const [page, setPage] = useState(1);
+      return (
+        <PaginationFooter
+          page={page}
+          totalPages={2}
+          limit={10}
+          fromIndex={1}
+          toIndex={10}
+          onPageChange={setPage}
+          onLimitChange={vi.fn()}
+        />
+      );
+    }
+    render(<Paged />);
+    const next = screen.getByRole("button", { name: defaultLabels.nextPage });
+    next.focus();
+    fireEvent.click(next);
+    expect(next).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: defaultLabels.goToPage(2) })
+    ).toHaveFocus();
   });
 });

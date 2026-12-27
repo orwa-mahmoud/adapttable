@@ -1527,6 +1527,8 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
   "Delete view: Overdue"; `editFieldName` — the same for a field of a row
   form. `focusAfterRemoval` (`FocusAfterRemovalInput`) — moves focus to the
   next control of its kind when the pressed one is gone.
+  `keepPagerFocus(held)` — moves focus to the current page's button when the
+  page button pressed is now disabled, as "next" is on the last page.
 - `createAllMatchingScope(): AllMatchingScope` — selection's "all matching"
   scope. `createHighlightStore(options: HighlightStoreOptions):
 HighlightStore` (`HighlightSnapshot`, `highlightDuration`,

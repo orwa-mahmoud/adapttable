@@ -1366,6 +1366,7 @@ export {
   focusAfterRemoval,
   type FocusAfterRemovalInput,
 } from "./a11y/focusAfterRemoval";
+export { keepPagerFocus } from "./a11y/pagerFocus";
 export type {
   TableStatusAnnouncementOptions,
   TableStatusSignature,
