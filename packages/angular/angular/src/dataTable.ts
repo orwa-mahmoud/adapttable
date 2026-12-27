@@ -98,6 +98,7 @@ import {
   tableFeaturesOf,
 } from "./featureHost";
 import { createFeatureState, type FeatureState } from "./featureState";
+import { keepingLoadMoreFocus } from "./focus/focusNear";
 import { keepingPagerFocus } from "./focus/pagerFocus";
 import { withRailRoom } from "./layout/railRoom";
 import type { SearchField } from "./searchContracts";
@@ -658,6 +659,13 @@ function dataTableWith<TRow>(
     loadMore,
     injector
   );
+  const holdLoadMoreFocus = keepingLoadMoreFocus(
+    () => ({
+      loading: source().isFetchingNextPage === true,
+      count: source().rows.length,
+    }),
+    injector
+  );
   const goToPage = keepingPagerFocus((page) => {
     source().setPage(page);
   }, injector);
@@ -889,7 +897,10 @@ function dataTableWith<TRow>(
     loadMoreButtonAttrs: () => ({
       type: "button",
       disabled: source().isFetchingNextPage === true,
-      onClick: loadMore,
+      onClick: () => {
+        holdLoadMoreFocus();
+        loadMore();
+      },
     }),
     cardAttrs: (row, index) => {
       const id = rowKey(row);

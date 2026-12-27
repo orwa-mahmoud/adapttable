@@ -106,6 +106,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
           }
           <div data-adapttable-part="views-save-row" [style]="rowStyle">
             <input
+              #nameInput
               data-adapttable-part="views-input"
               [attr.aria-label]="l.viewName"
               [attr.placeholder]="l.viewName"
@@ -152,6 +153,8 @@ export class AdaptSavedViewsMenu implements OnInit {
   private readonly injector = inject(Injector);
   private readonly root = viewChild<ElementRef<HTMLElement>>("root");
   private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
+  private readonly nameInput =
+    viewChild<ElementRef<HTMLInputElement>>("nameInput");
   private readonly panel = viewChild<ElementRef<HTMLElement>>("panel");
   protected readonly popover = menuPopover(
     {
@@ -193,5 +196,6 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected save(): void {
     this.views()?.save(this.trimmed());
     this.name.set("");
+    this.nameInput()?.nativeElement.focus();
   }
 }

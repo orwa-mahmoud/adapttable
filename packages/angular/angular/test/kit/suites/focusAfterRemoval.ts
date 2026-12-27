@@ -24,6 +24,8 @@ export function focusAfterRemovalTests(
     batchEditing,
     bulkActions,
     columnMenu,
+    editHistory,
+    editing,
     filters,
     findInTable,
     grouping,
@@ -33,6 +35,7 @@ export function focusAfterRemovalTests(
     rowPinning,
     savedViews,
     selection,
+    undoRedoButtons,
   } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     interface Row {
@@ -244,6 +247,62 @@ export function focusAfterRemovalTests(
           document.activeElement === revealed ||
             revealed.contains(document.activeElement)
         ).toBe(true);
+      });
+
+      it("goes to Redo from the Undo that took back the last change, and back", async () => {
+        const press = await mount([
+          editing(() => undefined),
+          editHistory(),
+          undoRedoButtons(),
+        ]);
+        const cell = first("edit-cell-activate");
+        await press(cell);
+        cell.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+        await vi.waitFor(() => {
+          expect(all("edit-cell-editor")).toHaveLength(1);
+        });
+        const field = first("edit-cell-editor") as HTMLInputElement;
+        field.value = "Edge";
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        field.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
+        );
+        await vi.waitFor(() => {
+          expect(first("undo-button").matches(":disabled")).toBe(false);
+        });
+        await press(first("undo-button"));
+        expect(first("undo-button").matches(":disabled")).toBe(true);
+        expect(document.activeElement).toBe(first("redo-button"));
+        await press(first("redo-button"));
+        expect(document.activeElement).toBe(first("undo-button"));
+      });
+
+      it("stays among the filters when Clear all turns itself off", async () => {
+        const press = await mount(
+          [filters([{ key: "name", type: "text", label: "Name" }])],
+          { name: "a" }
+        );
+        await press(first("filters-button"));
+        const clear = first("filters-clear");
+        await press(clear);
+        expect(clear.matches(":disabled")).toBe(true);
+        expect(document.activeElement).not.toBe(clear);
+        expect(document.activeElement).not.toBe(document.body);
+      });
+
+      it("goes back to the name field once a view is saved", async () => {
+        const press = await mount([
+          savedViews({ storageKey: "views", storage: null }),
+        ]);
+        await press(first("views-button"));
+        const name = first("views-input") as HTMLInputElement;
+        name.value = "Mine";
+        name.dispatchEvent(new Event("input", { bubbles: true }));
+        await vi.waitFor(() => {
+          expect(first("views-save").matches(":disabled")).toBe(false);
+        });
+        await press(first("views-save"));
+        expect(document.activeElement).toBe(name);
       });
 
       it("stays in the panel when a view is deleted", async () => {

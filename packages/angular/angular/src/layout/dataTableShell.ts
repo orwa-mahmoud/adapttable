@@ -2131,7 +2131,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       editHistoryCode?.wiring?.toolbarFor<TRow>(
         history,
         featureOptions.undoRedoButtons === true,
-        table.labels
+        table.labels,
+        this.injector
       );
     const columnMenuToolbar =
       table.featureOptions.enableColumnMenu === true
