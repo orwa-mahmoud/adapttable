@@ -34,6 +34,7 @@ import {
   type UseTableUrlStateOptions,
 } from "../url/useTableUrlState";
 import { viewActions } from "../url/viewStateProjection";
+import { useHostRows } from "./hostRows";
 import {
   type SourceViewportOptions,
   useSourceMode,
@@ -104,6 +105,7 @@ export function useFrontendDataWith<TRow>(
   ) => TableUrlState
 ): FrontendDataState<TRow> {
   const options = computed(() => toValue(input));
+  const hostRows = useHostRows(() => toValue(options.value.data));
   const mode = useSourceMode(options);
   const active = useScopeActivity();
   const factoryOf = (): FrontendEngineFactory<TRow> =>
@@ -144,7 +146,7 @@ export function useFrontendDataWith<TRow>(
   const snapshot = useSourceSnapshot((): TableSource<TRow> => {
     const value = options.value;
     const view = state.value;
-    const data = toValue(value.data);
+    const data = hostRows.value;
     const columns = toValue(value.columns);
     const filterKey = toValue(value.filterKey);
     const locale = toValue(value.locale);
