@@ -158,6 +158,9 @@ export abstract class AdaptGroupHeaderRowModel {
   );
   protected readonly labelCellStyle = computed(() => ({
     fontWeight: 600,
+    // The cell never gets narrower than a word of its caption. A kit whose
+    // cells break anywhere would stand a long caption on end, letter by letter.
+    overflowWrap: "break-word",
     ...groupIndentStyle(this.props().entry.level),
   }));
 }
