@@ -1,5 +1,6 @@
 import { h, type VNodeChild } from "vue";
 
+import { holdFocusBeside } from "../holdFocus";
 import { keepFocusNear } from "../keepFocusNear";
 import type {
   ActionButton,
@@ -184,7 +185,10 @@ export function HistoryButtonsChrome(
               class: props.classNames?.undoButton,
               "aria-label": props.undoLabel,
               disabled: !props.canUndo,
-              onClick: props.onUndo,
+              onClick: () => {
+                holdFocusBeside("redo-button");
+                props.onUndo?.();
+              },
             },
           })
         : null,
@@ -197,7 +201,10 @@ export function HistoryButtonsChrome(
               class: props.classNames?.redoButton,
               "aria-label": props.redoLabel,
               disabled: !props.canRedo,
-              onClick: props.onRedo,
+              onClick: () => {
+                holdFocusBeside("undo-button");
+                props.onRedo?.();
+              },
             },
           })
         : null,
