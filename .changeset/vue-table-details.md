@@ -28,3 +28,4 @@
 - Quasar's column menu keeps each column on one line on a phone.
 - A failed load shows the message the server sent, in small text under "We couldn't load this data."
 - Vuestic UI: the Retry button on a failed load is written in the alert's own colour, light and dark.
+- Reka UI, Headless UI, Ark UI: the check mark of a ticked box reads in a dark theme.
