@@ -378,7 +378,11 @@
   border-block-end: 0;
 }
 .adapttable-ark-ui tbody tr:hover td {
-  background: #faf8ff;
+  background: color-mix(
+    in srgb,
+    var(--adapttable-ark-ui-accent-soft) 35%,
+    var(--adapttable-ark-ui-background)
+  );
 }
 .adapttable-ark-ui [aria-selected="true"] td {
   background: var(--adapttable-ark-ui-accent-soft);
@@ -469,7 +473,7 @@
   inline-size: 70%;
   block-size: 0.7em;
   border-radius: 4px;
-  background: #e7ebf1;
+  background: var(--adapttable-ark-ui-border);
   margin-block: 8px;
 }
 .adapttable-ark-ui [data-adapttable-part="loading-card"] {
@@ -513,8 +517,8 @@
   cursor: default;
 }
 .adapttable-ark-ui-listbox-item[data-state="checked"] {
-  background: #ede9fe;
-  color: #4c1d95;
+  background: var(--adapttable-ark-ui-accent-soft);
+  color: var(--adapttable-ark-ui-accent);
 }
 .adapttable-ark-ui-listbox-item[data-highlighted] {
   outline: 2px solid #8b5cf6;
@@ -531,8 +535,8 @@
 }
 .adapttable-ark-ui-status-bar {
   padding: 0.625rem 1rem;
-  border-block-start: 1px solid #e2e8f0;
-  color: #475569;
+  border-block-start: 1px solid var(--adapttable-ark-ui-border);
+  color: var(--adapttable-ark-ui-muted);
   font-size: 0.8125rem;
 }
 .adapttable-ark-ui-fill-handle {

@@ -333,7 +333,11 @@
   border-block-end: 0;
 }
 .at-reka tbody tr:hover td {
-  background: #faf8ff;
+  background: color-mix(
+    in srgb,
+    var(--at-reka-accent-soft) 35%,
+    var(--at-reka-background)
+  );
 }
 .at-reka [aria-selected="true"] td {
   background: var(--at-reka-accent-soft);
@@ -422,7 +426,7 @@
   inline-size: 70%;
   block-size: 0.7em;
   border-radius: 4px;
-  background: #e7ebf1;
+  background: var(--at-reka-border);
   margin-block: 8px;
 }
 .at-reka [data-adapttable-part="loading-card"] {
@@ -466,8 +470,8 @@
   cursor: default;
 }
 .at-reka-listbox-item[data-state="checked"] {
-  background: #ede9fe;
-  color: #4c1d95;
+  background: var(--at-reka-accent-soft);
+  color: var(--at-reka-accent);
 }
 .at-reka-listbox-item[data-highlighted] {
   outline: 2px solid #8b5cf6;
@@ -484,8 +488,8 @@
 }
 .at-reka-status-bar {
   padding: 0.625rem 1rem;
-  border-block-start: 1px solid #e2e8f0;
-  color: #475569;
+  border-block-start: 1px solid var(--at-reka-border);
+  color: var(--at-reka-muted);
   font-size: 0.8125rem;
 }
 .at-reka-fill-handle {

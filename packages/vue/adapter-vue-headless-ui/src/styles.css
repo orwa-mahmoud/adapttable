@@ -340,7 +340,11 @@
   border-block-end: 0;
 }
 .at-headless tbody tr:hover td {
-  background: #faf8ff;
+  background: color-mix(
+    in srgb,
+    var(--at-headless-accent-soft) 35%,
+    var(--at-headless-background)
+  );
 }
 .at-headless [aria-selected="true"] td {
   background: var(--at-headless-accent-soft);
@@ -431,7 +435,7 @@
   inline-size: 70%;
   block-size: 0.7em;
   border-radius: 4px;
-  background: #e7ebf1;
+  background: var(--at-headless-border);
   margin-block: 8px;
 }
 .at-headless [data-adapttable-part="loading-card"] {
@@ -475,8 +479,8 @@
   cursor: default;
 }
 .at-headless-listbox-item[data-headlessui-state~="selected"] {
-  background: #ede9fe;
-  color: #4c1d95;
+  background: var(--at-headless-accent-soft);
+  color: var(--at-headless-accent);
 }
 .at-headless-listbox-item[data-headlessui-state~="active"] {
   outline: 2px solid #8b5cf6;
@@ -493,8 +497,8 @@
 }
 .at-headless-status-bar {
   padding: 0.625rem 1rem;
-  border-block-start: 1px solid #e2e8f0;
-  color: #475569;
+  border-block-start: 1px solid var(--at-headless-border);
+  color: var(--at-headless-muted);
   font-size: 0.8125rem;
 }
 .at-headless-fill-handle {
