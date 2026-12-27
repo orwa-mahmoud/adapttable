@@ -8,6 +8,7 @@ import {
   visibleColumns,
 } from "@adapttable/core";
 import {
+  announcedSortLevels,
   applyColumnNames,
   type AssemblyFns,
   bodyCanLoadMore,
@@ -40,6 +41,7 @@ import {
   rowAttributes,
   rowClickProps,
   sortButtonAttributes,
+  sortedColumnName,
   sourceWindowStart,
   tableAttributes,
   tableErrorState,
@@ -448,9 +450,8 @@ export function useTableModel<TRow>(
         page: current.page,
         limit: current.limit,
         paged: current.paginationMode === "paged",
-        sortLevels: current.sortLevels,
-        columnName: (key) =>
-          allColumns.value.find((column) => column.key === key)?.header,
+        sortLevels: announcedSortLevels(allColumns.value, current.sortLevels),
+        columnName: (key) => sortedColumnName(allColumns.value, key),
       },
       signature
     );

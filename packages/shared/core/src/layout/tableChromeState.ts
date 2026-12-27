@@ -9,6 +9,7 @@
  * these the same way, so the answers live here.
  */
 import { REORDER_COLUMN_KEY } from "../columns/columnMenuModel";
+import type { SortLevel } from "../contracts/query";
 import type { TableSource } from "../source/TableSource";
 import {
   collectFeatureNotices,
@@ -414,6 +415,21 @@ export function cardPositionAttributes(
     "aria-posinset": partial ? rowIndex + 1 : undefined,
     "aria-setsize": partial ? setSize : undefined,
   };
+}
+
+/**
+ * The sort levels a table announces: those on a column it has. A link or a
+ * saved view can still name a column that is gone, which sorts nothing.
+ *
+ * @internal
+ */
+export function announcedSortLevels(
+  columns: readonly { readonly key: string }[],
+  levels: readonly SortLevel[] | undefined
+): readonly SortLevel[] | undefined {
+  return levels?.filter(({ key }) =>
+    columns.some((column) => column.key === key)
+  );
 }
 
 /**

@@ -83,6 +83,22 @@ export function serverGroupsTests(
         expect(part("empty")).toBeNull();
         expect(screen.getByText("Core")).toBeInTheDocument();
         expect(part("group-count")?.textContent).toContain("250");
+        // Its rows are still on the server, so there is none to select.
+        expect(part("group-select")).toBeNull();
+      });
+
+      it("ticks a parent by the rows inside its nested groups", async () => {
+        mount({
+          value: "Core",
+          count: 250,
+          groups: [{ value: "Active", count: 200, rows: [ADA, BEA] }],
+        });
+        fireEvent.click(screen.getByRole("checkbox", { name: /Core/u }));
+        for (const id of ["ada", "bea"]) {
+          await waitFor(() => {
+            expect(rowOf(id)).toHaveAttribute("aria-selected", "true");
+          });
+        }
       });
 
       it("says nothing of missing groups while they load", () => {

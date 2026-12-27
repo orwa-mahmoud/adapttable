@@ -331,6 +331,8 @@ export function GroupSelectionCheckbox({
 }>) {
   const state = groupSelectionState(group.leafIds, selection.selectedIds);
   const target = useMobileTarget();
+  // A group whose rows are still on the server has none to select.
+  if (group.leafIds.length === 0) return null;
   return (
     <Checkbox
       // A touch target in a group card; antd's own size in the table.

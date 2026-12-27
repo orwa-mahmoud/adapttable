@@ -12,5 +12,6 @@ Numbers, formulas and files:
   digits.
 - A pasted cell keeps its quotes and its own row, and filling down from `001`,
   `002` goes on with `003`.
+- A grouped file names each group when the column it is grouped by is hidden.
 - Excel files hold long texts up to the cell limit, dates before March 1900 as
   text, and sheet names Excel accepts.

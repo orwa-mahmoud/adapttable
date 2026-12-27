@@ -142,4 +142,24 @@ describe("serverGroupEntries", () => {
       "groupFooter",
     ]);
   });
+
+  it("gives a parent the rows inside its nested groups", () => {
+    const [ada, bea] = [{ id: "1" }, { id: "2" }] as unknown as Row[];
+    const [parent] = serverGroupEntries<Row>({
+      groups: [
+        {
+          value: "Core",
+          count: 40,
+          groups: [
+            { value: "Active", count: 30, rows: [ada!] },
+            { value: "Paused", count: 10, rows: [bea!] },
+          ],
+        },
+      ],
+      groupBy: ["team", "status"],
+      collapsedGroupIds: new Set(),
+      getRowId,
+    });
+    expect(parent?.kind === "group" && parent.leafIds).toEqual(["1", "2"]);
+  });
 });

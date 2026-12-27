@@ -250,4 +250,18 @@ describe("a column with only a key", () => {
       "name\r\n7"
     );
   });
+
+  it("writes a whole number past what a number holds, whatever reads it", () => {
+    const held = { id: "1", big: 12345678901234567890n };
+    const csv = rowsToCsv(
+      [held],
+      [
+        { key: "big" },
+        { key: "read", accessor: (r) => r.big },
+        { key: "file", exportValue: (r) => r.big },
+      ]
+    );
+    const text = "12345678901234567890";
+    expect(csv.split("\r\n")[1]).toBe([text, text, text].join(","));
+  });
 });

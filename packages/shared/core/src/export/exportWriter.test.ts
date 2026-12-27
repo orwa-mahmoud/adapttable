@@ -222,6 +222,25 @@ describe("csvWriter", () => {
     expect(table.rows[0]).toEqual(["Core team"]);
     expect(table.rowMeta?.[0]).toEqual({ role: "group", level: 0 });
   });
+
+  it("names a group whose own column is not in the file", () => {
+    const table = buildExportTable(
+      ROWS,
+      [{ key: "budget" }, { key: "city" }, { key: "office" }],
+      {
+        view: [
+          {
+            role: "group",
+            label: "Core",
+            level: 0,
+            labelKey: "team",
+            values: { budget: 90 },
+          },
+        ],
+      }
+    );
+    expect(table.rows[0]).toEqual([90, "Core", ""]);
+  });
 });
 
 describe("a custom writer in the export pipeline", () => {

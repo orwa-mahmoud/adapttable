@@ -4,6 +4,7 @@ import {
   type TableSource,
 } from "@adapttable/core";
 import {
+  announcedSortLevels,
   resolveTableStatus,
   sortedColumnName,
   type TableStatusSignature,
@@ -61,7 +62,7 @@ export function trackTableStatus<TRow>(
         page: current.page,
         limit: current.limit,
         paged: current.paginationMode === "paged",
-        sortLevels: current.sortLevels,
+        sortLevels: announcedSortLevels(columns(), current.sortLevels),
       };
     },
     {
