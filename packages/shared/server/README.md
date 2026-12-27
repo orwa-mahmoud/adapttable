@@ -28,6 +28,47 @@ export async function GET(request: Request) {
 }
 ```
 
+## Typed filters
+
+Name each filter's type, and its operator and value are checked before you see them:
+
+```ts
+const query = parseTableQuery(request, {
+  columns: ["name", "team", "budget", "hiredAt"],
+  filters: {
+    name: "text",
+    team: "multiSelect",
+    budget: "numberRange",
+    hiredAt: "dateRange",
+  },
+});
+
+query.typedFilters;
+// {
+//   name:    { type: "text", op: "contains", value: "ada" },
+//   team:    { type: "multiSelect", op: "in", values: ["Core", "R&D"] },
+//   budget:  { type: "numberRange", op: "between", min: 1000, max: 5000 },
+//   hiredAt: { type: "dateRange", op: "gte", from: "2024-01-01" },
+// }
+```
+
+The table's own `FilterDef` list works as the schema too, so the browser and the server
+[share one definition](https://adapttable.orwamahmoud.com/server-queries/).
+
+## What comes back
+
+| Field                     | What it holds                                            |
+| ------------------------- | -------------------------------------------------------- |
+| `page`, `limit`, `offset` | The page, capped at your `maxLimit`                      |
+| `cursor`                  | The cursor, when the table pages by cursor               |
+| `search`                  | The search text                                          |
+| `sort`                    | Every sort level, outermost first                        |
+| `filters`, `typedFilters` | The column filters, as text or typed                     |
+| `filterTree`              | The nested AND/OR filter                                 |
+| `groupBy`                 | The grouping columns, with `groupAggregates` beside them |
+| `pivot`                   | The pivot's rows, columns and measures                   |
+| `rejected`                | What was refused, with the reason                        |
+
 ## Why validate it
 
 The table puts its whole state in the URL, which is what makes a view

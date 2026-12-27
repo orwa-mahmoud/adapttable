@@ -86,6 +86,15 @@ Ask the live table: the assistant uses the features the page already has.
 
 ![column-management](https://adapttable.orwamahmoud.com/media/ai/parts/column-management.gif)
 
+## Features
+
+- **Uses the table you have**: the assistant gets the features, columns and callbacks the table already composes, and nothing else.
+- **Approval before a write**: with `approval: "writes"`, a change waits for a yes, in a card, in the table or in a dialog.
+- **Undo**: a turn that changed the view or the data can be taken back.
+- **Voice**: [`useSpeechInput`](https://adapttable.orwamahmoud.com/react/ai-voice/) turns speech into a draft the reader checks before sending.
+- **Any model**: your backend calls it. The [HTTP protocol](https://adapttable.orwamahmoud.com/ai-http/) and the MCP, AG-UI, AI SDK and OpenAI tools come from `@adapttable/ai`.
+- **A panel in all eight kits**, or your own from the state `useTableAssistant` returns.
+
 ## Documentation
 
 [Agent integrations](https://adapttable.orwamahmoud.com/ai-integrations/) · [The headless assistant and the panel](https://adapttable.orwamahmoud.com/react/agent-capabilities/) · [Voice](https://adapttable.orwamahmoud.com/react/ai-voice/) · [API](https://adapttable.orwamahmoud.com/ai/)

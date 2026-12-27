@@ -101,29 +101,63 @@ Each clip is this kit's own table, recorded on its demo page. The [guide](https:
 
 <!-- /clips -->
 
+**RTL**: the whole table mirrors for Arabic, not just the text
+
+[![Base UI data table in Arabic: the columns, filters and menus mirror right to left](https://adapttable.orwamahmoud.com/media/adapters/base-ui/parts/rtl.gif)](https://adapttable.orwamahmoud.com/react/demo/base-ui/rtl/)
+
 ## Features
 
-Everything below is optional except the table itself: each feature is an import and one entry in `features`.
+All of it is ready: import a feature from `@adapttable/base-ui/<name>`, add it to `features`, and it is drawn with this kit. `standardFeatures()` from `@adapttable/base-ui/preset` adds the usual set in one line.
 
-- **Search, sorting and filtering.** A global search box, multi-column sorting, and a filter panel or drawer with removable chips. [Header filters](https://adapttable.orwamahmoud.com/react/header-filters/), a nested [AND/OR filter tree](https://adapttable.orwamahmoud.com/react/filter-tree/) and [custom filter types](https://adapttable.orwamahmoud.com/react/custom-filter-types/) use the same state.
-- **Selection and row actions.** [Bulk actions](https://adapttable.orwamahmoud.com/react/selection/) over the selected rows, and [row actions](https://adapttable.orwamahmoud.com/react/row-actions/) with a confirmation, hidden or disabled per row.
-- **Editing.** [Inline cell editing](https://adapttable.orwamahmoud.com/react/cell-editing/) with text, number, select and date editors, whole-row and batch editing, validation, undo and redo. Your handler saves the change.
-- **Keyboard navigation.** [Arrow keys, ranges, copy, paste and fill](https://adapttable.orwamahmoud.com/react/cell-navigation/), with ARIA grid semantics and screen-reader announcements.
-- **Grouping and totals.** [Row grouping](https://adapttable.orwamahmoud.com/react/row-grouping/) by one column or several, with [aggregation](https://adapttable.orwamahmoud.com/react/aggregation/) for each group and for the footer.
-- **Pivot tables and formulas.** [Pivot tables](https://adapttable.orwamahmoud.com/react/pivot/) with subtotals, a [spreadsheet formula engine](https://adapttable.orwamahmoud.com/react/formulas/) and [sparkline columns](https://adapttable.orwamahmoud.com/react/sparkline/).
-- **Column management.** [Show, hide, reorder, pin and resize](https://adapttable.orwamahmoud.com/react/column-management/), plus collapsible [column groups](https://adapttable.orwamahmoud.com/react/column-groups/).
-- **Rows your way.** [Row expansion](https://adapttable.orwamahmoud.com/react/row-expansion/), [nested tables](https://adapttable.orwamahmoud.com/react/nested-tables/), [tree data](https://adapttable.orwamahmoud.com/react/tree-data/), [row reordering](https://adapttable.orwamahmoud.com/react/row-reordering/), [row pinning](https://adapttable.orwamahmoud.com/react/row-pinning/), [pinned summary rows](https://adapttable.orwamahmoud.com/react/pinned-summary-rows/), [row and column spanning](https://adapttable.orwamahmoud.com/react/row-spanning/), [full-width rows](https://adapttable.orwamahmoud.com/react/full-width-rows/) and [row styling](https://adapttable.orwamahmoud.com/react/row-styling/).
-- **Saved links and saved views.** The [address](https://adapttable.orwamahmoud.com/react/url-state/) holds the search, filters, sort and page, so a link reopens the same view. [Saved views](https://adapttable.orwamahmoud.com/react/saved-views/) keep the ones you name.
-- **Automatic mobile cards.** Rows become [cards on a phone](https://adapttable.orwamahmoud.com/react/mobile/), with the same filters, selection and editing.
-- **Client or server data.** Rows in memory or from [your backend](https://adapttable.orwamahmoud.com/react/pagination/), with pagination or infinite scroll. The columns stay the same.
-- **Virtualization.** A long plain list draws only the rows on screen by itself; [`virtualize()`](https://adapttable.orwamahmoud.com/react/virtualization/) does the same for grouped, tree and wide tables.
-- **Export and print.** [CSV](https://adapttable.orwamahmoud.com/react/exporting/) and [XLSX](https://adapttable.orwamahmoud.com/react/export-xlsx/) files, [PDF export](https://adapttable.orwamahmoud.com/react/export-pdf/) and a print layout.
-- **Command palette and context menus.** [Cmd/Ctrl+K](https://adapttable.orwamahmoud.com/react/command-palette/) lists the table's actions; right-click opens a menu for a header, a row or a cell.
-- **View controls.** [Density, fullscreen, print, a status bar, selection statistics and side panels](https://adapttable.orwamahmoud.com/react/toolbar-and-view-controls/).
-- **Your own layout.** [Host-drawn controls](https://adapttable.orwamahmoud.com/react/host-controls/) bind your page's inputs to the table, and [custom layouts](https://adapttable.orwamahmoud.com/react/custom-layouts/) replace the body with your own list or grid.
-- **Languages, RTL and access.** [20 locales and full RTL](https://adapttable.orwamahmoud.com/react/i18n-rtl/), and [accessible markup](https://adapttable.orwamahmoud.com/react/accessibility/) audited with axe.
-- **Server rendering.** It renders with no DOM and works with [server components](https://adapttable.orwamahmoud.com/react/ssr-rsc/) in the Next.js App Router.
-- **Feature composition.** [Your own plugin](https://adapttable.orwamahmoud.com/react/features/) is the same kind of object as a built-in feature.
+- **AI assistant** (`tableAssistant()`): ask for a view or a change in plain words, with [approval before a write](https://adapttable.orwamahmoud.com/ai-integrations/).
+- **Global search box** (`search()`): [one box over every column](https://adapttable.orwamahmoud.com/react/search/), kept in a shared link with `urlState()`.
+- **Sorting** (`multiSort()`): [one column or several](https://adapttable.orwamahmoud.com/react/sorting/), from the headers.
+- **Filtering** (`filters(...)`): [a drawer or a popover](https://adapttable.orwamahmoud.com/react/filtering/), with removable chips and a count on the button.
+- **AND/OR filter tree**: [nested conditions](https://adapttable.orwamahmoud.com/react/filter-tree/) in the same panel.
+- **Header filters** (`headerFilters()`): [a filter in each column header](https://adapttable.orwamahmoud.com/react/header-filters/).
+- **Custom filter types** (`filterTypes([...])`): [your own widget, operators and predicate](https://adapttable.orwamahmoud.com/react/custom-filter-types/).
+- **Selection and bulk actions** (`selection()`, `bulkActions(...)`): [select across pages](https://adapttable.orwamahmoud.com/react/selection/), then act on all of it.
+- **Row actions** (`rowActions(...)`): [hidden, disabled or confirmed](https://adapttable.orwamahmoud.com/react/row-actions/) for each row.
+- **Inline cell editing** (`editing(...)`): [text, number, select and date editors](https://adapttable.orwamahmoud.com/react/cell-editing/); Enter commits, Escape cancels, Tab moves on.
+- **Row and batch editing** (`rowEditing(...)`, `batchEditing(...)`): a whole row as a form, or many edits saved together, with validation.
+- **Undo and redo** (`editHistory()`, `undoRedoButtons()`): take back an edit, a paste or a fill.
+- **Keyboard navigation** (`cellNavigation()`): [arrow keys, cell ranges, copy, paste and fill](https://adapttable.orwamahmoud.com/react/cell-navigation/), announced to screen readers.
+- **Find in table** (`findInTable()`): jump from match to match.
+- **Row grouping** (`grouping(...)`, `groupingPanel(...)`): [one column or several](https://adapttable.orwamahmoud.com/react/row-grouping/), with a panel to drag columns into.
+- **Aggregation**: [sum, average, min, max, count or your own](https://adapttable.orwamahmoud.com/react/aggregation/), for each group and the footer.
+- **Pivot tables** (`pivot(...)`): [rows, columns and measures](https://adapttable.orwamahmoud.com/react/pivot/), with subtotals and a panel to arrange them.
+- **Formula engine**: [spreadsheet formulas](https://adapttable.orwamahmoud.com/react/formulas/) over rows and aggregates.
+- **Tree data** (`tree(...)`): [hierarchical rows](https://adapttable.orwamahmoud.com/react/tree-data/) on a desktop and on cards.
+- **Column management** (`columnMenu()`, `resizableColumns()`): [show, hide, reorder, pin and resize](https://adapttable.orwamahmoud.com/react/column-management/).
+- **Column groups** (`columnGroups(...)`): [nested headers](https://adapttable.orwamahmoud.com/react/column-groups/) that collapse to a summary.
+- **Sparkline columns**: [bar, line and area charts](https://adapttable.orwamahmoud.com/react/sparkline/) inside a cell.
+- **Row expansion** (`rowDetail(...)`): [details under a row](https://adapttable.orwamahmoud.com/react/row-expansion/), opened in place.
+- **Nested tables** (`nestedTable(...)`): [a full table inside a row](https://adapttable.orwamahmoud.com/react/nested-tables/).
+- **Row reordering** (`rowReorder(...)`): [drag a row, or move it with the keyboard](https://adapttable.orwamahmoud.com/react/row-reordering/).
+- **Row pinning** (`rowPinning(...)`): [rows that stay](https://adapttable.orwamahmoud.com/react/row-pinning/) at the top or the bottom.
+- **Pinned summary rows** (`pinnedSummaryRows(...)`): [totals](https://adapttable.orwamahmoud.com/react/pinned-summary-rows/) that stay in view.
+- **Row and column spanning** (`cellSpan(...)`): [merged cells](https://adapttable.orwamahmoud.com/react/row-spanning/) in both directions.
+- **Full-width and separator rows** (`extraRows(...)`): [your own content](https://adapttable.orwamahmoud.com/react/full-width-rows/) between the rows.
+- **Row styling and heights** (`rowAppearance(...)`): [a style and a height](https://adapttable.orwamahmoud.com/react/row-styling/) for each row.
+- **Automatic mobile cards** (`cards()`): [rows become cards on a phone](https://adapttable.orwamahmoud.com/react/mobile/), with the same filters, selection and editing.
+- **Client or server data**: [rows in memory or from your backend](https://adapttable.orwamahmoud.com/react/pagination/), and the columns stay the same.
+- **Pagination**: [numbered pages or infinite scroll](https://adapttable.orwamahmoud.com/react/pagination/), by offset or by cursor.
+- **Live updates**: [row patches over a WebSocket or server-sent events](https://adapttable.orwamahmoud.com/react/realtime/), with the changed cells marked.
+- **Virtualization** (`virtualize(...)`): [only the rows on screen](https://adapttable.orwamahmoud.com/react/virtualization/). A long plain list does it by itself.
+- **URL-synced state** (`urlState()`): [search, sort, filters and page in the address](https://adapttable.orwamahmoud.com/react/url-state/), so a link reopens the same view.
+- **Saved views** (`savedViews(...)`): [name a view and come back to it](https://adapttable.orwamahmoud.com/react/saved-views/).
+- **CSV and XLSX export** (`exportCsv(...)`): [the page, the filtered rows or the selection](https://adapttable.orwamahmoud.com/react/exporting/), as CSV or a real [`.xlsx` workbook](https://adapttable.orwamahmoud.com/react/export-xlsx/).
+- **PDF export and print layout** (`print(...)`): [a PDF file or a clean printed page](https://adapttable.orwamahmoud.com/react/export-pdf/).
+- **Command palette and context menus** (`commandPalette()`, `contextMenu()`): [Cmd/Ctrl+K](https://adapttable.orwamahmoud.com/react/command-palette/) for every action, and a right-click menu.
+- **View controls** (`densityChooser()`, `fullscreen()`, `statusBar()`, `selectionStats()`, `sidePanel(...)`): [the toolbar your readers need](https://adapttable.orwamahmoud.com/react/toolbar-and-view-controls/).
+- **Host-drawn controls**: [your page's own filter, sort and search inputs](https://adapttable.orwamahmoud.com/react/host-controls/), bound to the table.
+- **Custom layouts**: [your own list or grid](https://adapttable.orwamahmoud.com/react/custom-layouts/) in place of the table body.
+- **Languages and RTL**: [20 locales](https://adapttable.orwamahmoud.com/react/i18n-rtl/), and the whole table mirrors with `dir`.
+- **Dark mode**: follows your theme tokens.
+- **Accessibility**: [accessible markup](https://adapttable.orwamahmoud.com/react/accessibility/), audited with axe.
+- **Loading, empty and error states**: ready-made, or [your own](https://adapttable.orwamahmoud.com/react/customization/).
+- **Server rendering**: it renders with no DOM and works with [server components](https://adapttable.orwamahmoud.com/react/ssr-rsc/) in the Next.js App Router.
+- **Feature composition**: [your own plugin](https://adapttable.orwamahmoud.com/react/features/) is the same kind of object as a built-in feature.
 
 ## Documentation
 
