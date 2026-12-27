@@ -1557,7 +1557,12 @@ class TreeBody {
   readonly columns = COLUMNS;
   readonly rowKey = rowKey;
   private readonly pageFeatures: readonly AdaptTableFeature[] = [
-    this.kit.tree<Person>({ getParentId: reportsTo, treeColumn: "person" }),
+    this.kit.selection(),
+    this.kit.tree<Person>({
+      getParentId: reportsTo,
+      treeColumn: "person",
+      selectDescendants: true,
+    }),
   ];
   readonly features: readonly AdaptTableFeature[] = [
     ...this.pageFeatures,
