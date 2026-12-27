@@ -279,6 +279,38 @@ export function savedViewNameTests(
       expect(line()).toBeNull();
     });
 
+    it("says that a new name is taken, and keeps the field open for another", async () => {
+      const rename = vi.fn();
+      const named = [
+        { name: "Mine", search: "" },
+        { name: "Yours", search: "" },
+      ];
+      await mount(() => panel(rename, undefined, named));
+      const input = await startRename();
+      const line = () => document.querySelector(part("views-error"));
+      const enter = async () => {
+        input.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "Enter",
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+        await settle();
+      };
+      await type(input, "Yours");
+      await enter();
+      expect(rename).not.toHaveBeenCalled();
+      expect(field()?.value).toBe("Yours");
+      expect(document.activeElement).toBe(input);
+      expect(line()?.textContent?.trim()).toBe(labels.viewNameTaken);
+      expect(line()?.getAttribute("role")).toBe("alert");
+      await type(input, "Ours");
+      expect(line()).toBeNull();
+      await enter();
+      expect(rename).toHaveBeenCalledExactlyOnceWith("Mine", "Ours");
+    });
+
     it("says in the panel too that a change was not kept", async () => {
       const error = shallowRef<unknown>();
       // A view may be called anything, the word for what went wrong too.

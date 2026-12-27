@@ -100,6 +100,8 @@ export function serverGroupsTests(
       const { root } = await mount([{ value: "Core", count: 250 }]);
       expect(root.querySelector(part("empty"))).toBeNull();
       expect(find(root, part("group-row")).textContent).toContain("250");
+      // Its rows are still on the server, so there is none to select.
+      expect(root.querySelector(part("group-select"))).toBeNull();
     });
 
     it("edits and selects a row that came inside its group", async () => {

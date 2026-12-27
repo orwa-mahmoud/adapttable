@@ -225,7 +225,9 @@ export const SidePanelChrome = /*#__PURE__*/ defineComponent(
               !disposed &&
               active.value &&
               focusGeneration === ownedFocus &&
-              props.model.open === target.key &&
+              // It opened, or the app the reader asked refused it.
+              (props.model.open === target.key ||
+                props.model.onOpenChange === source.onOpenChange) &&
               ownsRenderers() &&
               root?.isConnected &&
               origin?.isConnected &&
