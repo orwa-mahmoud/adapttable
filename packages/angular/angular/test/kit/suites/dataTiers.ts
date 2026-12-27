@@ -341,14 +341,17 @@ export function dataTiersTests(
       readonly columns: ColumnDef<City>[] = [
         {
           key: "name",
+          filter: { type: "select", options: "auto" },
           accessor: (row) => row.name,
         },
+        { key: "id", filter: { type: "checklist", options: "auto" } },
       ];
       readonly rowKey = (row: City) => row.id;
       readonly features = [filters()];
       readonly source = injectServerData<City>({
         rows: signal(CITIES),
         total: CITIES.length,
+        facets: { id: [{ value: "1", label: "1", count: 1 }] },
         urlSync: false,
         forceMobile: false,
         paginationMode: "paged",
@@ -423,6 +426,19 @@ export function dataTiersTests(
         await settle();
         expect(told()).toHaveLength(1);
         expect(told()[0]![0]).toContain("limit");
+      });
+
+      it("says that a server table cannot derive a filter's choices", async () => {
+        resetDevWarnings();
+        const warn = vi
+          .spyOn(console, "warn")
+          .mockImplementation(() => undefined);
+        await mount(ServerDefaultsHost);
+        const said = warn.mock.calls.flat().join(" ");
+        const uses = 'uses options: "auto" on a tier with no full dataset';
+        expect(said).toContain(`filter "name" ${uses}`);
+        // The server counted this one's choices.
+        expect(said).not.toContain(`filter "id" ${uses}`);
       });
 
       it("pages a cursor source that has no count", async () => {
