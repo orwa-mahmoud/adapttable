@@ -79,7 +79,7 @@ export const SidePanelChrome = /*#__PURE__*/ defineComponent(
     watch(
       [
         // Not the host's callback: one written where the table is drawn is a
-        // new function for every tab opened.
+        // new function for every tab opened. The focus follows an open tab.
         () => active.value,
         () => props.model.open === null,
         () => props.model.side,
@@ -225,6 +225,7 @@ export const SidePanelChrome = /*#__PURE__*/ defineComponent(
               !disposed &&
               active.value &&
               focusGeneration === ownedFocus &&
+              props.model.open === target.key &&
               ownsRenderers() &&
               root?.isConnected &&
               origin?.isConnected &&
