@@ -152,6 +152,7 @@ const SELECT_TARGET: CSSProperties = {
 
 function Select({
   checked,
+  indeterminate,
   onToggle,
   "aria-label": label,
 }: Readonly<KitCardSelectProps>) {
@@ -160,6 +161,7 @@ function Select({
       style={SELECT_TARGET}
       slotProps={{ input: { "aria-label": label } }}
       checked={checked}
+      indeterminate={indeterminate}
       onChange={onToggle}
     />
   );

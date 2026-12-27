@@ -12007,6 +12007,27 @@ target is the node itself or a descendant, so pointer and menu paths cannot
 create a cycle. See [row reordering](./row-reordering.md) for the full write
 contract and sorted-state rule.
 
+## Selecting branches
+
+Compose [`selection()`](./selection.md) with `tree()` and each row has its
+checkbox. A tick is about that one row, and select all covers the rows the tree
+shows. Where a parent stands for everything under it, such as a folder, say so:
+
+```tsx
+features={[
+  tree({ getChildren: (row) => row.children, selectDescendants: true }),
+  selection({ onSelectionChange }),
+]}
+```
+
+Ticking a parent then ticks its whole branch, open or folded, and select all
+covers every loaded row. A parent shows as partly selected while only some of
+its rows are; it joins the selection with the last of them and leaves it with
+the first. `onSelectionChange` receives every id, parents included.
+
+Children that have not been fetched yet are not in the selection: a branch
+loaded after its parent was ticked brings unticked rows.
+
 ## Headless pieces
 
 Everything above is composed from exports you can use directly when you render
@@ -12016,7 +12037,7 @@ your own body:
   hierarchy into `TreeEntry<TRow>[]` in reading order. A collapsed node
   contributes itself and nothing beneath it. Each entry carries `level`,
   `hasChildren`, `expanded`, `path`, `descendantIds` (the whole subtree, folded
-  or not, so ticking a folder can tick what is in it) and `loading`.
+  or not, which `selectDescendants` ticks with it) and `loading`.
 - `TreeShape<TRow>` — the three ways a host declares the hierarchy:
   `getChildren`, `getParentId`, and `hasChildren` for children that have not
   been fetched yet.
@@ -19980,16 +20001,17 @@ Options of the `grouping` feature from `@adapttable/<kit>/grouping` (`GroupingEx
 Options of the `tree` feature from `@adapttable/<kit>/tree`. Their type in React
 and Vue is `TreeFeatureOptions`, on the binding's `/features` entry.
 
-| Option                | Type                                          | Default      | Description                                                |
-| --------------------- | --------------------------------------------- | ------------ | ---------------------------------------------------------- |
-| `getChildren`         | `(row: TRow) => readonly TRow[] \| undefined` | —            | A row's children, in nested data.                          |
-| `getParentId`         | `(row: TRow) => string \| null \| undefined`  | —            | The id of a row's parent, in a flat list.                  |
-| `hasChildren`         | `(row: TRow) => boolean`                      | —            | Whether a row has children not fetched yet (server trees). |
-| `defaultExpandedIds`  | `readonly string[]`                           | —            | Nodes that start open, while the table holds the state.    |
-| `expandedIds`         | `readonly string[]`                           | —            | Controlled tree expansion: the ids currently open.         |
-| `onExpandedIdsChange` | `(ids: string[]) => void`                     | —            | Fired after the table opens or closes a node.              |
-| `treeColumn`          | `string`                                      | first column | Key of the column that carries the chevron.                |
-| `onLoadChildren`      | `(row: TRow) => void \| Promise<void>`        | —            | Load a branch when it first opens.                         |
+| Option                | Type                                          | Default      | Description                                                                                                                           |
+| --------------------- | --------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `getChildren`         | `(row: TRow) => readonly TRow[] \| undefined` | —            | A row's children, in nested data.                                                                                                     |
+| `getParentId`         | `(row: TRow) => string \| null \| undefined`  | —            | The id of a row's parent, in a flat list.                                                                                             |
+| `hasChildren`         | `(row: TRow) => boolean`                      | —            | Whether a row has children not fetched yet (server trees).                                                                            |
+| `defaultExpandedIds`  | `readonly string[]`                           | —            | Nodes that start open, while the table holds the state.                                                                               |
+| `expandedIds`         | `readonly string[]`                           | —            | Controlled tree expansion: the ids currently open.                                                                                    |
+| `onExpandedIdsChange` | `(ids: string[]) => void`                     | —            | Fired after the table opens or closes a node.                                                                                         |
+| `treeColumn`          | `string`                                      | first column | Key of the column that carries the chevron.                                                                                           |
+| `selectDescendants`   | `boolean`                                     | `false`      | Ticking a row ticks its whole branch; a parent shows as partly selected. See [selecting branches](./tree-data.md#selecting-branches). |
+| `onLoadChildren`      | `(row: TRow) => void \| Promise<void>`        | —            | Load a branch when it first opens.                                                                                                    |
 
 ### Virtualization
 
@@ -29120,7 +29142,8 @@ For optional AI table sessions, assistants and speech bindings, add:
 npm install @adapttable/ai-angular @adapttable/ai
 ```
 
-The binding supports Angular 20, 21 and 22. NG-ZORRO's kit targets Angular 22
+The binding, `@adapttable/angular-unstyled` and `@adapttable/ai-angular` support
+Angular 20, 21 and 22. Every other kit needs Angular 22. NG-ZORRO's kit takes it
 and NG-ZORRO `^22.1.1`, including its Angular CDK, Common, Core, Forms,
 Platform Browser and Router peers. Load NG-ZORRO's theme once in the host's
 global stylesheet, `src/styles.css`:
@@ -36841,9 +36864,9 @@ on the table take the root element to measure. Preserve the complete header
 and cell attribute records so sticky offsets, width styles and resize behavior
 reach the correct DOM elements.
 
-The desktop Columns menu is not drawn on the card layout. The same controlled
-layout still affects card fields; use useful mobile visibility defaults or
-host-owned controls when users need to change the arrangement on a phone.
+On a phone the Columns menu stays in the toolbar above the cards. Hiding, moving
+and renaming a column change the cards' fields; pins and widths wait for the
+desktop table.
 
 See [Column groups](./column-groups.md), [Columns](./columns.md),
 [Cell navigation](./cell-navigation.md), [Saved views](./saved-views.md) and
@@ -37211,10 +37234,10 @@ slice using the load-more area and explicit control. Set `paginationMode`
 explicitly if your product requires pages on both layouts. With a prebuilt
 source, configure its mode and mobile state consistently with the shell.
 
-The desktop column menu and stacked grouped-header rows are not card controls.
-The current column layout still affects the fields. Mobile sorting has its own
-sort select. Use [Column management](./column-management.md) for host-controlled
-arrangements.
+With `columnMenu()`, the Columns menu above the cards hides, moves and renames
+their fields; see [Column management](./column-management.md). Stacked
+grouped-header rows are not drawn on cards. Mobile sorting has its own sort
+select.
 
 ## Interactions stay with the shell
 

@@ -259,6 +259,27 @@ target is the node itself or a descendant, so pointer and menu paths cannot
 create a cycle. See [row reordering](./row-reordering.md) for the full write
 contract and sorted-state rule.
 
+## Selecting branches
+
+Compose [`selection()`](./selection.md) with `tree()` and each row has its
+checkbox. A tick is about that one row, and select all covers the rows the tree
+shows. Where a parent stands for everything under it, such as a folder, say so:
+
+```tsx
+features={[
+  tree({ getChildren: (row) => row.children, selectDescendants: true }),
+  selection({ onSelectionChange }),
+]}
+```
+
+Ticking a parent then ticks its whole branch, open or folded, and select all
+covers every loaded row. A parent shows as partly selected while only some of
+its rows are; it joins the selection with the last of them and leaves it with
+the first. `onSelectionChange` receives every id, parents included.
+
+Children that have not been fetched yet are not in the selection: a branch
+loaded after its parent was ticked brings unticked rows.
+
 ## Headless pieces
 
 Everything above is composed from exports you can use directly when you render
@@ -268,7 +289,7 @@ your own body:
   hierarchy into `TreeEntry<TRow>[]` in reading order. A collapsed node
   contributes itself and nothing beneath it. Each entry carries `level`,
   `hasChildren`, `expanded`, `path`, `descendantIds` (the whole subtree, folded
-  or not, so ticking a folder can tick what is in it) and `loading`.
+  or not, which `selectDescendants` ticks with it) and `loading`.
 - `TreeShape<TRow>` — the three ways a host declares the hierarchy:
   `getChildren`, `getParentId`, and `hasChildren` for children that have not
   been fetched yet.

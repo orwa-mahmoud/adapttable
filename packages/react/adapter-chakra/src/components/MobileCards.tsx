@@ -121,10 +121,18 @@ function FieldValue({ labelled, ...rest }: Readonly<KitCardTextProps>) {
 
 function Select({
   checked,
+  indeterminate,
   onToggle,
   "aria-label": label,
 }: Readonly<KitCardSelectProps>) {
-  return <Checkbox aria-label={label} checked={checked} onToggle={onToggle} />;
+  return (
+    <Checkbox
+      aria-label={label}
+      checked={checked}
+      indeterminate={indeterminate}
+      onToggle={onToggle}
+    />
+  );
 }
 
 function SummaryCard({ compact, totals }: Readonly<KitSummaryCardProps>) {

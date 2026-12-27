@@ -46,6 +46,7 @@ function selectionCellNode<TRow>(
   record: GroupedDataRecord<TRow>,
   selection: SelectionState,
   labels: Required<TableLabels>,
+  getRowId: (row: TRow) => string,
   originNode: ReactNode
 ): ReactNode {
   if (isAdaptTableExtraRow(record)) return null;
@@ -58,6 +59,24 @@ function selectionCellNode<TRow>(
         group={record}
         selection={selection}
         labels={labels}
+      />
+    );
+  }
+  // antd refuses a box between ticked and not on rows that hold `children`, so
+  // the rows of a tree that selects whole branches get the kit's own.
+  if (selection.isPartlySelected) {
+    const id = getRowId(record);
+    return (
+      <FeatureSlot
+        slot={ROW_CHECKBOX}
+        props={{
+          "aria-label": labels.selectRow,
+          checked: selection.isSelected(id),
+          indeterminate: selection.isPartlySelected(id),
+          onCheckedChange: () => {
+            selection.toggle(id);
+          },
+        }}
       />
     );
   }
@@ -90,6 +109,9 @@ function buildRowSelection<TRow>(
   pinnedSummaryBottom: readonly TRow[]
 ): TableProps<GroupedDataRecord<TRow>>["rowSelection"] {
   if (!selection) return undefined;
+  const isSummary = (record: GroupedDataRecord<TRow>) =>
+    pinnedSummaryTop.includes(record as TRow) ||
+    pinnedSummaryBottom.includes(record as TRow);
   return {
     // Pin the checkbox column alongside any left-fixed data column.
     fixed: fixedLeft ? "left" : undefined,
@@ -106,8 +128,7 @@ function buildRowSelection<TRow>(
       const skip =
         isAdaptTableGroupRow(record) ||
         isAdaptTableExtraRow(record) ||
-        pinnedSummaryTop.includes(record) ||
-        pinnedSummaryBottom.includes(record);
+        isSummary(record);
       return {
         disabled: skip || undefined,
         style: skip ? { display: "none" } : undefined,
@@ -123,7 +144,9 @@ function buildRowSelection<TRow>(
     // that differs — findable, but one element in.
     renderCell: (_checked, record, _index, originNode) => (
       <span data-adapttable-part="selection-cell">
-        {selectionCellNode(record, selection, labels, originNode)}
+        {isSummary(record)
+          ? originNode
+          : selectionCellNode(record, selection, labels, getRowId, originNode)}
       </span>
     ),
     // Select-all is driven by the custom `columnTitle` checkbox below; with

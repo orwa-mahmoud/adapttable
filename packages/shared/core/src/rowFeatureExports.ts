@@ -58,6 +58,7 @@ export {
   UNPIN_ROW_ACTION_KEY,
 } from "./rows/rowActionsRuntime";
 export { rowReorderRuntimeOptions } from "./rows/rowReorderRuntime";
+export { type BranchSelection, branchSelection } from "./tree/branchSelection";
 export type { LazyChildrenOptions } from "./tree/lazyChildren";
 export type { TreeContribution } from "./tree/treeBindingState";
 export {
