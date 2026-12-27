@@ -277,7 +277,7 @@ export function peopleColumns(
         })),
       },
       editValue: (row) => personStatus(row),
-      width: 125,
+      width: 150,
       mobileLabel: s.status,
     },
     {
@@ -319,7 +319,7 @@ export function peopleColumns(
       editor: "number",
       editValue: (row) => String(budget(row)),
       parseValue: (draft) => Number(draft),
-      width: 125,
+      width: 150,
       mobileLabel: s.budget,
     },
     {
