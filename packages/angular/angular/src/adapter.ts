@@ -300,6 +300,11 @@ export {
   type GridFocusAnnouncement,
 } from "./focus/gridFocusAnnouncer";
 export { keepFocusNear } from "./focus/keepFocusNear";
+export {
+  type MenuDisclosure,
+  menuDisclosure,
+  type MenuElements,
+} from "./focus/menuDisclosure";
 export { AdaptMenuKeys, AdaptPanelFocus } from "./focus/panelFocus";
 export { selectionStatsOf } from "./focus/selectionStats";
 export {
@@ -337,7 +342,7 @@ export {
   injectGrouping,
   type TableGrouping,
 } from "./grouping/tableGrouping";
-export { injectDrawn } from "./hooks/drawn";
+export { injectDrawn, injectHydrated } from "./hooks/drawn";
 export { injectElementId } from "./hooks/elementId";
 export { AdaptIcon } from "./icon";
 export {

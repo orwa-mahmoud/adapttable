@@ -162,6 +162,31 @@ Preserve `data-adapttable-part` names and documented `classNames` placement.
 Use logical CSS edges for pins and overlays. NG-ZORRO demonstrates how to keep
 direction on portalled controls without changing the whole document.
 
+## Give overlays the table's lifetime
+
+`@adapttable/angular/adapter` has the parts of an overlay a UI library may not
+bring:
+
+- `closeWithTable(list)` wraps the library's own `OverlayList`, such as the
+  CDK's `OverlayKeyboardDispatcher`, in a provider of the table's component. The
+  overlays that table opens then close when a route reuse strategy takes its page
+  away. `whenTakenAway(element, leave)` tells a dialog the same
+- `menuDisclosure(elements, injector)` is the open state of a toolbar menu: a
+  press outside it, another menu opened by the keyboard, or Escape closes it.
+  `MenuElements` names its wrapper, button and panel, and `MenuDisclosure` is what
+  it returns
+- `injectHydrated()` stays `false` on a server and in the draw that hydrates its
+  page. Open a dialog behind it, because a server's markup has no place for a
+  library's layer. `injectDrawn()` turns `true` once the component is in the page
+- `injectElementId(kind)` returns an id that is one of its kind on the page and the
+  same on the server and in the browser that hydrates it
+- `placeBeside(panel, trigger, dir, options)` puts a `position: fixed` panel under
+  its trigger, or above it where the window has more room. `PlaceBesideOptions`
+  sets the edge they share, `align`, and the panel's height
+
+For a pager of your own, `pagesInAll({ limit, total, totalPages })` counts every
+page the rows fill, also when a cursor source offers fewer page buttons.
+
 ## Prove behavior, not only markup
 
 A usable adapter covers its kit's real controls on desktop and cards:

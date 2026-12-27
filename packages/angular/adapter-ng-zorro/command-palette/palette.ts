@@ -12,7 +12,7 @@ import {
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
   injectCommandPalette,
-  injectDrawn,
+  injectHydrated,
   type ToolbarEntrySlotProps,
   whenTakenAway,
 } from "@adapttable/angular/adapter";
@@ -43,29 +43,31 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
-    <nz-modal
-      #modal
-      [nzVisible]="drawn()"
-      [nzClosable]="false"
-      [nzFooter]="null"
-      [nzKeyboard]="false"
-      [nzAutofocus]="null"
-      [nzWidth]="520"
-      [nzZIndex]="10050"
-      [nzWrapClassName]="props().className"
-      (nzOnCancel)="props().onClose()"
-      (nzAfterOpen)="focusInput()"
-    >
-      <ng-container *nzModalContent>
-        <ng-container [ngTemplateOutlet]="props().children ?? null" />
-      </ng-container>
-    </nz-modal>
+    @if (hydrated()) {
+      <nz-modal
+        #modal
+        [nzVisible]="true"
+        [nzClosable]="false"
+        [nzFooter]="null"
+        [nzKeyboard]="false"
+        [nzAutofocus]="null"
+        [nzWidth]="520"
+        [nzZIndex]="10050"
+        [nzWrapClassName]="props().className"
+        (nzOnCancel)="props().onClose()"
+        (nzAfterOpen)="focusInput()"
+      >
+        <ng-container *nzModalContent>
+          <ng-container [ngTemplateOutlet]="props().children ?? null" />
+        </ng-container>
+      </nz-modal>
+    }
   `,
 })
 class AdaptCommandSurface {
   readonly props = input.required<CommandPaletteSurfaceProps>();
   private readonly modal = viewChild(NzModalComponent);
-  protected readonly drawn = injectDrawn();
+  protected readonly hydrated = injectHydrated();
   private readonly direction = inject(Directionality);
 
   constructor() {

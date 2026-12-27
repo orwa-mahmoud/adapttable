@@ -12,7 +12,7 @@ import {
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
   injectCommandPalette,
-  injectDrawn,
+  injectHydrated,
   type ToolbarEntrySlotProps,
 } from "@adapttable/angular/adapter";
 import { A11yModule } from "@angular/cdk/a11y";
@@ -37,7 +37,7 @@ import {
     <ng-template
       cdkConnectedOverlay
       [cdkConnectedOverlayOrigin]="origin"
-      [cdkConnectedOverlayOpen]="drawn()"
+      [cdkConnectedOverlayOpen]="hydrated()"
       [cdkConnectedOverlayHasBackdrop]="true"
       [cdkConnectedOverlayDisableClose]="true"
       [cdkConnectedOverlayScrollStrategy]="scrollStrategy"
@@ -65,7 +65,7 @@ import {
   `,
 })
 class AdaptCommandSurface {
-  protected readonly drawn = injectDrawn();
+  protected readonly hydrated = injectHydrated();
   protected readonly scrollStrategy = inject(Overlay).scrollStrategies.block();
   readonly props = input.required<CommandPaletteSurfaceProps>();
   protected keydown(event: KeyboardEvent): void {

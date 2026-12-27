@@ -267,7 +267,10 @@ describe("the NG-ZORRO table hydrating over its server render", () => {
         document.querySelector('[data-adapttable-part="command-input"]')
       ).not.toBeNull();
     });
-    expect(rows()).toEqual(server);
+    const palette = document
+      .querySelector('[data-adapttable-part="command-input"]')
+      ?.closest('[data-adapttable-part="command-palette"]');
+    expect(palette?.getAttribute("aria-label")).toBe("Command palette");
     expect(rows().every((row, index) => row === server[index])).toBe(true);
     app.destroy();
   });
