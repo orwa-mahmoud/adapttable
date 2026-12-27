@@ -324,21 +324,21 @@ function bodyOf<TRow>(
   const { chrome, labels } = view;
   const { slots } = props;
   const failed = chrome.errorState;
-  let node: ReactNode;
-  if (failed === undefined) {
-    const body = builtInBodyOf(kit, view, headerOffset, props);
-    // A host view mode replaces the body; a table without `views` draws its own.
-    node = (
+  const failure =
+    failed && (fillSlot(slots?.error, failed) ?? kit.error(failed, labels));
+  if (failed && !failed.keepsRows) return <>{failure}</>;
+  const body = builtInBodyOf(kit, view, headerOffset, props);
+  // A host view mode replaces the body; a table without `views` draws its own.
+  return (
+    <>
       <FeatureSlot
         slot={VIEW_BODY}
         props={{ view, props, body }}
         fallback={body}
       />
-    );
-  } else {
-    node = fillSlot(slots?.error, failed) ?? kit.error(failed, labels);
-  }
-  return node;
+      {failure}
+    </>
+  );
 }
 
 function builtInBodyOf<TRow>(

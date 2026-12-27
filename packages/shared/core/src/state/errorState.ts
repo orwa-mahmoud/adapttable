@@ -30,6 +30,11 @@ export interface TableErrorState {
   retry?: () => void;
   /** Whether a retry is already in flight. */
   retrying: boolean;
+  /**
+   * Whether the rows stay on screen above the failure: an infinite list whose
+   * next page failed still holds the pages before it.
+   */
+  keepsRows?: boolean;
 }
 
 /**
@@ -86,5 +91,9 @@ export function tableErrorState<TRow>(
     error: source.error,
     retry: refetch ? () => void refetch() : undefined,
     retrying: source.isFetching,
+    keepsRows:
+      source.paginationMode === "infinite" &&
+      source.rows.length > 0 &&
+      source.allFilteredRows === undefined,
   };
 }

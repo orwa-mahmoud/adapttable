@@ -44,7 +44,10 @@ export function usePlainChromeBodyData<TRow>(
   const fetchNext = useFetchNextPage(body);
   const { editingRows, errorState, getRowId } = chrome;
   const preparedRows = useMemo(
-    () => (errorState ? undefined : resolveVirtualRows(editingRows, getRowId)),
+    () =>
+      errorState && !errorState.keepsRows
+        ? undefined
+        : resolveVirtualRows(editingRows, getRowId),
     [editingRows, errorState, getRowId]
   );
   const partitioned = usePinnedScrollRows(body, rowKey);

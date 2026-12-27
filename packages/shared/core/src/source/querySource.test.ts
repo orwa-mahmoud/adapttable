@@ -356,7 +356,8 @@ describe("createQuerySource", () => {
         query: queryOf([{ rows: rowsOf("a"), total: 9, next: "t2" }]),
       });
       expect(frame.total).toBe(9);
-      expect(frame.pageCount).toBeUndefined();
+      // The first page and the one its token opens, not every page of nine.
+      expect(frame.pageCount).toBe(2);
     });
 
     it("does not take the page before, still on screen, for the page asked for", () => {

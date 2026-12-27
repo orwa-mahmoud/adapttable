@@ -301,15 +301,33 @@ describe("createServerSource", () => {
       expect(setPage).not.toHaveBeenCalled();
     });
 
-    it("never clamps in cursor mode", () => {
-      const setPage = vi.fn();
+    it("goes by the tokens in cursor mode, whatever the total", () => {
       const source = createServerSource<Row>();
-      render(
-        source,
-        config({ supports: { cursor: true } }),
-        viewStore({ page: 99, setPage })
-      );
-      expect(setPage).not.toHaveBeenCalled();
+      const store = viewStore();
+      const answer = (total: number, nextCursor: string | null, id: string) =>
+        config({
+          rows: rowsOf(id),
+          total,
+          nextCursor,
+          supports: { cursor: true },
+        });
+      // Ten rows fill five pages; one of them and the next have a token.
+      expect(render(source, answer(10, "t2", "a"), store).pageCount).toBe(2);
+      source.setPage(5);
+      expect(store.view.page).toBe(1);
+      source.setPage(2);
+      render(source, answer(10, "t2", "a"), store);
+      expect(render(source, answer(10, "t3", "b"), store).pageCount).toBe(3);
+      // A total that shrank does not take the reader off a page they hold.
+      render(source, answer(1, null, "c"), store);
+      expect(store.view.page).toBe(2);
+    });
+
+    it("starts from page 1 on a page with no token, whatever the total", () => {
+      const source = createServerSource<Row>();
+      const store = viewStore({ page: 99 });
+      render(source, config({ supports: { cursor: true } }), store);
+      expect(store.view.page).toBe(1);
     });
   });
 

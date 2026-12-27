@@ -314,9 +314,10 @@ export function paginationControlOf<TRow>(
   const { limit, total } = query;
   // The last page to go to; `undefined` for a table that knows neither.
   const lastPage =
-    total === undefined
-      ? query.pageCount
-      : Math.max(Math.ceil(total / Math.max(limit, 1)), 1);
+    query.pageCount ??
+    (total === undefined
+      ? undefined
+      : Math.max(Math.ceil(total / Math.max(limit, 1)), 1));
   const totalPages = Math.max(lastPage ?? query.page, 1);
   const page = Math.min(Math.max(query.page, 1), totalPages);
   const first = (page - 1) * limit;

@@ -161,11 +161,10 @@ export function pendingServerFrame<TRow>(
     ? !loading && config.nextCursor != null
     : view.page * view.limit < config.total;
   const reachable = Math.max(view.page, moreToLoad ? 2 : 1);
-  const uncounted = cursorMode && paged && config.total <= 0;
   const shown = config.rows.length > 0 || view.page > 1;
   return {
     rows: config.rows,
-    pageCount: uncounted && shown ? reachable : undefined,
+    pageCount: cursorMode && paged && shown ? reachable : undefined,
     isLoading: firstLoad.isLoading(loading, config.rows.length > 0),
     isFetchingNextPage: false,
     hasNextPage: !paged && moreToLoad,

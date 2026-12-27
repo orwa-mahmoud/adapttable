@@ -241,7 +241,8 @@ export function createQuerySource<
       }
     | undefined;
   let answer: QuerySourceAnswer<TRow, TPage> | undefined;
-  let uncounted = false;
+  /** Whether the pages to go to are those with a token: a paged cursor source. */
+  let byTrail = false;
   let projection:
     | {
         readonly data: InfiniteQueryLike<TPage>["data"];
@@ -388,8 +389,8 @@ export function createQuerySource<
       projection = held;
     }
     const { rows, total, facets } = held.result;
-    uncounted =
-      paged && settings.supports?.cursor === true && !(total && total > 0);
+    byTrail = paged && settings.supports?.cursor === true;
+    const uncounted = byTrail && !(total && total > 0);
 
     // Append semantics exist only in infinite mode — paged navigation is
     // `setPage`, so the append flags read false rather than the library's.
@@ -397,7 +398,7 @@ export function createQuerySource<
       rows,
       // When the source reports no grand total, the rows held are the total.
       total: uncounted ? 0 : (total ?? rows.length),
-      pageCount: uncounted
+      pageCount: byTrail
         ? reachablePages(
             trailWith(cursors, newAnswer(query, settings, shown.page)),
             shown.page,
@@ -429,7 +430,7 @@ export function createQuerySource<
       lastPage === undefined ||
       trailKey === undefined ||
       trailBase !== trailKey ||
-      (uncounted && isLostPage(cursors, page))
+      (byTrail && isLostPage(cursors, page))
     ) {
       return undefined;
     }
@@ -486,7 +487,7 @@ export function createQuerySource<
       if (last !== undefined) setPage(last);
     }
 
-    if (uncounted && isLostPage(cursors, page)) setPage(1);
+    if (byTrail && isLostPage(cursors, page)) setPage(1);
 
     if (changed) notify();
   }

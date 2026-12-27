@@ -300,7 +300,10 @@ export function tableRuntimeView<TRow>(
       page: source.page,
       limit: source.limit,
       defaultLimit: source.defaultLimit,
-      total: source.pageCount === undefined ? source.total : undefined,
+      total:
+        source.pageCount === undefined || source.total > 0
+          ? source.total
+          : undefined,
       pageCount: source.pageCount,
       search: source.search,
       sortLevels: source.sortLevels,
