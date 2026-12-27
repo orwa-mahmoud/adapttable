@@ -67,6 +67,21 @@ row key and the three primary write callbacks, which the shell/factory supplies.
 editable columns and a row key. Native editors cover text, number, boolean,
 date/time and select controls; a custom editor uses the typed editor contract.
 
+| Option                                        | Type                                                                         | Does                                                                                                      |
+| --------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `validateRow`                                 | `(row) => string \| Record<string, string> \| undefined`, or a promise of it | Judges the row an edit would produce: a message for the row, or one per column key.                       |
+| `applyEdit`                                   | `(row, columnKey, value) => TRow`                                            | Builds that row; by default a copy with the value under the column key.                                   |
+| `onEditStart`, `onEditCancel`, `onEditCommit` | `(event) => void`                                                            | An editor opened, its draft was thrown away, or the host received the value.                              |
+| `onValidationFail`                            | `(event) => void`                                                            | A validator refused the value and the editor stayed open.                                                 |
+| `onEditError`                                 | `(event) => void`                                                            | The promise the handler returned rejected.                                                                |
+| `formatEditError`                             | `(error: unknown) => string`                                                 | The words the reader sees for a rejected save.                                                            |
+| `onEditRollback`                              | `(previous: TRow, columnKey: string) => void`                                | Puts the previous row back after a rejected save.                                                         |
+| `onDirtyChange`                               | `(dirty: DirtyEdits) => void`                                                | Hears which cells wait for their save.                                                                    |
+| `rowVersion`                                  | `(row: TRow) => string \| number`                                            | Tells when the row changed under an open draft.                                                           |
+| `editConflictPolicy`                          | `"keep" \| "take" \| "ask"`                                                  | Settles such a change by default: `"keep"` the draft, `"take"` the incoming value, or `"ask"` the reader. |
+| `onEditConflict`                              | `EditConflictHandler<TRow>`                                                  | Settles it in the host, before the policy.                                                                |
+| `editActivation`                              | `"doubleClick" \| "click"`                                                   | The gesture that opens an editor.                                                                         |
+
 Batch mode takes precedence over row mode when both are enabled. To use history
 with row or batch editing, also compose `editing(onCellEdit)` as the replay
 callback: undo/redo applies individual cell changes through that host callback.
