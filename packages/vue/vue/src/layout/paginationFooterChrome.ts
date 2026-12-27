@@ -4,7 +4,7 @@
  * the same footer with the same kit controls, fed by props.
  */
 import type { TableLabels } from "@adapttable/core";
-import { paginationSlots } from "@adapttable/core/binding";
+import { keepPagerFocus, paginationSlots } from "@adapttable/core/binding";
 import { Fragment, h, type VNode, type VNodeChild } from "vue";
 
 import type { Attrs } from "../attrs";
@@ -82,6 +82,31 @@ const ROW_STYLE = {
   minWidth: 0,
 } as const;
 
+/** What held the focus in a footer as another page was asked for, and when. */
+interface Pressed {
+  readonly held: Element;
+  readonly page: number;
+}
+
+/** Each footer's last press, until the page it asked for is drawn. */
+const PRESSED = /*#__PURE__*/ new WeakMap<Element, Pressed>();
+
+/** Remember what holds the focus: the draw that follows may turn it off. */
+function rememberFocus(page: number): void {
+  const held = document.activeElement;
+  const footer = held?.closest('[data-adapttable-part="footer"]');
+  if (held && footer) PRESSED.set(footer, { held, page });
+}
+
+/** Keep the keyboard in the pager when a press turned its own button off. */
+function keepFocus(footer: unknown, page: number): void {
+  if (!(footer instanceof Element)) return;
+  const pressed = PRESSED.get(footer);
+  if (!pressed || pressed.page === page) return;
+  PRESSED.delete(footer);
+  keepPagerFocus(pressed.held);
+}
+
 /**
  * Draw the paged footer with a kit's controls.
  *
@@ -99,14 +124,24 @@ export function renderPaginationFooter(
   const { labels } = props;
   const pages = Math.max(props.totalPages, 1);
   const page = Math.min(Math.max(props.page, 1), pages);
+  const goTo = (next: number): void => {
+    rememberFocus(page);
+    props.onPageChange(next);
+  };
   const step = (delta: number): void => {
+    rememberFocus(page);
     if (props.onPageStep) props.onPageStep(delta);
     else props.onPageChange(page + delta);
   };
   const sizes = props.pageSizeOptions;
   const button = (attrs: Attrs, child: VNodeChild) =>
     controls.Button({ attrs, content: child });
-  return h("div", { "data-adapttable-part": "footer", class: names.footer }, [
+  const footer = {
+    "data-adapttable-part": "footer",
+    class: names.footer,
+    onVnodeUpdated: ({ el }: VNode) => keepFocus(el, page),
+  };
+  return h("div", footer, [
     h("div", { style: ROW_STYLE }, [
       h("span", { style: { whiteSpace: "nowrap" } }, labels.rowsPerPage),
       controls.Select({
@@ -174,7 +209,7 @@ export function renderPaginationFooter(
                     "aria-current": item === page ? "page" : undefined,
                     "data-adapttable-part": "page-number",
                     class: names.pageNumber,
-                    onClick: () => props.onPageChange(item),
+                    onClick: () => goTo(item),
                   },
                   item
                 ),

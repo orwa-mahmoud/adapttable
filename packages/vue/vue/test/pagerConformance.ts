@@ -336,6 +336,41 @@ export function pagerConformanceTests(
       },
     },
     {
+      name: `${kit.name}: the keyboard stays in the pager at either end`,
+      async run() {
+        const props = tableProps("limit=10&page=2", {});
+        const view = mount(kit, () => () => h(kit.DataTable, props));
+        const press = async (label: string) => {
+          const button = view.container.querySelector<HTMLElement>(
+            `button[aria-label="${label}"]`
+          );
+          if (!button) throw new Error(`no button named ${label}`);
+          button.focus();
+          expect(document.activeElement).toBe(button);
+          button.click();
+          await settle();
+          return button;
+        };
+        const focused = () =>
+          document.activeElement?.getAttribute("aria-label");
+        try {
+          await settle();
+          // On the last page "next" is off, so the current page takes the focus.
+          expect((await press("Next page")).matches(":disabled")).toBe(true);
+          expect(focused()).toBe("Go to page 3");
+          // A button that stays on keeps it.
+          const previous = await press("Previous page");
+          expect(document.activeElement).toBe(previous);
+          expect((await press("Previous page")).matches(":disabled")).toBe(
+            true
+          );
+          expect(focused()).toBe("Go to page 1");
+        } finally {
+          view.unmount();
+        }
+      },
+    },
+    {
       name: `${kit.name}: the kit's PaginationFooter, bound to usePagination, pages the table`,
       async run() {
         const view = mount(kit, () => {
