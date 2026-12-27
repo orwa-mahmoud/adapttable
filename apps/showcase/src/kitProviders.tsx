@@ -26,7 +26,9 @@ import { isPreloadable, preloadable } from "./preloadable";
  * scaffolding. Before this, such a page could only be single-kit, because the
  * provider was the one thing it could not supply generically.
  *
- * Every kit is fetched on demand, the default one included: a page that
+ * Each kit's parts are named one by one in `./kitParts`, because fetching a
+ * library whole brings every component it has. Every kit is fetched on demand,
+ * the default one included: a page that
  * imported one of them directly would carry it under the seven others too. A
  * page whose first render must hold the table awaits `preloadKit` first —
  * `/scale/` does, because `pnpm bench` times a burst of row patches there and
@@ -50,7 +52,7 @@ function PlainProvider({ children }: Readonly<KitProviderProps>) {
 const PROVIDERS: Record<string, Provider> = {
   mantine: preloadable(async () => {
     const { DirectionProvider, MantineProvider } =
-      await import("@mantine/core");
+      await import("./kitParts/provider/mantine");
     return {
       default: ({ dark, dir, children }: KitProviderProps) => (
         // Mantine reads direction from its own provider, and its overlays
@@ -67,7 +69,8 @@ const PROVIDERS: Record<string, Provider> = {
     };
   }),
   mui: preloadable(async () => {
-    const { createTheme, ThemeProvider } = await import("@mui/material/styles");
+    const { createTheme, ThemeProvider } =
+      await import("./kitParts/provider/mui");
     return {
       default: ({ dark, children }: KitProviderProps) => (
         <ThemeProvider
@@ -80,7 +83,7 @@ const PROVIDERS: Record<string, Provider> = {
   }),
   chakra: preloadable(async () => {
     const { ChakraProvider, defaultSystem, Theme } =
-      await import("@chakra-ui/react");
+      await import("./kitParts/provider/chakra");
     return {
       default: ({ dark, children }: KitProviderProps) => (
         <ChakraProvider value={defaultSystem}>
@@ -90,7 +93,8 @@ const PROVIDERS: Record<string, Provider> = {
     };
   }),
   antd: preloadable(async () => {
-    const { ConfigProvider, theme: antdTheme } = await import("antd");
+    const { ConfigProvider, theme: antdTheme } =
+      await import("./kitParts/provider/antd");
     return {
       default: ({ dark, dir, children }: KitProviderProps) => (
         <ConfigProvider
@@ -107,8 +111,7 @@ const PROVIDERS: Record<string, Provider> = {
     };
   }),
   radix: preloadable(async () => {
-    await import("@radix-ui/themes/styles.css");
-    const { Theme } = await import("@radix-ui/themes");
+    const { Theme } = await import("./kitParts/provider/radix");
     return {
       default: ({ dark, children }: KitProviderProps) => (
         <Theme
@@ -176,27 +179,11 @@ function kitTableOf({
   return KitTable;
 }
 
-/**
- * A kit's table from its three modules, asked for together: one after the
- * other, each would wait a round trip for the one before it.
- */
-function loadedTable<TMain extends Pick<TableKit, "DataTable">>(
-  load: () => readonly [
-    Promise<TMain>,
-    Promise<Pick<TableKit, "cards">>,
-    Promise<Pick<TableKit, "search">>,
-  ]
-): ComponentType<never> {
-  return preloadable<never>(async () => {
-    const [main, own, box] = await Promise.all(load());
-    return {
-      default: kitTableOf({
-        DataTable: main.DataTable,
-        cards: own.cards,
-        search: box.search,
-      }),
-    };
-  });
+/** A kit's table, once its modules have arrived. */
+function loadedTable(load: () => Promise<TableKit>): ComponentType<never> {
+  return preloadable<never>(async () => ({
+    default: kitTableOf(await load()),
+  }));
 }
 
 /**
@@ -204,46 +191,14 @@ function loadedTable<TMain extends Pick<TableKit, "DataTable">>(
  * so one call site can drive any of them — only the provider ever differed.
  */
 const TABLES: Record<string, ComponentType<never>> = {
-  mantine: loadedTable(() => [
-    import("@adapttable/mantine"),
-    import("@adapttable/mantine/cards"),
-    import("@adapttable/mantine/search"),
-  ]),
-  mui: loadedTable(() => [
-    import("@adapttable/mui"),
-    import("@adapttable/mui/cards"),
-    import("@adapttable/mui/search"),
-  ]),
-  chakra: loadedTable(() => [
-    import("@adapttable/chakra"),
-    import("@adapttable/chakra/cards"),
-    import("@adapttable/chakra/search"),
-  ]),
-  antd: loadedTable(() => [
-    import("@adapttable/antd"),
-    import("@adapttable/antd/cards"),
-    import("@adapttable/antd/search"),
-  ]),
-  radix: loadedTable(() => [
-    import("@adapttable/radix"),
-    import("@adapttable/radix/cards"),
-    import("@adapttable/radix/search"),
-  ]),
-  "base-ui": loadedTable(() => [
-    import("@adapttable/base-ui"),
-    import("@adapttable/base-ui/cards"),
-    import("@adapttable/base-ui/search"),
-  ]),
-  shadcn: loadedTable(() => [
-    import("@adapttable/shadcn"),
-    import("@adapttable/shadcn/cards"),
-    import("@adapttable/shadcn/search"),
-  ]),
-  tailwind: loadedTable(() => [
-    import("@adapttable/unstyled"),
-    import("@adapttable/unstyled/cards"),
-    import("@adapttable/unstyled/search"),
-  ]),
+  mantine: loadedTable(() => import("./kitParts/table/mantine")),
+  mui: loadedTable(() => import("./kitParts/table/mui")),
+  chakra: loadedTable(() => import("./kitParts/table/chakra")),
+  antd: loadedTable(() => import("./kitParts/table/antd")),
+  radix: loadedTable(() => import("./kitParts/table/radix")),
+  "base-ui": loadedTable(() => import("./kitParts/table/base-ui")),
+  shadcn: loadedTable(() => import("./kitParts/table/shadcn")),
+  tailwind: loadedTable(() => import("./kitParts/table/tailwind")),
 };
 
 /**
@@ -310,7 +265,7 @@ type SavedViewsPanelComponent = ComponentType<
 
 /** The panel an unknown kit gets as well. */
 const MANTINE_PIVOT_PANEL: PivotPanelComponent = lazy(async () => ({
-  default: (await import("@adapttable/mantine")).PivotPanel,
+  default: (await import("./kitParts/pivotPanel/mantine")).PivotPanel,
 }));
 
 /**
@@ -324,56 +279,60 @@ const MANTINE_PIVOT_PANEL: PivotPanelComponent = lazy(async () => ({
 const PIVOT_PANELS: Record<string, PivotPanelComponent> = {
   mantine: MANTINE_PIVOT_PANEL,
   mui: lazy(async () => ({
-    default: (await import("@adapttable/mui")).PivotPanel,
+    default: (await import("./kitParts/pivotPanel/mui")).PivotPanel,
   })),
   chakra: lazy(async () => ({
-    default: (await import("@adapttable/chakra")).PivotPanel,
+    default: (await import("./kitParts/pivotPanel/chakra")).PivotPanel,
   })),
   antd: lazy(async () => ({
-    default: (await import("@adapttable/antd")).PivotPanel,
+    default: (await import("./kitParts/pivotPanel/antd")).PivotPanel,
   })),
   radix: lazy(async () => ({
-    default: (await import("@adapttable/radix")).PivotPanel,
+    default: (await import("./kitParts/pivotPanel/radix")).PivotPanel,
   })),
   "base-ui": lazy(async () => ({
-    default: (await import("@adapttable/base-ui")).PivotPanel,
+    default: (await import("./kitParts/pivotPanel/base-ui")).PivotPanel,
   })),
   shadcn: lazy(async () => ({
-    default: (await import("@adapttable/shadcn")).PivotPanel,
+    default: (await import("./kitParts/pivotPanel/shadcn")).PivotPanel,
   })),
   tailwind: lazy(async () => ({
-    default: (await import("@adapttable/unstyled")).PivotPanel,
+    default: (await import("./kitParts/pivotPanel/tailwind")).PivotPanel,
   })),
 };
 
 /** The panel an unknown kit gets as well. */
 const MANTINE_SAVED_VIEWS_PANEL: SavedViewsPanelComponent = lazy(async () => ({
-  default: (await import("@adapttable/mantine")).SavedViewsPanel,
+  default: (await import("./kitParts/savedViewsPanel/mantine")).SavedViewsPanel,
 }));
 
 /** Each kit's saved-views management panel. */
 const SAVED_VIEWS_PANELS: Record<string, SavedViewsPanelComponent> = {
   mantine: MANTINE_SAVED_VIEWS_PANEL,
   mui: lazy(async () => ({
-    default: (await import("@adapttable/mui")).SavedViewsPanel,
+    default: (await import("./kitParts/savedViewsPanel/mui")).SavedViewsPanel,
   })),
   chakra: lazy(async () => ({
-    default: (await import("@adapttable/chakra")).SavedViewsPanel,
+    default: (await import("./kitParts/savedViewsPanel/chakra"))
+      .SavedViewsPanel,
   })),
   antd: lazy(async () => ({
-    default: (await import("@adapttable/antd")).SavedViewsPanel,
+    default: (await import("./kitParts/savedViewsPanel/antd")).SavedViewsPanel,
   })),
   radix: lazy(async () => ({
-    default: (await import("@adapttable/radix")).SavedViewsPanel,
+    default: (await import("./kitParts/savedViewsPanel/radix")).SavedViewsPanel,
   })),
   "base-ui": lazy(async () => ({
-    default: (await import("@adapttable/base-ui")).SavedViewsPanel,
+    default: (await import("./kitParts/savedViewsPanel/base-ui"))
+      .SavedViewsPanel,
   })),
   shadcn: lazy(async () => ({
-    default: (await import("@adapttable/shadcn")).SavedViewsPanel,
+    default: (await import("./kitParts/savedViewsPanel/shadcn"))
+      .SavedViewsPanel,
   })),
   tailwind: lazy(async () => ({
-    default: (await import("@adapttable/unstyled")).SavedViewsPanel,
+    default: (await import("./kitParts/savedViewsPanel/tailwind"))
+      .SavedViewsPanel,
   })),
 };
 
