@@ -137,6 +137,12 @@ export interface TableAssistantChromeProps extends TableAssistantProps {
   readonly slots: TableAssistantSlots;
 }
 
+/** What still takes something back, nearest first. */
+const UNDO_BUTTONS = [
+  "assistant-receipt-undo-button",
+  "assistant-receipts-undo-all-button",
+];
+
 /** Where an approval is answered: in the panel, or in a dialog above it. */
 const APPROVAL_REVIEWS = [
   "assistant-approval",
@@ -340,11 +346,13 @@ export class AdaptTableAssistantChrome {
   protected readonly back = () => {
     this.expanded.set(false);
   };
-  protected readonly undoTurn = () => {
-    void this.props().assistant.undoTurn?.();
+  protected readonly undoTurn = async () => {
+    await this.props().assistant.undoTurn?.();
+    this.keepFocusAt(...UNDO_BUTTONS);
   };
-  protected readonly undoAction = (key: string) => {
-    void this.props().assistant.undoAction?.(key);
+  protected readonly undoAction = async (key: string) => {
+    await this.props().assistant.undoAction?.(key);
+    this.keepFocusAt(...UNDO_BUTTONS);
   };
   protected readonly closeButton = computed((): TableAssistantButtonProps => ({
     label: this.copy().assistantClose,
@@ -526,19 +534,37 @@ export class AdaptTableAssistantChrome {
   /** Take a permission back; its button leaves with it. */
   protected readonly revoke = (capability: string): void => {
     this.props().assistant.revokeAlwaysAllow?.(capability);
+    this.keepFocusAt("assistant-always-allowed-revoke");
+  };
+
+  /**
+   * Keep the keyboard in the panel once the button it pressed is gone or off:
+   * on the first of its kind still there, else in the message box.
+   */
+  private keepFocusAt(...parts: readonly string[]): void {
     if (this.tapped) return;
     afterNextRender(
       () => {
         const held = document.activeElement;
-        if (held !== null && held !== document.body) return;
-        const next = this.surface()?.nativeElement.querySelector<HTMLElement>(
-          '[data-adapttable-part="assistant-always-allowed-revoke"]'
-        );
+        if (
+          held !== null &&
+          held !== document.body &&
+          !held.matches(":disabled")
+        )
+          return;
+        const surface = this.surface()?.nativeElement;
+        const next = parts
+          .map((part) =>
+            surface?.querySelector<HTMLElement>(
+              `[data-adapttable-part="${part}"]:not(:disabled)`
+            )
+          )
+          .find(Boolean);
         (next ?? this.messageBox())?.focus({ preventScroll: true });
       },
       { injector: this.injector }
     );
-  };
+  }
 
   private launcher(): HTMLElement | null | undefined {
     return this.launcherAnchor()?.nativeElement.querySelector<HTMLElement>(

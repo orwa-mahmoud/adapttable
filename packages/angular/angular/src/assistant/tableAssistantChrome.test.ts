@@ -1307,6 +1307,28 @@ describe("AdaptTableAssistantChrome", () => {
     await revoke();
     expect(document.activeElement).toBe(part("assistant-input"));
   });
+  it("goes on to the message box once a turn is taken back", async () => {
+    const fixture = await mounted(
+      {},
+      {
+        undo: { messageId: "a", available: true },
+        messages: [{ id: "a", role: "assistant", text: "Done" }],
+        undoTurn: () => {
+          fixture.componentInstance.view.update((view) => ({
+            ...view,
+            undo: undefined,
+          }));
+          return Promise.resolve();
+        },
+      }
+    );
+    part("assistant-undo-button")!.focus();
+    click("assistant-undo-button");
+    await settle(fixture);
+    await settle(fixture);
+    expect(part("assistant-undo-button")).toBeNull();
+    expect(document.activeElement).toBe(part("assistant-input"));
+  });
   it("keeps derived control props stable across unchanged checks", async () => {
     const onRun = vi.fn();
     const messageAction = vi.fn(() => ({ label: "Next", onRun }));
