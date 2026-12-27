@@ -39886,8 +39886,9 @@ the same binding models:
 `ConfigProvider`'s locale, size and direction cannot be read by a kit, so the
 table's own `labels` and `dir` drive its text and layout.
 
-The [Vue feature guide](./features.md) covers feature composition. The
-package README lists every feature entry point and its Ant Design Vue control.
+The [Vue feature guide](./features.md) covers feature composition and lists every
+feature entry point. The package README names the Ant Design Vue control behind
+each feature.
 
 ## Every feature, recorded
 
@@ -40194,8 +40195,9 @@ Server rendering needs Element Plus's per-request `ID_INJECTION_KEY` and
 `ZINDEX_INJECTION_KEY` setup and the injected teleport payload, as described in
 the [Element Plus SSR guide](https://element-plus.org/en-US/guide/ssr.html).
 
-The [Vue feature guide](./features.md) covers feature composition. The
-package README lists every feature entry point and its Element Plus control.
+The [Vue feature guide](./features.md) covers feature composition and lists every
+feature entry point. The package README names the Element Plus control behind
+each feature.
 
 ## Every feature, recorded
 
@@ -40379,8 +40381,9 @@ or use the headless binding with their own presentation.
 - `DataTable` uses the binding's outer layout for search, status, loading and
   pagination.
 
-The [Vue feature guide](./features.md) covers feature composition. The package
-README lists every feature entry point and its Naive UI control.
+The [Vue feature guide](./features.md) covers feature composition and lists every
+feature entry point. The package README names the Naive UI control behind each
+feature.
 
 ## Every feature, recorded
 
@@ -40557,8 +40560,9 @@ well as the build command's exit status.
 - `classNames` and `data-adapttable-part` attributes are the styling targets;
   the package README lists each control and its target.
 
-The [Vue feature guide](./features.md) covers feature composition. The package
-README lists every feature entry point and its Nuxt UI control.
+The [Vue feature guide](./features.md) covers feature composition and lists every
+feature entry point. The package README names the Nuxt UI control behind each
+feature.
 
 ## Every feature, recorded
 
@@ -40656,8 +40660,9 @@ const features = [filters<Person>([{ key: "name", type: "text" }])];
   bundlers retain its import.
 - `classNames` and `data-adapttable-part` attributes are the styling targets.
 
-The [Vue feature guide](./features.md) covers feature composition. The package
-README lists every feature entry point and its Quasar control.
+The [Vue feature guide](./features.md) covers feature composition and lists every
+feature entry point. The package README names the Quasar control behind each
+feature.
 
 ## Every feature, recorded
 
@@ -40825,8 +40830,9 @@ const features = [selection(), densityChooser()];
 - `classNames` are merged with the kit's presentation classes. Set `dir="rtl"`
   for right-to-left layout or `forceMobile` for the card presentation.
 
-The [Vue feature guide](./features.md) covers feature composition. The package
-README lists every feature entry point and its shadcn-vue control.
+The [Vue feature guide](./features.md) covers feature composition and lists every
+feature entry point. The package README names the shadcn-vue control behind each
+feature.
 
 ## Every feature, recorded
 
@@ -41120,8 +41126,9 @@ const columns: readonly ColumnDef<Person>[] = [
 - The host owns its Vuetify theme, icon set and locale configuration.
 - `classNames` and `data-adapttable-part` attributes are the styling targets.
 
-The [Vue feature guide](./features.md) covers feature composition. The package
-README lists every feature entry point and its Vuetify control.
+The [Vue feature guide](./features.md) covers feature composition and lists every
+feature entry point. The package README names the Vuetify control behind each
+feature.
 
 ## Every feature, recorded
 
@@ -41900,7 +41907,7 @@ These labs use fictional in-browser data and host-owned writes. The showcase bro
 
 Sort Vue table columns, compose multi-sort and search reactive data with shared query state and native controls.
 
-Search and sorting are built into the native Vue table. Mark individual columns `sortable`; the adapter renders the sort controls. This example starts with Name ascending and composes `multiSort()` so Shift-click adds a column to the sort. The browser URL can override initial defaults.
+Sorting is built into the native Vue table. Mark individual columns `sortable`; the adapter renders the sort controls. The search field is the [`search()`](./search.md) feature. This example starts with Name ascending and composes `multiSort()` so Shift-click adds a column to the sort. The browser URL can override initial defaults.
 
 ```vue
 <script setup lang="ts">
@@ -41938,12 +41945,14 @@ const features = [urlState({ key: "people" }), multiSort()];
 </template>
 ```
 
-Use `:searchable="false"` to omit the search field, and `getSearchText` to choose the text searched for each row. `searchDebounceMs` controls the draft delay, and `searchPlaceholder` sets the search box placeholder ahead of the `searchPlaceholder` label. With a supplied server source, query changes request data from the host; the table does not download the complete dataset to sort it.
+With `search()` composed, `:searchable="false"` omits the search field, and `getSearchText` chooses the text searched for each row. `searchDebounceMs` controls the draft delay, and `searchPlaceholder` sets the search box placeholder ahead of the `searchPlaceholder` label. With a supplied server source, query changes request data from the host; the table does not download the complete dataset to sort it.
 
 Every kit's sortable header shows an arrow for the column's direction, and a faint one while it is not sorted. A custom header owns its sort control: draw the direction from `sortDir` (undefined while the column is not sorted) and the place in a multi-sort from `sortIndex`, and invoke the provided `toggleSort` callback instead of changing the row array. For headless surfaces, use the sorting state and requests exposed by `useDataTable`; see the [API](./api.md).
 
 To sort or search from controls of your own, bind them with `useSort(link)`
-and `useSearch(link)` — see [host-drawn controls](./host-controls.md).
+and `useSearch(link)` — see [host-drawn controls](./host-controls.md). `useSort` binds a
+one-column sort: while two or more columns are sorted, its `value` and `direction` are
+`undefined`.
 
 ## Try the native adapters
 
@@ -43055,13 +43064,18 @@ Each composable returns a reactive object. Read its fields in templates
 directly; `value` (and `useViews`' `mode`) is writable, so `v-model` binds
 it.
 
-| Composable                         | Fields                                                                                                                                                                                                                                                                                                                |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `useFilter(link, key)`             | `ready`, `key`, `label`, `type`, `placeholder`, `options`, `loadingOptions`, `value` (writable), `active`, `set(value)`, `clear()`, `range`. Binds the filter declared under `key`; any declared filter works, an `external` one is drawn only by you.                                                                |
-| `useSort(link)`                    | `ready`, `options` (every sortable column as `{ value, label }`), `value` (the sorted key, writable — writing keeps the direction), `direction`, `set(key, direction?)` (`"asc"` when omitted, `undefined` clears), `toggleDirection()`, `clear()`.                                                                   |
-| `useSearch(link, { debounceMs? })` | `ready`, `value` (the typed text, writable), `set(text)`, `clear()`. A typed term commits, trimmed, after `debounceMs` (300 ms by default) or when the box loses focus; `clear()` commits at once.                                                                                                                    |
-| `usePagination(link)`              | `ready`, `page` and `limit` (writable), `totalPages`, `defaultLimit`, `pageSizeOptions`, `total` (`undefined` when the source cannot count), `fromIndex`, `toIndex`, `onPageChange(page)`, `onLimitChange(limit)`: the props of each kit's `PaginationFooter`. See [pagination](./pagination.md#draw-your-own-pager). |
-| `useViews(link)`                   | The view modes and the active row; see [custom layouts](./custom-layouts.md).                                                                                                                                                                                                                                         |
+| Composable                         | Fields                                                                                                                                                                                                                                                                                                                     |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useFilter(link, key)`             | `ready`, `key`, `label`, `type`, `placeholder`, `options`, `loadingOptions`, `value` (writable), `active`, `set(value)`, `clear()`, `range`. Binds the filter declared under `key`; any declared filter works, an `external` one is drawn only by you.                                                                     |
+| `useSort(link)`                    | `ready`, `options` (every sortable column as `{ value, label }`), `value` (the sorted key, writable — writing keeps the direction), `direction`, `set(key, direction?)` (`"asc"` when omitted, `undefined` clears), `toggleDirection()`, `clear()`. With two or more sort levels, `value` and `direction` are `undefined`. |
+| `useSearch(link, { debounceMs? })` | `ready`, `value` (the typed text, writable), `set(text)`, `clear()`. A typed term commits, trimmed, after `debounceMs` (300 ms by default) or when the box loses focus; `clear()` commits at once.                                                                                                                         |
+| `usePagination(link)`              | `ready`, `page` and `limit` (writable), `totalPages`, `defaultLimit`, `pageSizeOptions`, `total` (`undefined` when the source cannot count), `fromIndex`, `toIndex`, `onPageChange(page)`, `onLimitChange(limit)`: the props of each kit's `PaginationFooter`. See [pagination](./pagination.md#draw-your-own-pager).      |
+| `useViews(link)`                   | The view modes and the active row; see [custom layouts](./custom-layouts.md).                                                                                                                                                                                                                                              |
+
+`useSort` binds a sort by one column. While a multi-sort holds two or more levels,
+`value` and `direction` read `undefined`, as they do for an unsorted table; `set(key)`
+replaces every level with that one, and `toggleDirection()` changes nothing. A
+template ref on the table gives all of them, as `getView()?.sortLevels`.
 
 `useFilter` options follow the definition: a static list as written,
 `"auto"` as the distinct values the frontend data holds, or an async loader's
@@ -43898,8 +43912,8 @@ column index and visual `sectionRows`/`sectionRowIndex`. Return
 `options.appearance` is `"merged"` or `"plain"`. For example,
 `cellSpan<Person>(({ column }) => column.key === "name" ? { colSpan: 2 } : undefined)`
 merges the name with its next visible column on desktop. Neutral
-`resolveCellSpan(args, getCellSpan, maxColumns, maxRows)` clamps requested
-geometry; the Vue adapter entry re-exports it for custom projections.
+`resolveCellSpan(args, getCellSpan, remainingCols, remainingRows)` clamps a request
+to the columns and rows left from its cell; the Vue adapter entry re-exports it for custom projections.
 
 `extraRows(rows: readonly ExtraRow[])` accepts stable keys, `kind: "separator" |
 "fullWidth"`, optional `beforeRowId`, and optional Vue `render(): VNodeChild`.
@@ -44816,9 +44830,10 @@ table runtime, and `getView()` returns the current `TableRuntimeView` or
 `undefined` after disposal.
 
 `DataTableSlots<TRow>` provides `cell(CellContext)`, `header(HeaderContext)`,
-`headerActions(HeaderContext)`, `footer(FooterContext)`, `card({ row, index, selected, expanded, fields })`, `tableFooter()`, `toolbar()`, `loading()`, `empty({ noResults, clear })` and
+`headerActions(HeaderContext)`, `footer(FooterContext)`, `card({ row, index, selected, expanded, fields })`, `tableFooter()`, `toolbarStart()`, `toolbar()`, `toolbarEnd()`, `loading()`, `empty({ noResults, clear })` and
 `error(TableErrorState)`. An error slot receives the real error, optional retry
-and retrying state. The toolbar slot appends to the built-in toolbar; loading,
+and retrying state. `toolbarStart` comes before the search field, `toolbar` after the
+search field and the sort select, before the built-in buttons, and `toolbarEnd` after the last of them. Loading,
 empty and error slots replace status content. A source without `refetch` has no retry action. Custom
 headers own their sorting controls; per-column renderers take precedence.
 
@@ -45880,9 +45895,8 @@ The summary row also appears when a visible column has a `footer`, or the
 `undefined`. With none of these configured, no summary surface is rendered.
 
 Desktop summary cells follow effective column order, visibility, collapsed
-groups, widths and logical pinning. Selection, reorder and action columns get
-empty padding cells; row-detail controls live inside data cells and need no
-extra footer column. Body cell spans do not merge the footer. Column
+groups, widths and logical pinning. Row-detail, selection, reorder and action
+columns get empty padding cells. Body cell spans do not merge the footer. Column
 virtualization uses the same rendered columns and spacer widths as the body.
 
 Mobile cards use column mobile labels and footer renderers. Unpopulated fields
@@ -46613,7 +46627,7 @@ models as the other bindings.
 The examples below use Unstyled. For another kit, import `groupingPanel`,
 `rowReorder` and `virtualize` from that adapter's corresponding focused entries.
 Use `@adapttable/vue/pivot`, `/formula`, `/sparkline` and `/stream` for shared data
-helpers. Reka UI, shadcn-vue, Ark UI and Headless UI also forward formula, sparkline and stream helpers
+helpers. Unstyled, Reka UI, shadcn-vue, Ark UI and Headless UI also forward formula, sparkline and stream helpers
 through their matching kit entries; other kits do not need to export aliases
 to render those results.
 
@@ -46885,7 +46899,7 @@ selected operation to `onChange` rather than changing `config` in place.
 
 `buildFormulaColumns<TRow extends object>(specs)` returns
 `VueFormulaColumnsResult<TRow>` from `@adapttable/vue/formula`, also re-exported
-by the `/formula` entry of Reka UI, shadcn-vue, Ark UI and Headless UI. It retains the neutral `FormulaColumnsResult` fields `errors` (parser messages
+by the `/formula` entry of Unstyled, Reka UI, shadcn-vue, Ark UI and Headless UI. It retains the neutral `FormulaColumnsResult` fields `errors` (parser messages
 by column key) and `cycles` (keys involved in dependency cycles), but its `columns` are
 `readonly ColumnDef<TRow>[]` with Vue-compatible string headers. Inspect both
 error and cycle fields before combining those columns with the table's ordinary

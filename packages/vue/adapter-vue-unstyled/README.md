@@ -148,13 +148,18 @@ binding and shared core; these contributions provide native controls.
   button. Portalled filter surfaces use the active fullscreen container.
 - `/cell-navigation`, `/find-in-table` and `/status-bar`: keyboard cell navigation,
   column selection checkboxes, host-owned clipboard/fill actions, find-in-table,
-  selected-cell statistics and a row-status strip. Find remains available on
+  selected-cell statistics and a row-status strip. `/column-selection` and
+  `/selection-stats` hold `columnSelectionCheckbox()` and `selectionStats()` on their own. Find remains available on
   mobile cards; desktop grid controls do not render there. See
   [navigation and find](https://adapttable.orwamahmoud.com/vue/navigation/).
 - `/column-menu`: controlled column management with search, visibility, pinning,
   reordering, sizing and optional rename controls. The same menu manages desktop
   columns and mobile fields. See the
   [column menu](https://adapttable.orwamahmoud.com/vue/column-menu/).
+- `/column-layout`: `columnLayout()` applies a passed layout without a control, and
+  `columnLayoutFamily()` adds the column menu, resizing and fitting in one call.
+  `/filtering` does the same for the filter panel and header filters with
+  `filteringFamily(defs)`.
 - `/bulk-actions`, `/command-palette`, `/context-menu` and `/side-panel`: native
   bulk actions with pending/error feedback, a keyboard command palette,
   contextual cell/column actions and host-controlled side panels. Mutations and
@@ -216,13 +221,14 @@ and styling hooks.
 `cell` and `header` scoped slots receive typed row/column contexts. An explicit
 column renderer wins over the matching table slot. A `ColumnDef<Person, number>`
 provides a numeric value to its renderer; a heterogeneous table cell slot has an
-`unknown` value and a typed `Person` row. The `toolbar` slot appends content
-after the built-in toolbar controls. The `loading`, `empty` and `error` slots
+`unknown` value and a typed `Person` row. The `toolbar` slot places content
+between the search field and the built-in buttons; `toolbarStart` and `toolbarEnd`
+place it at the two ends of the toolbar. The `loading`, `empty` and `error` slots
 replace status content; an error slot receives the real error, retry action
 and retrying state. No retry is offered without a source
 retry callback.
 
-Set `collapsibleColumnGroups` to show native desktop group-header buttons.
+Compose `collapsibleColumnGroups()` to show native desktop group-header buttons.
 Cards honor the same collapsed layout but do not render desktop group controls.
 
 All `classNames` keys are exported in `DataTableClassNames`. Ordinary attributes,

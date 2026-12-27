@@ -254,7 +254,7 @@ export function keepHeldFocus(
       held =
         table &&
         element instanceof HTMLElement &&
-        element.closest("[data-row-id]") &&
+        element.closest(BODY_ENTRY) &&
         table.contains(element)
           ? {
               element,

@@ -553,9 +553,10 @@ table runtime, and `getView()` returns the current `TableRuntimeView` or
 `undefined` after disposal.
 
 `DataTableSlots<TRow>` provides `cell(CellContext)`, `header(HeaderContext)`,
-`headerActions(HeaderContext)`, `footer(FooterContext)`, `card({ row, index, selected, expanded, fields })`, `tableFooter()`, `toolbar()`, `loading()`, `empty({ noResults, clear })` and
+`headerActions(HeaderContext)`, `footer(FooterContext)`, `card({ row, index, selected, expanded, fields })`, `tableFooter()`, `toolbarStart()`, `toolbar()`, `toolbarEnd()`, `loading()`, `empty({ noResults, clear })` and
 `error(TableErrorState)`. An error slot receives the real error, optional retry
-and retrying state. The toolbar slot appends to the built-in toolbar; loading,
+and retrying state. `toolbarStart` comes before the search field, `toolbar` after the
+search field and the sort select, before the built-in buttons, and `toolbarEnd` after the last of them. Loading,
 empty and error slots replace status content. A source without `refetch` has no retry action. Custom
 headers own their sorting controls; per-column renderers take precedence.
 

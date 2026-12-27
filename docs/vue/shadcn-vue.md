@@ -71,8 +71,9 @@ const features = [selection(), densityChooser()];
 - `classNames` are merged with the kit's presentation classes. Set `dir="rtl"`
   for right-to-left layout or `forceMobile` for the card presentation.
 
-The [Vue feature guide](./features.md) covers feature composition. The package
-README lists every feature entry point and its shadcn-vue control.
+The [Vue feature guide](./features.md) covers feature composition and lists every
+feature entry point. The package README names the shadcn-vue control behind each
+feature.
 
 ## Every feature, recorded
 

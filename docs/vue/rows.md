@@ -85,8 +85,8 @@ column index and visual `sectionRows`/`sectionRowIndex`. Return
 `options.appearance` is `"merged"` or `"plain"`. For example,
 `cellSpan<Person>(({ column }) => column.key === "name" ? { colSpan: 2 } : undefined)`
 merges the name with its next visible column on desktop. Neutral
-`resolveCellSpan(args, getCellSpan, maxColumns, maxRows)` clamps requested
-geometry; the Vue adapter entry re-exports it for custom projections.
+`resolveCellSpan(args, getCellSpan, remainingCols, remainingRows)` clamps a request
+to the columns and rows left from its cell; the Vue adapter entry re-exports it for custom projections.
 
 `extraRows(rows: readonly ExtraRow[])` accepts stable keys, `kind: "separator" |
 "fullWidth"`, optional `beforeRowId`, and optional Vue `render(): VNodeChild`.

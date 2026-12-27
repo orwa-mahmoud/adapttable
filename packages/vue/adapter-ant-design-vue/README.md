@@ -205,7 +205,7 @@ fields use `Input`; single and Boolean choices use `Select`; multiple choices
 use `Checkbox` inside a `Popover`. Their menus, and the lists of a select in a
 cell editor, portal outside the scrolling viewport and stay inside the table root
 during fullscreen. Popup stacking follows
-`ConfigProvider`'s `zIndex` setting.
+`ConfigProvider`'s `zIndexPopupBase` token.
 
 Pass `dir="rtl"` or `dir="ltr"` to a standalone `FilterHeaderControl` or
 `FilterHeaderRow` to keep its open popup synchronized with your reactive layout.
@@ -441,7 +441,8 @@ into its first grid cell. Status figures use `Typography.Text`, with selection
 statistics inside a polite native `output` live region. Both status features share one strip.
 Standalone aliases are available at `/column-selection` and `/selection-stats`.
 
-Fill requires `cellNavigation({ onFill })` and editable columns. The host receives cell edit
+Fill needs editable columns and either `cellNavigation({ onFill })` or a composed
+`editing()` callback. The host receives cell edit
 requests and decides whether to apply them. The pointer-only fill square uses
 Ant Design Vue theme variables; keyboard fill remains in the shared grid model.
 The handle is hidden from assistive technology and does not add a tab stop.
@@ -489,8 +490,9 @@ const features = [
 
 Windowing belongs to the Vue binding. The Ant Design Vue renderer retains its
 single native scroll viewport, semantic table spacer rows and kit mobile cards.
-It does not run a second table or virtualization engine. Omit the feature to
-render every row in the current source scope.
+It does not run a second table or virtualization engine. Without the feature,
+a plain list on a desktop still draws only the rows on screen from 1,000 rows;
+`virtualize(false)` draws every row.
 
 Column features are available individually at `/column-groups`, `/fit-columns`,
 `/multi-sort` and `/resizable-columns`, as well as through `/columns`.
@@ -516,8 +518,8 @@ table's confirmation handler is used when an action requests confirmation.
 Controlled selection changes take effect when the host updates selected IDs.
 The same action bar works with desktop tables and mobile cards.
 
-Print calls the supplied host callback. Pass `true` as the second argument to
-show the Ant Design Vue print button; the default registers the capability without
+Print calls the supplied host callback. Pass `{ button: true }` as the second
+argument to show the Ant Design Vue print button; the default registers the capability without
 adding a toolbar button. Importing the package root does not load either feature.
 
 ## Cell, row and batch editing

@@ -844,12 +844,10 @@ export function composeGridNavigation<TRow>(
     });
   };
   const cellElement = (cell: GridCell): HTMLElement | null =>
-    (session.container &&
-      ownElements(
-        session.container,
-        `[${GRID_CELL_ATTR}="${gridCellAttr(cell)}"]`
-      )[0]) ??
-    null;
+    ownElements(
+      session.container,
+      `[${GRID_CELL_ATTR}="${gridCellAttr(cell)}"]`
+    )[0] ?? null;
   const restoreReplacedFocus = (): void => {
     const lost = focusedCell;
     const { active } = session.snapshot;

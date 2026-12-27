@@ -7,9 +7,12 @@
  * The host may write in its own time, so the press is held until the focus is
  * lost and found again, or until the reader goes elsewhere.
  */
-import { focusAfterRemoval, focusedElement } from "@adapttable/core/binding";
-
-import { ownElements } from "./ownElements";
+import {
+  focusAfterRemoval,
+  focusedElement,
+  ownElements,
+} from "@adapttable/core/binding";
+import { nextTick } from "vue";
 
 const part = (name: string): string => `[data-adapttable-part="${name}"]`;
 const OFF = ':disabled,[aria-disabled="true"]';
@@ -233,10 +236,18 @@ export function rememberFocusUntilGone(places: readonly string[]): () => void {
   };
 }
 
-const rowsOf = (table: Element | null): readonly Element[] =>
-  ownElements(table, "[data-row-id]");
+const ROW = "[data-row-id]";
+const GROUP = "[data-group-key]";
+/** What the body lists: a row, the open detail below it, a group's own row. */
+export const BODY_ENTRY = /* @__PURE__ */ [
+  ROW,
+  GROUP,
+  part("detail-row"),
+].join();
+const rowsOf = (table: Element | null, kind = ROW): readonly Element[] =>
+  ownElements(table, kind);
 const idOf = (row: Element | null | undefined) =>
-  row?.getAttribute("data-row-id");
+  row?.getAttribute("data-row-id") ?? row?.getAttribute("data-group-key");
 
 /**
  * Hold a press on a control of a row that the press may move.
@@ -273,6 +284,41 @@ function actionControl(): Element | null {
 }
 
 /**
+ * Where a control of a row stands, to go on from once the row is gone.
+ *
+ * @param held - The control.
+ * @param row - The row it belongs to.
+ * @param control - What its kind matches in a row.
+ * @param otherwise - What to go to where the row has none of its kind.
+ * @returns Focuses the same control of the row where it now stands, else of
+ *   the row now in its place. False when nothing takes the focus.
+ */
+function rowPlace(
+  held: Element,
+  row: Element,
+  control: string,
+  otherwise: readonly string[]
+): () => boolean {
+  const table = row.closest(TABLE);
+  const kind = row.matches(GROUP) ? GROUP : ROW;
+  const id = idOf(row);
+  const rowIndex = rowsOf(table, kind).indexOf(row);
+  const index = [...row.querySelectorAll(control)].indexOf(held);
+  return () => {
+    const rows = rowsOf(table, kind);
+    const moved = rows.find((candidate) => idOf(candidate) === id);
+    const place = moved ?? rows[Math.min(rowIndex, rows.length - 1)];
+    return focusAfterRemoval({
+      root: place ?? table,
+      control,
+      index: Math.max(index, 0),
+      otherwise,
+      preventScroll: moved !== undefined,
+    });
+  };
+}
+
+/**
  * Remember which action of which row was pressed. Its question may take the
  * focus first, so the press is held by calling the result as the action runs.
  *
@@ -282,30 +328,54 @@ function actionControl(): Element | null {
 export function rememberRowAction(): () => void {
   const held = actionControl();
   const pressed = held?.closest(`${ACTION},${MENU}`);
-  const row = pressed?.closest("[data-row-id]") ?? null;
-  const table = row?.closest(TABLE) ?? null;
-  if (!row || !pressed) return () => undefined;
-  const id = idOf(row);
-  const rowIndex = rowsOf(table).indexOf(row);
-  const index = [...row.querySelectorAll(ACTION)].indexOf(pressed);
+  const row = pressed?.closest("[data-row-id]");
+  if (!row || !pressed || !row.closest(TABLE)) return () => undefined;
+  const next = rowPlace(pressed, row, ACTION, [MENU, ANY]);
   return () => {
-    holdFocus(
-      held,
-      () => {
-        // Turned off, but there: the host is still at work.
-        if (held?.isConnected) return false;
-        const rows = rowsOf(table);
-        const moved = rows.find((candidate) => idOf(candidate) === id);
-        const place = moved ?? rows[Math.min(rowIndex, rows.length - 1)];
-        return focusAfterRemoval({
-          root: place ?? table,
-          control: ACTION,
-          index: Math.max(index, 0),
-          otherwise: [MENU, ANY],
-          preventScroll: moved !== undefined,
-        });
-      },
-      row
-    );
+    // Turned off, but there: the host is still at work.
+    holdFocus(held, () => !held?.isConnected && next(), row);
+  };
+}
+
+/**
+ * Remember the row that has the focus while the app's own data is drawn: on a
+ * control of it, in its open editor or detail, or in the menu one of its
+ * buttons opened. A group's own row is remembered the same way.
+ *
+ * @param table - The table's element.
+ * @returns Call it once the rows are drawn: if the row went and took the focus
+ *   with it, the focus goes to the same control of the row now in its place.
+ */
+export function rememberHeldRow(table: Element): () => void {
+  const { body } = table.ownerDocument;
+  const active = focusedElement(table.ownerDocument);
+  if (!active || active === body) return () => undefined;
+  const held = table.contains(active) ? active : actionControl();
+  // The place of a focused cell is the grid's own to fill.
+  if (!held?.closest(BODY_ENTRY) || held.matches("td,th"))
+    return () => undefined;
+  const entries = rowsOf(table, BODY_ENTRY);
+  const at = entries.findIndex((own) => own.contains(held));
+  const entry = entries[at];
+  // A detail goes with the row above it.
+  const row = [entry, entries[at - 1]].find((own) => idOf(own) != null);
+  if (!entry || !row) return () => undefined;
+  const own = held.closest("[data-adapttable-part]");
+  const pressed = own && own !== row && row.contains(own) ? own : held;
+  const name = pressed.getAttribute("data-adapttable-part");
+  const key = held
+    .closest("[data-column-key]")
+    ?.getAttribute("data-column-key");
+  const cell = key ? `[data-column-key="${CSS.escape(key)}"]` : "";
+  const next = rowPlace(
+    pressed,
+    row,
+    `${cell} ${name ? part(name) : held.localName}`,
+    [...(cell ? [`${cell} :is(${ANY})`, cell] : []), MENU, ANY]
+  );
+  const goOn = (): boolean => entry.isConnected || !isLost(held) || next();
+  return () => {
+    // An open menu may hold on to the focus until all of it has left.
+    if (!goOn()) void nextTick(goOn);
   };
 }
