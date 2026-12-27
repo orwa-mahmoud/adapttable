@@ -210,6 +210,8 @@ function actionsCellsFor<TRow>(options: {
   readonly rowActions: Signal<RowAction<TRow>[] | undefined>;
   readonly rows: Signal<readonly BodyRow<TRow>[]>;
   readonly rowKey: Signal<(row: TRow) => string>;
+  /** Draws the table at once. */
+  readonly draw: (() => void) | undefined;
 }): Signal<ReadonlyMap<string, RowActionsCell<TRow>>> {
   // An action that opens the row's form has none to open here.
   const plain = computed((): RowActionsCell<TRow> => ({
@@ -232,6 +234,7 @@ function actionsCellsFor<TRow>(options: {
                 labels: options.table.labels(),
                 row,
                 rowId,
+                draw: options.draw,
               })
             : plain();
         return [rowId, cell] as const;
@@ -435,6 +438,8 @@ export function columnWindowFor<TRow>(options: {
 }
 
 interface SurfaceBodyInput<TRow> {
+  /** Draws the table within the press that asked for it. */
+  readonly draw?: () => void;
   /** The composed features: they bring what the body draws for them. */
   readonly features: readonly AdaptTableFeature[];
   readonly table: DataTable<TRow>;
@@ -900,6 +905,7 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
     rowActions: rowActionList,
     rows: bodyRows,
     rowKey,
+    draw: input.draw,
   });
   const expandToggles = computed(() => {
     const toggles = new Map<string, ExpandToggleSlotProps>();

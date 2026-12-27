@@ -92,6 +92,36 @@ export function commandPaletteTests(
         fixture.destroy();
       });
 
+      it("leaves the shortcut alone while its view is kept off the page", async () => {
+        const fixture = TestBed.createComponent(Host);
+        const element = fixture.nativeElement as HTMLElement;
+        document.body.append(element);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        const press = async () => {
+          document.body.dispatchEvent(
+            new KeyboardEvent("keydown", {
+              key: "k",
+              ctrlKey: true,
+              bubbles: true,
+              cancelable: true,
+            })
+          );
+          await fixture.whenStable();
+        };
+        // What a route reuse strategy does as the reader goes elsewhere.
+        element.remove();
+        await press();
+        document.body.append(element);
+        await fixture.whenStable();
+        expect(part("command-input")).toBeNull();
+        await press();
+        await vi.waitFor(() => {
+          expect(part("command-input")).not.toBeNull();
+        });
+        fixture.destroy();
+      });
+
       it("stays open while Escape drops a word an input method is composing", async () => {
         const fixture = TestBed.createComponent(Host);
         document.body.append(fixture.nativeElement);

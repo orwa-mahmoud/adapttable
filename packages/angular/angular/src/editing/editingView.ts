@@ -49,6 +49,8 @@ export interface EditingView {
       readonly labels: Required<TableLabels>;
       readonly row: TRow;
       readonly rowId: string;
+      /** Draws the table at once, as a host action opens the row's form. */
+      readonly draw?: () => void;
     }
   ) => {
     readonly rowEdit: RowEditActionsProps<unknown> | undefined;
@@ -124,10 +126,22 @@ const editableCells: EditingView["editableCells"] = (options) =>
 // A host action that opens the row takes the begin control's place.
 const editedRowControls: EditingView["editedRowControls"] = (
   editing,
-  { actions, labels, row, rowId }
+  { actions, labels, row, rowId, draw }
 ) => {
   const { rowEditing } = editing;
-  const trigger = resolveRowEditTrigger(actions, rowEditing, row, rowId);
+  const trigger = resolveRowEditTrigger(
+    actions,
+    rowEditing && {
+      isEditing: rowEditing.isEditing,
+      // The next key, however soon, is typed into the first field.
+      begin: (opened, id) => {
+        rowEditing.begin(opened, id);
+        draw?.();
+      },
+    },
+    row,
+    rowId
+  );
   return {
     rowEdit: rowEditing && {
       rowEditing,

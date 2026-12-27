@@ -109,7 +109,7 @@ export class AdaptGroupMore {
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection) {
+          @if (view.selectState()) {
             <adapt-selection-checkbox [attrs]="selectionAttrs()" />
           }
         } @else {
@@ -213,7 +213,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection) {
+          @if (view.selectState()) {
             <adapt-selection-checkbox [attrs]="selectionAttrs()" />
           }
         }

@@ -21,11 +21,13 @@ import {
   createCommandPaletteController,
   isCommandPaletteArmed,
   OPEN_PALETTE_COMMAND,
+  tableRootOf,
 } from "@adapttable/core/binding";
 import {
   assertInInjectionContext,
   computed,
   effect,
+  ElementRef,
   inject,
   Injector,
   type Signal,
@@ -111,6 +113,7 @@ export function injectCommandPalette(
     controller.setOpen(next);
   };
   const token = resolved.get(ADAPTTABLE_PALETTE_OPEN, null);
+  const host = resolved.get<ElementRef<Element> | null>(ElementRef, null);
   effect(
     () => {
       if (!token) return;
@@ -133,6 +136,7 @@ export function injectCommandPalette(
           current.featureHost?.commands
         ),
         shortcuts: config?.shortcuts,
+        root: host ? () => tableRootOf(host.nativeElement) : undefined,
         onCommand: (command: string) => {
           if (command === OPEN_PALETTE_COMMAND) setOpen(true);
         },

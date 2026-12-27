@@ -1,3 +1,5 @@
+import { TABLE_ROOT } from "../layout/ownElements";
+
 /**
  * Handlers + affordance for an activatable (clickable) row.
  *
@@ -47,6 +49,8 @@ export function fromInteractiveChild(
   // An event from elsewhere on the page came out of a popup a cell opened. A
   // target the click itself took off the page has no place to tell by.
   if (!row.contains(target)) return target.isConnected || control !== null;
+  // A table nested in the row has rows of its own to press.
+  if (target.closest(TABLE_ROOT) !== row.closest(TABLE_ROOT)) return true;
   // The row may be an option of a list itself, or sit in a dialog or in a
   // document that is being edited.
   return control !== null && control !== row && row.contains(control);

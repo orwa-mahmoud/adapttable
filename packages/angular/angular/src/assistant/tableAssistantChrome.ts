@@ -17,6 +17,7 @@ import {
   assistantRejoinable,
   type AssistantStrings,
   assistantWithGreeting,
+  focusedElement,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
 import { NgTemplateOutlet } from "@angular/common";
@@ -465,7 +466,7 @@ export class AdaptTableAssistantChrome {
     afterRenderEffect(() => {
       if ((this.review() ?? this.modalReview()) || !answered) return;
       answered = false;
-      const held = document.activeElement;
+      const held = focusedElement();
       if (held !== null && held !== document.body) return;
       (this.messageBox() ?? this.launcher())?.focus({ preventScroll: true });
     });
@@ -545,7 +546,7 @@ export class AdaptTableAssistantChrome {
     if (this.tapped) return;
     afterNextRender(
       () => {
-        const held = document.activeElement;
+        const held = focusedElement();
         if (
           held !== null &&
           held !== document.body &&
@@ -584,8 +585,8 @@ export class AdaptTableAssistantChrome {
    */
   private reviewHoldsFocus(): boolean {
     if (this.tapped) return false;
-    const held =
-      this.launcherAnchor()?.nativeElement.ownerDocument.activeElement;
+    const anchor = this.launcherAnchor()?.nativeElement;
+    const held = anchor && focusedElement(anchor.ownerDocument);
     return held?.closest(APPROVAL_REVIEWS) != null;
   }
 

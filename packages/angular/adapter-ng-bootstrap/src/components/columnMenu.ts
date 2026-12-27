@@ -27,6 +27,8 @@ import {
   NgbDropdownToggle,
 } from "@ng-bootstrap/ng-bootstrap/dropdown";
 
+import { closeOnKeyboardClick } from "./keyboardClick";
+
 /** The menu's props, with the row type erased as every slot erases it. */
 
 /** Whether a submenu item is a choice rather than a plain action. */
@@ -457,6 +459,18 @@ export class AdaptColumnMenu extends AdaptColumnMenuModel {
   }));
 
   private readonly dropdown = viewChild(NgbDropdown);
+  private readonly root = viewChild<ElementRef<HTMLElement>>("root");
+
+  constructor() {
+    super();
+    closeOnKeyboardClick(
+      this.menuOpen,
+      () => [this.root()?.nativeElement],
+      () => {
+        this.dropdown()?.close();
+      }
+    );
+  }
 
   protected readonly popover = {
     open: this.menuOpen.asReadonly(),

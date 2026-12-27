@@ -1287,3 +1287,34 @@ describe("gridRowFocusSignature", () => {
     );
   });
 });
+
+describe("merged cells", () => {
+  const covered = { isCoveredCell: (cell: { row: number }) => cell.row === 1 };
+  const all = { anchor: { row: 0, col: 0 }, head: { row: 2, col: 0 } };
+
+  it("copies a covered cell empty, as a file has it", async () => {
+    const controller = createGridFocusController(base(covered));
+    controller.selectRange(all);
+    controller.keyDown(key("c", { ctrlKey: true }));
+    await settle();
+    expect(clipboard.writeText).toHaveBeenCalledWith("Ada\n\nGrace");
+  });
+
+  it("pastes and fills around a covered cell", async () => {
+    const onPaste = vi.fn<(edits: CellEdit<Row>[]) => void>();
+    const onFill = vi.fn<(edits: CellEdit<Row>[]) => void>();
+    const controller = createGridFocusController(
+      base({ ...covered, onPaste, onFill })
+    );
+    clipboard.readText.mockResolvedValue("A\nB\nC");
+    controller.selectRange(all);
+    controller.keyDown(key("v", { ctrlKey: true }));
+    await settle();
+    expect(onPaste.mock.lastCall?.[0].map(({ row }) => row.id)).toEqual([
+      "r1",
+      "r3",
+    ]);
+    controller.keyDown(key("d", { ctrlKey: true }));
+    expect(onFill.mock.lastCall?.[0].map(({ row }) => row.id)).toEqual(["r3"]);
+  });
+});

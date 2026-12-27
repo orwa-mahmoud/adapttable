@@ -5,6 +5,11 @@
  *
  * A binding wires these to its own event system; nothing here renders.
  */
+import {
+  createTableClaims,
+  eventOrigin,
+  keyPressOf,
+} from "../actions/tableClaims";
 import type { GridCell } from "../focus/gridFocus";
 import type { TableLabels } from "../types";
 
@@ -133,6 +138,11 @@ export function isFindShortcut(event: ChordKeyEvent): boolean {
 export interface FindShortcutScopeOptions {
   /** Whether an event target is inside the table. */
   readonly contains: (target: unknown) => boolean;
+  /**
+   * Reads the table's root. With it, a table nested in a row that has a find bar
+   * of its own answers for itself.
+   */
+  readonly root?: () => Element | null;
   /** Open the find bar. */
   readonly openBar: () => void;
 }
@@ -143,6 +153,8 @@ export interface FindShortcutScopeOptions {
  * @public
  */
 export interface FindShortcutScope {
+  /** Reads the table's root, when the scope was given one. */
+  readonly root?: () => Element | null;
   /** A pointer went down on `target`. */
   readonly pointerDown: (target: unknown) => void;
   /** Focus moved to `target`. */
@@ -158,6 +170,8 @@ export interface FindShortcutScope {
     }
   ) => void;
 }
+
+const FINDERS = /* @__PURE__ */ createTableClaims();
 
 /**
  * Ctrl/Cmd+F inside the table opens its find bar.
@@ -175,16 +189,22 @@ export function createFindShortcutScope(
   options: FindShortcutScopeOptions
 ): FindShortcutScope {
   let pressedInside = false;
+  const { contains, root } = options;
+  const isOwn = (target: unknown): boolean => {
+    const holder = root ? FINDERS.holder(target) : null;
+    return holder ? holder === root?.() : contains(target);
+  };
   return {
+    root,
     pointerDown(target) {
-      pressedInside = options.contains(target);
+      pressedInside = isOwn(target);
     },
     focusIn(target) {
-      if (!options.contains(target)) pressedInside = false;
+      if (!isOwn(target)) pressedInside = false;
     },
     keyDown(event) {
       if (!isFindShortcut(event)) return;
-      if (!options.contains(event.target) && !pressedInside) return;
+      if (!isOwn(event.target) && !pressedInside) return;
       event.preventDefault();
       options.openBar();
     },
@@ -203,19 +223,23 @@ export function createFindShortcutScope(
  */
 export function listenForFindShortcut(
   page: Document,
-  scope: Pick<FindShortcutScope, "pointerDown" | "focusIn"> & {
-    readonly keyDown: (event: KeyboardEvent) => void;
-  }
+  scope: FindShortcutScope
 ): () => void {
-  const onPointerDown = (event: Event): void => scope.pointerDown(event.target);
-  const onFocusIn = (event: Event): void => scope.focusIn(event.target);
+  const onPointerDown = (event: Event): void =>
+    scope.pointerDown(eventOrigin(event));
+  const onFocusIn = (event: Event): void => scope.focusIn(eventOrigin(event));
+  const onKeyDown = (event: KeyboardEvent): void => {
+    scope.keyDown(keyPressOf(event));
+  };
+  const leave = scope.root && FINDERS.join(scope.root);
   page.addEventListener("pointerdown", onPointerDown, true);
   page.addEventListener("focusin", onFocusIn, true);
-  page.addEventListener("keydown", scope.keyDown, true);
+  page.addEventListener("keydown", onKeyDown, true);
   return () => {
+    leave?.();
     page.removeEventListener("pointerdown", onPointerDown, true);
     page.removeEventListener("focusin", onFocusIn, true);
-    page.removeEventListener("keydown", scope.keyDown, true);
+    page.removeEventListener("keydown", onKeyDown, true);
   };
 }
 

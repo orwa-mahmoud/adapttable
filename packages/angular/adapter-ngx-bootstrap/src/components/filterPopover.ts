@@ -22,6 +22,7 @@ import { PositioningService } from "ngx-bootstrap/positioning";
 
 import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
 import { followBootstrapPane } from "./bootstrapPopoverGeometry";
+import { closeOnKeyboardClick } from "./keyboardClick";
 import { keepRemovedContentInside } from "./removedContent";
 
 /** The space a card keeps to the edge of the viewport, with its own frame. */
@@ -158,6 +159,13 @@ export class AdaptFilterPopover {
   private restoreFocus = false;
 
   constructor() {
+    closeOnKeyboardClick(
+      () => this.props().open,
+      () => [this.anchor().nativeElement, this.card()?.nativeElement],
+      () => {
+        this.props().onClose();
+      }
+    );
     afterRenderEffect((cleanup) => {
       const pane =
         this.card()?.nativeElement.closest<HTMLElement>("popover-container");

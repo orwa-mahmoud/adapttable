@@ -107,7 +107,7 @@ export class AdaptGroupMore {
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection) {
+          @if (view.selectState()) {
             <input
               tuiCheckbox
               type="checkbox"
@@ -216,7 +216,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection) {
+          @if (view.selectState()) {
             <label class="adapt-fingertip">
               <input
                 tuiCheckbox

@@ -86,12 +86,19 @@ export function injectFullscreen(
   const doc = context.get(DOCUMENT);
   const supported = onBrowser(context) && doc.fullscreenEnabled;
   const active = signal(false);
+  /** What fills the screen; inside a shadow root, the element and not its host. */
+  const shown = (): Element | null => {
+    let element = doc.fullscreenElement;
+    while (element?.shadowRoot?.fullscreenElement)
+      element = element.shadowRoot.fullscreenElement;
+    return element;
+  };
   effect(
     (onCleanup) => {
       const target = element();
       if (!supported) return;
       const sync = (): void => {
-        active.set(target !== undefined && doc.fullscreenElement === target);
+        active.set(target !== undefined && shown() === target);
       };
       sync();
       doc.addEventListener("fullscreenchange", sync);
@@ -107,7 +114,7 @@ export function injectFullscreen(
   const toggle = (): void => {
     const target = element();
     if (!supported || !target) return;
-    if (doc.fullscreenElement === target) {
+    if (shown() === target) {
       void doc.exitFullscreen();
       return;
     }

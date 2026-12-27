@@ -15,6 +15,7 @@ import {
   type AssemblyFns,
   firstWindow,
   gridRowCount,
+  ownElements,
   VIRTUAL_OVERSCAN,
   type VirtualizeInput,
 } from "@adapttable/core/binding";
@@ -51,7 +52,6 @@ import {
 import { useFeatureNotice } from "../features/featureNotices";
 import type { TableBodyProjection } from "../layout/modelChannels";
 import { scrollBoxOf } from "../layout/scrollBox";
-import { ownElements } from "../ownElements";
 import {
   projectedRowOpen,
   projectedRowSpans,

@@ -45,10 +45,15 @@ export function menuPopover(
   effect(
     (onCleanup) => {
       if (!open()) return;
+      // A press, or a click of the keyboard's that no press comes before:
+      // another menu opened by Enter takes this one's place.
       const onDown = (event: MouseEvent): void => {
+        // In a shadow root the page sees the host as the target.
+        const target = event.composedPath()[0] as Node;
+        if (!target.isConnected) return;
         if (
-          elements.root()?.contains(event.target as Node) ||
-          elements.panel()?.contains(event.target as Node)
+          elements.root()?.contains(target) ||
+          elements.panel()?.contains(target)
         )
           return;
         close();
@@ -65,9 +70,11 @@ export function menuPopover(
         elements.trigger()?.focus();
       };
       document.addEventListener("mousedown", onDown);
+      document.addEventListener("click", onDown);
       document.addEventListener("keydown", onKey);
       onCleanup(() => {
         document.removeEventListener("mousedown", onDown);
+        document.removeEventListener("click", onDown);
         document.removeEventListener("keydown", onKey);
       });
     },

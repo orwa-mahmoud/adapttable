@@ -1,5 +1,5 @@
 /** The keyboard comes back to the button that prints. */
-import { focusWasDropped } from "@adapttable/core/binding";
+import { focusedElement, focusWasDropped } from "@adapttable/core/binding";
 
 /** When to look, in milliseconds: at once, then once the print frame is gone. */
 const CHECKS = [0, 100, 350, 700];
@@ -17,7 +17,7 @@ export function keepingPrintFocus(
 ): (() => void) | undefined {
   if (!onPrint) return undefined;
   return () => {
-    const pressed = document.activeElement;
+    const pressed = focusedElement();
     onPrint();
     if (!(pressed instanceof HTMLElement) || pressed === document.body) return;
     for (const delay of CHECKS) {

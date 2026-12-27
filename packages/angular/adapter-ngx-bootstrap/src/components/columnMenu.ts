@@ -535,7 +535,7 @@ export class AdaptColumnMenu extends AdaptColumnMenuModel {
         this.opener()?.nativeElement.focus();
       };
       const outside = (event: MouseEvent) => {
-        const target = event.target;
+        const target = event.composedPath()[0];
         if (
           target instanceof Node &&
           (this.opener()?.nativeElement.contains(target) ||

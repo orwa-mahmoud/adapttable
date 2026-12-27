@@ -15,6 +15,7 @@ import {
   type TableSource,
 } from "@adapttable/core";
 import {
+  focusedElement,
   keepPagerFocus,
   paginationSlots,
   resolveTableLabels,
@@ -114,7 +115,7 @@ function keepingFocus(
     const pressed = useRef<Element | null>(null);
     const goTo = useCallback(
       (next: number) => {
-        pressed.current = document.activeElement;
+        pressed.current = focusedElement();
         onPageChange(next);
       },
       [onPageChange]

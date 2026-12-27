@@ -186,7 +186,7 @@ describe("the Angular table chrome", () => {
     target!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
     target!.dispatchEvent(new MouseEvent("mouseenter"));
     target!.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
-    target!.dispatchEvent(new FocusEvent("focus"));
+    target!.focus();
     await settle();
     expect(fixture.componentInstance.grid.active()).toEqual({ row: 1, col: 0 });
     expect(fixture.componentInstance.grid.range()).toEqual({

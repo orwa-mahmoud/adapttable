@@ -1,6 +1,7 @@
 import { type Attrs, fromStore } from "@adapttable/angular";
 import {
   createColumnRenameEditor,
+  focusedControl,
   restoreFocusSoon,
 } from "@adapttable/core/binding";
 import {
@@ -127,11 +128,7 @@ export function injectColumnRenameEditor(
       // Reopening beats a close that has not finished handing focus back,
       // or the reader's next keystrokes land on the trigger.
       cancelRestore();
-      returnFocus =
-        typeof document !== "undefined" &&
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null;
+      returnFocus = focusedControl();
       editor.begin();
     },
     submit: () => {

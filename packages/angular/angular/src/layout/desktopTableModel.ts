@@ -256,7 +256,7 @@ export abstract class AdaptDesktopTableModel<
         localIndex,
         row,
         windowStart: table.windowStart(),
-        rowCount: table.source().rows.length,
+        rowCount: this.view().drawnRows().length,
       }
     );
   }

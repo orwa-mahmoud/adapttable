@@ -35,6 +35,8 @@ import {
   type CommandPaletteSlots as NeutralCommandPaletteSlots,
   type CommandPaletteSurfaceProps as NeutralCommandPaletteSurfaceProps,
   createCommandList,
+  focusedControl,
+  focusedElement,
   isComposingKey,
   resolveFeatureLabels,
   runCommand,
@@ -118,7 +120,7 @@ function focusablesIn(root: HTMLElement | null): HTMLElement[] {
 
 /** Keep what holds the focus, unless something is kept already. */
 function rememberFocused(kept: { current: Element | null }): void {
-  kept.current ??= document.activeElement;
+  kept.current ??= focusedElement();
 }
 
 /**
@@ -183,7 +185,7 @@ export function CommandPaletteChrome(
     return () => {
       const back = opener.current;
       opener.current = null;
-      const now = document.activeElement;
+      const now = focusedElement();
       const left =
         now === input.current || now === null || now === document.body;
       // What already took the focus, such as a dialog a command opened, keeps
@@ -222,9 +224,7 @@ export function CommandPaletteChrome(
     // the eye and not to the keyboard.
     const target = tabTrapTarget(
       focusablesIn(surface.current),
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null,
+      focusedControl(),
       event.shiftKey
     );
     if (!target) return;

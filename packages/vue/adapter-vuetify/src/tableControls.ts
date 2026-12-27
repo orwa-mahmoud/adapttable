@@ -31,7 +31,9 @@ export function vuetifyTableControls<TRow>(): Pick<
             icon: context.sortDir === "desc" ? "$sortDesc" : "$sortAsc",
             size: 16,
             "aria-hidden": "true",
-            style: { opacity: context.sortDir ? 1 : 0.45 },
+            // At rest an arrow would read as a sorted column. As in Vuetify's
+            // own table, it shows once the title is pointed at or focused.
+            class: context.sortDir ? undefined : "adapttable-vuetify-sort-hint",
           }),
         ])
       ),

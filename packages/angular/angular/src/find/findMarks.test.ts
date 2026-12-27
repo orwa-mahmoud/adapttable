@@ -91,8 +91,7 @@ describe("injectFindShortcut", () => {
       bubbles: true,
       cancelable: true,
     });
-    Object.defineProperty(inside, "target", { value: root });
-    document.dispatchEvent(inside);
+    root.dispatchEvent(inside);
     expect(open).toHaveBeenCalledOnce();
     expect(inside.defaultPrevented).toBe(true);
 

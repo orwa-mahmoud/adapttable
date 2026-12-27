@@ -1,4 +1,4 @@
-import { nextCommandIndex } from "@adapttable/core/binding";
+import { focusedElement, nextCommandIndex } from "@adapttable/core/binding";
 import { afterNextRender, Directive, ElementRef, inject } from "@angular/core";
 
 const CONTROLS =
@@ -10,13 +10,13 @@ const CONTROLS =
  */
 function focusInside(panel: HTMLElement): boolean {
   const page = panel.ownerDocument;
-  if (panel.contains(page.activeElement)) return true;
+  if (panel.contains(focusedElement(page))) return true;
   const target = panel.matches(CONTROLS)
     ? panel
     : panel.querySelector<HTMLElement>(CONTROLS);
   // The panel may not be in place yet, and the page must not jump to it.
   target?.focus({ preventScroll: true });
-  return !target || page.activeElement === target;
+  return !target || focusedElement(page) === target;
 }
 
 /** How many frames a library may take to place a panel before it shows it. */
@@ -33,7 +33,7 @@ function focusWhenShown(
 ): void {
   const page = panel.ownerDocument;
   // The panel closed, or the reader went elsewhere.
-  if (!panel.isConnected || page.activeElement !== opener) return;
+  if (!panel.isConnected || focusedElement(page) !== opener) return;
   const view = page.defaultView;
   if (!view || frames === 0 || focusInside(panel)) return;
   view.requestAnimationFrame(() => {
@@ -53,7 +53,7 @@ export class AdaptPanelFocus {
   constructor() {
     const panel = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     afterNextRender(() => {
-      focusWhenShown(panel, panel.ownerDocument.activeElement);
+      focusWhenShown(panel, focusedElement(panel.ownerDocument));
     });
   }
 }
@@ -82,7 +82,7 @@ export class AdaptMenuKeys {
 
   /** Focus the first entry, for a menu that stays drawn while it is closed. */
   focusFirst(): void {
-    focusWhenShown(this.menu, this.menu.ownerDocument.activeElement);
+    focusWhenShown(this.menu, focusedElement(this.menu.ownerDocument));
   }
 
   protected walk(event: KeyboardEvent): void {
@@ -96,7 +96,7 @@ export class AdaptMenuKeys {
       ),
     ];
     const at = entries.indexOf(
-      this.menu.ownerDocument.activeElement as HTMLElement
+      focusedElement(this.menu.ownerDocument) as HTMLElement
     );
     // From the menu itself, ArrowUp goes to the last entry.
     const from = at < 0 && event.key === "ArrowUp" ? 0 : at;

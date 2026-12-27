@@ -62,6 +62,33 @@ describe("createQueryEmitter", () => {
     abortFirst();
   });
 
+  it("absorbs the rejection of a request it cancelled, and no other", async () => {
+    const unhandled: unknown[] = [];
+    const own = process.listeners("unhandledRejection");
+    process.removeAllListeners("unhandledRejection");
+    process.on("unhandledRejection", (reason) => unhandled.push(reason));
+    try {
+      const emitter = createQueryEmitter();
+      const failed = new Error("The server said no");
+      emitter.emit(
+        (_query, { signal }) =>
+          new Promise((_resolve, reject) => {
+            signal.addEventListener("abort", () => {
+              reject(new DOMException("Cancelled", "AbortError"));
+            });
+          }),
+        baseQuery,
+        "a"
+      );
+      emitter.emit(() => Promise.reject(failed), baseQuery, "b");
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(unhandled).toEqual([failed]);
+    } finally {
+      process.removeAllListeners("unhandledRejection");
+      for (const listener of own) process.on("unhandledRejection", listener);
+    }
+  });
+
   it("sends only a key it has not seen, and records keys even without a listener", () => {
     const listener = vi.fn();
     const emitter = createQueryEmitter("mount");

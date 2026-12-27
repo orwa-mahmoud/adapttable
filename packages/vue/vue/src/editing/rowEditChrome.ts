@@ -1,6 +1,7 @@
 import { type DisplayValue } from "@adapttable/core";
 import {
   type BatchEditBarProps as CoreBatchEditBarProps,
+  focusedElement,
   resolveFeatureLabels,
   type RowEditActionsProps as CoreRowEditActionsProps,
 } from "@adapttable/core/binding";
@@ -66,7 +67,7 @@ export function RowEditActionsChrome<TRow>(
       onClick: (event) => {
         event.stopPropagation();
         if (disabled) return;
-        keepRowFocus(document.activeElement);
+        keepRowFocus(focusedElement());
         run();
       },
     });

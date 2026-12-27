@@ -90,6 +90,7 @@ export function injectFindShortcut(options: {
       const scope = createFindShortcutScope({
         contains: (target) =>
           target instanceof Node && options.root()?.contains(target) === true,
+        root: options.root,
         openBar,
       });
       onCleanup(listenForFindShortcut(document, scope));

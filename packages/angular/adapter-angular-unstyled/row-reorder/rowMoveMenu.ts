@@ -49,7 +49,7 @@ const REORDER_BUTTON = {
       data-adapttable-part="row-move-menu"
       [adaptFloatingDetails]="list"
       [place]="place"
-      (toggle)="$any($event.target).open && keys.focusFirst()"
+      (toggle)="$any($event.target).open ? keys.focusFirst() : undefined"
       style="display: inline-block; position: relative"
     >
       <summary

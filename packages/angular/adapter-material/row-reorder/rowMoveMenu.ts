@@ -62,6 +62,7 @@ const REORDER_BUTTON = {
         (click)="toggle()"
         #trigger
         [attr.aria-label]="p.label"
+        aria-haspopup="menu"
         data-adapttable-part="row-move-menu-trigger"
         [style]="triggerStyle"
       >

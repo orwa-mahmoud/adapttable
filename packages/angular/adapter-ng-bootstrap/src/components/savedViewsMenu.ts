@@ -35,6 +35,7 @@ import {
 } from "@ng-bootstrap/ng-bootstrap/dropdown";
 
 import { bootstrapPopperOptions } from "./bootstrapPositioning";
+import { closeOnKeyboardClick } from "./keyboardClick";
 
 /**
  * The saved-views toolbar control.
@@ -208,6 +209,17 @@ export class AdaptSavedViewsMenu implements OnInit {
   private readonly nameInput =
     viewChild<ElementRef<HTMLInputElement>>("nameInput");
   private readonly dropdown = viewChild(NgbDropdown);
+  private readonly root = viewChild<ElementRef<HTMLElement>>("root");
+
+  constructor() {
+    closeOnKeyboardClick(
+      this.menuOpen,
+      () => [this.root()?.nativeElement],
+      () => {
+        this.dropdown()?.close();
+      }
+    );
+  }
   private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
   protected readonly popover = {
     open: this.menuOpen.asReadonly(),

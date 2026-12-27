@@ -1,4 +1,7 @@
-import type { createMenuNavigation } from "@adapttable/core/binding";
+import {
+  type createMenuNavigation,
+  focusedElement,
+} from "@adapttable/core/binding";
 
 /**
  * The keys of an assistant's shortcuts menu drawn in a kit's own surface:
@@ -28,7 +31,7 @@ export function shortcutsKeydown(
       label: item.textContent ?? "",
       disabled: item.matches(":disabled"),
     })),
-    targets.indexOf(panel.ownerDocument.activeElement)
+    targets.indexOf(focusedElement(panel.ownerDocument))
   );
   if (!action) return;
   if (action.kind !== "close" || action.key !== "Tab") event.preventDefault();

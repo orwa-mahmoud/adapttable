@@ -6,8 +6,8 @@
  */
 import { type Shortcut } from "@adapttable/core";
 import {
-  createShortcutHandler,
   DEFAULT_SHORTCUTS,
+  listenForShortcuts,
 } from "@adapttable/core/binding";
 import {
   assertInInjectionContext,
@@ -40,6 +40,11 @@ export interface UseShortcutsOptions {
    * focus is on the table, in its toolbar, or nowhere in particular.
    */
   readonly target?: () => EventTarget | null;
+  /**
+   * The table's root. With it, one table of a page answers a shortcut: the one
+   * the focus is in, else the first.
+   */
+  readonly root?: () => Element | null;
 }
 
 /**
@@ -63,15 +68,14 @@ export function injectShortcuts(
       const shortcuts = current.shortcuts ?? DEFAULT_SHORTCUTS;
       if (!onBrowser(resolved) || !current.enabled || shortcuts.length === 0)
         return;
-      const handle = createShortcutHandler(shortcuts, current.onCommand);
-      const node = current.target?.() ?? document;
-      const onKeyDown = (event: Event) => {
-        if (event instanceof KeyboardEvent) handle(event);
-      };
-      node.addEventListener("keydown", onKeyDown);
-      onCleanup(() => {
-        node.removeEventListener("keydown", onKeyDown);
-      });
+      onCleanup(
+        listenForShortcuts(
+          current.target?.() ?? document,
+          shortcuts,
+          current.onCommand,
+          current.root
+        )
+      );
     },
     { injector: resolved }
   );

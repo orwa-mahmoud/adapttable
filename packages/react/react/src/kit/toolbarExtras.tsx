@@ -10,7 +10,7 @@
  * own surface shows a long export's progress.
  */
 
-import { controlName } from "@adapttable/core/binding";
+import { controlName, focusedElement } from "@adapttable/core/binding";
 import {
   type ComponentType,
   type ReactElement,
@@ -108,7 +108,7 @@ function useFocusWhileBusy(busy: boolean): () => void {
       button.focus();
   }, [busy]);
   return () => {
-    pressed.current = document.activeElement;
+    pressed.current = focusedElement();
   };
 }
 
@@ -187,7 +187,7 @@ export function createPrintButton(
         data-adapttable-part="print-button"
         onClick={() => {
           // Printing goes through a frame that takes the focus and leaves.
-          const pressed = document.activeElement;
+          const pressed = focusedElement();
           onPrint();
           if (pressed instanceof HTMLElement) returnFocus({ current: pressed });
         }}

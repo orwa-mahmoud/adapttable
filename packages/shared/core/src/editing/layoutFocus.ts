@@ -1,3 +1,5 @@
+import { focusedElement } from "../a11y/focusedElement";
+
 const pendingRoots = /* @__PURE__ */ new WeakSet<Element>();
 
 const EDITOR = '[data-adapttable-part="edit-cell-editor"]';
@@ -15,7 +17,7 @@ const INPUTS =
  */
 export function preserveEditorFocusOnLayoutChange(): void {
   if (typeof document === "undefined") return;
-  const active = document.activeElement;
+  const active = focusedElement();
   if (!(active instanceof HTMLElement)) return;
   const editor = active.closest(EDITOR);
   const root = active.closest(ROOT);
@@ -41,7 +43,7 @@ export function preserveEditorFocusOnLayoutChange(): void {
     view.requestAnimationFrame(() => {
       pendingRoots.delete(root);
       if (active.isConnected || !root.isConnected) return;
-      const focused = active.ownerDocument.activeElement;
+      const focused = focusedElement(active.ownerDocument);
       if (
         focused &&
         focused !== active.ownerDocument.body &&

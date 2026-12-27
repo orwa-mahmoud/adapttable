@@ -6,6 +6,7 @@
  * letter belongs to the find box. Rows arriving move nothing, since nobody
  * walked.
  */
+import { focusedElement } from "../a11y/focusedElement";
 import { type CellRange, singleCellRange } from "../focus/cellRange";
 import { type GridCell, sameGridCell } from "../focus/gridFocus";
 import type { FindInTableState } from "./findBarContract";
@@ -36,9 +37,7 @@ export interface FindFocusGrid {
 
 /** Whether nothing on the page holds focus, as after its element left. */
 function focusIsLost(): boolean {
-  return (
-    typeof document !== "undefined" && document.activeElement === document.body
-  );
+  return typeof document !== "undefined" && focusedElement() === document.body;
 }
 
 /**

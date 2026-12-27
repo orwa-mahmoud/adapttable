@@ -694,3 +694,13 @@
   margin-block-start: 0.25rem;
   overflow-wrap: anywhere;
 }
+
+.adapttable-vuetify-sort-hint {
+  opacity: 0;
+}
+:is(button, .v-btn):is(:hover, :focus-visible)
+  > *
+  > .adapttable-vuetify-sort-hint,
+:is(button, .v-btn):is(:hover, :focus-visible) > .adapttable-vuetify-sort-hint {
+  opacity: 0.5;
+}

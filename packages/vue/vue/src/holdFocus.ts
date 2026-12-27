@@ -7,10 +7,12 @@
  * The host may write in its own time, so the press is held until the focus is
  * lost and found again, or until the reader goes elsewhere.
  */
-import { focusAfterRemoval } from "@adapttable/core/binding";
+import {
+  focusAfterRemoval,
+  focusedElement,
+  ownElements,
+} from "@adapttable/core/binding";
 import { nextTick } from "vue";
-
-import { ownElements } from "./ownElements";
 
 const part = (name: string): string => `[data-adapttable-part="${name}"]`;
 const OFF = ':disabled,[aria-disabled="true"]';
@@ -31,7 +33,8 @@ let release: (() => void) | undefined;
 
 /** Whether `held` no longer has the focus, and nothing else does. */
 function isLost(held: Element): boolean {
-  const { activeElement, body } = held.ownerDocument;
+  const { body } = held.ownerDocument;
+  const activeElement = focusedElement(held.ownerDocument);
   return (
     activeElement === null ||
     activeElement === body ||
@@ -110,7 +113,7 @@ const SURFACE = `dialog,[role="dialog"],${TABLE}`;
 function take(control: HTMLElement | undefined): boolean {
   if (!control || control.matches(OFF)) return false;
   control.focus();
-  return control.ownerDocument.activeElement === control;
+  return focusedElement(control.ownerDocument) === control;
 }
 
 /**
@@ -123,7 +126,7 @@ function take(control: HTMLElement | undefined): boolean {
  *   back to it.
  */
 export function holdFocusInPlace(kind: string, waits = false): void {
-  const held = document.activeElement;
+  const held = focusedElement();
   if (!held) return;
   const surface = held.closest(SURFACE) ?? document.body;
   const own = held.closest(part(kind));
@@ -152,7 +155,7 @@ export function holdFocusInPlace(kind: string, waits = false): void {
  * @param step - Which way the item moves.
  */
 export function holdMovedFocus(kind: string, list: string, step: -1 | 1): void {
-  const held = document.activeElement;
+  const held = focusedElement();
   const item = held?.closest(part(kind));
   const around = item?.closest(part(list));
   if (!held || !item || !around) return;
@@ -181,7 +184,7 @@ export function holdFocusInPanel(
   kinds: readonly string[],
   otherwise: string
 ): void {
-  const held = document.activeElement;
+  const held = focusedElement();
   if (!held || !panel.contains(held)) return;
   const controls = (kind: string) =>
     [...panel.querySelectorAll<HTMLElement>(part(kind))].flatMap((place) =>
@@ -209,7 +212,7 @@ export function holdFocusInPanel(
 
 /** Hold a press that may turn its button off for `other` beside it. */
 export function holdFocusBeside(other: string): void {
-  const held = document.activeElement;
+  const held = focusedElement();
   const table = held?.closest(TABLE);
   holdFocus(held, () => focusIn(table, [part(other)]));
 }
@@ -223,7 +226,7 @@ export function holdFocusBeside(other: string): void {
  * @param places - Selectors to go to once it is gone, best first.
  */
 export function rememberFocusUntilGone(places: readonly string[]): () => void {
-  const held = document.activeElement;
+  const held = focusedElement();
   const table = held?.closest(TABLE);
   return () => {
     holdFocus(
@@ -252,7 +255,7 @@ const idOf = (row: Element | null | undefined) =>
  * @param controls - The parts of the row to go to when it turns off.
  */
 export function holdRowFocus(controls: readonly string[]): void {
-  const held = document.activeElement;
+  const held = focusedElement();
   const id = idOf(held?.closest("[data-row-id]"));
   const table = held?.closest(TABLE) ?? null;
   holdFocus(held, () => {
@@ -270,7 +273,7 @@ const MENU = /* @__PURE__ */ part("row-actions-trigger");
  * also where a closing menu returns the focus.
  */
 function actionControl(): Element | null {
-  const held = document.activeElement;
+  const held = focusedElement();
   const opener =
     held?.closest(MENU) ??
     held?.closest("[data-row-id]")?.querySelector(MENU) ??
@@ -344,7 +347,8 @@ export function rememberRowAction(): () => void {
  *   with it, the focus goes to the same control of the row now in its place.
  */
 export function rememberHeldRow(table: Element): () => void {
-  const { activeElement: active, body } = table.ownerDocument;
+  const { body } = table.ownerDocument;
+  const active = focusedElement(table.ownerDocument);
   if (!active || active === body) return () => undefined;
   const held = table.contains(active) ? active : actionControl();
   // The place of a focused cell is the grid's own to fill.

@@ -15,6 +15,7 @@ import type { ColumnMetadata } from "../contracts/columns";
 import { exportCellValue } from "../export/cellValue";
 import { cellText } from "../export/csv";
 import type { CellRange } from "./cellRange";
+import type { GridCell } from "./gridFocus";
 import { loadedRangeBounds } from "./loadedRange";
 
 /**
@@ -33,6 +34,8 @@ export interface ClipboardRangeOptions<TRow> {
   firstRowIndex?: number;
   /** Include a header row naming each column. Defaults to `false`. */
   headers?: boolean;
+  /** Whether a merged cell covers an address. Such a cell is copied empty. */
+  isCoveredCell?: (cell: GridCell) => boolean;
 }
 
 /** A tab or a newline inside a cell would end the field or the row. */
@@ -56,7 +59,14 @@ function escapeCell(text: string): string {
 export function clipboardRangeText<TRow>(
   options: ClipboardRangeOptions<TRow>
 ): string {
-  const { range, rows, columns, firstRowIndex = 0, headers = false } = options;
+  const {
+    range,
+    rows,
+    columns,
+    firstRowIndex = 0,
+    headers = false,
+    isCoveredCell,
+  } = options;
   const bounds = loadedRangeBounds(
     range,
     rows.length,
@@ -86,7 +96,14 @@ export function clipboardRangeText<TRow>(
     if (row === undefined) continue;
     lines.push(
       cols
-        .map((column) => escapeCell(cellText(exportCellValue(row, column))))
+        .map((column, at) =>
+          isCoveredCell?.({
+            row: index + firstRowIndex,
+            col: bounds.fromCol + at,
+          })
+            ? ""
+            : escapeCell(cellText(exportCellValue(row, column)))
+        )
         .join("\t")
     );
   }

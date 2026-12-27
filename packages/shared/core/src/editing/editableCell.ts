@@ -8,6 +8,7 @@
  * `editableCellController` per cell; it renders what the controller
  * returns and wires its handlers. Nothing here renders.
  */
+import { focusedElement } from "../a11y/focusedElement";
 import type { FeatureHostState } from "../features/currentHost";
 import { isComposingKey } from "../utils/composingKey";
 import type { BatchEditingState } from "./batchEditing";
@@ -779,7 +780,7 @@ export function focusEditorOnMount(node: { focus: () => void } | null): void {
   const element = editorRefElement(node);
   if (element) {
     const root = element.closest('[data-adapttable-part="root"]');
-    const active = element.ownerDocument.activeElement;
+    const active = focusedElement(element.ownerDocument);
     // Remounting a row must not take focus from an explicit layout chooser.
     if (
       root &&

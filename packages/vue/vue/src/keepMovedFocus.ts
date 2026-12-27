@@ -3,7 +3,7 @@
  * element out and putting it back in, which takes the focus off it. A row that
  * leaves the data takes the focus with it.
  */
-import { holdFocusThroughMove } from "@adapttable/core/binding";
+import { focusedElement, holdFocusThroughMove } from "@adapttable/core/binding";
 import { type ShallowRef, watch } from "vue";
 
 import { BODY_ENTRY, rememberHeldRow } from "./holdFocus";
@@ -29,7 +29,7 @@ export function useKeptMovedFocus(
     const table = root.value;
     if (!table) return;
     const goOn = rememberHeldRow(table);
-    const held = table.ownerDocument.activeElement;
+    const held = focusedElement(table.ownerDocument);
     const restore =
       held instanceof HTMLElement &&
       table.contains(held) &&

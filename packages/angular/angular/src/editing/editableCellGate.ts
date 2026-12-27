@@ -41,6 +41,7 @@ import {
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
+import { drawNow } from "../hooks/drawNow";
 import {
   AdaptCellEditorOutlet,
   type CustomEditorMoves,
@@ -294,7 +295,7 @@ export class AdaptEditableCellGate<TRow> {
    */
   private open(ctrl: { readonly begin: () => void }): void {
     ctrl.begin();
-    this.app.tick();
+    drawNow(this.app);
   }
 
   protected readonly activateProps = computed((): EditableCellActivateProps => {
@@ -365,7 +366,7 @@ export class AdaptEditableCellGate<TRow> {
           }
           ctrl.onEditorKeyDown(event);
           // Tab opened the next cell: its first letter may already be on its way.
-          if (event.key === "Tab") this.app.tick();
+          if (event.key === "Tab") drawNow(this.app);
         },
         commitOnBlur: ctrl.commitOnBlur,
         editor: ctrl.editor!,
