@@ -40,7 +40,10 @@ export function menuPopover(
   effect(
     (onCleanup) => {
       if (!open()) return;
+      // A press, or a click of the keyboard's that no press comes before:
+      // another menu opened by Enter takes this one's place.
       const onDown = (event: MouseEvent): void => {
+        if (!(event.target as Node).isConnected) return;
         if (
           elements.root()?.contains(event.target as Node) ||
           elements.panel()?.contains(event.target as Node)
@@ -49,14 +52,21 @@ export function menuPopover(
         close();
       };
       const onKey = (event: KeyboardEvent): void => {
-        if (event.key !== "Escape" || isComposingKey(event)) return;
+        if (
+          event.key !== "Escape" ||
+          event.defaultPrevented ||
+          isComposingKey(event)
+        )
+          return;
         close();
         elements.trigger()?.focus();
       };
       document.addEventListener("mousedown", onDown);
+      document.addEventListener("click", onDown);
       document.addEventListener("keydown", onKey);
       onCleanup(() => {
         document.removeEventListener("mousedown", onDown);
+        document.removeEventListener("click", onDown);
         document.removeEventListener("keydown", onKey);
       });
     },

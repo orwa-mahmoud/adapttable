@@ -117,6 +117,54 @@ function focusBeside(
   places.some(([around, at]) => around.isConnected && focusPlace(around, at));
 }
 
+/** Where the focus was, and what stands in for it should that be gone. */
+export interface FocusOrigin {
+  /** What held the focus. */
+  readonly element: HTMLElement;
+  /** Its place in each part of the page around it. */
+  readonly places: ReturnType<typeof placesOf>;
+  /** The button of the open panel it was in. */
+  readonly trigger: HTMLElement | null;
+}
+
+/** Remember what holds the focus as something opens over it. */
+export function focusOrigin(): FocusOrigin | undefined {
+  const element = document.activeElement;
+  if (!(element instanceof HTMLElement) || element === document.body)
+    return undefined;
+  const panel = element.closest('[role="dialog"],[role="menu"]');
+  return {
+    element,
+    places: placesOf(element),
+    // Not in a dialog of the page that holds the whole table.
+    trigger:
+      panel && !panel.querySelector(partSelector("root"))
+        ? document.querySelector<HTMLElement>(
+            '[aria-haspopup][aria-expanded="true"]'
+          )
+        : null,
+  };
+}
+
+/**
+ * Take the focus back to where it was. An editor or a panel may have closed
+ * as it lost the focus: then its cell, or the panel's button, takes it.
+ *
+ * @param origin - What {@link focusOrigin} remembered.
+ */
+export function returnFocus({ element, places, trigger }: FocusOrigin): void {
+  if (element.isConnected) {
+    element.focus();
+    return;
+  }
+  // What closes is still drawn, and still holds the focus.
+  queueMicrotask(() => {
+    if (isHeld()) return;
+    if (trigger?.isConnected) trigger.focus();
+    else focusBeside(element, places);
+  });
+}
+
 /**
  * Keep the keyboard beside a button that disables itself or makes room when it
  * is pressed: "undo" on the last change, "clear all" once nothing is filtered,

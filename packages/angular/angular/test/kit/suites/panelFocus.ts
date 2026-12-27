@@ -22,7 +22,10 @@ export function panelFocusTests(
   const { Table: AdaptDataTable, kitSelector } = kit;
   const {
     columnMenu,
+    commandPalette,
+    editing,
     filters,
+    findInTable,
     groupingPanel,
     headerFilters,
     rowReorder,
@@ -40,7 +43,7 @@ export function panelFocusTests(
       { id: "3", name: "Cy", team: "Web" },
     ];
     const COLUMNS: ColumnDef<Row>[] = [
-      { key: "name", header: "Name" },
+      { key: "name", header: "Name", editable: true },
       { key: "team", header: "Team", groupable: true },
     ];
     const FILTERS = [{ key: "name", type: "text", label: "Name" }] as const;
@@ -124,6 +127,87 @@ export function panelFocusTests(
           );
           await press(trigger);
         }
+      });
+
+      it("shows one toolbar panel at a time to a keyboard, and one Escape closes it", async () => {
+        const press = await mount([
+          columnMenu(),
+          savedViews({ storageKey: "views" }),
+          filters([...FILTERS]),
+        ]);
+        const [columns, views, filter] = [
+          "column-menu-button",
+          "views-button",
+          "filters-button",
+        ].map((name) => all(name)[0]!);
+        const opened = () =>
+          [columns, views, filter].filter(
+            (button) => button?.getAttribute("aria-expanded") === "true"
+          );
+        // Enter on a button clicks it with no press before.
+        for (const button of [columns, views, filter, columns, filter, views]) {
+          await press(button!);
+          await vi.waitFor(() => {
+            expect(opened()).toEqual([button]);
+          });
+        }
+        walk("Escape");
+        await vi.waitFor(() => {
+          expect(opened()).toEqual([]);
+          expect(focused()).toBe(views);
+        });
+      });
+
+      /** Open what a shortcut opens, and leave it again by Escape. */
+      async function visit(key: string, field: string) {
+        focused().dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key,
+            ctrlKey: true,
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+        await vi.waitFor(() => {
+          expect(all(field)).toHaveLength(1);
+        });
+        all(field)[0]!.focus();
+        walk("Escape");
+        await vi.waitFor(() => {
+          expect(all(field)).toHaveLength(0);
+        });
+      }
+
+      it("goes back to the cell whose editor find was opened from", async () => {
+        await mount([editing<Row>(() => undefined), findInTable()]);
+        const row = document.querySelector('[data-row-id="2"]')!;
+        all("edit-cell-activate", row)[0]!.dispatchEvent(
+          new MouseEvent("dblclick", { bubbles: true })
+        );
+        await vi.waitFor(() => {
+          expect(all("edit-cell-editor", row)).toHaveLength(1);
+        });
+        all("edit-cell-editor", row)[0]!.focus();
+        await visit("f", "find-input");
+        await vi.waitFor(() => {
+          expect(row.contains(focused())).toBe(true);
+        });
+      });
+
+      it("goes back to the panel the command palette was opened over, or to its button", async () => {
+        const press = await mount([
+          columnMenu(),
+          commandPalette({ button: true }),
+        ]);
+        const button = all("column-menu-button")[0]!;
+        await press(button);
+        await reached(button, "column-menu-panel");
+        all("column-menu-search")[0]!.focus();
+        await visit("k", "command-input");
+        await vi.waitFor(() => {
+          const [panel] = all("column-menu-panel");
+          expect(focused() === button || panel?.contains(focused())).toBe(true);
+        });
       });
 
       it("reaches a header filter from its funnel", async () => {

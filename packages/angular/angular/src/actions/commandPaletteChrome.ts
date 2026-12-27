@@ -41,6 +41,7 @@ import {
 import { AdaptAttrs } from "../attrs";
 import { AdaptControl } from "../control";
 import { AdaptComposingKeys } from "../focus/composingKeys";
+import { type FocusOrigin, focusOrigin, returnFocus } from "../focus/focusNear";
 import { onBrowser } from "../hooks/platform";
 
 const ACTION_GROUPS = [ACTION_LABELS] as const;
@@ -130,7 +131,7 @@ export class AdaptCommandPaletteChrome {
       className: this.className(),
     };
   });
-  private opener: HTMLElement | null = null;
+  private opener: FocusOrigin | undefined;
   /** The listbox id the input points at. */
   readonly listId = `command-list-${String(++nextListId)}`;
 
@@ -205,6 +206,8 @@ export class AdaptCommandPaletteChrome {
     effect((onCleanup) => {
       if (!this.browser || !this.open()) return;
       this.list.reset();
+      // Before the kit's dialog is drawn, which may take the focus itself.
+      this.opener ??= focusOrigin();
       const onDown = (event: PointerEvent) => {
         const node = this.surfaceBounds();
         if (node && !node.contains(event.target as Node)) this.onClose()();
@@ -213,8 +216,8 @@ export class AdaptCommandPaletteChrome {
       onCleanup(() => {
         document.removeEventListener("pointerdown", onDown);
         const back = this.opener;
-        this.opener = null;
-        back?.focus();
+        this.opener = undefined;
+        if (back) returnFocus(back);
       });
     });
   }
@@ -288,10 +291,7 @@ export class AdaptCommandPaletteChrome {
   /** Focus the input when it arrives, and remember who opened the palette. */
   private focusInput(element: HTMLInputElement | null): void {
     if (!this.browser || !element) return;
-    this.opener ??=
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
+    this.opener ??= focusOrigin();
     element.focus();
   }
 }
