@@ -51,6 +51,7 @@ import {
   tableFeaturesOf,
   type TableQueryHandler,
   UNDO_REDO_TOOLBAR_STATE,
+  type UndoRedoToolbar,
   type UrlStateAdapter,
   type ViewsAttachInput,
   type ViewsRuntime,
@@ -189,7 +190,7 @@ import type {
   FiltersView,
   filtersViewFor,
 } from "../filters/tableFilters";
-import { keepingBusyFocus } from "../focus/focusNear";
+import { keepFocusBeside, keepingBusyFocus } from "../focus/focusNear";
 import { keepingPrintFocus } from "../focus/printFocus";
 import { onBrowser } from "../hooks/platform";
 import { staggerMounted } from "../motion/mountStagger";
@@ -342,6 +343,27 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
 /** The print listener the row window publishes beside its virtualizers. */
 interface WindowPrint {
   readonly observePrint?: typeof observeTablePrint;
+}
+
+/**
+ * The undo and redo buttons' state, keeping the focus beside a button whose
+ * press uses up the last change and so disables it.
+ */
+function keepingUndoFocus(
+  toolbar: Signal<UndoRedoToolbar> | undefined,
+  injector: Injector
+): Signal<UndoRedoToolbar> | undefined {
+  const pressed = (run: (() => void) | undefined) =>
+    run &&
+    (() => {
+      keepFocusBeside(injector);
+      run();
+    });
+  return derived(toolbar, (state) => ({
+    ...state,
+    onUndo: pressed(state.onUndo),
+    onRedo: pressed(state.onRedo),
+  }));
 }
 
 /** What the export button reads. The button is disabled while an export runs. */
@@ -2156,14 +2178,15 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         table.labels()
       )
     );
-    const undoRedoToolbar =
+    const undoRedoToolbar = keepingUndoFocus(
       history &&
-      editHistoryCode?.wiring?.toolbarFor<TRow>(
-        history,
-        featureOptions.undoRedoButtons === true,
-        table.labels,
-        this.injector
-      );
+        editHistoryCode?.wiring?.toolbarFor<TRow>(
+          history,
+          featureOptions.undoRedoButtons === true,
+          table.labels
+        ),
+      this.injector
+    );
     const columnMenuToolbar =
       table.featureOptions.enableColumnMenu === true
         ? computed(() => (table.isMobile() ? undefined : columnMenuProps()))

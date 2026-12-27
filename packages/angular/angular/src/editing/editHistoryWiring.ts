@@ -10,7 +10,6 @@ import { computed, type Injector, type Signal } from "@angular/core";
 
 import type { DataTable } from "../dataTable";
 import type { EditHistoryImplementation } from "../featureImplementations";
-import { keepFocusBeside } from "../focus/focusNear";
 import type { UndoRedoToolbar } from "../layout/toolbarState";
 import type { EditHistoryOptions, injectEditHistory } from "./editHistory";
 import type {
@@ -50,8 +49,7 @@ export interface EditHistoryWiring {
   readonly toolbarFor: <TRow>(
     history: ReturnType<typeof injectEditHistory<TRow>>,
     wanted: boolean,
-    labels: Signal<Required<TableLabels>>,
-    injector: Injector
+    labels: Signal<Required<TableLabels>>
   ) => Signal<UndoRedoToolbar>;
 }
 
@@ -127,25 +125,12 @@ function recordedOptions<TRow>(
 function toolbarFor<TRow>(
   history: TableHistory<TRow>,
   wanted: boolean,
-  labels: Signal<Required<TableLabels>>,
-  injector: Injector
+  labels: Signal<Required<TableLabels>>
 ): Signal<UndoRedoToolbar> {
-  // The press that uses up the last change disables its own button.
-  const pressed = (run: (() => void) | undefined) =>
-    run &&
-    (() => {
-      keepFocusBeside(injector);
-      run();
-    });
-  return computed(() => {
-    const props = undoRedoToolbarProps(wanted, history().history, labels());
-    return {
-      ...props,
-      onUndo: pressed(props.onUndo),
-      onRedo: pressed(props.onRedo),
-      labels: labels(),
-    };
-  });
+  return computed(() => ({
+    ...undoRedoToolbarProps(wanted, history().history, labels()),
+    labels: labels(),
+  }));
 }
 
 /** Joins an edit history to a table. */
