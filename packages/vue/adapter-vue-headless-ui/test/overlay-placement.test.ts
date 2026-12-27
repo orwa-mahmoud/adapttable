@@ -24,7 +24,7 @@ describe("a panel beside its button", () => {
     expect(place(100, "ltr").top).toBe("124px");
     const above = place(700, "ltr", 300);
     expect(above.top).toBe("396px");
-    expect(above.maxBlockSize).toBe("560px");
+    expect(above.maxHeight).toBe("560px");
   });
 
   it("is held to the edge its direction starts at", () => {
