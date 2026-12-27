@@ -261,6 +261,16 @@ export function createServerSourceWith<TRow>(
   /** The answer whose token the last commit put on the trail. */
   let recorded: RecordedAnswer | undefined;
 
+  /** The host's total as last committed, and whether it counted the query. */
+  let counted:
+    | {
+        readonly trailKey: string;
+        readonly rows: readonly TRow[];
+        readonly total: number;
+        readonly current: boolean;
+      }
+    | undefined;
+
   function update(
     config: ServerSourceConfig<TRow>,
     view: ServerSourceViewState
@@ -367,6 +377,24 @@ export function createServerSourceWith<TRow>(
   }
 
   /**
+   * Whether the host's total counts the query now asked. After a new search,
+   * filter or sort it still counts the one before, until the host reports the
+   * request or hands over another answer: limiting the page by it would send a
+   * reader who goes back to page 3 of a longer list to page 1.
+   */
+  function countIsCurrent({
+    config: { rows, total, loading },
+    trailKey,
+  }: Latest<TRow>): boolean {
+    const moved = counted !== undefined && counted.trailKey !== trailKey;
+    const answered =
+      loading === true || counted?.rows !== rows || counted.total !== total;
+    const current = answered || (!moved && counted?.current === true);
+    counted = { trailKey, rows, total, current };
+    return current;
+  }
+
+  /**
    * Put the answer on screen on the trail: "next" sends the token it handed
    * over, and "back" retraces it. A commit does it, and so does a page move,
    * which can arrive before the first commit when it waited for this source.
@@ -417,8 +445,9 @@ export function createServerSourceWith<TRow>(
     // the total is known and nothing is in flight, so `?page=999` heals to
     // the last real page. Cursor mode has no offset arithmetic to clamp
     // against — the trail gates which pages are reachable.
+    const countKnown = countIsCurrent(latest);
     const lastPage =
-      cursorMode || loading
+      cursorMode || loading || !countKnown
         ? undefined
         : clampedPage(view.page, view.limit, config.total);
     if (lastPage !== undefined) view.setPage(lastPage);

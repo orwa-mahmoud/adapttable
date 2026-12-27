@@ -683,6 +683,35 @@ export function nextEditableCell<TRow>(options: {
   return stepEditableCell({ ...options, direction: 1 });
 }
 
+/** What a commit resolves to. */
+interface ResolvedCommit<TRow> {
+  readonly row: TRow;
+  readonly column: EditableColumnLike<TRow>;
+  /** The draft as its editor parses it, which a validator judges. */
+  readonly value: unknown;
+  /** What the host gets: the value it stored, when the draft still shows it. */
+  readonly sent: unknown;
+}
+
+/**
+ * The value a row holds, while the draft is still the text it opened with. An
+ * editor shows less than some values hold: a day of a date and time, and
+ * nothing for `null`. Parsed back, an untouched cell would lose the rest.
+ */
+function untouchedValue<TRow>(
+  row: TRow,
+  column: EditableColumnLike<TRow>,
+  draft: string,
+  host: FeatureHostState | undefined
+): { readonly value: unknown } | undefined {
+  if (column.parseValue) return undefined;
+  const value = getPath(row, column.key);
+  return value !== undefined &&
+    draft === readEditableCellValue(row, column, host)
+    ? { value }
+    : undefined;
+}
+
 /**
  * The row, the column and the parsed value a commit resolves to.
  *
@@ -691,8 +720,9 @@ export function nextEditableCell<TRow>(options: {
  *
  * @typeParam TRow - The row type.
  * @param options - The commit and the page it addresses.
- * @returns The resolved triple, or `null` for a stale commit whose row or
- * column has since left the page.
+ * @returns The row, the column, the parsed value a validator judges and the
+ * value the host gets, or `null` for a stale commit whose row or column has
+ * since left the page.
  */
 export function resolveCommitValue<TRow>(options: {
   commit: CellEditCommit;
@@ -700,7 +730,7 @@ export function resolveCommitValue<TRow>(options: {
   columns: readonly EditableColumnLike<TRow>[];
   rowKey: (row: TRow) => string;
   featureHost?: FeatureHostState;
-}): { row: TRow; column: EditableColumnLike<TRow>; value: unknown } | null {
+}): ResolvedCommit<TRow> | null {
   const row = options.rows.find(
     (r) => options.rowKey(r) === options.commit.rowId
   );
@@ -714,7 +744,13 @@ export function resolveCommitValue<TRow>(options: {
     row,
     options.featureHost
   );
-  return { row, column, value };
+  const untouched = untouchedValue(
+    row,
+    column,
+    options.commit.draft,
+    options.featureHost
+  );
+  return { row, column, value, sent: untouched ? untouched.value : value };
 }
 
 /**
@@ -732,6 +768,6 @@ export function applyCellEditCommit<TRow>(options: {
 }): boolean {
   const resolved = resolveCommitValue(options);
   if (!resolved) return false;
-  options.onCellEdit(resolved.row, resolved.column.key, resolved.value);
+  options.onCellEdit(resolved.row, resolved.column.key, resolved.sent);
   return true;
 }

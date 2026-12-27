@@ -53,3 +53,10 @@ it("says so when nothing could take the focus", () => {
     focusAfterRemoval({ root: null, control: REMOVE, index: 0, otherwise: [] })
   ).toBe(false);
 });
+
+it("passes a wrapper Tab does not reach for the control inside it", () => {
+  const root = strip();
+  root.innerHTML = `<div data-remove tabindex="-1" id="cell"><button id="inner"></button></div>`;
+  focusAfterRemoval({ root, control: REMOVE, index: 0, otherwise: [] });
+  expect(focused()).toBe("inner");
+});

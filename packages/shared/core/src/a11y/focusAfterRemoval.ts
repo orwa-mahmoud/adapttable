@@ -5,7 +5,8 @@
  * from the top. A control that removes itself sends focus to the one that
  * took its place, else to somewhere close that is still there.
  */
-const CONTROLS = 'input:not([type="hidden"]),button,select,textarea,[tabindex]';
+const CONTROLS =
+  'input:not([type="hidden"]),button,select,textarea,[tabindex]:not([tabindex="-1"])';
 
 /** Whether a control cannot take focus where it stands. */
 function isHidden(target: HTMLElement): boolean {

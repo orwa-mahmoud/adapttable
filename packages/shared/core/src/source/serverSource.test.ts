@@ -275,6 +275,25 @@ describe("createServerSource", () => {
       expect(store.view.page).toBe(5);
     });
 
+    it("goes back to a page of the longer list before its answer is in", () => {
+      const source = createServerSource<Row>();
+      const store = viewStore({ page: 3, search: "" });
+      const few = rowsOf("x");
+      render(
+        source,
+        config({ rows: few, total: 1 }),
+        viewStore({ search: "x" })
+      );
+      // Back: the search is gone and page 3 is asked for, while the host still
+      // shows the one row of the search and reports no loading.
+      render(source, config({ rows: few, total: 1 }), store);
+      render(source, config({ rows: few, total: 1 }), store);
+      expect(store.view.page).toBe(3);
+      // The answer counts the query asked, so it limits the page again.
+      render(source, config({ rows: rowsOf("a", "b"), total: 4 }), store);
+      expect(store.view.page).toBe(2);
+    });
+
     it("leaves a page in range alone", () => {
       const setPage = vi.fn();
       const source = createServerSource<Row>();
