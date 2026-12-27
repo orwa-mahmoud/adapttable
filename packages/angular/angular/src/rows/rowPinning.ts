@@ -28,6 +28,7 @@ import {
   untracked,
 } from "@angular/core";
 
+import { keepFocusOnMovedRow } from "../focus/focusNear";
 import {
   fromStore,
   type MaybeSignal,
@@ -87,6 +88,7 @@ export function injectRowPinning<TRow>(
   // Every action hands the store the host's current value first, so a
   // controlled pin computes from what the host holds now.
   const commit = (rowId: string, side: RowPinSide | undefined): void => {
+    keepFocusOnMovedRow(rowId, injector);
     store.control({
       value: untracked(controlled),
       onChange: options.onPinnedRowIdsChange,

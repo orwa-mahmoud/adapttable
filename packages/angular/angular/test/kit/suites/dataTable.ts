@@ -199,6 +199,29 @@ export function dataTableTests(
         });
       }
 
+      it("keeps the focus in the pager from page to page", async () => {
+        const { parts, settle } = await mount();
+        const link = (name: string, text = "") =>
+          [
+            ...parts("footer")[0]!.querySelectorAll<HTMLElement>(
+              `[data-adapttable-part="${name}"]`
+            ),
+          ].find((item) => item.textContent.trim().includes(text))!;
+        const press = async (item: HTMLElement) => {
+          item.focus();
+          item.click();
+          await settle();
+        };
+        await press(link("page-number", "2"));
+        expect(document.activeElement).toBe(link("page-number", "2"));
+        await press(link("page-number", "1"));
+        expect(document.activeElement).toBe(link("page-number", "1"));
+        await press(link("page-number", "1"));
+        expect(document.activeElement).toBe(link("page-number", "1"));
+        await press(link("page-next"));
+        expect(parts("footer")[0]!.contains(document.activeElement)).toBe(true);
+      });
+
       it("draws nothing again while a file is dragged over a plain table", async () => {
         const { part, settle } = await mount();
         const rendered = vi.fn();
