@@ -107,6 +107,7 @@ export function shownStatesTests(
         features: [
           kit.sidePanel({
             open: "one",
+            onOpenChange: () => undefined,
             panels: ["one", "two"].map((key) => ({
               key,
               label: key,
