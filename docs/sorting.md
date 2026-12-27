@@ -89,6 +89,7 @@ export function People() {
 
 - A header click cycles the column inactive → ascending → descending → cleared. A click on a different column starts it ascending.
 - Frontend tier (`data` / `useFrontendData`): rows are compared by `sortValue`, falling back to `formatValue`, `exportValue`, then the key's data path. Numbers and booleans compare numerically, everything else by locale-aware string comparison; the sort is stable.
+- A column that shows a number as text through `formatValue`, such as `$1,200`, is compared by that text, so `$1,200` comes before `$90`. Give it `sortValue: (row) => row.price` to sort by the number; without one, a development warning names the column.
 - `null` / `undefined` / `NaN` always sort last — in both directions. A descending sort never flips the blanks to the top.
 - The sort is one list, `sortLevels`: one level for a single sort, several with `multiSort()` composed, empty for none. A table with [`urlState()`](./url-state.md) keeps it in the URL as `sort=name:asc,hiredAt:desc`. `defaults` apply only while the URL is silent; clearing a defaulted sort writes an empty `sort=` so it does not come back.
 - `multiSort()` adds shift-click (or shift-Enter): each shift-click adds the column to the chain or advances it (asc → desc → removed). The first shift-click keeps the current sort as level one, so click Name then shift-click Salary sorts Name → Salary. Chained headers expose a 1-based `data-sort-index` for the order badge. A plain click resets the chain back to a single sort.

@@ -230,8 +230,11 @@ export function useNextAdapter() {
 />
 ```
 
-`push` is opt-in throughout: the default is a replace, because a table's every
-keystroke is not a page anyone wants to walk back through.
+A table always replaces the address and never adds a step to the history, in
+React, Vue and Angular alike: a table's every keystroke is not a page anyone
+wants to walk back through. Back leaves the page, and a link or a Back that
+lands on another address of the table moves the table to it. An adapter of your
+own that calls its router with a push adds the steps you want.
 
 The adapter reports no external changes on purpose. A router re-renders its
 tree on navigation, so the hook holding the adapter runs again and reads the
