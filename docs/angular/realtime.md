@@ -77,14 +77,16 @@ or reconcile after a gap. Invalid default-format frames with no valid patches
 leave the row array unchanged. Validate incoming business values and permissions
 at your service boundary; do not let a feed grant new editing rights.
 
-The injector opens the feed as part of its reactive lifecycle. On an SSR route,
-enable a browser-only feed after client render when it should not connect on
-the server, while keeping the initial rows identical for hydration.
+The injector opens the feed as part of its reactive lifecycle, in the browser
+only. A server render opens no connection and its status stays `"idle"`, so keep
+the initial rows identical for hydration.
 
 ## Apply a patch without a stream
 
 `applyRowPatches`, `updateRow`, `insertRow`, `upsertRow`, `removeRow` and
-`rekeyRow` are neutral helpers from `@adapttable/core`. Apply them inside
+`rekeyRow` are neutral helpers from `@adapttable/core`; add that package to your
+application to import them. `applyRowPatches`, `updateRow` and `rekeyRow` also
+come from `@adapttable/angular`. Apply them inside
 `rows.update(...)` for a save response, timer or an existing host socket.
 Updates preserve untouched row objects and no-op patches preserve the array
 reference. Stable keys retain selection and expansion identity; an update to a
