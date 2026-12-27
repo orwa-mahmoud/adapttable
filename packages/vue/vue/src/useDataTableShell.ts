@@ -158,7 +158,7 @@ import {
   rowReorderingKey,
   rowReorderStateKey,
 } from "./specialized/contracts";
-import { useOptionFields, useScopeActivity } from "./store";
+import { followOptionFields, useScopeActivity } from "./store";
 import { TABLE_STORE, withTableStore } from "./tableStore";
 import { useTableModel } from "./useDataTable";
 import { FULLSCREEN_MODEL, SAVED_VIEWS_MODEL } from "./viewControls/contracts";
@@ -233,7 +233,9 @@ export function useDataTableShell<TRow>(
     >(patches.value, featureLabelsOf(declarations.value), options.value)
   );
   // Read option by option: a change to one option reaches its readers only.
-  const resolved = useOptionFields(() => composed.value);
+  const { fields: resolved, sync: syncOptions } = followOptionFields(
+    () => composed.value
+  );
   const localUrlAdapter = createMemoryAdapter();
   // Read from the options as a whole: a feature brings the adapter and the
   // key together, and one without the other is another table's place.
@@ -1198,6 +1200,7 @@ export function useDataTableShell<TRow>(
     rowInventory,
     // Features watch the options as one value: a new object on any change.
     options: computed(() => ({ ...resolved.value })),
+    syncOptions,
     filterRuntime,
     featureHost: registered,
     state,

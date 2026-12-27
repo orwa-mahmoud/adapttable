@@ -66,6 +66,8 @@ export function useFeatureLifecycle<TRow>(options: {
   readonly featureHost?: FeatureMountContext<TRow>["featureHost"];
   readonly filterRuntime: FeatureMountContext<TRow>["filterRuntime"];
   readonly options: FeatureMountContext<TRow>["options"];
+  /** Bring `options` up to date with the features declared now. */
+  readonly syncOptions?: () => void;
   readonly state: TableFeatureState;
   readonly active: Readonly<ShallowRef<boolean>>;
   readonly reconcile: () => void;
@@ -78,12 +80,13 @@ export function useFeatureLifecycle<TRow>(options: {
   let registered = new Map<string, Registered<TRow>>();
   let composed: readonly ComposedFeature<TRow>[] = [];
   let disposed = false;
+  const { syncOptions, ...context } = options;
   const contextFor = (
     latest: () => ComposedFeature<TRow>,
     scope: EffectScope,
     state: FeatureMountContext<TRow>["state"]
   ): FeatureMountContext<TRow> => ({
-    ...options,
+    ...context,
     registerViewStateFlush: (flush) => {
       onScopeDispose(options.registerViewStateFlush(flush));
     },
@@ -117,6 +120,9 @@ export function useFeatureLifecycle<TRow>(options: {
         );
     };
     try {
+      // A feature added to a table on screen mounts with its own options, once
+      // the features taken away with the last ones have gone.
+      syncOptions?.();
       scope.run(() => {
         cleanup =
           latest().mount?.(contextFor(latest, scope, state)) ?? undefined;
