@@ -832,5 +832,8 @@ export {
 export { featureStateKey, slotRender } from "@adapttable/core/binding";
 
 /* ── The pager kits draw, fed by the table or by injectPagination ── */
-export { pagesInAll } from "./source/pagesInAll";
-export { paginationSlots, resolveTableLabels } from "@adapttable/core/binding";
+export {
+  pagesInAll,
+  paginationSlots,
+  resolveTableLabels,
+} from "@adapttable/core/binding";

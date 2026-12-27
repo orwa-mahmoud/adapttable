@@ -48,7 +48,7 @@ export type {
   PaginationItem,
   PaginationSlot,
 } from "./pagination/paginationMath";
-export { paginationSlots } from "./pagination/paginationMath";
+export { pagesInAll, paginationSlots } from "./pagination/paginationMath";
 export {
   deserializePivot,
   deserializePivotState,

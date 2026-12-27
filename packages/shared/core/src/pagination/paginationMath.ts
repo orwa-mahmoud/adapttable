@@ -40,11 +40,38 @@ export function computePagination(input: {
   const total = Number.isFinite(input.total) ? Math.max(input.total, 0) : 0;
   const page = Number.isFinite(input.page) ? input.page : 1;
   const totalPages = Math.max(1, input.pageCount ?? Math.ceil(total / limit));
-  const pagesInAll = Math.max(totalPages, Math.ceil(total / limit));
   const safePage = Math.min(Math.max(page, 1), totalPages);
   const fromIndex = total === 0 ? 0 : (safePage - 1) * limit + 1;
   const toIndex = Math.min(safePage * limit, total);
-  return { totalPages, pagesInAll, safePage, fromIndex, toIndex };
+  return {
+    totalPages,
+    pagesInAll: pagesInAll({ limit, total, totalPages }),
+    safePage,
+    fromIndex,
+    toIndex,
+  };
+}
+
+/**
+ * Every page the rows fill, for "Page 2 of 28". A cursor source that counts
+ * its rows can still open only the pages it holds a token for: those are
+ * `totalPages`, which the page buttons offer.
+ *
+ * @param paging - The page size, the pages on offer and the rows, if counted.
+ * @returns The pages in all; at least `totalPages`.
+ *
+ * @public
+ */
+export function pagesInAll({
+  limit,
+  total = 0,
+  totalPages,
+}: {
+  readonly limit: number;
+  readonly total?: number | undefined;
+  readonly totalPages: number;
+}): number {
+  return Math.max(totalPages, Math.ceil(total / Math.max(limit, 1)));
 }
 
 /**

@@ -4,7 +4,11 @@
  * the same footer with the same kit controls, fed by props.
  */
 import type { TableLabels } from "@adapttable/core";
-import { keepPagerFocus, paginationSlots } from "@adapttable/core/binding";
+import {
+  keepPagerFocus,
+  pagesInAll,
+  paginationSlots,
+} from "@adapttable/core/binding";
 import { Fragment, h, type VNode, type VNodeChild } from "vue";
 
 import type { Attrs } from "../attrs";
@@ -134,12 +138,6 @@ export function renderPaginationFooter(
     else props.onPageChange(page + delta);
   };
   const sizes = props.pageSizeOptions;
-  // A cursor source opens the pages it holds a token for, and may still know
-  // how many all its rows fill.
-  const pagesInAll = Math.max(
-    pages,
-    Math.ceil((props.total ?? 0) / Math.max(props.limit, 1))
-  );
   const button = (attrs: Attrs, child: VNodeChild) =>
     controls.Button({ attrs, content: child });
   const footer = {
@@ -185,7 +183,17 @@ export function renderPaginationFooter(
         style: ROW_STYLE,
       },
       [
-        h("span", labels.pageOf({ page, total: pagesInAll })),
+        h(
+          "span",
+          labels.pageOf({
+            page,
+            total: pagesInAll({
+              limit: props.limit,
+              total: props.total,
+              totalPages: pages,
+            }),
+          })
+        ),
         button(
           {
             type: "button",
