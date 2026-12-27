@@ -283,16 +283,29 @@ describe("kitShortcuts", () => {
     assert.deepEqual(splats, ["/react/mui/* /react/demo/mui/:splat 301"]);
   });
 
-  it("uses a splat when only the kit guide sits at the short address", () => {
-    const { statics, splats } = kitShortcuts([
+  it("keeps the guide at a kit's short address and answers the demos beneath it", () => {
+    const routes = [
       "/vue/headless-ui/",
       "/vue/demo/headless-ui/",
       "/vue/demo/headless-ui/columns/",
-    ]);
+    ];
+    const { statics, splats } = kitShortcuts(routes);
     assert.deepEqual(statics, []);
     assert.deepEqual(splats, [
-      "/vue/headless-ui/* /vue/demo/headless-ui/:splat 301",
+      "/vue/headless-ui/:page /vue/demo/headless-ui/:page/ 301",
+      "/vue/headless-ui/:page/ /vue/demo/headless-ui/:page/ 301",
     ]);
+    assert.deepEqual(redirectFaults(splats.join("\n"), routes), []);
+  });
+
+  it("gives no rule to a guide whose demo has nothing beneath it", () => {
+    assert.deepEqual(
+      kitShortcuts(["/react/columns/", "/react/demo/columns/"]),
+      {
+        statics: [],
+        splats: [],
+      }
+    );
   });
 
   it("keeps a kit's guide page and answers each demo page beneath it", () => {
@@ -443,12 +456,26 @@ describe("redirectFaults", () => {
       "/react/demo/gone/ /react/demo/missing/ 301",
       "/react/demo/mui/ /react/getting-started/ 301",
       `/LICENSE ${LICENSE_URL} 301`,
-      "/react/demo/mui/* /react/demo/mui/:splat 301",
+      "/react/mui/* /react/demo/mui/:splat 301",
       "/react/demo/mui /react/demo/mui/ 301",
     ].join("\n");
     assert.deepEqual(redirectFaults(table, routes), [
       "/react/demo/gone/ → /react/demo/missing/: no page is served there",
       "/react/demo/mui/ → /react/getting-started/: a served page answers this address",
     ]);
+  });
+
+  it("names a wildcard that hides a served page", () => {
+    const routes = ["/react/mui/", "/react/demo/mui/", "/react/demo/mui/rtl/"];
+    assert.deepEqual(
+      redirectFaults("/react/mui/* /react/demo/mui/:splat 301", routes),
+      [
+        "/react/mui/* → /react/demo/mui/:splat: takes the served page /react/mui/",
+      ]
+    );
+    assert.deepEqual(
+      redirectFaults("/react/mui/:page /react/demo/mui/:page/ 301", routes),
+      []
+    );
   });
 });
