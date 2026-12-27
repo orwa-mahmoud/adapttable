@@ -219,9 +219,9 @@ Or install an adapter directly, e.g. `pnpm add @adapttable/mantine`. See
 
 ## Is AdaptTable production-ready?
 
-Yes. Core, the React binding and the React kits are **stable** and follow
-semantic versioning, so breaking changes ship only in a major release. The Vue
-and Angular packages are `0.x`, where a minor may carry one
+Yes. Core, the React, Vue and Angular bindings and their 30 kits are **stable**
+and follow semantic versioning, so breaking changes ship only in a major
+release. The AI and server packages are `0.x`, where a minor may carry one
 ([versioning](./versioning.md)). It is strict-TypeScript, dual
 ESM/CJS with `.d.ts` types, axe-audited for accessibility in CI, and enforces
 per-package coverage floors (adapter line floors 96–100%, branch floors
