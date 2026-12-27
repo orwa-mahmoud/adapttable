@@ -26,6 +26,7 @@ import {
   assertInInjectionContext,
   computed,
   effect,
+  ElementRef,
   inject,
   Injector,
   type Signal,
@@ -111,6 +112,7 @@ export function injectCommandPalette(
     controller.setOpen(next);
   };
   const token = resolved.get(ADAPTTABLE_PALETTE_OPEN, null);
+  const host = resolved.get<ElementRef<Element> | null>(ElementRef, null);
   effect(
     () => {
       if (!token) return;
@@ -134,6 +136,8 @@ export function injectCommandPalette(
         ),
         shortcuts: config?.shortcuts,
         onCommand: (command: string) => {
+          // A view a router keeps for later is alive, and not on the page.
+          if (host?.nativeElement.isConnected === false) return;
           if (command === OPEN_PALETTE_COMMAND) setOpen(true);
         },
       };
