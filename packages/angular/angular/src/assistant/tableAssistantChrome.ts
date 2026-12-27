@@ -21,6 +21,7 @@ import {
 } from "@adapttable/core/binding";
 import { NgTemplateOutlet } from "@angular/common";
 import {
+  afterNextRender,
   afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
@@ -29,6 +30,7 @@ import {
   effect,
   type ElementRef,
   inject,
+  Injector,
   InjectionToken,
   input,
   type Signal,
@@ -518,6 +520,25 @@ export class AdaptTableAssistantChrome {
       previousSurface = surface;
     });
   }
+
+  private readonly injector = inject(Injector);
+
+  /** Take a permission back; its button leaves with it. */
+  protected readonly revoke = (capability: string): void => {
+    this.props().assistant.revokeAlwaysAllow?.(capability);
+    if (this.tapped) return;
+    afterNextRender(
+      () => {
+        const held = document.activeElement;
+        if (held !== null && held !== document.body) return;
+        const next = this.surface()?.nativeElement.querySelector<HTMLElement>(
+          '[data-adapttable-part="assistant-always-allowed-revoke"]'
+        );
+        (next ?? this.messageBox())?.focus({ preventScroll: true });
+      },
+      { injector: this.injector }
+    );
+  };
 
   private launcher(): HTMLElement | null | undefined {
     return this.launcherAnchor()?.nativeElement.querySelector<HTMLElement>(

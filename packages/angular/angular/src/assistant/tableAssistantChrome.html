@@ -204,7 +204,7 @@
             {{ props().note }}
           </p>
         }
-        @if (props().assistant.revokeAlwaysAllow; as revoke) {
+        @if (props().assistant.revokeAlwaysAllow) {
           <adapt-assistant-always-allowed
             [allowed]="props().assistant.alwaysAllowed ?? []"
             [labels]="props().labels"

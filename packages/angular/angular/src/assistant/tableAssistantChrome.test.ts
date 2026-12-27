@@ -1280,6 +1280,33 @@ describe("AdaptTableAssistantChrome", () => {
     await settle(fixture);
     expect(document.activeElement).toBe(outside);
   });
+  it("keeps the focus in the panel as permissions are taken back", async () => {
+    const fixture = await mounted(
+      {},
+      {
+        alwaysAllowed: [{ capability: "edit" }, { capability: "archive" }],
+        revokeAlwaysAllow: (capability) => {
+          fixture.componentInstance.view.update((view) => ({
+            ...view,
+            alwaysAllowed: (view.alwaysAllowed ?? []).filter(
+              (entry) => entry.capability !== capability
+            ),
+          }));
+        },
+      }
+    );
+    const revoke = async () => {
+      part("assistant-always-allowed-revoke")!.focus();
+      click("assistant-always-allowed-revoke");
+      await settle(fixture);
+    };
+    await revoke();
+    expect(document.activeElement).toBe(
+      part("assistant-always-allowed-revoke")
+    );
+    await revoke();
+    expect(document.activeElement).toBe(part("assistant-input"));
+  });
   it("keeps derived control props stable across unchanged checks", async () => {
     const onRun = vi.fn();
     const messageAction = vi.fn(() => ({ label: "Next", onRun }));
