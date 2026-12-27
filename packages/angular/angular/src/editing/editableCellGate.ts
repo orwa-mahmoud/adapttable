@@ -23,7 +23,6 @@ import {
   editableCellErrorId,
   editableCellPresentation,
   editorKeyRestoresFocus,
-  focusEditorOnMount,
   isEditActivateKey,
   isFirstEditableColumn,
   stopCellEditKeyboard,
@@ -42,10 +41,15 @@ import {
 
 import { AdaptControl } from "../control";
 import {
+  AdaptCellEditorOutlet,
+  type CustomEditorMoves,
+} from "./cellEditorOutlet";
+import {
   AdaptCellConflictNotice,
   AdaptEditableCellDisplay,
   AdaptEditingCellFrame,
   type EditableCellSlots,
+  focusNewEditor,
   type LabeledEditableCellEditorCtrl,
 } from "./editableCellShared";
 import { AdaptBatchEditCell, AdaptRowEditCell } from "./rowEditGate";
@@ -93,6 +97,7 @@ function ignore(): void {
   imports: [
     AdaptControl,
     AdaptCellConflictNotice,
+    AdaptCellEditorOutlet,
     AdaptEditableCellDisplay,
     AdaptEditingCellFrame,
     AdaptBatchEditCell,
@@ -118,10 +123,16 @@ function ignore(): void {
       />
     } @else {
       @if (p === "row" && editing()?.rowEditing; as rowEditing) {
+        <ng-template #idle>
+          <ng-container
+            [adaptControl]="slots().Activate"
+            [adaptControlProps]="idleActivateProps()"
+          />
+        </ng-template>
         <adapt-row-edit-cell
           [rowEditing]="rowEditing"
           [column]="column()"
-          [display]="display()"
+          [display]="ctrl().mode === 'display' ? display() : idle"
           [editLabel]="fieldLabel()"
           [takesFocus]="takesRowFocus()"
           [editor]="editor()"
@@ -138,9 +149,10 @@ function ignore(): void {
           [idle]="slots().Activate"
           [idleProps]="idleActivateProps()"
         >
-          <ng-container
-            [adaptControl]="editor()"
-            [adaptControlProps]="editorCtrl()"
+          <adapt-cell-editor-outlet
+            [editor]="editor()"
+            [ctrl]="editorCtrl()"
+            [moves]="editorMoves()"
           />
           @if (conflictAsk(); as ask) {
             @if (editing()?.conflictLabels; as conflictLabels) {
@@ -156,7 +168,7 @@ function ignore(): void {
           @if (
             conflictAsk() === undefined &&
             ctrl().error !== undefined &&
-            kitRendersError() !== true
+            (p === "custom-editor" || kitRendersError() !== true)
           ) {
             <span
               [attr.id]="errorId()"
@@ -231,6 +243,7 @@ export class AdaptEditableCellGate<TRow> {
   private readonly injector = inject(Injector);
   private readonly restoreFocus = signal(false);
   private activateEl: HTMLButtonElement | null = null;
+  private readonly focusEditor = focusNewEditor();
 
   protected readonly ctrl = computed(() =>
     editableCellController({
@@ -349,10 +362,26 @@ export class AdaptEditableCellGate<TRow> {
         validating: ctrl.validating,
         errorId,
         conflict: ctrl.conflict !== undefined,
-        focusRef: focusEditorOnMount,
+        focusRef: this.focusEditor,
       };
     }
   );
+
+  /** What a custom editor calls to end the edit; the focus comes back after. */
+  protected readonly editorMoves = computed((): CustomEditorMoves => {
+    const ctrl = this.ctrl();
+    return {
+      commit: () => {
+        this.restoreFocus.set(true);
+        ctrl.commit();
+      },
+      cancel: () => {
+        this.restoreFocus.set(true);
+        ctrl.cancel();
+      },
+      conflict: this.conflictAsk(),
+    };
+  });
 
   protected readonly rollbackProps = computed((): EditableCellButtonProps => {
     const ctrl = this.ctrl();

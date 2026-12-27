@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ADAPTTABLE_CONTEXT_MENU } from "../actions/tableContextMenu";
 import type { AdaptTableFeature } from "../featureHost";
 import { createAdapterAgentApprovalFeature } from "../features/agentApproval";
+import { sidePanel } from "../features/factories";
 import { createAdapterTableAssistantFeature } from "../features/tableAssistant";
 import { injectFrontendData } from "../source/frontendData";
 import { AdaptDataTableShell } from "./dataTableShell";
@@ -48,6 +49,7 @@ interface Row {
 })
 class ArabicShell extends AdaptDataTableShell<Row> {
   readonly current = this.view;
+  readonly openPanel = this.sidePanelProps;
   protected override kitEnvironment(): KitEnvironment {
     return { locale: "ar" };
   }
@@ -113,6 +115,19 @@ describe("library locale labels", () => {
     await fixture.whenStable();
     const labels = fixture.componentInstance.current()?.table.labels();
     expect(labels?.assistantTitle).toBe(getLabels("ar").assistantTitle);
+  });
+
+  it("names the side panel's controls in the library's language", async () => {
+    const fixture = await mount([
+      sidePanel({
+        panels: [{ key: "notes", label: "Notes", content: "Notes" }],
+        open: "notes",
+        onOpenChange: () => undefined,
+      }),
+    ]);
+    expect(fixture.componentInstance.openPanel()?.labels?.closePanel).toBe(
+      getLabels("ar").closePanel
+    );
   });
 
   it("settles when the language fails, keeping the current copy", async () => {

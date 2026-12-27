@@ -7,6 +7,7 @@ import { FakeSocket } from "@adapttable/core/binding";
 import {
   createEnvironmentInjector,
   EnvironmentInjector,
+  PLATFORM_ID,
   signal,
 } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
@@ -60,6 +61,25 @@ function mount(
 }
 
 describe("injectRowPatchStream", () => {
+  it("opens no connection while a server renders the page", () => {
+    const injector = createEnvironmentInjector(
+      [{ provide: PLATFORM_ID, useValue: "server" }],
+      TestBed.inject(EnvironmentInjector)
+    );
+    const createWebSocket = vi.fn(() => undefined);
+    const stream = injectRowPatchStream<Row>({
+      websocket: "wss://test/rows",
+      getRowId: (row) => row.id,
+      onPatch: vi.fn(),
+      createWebSocket,
+      injector,
+    });
+    TestBed.tick();
+    expect(createWebSocket).not.toHaveBeenCalled();
+    expect(stream.status()).toBe("idle");
+    injector.destroy();
+  });
+
   it("applies each frame to the host's rows through its own signal", () => {
     const { rows, sockets, stream, onPatches, injector } = mount();
     expect(sockets).toHaveLength(1);

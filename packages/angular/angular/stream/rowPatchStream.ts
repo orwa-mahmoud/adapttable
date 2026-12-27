@@ -19,11 +19,13 @@ import {
   type RowPatchUpdater,
   rowPatchUpdater,
 } from "@adapttable/core/stream";
+import { isPlatformBrowser } from "@angular/common";
 import {
   assertInInjectionContext,
   effect,
   inject,
   Injector,
+  PLATFORM_ID,
   type Signal,
   signal,
   untracked,
@@ -86,7 +88,8 @@ export interface RowPatchStream {
 /**
  * Bind a live row-patch feed to the host's rows. The connection opens while
  * a URL is set and `enabled` is true, closes when either changes or the
- * injection context is destroyed, and reconnects as `reconnect` says.
+ * injection context is destroyed, and reconnects as `reconnect` says. A server
+ * render opens none: the browser does, once it takes the page over.
  *
  * @param options - See {@link RowPatchStreamOptions}.
  * @returns See {@link RowPatchStream}.
@@ -98,6 +101,7 @@ export function injectRowPatchStream<TRow>(
 ): RowPatchStream {
   if (!options.injector) assertInInjectionContext(injectRowPatchStream);
   const injector = options.injector ?? inject(Injector);
+  const inBrowser = isPlatformBrowser(injector.get(PLATFORM_ID));
   const status = signal<RowPatchStreamStatus>("idle");
   const error = signal<Error | null>(null);
   let open: { close: () => void } | undefined;
@@ -119,7 +123,7 @@ export function injectRowPatchStream<TRow>(
       const eventSource = readMaybe(options.eventSource);
       const enabled = readMaybe(options.enabled ?? true);
       untracked(() => {
-        if (!enabled || (!websocket && !eventSource)) {
+        if (!inBrowser || !enabled || (!websocket && !eventSource)) {
           status.set("idle");
           error.set(null);
           return;

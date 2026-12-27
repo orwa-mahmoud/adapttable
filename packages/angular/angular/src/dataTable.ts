@@ -102,6 +102,7 @@ import { withRailRoom } from "./layout/railRoom";
 import type { SearchField } from "./searchContracts";
 import { createSearchField } from "./searchInput";
 import type { RowSelection } from "./selection/selection";
+import { selectionIdOf } from "./selection/selectionId";
 import type { SlotFills } from "./slotContracts";
 import { type MaybeSignal, type MaybeSignalOptional, readMaybe } from "./store";
 
@@ -664,6 +665,8 @@ function dataTableWith<TRow>(
   );
 
   const slotFills = computed(() => featureSlotFillsOf(features()));
+  const rowSelected = (row: TRow): boolean | undefined =>
+    options.selection?.isSelected(selectionIdOf(featureOptions(), rowKey)(row));
 
   const toggleSort = (key: string): void => {
     const current = source();
@@ -866,7 +869,7 @@ function dataTableWith<TRow>(
       }),
     rowAttrs: (row, index) => {
       const id = rowKey(row);
-      const selected = options.selection?.isSelected(id);
+      const selected = rowSelected(row);
       return {
         ...rowAttributes(id, index, selected),
         "data-selected": selected === true ? "" : undefined,
@@ -892,7 +895,7 @@ function dataTableWith<TRow>(
         "data-adapttable-part": "card",
         "data-row-id": id,
         "data-index": index,
-        "data-selected": options.selection?.isSelected(id) ? "" : undefined,
+        "data-selected": rowSelected(row) ? "" : undefined,
         "data-stagger": "",
         // A windowed list has only a slice of its items in the DOM, so each
         // one states where it sits; a complete list is simply counted.

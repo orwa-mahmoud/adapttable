@@ -99,6 +99,79 @@ backend too. `parseValue` converts a draft; `validate` returns a message or
 `undefined`, synchronously or asynchronously. `validateRow` and `applyEdit` in
 the editing extras support cross-field rules without mutating the original row.
 
+## Use your own component as the editor
+
+For an autocomplete, a colour picker or any control the built-in editors do not
+cover, give the column a `custom` editor. Its `render` returns a component or an
+`ng-template`. A component receives the controls it declares as inputs:
+
+```ts
+import {
+  afterNextRender,
+  Component,
+  ElementRef,
+  inject,
+  input,
+} from "@angular/core";
+import type { ColumnDef, CustomCellEditorCtrl } from "@adapttable/angular";
+
+@Component({
+  selector: "app-swatch-editor",
+  template: `
+    @for (swatch of swatches; track swatch) {
+      <button
+        type="button"
+        [attr.aria-label]="ctrl().label + ': ' + swatch"
+        [attr.aria-pressed]="swatch === draft()"
+        (keydown)="onKey($event)"
+        (click)="pick(swatch)"
+      >
+        {{ swatch }}
+      </button>
+    }
+  `,
+})
+export class SwatchEditor {
+  readonly draft = input.required<string>();
+  readonly ctrl = input.required<CustomCellEditorCtrl>();
+  readonly swatches = ["Red", "Teal", "Gold"];
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  constructor() {
+    afterNextRender(() => {
+      this.ctrl().focusRef(this.host.nativeElement.querySelector("button"));
+    });
+  }
+
+  /** Enter and Space press the button; Escape and Tab stay the table's. */
+  onKey(event: KeyboardEvent): void {
+    if (event.key !== "Enter" && event.key !== " ") {
+      this.ctrl().onKeyDown(event);
+    }
+  }
+
+  pick(swatch: string): void {
+    this.ctrl().setDraft(swatch);
+    this.ctrl().commit();
+  }
+}
+
+export const columns: readonly ColumnDef<{ id: string; colour: string }>[] = [
+  {
+    key: "colour",
+    editable: true,
+    editor: { type: "custom", render: () => SwatchEditor },
+  },
+];
+```
+
+The inputs an editor can declare are `ctrl`, the whole contract, and each of its
+fields: `draft`, `setDraft`, `commit`, `cancel`, `onKeyDown`, `onBlur`,
+`focusRef`, `label`, `error`, `validating`, `errorId` and `conflict`. A template
+receives the same names, with `ctrl` as `let-ctrl`. The table keeps activation,
+validation, the save and the return of focus; the draft is a string, and
+`parseValue` turns it into the stored value.
+
 ## Cell, row and batch commits
 
 Choose the commit boundary that matches the operation:

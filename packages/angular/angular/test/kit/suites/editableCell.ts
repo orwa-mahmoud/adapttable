@@ -4,11 +4,21 @@ import {
   type ColumnDef,
 } from "@adapttable/angular";
 import { type LabeledEditableCellEditorCtrl } from "@adapttable/angular/adapter";
+import type { CustomCellEditorCtrl } from "@adapttable/core";
 import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import { Component, input } from "@angular/core";
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  type TemplateRef,
+  viewChild,
+} from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect, vi } from "vitest";
 
@@ -298,6 +308,243 @@ export function editableCellTests(
           expect(editor()).toBeNull();
         });
         expect(onCellEdit).toHaveBeenCalledExactlyOnceWith(ROW, "name", "Hedy");
+      });
+    });
+
+    it.each(["", "Legacy"])(
+      "says what a select's cell holds when it is none of the choices: %j",
+      async (team) => {
+        const onCellEdit = vi.fn();
+        const fixture = TestBed.createComponent(AdaptDataTable);
+        const row = { ...ROW, team };
+        fixture.componentRef.setInput("data", [row]);
+        fixture.componentRef.setInput(
+          "columns",
+          COLUMNS.filter((column) => column.key === "team")
+        );
+        fixture.componentRef.setInput("rowKey", (shift: Shift) => shift.id);
+        fixture.componentRef.setInput("features", [editing(onCellEdit)]);
+        document.body.append(fixture.nativeElement as HTMLElement);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        activates()[0]!.dispatchEvent(
+          new MouseEvent("dblclick", { bubbles: true })
+        );
+        await fixture.whenStable();
+        const select = editor();
+        // A library's own select says it itself.
+        if (!(select instanceof HTMLSelectElement)) return;
+        expect(select.value).toBe(team);
+        expect(select.selectedOptions[0]?.textContent.trim()).toBe(team);
+        select.value = "core";
+        select.dispatchEvent(new Event("change"));
+        await fixture.whenStable();
+        expect([...select.options].map((option) => option.value)).toEqual([
+          "core",
+          "web",
+        ]);
+        expect(select.value).toBe("core");
+        select.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
+        );
+        await fixture.whenStable();
+        expect(onCellEdit).toHaveBeenCalledExactlyOnceWith(row, "team", "core");
+      }
+    );
+
+    describe("a column's own editor", () => {
+      @Component({
+        template: `
+          <button
+            type="button"
+            data-swatch
+            [attr.aria-label]="label()"
+            [attr.aria-invalid]="error() ? true : null"
+            (keydown)="onKeyDown()($event)"
+            (click)="pick()"
+          >
+            {{ draft() }}
+          </button>
+        `,
+      })
+      class Swatch {
+        readonly draft = input.required<string>();
+        readonly label = input.required<string>();
+        readonly error = input<string>();
+        readonly ctrl = input.required<CustomCellEditorCtrl>();
+        readonly onKeyDown =
+          input.required<CustomCellEditorCtrl["onKeyDown"]>();
+        private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+        constructor() {
+          afterNextRender(() => {
+            this.ctrl().focusRef(
+              this.host.nativeElement.querySelector("button")
+            );
+          });
+        }
+
+        protected pick(): void {
+          this.ctrl().setDraft("Teal");
+          this.ctrl().commit();
+        }
+      }
+
+      const CUSTOM: ColumnDef<Shift>[] = [
+        {
+          key: "name",
+          accessor: (row) => row.name,
+          editable: true,
+          editor: { type: "custom", render: () => Swatch },
+          validate: (value) => (value === "Teal" ? undefined : "Teal only"),
+        },
+      ];
+      const swatch = () =>
+        document.querySelector<HTMLButtonElement>("[data-swatch]");
+
+      async function mountCustom(
+        features: readonly AdaptTableFeature[],
+        columns: readonly ColumnDef<Shift>[] = CUSTOM
+      ) {
+        const fixture = TestBed.createComponent(AdaptDataTable);
+        fixture.componentRef.setInput("data", [ROW]);
+        fixture.componentRef.setInput("columns", columns);
+        fixture.componentRef.setInput("rowKey", (row: Shift) => row.id);
+        fixture.componentRef.setInput("features", features);
+        document.body.append(fixture.nativeElement as HTMLElement);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        return () => fixture.whenStable();
+      }
+
+      it("opens in the cell, takes the focus, and commits what it picks", async () => {
+        const onCellEdit = vi.fn();
+        const settle = await mountCustom([editing(onCellEdit)]);
+        activates()[0]!.dispatchEvent(
+          new MouseEvent("dblclick", { bubbles: true })
+        );
+        await settle();
+        expect(editor()).toBeNull();
+        expect(swatch()!.textContent.trim()).toBe("Ada");
+        expect(swatch()!.getAttribute("aria-label")).toBeTruthy();
+        expect(document.activeElement).toBe(swatch());
+
+        const opened = swatch();
+        opened!.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
+        );
+        await settle();
+        expect(swatch()).toBe(opened);
+        expect(opened!.getAttribute("aria-invalid")).toBe("true");
+        expect(part("edit-cell-error")?.textContent.trim()).toBe("Teal only");
+        expect(onCellEdit).not.toHaveBeenCalled();
+
+        opened!.click();
+        await settle();
+        expect(onCellEdit).toHaveBeenCalledExactlyOnceWith(ROW, "name", "Teal");
+        expect(swatch()).toBeNull();
+        expect(document.activeElement).toBe(activates()[0]);
+      });
+
+      it("fills a row's form and saves the row it commits", async () => {
+        const onRowEdit = vi.fn();
+        const settle = await mountCustom([kit.features.rowEditing(onRowEdit)]);
+        part("row-edit-begin")!.click();
+        await settle();
+        expect(document.activeElement).toBe(swatch());
+        swatch()!.click();
+        await settle();
+        expect(onRowEdit).toHaveBeenCalledExactlyOnceWith(ROW, {
+          name: "Teal",
+        });
+        expect(swatch()).toBeNull();
+      });
+
+      it("holds a batch's draft, and its cancel drops the row's", async () => {
+        const drafts: CustomCellEditorCtrl[] = [];
+        const settle = await mountCustom(
+          [kit.features.batchEditing(vi.fn())],
+          [
+            {
+              ...CUSTOM[0]!,
+              editor: {
+                type: "custom",
+                render: (ctrl: CustomCellEditorCtrl) => {
+                  drafts.push(ctrl);
+                  return Swatch;
+                },
+              },
+            },
+          ]
+        );
+        swatch()!.click();
+        await settle();
+        expect(swatch()!.textContent.trim()).toBe("Teal");
+        expect(part("batch-edit-bar")).not.toBeNull();
+        drafts.at(-1)!.cancel();
+        await settle();
+        expect(swatch()!.textContent.trim()).toBe("Ada");
+        expect(part("batch-edit-bar")).toBeNull();
+      });
+
+      it("draws a template handed the editor's controls", async () => {
+        @Component({
+          imports: [AdaptDataTable],
+          template: `
+            <ng-template #own let-ctrl let-draft="draft">
+              <input
+                data-own
+                [value]="draft"
+                (input)="ctrl.setDraft($any($event.target).value)"
+                (keydown)="ctrl.onKeyDown($event)"
+              />
+            </ng-template>
+            <adapt-data-table
+              [data]="[row]"
+              [columns]="columns()"
+              [rowKey]="rowKey"
+              [features]="features"
+            />
+          `,
+        })
+        class TemplateHost {
+          readonly own = viewChild.required<TemplateRef<unknown>>("own");
+          readonly edited = vi.fn();
+          readonly row = ROW;
+          readonly rowKey = (row: Shift) => row.id;
+          readonly features = [editing(this.edited)];
+          readonly columns = computed((): ColumnDef<Shift>[] => [
+            {
+              key: "name",
+              accessor: (row) => row.name,
+              editable: true,
+              editor: { type: "custom", render: () => this.own() },
+            },
+          ]);
+        }
+        const fixture = TestBed.createComponent(TemplateHost);
+        document.body.append(fixture.nativeElement as HTMLElement);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        activates()[0]!.dispatchEvent(
+          new MouseEvent("dblclick", { bubbles: true })
+        );
+        await fixture.whenStable();
+        const field = document.querySelector<HTMLInputElement>("[data-own]")!;
+        expect(field.value).toBe("Ada");
+        field.value = "Grace";
+        field.dispatchEvent(new Event("input"));
+        await fixture.whenStable();
+        expect(document.querySelector("[data-own]")).toBe(field);
+        field.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
+        );
+        await fixture.whenStable();
+        expect(fixture.componentInstance.edited).toHaveBeenCalledWith(
+          ROW,
+          "name",
+          "Grace"
+        );
       });
     });
 
