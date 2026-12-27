@@ -35,7 +35,7 @@ export type {
   FilterTreeSelectProps,
 } from "@adapttable/core/binding";
 import { VISUALLY_HIDDEN } from "../a11y/visuallyHidden";
-import { keepFocusNear } from "../overlays/keepFocusNear";
+import { keepFocusAround, keepFocusNear } from "../overlays/keepFocusNear";
 
 /**
  * Kit disclosure that owns the Advanced section's visible chrome —
@@ -458,6 +458,14 @@ export function FilterTreeChrome<TRow>({
     keepFocusNear("filter-tree-group");
     actions.remove(path);
   };
+  const addCondition: typeof actions.addCondition = (path) => {
+    keepFocusAround();
+    actions.addCondition(path);
+  };
+  const addGroup: typeof actions.addGroup = (path) => {
+    keepFocusAround();
+    actions.addGroup(path);
+  };
 
   return (
     <Disclosure
@@ -477,8 +485,8 @@ export function FilterTreeChrome<TRow>({
           registry={registry}
           slots={slots}
           onCombinator={actions.setCombinator}
-          onAddCondition={actions.addCondition}
-          onAddGroup={actions.addGroup}
+          onAddCondition={addCondition}
+          onAddGroup={addGroup}
           onReplace={actions.replace}
           onRemove={remove}
         />
@@ -487,8 +495,8 @@ export function FilterTreeChrome<TRow>({
           labels={labels}
           classNames={classNames}
           slots={slots}
-          onAddCondition={() => actions.addCondition([])}
-          onAddGroup={() => actions.addGroup([])}
+          onAddCondition={() => addCondition([])}
+          onAddGroup={() => addGroup([])}
         />
       )}
     </Disclosure>

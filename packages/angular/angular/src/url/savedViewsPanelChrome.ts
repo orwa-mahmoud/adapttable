@@ -37,7 +37,7 @@ import {
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
-import { keepFocusNear } from "../focus/keepFocusNear";
+import { keepFocusNear, keepFocusOnMoved } from "../focus/focusNear";
 
 const SAVED_VIEW_GROUPS = [SAVED_VIEW_LABELS] as const;
 
@@ -427,6 +427,12 @@ export class AdaptSavedViewsPanelChrome {
           this.rename.begin(view.name);
         },
         onMove: (delta) => {
+          keepFocusOnMoved(
+            "saved-view-row",
+            "saved-views-panel",
+            delta,
+            this.injector
+          );
           this.onMove()(view.name, delta);
         },
         onSetDefault: () => {

@@ -42,7 +42,7 @@ import {
   useColumnRenameEditor,
 } from "../columns/useColumnRenameEditor";
 import { useFeatureHost } from "../features/featureHostContext";
-import { keepFocusNear } from "../overlays/keepFocusNear";
+import { keepFocusNear, keepFocusOnRedrawn } from "../overlays/keepFocusNear";
 import { useEscapeClose } from "../overlays/useEscapeClose";
 import { anchoredTrigger } from "./anchoredTrigger";
 import { type KitRenameFieldProps, RenameForm } from "./columnRename";
@@ -192,7 +192,10 @@ function RowControls({
         variant={pinned ? "filled" : "text"}
         tone={pinned ? "primary" : "neutral"}
         disabled={!canPin}
-        onClick={onPin}
+        onClick={() => {
+          keepFocusOnRedrawn("column-menu-pin");
+          onPin();
+        }}
       >
         <PinIcon />
       </IconButton>

@@ -11,7 +11,13 @@
  */
 
 import { controlName } from "@adapttable/core/binding";
-import type { ComponentType, ReactElement, ReactNode } from "react";
+import {
+  type ComponentType,
+  type ReactElement,
+  type ReactNode,
+  useEffect,
+  useRef,
+} from "react";
 
 import type { AdapterCommandPaletteTriggerProps } from "../adapterFeatures/commandPalette";
 import type { AdapterFindButtonProps } from "../adapterFeatures/findButton";
@@ -33,6 +39,8 @@ import {
   FULLSCREEN_STATE,
   TABLE_PROPS_STATE,
 } from "../features/stateKeys";
+import { keepFocusAround } from "../overlays/keepFocusNear";
+import { focusWasDropped, returnFocus } from "../overlays/restoreFocus";
 import type { KitButtonProps } from "./primitives";
 
 /**
@@ -60,7 +68,10 @@ export function createUndoRedoButtons(
           variant="outlined"
           data-adapttable-part="undo-button"
           disabled={canUndo !== true}
-          onClick={onUndo}
+          onClick={() => {
+            keepFocusAround();
+            onUndo();
+          }}
         >
           {undoLabel}
         </Button>
@@ -68,13 +79,36 @@ export function createUndoRedoButtons(
           variant="outlined"
           data-adapttable-part="redo-button"
           disabled={canRedo !== true}
-          onClick={onRedo}
+          onClick={() => {
+            keepFocusAround();
+            onRedo();
+          }}
         >
           {redoLabel}
         </Button>
       </>
     );
     return Group ? <Group>{buttons}</Group> : buttons;
+  };
+}
+
+/**
+ * Give focus back to a button that is off while its work runs.
+ *
+ * @param busy - Whether the work is running.
+ * @returns Call it as the button is pressed.
+ */
+function useFocusWhileBusy(busy: boolean): () => void {
+  const pressed = useRef<Element | null>(null);
+  useEffect(() => {
+    if (busy) return;
+    const button = pressed.current;
+    pressed.current = null;
+    if (button instanceof HTMLElement && focusWasDropped(button))
+      button.focus();
+  }, [busy]);
+  return () => {
+    pressed.current = document.activeElement;
   };
 }
 
@@ -93,6 +127,7 @@ export function createExportCsvButton(
   const slots = { Surface };
   return function ExportCsvButton({ labels }) {
     const state = useFeatureState(EXPORT_STATE);
+    const holdFocus = useFocusWhileBusy(state?.exportBusy === true);
     if (!state?.onExportCsv) return null;
     const {
       onExportCsv,
@@ -112,7 +147,10 @@ export function createExportCsvButton(
           aria-busy={exportBusy}
           disabled={exportDisabled}
           title={exportDisabled ? exportDisabledReason : undefined}
-          onClick={onExportCsv}
+          onClick={() => {
+            holdFocus();
+            onExportCsv();
+          }}
         >
           {exportLabel}
         </Button>
@@ -147,7 +185,12 @@ export function createPrintButton(
       <Button
         variant="outlined"
         data-adapttable-part="print-button"
-        onClick={onPrint}
+        onClick={() => {
+          // Printing goes through a frame that takes the focus and leaves.
+          const pressed = document.activeElement;
+          onPrint();
+          if (pressed instanceof HTMLElement) returnFocus({ current: pressed });
+        }}
       >
         {printLabel}
       </Button>

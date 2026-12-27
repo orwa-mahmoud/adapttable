@@ -15,6 +15,7 @@ import {
   SIDE_PANEL_REGION,
   STATUS_BAR_REGION,
 } from "../kit/rootRegion";
+import { keepFocusAround } from "../overlays/keepFocusNear";
 import { useFeatureNotices } from "./featureNotices";
 import { useFeatureState } from "./featureState";
 import { FeatureSlot, slotRender } from "./providers";
@@ -136,7 +137,10 @@ function FilterDrawer<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
         },
         filters: view.filtersNode,
         activeFilterCount: filterChips?.activeFilterCount ?? 0,
-        onClearFilters: chrome.clearFilters,
+        onClearFilters: () => {
+          keepFocusAround();
+          chrome.clearFilters();
+        },
         labels: view.labels,
         dir: props.dir,
       }}

@@ -9,7 +9,7 @@ const CONTROLS =
   'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])';
 
 /** Where focus may land when the group itself is gone. */
-const AROUND = '[role="dialog"],[data-adapttable-part="root"]';
+const AROUND = 'dialog,[role="dialog"],[data-adapttable-part="root"]';
 
 /**
  * Call it as the control is pressed, before its state changes. If the control
@@ -44,6 +44,27 @@ export function keepFocusNear(part: string): void {
 }
 
 /**
+ * {@link keepFocusNear} for a control that turns itself off, such as "undo"
+ * with nothing left to undo, or that is drawn anew: focus goes to the control
+ * after it in the panel or the table, else to the one before it.
+ */
+export function keepFocusAround(): void {
+  const pressed = document.activeElement;
+  if (!(pressed instanceof HTMLElement)) return;
+  const around = [
+    ...(pressed.closest(AROUND)?.querySelectorAll<HTMLElement>(CONTROLS) ?? []),
+  ];
+  const at = around.indexOf(pressed);
+  if (at === -1) return;
+  const next = [
+    pressed,
+    ...around.slice(at + 1),
+    ...around.slice(0, at).reverse(),
+  ];
+  refocusOnceLost(() => next);
+}
+
+/**
  * {@link keepFocusNear} for a control inside one of several alike parts, when
  * the part itself may be drawn anew: focus goes to the first control of the
  * part that then stands in its place.
@@ -61,6 +82,23 @@ export function keepFocusInPlace(part: string): void {
       .querySelectorAll(own)
       [at]?.querySelectorAll<HTMLElement>(CONTROLS) ?? []),
   ]);
+}
+
+/**
+ * {@link keepFocusNear} for a control a kit may draw anew as it changes, such
+ * as a pin that turns into a filled button: focus goes to the control of its
+ * kind that then stands in its place.
+ *
+ * @param part - The part name of the control.
+ */
+export function keepFocusOnRedrawn(part: string): void {
+  const own = `[data-adapttable-part="${part}"]`;
+  const pressed = document.activeElement?.closest<HTMLElement>(own);
+  const around = pressed?.closest(AROUND);
+  if (!pressed || !around) return;
+  const all = () => [...around.querySelectorAll<HTMLElement>(own)];
+  const at = all().indexOf(pressed);
+  refocusOnceLost(() => all().slice(at, at + 1));
 }
 
 /** What a row offers once its editors are gone, best first. */

@@ -98,6 +98,8 @@ import {
   tableFeaturesOf,
 } from "./featureHost";
 import { createFeatureState, type FeatureState } from "./featureState";
+import { keepingBusyFocus } from "./focus/focusNear";
+import { keepingPagerFocus } from "./focus/pagerFocus";
 import { withRailRoom } from "./layout/railRoom";
 import type { SearchField } from "./searchContracts";
 import { createSearchField } from "./searchInput";
@@ -657,6 +659,18 @@ function dataTableWith<TRow>(
     loadMore,
     injector
   );
+  // Rows a table holds itself come at once: only their count changes.
+  const loadingMore = computed(() => ({
+    busy: source().isFetchingNextPage === true,
+    count: source().rows.length,
+  }));
+  const holdLoadMoreFocus = keepingBusyFocus(
+    () => loadingMore().busy,
+    injector
+  );
+  const goToPage = keepingPagerFocus((page) => {
+    source().setPage(page);
+  }, injector);
   const statusAnnouncement = trackTableStatus(
     source,
     labels,
@@ -769,7 +783,7 @@ function dataTableWith<TRow>(
         total: current.total,
         fromIndex,
         toIndex,
-        onPageChange: (page) => current.setPage(page),
+        onPageChange: goToPage,
         onLimitChange: (limit) => current.setLimit(limit),
       };
     }),
@@ -885,7 +899,10 @@ function dataTableWith<TRow>(
     loadMoreButtonAttrs: () => ({
       type: "button",
       disabled: source().isFetchingNextPage === true,
-      onClick: loadMore,
+      onClick: () => {
+        holdLoadMoreFocus();
+        loadMore();
+      },
     }),
     cardAttrs: (row, index) => {
       const id = rowKey(row);

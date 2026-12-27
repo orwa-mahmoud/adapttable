@@ -23,7 +23,7 @@ import {
   type TemplateRef,
 } from "@angular/core";
 
-import { keepFocusNear } from "../focus/focusNear";
+import { keepFocusBeside, keepFocusNear } from "../focus/focusNear";
 import { keptHeader } from "./keptHeader";
 
 /** Where the Filters button's panel opens. @public */
@@ -164,7 +164,10 @@ export function filtersViewFor<TRow>(
       onClose: close,
       filters: parts().form!,
       activeFilterCount: chips().count,
-      onClearFilters: table.clearFilters,
+      onClearFilters: () => {
+        if (input.injector) keepFocusBeside(input.injector);
+        table.clearFilters();
+      },
       labels: table.labels(),
       dir: input.dir(),
       children: parts().trigger,

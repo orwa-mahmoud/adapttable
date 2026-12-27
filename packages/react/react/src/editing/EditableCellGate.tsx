@@ -329,6 +329,7 @@ export function EditableCellGate<TRow>(
           ask: cellConflictAsk(props.editing, props.rowId, props.column.key),
           conflictLabels: props.editing?.conflictLabels,
           errorClassName: props.errorClassName,
+          kitRendersError: props.kitRendersError,
           slots: props.slots,
         }}
       />
@@ -351,6 +352,7 @@ export function EditableCellGate<TRow>(
           rowAsking: props.editing?.conflict?.isRowContested(props.rowId),
           conflictLabels: props.editing?.conflictLabels,
           errorClassName: props.errorClassName,
+          kitRendersError: props.kitRendersError,
           slots: props.slots,
         }}
       />
