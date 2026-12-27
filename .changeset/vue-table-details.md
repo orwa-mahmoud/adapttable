@@ -29,3 +29,4 @@
 - A failed load shows the message the server sent, in small text under "We couldn't load this data."
 - Vuestic UI: the Retry button on a failed load is written in the alert's own colour, light and dark.
 - Reka UI, Headless UI, Ark UI: the check mark of a ticked box reads in a dark theme.
+- The keyboard stays in the table once a batch of edits is saved.

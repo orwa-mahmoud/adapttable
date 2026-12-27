@@ -11,6 +11,7 @@ import {
 } from "@adapttable/core/editing";
 import { h, type VNodeChild } from "vue";
 
+import { NEAR, rememberFocusUntilGone } from "../holdFocus";
 import { keepFocusNear, keepRowFocus } from "../keepFocusNear";
 
 const ROW_EDIT_GROUPS = [] as const;
@@ -169,7 +170,10 @@ export function BatchEditBarChrome<TRow>(
         : button(
             model.saveLabel,
             "batch-edit-save",
-            props.batch.saveAll,
+            () => {
+              rememberFocusUntilGone([NEAR.table, NEAR.toolbar])();
+              props.batch.saveAll();
+            },
             pending
           ),
       button(model.cancelLabel, "batch-edit-cancel", () => {
