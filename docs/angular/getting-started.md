@@ -39,7 +39,8 @@ For optional AI table sessions, assistants and speech bindings, add:
 npm install @adapttable/ai-angular @adapttable/ai
 ```
 
-The binding supports Angular 20, 21 and 22. NG-ZORRO's kit targets Angular 22
+The binding, `@adapttable/angular-unstyled` and `@adapttable/ai-angular` support
+Angular 20, 21 and 22. Every other kit needs Angular 22. NG-ZORRO's kit takes it
 and NG-ZORRO `^22.1.1`, including its Angular CDK, Common, Core, Forms,
 Platform Browser and Router peers. Load NG-ZORRO's theme once in the host's
 global stylesheet, `src/styles.css`:

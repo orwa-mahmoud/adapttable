@@ -94,6 +94,7 @@ releases the microphone. Omit `voice` for an unavailable handle.
 
 [Assistant and voice](https://adapttable.orwamahmoud.com/angular/ai-voice/) · [Agent capabilities](https://adapttable.orwamahmoud.com/angular/agent-capabilities/) · [Connect a backend](https://adapttable.orwamahmoud.com/ai-http/) · [Examples](https://github.com/orwa-mahmoud/adapttable/blob/main/examples/README.md)
 
+Requires Angular **20, 21 or 22** (`@angular/core` and `@angular/common`).
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 Angular 20 supports that floor; Angular 22 requires Node 22.22.3+, 24.15.0+, or 26+ instead.
 
