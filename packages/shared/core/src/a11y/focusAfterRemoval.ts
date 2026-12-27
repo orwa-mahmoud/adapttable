@@ -34,7 +34,7 @@ function isHidden(target: HTMLElement): boolean {
 }
 
 /** Focus a part, or the first control inside it that takes focus. */
-function focusControl(part: Element): boolean {
+function focusControl(part: Element, preventScroll = false): boolean {
   if (
     typeof HTMLElement === "undefined" ||
     !(part instanceof HTMLElement) ||
@@ -51,7 +51,7 @@ function focusControl(part: Element): boolean {
       isHidden(target)
     )
       continue;
-    target.focus();
+    target.focus({ preventScroll });
     if (target.ownerDocument.activeElement === target) return true;
   }
   return false;
@@ -60,11 +60,12 @@ function focusControl(part: Element): boolean {
 /** Focus the first usable control of the selectors, tried in order. */
 export function focusFirst(
   root: ParentNode | null,
-  selectors: readonly string[]
+  selectors: readonly string[],
+  preventScroll = false
 ): boolean {
   for (const selector of selectors) {
     for (const part of root?.querySelectorAll(selector) ?? []) {
-      if (focusControl(part)) return true;
+      if (focusControl(part, preventScroll)) return true;
     }
   }
   return false;
@@ -84,6 +85,8 @@ export interface FocusAfterRemovalInput {
   readonly index: number;
   /** Selectors to try, in order, when none of its kind can take focus. */
   readonly otherwise: readonly string[];
+  /** Leave the page where it stands, when the focus follows its own row. */
+  readonly preventScroll?: boolean;
 }
 
 /**
@@ -97,10 +100,10 @@ export interface FocusAfterRemovalInput {
  * @public
  */
 export function focusAfterRemoval(input: FocusAfterRemovalInput): boolean {
-  const { root, control, index, otherwise } = input;
+  const { root, control, index, otherwise, preventScroll } = input;
   const left = [...(root?.querySelectorAll(control) ?? [])];
   for (const next of [left[index], left[index - 1]]) {
-    if (next && focusControl(next)) return true;
+    if (next && focusControl(next, preventScroll)) return true;
   }
-  return focusFirst(root, otherwise);
+  return focusFirst(root, otherwise, preventScroll);
 }

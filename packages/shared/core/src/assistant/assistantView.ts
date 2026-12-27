@@ -10,6 +10,7 @@
  * Here rather than in a binding because every framework's panel reads the
  * same shape, and a second copy would be a second contract to keep in step.
  */
+import type { AgentApprovalPending } from "../approval/types";
 
 /**
  * What one action changed, in the reader's terms.
@@ -197,6 +198,11 @@ export interface TableAssistantView {
    * did before this existed.
    */
   readonly busy?: boolean;
+  /**
+   * The write waiting on the reader. The panel asks here when it is given no
+   * `approval` of its own.
+   */
+  readonly approval?: AgentApprovalPending | null;
   readonly messages: readonly TableAssistantMessageView[];
   readonly draft: string;
   readonly setDraft: (draft: string) => void;

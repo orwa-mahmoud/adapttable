@@ -45,7 +45,9 @@ import {
 } from "./assistantSnapshot";
 import {
   answerText,
+  type AssistantStoreState,
   createAssistantState,
+  liveInputs,
   messageId,
   openQuestion,
 } from "./assistantState";
@@ -56,6 +58,7 @@ import {
 import { runTurn, send, sendClip } from "./assistantTurn";
 import { undoBlocked } from "./assistantUndo";
 import { runOneUndo } from "./assistantUndoFlow";
+import { sessionTableOf } from "./sessionTable";
 
 export type {
   AssistantAllowance,
@@ -67,6 +70,23 @@ export type {
   TableAssistantSnapshot,
   TableAssistantStore,
 } from "./assistantStoreTypes";
+
+/** Stop hearing the session's table. */
+function unfollowTable(s: AssistantStoreState): void {
+  s.unfollow?.();
+  s.unfollow = undefined;
+}
+
+/** Hear what the session's own table holds, for as long as this is connected. */
+function followTable(s: AssistantStoreState): void {
+  unfollowTable(s);
+  const stop = sessionTableOf(s.given.session)?.subscribe(() => {
+    s.live = liveInputs(s.given);
+    publish(s);
+  });
+  s.unfollow = stop ?? (() => undefined);
+  s.live = liveInputs(s.given);
+}
 
 /**
  * Create a conversation controller for one table.
@@ -220,7 +240,8 @@ export function createTableAssistant(
       // The one that is about to be replaced, so it can be told.
       const previousTransport = s.live.transport;
       const supplied = next.messages;
-      s.live = next;
+      s.given = next;
+      s.live = liveInputs(next);
       // A host that owns the transcript has handed over a different list: a
       // conversation loaded when the panel opened, a message that arrived on a
       // socket, a clear of its own. The same list back is that host holding
@@ -250,6 +271,7 @@ export function createTableAssistant(
         // Whatever was still running belonged to the table the reader left.
         s.resumable = undefined;
         s.interrupted = undefined;
+        if (s.unfollow) followTable(s);
         dropConnection(s, previousTransport, tableChanged);
         startConnection(s);
         publish(s);
@@ -271,6 +293,7 @@ export function createTableAssistant(
     },
     connect: () => {
       if (s.disposed) return;
+      followTable(s);
       startConnection(s);
     },
     disconnect: () => {
@@ -292,6 +315,7 @@ export function createTableAssistant(
           s.interrupted = "stopped";
         }
       }
+      unfollowTable(s);
       dropConnection(s);
       setStatus(s, "disconnected");
       publish(s);
@@ -315,6 +339,7 @@ export function createTableAssistant(
     dispose: () => {
       if (s.disposed) return;
       cancelTurn(s);
+      unfollowTable(s);
       dropConnection(s);
       s.disposed = true;
       s.listeners.clear();

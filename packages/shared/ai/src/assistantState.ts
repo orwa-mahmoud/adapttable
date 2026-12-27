@@ -24,6 +24,8 @@ import {
   type TableAssistantSnapshot,
 } from "./assistantStoreTypes";
 import { type AssistantUndo } from "./assistantUndo";
+import type { AgentContextInputs } from "./context";
+import { sessionTableOf } from "./sessionTable";
 
 /**
  * The mutable state behind one {@link TableAssistantStore}.
@@ -33,6 +35,10 @@ import { type AssistantUndo } from "./assistantUndo";
 export interface AssistantStoreState {
   /** The inputs the binding handed over last. */
   live: TableAssistantInputs;
+  /** The same inputs as the binding gave them, before its session's table. */
+  given: TableAssistantInputs;
+  /** Stops following the session's table. */
+  unfollow: (() => void) | undefined;
   /**
    * The transcript as it stands here. A host that owns the conversation hands
    * one in and is told about every change; this still holds the current list,
@@ -141,12 +147,36 @@ export interface AssistantStoreState {
   } | null;
 }
 
+/**
+ * A binding's inputs, with what the session's own table holds where they say
+ * nothing: a panel handed the session alone shows the write that waits on the
+ * reader, and offers undo, as one inside the table does.
+ */
+export function liveInputs(given: TableAssistantInputs): TableAssistantInputs {
+  const table = sessionTableOf(given.session)?.read();
+  if (!table) return given;
+  const { approval, alwaysAllow, viewState } = table;
+  return {
+    ...given,
+    approval: given.approval ?? approval,
+    awaitingApproval: given.awaitingApproval === true || Boolean(approval),
+    progress: given.progress ?? table.progress,
+    contextInputs:
+      given.contextInputs ??
+      (viewState ? () => viewState.read() as AgentContextInputs : undefined),
+    alwaysAllowed: given.alwaysAllowed ?? alwaysAllow?.capabilities,
+    onRevokeAlwaysAllow: given.onRevokeAlwaysAllow ?? alwaysAllow?.revoke,
+  };
+}
+
 /** A controller's state before anything has happened. */
 export function createAssistantState(
   inputs: TableAssistantInputs
 ): AssistantStoreState {
   return {
-    live: inputs,
+    live: liveInputs(inputs),
+    given: inputs,
+    unfollow: undefined,
     messages: inputs.messages ?? [],
     adopted: inputs.messages,
     tableId: inputs.session?.manifest().tableId,

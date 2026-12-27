@@ -881,7 +881,7 @@ export function TableAssistantChrome({
   greeting,
   avatars,
   messageAction,
-  approval,
+  approval = assistant.approval,
   slots,
   speech,
   dir,
