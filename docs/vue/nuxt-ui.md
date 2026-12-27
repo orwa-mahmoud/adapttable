@@ -165,8 +165,9 @@ well as the build command's exit status.
 - `classNames` and `data-adapttable-part` attributes are the styling targets;
   the package README lists each control and its target.
 
-The [Vue feature guide](./features.md) covers feature composition. The package
-README lists every feature entry point and its Nuxt UI control.
+The [Vue feature guide](./features.md) covers feature composition and lists every
+feature entry point. The package README names the Nuxt UI control behind each
+feature.
 
 ## Every feature, recorded
 

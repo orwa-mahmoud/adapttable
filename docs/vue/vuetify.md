@@ -91,8 +91,9 @@ const columns: readonly ColumnDef<Person>[] = [
 - The host owns its Vuetify theme, icon set and locale configuration.
 - `classNames` and `data-adapttable-part` attributes are the styling targets.
 
-The [Vue feature guide](./features.md) covers feature composition. The package
-README lists every feature entry point and its Vuetify control.
+The [Vue feature guide](./features.md) covers feature composition and lists every
+feature entry point. The package README names the Vuetify control behind each
+feature.
 
 ## Every feature, recorded
 

@@ -86,8 +86,9 @@ const features = [filters<Person>([{ key: "name", type: "text" }])];
   bundlers retain its import.
 - `classNames` and `data-adapttable-part` attributes are the styling targets.
 
-The [Vue feature guide](./features.md) covers feature composition. The package
-README lists every feature entry point and its Quasar control.
+The [Vue feature guide](./features.md) covers feature composition and lists every
+feature entry point. The package README names the Quasar control behind each
+feature.
 
 ## Every feature, recorded
 

@@ -100,8 +100,9 @@ Server rendering needs Element Plus's per-request `ID_INJECTION_KEY` and
 `ZINDEX_INJECTION_KEY` setup and the injected teleport payload, as described in
 the [Element Plus SSR guide](https://element-plus.org/en-US/guide/ssr.html).
 
-The [Vue feature guide](./features.md) covers feature composition. The
-package README lists every feature entry point and its Element Plus control.
+The [Vue feature guide](./features.md) covers feature composition and lists every
+feature entry point. The package README names the Element Plus control behind
+each feature.
 
 ## Every feature, recorded
 
