@@ -406,10 +406,9 @@ describe("agent binding without an engine — writing", () => {
       "edit-batch-only"
     );
 
-    expect(result.result).toMatchObject({
-      applied: false,
-      results: [{ ok: false, error: { message: "editCells is not wired" } }],
-    });
+    expect(session.manifest().capabilities).not.toContain("edit.cells");
+    expect(result.ok).toBe(false);
+    expect(result.error?.message).toMatch(/edit\.cells" is not wired/);
     expect(stageCell).not.toHaveBeenCalled();
   });
 
@@ -426,7 +425,8 @@ describe("agent binding without an engine — writing", () => {
     );
 
     expect(result.ok).toBe(false);
-    expect(result.error?.message).toMatch(/stageCells is not wired/);
+    expect(session.manifest().capabilities).not.toContain("edit.cells");
+    expect(result.error?.message).toMatch(/edit\.cells" is not wired/);
     expect(onCellEdit).not.toHaveBeenCalled();
   });
 

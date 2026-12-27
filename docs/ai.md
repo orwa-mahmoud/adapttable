@@ -175,7 +175,10 @@ Promise<ApprovalResult>` replaces the kit strip when it is set; it resolves
 
 `commit` is `"stage"` (default — `edit.cells` goes to `apply.stageCells`, the
 table's dirty path; Save still belongs to the reader) or `"immediate"` (the
-host callback runs now). `rows.add`, `rows.delete` and `rows.reorder` have no
+host callback runs now). Staging a cell needs a table that stages:
+[`batchEditing()`](./cell-editing.md), or your own `apply.stageCells`. A table
+with `editing()` alone hands each edit to its host, so `edit.cells` is offered
+there once `commit` is `"immediate"`. `rows.add`, `rows.delete` and `rows.reorder` have no
 staging path and return `commit-incompatible` under `"stage"`, so a table that
 offers them sets `commit: "immediate"`.
 
