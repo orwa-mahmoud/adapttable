@@ -664,6 +664,34 @@ describe("the Taiga UI Angular filters", () => {
     expect(document.activeElement).toBe(part("filters-button"));
   });
 
+  it("leaves the drawer open on the Escape that closes a field's list", async () => {
+    vi.stubGlobal(
+      "CloseWatcher",
+      class {
+        readonly destroy = vi.fn();
+      }
+    );
+    const { part, openFilters, settle } = await mount(
+      [filters(DEFS)],
+      "drawer"
+    );
+    await openFilters();
+    const field =
+      part("filters-panel")!.querySelector<HTMLInputElement>(
+        '[role="combobox"]'
+      )!;
+    field.focus();
+    field.click();
+    await settle();
+    expect(field.getAttribute("aria-expanded")).toBe("true");
+    field.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+    );
+    await settle();
+    expect(part("filters-panel")).not.toBeNull();
+    vi.unstubAllGlobals();
+  });
+
   it("filters by a checklist of every value, with counts and search", async () => {
     const { part, parts, ids, settle, openFilters } = await mount([
       filters<Person>([{ key: "city", type: "checklist" }]),

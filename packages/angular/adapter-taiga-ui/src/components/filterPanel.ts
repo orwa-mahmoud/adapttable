@@ -23,6 +23,7 @@ import {
 import { TAIGA_CONTROLS } from "../taigaControls";
 import { AdaptWidgetFilterForm } from "./autoFilterForm";
 import { TREE_SLOTS } from "./filterTreeBuilder";
+import { closesOpenList } from "./openList";
 
 /**
  * The filters form both overlays hold, and the slide-in filters drawer.
@@ -207,6 +208,7 @@ export class AdaptFilterDrawer {
       const onKey = (event: KeyboardEvent): void => {
         if (
           event.defaultPrevented ||
+          closesOpenList(event) ||
           (event.target instanceof Element &&
             event.target.closest("tui-dropdown"))
         )
