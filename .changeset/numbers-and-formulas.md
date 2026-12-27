@@ -10,6 +10,8 @@ Numbers, formulas and files:
   message instead of a stopped page.
 - A column of `bigint` values sorts, filters and totals exactly, and exports its
   digits.
+- A number is pasted with its separators or in Arabic digits, as `1,234.5` or
+  `12,5`, when it reads one way only.
 - A pasted cell keeps its quotes and its own row, and filling down from `001`,
   `002` goes on with `003`.
 - A grouped file names each group when the column it is grouped by is hidden.

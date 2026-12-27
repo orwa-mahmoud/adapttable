@@ -213,7 +213,8 @@ import { SavedViewsPanel } from "@adapttable/mantine";
 ```
 
 `error` is the one `useSavedViews` returns: while it is set, the panel shows and
-announces "Saved views could not be updated" under the views.
+announces "Saved views could not be updated" under the views. A rename to a name another view
+has keeps the field open and says so (`labels.viewNameTaken`).
 
 `footer` puts anything of yours inside the card, under the list — a note about
 where the views came from, a link to your own docs. Outside the card a line

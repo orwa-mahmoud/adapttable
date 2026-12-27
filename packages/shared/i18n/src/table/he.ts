@@ -63,6 +63,7 @@ export const heTable: TableLocaleLabels = {
   defaultViewBadge: "ברירת מחדל",
   readOnlyViewBadge: "לקריאה בלבד",
   savedViewsError: "לא ניתן היה לעדכן את התצוגות השמורות",
+  viewNameTaken: "לתצוגה אחרת כבר יש שם כזה",
   loading: "טוען…",
   loadMore: "טען עוד",
   filters: "מסננים",

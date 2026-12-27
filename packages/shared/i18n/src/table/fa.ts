@@ -63,6 +63,7 @@ export const faTable: TableLocaleLabels = {
   defaultViewBadge: "پیش‌فرض",
   readOnlyViewBadge: "فقط‌خواندنی",
   savedViewsError: "به‌روزرسانی نماهای ذخیره‌شده ممکن نشد",
+  viewNameTaken: "نمای دیگری همین نام را دارد",
   loading: "در حال بارگذاری…",
   loadMore: "بارگذاری بیشتر",
   filters: "فیلترها",

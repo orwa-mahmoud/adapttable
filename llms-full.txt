@@ -8144,7 +8144,8 @@ nine hand-built pickers.
 **Dates commit strings, not `Date` objects.** `"2026-08-13"` is a day; a `Date`
 is an instant in a timezone the reader never chose, and converting to one moves
 the day for most of the world. A column storing a `Date` seeds its editor with
-the day and time the table shows for it, and `parseValue` turns the committed
+the day and time the table shows for it, a stored string with the day and time
+written in it, and `parseValue` turns the committed
 string back into whatever you store.
 
 **A boolean commits on the tick.** A checkbox has one gesture, so waiting for
@@ -9477,7 +9478,9 @@ edit is the same thing an inline commit produces — same value, same shape, sam
 handler — so paste is not a second editing route, and whatever you
 wrap around a single-cell commit already covers a paste of two hundred. Text
 the column's editor cannot read (`n/a` in a number column) leaves the cell as
-it was. Give the column a `parseValue` to read formats of your own.
+it was. A number is read with its separators or in Arabic digits when that reads one way
+only: `1,234.5`, `1.234,5`, `12,5`. `1,234` could be either and is left out. Give the
+column a `parseValue` to read formats of your own, such as a percentage.
 
 **Validators run first.** A cell its column's `validate` refuses is left out and
 the rest are written. `validateRow` judges each row with all of its pasted cells
@@ -12528,7 +12531,8 @@ import { SavedViewsPanel } from "@adapttable/mantine";
 ```
 
 `error` is the one `useSavedViews` returns: while it is set, the panel shows and
-announces "Saved views could not be updated" under the views.
+announces "Saved views could not be updated" under the views. A rename to a name another view
+has keeps the field open and says so (`labels.viewNameTaken`).
 
 `footer` puts anything of yours inside the card, under the list — a note about
 where the views came from, a link to your own docs. Outside the card a line
@@ -37053,7 +37057,8 @@ shared live list merely by using the same storage key; call `reload()` after
 an external change or make one controller the owner of a custom interface.
 
 While `error` is set, the panel shows and announces the menu's line,
-`labels.savedViewsError`, under the views.
+`labels.savedViewsError`, under the views. A rename to a name another view
+has keeps the field open and says so (`labels.viewNameTaken`).
 
 The panel focuses its rename input. Enter commits and Escape cancels. It
 shows read-only/default labels and disables unavailable management actions.
@@ -44076,7 +44081,8 @@ it is set, the toolbar menu shows and announces one line,
 `SavedViewsPanel` from the native entry takes `SavedViewsPanelProps`: `views`,
 `onApply`, `onRename`, `onMove`, `onSetDefault`, `onRemove`, optional labels,
 footer, `error` and class name. With `error`, the panel shows and announces
-the same line under its views. Connect these to `useSavedViews` for a separate
+the same line under its views. A rename to a name another view
+has keeps the field open and says so (`labels.viewNameTaken`). Connect these to `useSavedViews` for a separate
 management surface. Adapter authors can render `SavedViewsPanelChrome` from
 `@adapttable/vue/adapter` with `SavedViewsPanelChromeProps`, providing the
 required `SavedViewsPanelSlots` controls. It coordinates row actions and rename
@@ -46186,7 +46192,7 @@ Navigation and clipboard operations cover loaded data. They do not fetch unseen 
 
 Copy writes the selected rectangle as tab-separated values. Cut calls `cellNavigation({ onCut })` only after the clipboard accepts the copy. Paste proposes ordinary `CellEdit<Row>[]` through `cellNavigation({ onPaste })`, or the composed inline-edit callback. The fill handle and Ctrl/Cmd+D use `cellNavigation({ onFill })`, with the same inline-edit fallback. The table never changes the host's records itself.
 
-Clipboard and fill text become the value typing the same text commits: the column's `parseValue`, else its editor's own type, so a number editor receives a number. A cell whose editor cannot read the text keeps its value. Compose edit history with an inline replay callback to record a paste or fill as one undo gesture. Clipboard permission failures are announced through the grid's localized live region. A pending clipboard result is discarded if its address space or active lifetime changes; replacing equivalent array wrappers preserves the operation and uses current host callbacks.
+Clipboard and fill text become the value typing the same text commits: the column's `parseValue`, else its editor's own type, so a number editor receives a number. A cell whose editor cannot read the text keeps its value. A number is read with its separators or in Arabic digits when that reads one way only: `1,234.5`, `1.234,5`, `12,5`. `1,234` could be either and is left out. A `parseValue` reads formats of your own. Compose edit history with an inline replay callback to record a paste or fill as one undo gesture. Clipboard permission failures are announced through the grid's localized live region. A pending clipboard result is discarded if its address space or active lifetime changes; replacing equivalent array wrappers preserves the operation and uses current host callbacks.
 
 ## Find and persistent state
 

@@ -63,6 +63,7 @@ export const esTable: TableLocaleLabels = {
   defaultViewBadge: "Predeterminada",
   readOnlyViewBadge: "Solo lectura",
   savedViewsError: "No se pudieron actualizar las vistas guardadas",
+  viewNameTaken: "Otra vista ya tiene este nombre",
   loading: "Cargando…",
   loadMore: "Cargar más",
   filters: "Filtros",

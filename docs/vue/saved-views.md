@@ -58,7 +58,8 @@ it is set, the toolbar menu shows and announces one line,
 `SavedViewsPanel` from the native entry takes `SavedViewsPanelProps`: `views`,
 `onApply`, `onRename`, `onMove`, `onSetDefault`, `onRemove`, optional labels,
 footer, `error` and class name. With `error`, the panel shows and announces
-the same line under its views. Connect these to `useSavedViews` for a separate
+the same line under its views. A rename to a name another view
+has keeps the field open and says so (`labels.viewNameTaken`). Connect these to `useSavedViews` for a separate
 management surface. Adapter authors can render `SavedViewsPanelChrome` from
 `@adapttable/vue/adapter` with `SavedViewsPanelChromeProps`, providing the
 required `SavedViewsPanelSlots` controls. It coordinates row actions and rename

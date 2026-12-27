@@ -63,6 +63,7 @@ export const idTable: TableLocaleLabels = {
   defaultViewBadge: "Bawaan",
   readOnlyViewBadge: "Hanya baca",
   savedViewsError: "Tampilan tersimpan gagal diperbarui",
+  viewNameTaken: "Tampilan lain sudah memakai nama ini",
   loading: "Memuat…",
   loadMore: "Muat lebih banyak",
   filters: "Filter",
