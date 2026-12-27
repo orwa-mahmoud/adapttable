@@ -125,11 +125,13 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
                 </button>
               </div>
             }
-            <hr
-              class="dropdown-divider"
-              data-adapttable-part="views-divider"
-              data-ng-bootstrap-part="views-divider"
-            />
+            @if (views()?.views()?.length) {
+              <hr
+                class="dropdown-divider"
+                data-adapttable-part="views-divider"
+                data-ng-bootstrap-part="views-divider"
+              />
+            }
             @if (errorText(); as text) {
               <p
                 role="alert"

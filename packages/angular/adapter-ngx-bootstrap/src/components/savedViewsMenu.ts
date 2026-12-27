@@ -144,11 +144,13 @@ import { keepRemovedContentInside } from "./removedContent";
                 </button>
               </div>
             }
-            <hr
-              class="dropdown-divider"
-              data-adapttable-part="views-divider"
-              data-ngx-bootstrap-part="views-divider"
-            />
+            @if (views()?.views()?.length) {
+              <hr
+                class="dropdown-divider"
+                data-adapttable-part="views-divider"
+                data-ngx-bootstrap-part="views-divider"
+              />
+            }
             @if (errorText(); as text) {
               <p
                 role="alert"

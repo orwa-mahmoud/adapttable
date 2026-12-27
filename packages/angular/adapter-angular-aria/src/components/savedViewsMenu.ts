@@ -92,7 +92,9 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
               </button>
             </div>
           }
-          <hr data-adapttable-part="views-divider" />
+          @if (views()?.views()?.length) {
+            <hr data-adapttable-part="views-divider" />
+          }
           @if (errorText(); as text) {
             <p
               role="alert"

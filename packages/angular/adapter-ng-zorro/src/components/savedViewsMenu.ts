@@ -131,7 +131,9 @@ import { OVERLAY_Z } from "./overlayPlacement";
                 </button>
               </div>
             }
-            <nz-divider data-adapttable-part="views-divider" />
+            @if (views()?.views()?.length) {
+              <nz-divider data-adapttable-part="views-divider" />
+            }
             @if (errorText(); as text) {
               <span
                 nz-typography
