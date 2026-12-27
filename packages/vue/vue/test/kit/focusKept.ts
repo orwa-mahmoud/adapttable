@@ -5,6 +5,7 @@ import {
 import type { ConfirmRequest } from "@adapttable/vue";
 import type { createAdapterSearchFeature } from "@adapttable/vue/adapter";
 import {
+  type batchEditing,
   type bulkActions,
   type cards,
   type editHistory,
@@ -20,6 +21,7 @@ import { find, mountTable, part, settle, type VueKitTable } from "./harness";
 
 /** A Vue kit as the shared suite for a kept focus drives it. */
 export interface VueFocusKeptKit extends VueKitTable {
+  readonly batchEditing: typeof batchEditing;
   readonly bulkActions: typeof bulkActions;
   readonly cards: typeof cards;
   readonly editHistory: typeof editHistory;
@@ -190,6 +192,22 @@ export function focusKeptTests(
       expect(focused().part).toBe("redo-button");
       await press(find(root, part("redo-button")));
       expect(focused().part).toBe("undo-button");
+    });
+
+    it("stays in the table once a batch is saved, at once or later", async () => {
+      for (const saving of [undefined, Promise.resolve()]) {
+        const { root, press } = await mount({
+          columns: [{ key: "name", header: "Name", editable: true }],
+          features: [kit.search(), kit.batchEditing<Row>(() => saving)],
+        });
+        const field = find<HTMLInputElement>(root, "tbody input");
+        field.value = "Grace";
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        await settle();
+        await press(find(root, part("batch-edit-save")));
+        expect(root.querySelector(part("batch-edit-bar"))).toBeNull();
+        expect(root.contains(document.activeElement)).toBe(true);
+      }
     });
 
     it("stays in the table once a bulk action cleared the selection", async () => {

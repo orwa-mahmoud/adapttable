@@ -164,6 +164,46 @@ export function holdMovedFocus(kind: string, list: string, step: -1 | 1): void {
   });
 }
 
+/**
+ * Hold a press on a button of a panel that may leave or turn off: the focus
+ * goes to the next one still on, else to the one before it, else to a place
+ * the panel always has.
+ *
+ * @param panel - The panel.
+ * @param kinds - The parts of such buttons, those to go to first.
+ * @param otherwise - The part the panel always has.
+ */
+export function holdFocusInPanel(
+  panel: Element,
+  kinds: readonly string[],
+  otherwise: string
+): void {
+  const held = document.activeElement;
+  if (!held || !panel.contains(held)) return;
+  const controls = (kind: string) =>
+    [...panel.querySelectorAll<HTMLElement>(part(kind))].flatMap((place) =>
+      place.matches(REACHED)
+        ? [place]
+        : [...place.querySelectorAll<HTMLElement>(REACHED)]
+    );
+  const places = kinds.map((kind) =>
+    Math.max(
+      controls(kind).findIndex((control) => control === held),
+      0
+    )
+  );
+  holdFocus(held, () =>
+    [
+      ...kinds.flatMap((kind, index) => {
+        const now = controls(kind);
+        const at = places[index] ?? 0;
+        return [...now.slice(at), ...now.slice(0, at).reverse()];
+      }),
+      ...controls(otherwise),
+    ].some(take)
+  );
+}
+
 /** Hold a press that may turn its button off for `other` beside it. */
 export function holdFocusBeside(other: string): void {
   const held = document.activeElement;

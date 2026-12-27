@@ -171,9 +171,11 @@ export function writeRangeFilter(
   key: string
 ): ExtraFilters {
   const opKey = filterOpKey(key);
+  // The key itself holds the values of a list operator, and of no other.
   if (!op) {
     return {
       ...writeRangeWidget(undefined, "", "", lowKey, highKey),
+      [key]: undefined,
       [opKey]: undefined,
     };
   }
@@ -196,6 +198,7 @@ export function writeRangeFilter(
   const active = a !== "" || (op === "between" && b !== "");
   return {
     ...pair,
+    [key]: undefined,
     [opKey]: active ? op : undefined,
   };
 }

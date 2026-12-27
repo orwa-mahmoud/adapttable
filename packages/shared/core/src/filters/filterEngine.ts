@@ -12,6 +12,8 @@ import {
   type FeatureHostState,
 } from "../features/currentHost";
 import { readFilterTreesWith } from "../selection/selectionBindingState";
+import { devWarn } from "../utils/devWarn";
+import { getPath } from "../utils/path";
 import { stableKey } from "../utils/stableKey";
 import { computeFilterFacets } from "./facets";
 import { defaultFilterRegistry } from "./filterBuiltins";
@@ -263,6 +265,36 @@ export function filterEngineForDeclared(
   return { ...filterRulesForDeclared(widgets, specs), createTableFilters };
 }
 
+/** How many rows are looked at before a filter's key is said to be on none. */
+const ROWS_LOOKED_AT = 20;
+
+/**
+ * Say in development when a column computes its cell with `accessor` and its
+ * filter reads a key no row has: every filter on it would leave no rows.
+ */
+function warnKeylessFilters<TRow>(
+  defs: readonly FilterDef<TRow>[],
+  columns: readonly ColumnMetadata<TRow>[],
+  data: readonly TRow[],
+  builtIns: FilterTypeRegistry
+): void {
+  devWarn(() => {
+    const rows = data.slice(0, ROWS_LOOKED_AT);
+    if (rows.length === 0) return [];
+    return defs.flatMap((def) => {
+      const column = columns.find((candidate) => candidate.key === def.key);
+      // A type of the host's own reads the row as it likes.
+      if (!column?.accessor || def.getValue || !builtIns.has(def.type)) {
+        return [];
+      }
+      if (rows.some((row) => getPath(row, def.key) !== undefined)) return [];
+      return [
+        `the filter on "${def.key}" reads \`row.${def.key}\`, which no row has: its column computes the cell with \`accessor\`. Add \`getValue: (row) => …\` to the filter.`,
+      ];
+    });
+  });
+}
+
 function buildRuntimeOn<TRow>(
   builtIns: FilterTypeRegistry,
   input: Parameters<FilterEngine["buildRuntime"]>[0] & {
@@ -282,6 +314,9 @@ function buildRuntimeOn<TRow>(
   readFilterTreesWith(filterTreeKey);
   const filterKey = filterSemanticKey(input);
   const defs = resolveFilterDefs(columns, declaredFilters, locale);
+  if (input.holdsRows !== false) {
+    warnKeylessFilters(defs, columns, data, builtIns);
+  }
   const materialized =
     input.holdsRows === false ? defs : materializeAutoOptions(defs, data);
   const withAsync = materialized.map((def) => {

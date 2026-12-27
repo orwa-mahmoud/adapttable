@@ -53,6 +53,37 @@ function build(
 }
 
 describe("FILTER_ENGINE_IMPL.buildRuntime", () => {
+  it("names a filter whose key no row has, once a column computes its cell", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const shout: ColumnMetadata<Row> = {
+      key: "shout",
+      header: "Shout",
+      accessor: (row) => row.team.toUpperCase(),
+      filter: "text",
+    };
+    const over = (columns: readonly ColumnMetadata<Row>[]) =>
+      FILTER_ENGINE_IMPL.buildRuntime<Row>({
+        columns,
+        declaredFilters: undefined,
+        locale: undefined,
+        data: ROWS,
+        loadedOptions: {},
+        filterTypes: undefined,
+        featureHost: undefined,
+        optionCache: new Map(),
+      });
+    // Told where the value is, or reading a key the rows have: nothing to say.
+    over([
+      { ...shout, filter: { type: "text", getValue: (row: Row) => row.team } },
+      { ...shout, key: "team" },
+    ]);
+    expect(warn).not.toHaveBeenCalled();
+    over([shout]);
+    expect(warn.mock.calls[0]?.[0]).toContain('the filter on "shout"');
+    expect(warn.mock.calls[0]?.[0]).toContain("getValue");
+    warn.mockRestore();
+  });
+
   it("resolves a column's shorthand into a real definition", () => {
     const runtime = build(undefined);
     expect(runtime.defs.map((def) => def.key)).toEqual(["team"]);

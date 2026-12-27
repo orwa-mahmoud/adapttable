@@ -76,6 +76,7 @@ export type { TableAssistantBoundary } from "./assistantPlacement";
 /** Whether the panel is mid-turn — re-exported for a host's own chrome. */
 export { assistantIsBusy } from "./assistantView";
 import { useConversationScroll } from "./useConversationScroll";
+import { useKeptPanelFocus } from "./useKeptPanelFocus";
 
 const ASSISTANT_GROUPS = [ASSISTANT_LABELS] as const;
 
@@ -899,6 +900,7 @@ export function TableAssistantChrome({
     surfaceRef.current = element;
     setMountedSurface(element);
   }, []);
+  const keptFocus = useKeptPanelFocus(surfaceRef);
   // Both optional, so both travel as spreads rather than undefined props.
   const given = present({ greeting, avatars });
   // The header and the transcript wear the same face, so the question of
@@ -1031,6 +1033,7 @@ export function TableAssistantChrome({
   const contents = (
     <div
       ref={captureSurface}
+      {...keptFocus}
       data-adapttable-part="assistant-surface"
       style={{
         display: "flex",

@@ -715,8 +715,11 @@ export function createRowReorderController<TRow>(
     },
     configure(next) {
       const changedSession = !Object.is(options.session, next.session);
+      // Turning it off ends what is in progress. While it stays off there is
+      // nothing to end, and a binding configures it on every render.
+      const turnedOff = options.enabled && !next.enabled;
       options = next;
-      if (changedSession || !next.enabled) invalidate();
+      if (changedSession || turnedOff) invalidate();
     },
     connect() {
       mounted = true;

@@ -960,9 +960,15 @@ describe("isRefreshing edges", () => {
 });
 
 describe("useVirtualChromeBodyData eligibility edges", () => {
-  it("stays disabled when the source errored, even with virtualize on", () => {
+  it.each([
+    ["infinite", true],
+    ["paged", false],
+  ] as const)("windows an %s list whose page failed: %s", (mode, windows) => {
     const props = {
-      source: mockSource({ error: new Error("boom") }),
+      source: mockSource({
+        error: new Error("boom"),
+        paginationMode: mode,
+      }),
       columns: cols,
       rowKey: (r: Row) => r.id,
       virtualize: true,
@@ -971,7 +977,8 @@ describe("useVirtualChromeBodyData eligibility edges", () => {
       const chrome = useTableChrome<Row>(props);
       return useVirtualChromeBodyData<Row>(chrome, props);
     });
-    expect(result.current.virtualization.enabled).toBe(false);
+    // The rows an infinite list has loaded stay; it asks no more by itself.
+    expect(result.current.virtualization.enabled).toBe(windows);
     expect(result.current.canLoadMore).toBe(false);
   });
 

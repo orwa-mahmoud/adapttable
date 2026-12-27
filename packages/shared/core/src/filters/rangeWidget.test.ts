@@ -122,6 +122,14 @@ describe("writeRangeWidget", () => {
   });
 
   it("persists the operator token so exclusive ops survive the URL", () => {
+    // The values of a list operator leave with it.
+    expect(writeRangeFilter("gte", "", "", "lo", "hi", "qty")).toHaveProperty(
+      "qty",
+      undefined
+    );
+    expect(
+      writeRangeFilter(undefined, "", "", "lo", "hi", "qty")
+    ).toHaveProperty("qty", undefined);
     expect(writeRangeFilter("gt", "5", "", "lo", "hi", "budget")).toEqual({
       lo: "5",
       hi: undefined,

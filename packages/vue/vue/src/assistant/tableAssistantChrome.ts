@@ -34,6 +34,7 @@ import {
   watch,
 } from "vue";
 
+import { holdFocusInPanel } from "../holdFocus";
 import { coreIcon } from "../layout/coreIcon";
 import { useFullscreenContainer } from "../layout/popupLayer";
 import { scheduleTick } from "../scheduleTick";
@@ -485,6 +486,20 @@ function messages(props: TableAssistantChromeProps, state: ChromeState) {
     ]
   );
 }
+/**
+ * Buttons that leave or turn off as they are pressed, and the ones of their
+ * kind the reader goes on to. An approval's are not among them: the next one
+ * is read before it is answered.
+ */
+const LEAVING: Readonly<Record<string, readonly string[]>> = {
+  "assistant-receipt-undo-button": [
+    "assistant-receipt-undo-button",
+    "assistant-receipts-undo-all-button",
+  ],
+  "assistant-receipts-undo-all-button": ["assistant-receipts-undo-all-button"],
+  "assistant-undo-button": ["assistant-undo-button"],
+  "assistant-always-allowed-revoke": ["assistant-always-allowed-revoke"],
+};
 function allowances(props: TableAssistantChromeProps) {
   const assistant = props.assistant;
   if (!assistant.alwaysAllowed?.length || !assistant.revokeAlwaysAllow)
@@ -926,6 +941,38 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
         if (lost) focusComposer();
       });
     };
+    // An undo or a permission taken back leaves with its own button. A reader
+    // who taps keeps their place: the message box would open the keyboard.
+    let tapped = false;
+    const pressed = (event: Event): void => {
+      const place =
+        event.target instanceof Element &&
+        event.target.closest<HTMLElement>("[data-adapttable-part]");
+      const kinds = place && LEAVING[place.dataset.adapttablePart ?? ""];
+      if (kinds && !tapped && element.value)
+        holdFocusInPanel(element.value, kinds, "assistant-input");
+    };
+    const pointed = (event: Event): void => {
+      tapped = "pointerType" in event && event.pointerType === "touch";
+    };
+    const keyed = (): void => {
+      tapped = false;
+    };
+    watch(
+      element,
+      (panel, _previous, cleanup) => {
+        if (!panel) return;
+        panel.addEventListener("pointerdown", pointed, true);
+        panel.addEventListener("keydown", keyed, true);
+        panel.addEventListener("click", pressed, true);
+        cleanup(() => {
+          panel.removeEventListener("pointerdown", pointed, true);
+          panel.removeEventListener("keydown", keyed, true);
+          panel.removeEventListener("click", pressed, true);
+        });
+      },
+      { flush: "post", immediate: true }
+    );
     // The menu goes with the choice, and its button rests while the turn runs.
     // A kit's menu closes when this function changes, so it is kept while the
     // assistant runs its examples the same way: its view is a new object

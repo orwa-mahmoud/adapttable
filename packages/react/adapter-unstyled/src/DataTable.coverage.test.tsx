@@ -68,9 +68,9 @@ describe("<DataTable> (unstyled) branch coverage", () => {
 
   // DataTable.tsx:190 — same gate, the `!isMobile` short-circuit (false side):
   // enableColumnMenu is on but mobile hides the menu (no clickable headers).
-  it("hides the column menu on mobile even when enableColumnMenu is set", () => {
+  it("keeps the column menu above a phone's cards", () => {
     renderHarness({ isMobile: true, override: { enableColumnMenu: true } });
-    expect(screen.queryByRole("button", { name: /columns/i })).toBeNull();
+    expect(screen.getByRole("button", { name: /columns/i })).toBeVisible();
   });
 
   // DataTable.tsx:175 — `searchPlaceholder ? {...} : undefined`, truthy side.
