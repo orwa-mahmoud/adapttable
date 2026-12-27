@@ -35,11 +35,11 @@ import { NzButtonModule } from "ng-zorro-antd/button";
 import { NzCardModule } from "ng-zorro-antd/card";
 import { NzDividerModule } from "ng-zorro-antd/divider";
 import { NzInputModule } from "ng-zorro-antd/input";
-import { NzPopoverModule } from "ng-zorro-antd/popover";
+import { NzPopoverDirective, NzPopoverModule } from "ng-zorro-antd/popover";
 import { NzTypographyModule } from "ng-zorro-antd/typography";
 
 import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
-import { OVERLAY_Z } from "./overlayPlacement";
+import { keepPopoverInViewport, OVERLAY_Z } from "./overlayPlacement";
 
 /**
  * The saved-views toolbar control.
@@ -222,7 +222,10 @@ export class AdaptSavedViewsMenu implements OnInit {
     this.injector
   );
 
+  private readonly popoverDirective = viewChild.required(NzPopoverDirective);
+
   constructor() {
+    keepPopoverInViewport(this.popoverDirective, () => this.popover.open());
     afterRenderEffect(() => {
       const root = this.root()?.nativeElement;
       this.direction.set(

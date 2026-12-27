@@ -28,11 +28,15 @@ import { NzButtonModule } from "ng-zorro-antd/button";
 import { NzCardModule } from "ng-zorro-antd/card";
 import { NzDividerModule } from "ng-zorro-antd/divider";
 import { NzInputModule } from "ng-zorro-antd/input";
-import { NzPopoverModule } from "ng-zorro-antd/popover";
+import { NzPopoverDirective, NzPopoverModule } from "ng-zorro-antd/popover";
 import { NzSelectModule } from "ng-zorro-antd/select";
 
 import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
-import { AdaptOverlayOrigin, OVERLAY_Z } from "./overlayPlacement";
+import {
+  AdaptOverlayOrigin,
+  keepPopoverInViewport,
+  OVERLAY_Z,
+} from "./overlayPlacement";
 
 /** The menu's props, with the row type erased as every slot erases it. */
 
@@ -292,8 +296,8 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         [nzPopoverContent]="content"
         [nzPopoverPlacement]="
           p.dir === 'rtl'
-            ? ['bottomLeft', 'topLeft']
-            : ['bottomRight', 'topRight']
+            ? ['bottomLeft', 'bottomRight', 'topLeft', 'topRight']
+            : ['bottomRight', 'bottomLeft', 'topRight', 'topLeft']
         "
         [nzPopoverOverlayStyle]="overlayStyle"
         type="button"
@@ -398,6 +402,14 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
   `,
 })
 export class AdaptColumnMenu extends AdaptColumnMenuModel {
+  private readonly popoverDirective = viewChild.required(NzPopoverDirective);
+
+  constructor() {
+    super();
+    // On a phone the button can stand where no placement holds the panel.
+    keepPopoverInViewport(this.popoverDirective, () => this.popover.open());
+  }
+
   private readonly room = injectPopoverSpace({
     origin: () => this.trigger()?.nativeElement,
     open: () => this.popover.open(),
