@@ -51,10 +51,11 @@ function groupEntryView(
       const current = entry();
       return current.kind === "groupMore" ? current : undefined;
     }),
+    // A group whose rows are all still on the server has none to select.
     selectState: computed(() => {
       const open = group();
       const current = selection();
-      return open && current
+      return open && current && open.leafIds.length > 0
         ? groupSelectionState(open.leafIds, current.selectedIds)
         : undefined;
     }),

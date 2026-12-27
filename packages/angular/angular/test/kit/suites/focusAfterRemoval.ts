@@ -36,6 +36,7 @@ export function focusAfterRemovalTests(
     rowActions,
     rowEditing,
     rowPinning,
+    rowReorder,
     savedViews,
     selection,
     undoRedoButtons,
@@ -167,6 +168,31 @@ export function focusAfterRemovalTests(
               ?.dataset.rowId
           ).toBe(other!.id);
         }
+      });
+
+      it("ends the move of a held row that leaves the data", async () => {
+        const moved = vi.fn();
+        const fixture = TestBed.createComponent(Host);
+        fixture.componentRef.setInput("features", [rowReorder<Row>(moved)]);
+        document.body.append(fixture.nativeElement as HTMLElement);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        const press = async (key: string) => {
+          first("row-reorder-handle").dispatchEvent(
+            new KeyboardEvent("keydown", { key, bubbles: true })
+          );
+          await fixture.whenStable();
+        };
+        const marked = () =>
+          document.querySelectorAll("[data-dragging],[data-drop]").length;
+        await press(" ");
+        await press("ArrowDown");
+        expect(marked()).toBeGreaterThan(0);
+        fixture.componentRef.setInput("data", [ROWS[1]]);
+        await fixture.whenStable();
+        expect(marked()).toBe(0);
+        expect(document.body.textContent).toContain("Reorder cancelled");
+        expect(moved).not.toHaveBeenCalled();
       });
 
       it("stays among the filter chips, then in the table", async () => {

@@ -116,6 +116,8 @@ export function serverGroupsTests(
         expect(part("empty")).toBeNull();
         expect(document.body.textContent).toContain("Core");
         expect(part("group-count")?.textContent).toContain("250");
+        // Its rows are still on the server, so there is none to select.
+        expect(part("group-select")).toBeNull();
       });
 
       it("says nothing of missing groups while they load, then draws them", async () => {
@@ -129,7 +131,9 @@ export function serverGroupsTests(
         expect(part("group-count")?.textContent).toContain("2");
         expect(rowOf("bea")).not.toBeNull();
         expect(
-          warn.mock.calls.flat().filter((said) => /groupBy/u.test(String(said)))
+          warn.mock.calls
+            .flat()
+            .filter((said) => String(said).includes("groupBy"))
         ).toEqual([]);
         warn.mockRestore();
       });
@@ -154,6 +158,25 @@ export function serverGroupsTests(
         checkboxIn(part("selection-header")!).click();
         await settle();
         expect(new Set(await archive())).toEqual(new Set(["ada", "bea"]));
+      });
+
+      it("ticks a parent by the rows inside its nested groups", async () => {
+        const { settle } = await mount((it) => {
+          it.groups.set([
+            {
+              value: "Core",
+              count: 250,
+              groups: [{ value: "Active", count: 200, rows: [ADA, BEA] }],
+            },
+          ]);
+        });
+        checkboxIn(part("group-row")!).click();
+        await settle();
+        for (const id of ["ada", "bea"])
+          expect(rowOf(id).getAttribute("aria-selected")).toBe("true");
+        checkboxIn(rowOf("bea")).click();
+        await settle();
+        expect(isChecked(checkboxIn(part("group-row")!))).toBe(false);
       });
 
       it("edits a row that came inside its group", async () => {
