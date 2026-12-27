@@ -1,12 +1,16 @@
 /**
  * The keyboard while rows change their order. Vue moves a row by taking its
- * element out and putting it back in, which takes the focus off it.
+ * element out and putting it back in, which takes the focus off it. A row that
+ * leaves the data takes the focus with it.
  */
 import { holdFocusThroughMove } from "@adapttable/core/binding";
 import { type ShallowRef, watch } from "vue";
 
+import { BODY_ENTRY, rememberHeldRow } from "./holdFocus";
+
 /**
- * Keep the focus on a control of a row as the row moves.
+ * Keep the focus on a control of a row as the row moves, and by it once the
+ * row is gone.
  *
  * @param rows - What the table draws; a new value is a new order.
  * @param root - The table's element.
@@ -23,14 +27,19 @@ export function useKeptMovedFocus(
   watch(rows, () => {
     end();
     const table = root.value;
-    const held = table?.ownerDocument.activeElement;
-    if (
-      table &&
+    if (!table) return;
+    const goOn = rememberHeldRow(table);
+    const held = table.ownerDocument.activeElement;
+    const restore =
       held instanceof HTMLElement &&
       table.contains(held) &&
-      held.closest("[data-row-id]")
-    )
-      release = holdFocusThroughMove(held, table);
+      held.closest(BODY_ENTRY)
+        ? holdFocusThroughMove(held, table)
+        : undefined;
+    release = () => {
+      restore?.();
+      goOn();
+    };
   });
   watch(rows, end, { flush: "post" });
 }
