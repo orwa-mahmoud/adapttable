@@ -9,8 +9,13 @@ import "@angular/compiler";
  */
 import type { ColumnDef } from "@adapttable/angular";
 import { standardFeatures } from "@adapttable/spartan/preset";
+import { selection } from "@adapttable/spartan/selection";
 import { virtualize } from "@adapttable/spartan/virtualize";
-import { Component, provideZonelessChangeDetection } from "@angular/core";
+import {
+  Component,
+  provideZonelessChangeDetection,
+  type Type,
+} from "@angular/core";
 import {
   bootstrapApplication,
   provideClientHydration,
@@ -61,14 +66,37 @@ class App {
   ];
 }
 
+@Component({
+  selector: "app-root",
+  imports: [AdaptDataTable],
+  template: `
+    <adapt-data-table
+      [data]="cities"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [forceMobile]="false"
+      [features]="features"
+    />
+  `,
+})
+class SelectableApp {
+  readonly cities = CITIES;
+  readonly columns = COLUMNS;
+  readonly rowKey = (row: City) => row.id;
+  readonly features = [selection<City>()];
+}
+
 const SHELL = "<html><head></head><body><app-root></app-root></body></html>";
 
 /** Render the app on the server, with hydration annotations. */
-function renderOnServer(url: string): Promise<string> {
+function renderOnServer(
+  url: string,
+  Root: Type<unknown> = App
+): Promise<string> {
   return renderApplication(
     (context) =>
       bootstrapApplication(
-        App,
+        Root,
         {
           providers: [
             provideZonelessChangeDetection(),
@@ -122,6 +150,13 @@ describe("the Spartan Angular table on the server", () => {
     expect(addEventListener).not.toHaveBeenCalled();
     expect(html).toContain('data-adapttable-part="table"');
     expect(html).not.toContain('data-adapttable-part="cards"');
+  });
+
+  it("sends its checkboxes drawn as the kit draws them", async () => {
+    const html = await renderOnServer("/cities", SelectableApp);
+    const boxes = [...html.matchAll(/<button\b[^>]*role="checkbox"[^>]*>/g)];
+    expect(boxes).toHaveLength(4);
+    for (const [box] of boxes) expect(box).toContain("at-spartan-checkbox");
   });
 
   it("renders the page the request's URL asks for", async () => {

@@ -21,6 +21,7 @@ import {
 } from "@adapttable/core/binding";
 import { NgTemplateOutlet } from "@angular/common";
 import {
+  afterNextRender,
   afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
@@ -30,6 +31,7 @@ import {
   type ElementRef,
   inject,
   InjectionToken,
+  Injector,
   input,
   type Signal,
   signal,
@@ -134,6 +136,21 @@ export class AdaptAssistantApprovalList {
 export interface TableAssistantChromeProps extends TableAssistantProps {
   readonly slots: TableAssistantSlots;
 }
+
+/** What still takes something back, nearest first. */
+const UNDO_BUTTONS = [
+  "assistant-receipt-undo-button",
+  "assistant-receipts-undo-all-button",
+];
+
+/** Where an approval is answered: in the panel, or in a dialog above it. */
+const APPROVAL_REVIEWS = [
+  "assistant-approval",
+  "assistant-approval-full",
+  "assistant-approval-modal-content",
+]
+  .map((part) => `[data-adapttable-part="${part}"]`)
+  .join();
 
 /** A complete conversation, presented beside the table or in the kit's own overlay. @public */
 @Component({
@@ -329,11 +346,13 @@ export class AdaptTableAssistantChrome {
   protected readonly back = () => {
     this.expanded.set(false);
   };
-  protected readonly undoTurn = () => {
-    void this.props().assistant.undoTurn?.();
+  protected readonly undoTurn = async () => {
+    await this.props().assistant.undoTurn?.();
+    this.keepFocusAt(...UNDO_BUTTONS);
   };
-  protected readonly undoAction = (key: string) => {
-    void this.props().assistant.undoAction?.(key);
+  protected readonly undoAction = async (key: string) => {
+    await this.props().assistant.undoAction?.(key);
+    this.keepFocusAt(...UNDO_BUTTONS);
   };
   protected readonly closeButton = computed((): TableAssistantButtonProps => ({
     label: this.copy().assistantClose,
@@ -436,6 +455,20 @@ export class AdaptTableAssistantChrome {
     effect(() => {
       if (!this.review()) this.expanded.set(false);
     });
+    // The answered review takes its buttons with it. Read before it is drawn
+    // without them, so whoever pressed one goes on to the message box.
+    let answered = false;
+    effect(() => {
+      if (this.review() ?? this.modalReview()) return;
+      answered = this.reviewHoldsFocus();
+    });
+    afterRenderEffect(() => {
+      if ((this.review() ?? this.modalReview()) || !answered) return;
+      answered = false;
+      const held = document.activeElement;
+      if (held !== null && held !== document.body) return;
+      (this.messageBox() ?? this.launcher())?.focus({ preventScroll: true });
+    });
     // Read alone: a turn's other changes must not cancel the pending focus.
     const isOpen = computed(() => this.props().open);
     let wasOpen: boolean | undefined;
@@ -451,9 +484,7 @@ export class AdaptTableAssistantChrome {
         surface &&
         (wasOpen !== true || previousSurface !== surface)
       ) {
-        const composer = surface.querySelector<HTMLElement>(
-          '[data-adapttable-part="assistant-input"]'
-        );
+        const composer = this.messageBox();
         composer?.focus();
         // A kit may activate its focus trap after the embedded view mounts.
         // Finish opening after that activation; never refocus during a turn.
@@ -471,9 +502,7 @@ export class AdaptTableAssistantChrome {
         let observer: MutationObserver | undefined;
         const focusLauncher = () => {
           if (this.props().open) return;
-          const target = anchor?.querySelector<HTMLElement>(
-            '[data-adapttable-part="assistant-launcher"]'
-          );
+          const target = this.launcher();
           target?.focus({ preventScroll: true });
           restorePending = !target?.matches(":focus");
           if (!restorePending) observer?.disconnect();
@@ -499,7 +528,75 @@ export class AdaptTableAssistantChrome {
       previousSurface = surface;
     });
   }
+
+  private readonly injector = inject(Injector);
+
+  /** Take a permission back; its button leaves with it. */
+  protected readonly revoke = (capability: string): void => {
+    this.props().assistant.revokeAlwaysAllow?.(capability);
+    this.keepFocusAt("assistant-always-allowed-revoke");
+  };
+
+  /**
+   * Keep the keyboard in the panel once the button it pressed is gone or off:
+   * on the first of its kind still there, else in the message box.
+   */
+  private keepFocusAt(...parts: readonly string[]): void {
+    if (this.tapped) return;
+    afterNextRender(
+      () => {
+        const held = document.activeElement;
+        if (
+          held !== null &&
+          held !== document.body &&
+          !held.matches(":disabled")
+        )
+          return;
+        const surface = this.surface()?.nativeElement;
+        const next = parts
+          .map((part) =>
+            surface?.querySelector<HTMLElement>(
+              `[data-adapttable-part="${part}"]:not(:disabled)`
+            )
+          )
+          .find(Boolean);
+        (next ?? this.messageBox())?.focus({ preventScroll: true });
+      },
+      { injector: this.injector }
+    );
+  }
+
+  private launcher(): HTMLElement | null | undefined {
+    return this.launcherAnchor()?.nativeElement.querySelector<HTMLElement>(
+      '[data-adapttable-part="assistant-launcher"]'
+    );
+  }
+
+  private messageBox(): HTMLElement | null | undefined {
+    return this.surface()?.nativeElement.querySelector<HTMLElement>(
+      '[data-adapttable-part="assistant-input"]'
+    );
+  }
+
+  /**
+   * Whether a button of the review holds focus. After a tap it does not count:
+   * the message box would open the keyboard of a phone.
+   */
+  private reviewHoldsFocus(): boolean {
+    if (this.tapped) return false;
+    const held =
+      this.launcherAnchor()?.nativeElement.ownerDocument.activeElement;
+    return held?.closest(APPROVAL_REVIEWS) != null;
+  }
+
+  /** The surface, or the review above it, was last used by touch. */
+  protected tapped = false;
+  protected onPointerDown(event: PointerEvent): void {
+    this.tapped = event.pointerType === "touch";
+  }
+
   protected onKeyDown(event: KeyboardEvent): void {
+    this.tapped = false;
     if (event.key !== "Escape" || event.defaultPrevented) return;
     // An approval dialog open above the panel owns Escape, even before it
     // has taken focus from the composer.

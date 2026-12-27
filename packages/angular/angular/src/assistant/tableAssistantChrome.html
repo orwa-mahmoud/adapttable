@@ -14,7 +14,11 @@
 <ng-template #modalContent>
   @if (modalReview(); as review) {
     @if (approval(); as pending) {
-      <div data-adapttable-part="assistant-approval-modal-content">
+      <div
+        data-adapttable-part="assistant-approval-modal-content"
+        (keydown)="tapped = false"
+        (pointerdown)="onPointerDown($event)"
+      >
         <adapt-approval-review-chrome
           [review]="review"
           [labels]="props().labels"
@@ -57,6 +61,7 @@
       min-height: 0;
     "
     (keydown)="onKeyDown($event)"
+    (pointerdown)="onPointerDown($event)"
   >
     <header
       data-adapttable-part="assistant-header"
@@ -199,7 +204,7 @@
             {{ props().note }}
           </p>
         }
-        @if (props().assistant.revokeAlwaysAllow; as revoke) {
+        @if (props().assistant.revokeAlwaysAllow) {
           <adapt-assistant-always-allowed
             [allowed]="props().assistant.alwaysAllowed ?? []"
             [labels]="props().labels"

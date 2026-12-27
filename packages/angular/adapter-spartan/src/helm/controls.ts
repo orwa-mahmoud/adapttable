@@ -8,6 +8,7 @@ import {
   afterEveryRender,
   afterNextRender,
   afterRenderEffect,
+  type AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -209,7 +210,7 @@ function setOrRemove(
 
 /** Internal Helm checkbox style applied to Brain's focusable button. */
 @Directive({ selector: "brn-checkbox[adaptHlmCheckbox]" })
-export class HlmCheckbox {
+export class HlmCheckbox implements AfterViewInit {
   private readonly checkbox = inject(BrnCheckbox);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** The record a host-held box shows, whatever a click made of it. */
@@ -231,31 +232,43 @@ export class HlmCheckbox {
     });
     afterRenderEffect(() => {
       this.checkbox.class();
-      this.checkbox
-        .checkbox()
-        .nativeElement.classList.add("at-spartan-checkbox");
+      this.addStyleClass();
     });
     afterEveryRender(() => {
-      const host = this.host.nativeElement;
-      const button = this.checkbox.checkbox().nativeElement;
-      // Part markers move once; their absence on the host in later renders
-      // must not remove the marker from the actual control.
-      for (const name of ["data-adapttable-part", "data-spartan-part"]) {
-        const value = host.getAttribute(name);
-        if (value === null) continue;
-        button.setAttribute(name, value);
-        host.removeAttribute(name);
-      }
-      for (const name of ["aria-invalid", "aria-busy", "data-conflict"]) {
-        setOrRemove(button, name, host.getAttribute(name));
-      }
-      setOrRemove(button, "value", host.dataset.value ?? null);
-      setOrRemove(
-        button,
-        "aria-required",
-        this.checkbox.required() ? "true" : null
-      );
+      this.describeButton();
     });
+  }
+
+  /** A server runs no render hook, and its page shows the box styled too. */
+  ngAfterViewInit(): void {
+    this.addStyleClass();
+    this.describeButton();
+  }
+
+  private addStyleClass(): void {
+    this.checkbox.checkbox().nativeElement.classList.add("at-spartan-checkbox");
+  }
+
+  private describeButton(): void {
+    const host = this.host.nativeElement;
+    const button = this.checkbox.checkbox().nativeElement;
+    // Part markers move once; their absence on the host in later renders
+    // must not remove the marker from the actual control.
+    for (const name of ["data-adapttable-part", "data-spartan-part"]) {
+      const value = host.getAttribute(name);
+      if (value === null) continue;
+      button.setAttribute(name, value);
+      host.removeAttribute(name);
+    }
+    for (const name of ["aria-invalid", "aria-busy", "data-conflict"]) {
+      setOrRemove(button, name, host.getAttribute(name));
+    }
+    setOrRemove(button, "value", host.getAttribute("data-value"));
+    setOrRemove(
+      button,
+      "aria-required",
+      this.checkbox.required() ? "true" : null
+    );
   }
 }
 

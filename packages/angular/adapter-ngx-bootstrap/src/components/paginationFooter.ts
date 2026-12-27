@@ -30,8 +30,31 @@ import {
   untracked,
   viewChild,
 } from "@angular/core";
-import { FormsModule } from "@angular/forms";
 import { PaginationComponent } from "ngx-bootstrap/pagination";
+
+/**
+ * Keep ngx-bootstrap's pager on the table's page. The library takes its page
+ * as a form value, and moves it by itself when the number of pages changes.
+ * @internal
+ */
+@Directive({ selector: "pagination[adaptPage]" })
+export class AdaptPaginationPage {
+  /** The page the table shows. */
+  readonly page = input.required<number>({ alias: "adaptPage" });
+  /** How many pages there are. */
+  readonly pages = input.required<number>({ alias: "adaptPageOf" });
+
+  constructor() {
+    const pager = inject(PaginationComponent);
+    effect(() => {
+      const page = this.page();
+      this.pages();
+      untracked(() => {
+        pager.writeValue(page);
+      });
+    });
+  }
+}
 
 /**
  * Put semantics on ngx-bootstrap's actionable anchor, not its template span.
@@ -111,7 +134,7 @@ export class AdaptPaginationLink {
     AdaptIcon,
     AdaptPaginationLink,
     PaginationComponent,
-    FormsModule,
+    AdaptPaginationPage,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
@@ -159,7 +182,8 @@ export class AdaptPaginationLink {
           class="pagination-sm"
           [totalItems]="p.totalPages"
           [itemsPerPage]="1"
-          [ngModel]="p.page"
+          [adaptPage]="p.page"
+          [adaptPageOf]="p.totalPages"
           [maxSize]="5"
           [rotate]="false"
           [directionLinks]="true"

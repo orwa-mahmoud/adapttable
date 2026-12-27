@@ -2,6 +2,7 @@ import {
   AdaptCellTemplate,
   type AdaptTableFeature,
   type ColumnDef,
+  injectFrontendData,
   type PaginationMode,
 } from "@adapttable/angular";
 import {
@@ -198,6 +199,47 @@ export function dataTableTests(
           expect(isChecked(box())).toBe(true);
         });
       }
+
+      it("marks the page shown, whatever turned it", async () => {
+        @Component({
+          imports: [AdaptDataTable],
+          template: `
+            <adapt-data-table
+              [source]="source"
+              [columns]="columns"
+              [rowKey]="rowKey"
+              [forceMobile]="false"
+            />
+          `,
+        })
+        class Turned {
+          readonly source = injectFrontendData<City>({
+            data: CITIES,
+            urlSync: false,
+            defaults: { limit: 5 },
+          });
+          readonly columns = COLUMNS;
+          readonly rowKey = (row: City) => row.id;
+        }
+        const fixture = TestBed.createComponent(Turned);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        const { source } = fixture.componentInstance;
+        const marked = () =>
+          (fixture.nativeElement as HTMLElement)
+            .querySelector('[data-adapttable-part="pager"] [aria-current]')
+            ?.textContent?.trim();
+        source().setPage(2);
+        await fixture.whenStable();
+        expect(marked()).toBe("2");
+        // More pages, and the first of them.
+        source().setLimit(2);
+        await fixture.whenStable();
+        expect(marked()).toBe("1");
+        source().setPage(2);
+        await fixture.whenStable();
+        expect(marked()).toBe("2");
+      });
 
       it("keeps the focus in the pager from page to page", async () => {
         const { parts, settle } = await mount();
