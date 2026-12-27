@@ -63,6 +63,20 @@ describe("selecting branches of a tree", () => {
     expect(read2.toggled("app")).toEqual([]);
   });
 
+  it("shows a parent partly selected when rows arrive under its tick", () => {
+    // "app" was ticked while it was the last of its branch; its rows came later.
+    const tree = read(["app"]);
+    expect(tree.isSelected("app")).toBe(false);
+    expect(tree.isPartlySelected("app")).toBe(true);
+    expect(tree.isPartlySelected("src")).toBe(true);
+    // One more tick takes the rows that arrived.
+    expect(inOrder(tree.toggled("app"))).toEqual(
+      inOrder(["app", "main", "page"])
+    );
+    // A row with nothing under it goes by its own tick.
+    expect(read(["readme"]).isSelected("readme")).toBe(true);
+  });
+
   it("covers folded rows with select all", () => {
     expect(inOrder(read([], []).ids)).toEqual(
       inOrder(ROWS.map((row) => row.id))

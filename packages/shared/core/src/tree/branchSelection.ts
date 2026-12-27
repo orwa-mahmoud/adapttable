@@ -51,14 +51,20 @@ export function branchSelection<TRow>(
   const ids = entries
     .filter((entry) => entry.level === 0)
     .flatMap((entry) => [entry.key, ...entry.descendantIds]);
-  const isSelected = (id: string) =>
-    selected.has(id) || stateOf(under(id), selected) === "all";
+  // A parent goes by the rows under it: some that arrived after its tick, or
+  // that the host left out, are not selected with it.
+  const isSelected = (id: string) => {
+    const branch = under(id);
+    if (branch.length === 0) return selected.has(id);
+    return stateOf(branch, selected) === "all";
+  };
   return {
     ids,
     headerState: stateOf(ids, selected),
     isSelected,
     isPartlySelected: (id) =>
-      !isSelected(id) && stateOf(under(id), selected) === "some",
+      !isSelected(id) &&
+      (selected.has(id) || stateOf(under(id), selected) === "some"),
     toggled: (id) => {
       const next = new Set(selected);
       const branch = [id, ...under(id)];
