@@ -1,5 +1,5 @@
 {
-  "version": "0.6.1",
+  "version": "0.7.0",
   "license": "MIT",
   "author": "Orwa Mahmoud",
   "type": "module",
@@ -47,7 +47,7 @@
     "headless"
   ],
   "dependencies": {
-    "@adapttable/vue": "0.12.1"
+    "@adapttable/vue": "0.13.0"
   },
   "exports": {
     ".": {

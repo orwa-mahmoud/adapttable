@@ -1,5 +1,59 @@
 # @adapttable/ai-react
 
+## 0.4.0
+
+### Minor Changes
+
+- 80ea6e0: For the tables of this release: `@adapttable/react` 4, `@adapttable/vue` 0.13 and `@adapttable/angular` 0.17. Update them together with your kit. An assistant sorts with `view.setSortLevels`, by one column or several.
+
+### Patch Changes
+
+- cd0edbb: A table that holds its own state tells your handler about it.
+  
+  - In React, `selection({ onSelectionChange })` without `selectedIds` is called with the rows selected at the start and after every change, once each. In React and Angular, `onCollapsedGroupIdsChange` and `onExpandedIdsChange` are called after every change when you leave out the matching ids. The React hooks `useSelection`, `useGroupCollapse` and `useTreeExpansion` tell their handler of every change too.
+  - `useTableChrome` and `useDataTable` with `bulkActions` start from `defaultSelectedIds`.
+  - The table agent's `bridge.publish` is called when a column is hidden, moved or pinned and when the selection changes, in React as in Vue and Angular. A feature follows the table's commits with `useTableRuntime().subscribe`.
+  - React: `densityChooser()` keeps the density a reader picks in the address, so a reload, a shared link and a saved view bring it back. The table prop `defaultDensity` names the one it starts at.
+  - React: `rowDetail` and `nestedTable` take `expandedRowIds` and `onExpandedRowIdsChange`, `tree` takes `defaultExpandedIds`, and `grouping` takes `defaultCollapsedGroupIds`.
+  - React: `useSavedViews` returns `error`, why the last change to the views was not kept.
+  - An assistant drawn inside the table, on the session from `useFeatureState(TABLE_AGENT_STATE)`, finishes its answer when the table draws again.
+- 3170879: A table with `standardFeatures()` loads 9 to 13 KiB gzip less (MUI 126.2 → 116.8 KiB), and the headless hooks 2.3 KiB less (21.4 → 19.1 KiB). Rows and cards draw again only when their own data, selection or position changes, and the packages no longer depend on `react-compiler-runtime`.
+  
+  A table with `editing()` alone loads 6.8 KiB gzip less (MUI 81.9 → 75.0 KiB): undo history, row editing and batch editing come with their own features.
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [54e9ab7]
+- Updated dependencies [96476e1]
+- Updated dependencies [23b155b]
+- Updated dependencies [57c879c]
+- Updated dependencies [069559c]
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [5c6d883]
+- Updated dependencies [5e18fb7]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [f92b8a2]
+- Updated dependencies [b8b08b8]
+- Updated dependencies [d534915]
+- Updated dependencies [cd0edbb]
+- Updated dependencies [d534915]
+- Updated dependencies [f481c78]
+- Updated dependencies [3170879]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [93e3c64]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [96476e1]
+- Updated dependencies [d534915]
+  - @adapttable/ai@0.11.0
+  - @adapttable/react@4.0.0
+
 ## 0.3.0
 
 ### Minor Changes

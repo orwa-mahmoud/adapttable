@@ -1,6 +1,6 @@
 {
   "name": "@adapttable/antd",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "description": "Ant Design adapter for AdaptTable — a batteries-included antd data table with sorting, filtering, URL state, selection, RTL, and dark mode on antd's high-level Table.",
   "keywords": [
     "react",
@@ -507,7 +507,7 @@
     "clean": "rimraf dist coverage .turbo"
   },
   "dependencies": {
-    "@adapttable/react": "3.0.0"
+    "@adapttable/react": "4.0.0"
   },
   "peerDependencies": {
     "antd": "^6.0.0",

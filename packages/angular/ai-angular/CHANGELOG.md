@@ -1,5 +1,56 @@
 # @adapttable/ai-angular
 
+## 0.3.0
+
+### Minor Changes
+
+- 80ea6e0: For the tables of this release: `@adapttable/react` 4, `@adapttable/vue` 0.13 and `@adapttable/angular` 0.17. Update them together with your kit. An assistant sorts with `view.setSortLevels`, by one column or several.
+
+### Patch Changes
+
+- d534915: - A server-rendered table hydrates on a phone: it starts from the desktop table the server drew, then turns into cards. `injectMediaQuery`, `injectIsMobile` and `injectPrefersReducedMotion` answer `false` during a component's hydrating draw, as they do on the server.
+  - An NG-ZORRO loading skeleton drawn by the server hydrates with its table head in place.
+  - A row's actions menu opened before the page hydrates shows its actions, in Unstyled and Angular Aria.
+  - A floating assistant that is open in the server's page keeps the server's markup on a phone, then becomes a sheet.
+  - A page rendered on a server opens no assistant connection and attaches no table agent: both begin in the browser.
+  - A table whose address names a page past the end renders on a server too.
+  - In the native kit, the Filters popover, the column menu and the saved views menu open and follow their button where `ResizeObserver` does not exist.
+- d534915: A table assistant removed from the page in the middle of a turn hands work its transport named to `onDetach` and leaves the backend running.
+- Updated dependencies [d534915]
+- Updated dependencies [15b123f]
+- Updated dependencies [0204ca2]
+- Updated dependencies [0204ca2]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [2690040]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [d5e8e58]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [96476e1]
+- Updated dependencies [23b155b]
+- Updated dependencies [57c879c]
+- Updated dependencies [069559c]
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [5c6d883]
+- Updated dependencies [5e18fb7]
+- Updated dependencies [cd0edbb]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [93e3c64]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [96476e1]
+- Updated dependencies [d534915]
+  - @adapttable/ai@0.11.0
+  - @adapttable/angular@0.17.0
+
 ## 0.2.0
 
 ### Minor Changes

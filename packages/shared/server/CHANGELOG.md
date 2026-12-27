@@ -1,5 +1,69 @@
 # @adapttable/server
 
+## 0.8.0
+
+### Minor Changes
+
+- 5c6d883: A table's sort is one list, `sortLevels`, and `setSortLevels` sets it. `setSort`, `sortBy` and `sortDir` are gone. `npx @adapttable/cli migrate-v6` rewrites your code.
+  
+  - `source.setSort("name", "desc")` is `source.setSortLevels([{ key: "name", dir: "desc" }])`, and an empty list clears the sort.
+  - `defaults: { sortBy: "name" }` is `defaults: { sortLevels: [{ key: "name", dir: "asc" }] }`.
+  - A sort by one column is a list of one level. A query handler that reads `query.sortBy` and `query.sortDir` reads `query.sortLevels[0]`.
+  - The address holds `sort=name:desc`. Links and saved views with `sortBy` and `sortDir` still open sorted, and `parseTableQuery` reads both forms. A backend that parses the query string itself reads `sort`.
+  - The engine takes `{ type: "setSortLevels", levels }`, and `createTableEngine` takes `defaults.sortLevels`.
+  - `@adapttable/ai`: the capability `view.setSort` is `view.setSortLevels`, with `{ levels: [{ key, dir }] }`, so an assistant can sort by several columns. The context, the observation and `view.describe` give `sortLevels`. A backend or a policy that names the capability uses the new name.
+  - `@adapttable/ai`: the context's `pinnedRows` takes only `{ top, bottom }`, two lists of row ids.
+  - A sort by several columns blocks dragging rows, as a sort by one does.
+  - A `FilterEngine` you write by hand adds the member `createTableFilters`, exported from `@adapttable/core/binding`. An engine made by `createFilterEngine` has it.
+  - The defaults a nested table is handed (`NestedTableDefaults`) have no `urlSync`: a table keeps its view in memory unless it composes `urlState()`. Remove a binding such as `[urlSync]="d.urlSync"`.
+  - `coreColumnSelectionCheckbox()` and `coreSelectionStats()` work on the selected cells and add no row checkboxes. Compose `coreSelection()` or `coreBulkActions()` for them.
+  - `@adapttable/core/binding`: `nextSortLevels`, `sortLevelOf` and `readSortLevels` take the place of `nextSort`, `headerSortDir` and `readSortDir`. `PARAM_SORT_BY` and `PARAM_SORT_DIR` are on `@adapttable/core/query`.
+
+### Patch Changes
+
+- d534915: Server sources page by cursor, follow the table's mode and write their query.
+  
+  - A cursor source that cannot count its rows has a working pager in the paged mode: it reads "Page 2 of 3" for the pages visited plus the next one, and Next stops at the last page. A link to a page whose token is gone opens page 1. A `TableSource` of your own can set `pageCount` for the same pager.
+  - `paginationMode="infinite"` on the table makes a server or query source load more instead of drawing a pager. A source given its own `paginationMode` keeps it, and a source of your own can follow the table through the optional `requestPaginationMode` method of `TableSource`.
+  - A multi-column sort reaches the endpoint of a query source: `useQuerySource` sends `sortLevels`, as `useServerData` does.
+  - `serializeTableQuery(query)` writes the query a server source hands your handler as a query string: page, search, sort, filters, the filter tree, grouping, aggregates and the cursor. `parseTableQuery` of `@adapttable/server` reads it back.
+  - A React table hidden while its request runs, as in a kept tab, asks for its rows again when it is shown.
+  - An infinite server list keeps the pages it has loaded when the next one fails. Retry, or scrolling on once the error is cleared, asks for the failed page again and adds it below.
+  - A live change of the last loaded page, made while the next page of an infinite server list loads, updates that page in place.
+  - A React table drawing a source you built (`useServerData`, or `useFrontendData` outside the table) moves its selection, pins, open details and drafts with a row that `rekeyRow` gives a new id.
+  - In React, an infinite list keeps the pages it has loaded when a router hands the table a new `urlAdapter` for each address.
+  - In Angular, a row of an infinite server list keeps its selection, pin and draft when a live feed gives it a new id.
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [4ff2e7b]
+- Updated dependencies [d534915]
+- Updated dependencies [06a3513]
+- Updated dependencies [8214422]
+- Updated dependencies [54e9ab7]
+- Updated dependencies [96476e1]
+- Updated dependencies [23b155b]
+- Updated dependencies [57c879c]
+- Updated dependencies [069559c]
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [5c6d883]
+- Updated dependencies [5e18fb7]
+- Updated dependencies [b8b08b8]
+- Updated dependencies [cd0edbb]
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [93e3c64]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [96476e1]
+- Updated dependencies [d534915]
+  - @adapttable/core@6.0.0
+
 ## 0.7.0
 
 ### Minor Changes

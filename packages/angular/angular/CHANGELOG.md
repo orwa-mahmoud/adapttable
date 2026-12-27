@@ -1,5 +1,372 @@
 # @adapttable/angular
 
+## 0.17.0
+
+### Minor Changes
+
+- 15b123f: `columnLayout()` applies the layout a table is given: the hidden columns, order,
+  pins, widths and names of `[columnLayout]` or `[defaultColumnLayout]`. It draws no
+  control. Import it from `@adapttable/<kit>/column-layout`, or from
+  `@adapttable/angular/features`.
+  
+  **Breaking:** a kit table applies those parts of a passed layout only when a
+  layout feature is composed — `columnLayout()`, the columns menu, resizing,
+  fitting, collapsible column groups, the context menu or Saved Views. A table
+  with none of them draws its columns as they are declared, and says so in development. Add `columnLayout()` to its `features` to apply the
+  layout. `injectDataTable` applies the layout it is given;
+  `injectDataTableLean` is the same table for a kit whose features bring it.
+- 0204ca2: Features of an Angular table work together the way they do on their own.
+  
+  - With `filters()` and `headerFilters()` together, the filters panel of a desktop table opens on the condition builder; `filters(defs, { fields: true })` draws the fields there as well.
+  - The column menu opens the filters for its column, groups and ungroups beside `groupingPanel()`, and lists the reorder column to hide or pin.
+  - With cell navigation, Ctrl or Cmd with a click on a header selects the column, and so does a plain click on a header that does not sort.
+  - Exporting the selected rows follows `selection({ getId })`, nested rows included, and a right-click opens the menu of a child row.
+  - A source you build yourself keeps selection, pins and open details when a row's id changes, and its groups read the table's language.
+  - A narrow table gives up the columns that set `responsivePriority`, highest number first, and brings them back as it widens. In NG-ZORRO, pinned columns that do not fit stop sticking as well.
+  - Undo and redo write to the row an edit was made in, also after its id changed.
+  - A column marked `renameable` offers Rename in its header when you pass `columnMenu({ onRename })`.
+  - A custom layout counts its items per line again when you resize the items.
+  - In the Taiga UI kit, a multi-select cell saves its choices when the reader leaves it.
+  - `#tableFooter` draws between the rows and the pager.
+  - A host that holds the closed groups or the open branches as a plain list keeps an open cell draft when that list changes, and a branch whose children fail to load closes, so the next click asks again.
+  - An export under way keeps its progress, Cancel and Retry when you declare the features again.
+  - The pivot panel names each aggregation in the table's language.
+  - Enter saves a view under the name typed, and a view marked `readOnly` cannot be deleted.
+  - A select or multiple choice filter whose options do not load says so where the filter is, with the words of `labels.errorMessage`, and `injectFilterOptions` states the `error`.
+  - A `statusBar()` given with `provideAdaptTableFeatures()` shows its counts.
+  - The Retry button of a failed load rests while the retry is on its way.
+  - `icon` and `color` of row and bulk actions are drawn in the row, in its menu and in the selection bar: an icon may be a text glyph, and a red action takes the library's own danger look. Unstyled carries `data-color` for your stylesheet.
+  - `dirtyIndicators()` marks the cells a row save or a batch save has on its way.
+  - The context menu pins a column from its header and lets it go.
+- d534915: `<thead adaptFilterHeaderRow [columns]="columns" [defs]="defs" [source]="source" [labels]="labels">` draws the compact filter row in a table your application writes, under the header row you put inside it, and hydrates on a page the server renders. `<adapt-filter-header-row>` works as before in an application that renders in the browser only.
+- d534915: - `injectTableData` filters its rows by the `filters` it is given without an `engine` option. `injectTableDataLean` takes the same options and builds filters only with the `engine` it is handed; the kits' tables use it, so a table without the filters feature carries no filter engine.
+  - `@adapttable/angular/adapter` exports `AdaptTableRegion`, `AdaptStatusBar` and `AdaptSelectionStatsBar`, the plain parts a kit can use as they are.
+  - A `sparklineColumn` in a table draws with its own `kind`, `width`, `height`, `color` and `label`.
+  - The table's root element lists the composed features that cannot run in `data-adapttable-notices`, with or without a status bar.
+  - `@adapttable/angular/adapter` holds what the kits share: the inputs of a filter header row (`AdaptFilterHeaderRowModel`), a header filter's state (`injectHeaderFilterTrigger`), a context menu's (`injectLiveContextMenu`), and directives for the find box, the command box and native sheets, menus and panels.
+- d534915: Angular tables use more of their library's own components, and phone cards read at a glance.
+  
+  - **Cards** open with a title line that holds the selection checkbox, the tree and detail toggles and the row's title (its first column with `mobileLabel: ""`), list one field to a line with the label beside its value, and end with the row actions. Material, Bootstrap, NG-ZORRO and Spartan draw the card with their own card component. Toggles, editors and buttons inside a card are at least 44 px, and compact density brings the fields closer together.
+  - Progress bars, spinners, error alerts, filter chips, count badges, dividers, loading placeholders and tooltips are the library's own components in Material, Bootstrap, NG-ZORRO, Spartan and Taiga UI. Angular CDK and Angular Aria show the active filters as a line of chips. In every kit a long filter value wraps inside its chip, and the buttons that remove a filter, a grouping level or a saved view are at least 44 px on a phone. In those five libraries, a blocked row action says why in a tooltip and in the row's menu.
+  - Every column of a sort by several columns shows the arrow of its own direction.
+  - A footer total follows its column's `align`, and the pivot panel shows each zone in a titled frame with its fields and buttons on one line.
+  - **Saved views**: one Escape closes one layer. It ends a rename, or clears the name typed for a new view, and the menu or dialog around the field closes on the next one. `AdaptFieldEscape` from `@adapttable/angular/adapter` does the same for a field of your own.
+  - A checkbox shows the selection the host holds: when `onSelectionChange` leaves `selectedIds` as it was, the checkbox that was clicked goes back.
+  - NG-ZORRO's column resize line takes the theme's primary colour, its column separators and a header filter's list of choices follow dark mode, and a selected range over a pinned cell keeps the theme's surface. A Taiga UI table paints its background inside its own box.
+  - The chevrons that open a tree branch or a column group have a press area of at least 24 px in every kit, and your own classes still set the button's size and margin. On a phone, a group's checkbox and the row move menu's button are 44 px targets, and a long group name wraps inside its card.
+  - **Taiga UI**: the right-click menu and an export's progress stand above the assistant's window.
+  - **Taiga UI**: the table and its cards use Taiga's own body fonts, 16 px with 14 px card labels. `--tui-typography-family-text` on the table's root sets another family.
+  - For a kit of your own: a phone card's `controls`, `footer` and `detail` are `null` when the row has nothing for them, so a card can leave out their boxes.
+  - **Angular Aria**: Enter and Space run the row action the arrow keys are on.
+  
+  The library's tooltip on a blocked row action comes with `rowActions()`, and the refresh bar of Material, Spartan and Taiga UI loads at the first refresh, so a table without them carries neither.
+  
+  With the new cards and the long-list window, a plain table's first load is 0.6 to 2.2 KiB gzip larger, one with text filters 4.2 to 5.5 KiB, and one with `standardFeatures()` 10.9 to 13.0 KiB.
+- 2690040: **Breaking:** a plain table loads only what it draws: 19 to 21 KiB less code in every kit (gzip, Material 81.0 → 61.3 KiB). The parts below come with a feature. `standardFeatures()` includes them (with it a table loads 9 to 11 KiB more than before, for what its features gained in this release), and `npx @adapttable/cli migrate-v6` adds them to your tables. The [upgrade guide](https://adapttable.orwamahmoud.com/angular/migrating-to-0-17/) shows each change before and after.
+  
+  - **Address:** add `urlState({ key, adapter })` from `/url-state` to each table whose page, sort, search and filters a link should hold. It replaces `[urlKey]` and `[urlSync]`, and a table without it does not read `ADAPTTABLE_URL_ADAPTER`. Without it the view stays in memory, and nothing else tells you.
+  - **Phone cards:** add `cards()` from `/cards`. Without it the table scrolls sideways on a phone.
+  - **Search box:** add `search()` from `/search`.
+  - **Row checkboxes and row actions:** import `selection`, `bulkActions` and `rowPinning` from the kit's own entries, not from `@adapttable/angular/features`. `columnSelectionCheckbox()` and `selectionStats()` no longer add row checkboxes. `renderRowActions` needs `rowActions()` or `rowPinning()`.
+  - **Column layout:** add `columnLayout()` to a table that is given a layout and has no other layout feature.
+  - **Sorting is a list:** `sortLevels` and `setSortLevels` replace `sortBy`, `sortDir` and `setSort`. Older links and saved views still open sorted.
+  - **Features and kits of your own:** one that fills the status strip extends `statusBar()` or `selectionStats()`; one that sets `renderRowDetail`, `nestedTable`, `densityChooser` or `fullscreen` is written with `feature(id, { … })`; and a kit draws its Filters button from `filters()` and its header rename from `columnMenu()`.
+- d5e8e58: Draw your own loading, error and empty views in an Angular table, and hold which rows, nodes and groups are open.
+  
+  - `<ng-template #loading>`, `<ng-template #error let-error let-retry="retry" let-retrying="retrying">` and `<ng-template #empty let-noResults let-clear="clear">` inside `<adapt-data-table>` replace the kit's own views.
+  - `rowDetail` and `nestedTable` take `expandedRowIds` with `onExpandedRowIdsChange`; pass a signal to follow it.
+  - `tree({ defaultExpandedIds })` starts with those nodes open, and `grouping(by, { defaultCollapsedGroupIds })` with those groups closed.
+- d534915: Your own types flow through a table's features.
+  
+  - A callback written inside `features` knows the table's row, in React and in a Vue template: `editing((row) => save(row.id))`, `rowAppearance`, `cellSpan`, `grouping`, `rowDetail`, `tree`, `filters` and the rest need no annotation. `aggregate({ budget: "sum" }, { columns })` takes its row from the columns, and `exportCsv()`, `exportXlsx()` and `exportPdf()` compile on their own in any table.
+  - `getParentId` accepts `null` for a root row.
+  - `applyRowPatches` and the updater a row stream hands to `onPatch` return the kind of array they are given, so `useState(rows)` and its setter work with them as they are.
+  - Every entry exports the types its own functions take and return. React's `tree()` options are `TreeFeatureOptions`, from `@adapttable/react/features`, the name Vue and Angular use.
+  - A development warning about a handler that threw, an export that was refused or filter options that did not load carries the error itself, with its stack.
+  - A `groupAggregates` function that reads your own state, such as a currency, gives new totals when you hand over a new one over the same rows. The same function reads no row again. A column's own `calculate` does the same.
+  - In Vue and Angular, group totals, `groupFilter` and `groupSort` follow the refs or signals they read.
+- 5cdc4b0: The `cards` view and `forceMobile` fit as many equal cards in a line as the table's own width allows: four at 1440 px, three at 1024 and one on a phone, in every kit. Windowing, group headings, reordering and the arrow keys follow the grid, and a tree keeps one card to a line. The cards of a nested group step in by its level, as a tree's cards do. For a kit of your own, `cardListStyle` on each binding's `./adapter` entry is the style of that list.
+- 069559c: A long plain list draws only the rows or cards on screen, with no feature to add: in React from 500 rows on a desktop and 100 on a phone, in Angular from 1,000 and 500. At 1,000 rows on a processor slowed four times, first rows come 2.6 to 4.8 times sooner in React and 3.5 to 8 times sooner in Angular. Paged tables, grouped rows, trees and rows a server sends draw as they did, and Ant Design windows with `virtualize()`. The browser's own Find sees only the rows on screen; `virtualize(false)` draws every row.
+  
+  - The code that windows, about 14 KiB gzip in React and 11 KiB in Angular, stays out of a plain table's first load in every bundler and loads when a list needs it. Angular's window injectors have an entry of their own, `@adapttable/angular/window`, and `@adapttable/angular` exports them as before.
+  - A long Vue table draws its first screenful while that code loads, keeps the reader's place and focus when the window takes over, and still prints every row. A windowed Vuetify table in a height-limited box stops when the wheel does.
+  - Scrolling a windowed Angular table takes 7.7 ms of script instead of 9.8 for a step over 1,000 rows of 10 columns, at 4× CPU slowdown.
+  - In React, a windowed list that empties and fills again goes on following its scroll box, and windowed columns start behind a loading view.
+  - A windowed table in a closed tab or another hidden place draws one screenful instead of every row, in React, Vue and Angular, and an Angular app with a windowed table on the page closes without an error.
+  - In React and Angular, Tab enters a windowed custom layout wherever it is scrolled.
+  - In React and Angular, an infinite list inside `maxHeight` loads a page as its own box is scrolled near the end, and a page too short for the box brings the next.
+  - An infinite tree stops loading by itself when a page only adds rows under a closed one, and **Load more** asks for the next.
+  - In React, the rows of a tree windowed by `virtualize()` keep their number as it is scrolled, so Enter, paste, fill, find and a drag act on the row you see. In React, Vue and Angular a screen reader hears each row's place among all of them, and in React and Angular a drag in such a tree lands where you drop it.
+  - In React and Angular, a windowed grouped table keeps each row's measured height with that row, so rows of different heights stay where they are as it scrolls. React measures the group rows too.
+  - In React, a pinned total below the rows is a place of its own for the arrow keys, and in Angular pinned totals are not part of the grid.
+  - **Ant Design**: printing a table with `virtualize()` prints every loaded row, grouped, as a tree or flat, also from `window.print()` in a script.
+  - A layout of your own from `views()` prints every loaded row beside `virtualize()`, in React, Vue and Angular: while the page is printed, `view.virtual.lines` holds every line.
+- 5cdc4b0: A right-click menu opens at the pointer and stays inside the window, at every scroll position and in right-to-left tables. It takes focus when it opens, walks with the arrow keys and closes on Escape in every kit, and Chakra UI draws it with its own `Menu`. In Angular its entries act on the row as it is now, and the menu closes when that row is gone.
+  
+  For a kit of your own: `placeMenuAtPoint`, on each binding's `./adapter` entry and `@adapttable/core/binding`, does the placing, and `useMenuKeyboard`, on `@adapttable/react/adapter`, gives that keyboard to a menu drawn in a plain element.
+  
+  - Base UI draws the right-click menu, the row menu and the move menu with its own `Menu`.
+  - In React, a right-click menu that stays open while its row changes hands your entry the row as it reads now, and closes when the row is gone.
+  - In React, a right-click menu opens on a tree's child rows and on tables that select by an id of their own, and hands your entry the row that was pressed.
+  - In React, a header's right-click menu pins and unpins its column.
+  - In React, a right-click, or a press and hold, on a phone card opens that row's menu.
+- 93e3c64: A row's 3-dot menu opens as one column of named actions beside its button, without stretching the row, and closes on a press outside. In the unstyled kits the new `rowActionsList` class styles that list. For a kit of your own, `floatMenu` on each binding's `./adapter` entry puts the open list of a native `<details>` menu beside its button and closes it on a press outside.
+  
+  In every Vue kit:
+  
+  - The menu shows each action's icon beside its label.
+  - A row or bulk action whose `color` is `"red"`, `"danger"` or `"error"` is drawn in the library's danger colour, in the row and in the menu.
+  - A bulk action's icon shows in Reka UI, Ark UI and Headless UI too.
+  - Vuetify's menu says why an action is blocked, under its label.
+  - `classNames.rowActionsList` styles the open list. The `row-actions-list` part is on that list too, except in Naive UI, Quasar and Vuetify, where the list keeps the `row-actions-menu` part and also takes `classNames.rowActionsMenu`.
+  - Choosing an action hands focus back to the menu's button, in Naive UI, Vuetify and Unstyled too.
+- d534915: Server sources page by cursor, follow the table's mode and write their query.
+  
+  - A cursor source that cannot count its rows has a working pager in the paged mode: it reads "Page 2 of 3" for the pages visited plus the next one, and Next stops at the last page. A link to a page whose token is gone opens page 1. A `TableSource` of your own can set `pageCount` for the same pager.
+  - `paginationMode="infinite"` on the table makes a server or query source load more instead of drawing a pager. A source given its own `paginationMode` keeps it, and a source of your own can follow the table through the optional `requestPaginationMode` method of `TableSource`.
+  - A multi-column sort reaches the endpoint of a query source: `useQuerySource` sends `sortLevels`, as `useServerData` does.
+  - `serializeTableQuery(query)` writes the query a server source hands your handler as a query string: page, search, sort, filters, the filter tree, grouping, aggregates and the cursor. `parseTableQuery` of `@adapttable/server` reads it back.
+  - A React table hidden while its request runs, as in a kept tab, asks for its rows again when it is shown.
+  - An infinite server list keeps the pages it has loaded when the next one fails. Retry, or scrolling on once the error is cleared, asks for the failed page again and adds it below.
+  - A live change of the last loaded page, made while the next page of an infinite server list loads, updates that page in place.
+  - A React table drawing a source you built (`useServerData`, or `useFrontendData` outside the table) moves its selection, pins, open details and drafts with a row that `rekeyRow` gives a new id.
+  - In React, an infinite list keeps the pages it has loaded when a router hands the table a new `urlAdapter` for each address.
+  - In Angular, a row of an infinite server list keeps its selection, pin and draft when a live feed gives it a new id.
+
+### Patch Changes
+
+- d534915: - The code of a table with `tableAgent()` is smaller: 42.2 to 35.5 KiB gzip in React and 39.9 to 35.4 in Vue.
+  - The assistant sets a filter of your own type with the values that type stores.
+  - When a browser grants the microphone but cannot record it, dictation reports an error instead of a refusal, and the microphone is released.
+  - The assistant finds an operator, a column or a choice by name in a browser set to Turkish.
+  - Dictation restarted right after it was stopped keeps listening, and Stop and a removed table both release the microphone.
+  - Stop pressed while the browser asks for the microphone is kept: nothing is recorded once the reader allows it.
+  - In Vue, the assistant makes every change of an answer, such as a filter and then a sort, and saves every row it edits or deletes in one step. A capability of your own can make several changes in a row.
+  - When a request is refused or cannot reach the backend, the assistant says it could not answer and what to try, in all 20 languages. `assistant.errorCode` is `request-failed`, `assistant.error` holds the message, and the console the full error. A message written by your own transport or backend is shown as it is.
+  - When an undo is refused, the assistant says so in plain words, in all 20 languages. `assistant.errorCode` is then `undo-failed`.
+  - When a connection breaks or Stop is pressed after the assistant changed the table, the panel shows what it did, with Undo.
+  - The assistant reads the nested columns of a server table, and a cell its column leaves empty as empty.
+  - In Vue and Angular, the assistant selects the rows it names, and runs a bulk action on your own ids, in a table with `selection({ getId })`.
+  - In React and Angular, the assistant's receipt shows the change of a cell it filled in or cleared, as it does in Vue.
+- 0204ca2: The controls of an Angular table say more to a screen reader. A group's toggle and its checkbox name their group ("Collapse group: Asia", "Select all: Asia"), the density button says the density in use ("Density: Compact"), and the eye and pin of the Columns menu state each column once.
+  
+  - Each field of a row form names its column ("Edit cell: Price"), and the phone's sort direction button shows the words it is named by.
+  - A native select opens on the value in use: the phone's sort choice of a table that starts sorted, a pivot measure's aggregation and the Columns menu's total.
+  - The keyboard stays in the table when the control it pressed is gone: a removed filter or grouping chip, a deleted or renamed view, the selection bar's Clear all, a column action, a row action and the find bar's close.
+  - A sort by several columns is announced with every column, and so is a column moved or resized with the keys.
+  - The command palette keeps the highlighted command in view as the arrow keys move, and says when nothing matches.
+  - Scrolling back to the table jumps when the reader prefers reduced motion.
+  - In the ng-bootstrap and ngx-bootstrap kits, menus and selects follow a right-to-left table.
+  - `classNames.rowActionsList` reaches the open row action menu in every kit.
+  - A stylesheet that styles a shown or pinned column in the Columns menu reads `data-active` in place of `aria-pressed`.
+  - A panel opened from its button takes the keyboard, wherever the kit draws it, and the row move menu walks with the arrow keys, Home and End. Its confirmation opens on Cancel.
+  - The Columns, Saved views and Filters buttons announce a dialog, and the panel that opens carries the same name.
+  - The selection bar says how many rows are selected when the count changes.
+  - While the assistant waits for an answer, its field is named "Your answer" and its button "Answer".
+  - Choosing another value in a filter scrolls back to the table, as adding or removing one does.
+  - The context menu's arrow keys walk past a blocked entry in Unstyled, Material, Spartan and Taiga UI, and Home and End reach its ends in every kit.
+  - The Saved views menu says "Saved views could not be updated", in all 20 languages, when a view could not be saved or deleted; `labels.savedViewsError` changes the words. `adapt-saved-views-panel` shows the same line when its `error` is bound to that of `injectSavedViews`.
+  - The filters drawer keeps the focus in the field being typed in Unstyled, Angular Aria and Taiga UI.
+  - The row move menu closes after a move and on Escape, and a press outside cancels its question.
+  - Focus returns to the button after Done in the filters card, an applied view and a header filter. It stays near a removed filter condition, a pivot field, the batch bar and a row's editors when they go away, and follows a pivot field as it moves.
+  - Escape while an input method composes a word closes neither the assistant nor the command palette.
+  - A checklist or a menu opened in a header or a cell is no longer cut off or covered in Unstyled, Angular Aria and ng-bootstrap.
+- d534915: - A server-rendered table hydrates on a phone: it starts from the desktop table the server drew, then turns into cards. `injectMediaQuery`, `injectIsMobile` and `injectPrefersReducedMotion` answer `false` during a component's hydrating draw, as they do on the server.
+  - An NG-ZORRO loading skeleton drawn by the server hydrates with its table head in place.
+  - A row's actions menu opened before the page hydrates shows its actions, in Unstyled and Angular Aria.
+  - A floating assistant that is open in the server's page keeps the server's markup on a phone, then becomes a sheet.
+  - A page rendered on a server opens no assistant connection and attaches no table agent: both begin in the browser.
+  - A table whose address names a page past the end renders on a server too.
+  - In the native kit, the Filters popover, the column menu and the saved views menu open and follow their button where `ResizeObserver` does not exist.
+- d534915: An Angular table does less work each time it draws.
+  
+  - A row's action menu builds its items when it is first opened. Showing 100 rows with seven actions each takes 4 to 8% less main-thread work in Angular Aria, Material, ng-bootstrap and Unstyled at 4× CPU slowdown.
+  - Selection, expand, drag and action rails are no longer measured on every render, and the table gives the room back when a rail goes away.
+  - A table without row reorder no longer listens for drags on its rows.
+  - Material, NG-ZORRO and Spartan do no work for a checkbox, select or row menu that is neither changing nor open.
+  - A table loads the state of filters, groups, trees, pinned rows, row reorder, find and undo only when a feature brings it. A feature object that leaves that code out is named in a development warning. A find, an edit history, a tree or another implementation of your own runs when you file it with `withFeatureImplementation()`.
+  - An Angular pivot loads about 2.5 KiB gzip less.
+  - A windowed table whose rows differ in height places them by their own heights after a sort or a live change.
+- 5cdc4b0: The assistant's button is a 56 px circle in every kit, and `assistantButtonStyle` on `@adapttable/react/adapter` and `@adapttable/vue/adapter` gives a kit of your own the same size. A change that waits for approval shows as a dot on the button's corner. On a phone the assistant keeps clear of the screen's edge in seven Vue kits.
+  
+  "No results" sits in the middle of the table with its clear button below in eight Angular kits, BootstrapVue Next, Vuestic UI, Element Plus and Quasar. Naive UI's row menu opens over the cards instead of being cut off by their list.
+  
+  With header filters on, the table's header stays in place in every kit when no row matches, and while the rows of a changed filter load: the filter stays open with the cursor in it. "No results" with its "Clear all", or placeholder rows, show where the rows were.
+  
+  - In Arabic, Farsi, Hebrew and Urdu the arrow in an approval, and in the receipt of what the assistant did, points from the old value to the new one.
+  - While the assistant waits for an answer, its box is named "Your answer" and its button "Answer" in React.
+  - In a right-to-left page, the small corner of a message's bubble is beside the one who said it, in React and Vue.
+  - A proposal taller than the assistant scrolls within its own height, clear of the message box, and a long conversation has one scroll bar. A long error or value wraps, and the **New messages** button stands in the middle.
+  - In Angular CDK, Material and NG-ZORRO, an assistant on a right-to-left page opens its sheet from that side without a `dir` of its own.
+  - **Vue**: choosing an example puts the cursor in the message box.
+  - In every React kit, Retry is disabled while the retry it started is under way.
+- d534915: - A formula column without a `header` shows its key as words: `unitTotal` reads "Unit Total".
+  - A pivot table's column headers name each aggregation in the table's language, as the pivot panel does: "Sum Amount" in English, "Summe Betrag" with `labels: { selectionSum: "Summe" }` passed to `pivotTableModel`.
+  - A filter listed in `filters` for a column that reads its value through `i18n` matches and offers that column's values when the row has no field under the filter's own key, and `options: "auto"` lists the choices the column shows.
+  - A `groupFilter` or `groupSort` function that reads your own state, such as a threshold, is asked again when you hand over a new one, over the same rows. Taking the function away shows every group again, in the order of the rows.
+  - In React, a `sparklineColumn` keeps the header given in its `column` options.
+  - Sorting a column that names only its key no longer logs "has no sortable value" in development. The warning still names a column whose value cannot sort.
+  - A server table whose filters need no counts sends no `facets` field, and `serverFilterKeys(...)` logs no `supports.facets` warning for it.
+  - An infinite list with a multi-select or AND/OR filter keeps its loaded rows and its place when something else in the URL changes, such as a column width or another table's page.
+  - Collapsing every group, or pinning many rows, works when the list is too long for the URL: the table keeps it until the next change, and says so in development. A reload or a shared link does not have it.
+  - A filter too long for the URL stays on the table when a column is hidden, the sort changes or another table changes the URL.
+  - A tree branch loaded on demand loads again when it is opened after a refresh that left its children out.
+  - With `routerUrlAdapter`, a second change made before the route has changed keeps the first: sorting and then turning the page leaves both in the URL.
+  - With `routerUrlAdapter`, a change that leaves the URL as it is, such as loading more of an infinite list, starts no navigation.
+  - A table beside a router leaves the router's own data in the history entry, which Vue Router, React Router and Next.js read on Back and Forward.
+  - A column width dragged just before leaving a page is not written onto the next page's address.
+  - A column takes the whole width it is resized to when the text of another column needs more room than that column has.
+  - A page of a server table asked for just before leaving a screen is not written onto the next page's address.
+  - Two browser tabs, or a table's menu and your own `useSavedViews`, keep each other's saved views: a change is made to the stored list as it is now.
+  - The saved-views controller names a change the store or the browser's storage refused, and a list that did not load, in the `error` of its snapshot.
+  - A saved view keeps a filter, a column layout or folded groups too long for the URL, and gives them back. In Angular, `injectSavedViews` follows the URL backend given by `ADAPTTABLE_URL_ADAPTER`.
+  - `collapsedRender` of a column group can return an element, as its type says, and a large integer (`bigint`).
+  - A computed column shows a `bigint`, and leaves the cell of an invalid date empty instead of failing.
+  - `buildFormulaColumns` names every column that takes part in a loop in `cycles`.
+- d534915: - `hideOnMobile` and `hideOnDesktop` hold in a React table that lets the reader arrange columns, move by cell, find, export or draw a tree. Arrow keys, find, the range figures and pinned columns follow the columns on screen.
+  - An exported file holds the same columns on a phone and on a desktop in every framework. An export of your own can name the columns on screen through `ExportContext.rangeColumns`.
+  - With `headerFilters()`, a phone card list has the filter fields in the Filters panel in React and Angular, as in Vue: cards have no header cells to hold them. A table that changes between cards and rows follows.
+  - In a custom view layout, `noResults` is true only while there are no rows to show.
+  - In React, a phone card keeps the columns that `responsivePriority` gives up in a narrow table, as in Vue and Angular.
+- d534915: Copied cells and exported files hold what the table shows.
+  
+  - A column that names only its `key` keeps its value's type in a file: Excel sums a number and shows a boolean as `TRUE`, and a negative number in a CSV is `-5`. A formula column's numbers are numbers in Excel too. A custom cell in Vue and Angular receives the value itself. Excel keeps 15 digits of a number, so a long numeric id needs `exportValue: (row) => String(row.id)`.
+  - `rowsToCsv`, `buildTableXlsx`, `buildTablePdf` and `buildExportTable` write the value of such a column as well.
+  - A copied date, and a date in a CSV, is its day, with its time when it has one: `2026-03-15 09:30`. Several choices are copied and exported as a list, `New, Hot`, which pastes back as the same choices.
+  - In React, exporting a grouped or tree table with `virtualize()` writes every row, not the ones on screen.
+  - A PDF of a right-to-left table draws numbers, prices, percentages and dates the way they read, and `-5` keeps its sign in front. An Arabic sentence with a number in it stays whole in a left-to-right cell.
+  - A cell whose accessor returns `null`, `undefined` or an empty text, in a column without a renderer of its own, stays empty for find, copy, exports, the status bar and the assistant. `formatValue` or `exportValue` gives it a text.
+- 96476e1: A column's header filter button and its overlay are announced as "Filters: Name", so a screen reader tells the button from the column's sort button.
+  
+  - The two boxes of a range filter in the header are named "Age From" and "Age To".
+  - The multiple choice in a header's filter row is named with what is chosen, "Status: Active", so a screen reader hears what the closed menu shows.
+- 23b155b: A table that follows its UI library's language no longer downloads the assistant's strings unless it composes the assistant or the approval strip: about 2.3 KB less per language (gzip). With either feature the two halves load side by side and the table changes language once. `@adapttable/i18n/table-labels` serves `loadTableLabels` and `@adapttable/i18n/assistant-labels` serves `loadAssistantLabels`; `loadLabels`, `@adapttable/i18n/catalog` and `@adapttable/i18n/locales/<tag>` stay complete. A kit loads through `useKitLocaleLabels` and `withAssistantLocaleLabels`, new on `@adapttable/react/adapter` and `@adapttable/vue/adapter`.
+- 57c879c: The first load and a dragged row look right in every kit.
+  
+  - While rows load, MUI, Chakra, Radix and Base UI show their own table with one bar per column, inside the table's width. The placeholder table fills the width in Angular Unstyled, Material, Aria, CDK, Taiga UI and Spartan.
+  - On a phone the placeholders are the library's own cards, spaced like the cards that replace them. Element Plus draws its shimmer, and BootstrapVue Next's placeholder rows have its table's lines and padding.
+  - A row being dragged fades, and a line marks where it lands, in every Angular and Vue kit. In React, Vue and Angular the line shows over the handle, pinned cells and cells with a background of their own. A row keeps the shadow and opacity its `rowStyle` gives it.
+  - A failed load keeps its distance from the table's edge in Angular Aria and Angular CDK.
+  - In a table given a `source` too, a row lands on the side its line shows: dropped on the upper edge of a row further down, it goes above that row.
+  - MUI's loading table no longer makes the page scroll sideways.
+  - A row being dragged, or moved from the keyboard, stays in hand when a live change adds or removes rows above it, and a move whose row is gone is said to be cancelled.
+  - In every Vue kit, a key the page has already handled, or one that belongs to a word being composed, leaves a row where it is.
+  - A row dragged over the middle of another in a flat list shows a line on the side it lands on, not a box around the row.
+- d534915: Long tables sort, filter, group and export in less time.
+  
+  - On 100,000 rows: turning a page of a sorted table 98 → 3 ms, turning the sort around 101 → 20 ms, a first sort by name 98 → 69 ms, a text filter 28 → 5 ms, grouping by one column 35 → 9 ms, a pivot 53 → 23 ms. A `rowKey` written inline no longer builds the rows again on every render.
+  - Checklist counts are kept while the rows, filters and search stay the same: with four checklists over 50,000 rows, ten page turns take 7 ms of counting instead of 120 ms.
+  - 20 pinned rows at the end of 50,000 rows take 2 µs a render instead of 5 ms. When two rows share an id, every part of the table names the first one.
+  - A PDF of 1,000 rows with long notes takes 28 ms instead of 900, and an Excel sheet of 4,500 rows 6 ms instead of 9, byte for byte the same.
+  - A total of decimal amounts stays exact while rows change: amounts that all become 0 total 0, not 2.8e-17.
+  - The cells a burst of live updates marked fade together: 200 changed rows redraw the table once, not 200 times.
+  - Moving the focus or typing with cell navigation, and selecting in a windowed custom layout, no longer reads every row.
+  - A windowed table on a live feed lets go of the sizes it measured for rows that left.
+- 5cdc4b0: Menus and filter panels open in place and read clearly.
+  
+  - Column menus, saved views and row menus stay inside the page in MUI, ng-bootstrap and ngx-bootstrap.
+  - A header filter opens over its own column in Unstyled, Vue Unstyled and Headless UI, and on a solid surface in Base UI. Chakra keeps the filter button on the caption's line, and Vuestic UI's header buttons read as the header.
+  - In Unstyled and shadcn, the row move menu and the multiple choice of a header's filter row open above the table, so a short scroll box does not clip them, and close on a press outside. The move menu closes once a destination is chosen, and a press outside its question keeps the row where it is.
+  - In Mantine, MUI, Ant Design, Radix, Unstyled and shadcn, the command palette opens above an open filters panel, Columns menu or header filter.
+  - **Chakra**: menus, filters, dialogs and tooltips show while the table is fullscreen. **Radix**: in a fullscreen table they open above the sticky header and the assistant.
+  - **Base UI**: a header filter and an action's tooltip open above pinned columns and the sticky header.
+  - In Angular, the command palette opens above the menu, card or drawer it was opened from in Unstyled, Angular Aria, Taiga UI and both Bootstrap kits, an approval dialog above the assistant, and a select's list above the filter drawer in Taiga UI.
+  - **Taiga UI and ngx-bootstrap**: menus open while the table is fullscreen.
+  - The filter drawer's title and buttons sit on one line in Element Plus, NG-ZORRO, Taiga UI and ngx-bootstrap.
+  - In NG-ZORRO, the Columns and saved views buttons open their menu on the first click after an Escape pressed elsewhere in the page closed it.
+  - A filter with nothing chosen says so in MUI, Mantine and Ant Design.
+  - The Columns menu shows a dash for a column with no total yet, so its first operation can be chosen.
+  - A saved view's name starts at the row's edge and keeps its line on a narrow panel, with the delete buttons in one column.
+  - Base UI's command palette opens in the kit's own dialog above its backdrop, lists one command to a line, and closes on a press outside.
+  - A blocked row action or menu entry does not run when it is clicked in Chakra.
+  - Renaming a saved view in the panel puts the cursor in the name on React 18.
+  - The filter tree names a relative date's count in the reader's language, in React and Angular.
+  - In React, a select or multiple choice filter whose options do not load says so where the filter is, with the words of `labels.errorMessage`, and `useFilterOptions` returns the `error`.
+  - In React, Enter saves a view under the name typed, and a view that cannot be changed offers neither Delete nor saving over it.
+  - In React, changing a filter in the table's own filter panel scrolls back to the top with `scrollToTopOnChange`.
+  - A filter tree with a date, a list or an object as its value can be built on each render: the table keeps its selection and its scroll position while the value is the same.
+  - A select filter set to a number shows that option in Ant Design.
+  - In Ant Design, a click or Enter in a header filter or on its button, or on your own `headerActions`, leaves the column's sort as it is.
+  - MUI's multiple choice filter shows and keeps a value from a link or a saved view that its options do not list.
+  - The buttons beside a saved view say which view they act on: "Delete view: Overdue".
+  - A select's list opens above the pinned rows and the header in Vuestic UI.
+  - In Headless UI, a select's list and a menu end inside the screen on a phone.
+  - In React and Angular, the Escape that closes a header filter leaves a dialog around the table open.
+- 5e18fb7: A paste or fill runs `validate` and `validateRow`: refused cells are left out, reported to `onValidationFail`, and not counted in the announcement. Undo returns the stored value in a column with a `sortValue`, and in one whose `editValue` shows the field as it is.
+- cd0edbb: A table that holds its own state tells your handler about it.
+  
+  - In React, `selection({ onSelectionChange })` without `selectedIds` is called with the rows selected at the start and after every change, once each. In React and Angular, `onCollapsedGroupIdsChange` and `onExpandedIdsChange` are called after every change when you leave out the matching ids. The React hooks `useSelection`, `useGroupCollapse` and `useTreeExpansion` tell their handler of every change too.
+  - `useTableChrome` and `useDataTable` with `bulkActions` start from `defaultSelectedIds`.
+  - The table agent's `bridge.publish` is called when a column is hidden, moved or pinned and when the selection changes, in React as in Vue and Angular. A feature follows the table's commits with `useTableRuntime().subscribe`.
+  - React: `densityChooser()` keeps the density a reader picks in the address, so a reload, a shared link and a saved view bring it back. The table prop `defaultDensity` names the one it starts at.
+  - React: `rowDetail` and `nestedTable` take `expandedRowIds` and `onExpandedRowIdsChange`, `tree` takes `defaultExpandedIds`, and `grouping` takes `defaultCollapsedGroupIds`.
+  - React: `useSavedViews` returns `error`, why the last change to the views was not kept.
+  - An assistant drawn inside the table, on the session from `useFeatureState(TABLE_AGENT_STATE)`, finishes its answer when the table draws again.
+- 5cdc4b0: Headings, rows, selection and page buttons line up.
+  
+  - A selected row is tinted in its library's own colours, pinned cells included. The selection bar lines up with the toolbar and spaces its actions, and the checkbox column stays as narrow as its checkbox.
+  - The current page is marked in the paging footer, and the page buttons sit at the end of the line, in every Vue and Angular kit. The `pager` part name is on the page buttons of every Angular kit.
+  - A heading follows its column's `align` in NG-ZORRO and Spartan, and starts where its cells start in every kit, editable cells included.
+  - A sortable heading reads like the plain headings beside it, in every Angular kit and in Nuxt UI, Quasar and Naive UI.
+  - Cells are centred in their row in Radix, Nuxt UI, Vuestic UI and the Bootstrap kits, and a merged cell has a lighter fill.
+  - A column-group toggle and a header's filter icon keep a small gap from the caption, in right-to-left tables too.
+  - A tree says how many rows it holds without its header row, so a screen reader ends on "row 61 of 61".
+  - Once every matching row is selected, the selection bar and the status bar count them all: "16 selected".
+- 96476e1: Opening or closing the side panel leaves the table as it is, with its rows, scroll position and focus. In Vue, a feature of your own that publishes `SIDE_PANEL_MODEL` gets the table laid out beside its panel, as a table with `sidePanel()` does.
+  
+  - In a right-to-left table the arrow keys move between the side panel's tabs the way they point.
+- d534915: - Double-clicking anywhere in an editable cell opens its editor, also below the value in a tall row. With `editActivation: "click"` one click anywhere in the cell does.
+  - A paste or a fill commits what typing the same text would: `42` is a number in a number column, `TRUE` is `true`, and `New, Hot` is two choices. A select takes a choice by its value or by the label it shows, also a label that holds a comma, and a date or time editor takes only text that is one. Any other text leaves the cell as it is.
+  - Find in table keeps every letter you type: the match is selected and scrolled into view while the cursor stays in the box, and Enter and the arrows walk to a match and take focus there.
+  - An arrow key held with Alt, Ctrl or Cmd on a card, and any key held with Alt in a cell, stays the browser's: Alt+Left goes back.
+  - Keys typed into a text field or a list inside the table, such as a filter in a header, stay in that field: the arrows, Home and End move its cursor, and Ctrl+C, V and Z work on its own text.
+  - A `Date` stored as midnight UTC opens in the date editor on the day the table shows, west of Greenwich too.
+  - Enter and Escape that belong to a Japanese, Chinese or Korean input method stay with it: in a cell or row editor, a saved view's name, a renamed column, an open filter panel, React's command palette and assistant, and in Angular's Columns and Views panels.
+  - When a live change adds or removes rows above the focused cell, the focus and the selection stay on their rows, so Enter, a paste and a copy act on the row the reader chose. A sort that puts other rows between the selected ones clears the selection.
+  - Undo puts back the value a column stores: with an `editValue` and a `parseValue`, or a number or multi-select editor, `onCellEdit` receives the number or the list, not its text.
+  - An undo or a redo the host refuses is said to have failed and stays available, in all 20 languages. An undo reaches its row under the id the server gave it.
+  - Opening a `<details>` in a cell, or using a switch, a combobox or editable text there, no longer runs `onRowClick` as well.
+  - A paste or Ctrl+D over cells nobody can edit no longer calls `onPaste` or `onFill` with an empty list.
+  - In a React table with groups or a tree, and in an Angular table with groups, a tree or pinned rows, the keyboard, paste, fill, copy, find, the selection's figures and an export of the selected range act on the row you see. Scrolling to a row in a long list follows the same rows.
+  - When a live sort, a filter or a refetch takes the row of an open cell editor off the page, `onEditCancel` receives the text that was typed.
+  - The arrow keys walk a menu, list or dialog opened over the table and leave the focused cell where it is.
+  - A React table whose editable columns take only a paste or a fill is no longer told in development that its cells cannot be edited.
+  - A click on a control in a column header, or in a panel opened from it, is that control's own and selects no column.
+  - A click, a key or a drag in a dialog, a menu or a list opened from a header, a row, a card or a cell stays there: it sorts no column, opens no row, moves no column and leaves the focused cell where it is. A right-click in it opens the browser's own menu, so a filter's text field can paste.
+  - In React, Escape in a cell's select editor closes its open list, and the next one cancels the edit.
+  - Counted labels read right for one, two and many in every language: "1 Zelle kopiert" in German, "Show 1 more group" in English.
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [d534915]
+- Updated dependencies [4ff2e7b]
+- Updated dependencies [d534915]
+- Updated dependencies [06a3513]
+- Updated dependencies [8214422]
+- Updated dependencies [54e9ab7]
+- Updated dependencies [96476e1]
+- Updated dependencies [23b155b]
+- Updated dependencies [57c879c]
+- Updated dependencies [069559c]
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [5c6d883]
+- Updated dependencies [5e18fb7]
+- Updated dependencies [b8b08b8]
+- Updated dependencies [cd0edbb]
+- Updated dependencies [d534915]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [93e3c64]
+- Updated dependencies [5cdc4b0]
+- Updated dependencies [d534915]
+- Updated dependencies [96476e1]
+- Updated dependencies [d534915]
+  - @adapttable/core@6.0.0
+  - @adapttable/i18n@4.1.0
+
 ## 0.16.0
 
 ### Minor Changes
