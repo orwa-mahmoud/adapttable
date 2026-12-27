@@ -9,18 +9,17 @@ import {
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
   injectCommandPalette,
+  injectDrawn,
   type ToolbarEntrySlotProps,
 } from "@adapttable/angular/adapter";
 import { ɵTAIGA_CONTROLS as TAIGA_CONTROLS } from "@adapttable/taiga-ui";
 import { NgTemplateOutlet } from "@angular/common";
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   inject,
   input,
-  signal,
 } from "@angular/core";
 
 /**
@@ -59,11 +58,7 @@ import {
 class AdaptCommandSurface {
   readonly props = input.required<CommandPaletteSurfaceProps>();
   /** Taiga's layer is drawn after the table, so a first drawing waits for it. */
-  protected readonly layered = signal(false);
-
-  constructor() {
-    afterNextRender(() => this.layered.set(true));
-  }
+  protected readonly layered = injectDrawn();
 }
 
 /** The search box. @internal */

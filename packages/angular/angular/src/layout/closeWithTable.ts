@@ -1,4 +1,6 @@
-import { DestroyRef, ElementRef, inject } from "@angular/core";
+import { DestroyRef, ElementRef, inject, Injector } from "@angular/core";
+
+import { onBrowser } from "../hooks/platform";
 
 /**
  * What a kit's library keeps its open overlays in.
@@ -49,6 +51,8 @@ export function whenTakenAway(element: Element, leave: () => void): () => void {
 export function closeWithTable<TOverlay extends { detach: () => unknown }>(
   list: OverlayList<TOverlay>
 ): OverlayList<TOverlay> {
+  // A server draws a page once, and takes nothing off it.
+  if (!onBrowser(inject(Injector))) return list;
   const table = inject<ElementRef<Element>>(ElementRef).nativeElement;
   const open = new Set<TOverlay>();
   let stop = (): void => undefined;

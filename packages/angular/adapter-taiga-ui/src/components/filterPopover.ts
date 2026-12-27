@@ -2,6 +2,7 @@ import {
   AdaptComposingKeys,
   AdaptPanelFocus,
   type FilterOverlaySlotProps,
+  injectDrawn,
   injectPopoverSpace,
 } from "@adapttable/angular/adapter";
 import { NgTemplateOutlet } from "@angular/common";
@@ -152,13 +153,12 @@ export class AdaptFilterPopover {
    * and run off the viewport.
    */
   protected readonly direction = signal<"top" | null>(null);
-  protected readonly triggerReady = signal(false);
+  // The trigger is an externally declared template. Activate the native
+  // dropdown only after it is mounted, so Taiga assigns popup ARIA to the
+  // focusable button rather than the temporarily empty anchor span.
+  protected readonly triggerReady = injectDrawn();
 
   constructor() {
-    // The trigger is an externally declared template. Activate the native
-    // dropdown only after it is mounted, so Taiga assigns popup ARIA to the
-    // focusable button rather than the temporarily empty anchor span.
-    afterNextRender(() => this.triggerReady.set(true));
     // Taiga places the card once, when it opens, so the side must already be
     // current: kept in step with the opener's place as the page renders,
     // scrolls and resizes. Render hooks run only in a browser.

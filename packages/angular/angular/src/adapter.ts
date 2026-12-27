@@ -337,6 +337,7 @@ export {
   injectGrouping,
   type TableGrouping,
 } from "./grouping/tableGrouping";
+export { injectDrawn } from "./hooks/drawn";
 export { injectElementId } from "./hooks/elementId";
 export { AdaptIcon } from "./icon";
 export {

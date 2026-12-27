@@ -10,6 +10,7 @@ import {
   assistantTextareaValue,
   closeDialogOnEscape,
   createAdapterTableAssistantFeature,
+  injectDrawn,
   tableAssistantButtonInlineStyle,
   type TableAssistantButtonProps,
   type TableAssistantComposerProps,
@@ -111,7 +112,7 @@ export class AdaptAssistantInput {
     <ng-template
       cdkConnectedOverlay
       [cdkConnectedOverlayOrigin]="origin"
-      [cdkConnectedOverlayOpen]="props().open"
+      [cdkConnectedOverlayOpen]="drawn() && props().open"
       [cdkConnectedOverlayHasBackdrop]="true"
       [cdkConnectedOverlayDisableClose]="true"
       [cdkConnectedOverlayScrollStrategy]="scrollStrategy"
@@ -141,6 +142,7 @@ export class AdaptAssistantInput {
 export class AdaptAssistantSheet {
   protected readonly inheritedDirection = inject(Directionality);
   readonly props = input.required<TableAssistantSheetProps>();
+  protected readonly drawn = injectDrawn();
   protected readonly scrollStrategy = inject(Overlay).scrollStrategies.block();
   protected keydown(event: KeyboardEvent): void {
     closeDialogOnEscape(event, () => this.props().onClose());

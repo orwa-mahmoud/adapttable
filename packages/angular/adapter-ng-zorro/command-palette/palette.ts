@@ -12,6 +12,7 @@ import {
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
   injectCommandPalette,
+  injectDrawn,
   type ToolbarEntrySlotProps,
   whenTakenAway,
 } from "@adapttable/angular/adapter";
@@ -44,7 +45,7 @@ import {
   template: `
     <nz-modal
       #modal
-      [nzVisible]="true"
+      [nzVisible]="drawn()"
       [nzClosable]="false"
       [nzFooter]="null"
       [nzKeyboard]="false"
@@ -64,6 +65,7 @@ import {
 class AdaptCommandSurface {
   readonly props = input.required<CommandPaletteSurfaceProps>();
   private readonly modal = viewChild(NzModalComponent);
+  protected readonly drawn = injectDrawn();
   private readonly direction = inject(Directionality);
 
   constructor() {

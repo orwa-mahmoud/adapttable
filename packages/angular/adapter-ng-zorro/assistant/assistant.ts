@@ -5,6 +5,7 @@ import {
   AdaptTableAssistantChrome,
   assistantTextareaValue,
   createAdapterTableAssistantFeature,
+  injectDrawn,
   type TableAssistantBadgeProps,
   tableAssistantButtonInlineStyle,
   type TableAssistantButtonProps,
@@ -187,7 +188,7 @@ export class AdaptAssistantPanel {
       nzPlacement="bottom"
       nzHeight="90%"
       [nzZIndex]="10050"
-      [nzVisible]="props().open"
+      [nzVisible]="drawn() && props().open"
       [nzClosable]="false"
       [nzMask]="true"
       [nzKeyboard]="false"
@@ -220,6 +221,7 @@ export class AdaptAssistantPanel {
   </div>`,
 })
 export class AdaptAssistantSheet {
+  protected readonly drawn = injectDrawn();
   protected readonly inheritedDirection = inject(Directionality);
   readonly props = input.required<TableAssistantSheetProps>();
   protected onKeyDown(event: KeyboardEvent): void {
