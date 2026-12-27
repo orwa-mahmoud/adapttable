@@ -177,6 +177,34 @@ describe("useRowReorder", () => {
     expect(result.current.announcement).toBe("");
   });
 
+  it("draws once for each render of a table that keeps it off", () => {
+    let renders = 0;
+    const { rerender, result } = renderHook(
+      ({ enabled }) => {
+        renders += 1;
+        if (renders > 20) throw new Error("useRowReorder redraws for ever");
+        return useRowReorder<Task>({
+          enabled,
+          onRowReorder: vi.fn(),
+          labels: LABELS,
+          rowAt: (index) => ROWS[index],
+        });
+      },
+      { initialProps: { enabled: true } }
+    );
+    act(() => {
+      result.current.handleKeyDown(press(" "), "a", 0, ROWS[0]!, 0, 3);
+    });
+    expect(result.current.lifted).not.toBeNull();
+    // Turning it off drops the lifted row, and staying off changes nothing.
+    rerender({ enabled: false });
+    expect(result.current.lifted).toBeNull();
+    const settled = renders;
+    rerender({ enabled: false });
+    rerender({ enabled: false });
+    expect(renders).toBe(settled + 2);
+  });
+
   it("lifts on Space, moves on arrows, drops on Space", () => {
     const onRowReorder = vi.fn();
     const { result } = arm(onRowReorder);
