@@ -135,6 +135,22 @@ export function rowEditingTests(
         );
       });
 
+      it("holds each cell's own edit button under the field, so the row keeps its size", async () => {
+        const settle = await mount([editing(vi.fn()), rowEditing(vi.fn())]);
+        const idle = all("edit-cell-activate").slice(0, 2);
+        const texts = idle.map((button) => button.textContent.trim());
+        all("row-edit-begin")[0]!.click();
+        await settle();
+        const held = editors().map((field) =>
+          field.closest("td")!.querySelector(kitSelector("edit-cell-activate"))
+        );
+        expect(held.map((button) => button?.textContent.trim())).toEqual(texts);
+        for (const button of held) {
+          const layer = button!.closest<HTMLElement>("[aria-hidden='true']");
+          expect(layer?.style.visibility).toBe("hidden");
+        }
+      });
+
       it("throws the drafts away on cancel", async () => {
         const onRowEdit = vi.fn();
         const settle = await mount([rowEditing(onRowEdit)]);

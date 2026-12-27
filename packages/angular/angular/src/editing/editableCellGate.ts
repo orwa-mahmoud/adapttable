@@ -123,10 +123,16 @@ function ignore(): void {
       />
     } @else {
       @if (p === "row" && editing()?.rowEditing; as rowEditing) {
+        <ng-template #idle>
+          <ng-container
+            [adaptControl]="slots().Activate"
+            [adaptControlProps]="idleActivateProps()"
+          />
+        </ng-template>
         <adapt-row-edit-cell
           [rowEditing]="rowEditing"
           [column]="column()"
-          [display]="display()"
+          [display]="ctrl().mode === 'display' ? display() : idle"
           [editLabel]="fieldLabel()"
           [takesFocus]="takesRowFocus()"
           [editor]="editor()"
