@@ -34,7 +34,7 @@ function app(mobile: boolean, onClick: (row: Row) => void) {
 
 describe("Element Plus row action hydration", () => {
   for (const mobile of [false, true]) {
-    it(`retains the server row and activates one genuine action after mount, mobile=${mobile}`, async () => {
+    it(`retains the server row and turns its action on after mount, mobile=${mobile}`, async () => {
       const run = vi.fn();
       const context: SSRContext = {};
       const root = document.createElement("div");
@@ -45,9 +45,11 @@ describe("Element Plus row action hydration", () => {
         root,
         `[data-adapttable-part="${mobile ? "card" : "row"}"][data-row-id="a"]`
       );
-      expect(
-        root.querySelector('[data-adapttable-part="action-button"]')
-      ).toBeNull();
+      const served = node<HTMLButtonElement>(
+        root,
+        '[data-adapttable-part="action-button"]'
+      );
+      expect(served.disabled).toBe(true);
       const client = app(mobile, run);
       const warnings: string[] = [];
       client.config.warnHandler = (message) => warnings.push(message);
@@ -68,6 +70,7 @@ describe("Element Plus row action hydration", () => {
           row,
           '[data-adapttable-part="action-button"]'
         );
+        expect(action).toBe(served);
         expect(action.tagName).toBe("BUTTON");
         expect(action.classList.contains("el-button")).toBe(true);
         expect(action.getAttribute("aria-label")).toBe("Open row");

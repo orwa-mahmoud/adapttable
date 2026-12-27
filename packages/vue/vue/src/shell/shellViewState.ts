@@ -65,7 +65,9 @@ export function shellViewState(read: () => ViewPlace, tableStore: TableStore) {
     const storeAt = (place: ViewPlace): TableViewStore => {
       if (!place.stores || !place.serving) return local;
       urls ??= place.stores(() => tableStore);
-      return urls.storeFor(place.adapter, place.key);
+      return urls.storeFor(place.adapter, place.key, {
+        paginationMode: toValue(paginationMode),
+      });
     };
     let place = read();
     const current = shallowRef(storeAt(place));

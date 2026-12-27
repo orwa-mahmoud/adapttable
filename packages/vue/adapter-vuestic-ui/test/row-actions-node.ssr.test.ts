@@ -14,7 +14,7 @@ interface Row {
 
 describe("Vuestic UI actions Node SSR", () => {
   for (const mobile of [false, true]) {
-    it(`keeps action resources inactive without opening a dialog, mobile=${mobile}`, async () => {
+    it(`serves the actions turned off, without opening a dialog, mobile=${mobile}`, async () => {
       expect(typeof window).toBe("undefined");
       expect(typeof document).toBe("undefined");
       const onClick = vi.fn();
@@ -42,7 +42,11 @@ describe("Vuestic UI actions Node SSR", () => {
         })
       );
       const html = await renderToString(app);
-      expect(html).not.toContain('data-adapttable-part="action-button"');
+      const buttons = html.match(
+        /<button[^>]*data-adapttable-part="action-button"[^>]*>/g
+      );
+      expect(buttons).not.toBeNull();
+      for (const button of buttons ?? []) expect(button).toContain(" disabled");
       expect(html).toContain("Ada");
       // The confirmation is a Vuestic UI modal the adapter mounts on request.
       expect(html).not.toContain("adapttable-vuestic-ui-confirm");

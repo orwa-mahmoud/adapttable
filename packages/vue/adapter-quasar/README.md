@@ -405,9 +405,8 @@ The thin column entries are `multiSort` from `@adapttable/quasar/multi-sort`,
 `@adapttable/quasar/column-groups`. They use the existing Quasar header controls.
 
 Server rendering includes tree/detail content, nested tables, summaries and
-injected rows. The binding keeps row actions, data-row pinning and resize
-interactions inactive until the table mounts. Hydration then activates their
-Quasar controls and the controlled pin order. Deactivation and disposal retire
+injected rows, pinned rows in their place and the row action buttons, turned off.
+Hydration turns the buttons on and adds the resize handles. Deactivation and disposal retire
 their callbacks without changing host data.
 
 ## Navigation and native action surfaces

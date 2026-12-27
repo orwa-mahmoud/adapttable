@@ -3,13 +3,25 @@ import { it } from "vitest";
 import { hydrationTests } from "../../vue/test/kit/hydration";
 import { DataTable } from "../src";
 import { cards } from "../src/cards";
+import { editHistory, editing, undoRedoButtons } from "../src/editing";
 import { filters } from "../src/filters";
+import { findInTable } from "../src/find-in-table";
 import { grouping } from "../src/grouping";
 import { headerFilters } from "../src/header-filters";
+import { rowActions } from "../src/row-actions";
 import { rowDetail } from "../src/row-detail";
+import { rowPinning } from "../src/row-pinning";
 import { selection } from "../src/selection";
+import { sidePanel } from "../src/side-panel";
 
 for (const test of hydrationTests({
+  editHistory,
+  editing,
+  undoRedoButtons,
+  findInTable,
+  rowActions,
+  rowPinning,
+  sidePanel,
   cards,
   DataTable,
   filters,

@@ -18,6 +18,7 @@ import {
   type RowMutationHandlers,
   useRowMutations,
 } from "../rows/rowMutations";
+import { useDrawnControls } from "../store";
 export type { RowActionsModel } from "../layout/modelChannels";
 export { ROW_ACTIONS_MODEL, rowActionsModelKey } from "../layout/modelChannels";
 export type {
@@ -39,10 +40,10 @@ function useRowActions<TRow>(context: FeatureMountContext<TRow>): void {
         rowActions?: readonly RowAction<TRow>[];
       }
   );
+  const drawn = useDrawnControls(context.active);
   const mutations = useRowMutations<TRow>(() => ({
     ...options.value,
     labels: context.table.labels,
-    enabled: context.active,
   }));
   const invokeHost = (key: string, row: TRow): unknown => {
     if (disposed || !context.active.value) return;
@@ -75,9 +76,11 @@ function useRowActions<TRow>(context: FeatureMountContext<TRow>): void {
         mutations: mutations.value.actions,
         actionsHidden: context.table.layout.value.isHidden(ACTIONS_COLUMN_KEY),
       });
+      // Drawn from the first draw, a server's too: the controls stay off until
+      // the table is mounted.
       context.state.set(
         rowActionsModelKey<TRow>(),
-        context.active.value
+        drawn.value
           ? {
               ...mutations.value,
               ...merged,

@@ -18,7 +18,7 @@ interface Row {
 }
 describe("BootstrapVue Next row surface Node SSR", () => {
   for (const mobile of [false, true]) {
-    it(`renders request-local summaries and extra content with inactive pin actions, mobile=${mobile}`, async () => {
+    it(`renders request-local summaries and extra content with the pin actions turned off, mobile=${mobile}`, async () => {
       expect(typeof window).toBe("undefined");
       expect(typeof document).toBe("undefined");
       const changed = vi.fn();
@@ -64,7 +64,11 @@ describe("BootstrapVue Next row surface Node SSR", () => {
       expect(second).not.toContain("FIRST");
       expect(first).toContain('data-adapttable-part="pinned-summary-bottom"');
       expect(first).toContain('data-adapttable-part="full-width-row"');
-      expect(first).not.toContain('data-adapttable-part="action-button"');
+      const buttons = first.match(
+        /<button[^>]*data-adapttable-part="action-button"[^>]*>/g
+      );
+      expect(buttons).not.toBeNull();
+      for (const button of buttons ?? []) expect(button).toContain(" disabled");
       expect(first).toContain("host-a");
       expect(changed).not.toHaveBeenCalled();
     });

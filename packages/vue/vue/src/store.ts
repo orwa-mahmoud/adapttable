@@ -119,6 +119,26 @@ export function useScopeActivity(): Readonly<ShallowRef<boolean>> {
 }
 
 /**
+ * Whether a table's controls are drawn: from the first draw, which a server may
+ * make, until `KeepAlive` puts the table away. They only answer while `active`.
+ *
+ * @param active - Whether the table is live on the page.
+ */
+export function useDrawnControls(
+  active: Readonly<ShallowRef<boolean>>
+): Readonly<ShallowRef<boolean>> {
+  const drawn = shallowRef(true);
+  watch(
+    active,
+    (live) => {
+      drawn.value = live;
+    },
+    { flush: "sync" }
+  );
+  return drawn;
+}
+
+/**
  * Follow a replaceable external store without deep-proxying its snapshot.
  * Rereading after subscribe closes the read/subscribe race. A replaced,
  * suspended or disposed subscription can never publish a late notification.

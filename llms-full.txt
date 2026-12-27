@@ -39728,6 +39728,11 @@ the incoming URL and let the browser read the same address, as
 [URL state on a server](./url-state.md#on-a-server) shows. A query library's own SSR and
 `KeepAlive` policies remain that library's responsibility.
 
+A page with more than one Vue application gives each its own
+[`app.config.idPrefix`](https://vuejs.org/api/application.html#app-config-idprefix).
+Vue numbers ids per application, so two tables would otherwise share the ids their
+labels and panels point to.
+
 Continue with the [Vue feature guide](./features.md) for composition examples,
 the [Vue API reference](./api.md) for component and adapter contracts, and the
 [shared concepts](../concepts.md) for engine ownership.

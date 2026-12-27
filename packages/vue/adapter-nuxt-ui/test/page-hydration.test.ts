@@ -1,0 +1,37 @@
+import ui from "@nuxt/ui/vue-plugin";
+import { it } from "vitest";
+
+import { hydrationTests } from "../../vue/test/kit/hydration";
+import { DataTable } from "../src";
+import { cards } from "../src/cards";
+import { editHistory, editing, undoRedoButtons } from "../src/editing";
+import { filters } from "../src/filters";
+import { findInTable } from "../src/find-in-table";
+import { grouping } from "../src/grouping";
+import { headerFilters } from "../src/header-filters";
+import { rowActions } from "../src/row-actions";
+import { rowDetail } from "../src/row-detail";
+import { rowPinning } from "../src/row-pinning";
+import { selection } from "../src/selection";
+import { sidePanel } from "../src/side-panel";
+
+for (const test of hydrationTests({
+  DataTable,
+  cards,
+  editHistory,
+  editing,
+  undoRedoButtons,
+  filters,
+  findInTable,
+  grouping,
+  headerFilters,
+  rowActions,
+  rowDetail,
+  rowPinning,
+  selection,
+  sidePanel,
+  install: (app) => {
+    app.use(ui);
+  },
+}))
+  it(test.name, test.run);
