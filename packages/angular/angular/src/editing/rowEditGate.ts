@@ -350,6 +350,8 @@ export class AdaptBatchEditBarChrome<TRow> {
               />
             }
           }
+        } @else if (editorCtrl().error; as error) {
+          <span hidden [attr.id]="errorId()">{{ error }}</span>
         }
       </adapt-editing-cell-frame>
     } @else {
@@ -469,6 +471,8 @@ export class AdaptRowEditCell<TRow> {
               />
             }
           }
+        } @else if (editorCtrl().error; as error) {
+          <span hidden [attr.id]="errorId()">{{ error }}</span>
         }
       </span>
     } @else {

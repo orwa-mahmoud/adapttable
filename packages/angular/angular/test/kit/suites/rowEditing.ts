@@ -135,6 +135,37 @@ export function rowEditingTests(
         );
       });
 
+      it.each(["row", "batch"])(
+        "tells a screen reader why a field of a %s was refused",
+        async (unit) => {
+          const refuse = vi.fn();
+          const options = {
+            validateRow: (row: Task) =>
+              row.title === "" ? "A title is required" : undefined,
+          };
+          const settle = await mount([
+            unit === "row"
+              ? rowEditing<Task>(refuse, options)
+              : batchEditing<Task>(refuse, options),
+          ]);
+          if (unit === "row") all("row-edit-begin")[0]!.click();
+          await settle();
+          type(editors()[0]!, "");
+          await settle();
+          one(unit === "row" ? "row-edit-save" : "batch-edit-save").click();
+          await settle();
+          expect(refuse).not.toHaveBeenCalled();
+          await vi.waitFor(() => {
+            expect(editors()[0]!.getAttribute("aria-invalid")).toBe("true");
+          });
+          const message = editors()[0]!
+            .getAttribute("aria-describedby")!
+            .split(" ")
+            .map((id) => document.getElementById(id)?.textContent.trim());
+          expect(message).toContain("A title is required");
+        }
+      );
+
       it("leaves the focus on the field the reader types in", async () => {
         const settle = await mount([rowEditing(vi.fn())]);
         all("row-edit-begin")[0]!.click();
