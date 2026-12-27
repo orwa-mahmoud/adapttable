@@ -372,7 +372,10 @@ export function useDataTableShell<TRow>(
       )
   );
   const selection = computed(() => madeSelection.value?.selection.value);
-  const rowSelection = computed(() => madeSelection.value?.rowSelection.value);
+  const rowSelection = computed(() => {
+    const own = madeSelection.value?.rowSelection.value;
+    return own && (tree.value?.selectBranches?.(own) ?? own);
+  });
   // Published by the layout feature's mount; absent, the columns stay as
   // declared.
   const layoutModel = state.get(columnLayoutModelKey<TRow>());

@@ -126,6 +126,36 @@ slots and renders either the desktop or mobile group structure.
 `mountGrouping(context: FeatureMountContext<TRow>): void` is the binding's
 scope-owned model installer; use `grouping()` for ordinary table composition.
 
+### Selecting branches of a tree
+
+Compose `selection()` with `tree()` and each row has its checkbox. A tick is
+about that one row, and select all covers the rows the tree shows. Where a
+parent stands for everything under it, such as a folder, say so:
+
+```ts
+import { selection } from "@adapttable/vue-unstyled/selection";
+import { tree } from "@adapttable/vue-unstyled/tree";
+
+interface Folder {
+  id: string;
+  children?: readonly Folder[];
+}
+const features = [
+  tree<Folder>({
+    getChildren: (row) => row.children,
+    selectDescendants: true,
+  }),
+  selection({ onSelectionChange: (ids) => console.log(ids) }),
+];
+```
+
+Ticking a parent then ticks its whole branch, open or folded, and select all
+covers every loaded row. A parent shows as partly selected while only some of
+its rows are; it joins the selection with the last of them and leaves it with
+the first. `onSelectionChange` receives every id, parents included. Children
+that have not been fetched yet are not in the selection: a branch loaded after
+its parent was ticked brings unticked rows.
+
 ### A grouped table is one page
 
 While the table is grouped it renders every filtered row, whatever the page
