@@ -36,3 +36,4 @@
 - The side panel's arrow keys take the keyboard to the tab they open when the panel is declared in the template, and Headless UI's follow a right-to-left table.
 - In the assistant's panel, undoing a turn or an action and taking a permission back leave the keyboard in the panel: on the next button of that kind, else in the message box.
 - A table inside a row keeps to itself: Ctrl+F opens the find bar of the table the reader is in, and deleting a row of the outer table leaves the keyboard on its own next row.
+- Copy, paste and fill act where the reader clicked last, also when the click lands on the text of an editable cell, and dragging over that text selects.

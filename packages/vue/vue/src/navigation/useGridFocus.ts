@@ -3,6 +3,7 @@ import {
   type CellRange,
   type GridCell,
   type GridFocusControllerOptions,
+  sameGridCell,
 } from "@adapttable/core";
 import {
   cellRangeKey,
@@ -15,6 +16,7 @@ import {
   type GridFocusState,
   gridRowAttributes,
   isComposingKey,
+  isFromPopup,
   isGridColumnSelected,
   reportedCellRange,
 } from "@adapttable/core/binding";
@@ -44,6 +46,13 @@ export interface GridFocusOptions<
   readonly scrollToColumn?: (columnIndex: number) => void;
   /** Multi-cell range changes, including the initial null. */
   readonly reportRange?: (range: CellRange | null) => void;
+}
+/** Whether an event started in a field that is typed or chosen in. */
+function isTyping({ target }: Event): boolean {
+  return (
+    target instanceof Element &&
+    target.closest("input,select,textarea,[contenteditable=true]") !== null
+  );
 }
 /** How many cell addresses keep their handlers before the set starts over. */
 const CELL_HANDLER_LIMIT = 4096;
@@ -192,18 +201,17 @@ export function useGridFocus<TRow>(
       if (cellHandlers.size >= CELL_HANDLER_LIMIT) cellHandlers.clear();
       handlers = {
         onMouseDown: (event: MouseEvent) => {
-          if (
-            !(event.target instanceof Element) ||
-            !event.target.closest(
-              "button,input,select,textarea,summary,label,a[href],[contenteditable=true],[role=button]"
-            )
-          )
-            pressCell(cell, event);
+          if (isFromPopup(event.currentTarget, event.target)) return;
+          // A press in an open editor places its caret: the cell is chosen.
+          if (isTyping(event) && sameGridCell(cell, snapshot.value.active))
+            return;
+          pressCell(cell, event);
         },
         onMouseEnter: () => enterCell(cell),
         onMouseUp: () => run(controller.releaseCell),
-        onFocus: (event: FocusEvent) => {
-          if (event.target === event.currentTarget) trackFocus(cell);
+        // It bubbles, so a control in the cell brings the grid along.
+        onFocusin: (event: FocusEvent) => {
+          if (!isFromPopup(event.currentTarget, event.target)) trackFocus(cell);
         },
       };
       cellHandlers.set(key, handlers);
