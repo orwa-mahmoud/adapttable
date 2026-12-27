@@ -117,7 +117,7 @@
 .at-reka-checkbox[data-state="indeterminate"] {
   border-color: var(--at-reka-accent, #6d28d9);
   background: var(--at-reka-accent, #6d28d9);
-  color: white;
+  color: var(--at-reka-background, #fff);
 }
 
 .at-reka-checkbox-indicator {
