@@ -190,6 +190,32 @@ export function savedViewsPanelTests(
         expect(host.onRename).toHaveBeenCalledExactlyOnceWith("Mine", "Ours");
       });
 
+      it("keeps the field open while the new name is in use", () => {
+        const { root, host, detect } = mount();
+        root
+          .querySelector<HTMLElement>('[aria-label="Rename view: Mine"]')!
+          .click();
+        detect();
+        const field = () => root.querySelector<HTMLInputElement>("input");
+        const submit = (name: string) => {
+          field()!.value = name;
+          field()!.dispatchEvent(new Event("input", { bubbles: true }));
+          detect();
+          field()!.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
+          );
+          detect();
+        };
+        submit("Team");
+        expect(host.onRename).not.toHaveBeenCalled();
+        expect(field()?.value).toBe("Team");
+        expect(root.textContent).toContain(defaultLabels.viewNameTaken);
+        submit("Ours");
+        expect(host.onRename).toHaveBeenCalledExactlyOnceWith("Mine", "Ours");
+        expect(field()).toBeNull();
+        expect(root.textContent).not.toContain(defaultLabels.viewNameTaken);
+      });
+
       it("ends a rename on Escape before a layer around the panel hears it", () => {
         // A library's dialog closes from a capturing listener on the document.
         const layer = vi.fn();
