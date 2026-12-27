@@ -118,7 +118,8 @@ export interface SidePanelCloseSlotProps {
             [ngTemplateOutletContext]="custom.context"
           />
         </div>
-      } @else {
+      }
+      @if (!viewBody() || viewBody()?.failed) {
         <ng-container [ngTemplateOutlet]="projected" />
       }
     </ng-template>

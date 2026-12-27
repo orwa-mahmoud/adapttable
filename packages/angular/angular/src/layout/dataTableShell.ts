@@ -142,6 +142,7 @@ import {
   stickyHeaderOffset,
   stickyToolbarStyle,
   TABLE_ASSISTANT,
+  type TableErrorState,
   TOOLBAR_EXTRAS,
   type ToolbarEntrySlotProps,
   TREE_CELL,
@@ -233,6 +234,7 @@ export type {
   RowActionsCell,
 } from "./tableSurfaceHost";
 import type { TableGrouping } from "../grouping/tableGrouping";
+import { replacesRows } from "../source/replacesRows";
 import { frontendRowModelOf } from "../source/rowModel";
 import type { rowDetailOver } from "../tree/rowDetailModel";
 import type { TableTree } from "../tree/tableTree";
@@ -1292,6 +1294,17 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         },
         { injector }
       )
+    );
+  }
+
+  /**
+   * Whether the kit draws the table's own body: not in place of a failure, and
+   * not beside a host's layout, under which only the failure is drawn.
+   */
+  protected drawsBody(failure: TableErrorState | undefined): boolean {
+    return (
+      failure === undefined ||
+      (!replacesRows(failure) && !this.viewBodySlot?.()?.())
     );
   }
 

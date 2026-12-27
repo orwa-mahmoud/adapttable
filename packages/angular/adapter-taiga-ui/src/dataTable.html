@@ -161,25 +161,8 @@
         [side]="dockedSide()"
         [reserved]="hasSidePanel()"
       >
-        @if (v.table.errorState(); as failure) {
-          @if (errorView(); as template) {
-            <ng-container
-              [ngTemplateOutlet]="template"
-              [ngTemplateOutletContext]="{
-                $implicit: failure.error,
-                retry: failure.retry,
-                retrying: failure.retrying,
-              }"
-            />
-          } @else {
-            <adapt-error-state
-              [error]="failure.error"
-              [labels]="v.table.labels()"
-              [retry]="failure.retry"
-              [retrying]="failure.retrying"
-            />
-          }
-        } @else {
+        @let failure = v.table.errorState();
+        @if (drawsBody(failure)) {
           @if (v.table.bodyRegion() === "desktop" || emptyUnderHeader()) {
             <adapt-desktop-table
               #desktopSurface
@@ -248,6 +231,26 @@
                 />
               }
             }
+          }
+        }
+        <!-- Rows the list still holds stay above the failure. -->
+        @if (failure) {
+          @if (errorView(); as template) {
+            <ng-container
+              [ngTemplateOutlet]="template"
+              [ngTemplateOutletContext]="{
+                $implicit: failure.error,
+                retry: failure.retry,
+                retrying: failure.retrying,
+              }"
+            />
+          } @else {
+            <adapt-error-state
+              [error]="failure.error"
+              [labels]="v.table.labels()"
+              [retry]="failure.retry"
+              [retrying]="failure.retrying"
+            />
           }
         }
       </adapt-table-region>

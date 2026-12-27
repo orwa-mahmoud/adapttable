@@ -6,6 +6,7 @@ import {
   AdaptIcon,
   expandChevronIcon,
   type IconDescriptor,
+  pagesInAll,
   type PaginationControl,
   paginationSlots,
   resolveTableLabels,
@@ -151,7 +152,7 @@ export class AdaptPaginationLink {
         <span>{{
           l.pageOf({
             page: p.page,
-            total: p.totalPages,
+            total: pagesInAll(),
           })
         }}</span>
         <pagination
@@ -234,6 +235,8 @@ export class AdaptPaginationFooter {
   protected readonly resolvedLabels = computed(() =>
     resolveTableLabels(this.labels())
   );
+  /** Every page the rows fill, also those a cursor cannot open yet. */
+  protected readonly pagesInAll = computed(() => pagesInAll(this.pagination()));
   /** The numbered pages and gaps. */
   protected readonly slots = computed(() =>
     paginationSlots(this.pagination().page, this.pagination().totalPages)
