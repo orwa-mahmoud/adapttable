@@ -41,7 +41,7 @@ const TREES: QueryFilterGroup[] = [
   {
     combinator: "and",
     conditions: [
-      { key: "team", op: "is", value: "core" },
+      { key: "team", op: "eq", value: "core" },
       {
         combinator: "or",
         conditions: [
@@ -54,8 +54,8 @@ const TREES: QueryFilterGroup[] = [
   {
     combinator: "or",
     conditions: [
-      { key: "team", op: "is", value: "web" },
-      { key: "missing", op: "is", value: "x" },
+      { key: "team", op: "eq", value: "web" },
+      { key: "missing", op: "eq", value: "x" },
     ],
   },
   {
@@ -88,7 +88,7 @@ describe("prepared filter trees", () => {
   it("prepares again when the definitions change", () => {
     const tree: QueryFilterGroup = {
       combinator: "and",
-      conditions: [{ key: "team", op: "is", value: "core" }],
+      conditions: [{ key: "team", op: "eq", value: "core" }],
     };
     const keep = (defs: readonly FilterDef<Row>[]) =>
       ROWS.filter((row) =>

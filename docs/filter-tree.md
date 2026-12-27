@@ -59,7 +59,9 @@ filter definition exists.
   behind a column.
 - **Model.** A `QueryFilterGroup` of `QueryCondition`s (`isFilterGroup`
   narrows a child). Combinators are `and` / `or`. Leaves name a field,
-  an operator from that type's registry, and a value.
+  an operator from that type's registry, and a value. A condition whose
+  operator its type does not have, such as `neq` on a `select`, is left out with
+  a development warning: it is never read as another operator.
 - **URL.** `ft=1.{…}` — versioned JSON. Unknown versions are dropped, never
   reinterpreted. Clear all drops `ft` with the flat `f_*` keys.
 - **Chips.** Tree leaves become chips via `useFilterTreeChips`. Removing a

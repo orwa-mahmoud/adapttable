@@ -8,8 +8,9 @@ import type { ExtraFilters } from "../contracts/columns";
 import type { QueryCondition, QueryFilterGroup } from "../contracts/query";
 import { everyTest, type RowTest, rowTest } from "../rows/rowTest";
 import { isFilterGroup } from "../source/queryContract";
+import { devWarn } from "../utils/devWarn";
 import { type FilterDef, filterPredicate } from "./filterDefs";
-import type { FilterTypeRegistry } from "./filterRegistry";
+import type { FilterTypeRegistry, FilterTypeSpec } from "./filterRegistry";
 import { settledFilterTree } from "./filterTreeCodec";
 import { filterOpKey } from "./operators";
 
@@ -53,7 +54,8 @@ export function conditionToExtra<TRow>(
 
 /**
  * Evaluate a tree against one row. An empty / missing tree matches
- * every row. Unknown condition keys match (stale links do not hide data).
+ * every row. A condition with an unknown key, or an operator its type does not
+ * have, matches (stale links do not hide data).
  * Conditions still waiting for a value — and groups holding only those — are
  * left out, as if they were not there.
  *
@@ -68,9 +70,27 @@ export function evaluateFilterTree<TRow>(
   return prepareFilterTree(tree, defs, registry)?.(row) ?? true;
 }
 
+/** Operators every type reads as its own equality. */
+const EQUALITY = /* @__PURE__ */ new Set(["eq", "in"]);
+
+/**
+ * Whether a type evaluates an operator as it is named. One it does not know,
+ * such as `neq` on a choice, would be read as another operator, and `neq` read
+ * as `eq` keeps exactly the wrong rows.
+ */
+function knowsOperator(
+  spec: FilterTypeSpec | undefined,
+  { op }: QueryCondition
+): boolean {
+  return (
+    !spec || spec.ops.length === 0 || spec.ops.includes(op) || EQUALITY.has(op)
+  );
+}
+
 /**
  * One condition with its definition, rule and filter values resolved;
- * `undefined` when it keeps every row.
+ * `undefined` when it keeps every row, as one that names no known column or
+ * no operator of its column's type does.
  */
 function prepareCondition<TRow>(
   condition: QueryCondition,
@@ -78,12 +98,17 @@ function prepareCondition<TRow>(
   registry: FilterTypeRegistry
 ): RowTest<TRow> {
   const def = defs.find((item) => item.key === condition.key);
-  return (
-    def &&
-    rowTest(
-      filterPredicate(def, registry),
-      conditionToExtra(def, condition, registry)
-    )
+  if (!def) return undefined;
+  const spec = registry.get(def.type);
+  if (!knowsOperator(spec, condition)) {
+    devWarn(
+      `The filter tree names the operator "${condition.op}" for "${def.key}", and a "${def.type}" filter has ${(spec?.ops ?? []).join(", ")}. The condition was left out.`
+    );
+    return undefined;
+  }
+  return rowTest(
+    filterPredicate(def, registry),
+    conditionToExtra(def, condition, registry)
   );
 }
 
