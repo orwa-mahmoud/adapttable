@@ -39,9 +39,16 @@ export function NuxtError(props: SurfaceErrorProps): VNode {
       color: "error",
       variant: "subtle",
       title: props.title,
-      description: props.message,
     },
-    { actions: retry ? () => action(retry, "error") : undefined }
+    {
+      description: () => [
+        props.message,
+        props.detail
+          ? h("small", { class: "adapttable-nuxt-error-detail" }, props.detail)
+          : null,
+      ],
+      actions: retry ? () => action(retry, "error") : undefined,
+    }
   );
 }
 

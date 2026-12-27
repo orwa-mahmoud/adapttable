@@ -67,6 +67,7 @@ export function hierarchyCell<TRow>(input: {
         "aria-label": entry.expanded ? labels.collapseRow : labels.expandRow,
         "aria-expanded": entry.expanded,
         "aria-busy": entry.loading ? true : undefined,
+        "data-loading": entry.loading ? "" : undefined,
         onClick: (event: Event) => {
           event.stopPropagation();
           toggle();

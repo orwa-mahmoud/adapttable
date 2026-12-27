@@ -2584,3 +2584,4 @@ export * from "./rowFeatureExports";
 
 // Types this entry's own signatures hand back.
 export type { RowReorderControllerOptions, RowReorderHandler } from "./index";
+export { servedCapabilities } from "./source/capabilities";

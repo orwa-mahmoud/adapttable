@@ -16,6 +16,11 @@
   flex: 0 0 auto;
 }
 
+/* The browser's own margin would move the click area off the drawn box. */
+.adapttable-vuetify-checkbox .v-selection-control__input input {
+  margin: 0;
+}
+
 @media (max-width: 600px) {
   .adapttable-vuetify-field {
     --v-field-input-min-height: 44px;
@@ -159,8 +164,18 @@
     [data-adapttable-part="selection-header"],
     [data-adapttable-part="selection-cell"]
   ) {
+  min-inline-size: 44px;
   padding-inline: 0;
   text-align: center;
+}
+.adapttable-vuetify
+  .adapttable-vuetify-table.v-table
+  :is(
+    [data-adapttable-part="selection-header"],
+    [data-adapttable-part="selection-cell"]
+  )
+  .v-selection-control {
+  justify-content: center;
 }
 
 /* Row actions stay on one line, so a row is only as tall as its density. */
@@ -672,4 +687,10 @@
 .adapttable-vuetify-cards .v-selection-control__input input {
   width: 100%;
   height: 100%;
+}
+/* What the server said about a failed load, under the alert's own text. */
+.adapttable-vuetify-error-detail {
+  display: block;
+  margin-block-start: 0.25rem;
+  overflow-wrap: anywhere;
 }

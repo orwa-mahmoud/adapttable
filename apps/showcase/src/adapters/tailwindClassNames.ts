@@ -30,7 +30,7 @@ export const tailwindClassNames: DataTableClassNames = {
     "flex flex-wrap items-center gap-2 p-3 border-b border-gray-200 text-sm dark:border-zinc-700",
   searchField:
     "flex h-9 items-center gap-2 rounded-md border border-gray-300 bg-white px-3 focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-100 dark:border-zinc-600 dark:bg-zinc-900 dark:focus-within:ring-indigo-900/40",
-  searchIcon: "text-gray-400",
+  searchIcon: "text-gray-500 dark:text-zinc-400",
   search:
     "w-full bg-transparent text-sm outline-none placeholder:text-gray-400",
   sortSelect:
@@ -89,7 +89,7 @@ export const tailwindClassNames: DataTableClassNames = {
   pageNumber:
     "inline-grid h-8 min-w-8 place-items-center rounded-md border border-gray-300 px-2 hover:bg-gray-50 disabled:opacity-50 aria-[current=page]:border-indigo-600 aria-[current=page]:bg-indigo-600 aria-[current=page]:text-white dark:border-zinc-600 dark:hover:bg-zinc-800",
   pageEllipsis:
-    "grid h-8 place-items-center px-1 text-gray-400 dark:text-zinc-500",
+    "grid h-8 place-items-center px-1 text-gray-500 dark:text-zinc-400",
   chips: "flex flex-wrap gap-2 px-3 pb-2",
   chip: "inline-flex items-center gap-1 rounded-3xl bg-indigo-50 px-2 py-1 text-xs text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300",
   chipRemove:
@@ -105,16 +105,16 @@ export const tailwindClassNames: DataTableClassNames = {
     "z-50 min-w-[264px] rounded-lg border border-gray-200 bg-white p-1.5 shadow-xl dark:border-zinc-700 dark:bg-zinc-900",
   columnMenuHeader: "px-1.5 pb-1.5 pt-1",
   columnMenuTitle:
-    "text-[11px] font-semibold uppercase tracking-wider text-gray-400",
+    "text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-zinc-400",
   columnMenuItem:
     "flex cursor-grab items-center gap-2 rounded-md px-1.5 py-1.5 hover:bg-gray-50 dark:hover:bg-zinc-800",
   columnMenuGrip: "inline-flex cursor-grab text-gray-300 hover:text-gray-500",
   columnMenuLabel:
     "flex-1 truncate text-[13px] font-medium text-gray-700 data-[hidden]:text-gray-400 data-[hidden]:line-through dark:text-zinc-300 dark:data-[hidden]:text-zinc-500",
   columnMenuVisibility:
-    "inline-grid place-items-center rounded p-[3px] text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-300",
+    "inline-grid place-items-center rounded p-[3px] text-gray-500 dark:text-zinc-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-300",
   columnMenuPin:
-    "inline-grid place-items-center rounded p-[3px] text-gray-400 hover:bg-gray-100 data-[active]:bg-indigo-600 data-[active]:text-white data-[active]:hover:bg-indigo-500 dark:hover:bg-zinc-800 dark:data-[active]:bg-indigo-500 dark:data-[active]:text-white",
+    "inline-grid place-items-center rounded p-[3px] text-gray-500 dark:text-zinc-400 hover:bg-gray-100 data-[active]:bg-indigo-600 data-[active]:text-white dark:data-[active]:text-white data-[active]:hover:bg-indigo-500 dark:hover:bg-zinc-800 dark:data-[active]:bg-indigo-500 dark:data-[active]:text-white",
   columnMenuReset:
     "mt-1.5 w-full border-t border-gray-100 px-2 pb-1 pt-2 text-start text-[13px] font-medium text-indigo-600 hover:text-indigo-700 dark:border-zinc-800 dark:text-indigo-400",
   columnMenuAutoSize:
@@ -125,7 +125,7 @@ export const tailwindClassNames: DataTableClassNames = {
   columnMenuBulkButton:
     "rounded-md px-2 py-1 text-start text-[12px] font-medium text-gray-700 hover:bg-gray-50 dark:text-zinc-300 dark:hover:bg-zinc-800",
   columnMenuMore:
-    "inline-grid place-items-center rounded p-[3px] text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-300",
+    "inline-grid place-items-center rounded p-[3px] text-gray-500 dark:text-zinc-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-300",
   columnMenuSubmenu: "ms-6 flex flex-col gap-0.5 py-1",
   columnMenuAction:
     "w-full rounded-md px-2 py-1.5 text-start text-[13px] font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:text-zinc-300 dark:hover:bg-zinc-800",
@@ -139,7 +139,7 @@ export const tailwindClassNames: DataTableClassNames = {
   viewsItem:
     "flex-1 truncate rounded-md px-2 py-1.5 text-start text-[13px] font-medium text-gray-700 hover:bg-gray-50 dark:text-zinc-300 dark:hover:bg-zinc-800",
   viewsDelete:
-    "inline-grid place-items-center rounded p-[3px] text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-300",
+    "inline-grid place-items-center rounded p-[3px] text-gray-500 dark:text-zinc-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-300",
   viewsDivider: "my-1.5 border-gray-100 dark:border-zinc-800",
   viewsSaveRow: "px-1 py-0.5",
   // `flex-1 min-w-0` lets the input give up its intrinsic width so the save
@@ -170,7 +170,7 @@ export const tailwindClassNames: DataTableClassNames = {
   headerRow: "align-middle",
   virtualSpacer: "block",
   filtersAnchor: "relative",
-  filtersIcon: "text-gray-400",
+  filtersIcon: "text-gray-500 dark:text-zinc-400",
   columnMenu: "relative",
   columnMenuSeparator: "my-1.5 border-gray-100 dark:border-zinc-800",
   exportCsvButton: TOOLBAR_BUTTON,
@@ -194,7 +194,7 @@ export const tailwindClassNames: DataTableClassNames = {
   expandCell: `w-8 px-2 py-2.5 ${STICKY_CELL}`,
   reorderCell: `w-10 px-1 py-2.5 ${STICKY_CELL}`,
   expandButton:
-    "inline-grid h-6 w-6 place-items-center rounded-md text-gray-400 transition-transform hover:bg-gray-100 data-[expanded]:rotate-90 dark:hover:bg-zinc-800",
+    "inline-grid h-6 w-6 place-items-center rounded-md text-gray-500 dark:text-zinc-400 transition-transform hover:bg-gray-100 data-[expanded]:rotate-90 dark:hover:bg-zinc-800",
   detailRow:
     "border-b border-gray-200 bg-gray-50 dark:border-zinc-700 dark:bg-zinc-800/40",
   detailCell: "px-3 py-2.5 text-sm",
@@ -214,14 +214,14 @@ export const tailwindClassNames: DataTableClassNames = {
   headerGroupRow: "border-b border-gray-200 dark:border-zinc-700",
   headerGroupCell:
     "border-b border-gray-200 bg-gray-50 px-3 py-1.5 text-start text-xs font-semibold uppercase tracking-wider text-gray-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400",
-  columnGroupToggle: "align-middle text-gray-400 dark:text-zinc-500",
+  columnGroupToggle: "align-middle text-gray-500 dark:text-zinc-400",
   groupRow:
     "border-b border-gray-200 bg-gray-50 dark:border-zinc-700 dark:bg-zinc-800/50",
   groupCell: "px-3 py-2 font-medium",
   groupCard:
     "mb-1 rounded-lg bg-gray-50 px-3 py-2 font-medium dark:bg-zinc-800/50",
   groupToggle:
-    "inline-grid h-6 w-6 place-items-center rounded-md text-gray-400 hover:bg-gray-100 dark:hover:bg-zinc-800",
+    "inline-grid h-6 w-6 place-items-center rounded-md text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800",
   groupSelect: "h-4 w-4 accent-indigo-600",
   groupLabel: "text-sm font-semibold",
   groupCount: "text-xs text-gray-500 dark:text-zinc-400",
@@ -239,7 +239,7 @@ export const tailwindClassNames: DataTableClassNames = {
   groupingChipHandle:
     "inline-flex min-w-0 cursor-grab items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-1 text-sm font-medium text-gray-800 outline-none hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-indigo-200 data-[grouping-dragging]:cursor-grabbing data-[grouping-dragging]:opacity-60 dark:text-zinc-100 dark:hover:bg-zinc-800",
   groupingChipRemove:
-    "inline-grid size-7 shrink-0 place-items-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200",
+    "inline-grid size-7 shrink-0 place-items-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200",
   groupingAdd:
     "h-9 w-auto max-w-full rounded-md border border-gray-300 bg-white px-2 text-sm text-gray-700 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 disabled:opacity-50 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-200 dark:focus:ring-indigo-900/40",
   groupingAggregations: "flex w-full min-w-0 flex-wrap items-center gap-2",
@@ -248,7 +248,7 @@ export const tailwindClassNames: DataTableClassNames = {
   groupingAggregationOperation:
     "h-8 max-w-full min-w-0 border-0 bg-transparent px-1 text-sm font-medium text-indigo-950 outline-none focus:ring-2 focus:ring-indigo-200 disabled:opacity-50 dark:text-indigo-100",
   groupingAggregationRemove:
-    "inline-grid size-7 shrink-0 place-items-center rounded-full text-indigo-400 hover:bg-indigo-100 hover:text-indigo-800 dark:text-indigo-300 dark:hover:bg-indigo-500/25 dark:hover:text-indigo-50",
+    "inline-grid size-7 shrink-0 place-items-center rounded-full text-indigo-500 hover:bg-indigo-100 hover:text-indigo-800 dark:text-indigo-300 dark:hover:bg-indigo-500/25 dark:hover:text-indigo-50",
   groupingAggregationAdd:
     "h-9 w-auto max-w-full rounded-md border border-gray-300 bg-white px-2 text-sm text-gray-700 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 disabled:opacity-50 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-200 dark:focus:ring-indigo-900/40",
   groupingAggregationsRestore:

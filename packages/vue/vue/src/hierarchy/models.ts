@@ -1,5 +1,5 @@
 /** Hierarchy channels belong to one table and are removed with their feature. */
-import type { TableLabels, TreeEntry } from "@adapttable/core";
+import type { TableLabels, TableSource, TreeEntry } from "@adapttable/core";
 import {
   type FeatureStateKey,
   featureStateKey,
@@ -14,7 +14,16 @@ import type { VNodeChild } from "vue";
 import type { Attrs } from "../attrs";
 import type { ColumnDef } from "../columnDef";
 import type { RowSelection } from "../selection/selection";
-export type TableGrouping<TRow> = GroupedTableView<TRow, GroupCollapseState>;
+export interface TableGrouping<TRow> extends GroupedTableView<
+  TRow,
+  GroupCollapseState
+> {
+  /**
+   * The source as the grouped table reads it: every row its groups hold. The
+   * feature brings it, so a table without groups never loads it.
+   */
+  readonly viewSource: (source: TableSource<TRow>) => TableSource<TRow>;
+}
 export interface TableTree<TRow> {
   readonly entries: readonly TreeEntry<TRow>[];
   readonly allEntries: readonly TreeEntry<TRow>[];

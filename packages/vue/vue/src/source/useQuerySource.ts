@@ -8,7 +8,10 @@ import {
   type TableQueryParams,
   type TableSource,
 } from "@adapttable/core";
-import { createQuerySource } from "@adapttable/core/binding";
+import {
+  createQuerySource,
+  servedCapabilities,
+} from "@adapttable/core/binding";
 import { computed, type MaybeRefOrGetter, type ShallowRef, toValue } from "vue";
 
 import {
@@ -146,6 +149,7 @@ export function useQuerySource<
         honorsAggregates:
           Boolean(supports?.aggregates) ||
           Boolean(supports?.aggregateOperations),
+        capabilities: servedCapabilities(frame.total, supports),
         isLoading: answer.isLoading,
         isFetching: answer.isFetching,
         isFetchingNextPage: frame.isFetchingNextPage,

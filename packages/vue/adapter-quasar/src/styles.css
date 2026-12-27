@@ -117,6 +117,7 @@
     [data-adapttable-part="selection-header"],
     [data-adapttable-part="selection-cell"]
   ) {
+  min-inline-size: 44px;
   padding-inline: 0;
   text-align: center;
 }
@@ -561,6 +562,11 @@
 .adapttable-quasar-error-title {
   display: block;
   color: var(--q-negative);
+}
+.adapttable-quasar-error-detail {
+  display: block;
+  margin-block-start: 0.25rem;
+  overflow-wrap: anywhere;
 }
 .adapttable-quasar-refreshing-label {
   display: block;

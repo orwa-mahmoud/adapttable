@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { groupHeaderTests } from "../../../react/test/kit/suites/groupHeader";
 import { kit } from "../data-table.test-utils";
+import { ClassNamesProvider } from "./classNamesContext";
 import { GroupHeaderCard, GroupHeaderRow } from "./GroupHeader";
 
 for (const test of groupHeaderTests(kit)) it(test.name, test.run);
@@ -95,6 +96,35 @@ function renderRow(
 }
 
 describe("GroupHeaderRow (unstyled)", () => {
+  it("mutes the count itself, or leaves its colour to the host's class", () => {
+    const row = (
+      <table>
+        <tbody>
+          <GroupHeaderRow
+            entry={makeGroupEntry()}
+            columns={COLUMNS}
+            leadingCells={0}
+            showActions={false}
+            getCellProps={() => ({})}
+            selection={null}
+            labels={labels}
+            onToggleCollapse={() => undefined}
+            onShowMore={() => undefined}
+          />
+        </tbody>
+      </table>
+    );
+    const count = () => screen.getByText(labels.groupCount(LEAF_IDS.length));
+    const { rerender } = render(row);
+    expect(count().style.opacity).toBe("0.65");
+    rerender(
+      <ClassNamesProvider classNames={{ groupCount: "muted" }}>
+        {row}
+      </ClassNamesProvider>
+    );
+    expect(count().style.opacity).toBe("");
+  });
+
   it("renders label, count, and data-adapttable-part hooks", () => {
     renderRow({
       entry: makeGroupEntry({

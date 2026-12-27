@@ -120,7 +120,7 @@
 .at-headless-checkbox[data-state="indeterminate"] {
   border-color: var(--at-headless-accent, #6d28d9);
   background: var(--at-headless-accent, #6d28d9);
-  color: white;
+  color: var(--at-headless-background, #fff);
 }
 
 .at-headless-checkbox-indicator {

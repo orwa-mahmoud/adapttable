@@ -42,6 +42,7 @@ function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
   );
 }
 
+/** Muted text where no class says how it looks: a class picks its own colour. */
 const MUTED: CSSProperties = { opacity: 0.65 };
 const AT_END: CSSProperties = { marginInlineStart: "auto" };
 
@@ -52,7 +53,7 @@ function Text({ kind, style, ...rest }: Readonly<KitGroupTextProps>) {
     return (
       <span
         className={classNames.groupCount}
-        style={{ ...MUTED, ...style }}
+        style={classNames.groupCount ? style : { ...MUTED, ...style }}
         {...rest}
       />
     );

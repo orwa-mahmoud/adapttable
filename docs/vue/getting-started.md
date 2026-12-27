@@ -223,7 +223,9 @@ const rowKey = (person: Person) => person.id;
 ```
 
 A leaf column's `key` supplies the default accessor and caption. Add `accessor`
-when the value does not come from that property path. Supply stable, unique row
+when the value does not come from that property path, and `sortValue` beside it
+when the column sorts, groups or totals: those read the row, not the drawn cell.
+Supply stable, unique row
 IDs through `rowKey`. To publish changes, replace the host's row array, or keep it
 in a `ref` and `push` to it, `splice` it or assign one of its rows. An array in a
 `shallowRef` has to be replaced. The table never owns or mutates the data.

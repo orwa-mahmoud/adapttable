@@ -136,7 +136,7 @@
 .adapttable-ark-ui-checkbox-control[data-state="indeterminate"] {
   border-color: var(--adapttable-ark-ui-accent, #6d28d9);
   background: var(--adapttable-ark-ui-accent, #6d28d9);
-  color: white;
+  color: var(--adapttable-ark-ui-background, #fff);
 }
 
 /* Check marks are drawn, so an option's or a label's text is its text alone. */

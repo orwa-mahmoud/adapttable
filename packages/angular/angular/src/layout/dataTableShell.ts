@@ -1635,7 +1635,12 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         columnLayout: this.columnLayout,
         defaultColumnLayout: this.defaultColumnLayout(),
         liveColumnLayout: computed(() => layoutRef()?.()),
-        drawnCount: computed(() => treeRef()?.()?.entries.length),
+        drawnCount: computed(
+          () =>
+            treeRef()?.()?.entries.length ??
+            // Only a server's groups: rows grouped in the browser are counted.
+            (source().groups ? groupingRef()?.()?.entries.length : undefined)
+        ),
         get onColumnRename() {
           return columnRename();
         },

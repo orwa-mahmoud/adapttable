@@ -23,7 +23,6 @@ import {
   gridRowCount,
   LiveFeatureHost,
   overlayFeatureOptions,
-  projectedGroupingSource,
   REORDER_COLUMN_KEY,
   REORDER_COLUMN_WIDTH,
   type RuntimeChromeInput,
@@ -342,8 +341,8 @@ export function useDataTableShell<TRow>(
       applyWindowFacts(readWindowFacts());
     });
   const detail = state.get(rowDetailModelKey<TRow>());
-  const viewSource = computed(() =>
-    projectedGroupingSource(source.value, { model: grouping.value })
+  const viewSource = computed(
+    () => grouping.value?.viewSource(source.value) ?? source.value
   );
   const pinning = state.get(rowPinningModelKey<TRow>());
   const rowInventory = computed(() =>
@@ -380,7 +379,11 @@ export function useDataTableShell<TRow>(
   // declared.
   const layoutModel = state.get(columnLayoutModelKey<TRow>());
   const liveColumnLayout = () => layoutModel.value?.value;
-  const drawnCount = computed(() => tree.value?.entries.length);
+  const drawnCount = computed(
+    () =>
+      tree.value?.entries.length ??
+      (source.value.groups && grouping.value?.entries.length)
+  );
   const cardParts = computed(() => partsOf(resolved.value).cardParts);
   const table = useTableModel(
     () => ({

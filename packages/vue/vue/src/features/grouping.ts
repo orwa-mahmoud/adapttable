@@ -7,6 +7,7 @@ import {
 import {
   coreGrouping,
   devWarn,
+  groupedViewSource,
   groupFunctionsAnew,
   groupingIgnoredWarning,
   groupingProjectionBundle,
@@ -117,8 +118,8 @@ function useGrouping<TRow>(context: FeatureMountContext<TRow>): void {
       groupingIgnoredWarning(keys.value, context.source.value) !== undefined &&
       context.table.labels.value.noticeGroupingUnavailable
   );
-  const model = computed((): TableGrouping<TRow> | undefined =>
-    groupingProjectionBundle({
+  const model = computed((): TableGrouping<TRow> | undefined => {
+    const bundle = groupingProjectionBundle({
       groupBy: keys.value,
       projection: projected.value,
       collapsed: collapse.value,
@@ -132,8 +133,9 @@ function useGrouping<TRow>(context: FeatureMountContext<TRow>): void {
       groupRowPageSize: options.value.groupRowPageSize,
       onGroupLoadMore: options.value.onGroupLoadMore,
       whenActive: () => !disposed && context.active.value,
-    })
-  );
+    });
+    return bundle && { ...bundle, viewSource: groupedViewSource };
+  });
   watchEffect(() => context.state.set(groupingModelKey<TRow>(), model.value), {
     flush: "sync",
   });

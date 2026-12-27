@@ -74,6 +74,38 @@ describe("whether a capability is wired", () => {
     ).toBe(true);
   });
 
+  it("offers a cell edit only where the commit policy has a way to make it", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const columns = [
+      {
+        id: "name",
+        label: "Name",
+        type: "text",
+        readable: true,
+        writable: true,
+        sortable: true,
+      },
+    ];
+    const offered = (
+      commit: "stage" | "immediate" | undefined,
+      operations: Record<string, boolean>
+    ) =>
+      agentObservation(
+        inputs({ columns, operations, policy: { approval: "never", commit } })
+      ).hasEdit;
+    // The table hands each edit to its host: nothing in it stages one.
+    const direct = { editCells: true, stageCells: false };
+    expect(offered("immediate", direct)).toBe(true);
+    expect(warn).not.toHaveBeenCalled();
+    expect(offered(undefined, direct)).toBe(false);
+    expect(warn.mock.calls[0]?.[0]).toContain('commit: "immediate"');
+    // Batch editing stages, and has no host write of its own.
+    const batch = { editCells: false, stageCells: true };
+    expect(offered("stage", batch)).toBe(true);
+    expect(offered("immediate", batch)).toBe(false);
+    warn.mockRestore();
+  });
+
   it("needs the saved-views feature as well as its handler", () => {
     // The handler alone has nowhere to put what it applies.
     expect(

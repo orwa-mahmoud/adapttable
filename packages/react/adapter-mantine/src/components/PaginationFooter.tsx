@@ -17,7 +17,7 @@ function Frame({ rowsPerPage, range, pageOf, pages }: KitPagerFrameProps) {
         {rowsPerPage}
         {range}
       </Group>
-      <Group gap="sm" align="center" wrap="nowrap">
+      <Group gap="sm" align="center" wrap="nowrap" data-adapttable-part="pager">
         {pageOf}
         {pages}
       </Group>

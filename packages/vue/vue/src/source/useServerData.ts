@@ -10,6 +10,7 @@ import {
   type CachedSnapshot,
   createLazyServerSource,
   sameItems,
+  servedCapabilities,
   sourceViewKey,
 } from "@adapttable/core/binding";
 import {
@@ -192,6 +193,7 @@ export function useServerTier<TRow>(
         honorsAggregates:
           Boolean(supports?.aggregates) ||
           Boolean(supports?.aggregateOperations),
+        capabilities: servedCapabilities(total, supports),
         facets,
         isLoading: frame.isLoading,
         isFetching: loading,

@@ -7,6 +7,7 @@
  * the column keys, the header groups, the captions, the indent and which line
  * becomes the footer — is decided here once.
  */
+import type { SortableValue } from "../contracts/columns";
 import type { DisplayValue } from "../display";
 import { aggregationNames } from "../labelGroups/aggregationNames";
 import { PIVOT_LABELS } from "../labelGroups/pivotLabels";
@@ -139,8 +140,17 @@ export interface PivotLeafColumn<
   readonly align: "end";
   /** A line's value under this leaf. */
   readonly accessor: (row: PivotRow) => TCell;
+  /** The figure a sort compares. */
+  readonly sortValue: (row: PivotRow) => SortableValue;
   /** The leaf, for a host that asks which measure and path a column shows. */
   readonly meta: { readonly pivotLeaf: PivotColumnLeaf };
+}
+
+/** A cell's figure as a sort compares it; anything drawn sorts as empty. */
+function sortable(cell: PivotRow["cells"][number]): SortableValue {
+  const figure =
+    typeof cell === "bigint" || cell instanceof Date ? Number(cell) : cell;
+  return typeof figure === "object" ? null : figure;
 }
 
 /**
@@ -162,6 +172,7 @@ export function pivotLeafColumns<
     mobileLabel: [...(group ?? []), header].join(" / "),
     align: "end",
     accessor: (row) => row.cells[index] as TCell,
+    sortValue: (row) => sortable(row.cells[index]),
     meta: { pivotLeaf: leaf },
   }));
 }

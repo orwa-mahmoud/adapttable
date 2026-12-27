@@ -36,7 +36,16 @@ export function ShadcnError(props: SurfaceErrorProps): VNode {
   const retry = props.retry;
   return h(Alert, props.attrs, () => [
     h(AlertTitle, null, () => props.title),
-    h(AlertDescription, null, () => props.message),
+    h(AlertDescription, null, () => [
+      h("p", { class: "m-0" }, props.message),
+      props.detail
+        ? h(
+            "small",
+            { class: "text-xs [overflow-wrap:anywhere]" },
+            props.detail
+          )
+        : null,
+    ]),
     retry
       ? h("div", { class: "col-start-2 row-span-2 row-start-1" }, [
           action(retry),

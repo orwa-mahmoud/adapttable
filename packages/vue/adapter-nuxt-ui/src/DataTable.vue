@@ -545,6 +545,11 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
 .adapttable-nuxt [data-adapttable-part="export-progress-message"] {
   margin-block-start: 0.75rem;
 }
+.adapttable-nuxt-error-detail {
+  display: block;
+  margin-block-start: 0.25rem;
+  overflow-wrap: anywhere;
+}
 .adapttable-nuxt-refreshing-label {
   display: block;
   font-size: 0.8125rem;

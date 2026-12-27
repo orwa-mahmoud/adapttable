@@ -34,7 +34,7 @@ describe("deriveRuntimeOperations", () => {
     const ops = deriveRuntimeOperations(undefined);
 
     expect(Object.values(ops).every((wired) => !wired)).toBe(true);
-    expect(Object.keys(ops)).toHaveLength(19);
+    expect(Object.keys(ops)).toHaveLength(20);
   });
 
   it("reports every operation unwired on a bare view", () => {
@@ -54,7 +54,7 @@ describe("deriveRuntimeOperations", () => {
           setGroupBy: noop,
         },
         selection: { selectedIds: new Set(), replace: noop },
-        editing: { onCellEdit: noop },
+        editing: { onCellEdit: noop, stageCell: noop },
         pinning: { columns: {}, setColumnPin: noop, setRowPin: noop },
         columnLayout: {
           keys: ["name"],
@@ -99,10 +99,16 @@ describe("deriveRuntimeOperations", () => {
     expect(ops.setFilters).toBe(true);
   });
 
-  it("reports cell edits wired through the staging channel alone", () => {
-    const ops = deriveRuntimeOperations(view({ editing: { stageCell: noop } }));
+  it("tells an edit handed to the host from one the table stages", () => {
+    const direct = deriveRuntimeOperations(
+      view({ editing: { onCellEdit: noop } })
+    );
+    const staged = deriveRuntimeOperations(
+      view({ editing: { stageCell: noop } })
+    );
 
-    expect(ops.editCells).toBe(true);
+    expect([direct.editCells, direct.stageCells]).toEqual([true, false]);
+    expect([staged.editCells, staged.stageCells]).toEqual([false, true]);
   });
 
   it("follows the pinning and layout setters, not their state", () => {

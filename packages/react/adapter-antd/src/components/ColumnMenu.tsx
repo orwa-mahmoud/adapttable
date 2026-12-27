@@ -359,7 +359,6 @@ const useLook = (): KitColumnMenuLook => {
       fontWeight: 600,
       textTransform: "uppercase",
       letterSpacing: "0.06em",
-      opacity: 0.6,
       padding: "0 4px 6px",
     },
     search: { marginBottom: 8 },

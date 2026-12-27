@@ -102,6 +102,7 @@ function Pages({
 }: Readonly<KitPagesProps>) {
   return (
     <Pagination
+      data-adapttable-part="pager"
       current={page}
       pageSize={1}
       total={totalPages}

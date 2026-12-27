@@ -789,7 +789,7 @@ title, controls, fields, reorder buttons, actions and detail as rendered
 content. The surface takes optional `Chip` (`FilterChipProps`), `Empty`
 (`SurfaceEmptyProps`), `Error` (`SurfaceErrorProps`) and `Refreshing`
 (`SurfaceRefreshingProps`) slots; `SurfaceActionProps` is the button inside an
-empty or error state. Without a slot, Chrome draws the part itself. The list
+empty or error state, and the error's `detail` is the message it was thrown with. Without a slot, Chrome draws the part itself. The list
 and its cards take `cardListStyle`, `CARD_GRID_STYLE`, `CARD_GRID_COLUMNS`,
 `CARD_MIN_WIDTH_REM`, `CARD_CELL_STYLE`, `FULL_LINE_STYLE`, `LINE_START_STYLE`
 and `CARD_LINE_ATTRIBUTE` from the same entry.

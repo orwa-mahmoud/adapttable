@@ -6,16 +6,25 @@ import { antdButton } from "./controls/button";
 
 /** What Ant Design Vue draws for a failed load and for a refresh. */
 export const antdStates: KitSurfaceStates = {
-  Error: ({ title, message, retry }) =>
+  Error: ({ title, message, detail, retry }) =>
     h(
       Alert,
-      { type: "error", showIcon: true, message: title, description: message },
-      retry
-        ? {
-            action: () =>
-              antdButton({ ...retry.attrs, size: "small" }, retry.label),
-          }
-        : undefined
+      { type: "error", showIcon: true, message: title },
+      {
+        description: () => [
+          message,
+          detail
+            ? h(
+                "small",
+                { class: "adapttable-ant-design-vue-error-detail" },
+                detail
+              )
+            : null,
+        ],
+        action: retry
+          ? () => antdButton({ ...retry.attrs, size: "small" }, retry.label)
+          : undefined,
+      }
     ),
   Refreshing: ({ label }) => [h(Spin, { size: "small" }), label],
 };

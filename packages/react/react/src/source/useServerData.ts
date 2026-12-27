@@ -10,6 +10,7 @@ import {
 import {
   createLazyServerSource,
   type LazyServerSource,
+  servedCapabilities,
 } from "@adapttable/core/binding";
 import {
   useEffect,
@@ -301,6 +302,15 @@ export function useServerData<TRow>(
   const honorsAggregates =
     Boolean(supports?.aggregates) || Boolean(supports?.aggregateOperations);
   const aggregateOperations = supports?.aggregateOperations;
+  const servesGroups = supports?.grouping === true;
+  const capabilities = useMemo(
+    () =>
+      servedCapabilities(total, {
+        grouping: servesGroups,
+        aggregateOperations,
+      }),
+    [total, servesGroups, aggregateOperations]
+  );
   const {
     page,
     limit,
@@ -351,6 +361,7 @@ export function useServerData<TRow>(
         queryAggregates: aggregates,
         aggregateOperations,
         honorsAggregates,
+        capabilities,
         extra,
         facets,
         filterTree,
@@ -393,6 +404,7 @@ export function useServerData<TRow>(
       aggregates,
       aggregateOperations,
       honorsAggregates,
+      capabilities,
       extra,
       facets,
       filterTree,

@@ -216,6 +216,27 @@ describe("show more and the widened source", () => {
     };
     expect(groupedViewSource(paged)).toBe(paged);
   });
+
+  it("holds the rows a server put inside its groups", () => {
+    const groups: QueryGroupRow<{ id: string }>[] = [
+      { value: "Core", count: 90, rows: [{ id: "a" }, { id: "b" }] },
+      {
+        value: "Web",
+        count: 7,
+        groups: [{ value: "Lead", count: 7, rows: [{ id: "c" }] }],
+      },
+      { value: "Data", count: 3 },
+    ];
+    const answer = { rows: [], total: 100, groups };
+    expect(groupedViewSource(answer)).toEqual({
+      rows: [{ id: "a" }, { id: "b" }, { id: "c" }],
+      total: 100,
+      groups,
+    });
+    // Counts alone bring no rows: the source stays as it is.
+    const counted = { rows: [], groups: [{ value: "Core", count: 90 }] };
+    expect(groupedViewSource(counted)).toBe(counted);
+  });
 });
 
 describe("groupingPanelAggregations", () => {

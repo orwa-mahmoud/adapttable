@@ -47,6 +47,13 @@ export function QuasarError(props: SurfaceErrorProps): VNode {
       default: () => [
         h("strong", { class: "adapttable-quasar-error-title" }, props.title),
         h("div", props.message),
+        props.detail
+          ? h(
+              "small",
+              { class: "adapttable-quasar-error-detail text-caption" },
+              props.detail
+            )
+          : null,
       ],
       action: retry ? () => action(retry, "negative") : undefined,
     }
