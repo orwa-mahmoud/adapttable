@@ -106,7 +106,6 @@ export function rowPinning(
   const base = coreRowPinning({ ...options });
   return {
     ...base,
-    dependencies: [options.pinnedRowIds, options.onPinnedRowIdsChange],
     apply: (input) => ({
       ...base.apply?.(input),
       bodyModel: projectHeadlessRows,
