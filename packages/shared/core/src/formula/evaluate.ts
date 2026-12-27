@@ -16,6 +16,7 @@
  */
 
 import type { SortableValue } from "../contracts/columns";
+import { decimal } from "../utils/decimal";
 import type { FormulaNode } from "./parse";
 
 export type { SortableValue };
@@ -231,9 +232,7 @@ function extreme(
 function mean(numbers: readonly number[]): FormulaValue {
   // Zero would be a number someone acts on; an error is one they check.
   if (numbers.length === 0) return formulaError(FORMULA_ERRORS.divideByZero);
-  return realResult(
-    numbers.reduce((total, n) => total + n, 0) / numbers.length
-  );
+  return computed(numbers.reduce((total, n) => total + n, 0) / numbers.length);
 }
 
 /**
@@ -288,6 +287,11 @@ function realResult(value: number): FormulaValue {
     : formulaError(FORMULA_ERRORS.value);
 }
 
+/** {@link realResult} of arithmetic, without its binary noise. */
+function computed(value: number): FormulaValue {
+  return realResult(decimal(value));
+}
+
 /** Raise one numeric value to another, propagating either operand's error. */
 function power(base: FormulaValue, exponent: FormulaValue): FormulaValue {
   const a = asNumber(base);
@@ -332,7 +336,7 @@ const FUNCTIONS: Record<
 > = {
   SUM: (args) =>
     firstError(args) ??
-    realResult(numbersIn(args).reduce((total, n) => total + n, 0)),
+    computed(numbersIn(args).reduce((total, n) => total + n, 0)),
   MIN: (args) => firstError(args) ?? extreme(numbersIn(args), Math.min),
   MAX: (args) => firstError(args) ?? extreme(numbersIn(args), Math.max),
   AVG: (args) => firstError(args) ?? mean(numbersIn(args)),
@@ -408,17 +412,17 @@ function compareResult(op: string, order: number): FormulaValue {
 function arithmetic(op: string, a: number, b: number): FormulaValue {
   switch (op) {
     case "+":
-      return realResult(a + b);
+      return computed(a + b);
     case "-":
-      return realResult(a - b);
+      return computed(a - b);
     case "*":
-      return realResult(a * b);
+      return computed(a * b);
     default:
       // Division. A zero divisor is the error a spreadsheet is famous for,
       // and returning Infinity instead would be a number nobody can act on.
       return b === 0
         ? formulaError(FORMULA_ERRORS.divideByZero)
-        : realResult(a / b);
+        : computed(a / b);
   }
 }
 

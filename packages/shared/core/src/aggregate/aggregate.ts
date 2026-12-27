@@ -30,6 +30,7 @@ import {
   currentFeatureHost,
   type FeatureHostState,
 } from "../features/currentHost";
+import { decimal } from "../utils/decimal";
 import { getPath } from "../utils/path";
 export type {
   AggregateFormatContext,
@@ -278,8 +279,9 @@ function extremeFold(which: "min" | "max"): BuiltInFold {
  * Locale-dependent date strings are skipped, not guessed.
  */
 const BUILT_INS: Record<AggregateName, () => BuiltInFold> = {
-  sum: () => numericFold((total) => total),
-  avg: () => numericFold((total, count) => (count ? total / count : undefined)),
+  sum: () => numericFold((total) => decimal(total)),
+  avg: () =>
+    numericFold((total, count) => (count ? decimal(total / count) : undefined)),
   count: () => {
     let count = 0;
     return {

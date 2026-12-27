@@ -41,6 +41,7 @@ import type {
 } from "../contracts/columns";
 import type { DisplayValue } from "../display";
 import { compareValues } from "../sort/compare";
+import { decimal } from "../utils/decimal";
 import { pathReader } from "../utils/path";
 import {
   PIVOT_GRAND_TOTAL_KEY,
@@ -525,9 +526,9 @@ function builtInAggregator(name: AggregateName): Aggregator {
     if (numbers.length === 0) return undefined;
     switch (name) {
       case "sum":
-        return sum(numbers);
+        return decimal(sum(numbers));
       case "avg":
-        return sum(numbers) / numbers.length;
+        return decimal(sum(numbers) / numbers.length);
       case "min":
         return numbers.reduce(
           (lowest, value) => Math.min(lowest, value),

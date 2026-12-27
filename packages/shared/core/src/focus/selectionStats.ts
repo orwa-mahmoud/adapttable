@@ -15,6 +15,7 @@
 
 import type { ColumnMetadata } from "../contracts/columns";
 import { exportCellValue } from "../export/cellValue";
+import { decimal } from "../utils/decimal";
 import type { CellRange } from "./cellRange";
 import { loadedRangeBounds } from "./loadedRange";
 
@@ -132,5 +133,12 @@ export function selectionStats<TRow>(
       min: null,
       max: null,
     };
-  return { cells, numeric: count, sum, average: sum / count, min, max };
+  return {
+    cells,
+    numeric: count,
+    sum: decimal(sum),
+    average: decimal(sum / count),
+    min,
+    max,
+  };
 }
