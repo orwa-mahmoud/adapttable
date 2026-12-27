@@ -213,6 +213,12 @@
   gap: 0.5rem;
   padding-block: 0.5rem;
 }
+.adapttable-quasar [data-adapttable-part="select-all-banner"] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
 .adapttable-quasar [data-adapttable-part="status-bar"],
 .adapttable-quasar [data-adapttable-part="selection-stats"] {
   block-size: auto;
