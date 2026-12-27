@@ -18,6 +18,7 @@ import {
 } from "@angular/core";
 
 import { AdaptLiveRegion } from "../a11y/liveRegion";
+import { focusedElement } from "../focus/focusedElement";
 import {
   AdaptApprovalReviewChrome,
   type ApprovalReviewSlots,
@@ -142,7 +143,7 @@ export class AdaptAgentApprovalChrome {
       ) {
         return;
       }
-      const active = region.ownerDocument.activeElement;
+      const active = focusedElement();
       if (active instanceof HTMLElement && !region.contains(active)) {
         this.opener = active;
       }
@@ -169,7 +170,7 @@ export class AdaptAgentApprovalChrome {
   private restoreFocus(): void {
     const opener = this.opener;
     if (!opener) return;
-    const active = opener.ownerDocument.activeElement;
+    const active = focusedElement();
     if (
       opener.isConnected &&
       (active === opener.ownerDocument.body ||

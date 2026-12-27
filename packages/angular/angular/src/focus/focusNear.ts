@@ -11,6 +11,7 @@ import {
 } from "@angular/core";
 
 import { onBrowser } from "../hooks/platform";
+import { focusedElement } from "./focusedElement";
 
 const CONTROLS =
   'button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex]:not([tabindex="-1"])';
@@ -21,13 +22,6 @@ const AROUND =
 
 const partSelector = (name: string): string =>
   `[data-adapttable-part="${name}"]`;
-
-/** What holds the focus; inside a shadow root, the element and not its host. */
-function focusedElement(): Element | null {
-  let held = document.activeElement;
-  while (held?.shadowRoot?.activeElement) held = held.shadowRoot.activeElement;
-  return held;
-}
 
 /**
  * Whether something on the page holds focus. A button that is disabled does
@@ -310,7 +304,7 @@ export function keepHeldFocus(
         places: ReturnType<typeof placesOf>;
         release: () => void;
         /** The open menu of a row that has the focus, drawn elsewhere. */
-        menu?: Element;
+        menu?: Element | null;
       }
     | undefined;
   effect(

@@ -85,6 +85,11 @@ export function panelFocusTests(
       readonly features = [
         filters([...FILTERS]),
         savedViews({ storageKey: "views" }),
+        groupingPanel("team"),
+        rowReorder<Row>(() => undefined, {
+          movePolicy: "auto",
+          onGroupMove: () => undefined,
+        }),
       ];
       readonly data = ROWS;
       readonly columns = COLUMNS;
@@ -270,6 +275,43 @@ export function panelFocusTests(
             expect(find(field)).toBeDefined();
           }
         });
+
+      it("walks a menu with its keys, in a shadow root", async () => {
+        const fixture = TestBed.createComponent(ShadowHost);
+        const host = fixture.nativeElement as HTMLElement;
+        document.body.append(host);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        const inTable = host.shadowRoot!;
+        const items = () => [
+          ...all("row-move-menu-item", inTable),
+          ...all("row-move-menu-item"),
+        ];
+        const inside = () =>
+          (inTable.activeElement ?? document.activeElement) as HTMLElement;
+        const trigger = all("row-move-menu-trigger", inTable)[0]!;
+        trigger.focus();
+        trigger.click();
+        await fixture.whenStable();
+        await vi.waitFor(() => {
+          expect(items().length).toBeGreaterThan(1);
+        });
+        const menu = items()[0]!.closest('[role="menu"]');
+        // Some kits offer the places as plain buttons, which Tab walks.
+        if (!menu) return;
+        items()[0]!.focus();
+        for (const place of [1, 0]) {
+          inside().dispatchEvent(
+            new KeyboardEvent("keydown", {
+              key: place === 1 ? "ArrowDown" : "ArrowUp",
+              bubbles: true,
+              composed: true,
+              cancelable: true,
+            })
+          );
+          expect(inside()).toBe(items()[place]);
+        }
+      });
 
       it("reaches a header filter from its funnel", async () => {
         const press = await mount([filters([...FILTERS]), headerFilters()]);

@@ -13,6 +13,8 @@ import {
   type Signal,
 } from "@angular/core";
 
+import { focusedElement } from "../focus/focusedElement";
+
 /**
  * Options for {@link injectColumnRenameEditor}.
  *
@@ -127,11 +129,8 @@ export function injectColumnRenameEditor(
       // Reopening beats a close that has not finished handing focus back,
       // or the reader's next keystrokes land on the trigger.
       cancelRestore();
-      returnFocus =
-        typeof document !== "undefined" &&
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null;
+      const held = focusedElement();
+      returnFocus = held instanceof HTMLElement ? held : null;
       editor.begin();
     },
     submit: () => {

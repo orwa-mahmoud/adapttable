@@ -30,6 +30,7 @@ import {
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
+import { focusedElement } from "../focus/focusedElement";
 import { type FocusOrigin, focusOrigin, returnFocus } from "../focus/focusNear";
 
 const FIND_GROUPS = [FIND_LABELS] as const;
@@ -168,7 +169,7 @@ export class AdaptFindBarChrome {
       this.opener = undefined;
       // A grid takes the focus to the last match in this same render.
       queueMicrotask(() => {
-        const now = document.activeElement;
+        const now = focusedElement();
         if (now !== null && now !== document.body && now.isConnected) return;
         returnFocus(opener);
       });

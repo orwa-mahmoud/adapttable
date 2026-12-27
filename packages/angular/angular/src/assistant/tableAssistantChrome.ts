@@ -47,6 +47,7 @@ import {
   type ApprovalReviewSlots,
 } from "../editing/approvalReviewChrome";
 import { AdaptComposingKeys } from "../focus/composingKeys";
+import { focusedElement } from "../focus/focusedElement";
 import {
   AdaptAssistantComposer,
   type AssistantComposerProps,
@@ -465,7 +466,7 @@ export class AdaptTableAssistantChrome {
     afterRenderEffect(() => {
       if ((this.review() ?? this.modalReview()) || !answered) return;
       answered = false;
-      const held = document.activeElement;
+      const held = focusedElement();
       if (held !== null && held !== document.body) return;
       (this.messageBox() ?? this.launcher())?.focus({ preventScroll: true });
     });
@@ -545,7 +546,7 @@ export class AdaptTableAssistantChrome {
     if (this.tapped) return;
     afterNextRender(
       () => {
-        const held = document.activeElement;
+        const held = focusedElement();
         if (
           held !== null &&
           held !== document.body &&
@@ -584,8 +585,7 @@ export class AdaptTableAssistantChrome {
    */
   private reviewHoldsFocus(): boolean {
     if (this.tapped) return false;
-    const held =
-      this.launcherAnchor()?.nativeElement.ownerDocument.activeElement;
+    const held = focusedElement();
     return held?.closest(APPROVAL_REVIEWS) != null;
   }
 

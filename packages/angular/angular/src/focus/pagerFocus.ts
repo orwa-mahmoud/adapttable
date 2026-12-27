@@ -2,6 +2,8 @@
 import { keepPagerFocus } from "@adapttable/core/binding";
 import { afterNextRender, type Injector } from "@angular/core";
 
+import { focusedElement } from "./focusedElement";
+
 /**
  * Go to a page, and keep the focus among the page buttons once it is drawn:
  * "next" is disabled on the last page, and gives up the focus it was pressed
@@ -17,7 +19,7 @@ export function keepingPagerFocus(
   injector: Injector
 ): (page: number) => void {
   return (page) => {
-    const held = globalThis.document?.activeElement ?? null;
+    const held = focusedElement();
     goTo(page);
     afterNextRender(
       () => {

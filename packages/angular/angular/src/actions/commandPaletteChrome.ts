@@ -41,6 +41,7 @@ import {
 import { AdaptAttrs } from "../attrs";
 import { AdaptControl } from "../control";
 import { AdaptComposingKeys } from "../focus/composingKeys";
+import { focusedElement } from "../focus/focusedElement";
 import { type FocusOrigin, focusOrigin, returnFocus } from "../focus/focusNear";
 import { onBrowser } from "../hooks/platform";
 
@@ -276,11 +277,10 @@ export class AdaptCommandPaletteChrome {
       return;
     }
     if (event.key !== "Tab" || !this.browser) return;
+    const held = focusedElement();
     const target = tabTrapTarget(
       focusablesIn(this.surfaceBounds()),
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null,
+      held instanceof HTMLElement ? held : null,
       event.shiftKey
     );
     if (!target) return;
