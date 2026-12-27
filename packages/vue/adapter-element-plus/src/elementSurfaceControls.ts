@@ -33,15 +33,22 @@ export function elementSurfaceControls<TRow>(
         ),
       ]),
     // Element Plus's alert has no action slot: the retry button follows it.
-    Error: ({ attrs, title, message, retry }) =>
+    Error: ({ attrs, title, message, detail, retry }) =>
       h("div", attrs, [
-        h(ElAlert, {
-          type: "error",
-          title,
-          description: message,
-          showIcon: true,
-          closable: false,
-        }),
+        h(
+          ElAlert,
+          { type: "error", title, showIcon: true, closable: false },
+          () => [
+            message,
+            detail
+              ? h(
+                  "small",
+                  { class: "adapttable-element-plus-error-detail" },
+                  detail
+                )
+              : null,
+          ]
+        ),
         retry ? elementButton(retry.attrs, retry.label) : null,
       ]),
     // Element Plus's own spinning icon, as its loading button draws it.

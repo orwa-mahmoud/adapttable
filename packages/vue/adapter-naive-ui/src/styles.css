@@ -460,6 +460,11 @@
   padding: 48px 1rem;
 }
 /* The table's error alert and refresh line. */
+.adapttable-naive-error-detail {
+  display: block;
+  margin-block-start: 0.25rem;
+  overflow-wrap: anywhere;
+}
 .adapttable-naive-error-message {
   margin: 0 0 0.5rem;
 }

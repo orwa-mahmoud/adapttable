@@ -805,6 +805,11 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
 .adapttable-vuestic-ui [data-adapttable-part="error"] {
   padding: 1rem;
 }
+.adapttable-vuestic-ui-error-detail {
+  display: block;
+  margin-block-start: 0.25rem;
+  overflow-wrap: anywhere;
+}
 .adapttable-vuestic-ui-error-retry {
   margin-block-start: 0.5rem;
 }

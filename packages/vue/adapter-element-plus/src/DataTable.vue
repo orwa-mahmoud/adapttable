@@ -687,6 +687,11 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   gap: 0.5rem;
   padding: 1rem;
 }
+.adapttable-element-plus-error-detail {
+  display: block;
+  margin-block-start: 0.25rem;
+  overflow-wrap: anywhere;
+}
 .adapttable-element-plus [data-adapttable-part="empty"] {
   justify-items: center;
   text-align: center;

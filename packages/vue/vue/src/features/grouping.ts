@@ -3,6 +3,7 @@ import {
   type ExtraRow,
   type GroupNode,
   type GroupSort,
+  type QueryGroupRow,
 } from "@adapttable/core";
 import {
   coreGrouping,
@@ -57,6 +58,14 @@ export interface GroupingExtras<TRow = unknown> extends Omit<
 interface GroupingPatch<TRow> extends GroupingExtras<TRow> {
   readonly groupBy?: MaybeRefOrGetter<string | readonly string[]>;
   readonly extraRows?: readonly ExtraRow[];
+}
+/** Every row a server put inside its groups, the closed ones included. */
+function rowsInGroups<TRow>(
+  groups: readonly QueryGroupRow<TRow>[]
+): readonly TRow[] {
+  return groups.flatMap((group) =>
+    group.groups?.length ? rowsInGroups(group.groups) : (group.rows ?? [])
+  );
 }
 function useGrouping<TRow>(context: FeatureMountContext<TRow>): void {
   let disposed = false;
@@ -117,8 +126,12 @@ function useGrouping<TRow>(context: FeatureMountContext<TRow>): void {
       groupingIgnoredWarning(keys.value, context.source.value) !== undefined &&
       context.table.labels.value.noticeGroupingUnavailable
   );
-  const model = computed((): TableGrouping<TRow> | undefined =>
-    groupingProjectionBundle({
+  const servedRows = computed(() => {
+    const { groups } = context.source.value;
+    return groups && rowsInGroups(groups);
+  });
+  const model = computed((): TableGrouping<TRow> | undefined => {
+    const bundle = groupingProjectionBundle({
       groupBy: keys.value,
       projection: projected.value,
       collapsed: collapse.value,
@@ -132,8 +145,9 @@ function useGrouping<TRow>(context: FeatureMountContext<TRow>): void {
       groupRowPageSize: options.value.groupRowPageSize,
       onGroupLoadMore: options.value.onGroupLoadMore,
       whenActive: () => !disposed && context.active.value,
-    })
-  );
+    });
+    return bundle && { ...bundle, servedRows: servedRows.value };
+  });
   watchEffect(() => context.state.set(groupingModelKey<TRow>(), model.value), {
     flush: "sync",
   });
