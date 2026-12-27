@@ -235,7 +235,11 @@ export class AdaptAssistantLanguageChip {
     >
       <adapt-assistant-content [content]="props().icon" />
     </button>
-    <mat-menu class="adapt-material-overlay" #examples="matMenu">
+    <mat-menu
+      class="adapt-material-overlay"
+      [aria-label]="props().label"
+      #examples="matMenu"
+    >
       <div
         class="adapt-material-assistant-examples-list"
         [style.max-height]="props().maxHeight"

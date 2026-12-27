@@ -118,6 +118,17 @@ export function statusChromeTests(
       document.body.replaceChildren();
     });
 
+    /** The stylesheet the kit ships beside its components, on the page. */
+    function kitSheet(): HTMLStyleElement {
+      const sheet = document.createElement("style");
+      sheet.textContent = ["styles.css", "src/dataTable.css"]
+        .filter((file) => existsSync(file))
+        .map((file) => readFileSync(file, "utf8"))
+        .join("\n");
+      document.head.append(sheet);
+      return sheet;
+    }
+
     describe("loading, error and status chrome", () => {
       it("pads a loading table's body cells like its header cells", async () => {
         await mount();
@@ -171,10 +182,7 @@ export function statusChromeTests(
       });
 
       it("keeps the retry clear of the server's message", async () => {
-        const sheet = document.createElement("style");
-        if (existsSync("styles.css"))
-          sheet.textContent = readFileSync("styles.css", "utf8");
-        document.head.append(sheet);
+        const sheet = kitSheet();
         try {
           const fixture = await mount();
           fixture.componentInstance.loading.set(false);
@@ -199,6 +207,27 @@ export function statusChromeTests(
           sheet.remove();
         }
       });
+
+      // An unstyled table takes its spacing from the app.
+      if (kit.name !== "angular-unstyled")
+        it("keeps Load more clear of the last card", async () => {
+          const sheet = kitSheet();
+          try {
+            const fixture = await mount();
+            const host = fixture.componentInstance;
+            host.mobile.set(true);
+            host.loading.set(false);
+            host.rows.set(CITIES);
+            host.total.set(CITIES.length + 5);
+            await fixture.whenStable();
+            const { paddingBlock, paddingTop } = getComputedStyle(
+              part("load-more")!
+            );
+            expect(parseFloat(paddingBlock || paddingTop)).toBeGreaterThan(0);
+          } finally {
+            sheet.remove();
+          }
+        });
 
       it("holds the retry back while one is on its way", async () => {
         const fixture = await mount();

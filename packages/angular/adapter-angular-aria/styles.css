@@ -199,6 +199,9 @@
 .adapt-aria [data-adapttable-part="toolbar"]:empty {
   display: none;
 }
+.adapt-aria [data-adapttable-part="load-more"] {
+  padding: 0.75rem;
+}
 .adapt-aria [data-adapttable-part="cards"] {
   gap: 0.75rem;
   padding: 0.75rem;

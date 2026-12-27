@@ -385,6 +385,29 @@ export function actionsTests(
         create.mockRestore();
       });
 
+      it("names a row's open menu as its trigger is named", async () => {
+        const { parts, settle } = await mount([
+          rowActions(actions, { layout: "menu" }),
+        ]);
+        const trigger = parts<HTMLElement>("row-actions-trigger")[0]!;
+        trigger.click();
+        await settle();
+        await vi.waitFor(() => {
+          const item = document.querySelector(
+            '[data-adapttable-part="action-button"]'
+          );
+          const menu = item?.closest("[role='menu'],[role='dialog'],details");
+          // A native disclosure is named by its summary, the trigger itself.
+          const named =
+            menu?.localName === "details"
+              ? menu.querySelector("summary")
+              : menu;
+          expect(named?.getAttribute("aria-label")).toBe(
+            trigger.getAttribute("aria-label")
+          );
+        });
+      });
+
       it("gives the open menu's list the host's class", async () => {
         const { parts, settle } = await mount([
           rowActions(actions, { layout: "menu" }),

@@ -91,6 +91,9 @@
 [data-adapttable-kit="taiga-ui"] [data-adapttable-part="toolbar"]:empty {
   display: none;
 }
+[data-adapttable-kit="taiga-ui"] [data-adapttable-part="load-more"] {
+  padding: 0.75rem;
+}
 [data-adapttable-kit="taiga-ui"] [data-adapttable-part="cards"] {
   gap: 0.75rem;
   padding: 0.75rem;
