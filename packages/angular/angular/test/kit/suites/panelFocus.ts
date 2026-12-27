@@ -82,7 +82,10 @@ export function panelFocusTests(
       `,
     })
     class ShadowHost {
-      readonly features = [filters([...FILTERS]), savedViews({})];
+      readonly features = [
+        filters([...FILTERS]),
+        savedViews({ storageKey: "views" }),
+      ];
       readonly data = ROWS;
       readonly columns = COLUMNS;
       readonly rowKey = (row: Row) => row.id;
