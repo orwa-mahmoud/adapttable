@@ -1,8 +1,22 @@
 ---
 "@adapttable/vue": patch
+"@adapttable/ant-design-vue": patch
+"@adapttable/bootstrap-vue-next": patch
+"@adapttable/element-plus": patch
+"@adapttable/naive-ui": patch
+"@adapttable/nuxt-ui": patch
+"@adapttable/quasar": patch
+"@adapttable/reka-ui": patch
+"@adapttable/shadcn-vue": patch
+"@adapttable/vue-ark-ui": patch
+"@adapttable/vue-headless-ui": patch
+"@adapttable/vue-unstyled": patch
+"@adapttable/vuestic-ui": patch
+"@adapttable/vuetify": patch
 ---
 
 - A grouped table, which shows every row, offers no page size.
 - The row checkbox keeps its room in a table whose columns fit their container.
+- A long column name breaks inside its chip in the grouping panel on a narrow screen, and the chip is as tall as its buttons.
 - The Saved views menu draws its line only under saved views.
 - Development says where `defaults` go when a table has a `source`: `useServerData({ defaults })`.
