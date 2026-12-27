@@ -63,6 +63,7 @@ export const zhTWTable: TableLocaleLabels = {
   defaultViewBadge: "預設",
   readOnlyViewBadge: "唯讀",
   savedViewsError: "無法更新已儲存檢視",
+  viewNameTaken: "已有同名檢視",
   loading: "載入中…",
   loadMore: "載入更多",
   filters: "篩選",

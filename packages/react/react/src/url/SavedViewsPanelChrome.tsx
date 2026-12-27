@@ -272,7 +272,6 @@ export function SavedViewsPanelChrome({
   className,
 }: Readonly<SavedViewsPanelChromeProps>) {
   const labels = resolveFeatureLabels(labelsProp, SAVED_VIEW_GROUPS);
-  const errorText = savedViewsErrorText(error, labels);
   const { Surface, Row, Empty } = slots;
   // The panel is mounted beside a table as often as in one, so it reads the
   // screen's width itself.
@@ -281,11 +280,14 @@ export function SavedViewsPanelChrome({
   // Which view is being renamed, and the draft. Held here rather than by the
   // host: a half-typed name is the panel's business, not the table's.
   const [rename] = useState(createSavedViewRenameController);
-  const { editing, draft } = useSyncExternalStore(
+  const { editing, draft, taken } = useSyncExternalStore(
     rename.subscribe,
     rename.getSnapshot,
     rename.getSnapshot
   );
+  const errorText = taken
+    ? labels.viewNameTaken
+    : savedViewsErrorText(error, labels);
 
   // Focus when the element arrives rather than in an effect: kits portal or
   // mount their inputs a tick later, and an effect would run too early. A
@@ -299,7 +301,7 @@ export function SavedViewsPanelChrome({
 
   const commit = () => {
     keepFocusInPlace(ROW_PART);
-    rename.commit(onRename);
+    rename.commit(onRename, views);
   };
   const cancel = () => {
     keepFocusInPlace(ROW_PART);

@@ -181,7 +181,7 @@ export const SavedViewsPanelChrome = /*#__PURE__*/ defineComponent(
               onCommit: () =>
                 run(() => {
                   keepRowFocus();
-                  rename.commit(props.onRename);
+                  rename.commit(props.onRename, props.views);
                 }),
               onCancel: () =>
                 run(() => {
@@ -231,7 +231,9 @@ export const SavedViewsPanelChrome = /*#__PURE__*/ defineComponent(
             return isVNode(row) ? cloneVNode(row, { key: view.name }) : row;
           })
         : [controls.Empty({ message: labels.savedViews })];
-      const errorText = savedViewsErrorText(props.error, labels);
+      const errorText = state.value.taken
+        ? labels.viewNameTaken
+        : savedViewsErrorText(props.error, labels);
       if (errorText !== undefined)
         children.push(
           h(

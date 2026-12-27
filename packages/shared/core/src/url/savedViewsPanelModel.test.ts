@@ -120,4 +120,22 @@ describe("createSavedViewRenameController", () => {
     rename.cancel();
     expect(rename.getSnapshot()).toEqual({ editing: null, draft: "Open" });
   });
+
+  it("keeps the field open on a name another view has, and says so", () => {
+    const rename = createSavedViewRenameController();
+    const onRename = vi.fn();
+    const views = [{ name: "Open" }, { name: "Closed" }];
+    rename.begin("Open");
+    rename.setDraft(" Closed ");
+    rename.commit(onRename, views);
+    expect(onRename).not.toHaveBeenCalled();
+    expect(rename.getSnapshot()).toMatchObject({
+      editing: "Open",
+      taken: true,
+    });
+    rename.setDraft("Closing");
+    expect(rename.getSnapshot().taken).toBeUndefined();
+    rename.commit(onRename, views);
+    expect(onRename).toHaveBeenCalledWith("Open", "Closing");
+  });
 });

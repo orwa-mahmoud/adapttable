@@ -181,7 +181,8 @@ nine hand-built pickers.
 **Dates commit strings, not `Date` objects.** `"2026-08-13"` is a day; a `Date`
 is an instant in a timezone the reader never chose, and converting to one moves
 the day for most of the world. A column storing a `Date` seeds its editor with
-the day and time the table shows for it, and `parseValue` turns the committed
+the day and time the table shows for it, a stored string with the day and time
+written in it, and `parseValue` turns the committed
 string back into whatever you store.
 
 **A boolean commits on the tick.** A checkbox has one gesture, so waiting for

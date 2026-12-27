@@ -194,6 +194,8 @@ export interface SavedViewRenameSnapshot {
   readonly editing: string | null;
   /** The half-typed name. */
   readonly draft: string;
+  /** The draft was refused, as another view has that name. */
+  readonly taken?: boolean;
 }
 
 /**
@@ -211,8 +213,14 @@ export interface SavedViewRenameController {
   readonly begin: (name: string) => void;
   /** Change the draft. */
   readonly setDraft: (draft: string) => void;
-  /** Hand the draft to `onRename` and stop editing. */
-  readonly commit: (onRename: (from: string, to: string) => void) => void;
+  /**
+   * Hand the draft to `onRename` and stop editing. A name another of `views`
+   * has is refused: the field stays open, and the snapshot says it is taken.
+   */
+  readonly commit: (
+    onRename: (from: string, to: string) => void,
+    views?: readonly Pick<SavedView, "name">[]
+  ) => void;
   /** Stop editing without renaming. */
   readonly cancel: () => void;
 }
@@ -228,7 +236,11 @@ export function createSavedViewRenameController(): SavedViewRenameController {
   let snapshot: SavedViewRenameSnapshot = { editing: null, draft: "" };
   const listeners = new Set<() => void>();
   const write = (next: SavedViewRenameSnapshot): void => {
-    if (next.editing === snapshot.editing && next.draft === snapshot.draft) {
+    if (
+      next.editing === snapshot.editing &&
+      next.draft === snapshot.draft &&
+      next.taken === snapshot.taken
+    ) {
       return;
     }
     snapshot = next;
@@ -246,14 +258,20 @@ export function createSavedViewRenameController(): SavedViewRenameController {
       write({ editing: name, draft: name });
     },
     setDraft(draft) {
-      write({ ...snapshot, draft });
+      write({ editing: snapshot.editing, draft });
     },
-    commit(onRename) {
-      if (snapshot.editing !== null) onRename(snapshot.editing, snapshot.draft);
-      write({ ...snapshot, editing: null });
+    commit(onRename, views = []) {
+      const { editing, draft } = snapshot;
+      const name = draft.trim();
+      if (name !== editing && views.some((view) => view.name === name)) {
+        write({ editing, draft, taken: true });
+        return;
+      }
+      if (editing !== null) onRename(editing, draft);
+      write({ editing: null, draft });
     },
     cancel() {
-      write({ ...snapshot, editing: null });
+      write({ editing: null, draft: snapshot.draft });
     },
   };
 }

@@ -63,6 +63,7 @@ export const trTable: TableLocaleLabels = {
   defaultViewBadge: "Varsayılan",
   readOnlyViewBadge: "Salt okunur",
   savedViewsError: "Kayıtlı görünümler güncellenemedi",
+  viewNameTaken: "Başka bir görünüm bu adı kullanıyor",
   loading: "Yükleniyor…",
   loadMore: "Daha fazla yükle",
   filters: "Filtreler",

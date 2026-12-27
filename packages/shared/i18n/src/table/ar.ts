@@ -63,6 +63,7 @@ export const arTable: TableLocaleLabels = {
   defaultViewBadge: "افتراضي",
   readOnlyViewBadge: "للقراءة فقط",
   savedViewsError: "تعذّر تحديث طرق العرض المحفوظة",
+  viewNameTaken: "هناك طريقة عرض أخرى بهذا الاسم",
   loading: "جارٍ التحميل…",
   loadMore: "تحميل المزيد",
   filters: "عوامل التصفية",

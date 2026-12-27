@@ -332,7 +332,10 @@ export class AdaptSavedViewsPanelChrome {
 
   /** The line that says a change to the views was not kept. */
   protected readonly errorProps = computed(() => {
-    const message = savedViewsErrorText(this.error(), this.resolved());
+    const labels = this.resolved();
+    const message = this.renameState().taken
+      ? labels.viewNameTaken
+      : savedViewsErrorText(this.error(), labels);
     return message === undefined ? undefined : { message };
   });
 
@@ -368,7 +371,7 @@ export class AdaptSavedViewsPanelChrome {
     this.keepFocus();
     this.rename.commit((from, to) => {
       this.onRename()(from, to);
-    });
+    }, this.views());
   }
 
   /** Close the field without renaming. */
