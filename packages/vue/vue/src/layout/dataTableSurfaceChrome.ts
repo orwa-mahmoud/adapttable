@@ -19,6 +19,7 @@ import { missingRowProps } from "../features/missingRowProps";
 import { missingUrlState } from "../features/missingUrlState";
 import { renderFeatureSlot } from "../features/tableFeature";
 import { drawsSomething } from "../features/toolbarEntries";
+import { NEAR, rememberFocusUntilGone } from "../holdFocus";
 import { plainEmpty, plainError } from "../onDemand/plainStates";
 import type {
   DataTableClassNames,
@@ -196,7 +197,10 @@ function emptyState<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
           type: "button",
           "data-adapttable-part": "empty-clear",
           class: names.emptyClear,
-          onClick: table.clearSearchAndFilters,
+          onClick: () => {
+            rememberFocusUntilGone([NEAR.search, NEAR.toolbar])();
+            table.clearSearchAndFilters();
+          },
         },
         label: labels.clearAll,
       }
@@ -398,7 +402,10 @@ function errorState<TRow>(
     disabled: error.retrying,
     "data-adapttable-part": "retry-button",
     class: names.retry,
-    onClick: () => table.errorState.value?.retry?.(),
+    onClick: () => {
+      rememberFocusUntilGone([NEAR.retry, NEAR.table, NEAR.toolbar])();
+      table.errorState.value?.retry?.();
+    },
   };
   const says = {
     title: labels.errorTitle,
@@ -495,6 +502,10 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
                   button(
                     {
                       ...table.loadMoreButtonAttrs(),
+                      onClick: () => {
+                        rememberFocusUntilGone([NEAR.table, NEAR.toolbar])();
+                        table.loadMore();
+                      },
                       "data-adapttable-part": "load-more-button",
                       class: names.loadMoreButton,
                     },
