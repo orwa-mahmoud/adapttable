@@ -345,7 +345,6 @@ export interface DataTableProps<TRow> {
   readonly defaultDensity?: TableDensity;
   readonly onDensityChange?: (density: TableDensity) => void;
   readonly confirm?: ConfirmHandler;
-  /** Omit or use buttons for the inline strip; menu uses the kit menu control. */
   /** Activate a row, or a phone card, by clicking it or pressing Enter or Space. */
   readonly onRowClick?: (row: TRow) => void;
   /**
@@ -359,6 +358,7 @@ export interface DataTableProps<TRow> {
   readonly prefetch?: (row: TRow) => void;
   /** Mark cells a patch just changed; pair with `useChangedCellFlash` from `/stream`. */
   readonly isCellFlashing?: (rowId: string, columnKey: string) => boolean;
+  /** Omit or use buttons for the inline strip; menu uses the kit menu control. */
   readonly rowActionsLayout?: RowActionsLayout;
   readonly classNames?: DataTableClassNames;
 }
