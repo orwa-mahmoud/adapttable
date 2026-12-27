@@ -9,6 +9,7 @@ import {
 import type { FilterTreeBuilderProps } from "@adapttable/core/binding";
 import { h, type VNodeChild } from "vue";
 
+import { holdFocusInPlace } from "../holdFocus";
 import { PanelContent } from "../layout/panelContent";
 
 export interface FilterTriggerProps {
@@ -199,7 +200,10 @@ export function FilterPanelChrome<TRow>(props: {
             label: model.labels.clearAll,
             part: "filters-clear",
             disabled: model.count === 0,
-            onClick: model.clear,
+            onClick: () => {
+              holdFocusInPlace("filters-clear");
+              model.clear();
+            },
           }),
           controls.Button({
             label: model.labels.filtersDone,

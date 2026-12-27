@@ -6,6 +6,7 @@ import type {
 import { Fragment, h, type VNode, type VNodeChild } from "vue";
 
 import { withProps } from "../functionalProps";
+import { holdFocusInPlace } from "../holdFocus";
 export type {
   ColumnGroupToggleButtonProps,
   ColumnGroupToggleProps,
@@ -31,7 +32,10 @@ export const ColumnGroupToggleChrome = /* @__PURE__ */ withProps(
         label: cell.label ? `${action}: ${cell.label}` : action,
         expanded: !cell.collapsed,
         className: props.className,
-        onClick: () => props.onToggle(id),
+        onClick: () => {
+          holdFocusInPlace("column-group-toggle");
+          props.onToggle(id);
+        },
       }),
     ]);
   },

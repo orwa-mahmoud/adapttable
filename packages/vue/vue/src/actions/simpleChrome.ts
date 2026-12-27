@@ -1,6 +1,6 @@
 import { h, type VNodeChild } from "vue";
 
-import { holdFocusBeside } from "../holdFocus";
+import { holdFocusBeside, holdFocusInPlace } from "../holdFocus";
 import { keepFocusNear } from "../keepFocusNear";
 import type {
   ActionButton,
@@ -153,7 +153,10 @@ export function PrintChrome(props: PrintChromeProps): VNodeChild {
       type: "button",
       "data-adapttable-part": "print-button",
       class: props.classNames?.printButton,
-      onClick: props.onPrint,
+      onClick: () => {
+        holdFocusInPlace("print-button", true);
+        props.onPrint();
+      },
     },
   });
 }

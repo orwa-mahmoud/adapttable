@@ -49,7 +49,10 @@ export function holdFocus(held: Element | null, next: () => boolean): void {
   const page = held.ownerDocument;
   if (held === page.body) return;
   const elsewhere = (event: Event): void => {
-    if (event.type === "pointerdown" || event.target !== held) stop();
+    // Printing goes through a frame that takes the focus and leaves.
+    if (event.target === held || event.target instanceof HTMLIFrameElement)
+      if (event.type !== "pointerdown") return;
+    stop();
   };
   const find = (): void => {
     if (!isLost(held)) return;
@@ -84,6 +87,72 @@ function focusIn(
     control,
     index: 0,
     otherwise,
+  });
+}
+
+/** Everything Tab reaches, and what may hold a group of such controls. */
+const REACHED =
+  'a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])';
+const SURFACE = `dialog,[role="dialog"],${TABLE}`;
+
+/** Focus one control, when it is there and takes it. */
+function take(control: HTMLElement | undefined): boolean {
+  if (!control || control.matches(OFF)) return false;
+  control.focus();
+  return control.ownerDocument.activeElement === control;
+}
+
+/**
+ * Hold a press on a control that may turn itself off or be drawn anew: the
+ * focus goes to the one of its kind then in its place, else to the control
+ * after it in the panel or the table, else to the one before it.
+ *
+ * @param kind - The part of the control.
+ * @param waits - The control is off only while its work runs: the focus comes
+ *   back to it.
+ */
+export function holdFocusInPlace(kind: string, waits = false): void {
+  const held = document.activeElement;
+  if (!held) return;
+  const surface = held.closest(SURFACE) ?? document.body;
+  const own = held.closest(part(kind));
+  const like = () => [...surface.querySelectorAll<HTMLElement>(part(kind))];
+  const place = like().findIndex((other) => other === own);
+  const reached = [...surface.querySelectorAll<HTMLElement>(REACHED)];
+  const at = reached.findIndex((other) => other === held);
+  holdFocus(held, () => {
+    if (waits && held.isConnected) return false;
+    const now = like()[place];
+    return [
+      ...(now?.matches(REACHED) ? [now] : []),
+      ...(now?.querySelectorAll<HTMLElement>(REACHED) ?? []),
+      ...reached.slice(at + 1),
+      ...reached.slice(0, Math.max(at, 0)).reverse(),
+    ].some(take);
+  });
+}
+
+/**
+ * Hold a press that moves its own item one place in a list: the focus stays
+ * on that item, and goes to the button for the other way at the end.
+ *
+ * @param kind - The part of the item.
+ * @param list - The part of the list.
+ * @param step - Which way the item moves.
+ */
+export function holdMovedFocus(kind: string, list: string, step: -1 | 1): void {
+  const held = document.activeElement;
+  const item = held?.closest(part(kind));
+  const around = item?.closest(part(list));
+  if (!held || !item || !around) return;
+  const place = [...around.querySelectorAll(part(kind))].indexOf(item) + step;
+  const at = [...item.querySelectorAll("button")].findIndex(
+    (button) => button === held
+  );
+  holdFocus(held, () => {
+    const moved = around.querySelectorAll(part(kind))[place];
+    const buttons = [...(moved?.querySelectorAll("button") ?? [])];
+    return [buttons[at], buttons[at - step], ...buttons].some(take);
   });
 }
 
