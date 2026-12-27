@@ -288,7 +288,9 @@ export function Popover({
       <MuiPopover
         id={id}
         open={shown}
-        anchorEl={() => anchorRef.current}
+        // MUI reads the anchor's document even while the popover is closed, and
+        // a server has none.
+        anchorEl={shown ? () => anchorRef.current : null}
         onClose={() => set(false)}
         {...(placement ? BELOW[edge] : undefined)}
         slotProps={{

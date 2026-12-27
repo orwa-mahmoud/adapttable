@@ -44,7 +44,7 @@ export function FilterHeaderTrigger<TRow>(
       </IconButton>
       <Popper
         open={open}
-        anchorEl={() => triggerRef.current!}
+        anchorEl={open ? () => triggerRef.current! : null}
         placement="bottom-start"
         role="presentation"
         style={{ zIndex: 1300 }}
