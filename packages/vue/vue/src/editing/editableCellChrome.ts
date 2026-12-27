@@ -77,6 +77,7 @@ export interface EditableCellModel<TRow> {
   readonly errorId: string;
   readonly undoLabel?: string;
 }
+const CELL = "[data-column-key]";
 /** Persistent focus bookkeeping belongs to the binding, not each kit. */
 export function useEditableCellModel<TRow>(
   input: MaybeRefOrGetter<VueEditableCellProps<TRow>>
@@ -138,7 +139,13 @@ export function useEditableCellModel<TRow>(
     focusEditor();
     if (focusPending) scheduleTick(focusEditor);
   };
+  /** The reader went to another cell while this one waited for its answer. */
+  const wentElsewhere = () => {
+    const held = activate?.ownerDocument.activeElement?.closest(CELL);
+    return held != null && held !== activate?.closest(CELL);
+  };
   const restoreFocus = () => {
+    if (restore && wentElsewhere()) restore = false;
     if (
       !disposed &&
       active.value &&
