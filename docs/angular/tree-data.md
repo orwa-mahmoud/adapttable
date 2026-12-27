@@ -66,6 +66,10 @@ The tree walks rows supplied by the source: it cannot reconstruct parents
 or children that the server has not supplied. Design server pagination and
 filtering to return the hierarchy your application intends to show.
 
+A sort never moves a row to another parent. With `getParentId` every level
+follows the sort; with `getChildren` the top level does, and the children keep
+the order your function returns.
+
 `treeColumn` defaults to the first shown column. Only that cell gets the
 indent and disclosure; leaves use an equal-width spacer. Without
 `expandedIds`, the tree keeps its open set internally. It starts folded, or with
