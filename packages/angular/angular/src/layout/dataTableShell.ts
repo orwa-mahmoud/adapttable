@@ -51,6 +51,7 @@ import {
   tableFeaturesOf,
   type TableQueryHandler,
   UNDO_REDO_TOOLBAR_STATE,
+  type UndoRedoToolbar,
   type UrlStateAdapter,
   type ViewsAttachInput,
   type ViewsRuntime,
@@ -189,6 +190,8 @@ import type {
   FiltersView,
   filtersViewFor,
 } from "../filters/tableFilters";
+import { keepFocusBeside, keepingBusyFocus } from "../focus/focusNear";
+import { keepingPrintFocus } from "../focus/printFocus";
 import { onBrowser } from "../hooks/platform";
 import { staggerMounted } from "../motion/mountStagger";
 import { selectionIdOf } from "../selection/selectionId";
@@ -340,6 +343,54 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
 /** The print listener the row window publishes beside its virtualizers. */
 interface WindowPrint {
   readonly observePrint?: typeof observeTablePrint;
+}
+
+/**
+ * The undo and redo buttons' state, keeping the focus beside a button whose
+ * press uses up the last change and so disables it.
+ */
+function keepingUndoFocus(
+  toolbar: Signal<UndoRedoToolbar> | undefined,
+  injector: Injector
+): Signal<UndoRedoToolbar> | undefined {
+  const pressed = (run: (() => void) | undefined) =>
+    run &&
+    (() => {
+      keepFocusBeside(injector);
+      run();
+    });
+  return derived(toolbar, (state) => ({
+    ...state,
+    onUndo: pressed(state.onUndo),
+    onRedo: pressed(state.onRedo),
+  }));
+}
+
+/** What the export button reads. The button is disabled while an export runs. */
+function exportToolbarOf(
+  exporter: Signal<Omit<ExportToolbar, "labels">> | undefined,
+  labels: Signal<ExportToolbar["labels"]>,
+  injector: Injector
+): Signal<ExportToolbar> | undefined {
+  if (!exporter) return undefined;
+  const holdFocus = keepingBusyFocus(
+    () => exporter().exportBusy === true,
+    injector
+  );
+  return computed(() => {
+    const state = exporter();
+    const start = state.onExportCsv;
+    return {
+      ...state,
+      onExportCsv:
+        start &&
+        (() => {
+          holdFocus();
+          start();
+        }),
+      labels: labels(),
+    };
+  });
 }
 
 /** What a feature's state amounts to for one reader, while the feature is on. */
@@ -2115,25 +2166,27 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         labels: table.labels(),
       })
     );
-    const exportToolbar = derived(exporter, (state): ExportToolbar => ({
-      ...state,
-      labels: table.labels(),
-    }));
+    const exportToolbar = exportToolbarOf(
+      exporter,
+      table.labels,
+      this.injector
+    );
     const printToolbar = computed((): PrintToolbar =>
       printToolbarProps(
         featureOptions.printButton === true,
-        featureOptions.onPrint as (() => void) | undefined,
+        keepingPrintFocus(featureOptions.onPrint as (() => void) | undefined),
         table.labels()
       )
     );
-    const undoRedoToolbar =
+    const undoRedoToolbar = keepingUndoFocus(
       history &&
-      editHistoryCode?.wiring?.toolbarFor<TRow>(
-        history,
-        featureOptions.undoRedoButtons === true,
-        table.labels,
-        this.injector
-      );
+        editHistoryCode?.wiring?.toolbarFor<TRow>(
+          history,
+          featureOptions.undoRedoButtons === true,
+          table.labels
+        ),
+      this.injector
+    );
     const columnMenuToolbar =
       table.featureOptions.enableColumnMenu === true
         ? computed(() => (table.isMobile() ? undefined : columnMenuProps()))

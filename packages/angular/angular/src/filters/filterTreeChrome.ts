@@ -40,7 +40,7 @@ import {
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
-import { keepFocusNear } from "../focus/focusNear";
+import { keepFocusBeside, keepFocusNear } from "../focus/focusNear";
 
 const FILTER_GROUPS = [FILTER_LABELS] as const;
 
@@ -518,6 +518,14 @@ export class AdaptFilterTreeView<TRow> {
       remove: (path: readonly number[]) => {
         keepFocusNear("filter-tree-group", this.injector);
         edit.remove(path);
+      },
+      addCondition: (path: readonly number[]) => {
+        keepFocusBeside(this.injector);
+        edit.addCondition(path);
+      },
+      addGroup: (path: readonly number[]) => {
+        keepFocusBeside(this.injector);
+        edit.addGroup(path);
       },
     };
     return {

@@ -87,35 +87,128 @@ export function keepFocusNear(part: string, injector: Injector): void {
   );
 }
 
-/** Focus the control nearest to a button that is now disabled. */
-function focusBeside(pressed: Element): void {
-  let around = pressed.parentElement;
-  while (around && !around.querySelector(CONTROLS)) {
+/** Where a control stands in each part of the page around it, nearest first. */
+function placesOf(control: Element): readonly (readonly [Element, number])[] {
+  const places: [Element, number][] = [];
+  let around = control.parentElement;
+  while (around && around !== document.body) {
+    places.push([around, Math.max(0, placeIn(around, control))]);
     around = around.parentElement;
   }
-  if (!around) return;
-  const after = [...around.querySelectorAll(CONTROLS)].findIndex(
-    (control) =>
-      pressed.compareDocumentPosition(control) &
-      Node.DOCUMENT_POSITION_FOLLOWING
-  );
-  focusPlace(around, after < 0 ? Number.MAX_SAFE_INTEGER : after);
+  return places;
 }
 
 /**
- * Keep the keyboard beside a button that disables itself when it is pressed:
- * "undo" on the last change, "clear all" once nothing is filtered. Call it
- * before the button's state changes. Focus goes to the control after it, else
- * the one before it.
+ * Focus a pressed control again, else the control that now stands in its
+ * place, else the one before it.
+ */
+function focusBeside(
+  pressed: Element,
+  places: ReturnType<typeof placesOf>
+): void {
+  if (isHeld()) return;
+  if (pressed.isConnected && pressed.matches(CONTROLS)) {
+    (pressed as HTMLElement).focus();
+    return;
+  }
+  places.some(([around, at]) => around.isConnected && focusPlace(around, at));
+}
+
+/**
+ * Keep the keyboard beside a button that disables itself or makes room when it
+ * is pressed: "undo" on the last change, "clear all" once nothing is filtered,
+ * "add condition" in a filter that had none. Call it before the button's state
+ * changes. Focus goes to the control now in its place, else the one before it.
  *
  * @param injector - The caller's injector, whose next drawing is waited for.
  */
 export function keepFocusBeside(injector: Injector): void {
   const pressed = document.activeElement;
   if (!pressed || pressed === document.body) return;
+  const places = placesOf(pressed);
   afterNextRender(
     () => {
-      if (pressed.matches(":disabled") && !isHeld()) focusBeside(pressed);
+      focusBeside(pressed, places);
+    },
+    { injector }
+  );
+}
+
+/**
+ * Keep the keyboard on a button that is disabled while the work it started
+ * runs, such as an export or a request for more rows: back on the button once
+ * the work is done, or, when the button is gone by then, on the control in its
+ * place, else the one before it.
+ *
+ * @param busy - Whether the work is running, read as the table draws.
+ * @param injector - The table's injector.
+ * @returns Call it as the button is pressed.
+ */
+export function keepingBusyFocus(
+  busy: () => boolean,
+  injector: Injector
+): () => void {
+  let resume: (() => void) | undefined;
+  afterRenderEffect(
+    {
+      read: () => {
+        if (busy()) return;
+        resume?.();
+        resume = undefined;
+      },
+    },
+    { injector }
+  );
+  return () => {
+    const pressed = document.activeElement;
+    if (!pressed || pressed === document.body) return;
+    const places = placesOf(pressed);
+    resume = () => {
+      focusBeside(pressed, places);
+    };
+  };
+}
+
+/**
+ * Keep the keyboard on a part whose button moves it one place in its list, so
+ * pressing again moves the same part on. Call it as the button is pressed. At
+ * an end of the list, where the part moves the other way only, that button
+ * takes the focus.
+ *
+ * @param part - The part name of what moves.
+ * @param list - The part name of the list it moves in.
+ * @param step - Which way it moves; the button for the other way is drawn on
+ *   that side.
+ * @param injector - An injector that outlives the part.
+ */
+export function keepFocusOnMoved(
+  part: string,
+  list: string,
+  step: -1 | 1,
+  injector: Injector
+): void {
+  const pressed = document.activeElement;
+  const own = partSelector(part);
+  const moved = pressed?.closest(own);
+  const around = moved?.closest(partSelector(list));
+  if (!pressed || !moved || !around) return;
+  const buttonsOf = (of: Element | undefined) => [
+    ...(of?.querySelectorAll("button") ?? []),
+  ];
+  const place = [...around.querySelectorAll(own)].indexOf(moved) + step;
+  const before = buttonsOf(moved);
+  const at = before.findIndex((button) => button === pressed);
+  // The button for the other way may come or go with the place, on its side:
+  // the pressed one keeps its distance from the far side.
+  const fromEnd = before.length - at;
+  afterNextRender(
+    () => {
+      if (isHeld() && document.activeElement !== pressed) return;
+      const buttons = buttonsOf(around.querySelectorAll(own)[place]);
+      const same = step === -1 ? at : buttons.length - fromEnd;
+      [buttons[same], buttons[same - step], ...buttons]
+        .find((button) => button?.disabled === false)
+        ?.focus();
     },
     { injector }
   );
@@ -212,49 +305,4 @@ export function keepFocusOnRevealed(injector: Injector): void {
     },
     { injector }
   );
-}
-
-/**
- * Keep the keyboard on "load more" while it is disabled for the rows it asked
- * for: back on the button once they are drawn, or, when they were the last, on
- * the nearest control above it.
- *
- * @param state - Whether rows are on their way, and how many are drawn.
- * @param injector - The table's injector.
- * @returns Call it as the button is pressed.
- */
-export function keepingLoadMoreFocus(
-  state: () => { readonly loading: boolean; readonly count: number },
-  injector: Injector
-): () => void {
-  let pressed: Element | null = null;
-  let area: Element | null = null;
-  afterRenderEffect(
-    {
-      read: () => {
-        const { loading } = state();
-        const button = pressed;
-        if (loading || !button) return;
-        pressed = null;
-        if (isHeld()) return;
-        if (button.isConnected) {
-          focusAfterRemoval({
-            root: button.parentElement,
-            control: CONTROLS,
-            index: 0,
-            otherwise: [],
-          });
-          return;
-        }
-        if (area?.isConnected) focusPlace(area, Number.MAX_SAFE_INTEGER);
-      },
-    },
-    { injector }
-  );
-  return () => {
-    const held = document.activeElement;
-    if (!held?.closest(partSelector("load-more"))) return;
-    pressed = held;
-    area = held.closest(partSelector("root"));
-  };
 }
