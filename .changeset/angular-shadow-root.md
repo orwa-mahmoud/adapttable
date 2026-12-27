@@ -9,4 +9,4 @@
 "@adapttable/ngx-bootstrap": patch
 ---
 
-Filters, saved views, menus and the command palette of a table inside a web component stay open when they are pressed.
+Filters, saved views, menus and the command palette of a table inside a web component stay open when they are pressed, and its fullscreen button leaves fullscreen again.

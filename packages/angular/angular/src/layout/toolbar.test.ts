@@ -95,6 +95,26 @@ describe("injectFullscreen", () => {
     expect(state().active).toBe(false);
   });
 
+  it("leaves again from a table inside a shadow root", () => {
+    stubFullscreen(true);
+    const host = document.createElement("div");
+    const target = document.createElement("div");
+    const inside = host.attachShadow({ mode: "open" });
+    inside.append(target);
+    // The document names the host; the shadow root names the element.
+    target.requestFullscreen = () => host.requestFullscreen();
+    Object.defineProperty(inside, "fullscreenElement", {
+      get: () => (document.fullscreenElement === host ? target : null),
+    });
+    const state = inContext(() => injectFullscreen(signal(target)));
+    TestBed.tick();
+    state().toggle();
+    expect(state().active).toBe(true);
+    state().toggle();
+    expect(state().active).toBe(false);
+    expect(document.fullscreenElement).toBeNull();
+  });
+
   it("does nothing where the browser does not allow it", () => {
     stubFullscreen(false);
     const state = injectFullscreen(signal(document.createElement("div")), {
