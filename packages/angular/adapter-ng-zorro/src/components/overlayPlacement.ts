@@ -1,5 +1,5 @@
 /** NG-ZORRO portal ownership and scoped dismissal. Positioning belongs to the kit. */
-import { isComposingKey } from "@adapttable/angular/adapter";
+import { injectElementId, isComposingKey } from "@adapttable/angular/adapter";
 import { FlexibleConnectedPositionStrategy } from "@angular/cdk/overlay";
 import { DOCUMENT } from "@angular/common";
 import {
@@ -22,8 +22,6 @@ interface OverlayOrigin {
 
 const origins = new Set<OverlayOrigin>();
 const consumedEscapes = new WeakSet<KeyboardEvent>();
-let nextSelect = 0;
-
 /** Associate a kit portal with its trigger, including nested portals. @internal */
 export function registerOverlayOrigin(
   origin: HTMLElement,
@@ -141,7 +139,7 @@ export class AdaptOverlayOrigin {
 
   constructor() {
     const origin = this.element.nativeElement;
-    const listId = `adapttable-zorro-select-${String(++nextSelect)}`;
+    const listId = injectElementId("adapttable-zorro-select");
     const popup = (): HTMLElement | undefined =>
       this.select.cdkConnectedOverlay?.overlayRef?.overlayElement;
     const unregister = registerOverlayOrigin(origin, popup);

@@ -30,6 +30,7 @@ import {
 
 import { AdaptAttrs } from "../attrs";
 import { AdaptControl } from "../control";
+import { injectElementId } from "../hooks/elementId";
 
 /**
  * The kit's controls for {@link AdaptSidePanelChrome}. Each is a standalone
@@ -156,8 +157,6 @@ export class AdaptSidePanelLayout {
   protected readonly viewBody = computed(() => this.published?.()?.() ?? null);
 }
 
-let nextPanelId = 0;
-
 /**
  * Renders the side panel, or nothing when there is nothing to show.
  *
@@ -238,7 +237,7 @@ export class AdaptSidePanelChrome {
   /** The kit's frame, tabs and close control. */
   readonly slots = input.required<SidePanelSlots>();
 
-  private readonly ownPrefix = `${DEFAULT_SIDE_PANEL_ID_PREFIX}-${String(nextPanelId++)}`;
+  private readonly ownPrefix = injectElementId(DEFAULT_SIDE_PANEL_ID_PREFIX);
   private readonly prefix = computed(() => this.idPrefix() ?? this.ownPrefix);
   private readonly headerTpl = viewChild<TemplateRef<unknown>>("header");
   private readonly bodyTpl = viewChild<TemplateRef<unknown>>("body");

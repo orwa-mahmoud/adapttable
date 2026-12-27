@@ -15,8 +15,8 @@ import {
   AdaptRangeFilterFieldModel,
   AdaptSelectFilterFieldModel,
   AdaptTextFilterFieldModel,
-  createFilterFieldId as fieldId,
   type FilterWidget,
+  injectElementId,
 } from "@adapttable/angular/adapter";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
@@ -132,7 +132,7 @@ export class AdaptTextFilterField<
 export class AdaptBooleanFilterField<
   TRow,
 > extends AdaptBooleanFilterFieldModel<TRow> {
-  protected readonly id = fieldId();
+  protected readonly id = injectElementId("adapttable-filter");
 
   protected readonly hiddenLabel = HIDDEN_LABEL;
 
@@ -187,7 +187,7 @@ export class AdaptBooleanFilterField<
 export class AdaptSelectFilterField<
   TRow,
 > extends AdaptSelectFilterFieldModel<TRow> {
-  protected readonly id = fieldId();
+  protected readonly id = injectElementId("adapttable-filter");
 
   protected readonly hiddenLabel = HIDDEN_LABEL;
 
@@ -286,7 +286,7 @@ export class AdaptRangeFilterValue {
   readonly label = input.required<string>();
   readonly value = input.required<string>();
   readonly valueChange = output<string>();
-  protected readonly id = fieldId();
+  protected readonly id = injectElementId("adapttable-filter");
   protected readonly hiddenLabel = HIDDEN_LABEL;
   protected readonly numberValue = computed(() =>
     this.value() === "" ? null : Number(this.value())

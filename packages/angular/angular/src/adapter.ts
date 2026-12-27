@@ -337,6 +337,7 @@ export {
   injectGrouping,
   type TableGrouping,
 } from "./grouping/tableGrouping";
+export { injectElementId } from "./hooks/elementId";
 export { AdaptIcon } from "./icon";
 export {
   closeWithTable,

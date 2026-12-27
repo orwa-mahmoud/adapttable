@@ -28,6 +28,7 @@ import {
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
+import { injectElementId } from "../hooks/elementId";
 
 const APPROVAL_GROUPS = [ASSISTANT_LABELS] as const;
 
@@ -40,8 +41,6 @@ const APPROVAL_REVIEW_PARTS = {
   rowApprove: "approval-review-row-approve",
   rowReject: "approval-review-row-reject",
 } as const;
-
-let nextHeadingId = 0;
 
 /** Props for the kit's list, whose children are an Angular template. @public */
 export type AgentApprovalListProps = NeutralAgentApprovalListProps<
@@ -131,7 +130,7 @@ export class AdaptApprovalReviewChrome {
   readonly buttonClassName = input<string>();
 
   /** Unique heading, including when two tables are mounted together. */
-  protected readonly headingId = `approval-review-${String(++nextHeadingId)}`;
+  protected readonly headingId = injectElementId("approval-review");
   private readonly rowsTemplate =
     viewChild<TemplateRef<unknown>>("rowsTemplate");
 

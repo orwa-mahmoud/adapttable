@@ -6,6 +6,7 @@ import {
   AdaptFilterTreeChrome,
   type FilterOverlaySlotProps,
   type FiltersFormSlotProps,
+  injectElementId,
   restoreFocusSoon,
   watchClickedOpener,
 } from "@adapttable/angular/adapter";
@@ -145,7 +146,7 @@ export class AdaptFilterDrawer {
   /** The binding's overlay contract. */
   readonly props =
     input.required<FilterOverlaySlotProps<TemplateRef<unknown>>>();
-  protected readonly titleId = `adapt-ng-bootstrap-filters-${nextDrawerId++}`;
+  protected readonly titleId = injectElementId("adapt-ng-bootstrap-filters");
   private readonly content =
     viewChild.required<TemplateRef<unknown>>("content");
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -211,5 +212,3 @@ export class AdaptFilterDrawer {
     restoreFocusSoon(opener);
   }
 }
-
-let nextDrawerId = 0;

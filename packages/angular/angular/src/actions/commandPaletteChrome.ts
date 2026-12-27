@@ -43,6 +43,7 @@ import { AdaptAttrs } from "../attrs";
 import { AdaptControl } from "../control";
 import { AdaptComposingKeys } from "../focus/composingKeys";
 import { type FocusOrigin, focusOrigin, returnFocus } from "../focus/focusNear";
+import { injectElementId } from "../hooks/elementId";
 import { onBrowser } from "../hooks/platform";
 
 const ACTION_GROUPS = [ACTION_LABELS] as const;
@@ -54,8 +55,6 @@ export type CommandPaletteSurfaceProps = NeutralCommandPaletteSurfaceProps<
   /** The table's current writing direction, including portaled surfaces. */
   readonly dir?: Direction;
 };
-
-let nextListId = 0;
 
 /**
  * The kit's controls for {@link AdaptCommandPaletteChrome}. Each is a
@@ -134,7 +133,7 @@ export class AdaptCommandPaletteChrome {
   });
   private opener: FocusOrigin | undefined;
   /** The listbox id the input points at. */
-  readonly listId = `command-list-${String(++nextListId)}`;
+  readonly listId = injectElementId("command-list");
 
   /** The dialog's accessible name. */
   protected readonly dialogLabel = computed(() => this.copy().commandPalette);
