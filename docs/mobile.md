@@ -47,7 +47,7 @@ every width, and scrolls sideways on a phone. Everything below is tuning.
 | Long lists                                                          | Row window, by itself or `virtualize()` | The same window over cards                                              |
 | Filters, chips, search, selection, bulk bar, saved views, URL state | identical                               | identical                                                               |
 | Header filter funnels                                               | In column headers                       | Absent on cards; the Filters panel holds the fields and the AND/OR tree |
-| Column menu                                                         | Toolbar button                          | Absent on cards (React)                                                 |
+| Column menu                                                         | Toolbar button                          | The same: hiding, order and names act on the cards' fields              |
 
 The second half of that table is the point: behavior that took real work to
 get right — declarative filters, select-across-pages, shareable URL state —
