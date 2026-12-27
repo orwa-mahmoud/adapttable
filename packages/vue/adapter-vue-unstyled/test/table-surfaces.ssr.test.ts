@@ -48,7 +48,9 @@ describe("table surfaces without browser globals", () => {
     for (const html of [first, second]) {
       expect(html).toContain('data-demo-table="table-surfaces"');
       expect(html).toContain('data-adapttable-part="chips"');
-      expect(html).not.toContain('data-adapttable-part="action-button"');
+      expect(html).toMatch(
+        /<button[^>]* disabled[^>]*data-adapttable-part="action-button"/
+      );
       expect(html).toContain('data-adapttable-part="expand-header"');
       expect(html).not.toContain('data-adapttable-part="detail-row"');
       expect(html).toMatch(

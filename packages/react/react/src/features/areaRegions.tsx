@@ -79,6 +79,7 @@ function CommandPalette<TRow>({
         onClearFilters: chrome.clearFilters,
         hasFilters: (filterChips?.activeFilterCount ?? 0) > 0,
         featureHost: view.featureHost,
+        root: chrome.rootRef,
       }}
     />
   );

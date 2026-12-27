@@ -1,6 +1,8 @@
 /** Scope-owned find state. Core owns query, URL debounce and match walking. */
 import {
   type ColumnMetadata,
+  createMemoryAdapter,
+  getHistoryAdapter,
   matchKeySet,
   type UrlStateAdapter,
 } from "@adapttable/core";
@@ -17,12 +19,14 @@ import {
   computed,
   type MaybeRefOrGetter,
   onScopeDispose,
+  shallowRef,
   toValue,
   watch,
 } from "vue";
 
 import {
   type ExternalStoreOptions,
+  isHydrating,
   requireScope,
   useExternalStore,
   useScopeActivity,
@@ -63,9 +67,24 @@ export function useFindInTable<TRow>(
       (toValue(activity.active) ?? true) &&
       options.value.enabled !== false
   );
+  // A server does not know the browser's own address, so the page it drew is
+  // taken over without the term there; it is read once the table is mounted.
+  const unread = createMemoryAdapter();
+  const asServed = shallowRef(isHydrating());
+  watch(
+    owner,
+    (live) => {
+      if (live) asServed.value = false;
+    },
+    { immediate: true, flush: "sync" }
+  );
+  const urlAdapter = computed(() => {
+    const given = options.value.urlAdapter;
+    return asServed.value && given === getHistoryAdapter() ? unread : given;
+  });
   const config = computed(() => ({
     enabled: options.value.enabled !== false,
-    adapter: options.value.urlAdapter,
+    adapter: urlAdapter.value,
     urlKey: options.value.urlKey,
   }));
   const controller = createFindController(config.value);
@@ -74,8 +93,8 @@ export function useFindInTable<TRow>(
   const snapshot = useExternalStore(controller, { active });
   const search = useExternalStore(
     () => ({
-      getSnapshot: () => options.value.urlAdapter.getSearch(),
-      subscribe: (listener) => options.value.urlAdapter.subscribe(listener),
+      getSnapshot: () => urlAdapter.value.getSearch(),
+      subscribe: (listener) => urlAdapter.value.subscribe(listener),
     }),
     { active }
   );

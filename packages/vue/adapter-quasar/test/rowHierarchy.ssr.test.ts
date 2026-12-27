@@ -22,10 +22,10 @@ it.each([false, true])(
       "pinned-summary-bottom",
     ])
       expect(html).toContain(`data-adapttable-part="${name}"`);
-    // The binding keeps component-owned action and pin scopes inactive on the
-    // server. Hydration activates them only after the mounted lifecycle.
-    for (const name of ["action-button", "pinned-top", "resize-handle"])
-      expect(html).not.toContain(`data-adapttable-part="${name}"`);
+    // The page the browser draws first: the actions are there, turned off.
+    for (const name of ["action-button", "pinned-top"])
+      expect(html).toContain(`data-adapttable-part="${name}"`);
+    expect(html).not.toContain('data-adapttable-part="resize-handle"');
     expect(html).toContain("Child");
     expect(html).toContain("Host note");
     expect(html).toContain("q-btn");

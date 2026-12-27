@@ -3,7 +3,20 @@
  * column keys, so a search by any of them stops at the table it is for.
  */
 
-const TABLE = '[data-adapttable-part="root"]';
+/** A table's root element. */
+export const TABLE_ROOT = '[data-adapttable-part="root"]';
+
+/**
+ * The root of the table an element hosts, or of the one it stands in.
+ *
+ * @param element - The table's host element, or an element inside the table.
+ * @returns The table's root, or `null`.
+ *
+ * @internal
+ */
+export function tableRootOf(element: Element): Element | null {
+  return element.querySelector(TABLE_ROOT) ?? element.closest(TABLE_ROOT);
+}
 
 /**
  * The elements of one table, without those of a table nested in it.
@@ -20,6 +33,7 @@ export function ownElements<T extends Element = HTMLElement>(
 ): readonly T[] {
   if (!scope) return [];
   const found = [...scope.querySelectorAll<T>(selector)];
-  const table = scope.closest(TABLE) ?? found[0]?.closest(TABLE) ?? null;
-  return found.filter((element) => element.closest(TABLE) === table);
+  const table =
+    scope.closest(TABLE_ROOT) ?? found[0]?.closest(TABLE_ROOT) ?? null;
+  return found.filter((element) => element.closest(TABLE_ROOT) === table);
 }

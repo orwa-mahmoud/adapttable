@@ -21,6 +21,7 @@ import {
   createCommandPaletteController,
   isCommandPaletteArmed,
   OPEN_PALETTE_COMMAND,
+  tableRootOf,
 } from "@adapttable/core/binding";
 import {
   assertInInjectionContext,
@@ -135,9 +136,8 @@ export function injectCommandPalette(
           current.featureHost?.commands
         ),
         shortcuts: config?.shortcuts,
+        root: host ? () => tableRootOf(host.nativeElement) : undefined,
         onCommand: (command: string) => {
-          // A view a router keeps for later is alive, and not on the page.
-          if (host?.nativeElement.isConnected === false) return;
           if (command === OPEN_PALETTE_COMMAND) setOpen(true);
         },
       };

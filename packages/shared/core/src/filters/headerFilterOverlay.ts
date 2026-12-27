@@ -10,6 +10,7 @@
  */
 
 import { focusedElement } from "../a11y/focusedElement";
+import { eventOrigin } from "../actions/tableClaims";
 import type { ExtraFilters } from "../contracts/columns";
 import type { TableSource } from "../source/TableSource";
 import { isComposingKey } from "../utils/composingKey";
@@ -220,17 +221,18 @@ export function watchOverlayDismiss(
     );
   };
   const onPointer = (event: Event): void => {
-    if (!armed || isInside(event.target)) return;
+    if (!armed || isInside(eventOrigin(event))) return;
     dismiss();
   };
   const onKey = (event: KeyboardEvent): void => {
     if (event.key !== "Escape" || event.defaultPrevented) return;
     if (layers.at(-1) !== layer || isComposingKey(event)) return;
     const nested = options.nestedSelector;
+    const origin = eventOrigin(event);
     if (
       nested !== undefined &&
-      event.target instanceof Element &&
-      event.target.closest(nested)
+      origin instanceof Element &&
+      origin.closest(nested)
     ) {
       return;
     }

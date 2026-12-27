@@ -1090,7 +1090,8 @@ export function useDataTableShell<TRow>(
     grouping: grouping.value,
     tree: tree.value,
     views: views.value?.contribution,
-    rowPinning: pinning.value,
+    // Pins are drawn from the first draw; they can be moved once mounted.
+    rowPinning: active.value ? pinning.value : undefined,
     editing: editing.value,
     filterDefs: filterRuntime.value?.defs,
     filterRegistry: filterRuntime.value?.registry,

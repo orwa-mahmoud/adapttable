@@ -27,6 +27,17 @@ function app(mobile: boolean) {
 }
 
 describe("Ant Design Vue pure Node table SSR", () => {
+  it.each([false, true])(
+    "leaves the server's log clean, mobile=%s",
+    async (mobile) => {
+      const warnings: string[] = [];
+      const page = app(mobile);
+      page.config.warnHandler = (message) => warnings.push(message);
+      await renderToString(page);
+      expect(warnings).toEqual([]);
+    }
+  );
+
   it("renders the actual desktop table and checked kit control without DOM globals", async () => {
     expect(typeof window).toBe("undefined");
     expect(typeof document).toBe("undefined");

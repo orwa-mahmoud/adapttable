@@ -1431,8 +1431,10 @@ export {
   chordMatches,
   createShortcutHandler,
   isTextEntryTarget,
+  listenForShortcuts,
   parseChord,
 } from "./actions/shortcuts";
+export { eventOrigin } from "./actions/tableClaims";
 export {
   allowsOperation,
   allowsReaderOperation,
@@ -1978,7 +1980,7 @@ export {
   resolveDensity,
 } from "./layout/density";
 export { resolveAssembly, rowFlashSignature } from "./layout/leanAssembly";
-export { ownElements } from "./layout/ownElements";
+export { ownElements, tableRootOf } from "./layout/ownElements";
 export type {
   SidePanelKeyEvent,
   SidePanelModel,

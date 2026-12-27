@@ -24,21 +24,26 @@ export function servedAddressTests(
   kit: VueKitTable
 ): readonly ConformanceTest[] {
   return collectConformanceTests(({ it }) => {
+    const page = (
+      adapter: ReturnType<typeof createMemoryAdapter>,
+      props: Readonly<Record<string, unknown>> = {}
+    ) => {
+      const app = createSSRApp({
+        render: () =>
+          h(kit.DataTable, {
+            data: ROWS,
+            columns: [{ key: "name", header: "Name", sortable: true }],
+            rowKey: (row: { id: string }) => row.id,
+            forceMobile: false,
+            features: [urlState({ adapter })],
+            ...props,
+          }),
+      });
+      kit.install?.(app);
+      return app;
+    };
+
     it("takes over the view the server read from the address", async () => {
-      const page = (adapter: ReturnType<typeof createMemoryAdapter>) => {
-        const app = createSSRApp({
-          render: () =>
-            h(kit.DataTable, {
-              data: ROWS,
-              columns: [{ key: "name", header: "Name", sortable: true }],
-              rowKey: (row: { id: string }) => row.id,
-              forceMobile: false,
-              features: [urlState({ adapter })],
-            }),
-        });
-        kit.install?.(app);
-        return app;
-      };
       const root = document.createElement("div");
       root.innerHTML = await renderToString(page(createMemoryAdapter(SEARCH)));
       document.body.append(root);
@@ -64,6 +69,35 @@ export function servedAddressTests(
         client.unmount();
         root.remove();
         globalThis.history.replaceState(null, "", before);
+      }
+    });
+
+    it("starts a load-more list at its first rows, on the server too", async () => {
+      // The link was copied from a paged table.
+      const list = () =>
+        page(createMemoryAdapter("?page=2&limit=1"), {
+          paginationMode: "infinite",
+          defaults: { limit: 1 },
+        });
+      const root = document.createElement("div");
+      root.innerHTML = await renderToString(list());
+      document.body.append(root);
+      const rows = () =>
+        [...root.querySelectorAll<HTMLElement>("tbody [data-row-id]")].map(
+          (row) => row.dataset.rowId
+        );
+      expect(rows()).toEqual(["ada"]);
+      const client = list();
+      const mismatches: string[] = [];
+      client.config.warnHandler = (message) => mismatches.push(message);
+      try {
+        client.mount(root);
+        expect(rows()).toEqual(["ada"]);
+        await settle();
+        expect(mismatches.filter((text) => /hydrat/i.test(text))).toEqual([]);
+      } finally {
+        client.unmount();
+        root.remove();
       }
     });
   });

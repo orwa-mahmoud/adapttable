@@ -21358,6 +21358,20 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
   next control of its kind when the pressed one is gone.
   `keepPagerFocus(held)` — moves focus to the current page's button when the
   page button pressed is now disabled, as "next" is on the last page.
+  `focusedElement(page?)` — the element that has the focus, inside shadow roots
+  too; `focusedControl` — the same, when it can be given the focus back.
+  `holdFocusThroughMove(held, root)` — keeps the focus and the selected text of a
+  control while its row is taken out and put back in; call what it returns once
+  the rows are drawn.
+- `placeBeside(panel, trigger, dir, options?)` (`PlaceBesideOptions`) — puts a
+  fixed panel under its trigger, or above it where the window has more room, at
+  its full width and inside the window.
+- `ownElements(scope, selector)` — what a selector finds in one table, without
+  the matches of a table nested in one of its rows; `tableRootOf(element)` — the
+  root of the table an element hosts or stands in. `eventOrigin(event)` — where an
+  event started, inside a shadow root too.
+- `listenForShortcuts(node, shortcuts, onCommand, root?)` — a table's shortcuts on
+  the page. With `root`, one table answers: the innermost around the focus.
 - `createAllMatchingScope(): AllMatchingScope` — selection's "all matching"
   scope. `createHighlightStore(options: HighlightStoreOptions):
 HighlightStore` (`HighlightSnapshot`, `highlightDuration`,
@@ -21464,7 +21478,8 @@ pinOffset, widths, boxWidth)` cuts a pin lookup to that box, standing down
   for a column with an accessor of its own.
 - `paginationControlOf` builds the `PaginationControl` a host-drawn pager
   reads: the page, the page count, the page size and its options, and the
-  actions that move them.
+  actions that move them. `pagesInAll` — every page the rows fill, for "Page 2 of
+  28" beside a cursor source's shorter list of buttons.
 - `observeTablePrint` expands a windowed body and its scroll container for browser print, then restores the window and reading position.
 - `desktopRowMeasureRef`, `desktopDetailMeasureRef`, `measureRowDetailAsPair`,
   `measureWindowScrollMargin`, `documentOffsetTop`, `virtualListElement`,
@@ -21567,6 +21582,8 @@ shares, so a new binding calls them rather than re-deriving them.
   `featureNoticesAttribute`, `applyFeatureNoticesAttribute`,
   `FilterTriggerToggleState`, `scrollResetKeys` and
   `sortedColumnName` — what the frame shows before a kit draws it.
+  `announcedSortLevels(columns, levels)` — the sort levels read out: those on a
+  column the table has.
   `tableTopScrollDelta(top, offset, gap)` says how far a change scrolls the
   page back so the table sits `gap` below the sticky chrome, or nothing when
   its top is in view.
@@ -21854,7 +21871,8 @@ See [cell editing](./cell-editing.md).
 `GroupAggregatesFn` is the per-group mapper, `groupValueKey` buckets a value,
 `formatGroupLabel(value, blankLabel)` renders its header text,
 `groupSelectionState` gives a group checkbox its tri-state over the group's
-leaf ids, `groupRowLayout` places a group header's cells so each subtotal sits
+leaf ids, `branchSelection` (`BranchSelection`) does the same for a parent of a
+tree and says which rows its checkbox ticks, `groupRowLayout` places a group header's cells so each subtotal sits
 under the column it totals (`GroupRowLayout` in, `GroupRowCell`s out) while
 `groupAggregateEntries` lists just the numbers for a mobile card,
 `windowGroupedEntries` slices the model to virtual window indices,
@@ -23009,6 +23027,7 @@ something narrower — `scope: "all"` writing one page, `groupBy` doing nothing,
 | `TableSourceCapabilities`                                               | The declaration on `TableSource.capabilities`: `fullDataset`, `grouping`, `selectAcrossPages`, `exportScope`, `totalCount`, `aggregateOperations`.             |
 | `GroupingCapability` / `ExportScopeCapability` / `TotalCountCapability` | `"client" \| "server" \| false`, `"all" \| "page"`, and `"exact" \| "loaded"`.                                                                                 |
 | `sourceCapabilities(source, support?)`                                  | The one place the answer is decided: the source's own declaration when it has one, otherwise inferred from its shape (and `QuerySupport.grouping` when given). |
+| `servedCapabilities(total, supports)`                                   | What a server source that groups can do, said before its first groups arrive.                                                                                  |
 | `CapabilitySource`                                                      | The handful of fields that read consults — enough to ask without holding a whole source.                                                                       |
 | `capabilityReason(capability, labels)`                                  | The sentence a kit puts on the control it disabled, for `"grouping"` or `"exportScope"`, read from the resolved labels.                                        |
 | `offersAllMatching(selection, total)`                                   | Whether the "select all N matching" banner applies: the source can reach past the page, the page is fully selected, and more rows match.                       |
@@ -25194,7 +25213,7 @@ application extension points or a stable API: Taiga's `ɵTAIGA_CONTROLS` and
 `ɵAdaptRowActionHint` of Material, Spartan, Taiga UI and both Bootstrap kits; ng-bootstrap's `ɵbootstrapModal` and
 `ɵbootstrapPopperOptions`; ngx-bootstrap's `ɵbootstrapModal` and
 `ɵinjectBootstrapOverlayContainer`, `ɵAdaptDialogToggle`; and Spartan's `ɵHlmButton`, `ɵHlmInput`,
-`ɵHlmCheckbox`, `ɵHlmNativeSelect`, `ɵHlmNativeOption`, `ɵHlmPopoverLabel` and
+`ɵHlmCheckbox`, `ɵHlmNativeSelect`, `ɵHlmNativeOption`, `ɵHlmPopover`, `ɵHlmPopoverLabel` and
 `ɵSpartanSelection`.
 Applications should use the documented table, feature and provider APIs instead.
 
@@ -39708,6 +39727,11 @@ For request-specific URL state, pass a request-local memory adapter seeded from
 the incoming URL and let the browser read the same address, as
 [URL state on a server](./url-state.md#on-a-server) shows. A query library's own SSR and
 `KeepAlive` policies remain that library's responsibility.
+
+A page with more than one Vue application gives each its own
+[`app.config.idPrefix`](https://vuejs.org/api/application.html#app-config-idprefix).
+Vue numbers ids per application, so two tables would otherwise share the ids their
+labels and panels point to.
 
 Continue with the [Vue feature guide](./features.md) for composition examples,
 the [Vue API reference](./api.md) for component and adapter contracts, and the

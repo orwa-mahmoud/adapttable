@@ -8,7 +8,7 @@ import {
   toValue,
 } from "vue";
 
-import { requireScope, useScopeActivity } from "../store";
+import { requireScope, useDrawnControls, useScopeActivity } from "../store";
 export type { ActionConfirm, RowAction, TableLabels } from "@adapttable/core";
 export {
   DELETE_ROW_ACTION_KEY,
@@ -49,12 +49,14 @@ export function useRowMutations<TRow>(
   requireScope("useRowMutations");
   const options = computed(() => toValue(input));
   const active = useScopeActivity();
+  const drawn = useDrawnControls(active);
   let disposed = false;
   onScopeDispose(() => {
     disposed = true;
   });
-  const enabled = (): boolean =>
-    !disposed && active.value && toValue(options.value.enabled) !== false;
+  const offered = (): boolean =>
+    !disposed && drawn.value && toValue(options.value.enabled) !== false;
+  const enabled = (): boolean => offered() && active.value;
   const addRow = (): unknown =>
     enabled() ? options.value.onAddRow?.() : undefined;
   const duplicate = (row: TRow): unknown =>
@@ -62,9 +64,9 @@ export function useRowMutations<TRow>(
   const remove = (row: TRow): unknown =>
     enabled() ? options.value.onDeleteRow?.(row) : undefined;
   return computed(() => ({
-    canAdd: enabled() && options.value.onAddRow !== undefined,
+    canAdd: offered() && options.value.onAddRow !== undefined,
     addRow,
-    actions: enabled()
+    actions: offered()
       ? rowMutationActions({
           duplicate: options.value.onDuplicateRow ? duplicate : undefined,
           remove: options.value.onDeleteRow ? remove : undefined,

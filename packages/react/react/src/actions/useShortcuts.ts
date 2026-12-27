@@ -17,10 +17,10 @@
 
 import { type Shortcut } from "@adapttable/core";
 import {
-  createShortcutHandler,
   DEFAULT_SHORTCUTS,
+  listenForShortcuts,
 } from "@adapttable/core/binding";
-import { useEffect } from "react";
+import { type RefObject, useEffect } from "react";
 
 export type { Shortcut } from "@adapttable/core";
 export { DEFAULT_SHORTCUTS } from "@adapttable/core/binding";
@@ -43,6 +43,11 @@ export interface UseShortcutsOptions {
    * the table, in its toolbar, or nowhere in particular.
    */
   target?: () => EventTarget | null;
+  /**
+   * The table's root. With it, one table of a page answers a shortcut: the one
+   * the focus is in, else the first.
+   */
+  root?: RefObject<Element | null>;
 }
 
 /**
@@ -55,17 +60,14 @@ export interface UseShortcutsOptions {
 export function useShortcuts(options: UseShortcutsOptions): void {
   const { enabled, onCommand } = options;
   const shortcuts = options.shortcuts ?? DEFAULT_SHORTCUTS;
-  const getTarget = options.target;
+  const { target: getTarget, root } = options;
   useEffect(() => {
     if (!enabled || shortcuts.length === 0) return;
-    const handle = createShortcutHandler(shortcuts, onCommand);
-    const node = getTarget?.() ?? document;
-    const onKeyDown = (event: Event) => {
-      if (event instanceof KeyboardEvent) handle(event);
-    };
-    node.addEventListener("keydown", onKeyDown);
-    return () => {
-      node.removeEventListener("keydown", onKeyDown);
-    };
-  }, [enabled, shortcuts, onCommand, getTarget]);
+    return listenForShortcuts(
+      getTarget?.() ?? document,
+      shortcuts,
+      onCommand,
+      root && (() => root.current)
+    );
+  }, [enabled, shortcuts, onCommand, getTarget, root]);
 }

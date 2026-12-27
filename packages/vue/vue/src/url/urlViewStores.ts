@@ -4,6 +4,7 @@
  */
 import {
   getHistoryAdapter,
+  type TableViewStateConfig,
   type TableViewStore,
   type UrlStateAdapter,
 } from "@adapttable/core";
@@ -12,10 +13,14 @@ import {
   type TableStore,
 } from "@adapttable/core/binding";
 
-/** The store of an address and a namespace. */
+/**
+ * The store of an address and a namespace. A new one reads the address as the
+ * configuration says: a list that loads more has no page in it.
+ */
 export type UrlViewStoreFor = (
   adapter: UrlStateAdapter,
-  key: string | undefined
+  key: string | undefined,
+  config: TableViewStateConfig
 ) => TableViewStore;
 
 /**
@@ -30,7 +35,7 @@ export function urlViewStoreFor(
     UrlStateAdapter,
     Map<string | undefined, TableViewStore>
   >();
-  return (adapter, key) => {
+  return (adapter, key, config) => {
     let namespaces = stores.get(adapter);
     if (!namespaces) {
       namespaces = new Map();
@@ -46,7 +51,7 @@ export function urlViewStoreFor(
           serverSearch: () =>
             adapter === getHistoryAdapter() ? "" : adapter.getSearch(),
         },
-        {},
+        config,
         { store: tableStore() }
       );
       namespaces.set(key, store);

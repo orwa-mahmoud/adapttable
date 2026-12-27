@@ -3,7 +3,7 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import { type ColumnDef } from "@adapttable/react";
-import { fireEvent, waitFor } from "@testing-library/react";
+import { act, fireEvent, waitFor, within } from "@testing-library/react";
 import { expect } from "vitest";
 
 import type { ReactKitUnderTest } from "../kit";
@@ -19,7 +19,7 @@ export function focusAfterRemovalTests(
   kit: ReactKitUnderTest
 ): readonly ConformanceTest[] {
   const { DataTable, render } = kit;
-  const { selection, bulkActions, filters } = kit.features;
+  const { selection, bulkActions, cards, filters } = kit.features;
   return collectConformanceTests(({ describe, it }) => {
     interface Row {
       id: string;
@@ -34,6 +34,7 @@ export function focusAfterRemovalTests(
       { key: "name", header: "Name" },
       { key: "team", header: "Team" },
     ];
+    const LIVE = [selection(), cards()];
     const part = (name: string) =>
       document.querySelector<HTMLElement>(`[data-adapttable-part="${name}"]`);
     const focusIsInTheTable = () => {
@@ -103,6 +104,41 @@ export function focusAfterRemovalTests(
           expect(focusIsInTheTable()).toBe(true);
         });
       });
+
+      it.each([
+        ["table", false],
+        ["cards", true],
+      ] as const)(
+        "goes to the row in its place when live data removes its row, on a %s",
+        async (_, phone) => {
+          const table = (rows: Row[]) => (
+            <DataTable<Row>
+              data={rows}
+              columns={COLUMNS}
+              rowKey={(row) => row.id}
+              urlSync={false}
+              forceMobile={phone}
+              features={LIVE}
+            />
+          );
+          const { rerender } = render(table(ROWS));
+          const rowOf = (id: string) =>
+            document.querySelector<HTMLElement>(`[data-row-id="${id}"]`)!;
+          const boxOf = (id: string) => within(rowOf(id)).getByRole("checkbox");
+          act(() => boxOf("1").focus());
+          rerender(table(ROWS.slice(1)));
+          await waitFor(() => {
+            expect(boxOf("2")).toHaveFocus();
+          });
+          // The reader who went elsewhere is not called back.
+          await act(async () => {
+            boxOf("2").blur();
+            await Promise.resolve();
+          });
+          rerender(table(ROWS.slice(0, 1)));
+          expect(document.body).toHaveFocus();
+        }
+      );
     });
   });
 }

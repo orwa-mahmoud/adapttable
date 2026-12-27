@@ -9,7 +9,6 @@ export function quasarAttrs(attrs: Attrs): Record<string, unknown> {
   for (const [native, quasar] of [
     ["disabled", "disable"],
     ["readOnly", "readonly"],
-    ["tabIndex", "tabindex"],
   ] as const) {
     if (native in output) {
       output[quasar] = output[native];
