@@ -1234,7 +1234,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     code: typeof selectionModel | undefined,
     resources: FeatureResources,
     options: Signal<ReturnType<typeof featureOptionsOf>>,
-    source: Signal<TableSource<TRow>>,
+    read: {
+      readonly source: Signal<TableSource<TRow>>;
+      readonly rows: Signal<readonly TRow[]>;
+    },
     labels: Signal<TableLabels | undefined>
   ): RowSelection | undefined {
     const made = resources.use(
@@ -1248,7 +1251,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const selection = resources.use("selection", [], (injector) =>
       model<TRow>({
         options,
-        source,
+        ...read,
         rowKey: (row) => this.rowKey()(row),
         labels,
         injector,
@@ -1503,20 +1506,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       })
     );
     const source = data.source;
-    const bulk = bulkActionsOf(featureOptions.bulkActions);
-    const selection = this.rowSelection(
-      featureOptions.selectable === true || bulk !== undefined
-        ? featureImplementation(features, FEATURE_IMPLEMENTATIONS.selection)
-        : undefined,
-      resources,
-      liveOptions,
-      source,
-      labels
-    );
-    const selectionRef = resources.use("selection-ref", [], () =>
-      signal<RowSelection | undefined>(undefined)
-    );
-    selectionRef.set(selection);
     // A grouped table renders the full filtered set as one page: a group
     // spans pages. The model reads the source before it is widened.
     const groupingRef = resources.use("grouping-ref", [], () =>
@@ -1529,6 +1518,20 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         return model ? this.groupedSource(read, model) : read;
       })
     );
+    const bulk = bulkActionsOf(featureOptions.bulkActions);
+    const selection = this.rowSelection(
+      featureOptions.selectable === true || bulk !== undefined
+        ? featureImplementation(features, FEATURE_IMPLEMENTATIONS.selection)
+        : undefined,
+      resources,
+      liveOptions,
+      { source, rows: computed(() => viewSource().rows) },
+      labels
+    );
+    const selectionRef = resources.use("selection-ref", [], () =>
+      signal<RowSelection | undefined>(undefined)
+    );
+    selectionRef.set(selection);
     this.noticeMissingGrouping(resources, source);
     // The live layout arrives with a layout feature. Without one the columns
     // stay as declared.
