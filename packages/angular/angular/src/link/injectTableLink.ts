@@ -24,6 +24,7 @@ import {
   signal,
 } from "@angular/core";
 
+import { keepingPagerFocus } from "../focus/pagerFocus";
 import { createSearchInput } from "../searchInput";
 
 export type {
@@ -150,7 +151,14 @@ export function injectSort<TRow>(link: TableLink<TRow>) {
  */
 export function injectPagination<TRow>(link: TableLink<TRow>) {
   const view = injectLinkedView(link);
-  const control = computed(() => paginationControlOf(view()));
+  const injector = inject(Injector);
+  const control = computed(() => {
+    const paging = paginationControlOf(view());
+    return {
+      ...paging,
+      onPageChange: keepingPagerFocus(paging.onPageChange, injector),
+    };
+  });
   return {
     ready: field(control, (value) => value.ready),
     page: field(control, (value) => value.page),

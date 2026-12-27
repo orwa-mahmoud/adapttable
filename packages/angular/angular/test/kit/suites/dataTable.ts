@@ -222,6 +222,46 @@ export function dataTableTests(
         expect(parts("footer")[0]!.contains(document.activeElement)).toBe(true);
       });
 
+      it.each([
+        ["page-next", 1],
+        ["page-prev", -1],
+      ] as const)(
+        "hands the focus to the current page once %s turns itself off",
+        async (name, step) => {
+          const { fixture, parts, settle } = await mount();
+          // A browser takes the focus off a button as it is disabled.
+          const drop = new MutationObserver(() => {
+            const held = document.activeElement;
+            if (held instanceof HTMLButtonElement && held.disabled) held.blur();
+          });
+          drop.observe(document.body, { attributes: true, subtree: true });
+          const footer = () => parts("footer")[0]!;
+          const current = () =>
+            footer().querySelector<HTMLElement>("[aria-current]")!;
+          const last = Math.ceil(CITIES.length / 5);
+          if (step < 0) {
+            footer()
+              .querySelector<HTMLElement>('[data-adapttable-part="page-next"]')!
+              .click();
+            await settle();
+          }
+          for (let page = 1; page < (step < 0 ? 2 : last); page++) {
+            const arrow = footer().querySelector<HTMLElement>(
+              `[data-adapttable-part="${name}"]`
+            )!;
+            arrow.focus();
+            arrow.click();
+            await settle();
+          }
+          drop.disconnect();
+          expect(current().textContent.trim()).toBe(
+            step < 0 ? "1" : String(last)
+          );
+          expect(document.activeElement).toBe(current());
+          fixture.destroy();
+        }
+      );
+
       it("draws nothing again while a file is dragged over a plain table", async () => {
         const { part, settle } = await mount();
         const rendered = vi.fn();
