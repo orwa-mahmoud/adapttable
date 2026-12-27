@@ -119,6 +119,15 @@ describe("the unstyled table's column tools", () => {
     const handle = parts("resize-handle")[0]!;
     expect(handle.getAttribute("role")).toBe("button");
     expect(handle.getAttribute("aria-label")).toBe("Resize column: Name");
+    // It can be dragged with no stylesheet, and gives way to the page's own.
+    const { position, width } = getComputedStyle(handle);
+    expect([position, width]).toEqual(["absolute", "8px"]);
+    expect(getComputedStyle(handle.closest("th")!).position).toBe("relative");
+    const page = document.createElement("style");
+    page.textContent = '[data-adapttable-part="resize-handle"] { width: 3px }';
+    document.head.append(page);
+    expect(getComputedStyle(handle).width).toBe("3px");
+    page.remove();
     expect(parts("header-actions")[0]!.textContent.trim()).toBe("info");
   });
 
