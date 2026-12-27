@@ -367,6 +367,7 @@ function dateValueToEpochMs(value: unknown): number {
  */
 function numericRowValue(value: unknown): number {
   if (typeof value === "number") return value;
+  if (typeof value === "bigint") return Number(value);
   if (typeof value === "string" && value.trim() !== "") return Number(value);
   return Number.NaN;
 }

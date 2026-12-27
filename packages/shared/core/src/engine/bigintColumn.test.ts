@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { aggregate } from "../aggregate/aggregate";
 import { rowsToCsv } from "../export/csv";
+import { defaultFilterRegistry } from "../filters/filterBuiltins";
+import { buildFilterRuntime } from "../filters/filterDefs";
 import { formulaDisplay, toFormulaValue } from "../formula/evaluate";
 import { createTableEngine } from "./createTableEngine";
 
@@ -33,6 +35,17 @@ describe("a column of whole numbers past 2^53", () => {
       defaults: { sortLevels: [{ key: "serial", dir }], limit: 10 },
     });
     expect(engine.rows("page").map((row) => row.id)).toEqual(expected);
+  });
+
+  it("answers a number filter", () => {
+    const { filterFn } = buildFilterRuntime<Row>(
+      [{ key: "serial", type: "numberRange" }],
+      defaultFilterRegistry
+    );
+    const kept = ROWS.filter((row) =>
+      filterFn(row, { serialMin: 9, serialMax: 10 })
+    );
+    expect(kept.map((row) => row.id)).toEqual(["ten", "nine", "half"]);
   });
 
   it("totals, exports and reads in a formula", () => {
