@@ -447,9 +447,36 @@ export function createEditHistoryStack<TRow>(
 }
 
 /**
- * A cell's current value as an undo would restore it: the column's
- * `editValue` in the type an edit commits, else its `sortValue`, else the
- * field at its key.
+ * Whether the draft shows the column's own field in the form an edit commits:
+ * the committed value put there gives the same draft, and nothing there does
+ * not. Then the field is the exact previous value, which the draft may round.
+ * Otherwise — cents stored and whole units edited, a draft read from another
+ * field, a dotted key — only the committed value is one the host's edit
+ * handler is known to take.
+ */
+function draftShowsField<TRow>(
+  row: TRow,
+  key: string,
+  editValue: (row: TRow) => unknown,
+  draft: string,
+  committed: unknown
+): boolean {
+  const draftWith = (value: unknown): unknown => {
+    try {
+      return editValue({ ...row, [key]: value });
+    } catch {
+      return undefined;
+    }
+  };
+  return draftWith(committed) === draft && draftWith(undefined) !== draft;
+}
+
+/**
+ * A cell's current value as an undo would restore it, in the form an edit
+ * commits: the field at the column's key, else — for a column with no such
+ * field — its `editValue` or `sortValue`. A column whose `editValue` shows the
+ * field in another form gives that draft, read back through its `parseValue` or
+ * its editor. An empty (`null`) field stays empty.
  *
  * @public
  */
@@ -457,24 +484,28 @@ export function readCellValue<TRow>(
   row: TRow,
   column: EditHistoryControllerOptions<TRow>["columns"][number]
 ): unknown {
-  if (column.editValue) {
-    const draft = column.editValue(row);
-    if (typeof draft !== "string") return draft;
-    const { key, editable, editor, parseValue } = column;
-    try {
-      return parseColumnDraft(
-        { key, editable, editor, parseValue },
-        draft,
-        row
-      );
-    } catch {
-      // A column may refuse the text it seeds, such as an empty one. The edit
-      // still goes ahead, and its undo hands that text back.
-      return draft;
-    }
+  const { key, editable, editor, editValue, parseValue, sortValue } = column;
+  const stored = getPath(row, key);
+  if (!editValue || stored === null) {
+    return stored === undefined && sortValue ? sortValue(row) : stored;
   }
-  if (column.sortValue) return column.sortValue(row);
-  return getPath(row, column.key);
+  const draft = editValue(row);
+  if (typeof draft !== "string") return draft;
+  let committed: unknown;
+  try {
+    committed = parseColumnDraft(
+      { key, editable, editor, parseValue },
+      draft,
+      row
+    );
+  } catch {
+    // A parser that refuses the old draft must not refuse the new edit.
+    return stored;
+  }
+  return typeof stored === typeof committed &&
+    draftShowsField(row, key, editValue, draft, committed)
+    ? stored
+    : committed;
 }
 
 /**

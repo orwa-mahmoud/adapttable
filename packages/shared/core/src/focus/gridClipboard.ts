@@ -11,7 +11,7 @@ import {
   readClipboardText,
   writeClipboardText,
 } from "./clipboardRange";
-import type { GridNavSession } from "./gridNavigation";
+import { type GridNavSession, writeAdmittedEdits } from "./gridNavigation";
 import { pasteRangeEdits } from "./pasteRange";
 
 /**
@@ -107,8 +107,11 @@ export function pasteGridSelection<TRow>(
           columns: session.options.columns,
           firstRowIndex: session.firstRow(),
         });
-        count = edits.length;
-        return count > 0 ? session.options.onPaste?.(edits) : undefined;
+        if (edits.length === 0) return undefined;
+        return writeAdmittedEdits(session, edits, (admitted) => {
+          count = admitted.length;
+          return session.options.onPaste?.(admitted);
+        });
       },
       () =>
         session.say(

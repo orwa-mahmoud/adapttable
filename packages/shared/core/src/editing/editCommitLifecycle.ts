@@ -26,6 +26,19 @@ export type EditCommitValidationResult = readonly EditCommitValidationFailure[];
 type ValidationAnswer =
   EditCommitValidationResult | PromiseLike<EditCommitValidationResult>;
 
+/** The row a patch would produce, for a row rule to judge. */
+export function proposedRow<TRow>(
+  row: TRow,
+  patch: Readonly<Record<string, unknown>>,
+  applyEdit: EditCommitValidationOptions<TRow>["applyEdit"]
+): TRow {
+  return Object.entries(patch).reduce(
+    (next, [key, value]) =>
+      applyEdit ? applyEdit(next, key, value) : { ...next, [key]: value },
+    row
+  );
+}
+
 /** Validate parsed changes in order; no promise is introduced for synchronous validators. */
 export function validateEditCommit<TRow>(
   edits: readonly BatchRowEdit<TRow>[],
@@ -55,14 +68,9 @@ export function validateEditCommit<TRow>(
     const validateRow = options.validateRow;
     if (validateRow)
       checks.push(() => {
-        const proposed = Object.entries(edit.patch).reduce(
-          (next, [key, value]) =>
-            options.applyEdit
-              ? options.applyEdit(next, key, value)
-              : { ...next, [key]: value },
-          edit.row
+        const answer = validateRow(
+          proposedRow(edit.row, edit.patch, options.applyEdit)
         );
-        const answer = validateRow(proposed);
         const failure = (
           value: string | Record<string, string> | undefined
         ): EditCommitValidationResult => {

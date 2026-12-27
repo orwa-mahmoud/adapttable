@@ -118,6 +118,7 @@ function LiveCellNav<TRow>({
       rows: options.rows,
       columns: options.columns,
       firstRowIndex: options.firstRowIndex,
+      getRowId: hostProps.rowKey,
       pinOffset,
       host: hostProps,
       record,

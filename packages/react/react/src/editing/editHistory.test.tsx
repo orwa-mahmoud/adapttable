@@ -170,9 +170,12 @@ describe("readCellValue", () => {
     ).toBe("seed");
   });
 
-  it("then sortValue, then the key's path", () => {
+  it("then the key's path, then sortValue", () => {
     expect(
       readCellValue(ADA, { key: "name", header: "N", sortValue: () => 7 })
+    ).toBe("Ada");
+    expect(
+      readCellValue(ADA, { key: "computed", header: "C", sortValue: () => 7 })
     ).toBe(7);
     expect(readCellValue(ADA, { key: "budget", header: "B" })).toBe(10);
   });

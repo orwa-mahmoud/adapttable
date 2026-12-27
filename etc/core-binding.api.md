@@ -1240,13 +1240,14 @@ export function cellHighlightStyle<TStyle extends {
 }>(props: Readonly<Record<string, unknown>> | undefined, base: TStyle | undefined, selected: TStyle): TStyle | undefined;
 
 // @public
-export function cellNavigationChannels<TRow>(options: CellNavigationChannelsOptions<TRow>): Pick<GridFocusControllerOptions<TRow>, "isCoveredCell" | "onPaste" | "onFill" | "onUndo" | "onRedo">;
+export function cellNavigationChannels<TRow>(options: CellNavigationChannelsOptions<TRow>): Pick<GridFocusControllerOptions<TRow>, "isCoveredCell" | "admitEdits" | "onPaste" | "onFill" | "onUndo" | "onRedo">;
 
 // @public
 export interface CellNavigationChannelsOptions<TRow> {
     readonly columns: readonly ColumnMetadata<TRow>[];
     readonly firstRowIndex?: number;
-    readonly host: CellPasteHandlerOptions<TRow> & CellFillHandlerOptions<TRow> & {
+    readonly getRowId?: (row: TRow) => string;
+    readonly host: CellPasteHandlerOptions<TRow> & CellFillHandlerOptions<TRow> & Pick<EditingOptions<TRow>, "validateRow" | "applyEdit" | "onValidationFail"> & {
         readonly getCellSpan?: GetCellSpan<TRow>;
     };
     readonly pinOffset?: (key: string) => PinOffset | undefined;
@@ -6747,6 +6748,7 @@ export interface GridFocusController<TRow> {
 
 // @public
 export interface GridFocusControllerOptions<TRow> {
+    admitEdits?: (edits: readonly CellEdit<TRow>[]) => readonly CellEdit<TRow>[] | PromiseLike<readonly CellEdit<TRow>[]>;
     columns: readonly ColumnMetadata<TRow>[];
     columnsWindowed?: boolean;
     currentMatch?: GridCell | null;
