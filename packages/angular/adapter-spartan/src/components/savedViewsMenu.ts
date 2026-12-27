@@ -20,11 +20,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  type ElementRef,
   inject,
   Injector,
   input,
   type OnInit,
   signal,
+  viewChild,
 } from "@angular/core";
 import {
   BrnPopover,
@@ -150,6 +152,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
             style="flex-wrap: wrap"
           >
             <input
+              #nameInput
               adaptHlmInput
               data-adapttable-part="views-input"
               data-spartan-part="views-input"
@@ -208,6 +211,8 @@ export class AdaptSavedViewsMenu implements OnInit {
   );
 
   private readonly injector = inject(Injector);
+  private readonly nameInput =
+    viewChild<ElementRef<HTMLInputElement>>("nameInput");
   protected readonly popover = menuPopover();
 
   /** Open the views where the props say they are kept. */
@@ -239,5 +244,6 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected save(): void {
     this.views()?.save(this.trimmed());
     this.name.set("");
+    this.nameInput()?.nativeElement.focus();
   }
 }

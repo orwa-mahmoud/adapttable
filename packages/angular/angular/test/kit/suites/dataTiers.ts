@@ -80,6 +80,9 @@ export function dataTiersTests(
       };
     }
 
+    @Component({ template: `<button type="button">Open</button>` })
+    class LinkCell {}
+
     @Component({
       imports: [AdaptDataTable],
       template: `
@@ -100,6 +103,60 @@ export function dataTiersTests(
       });
       readonly columns = COLUMNS;
       readonly rowKey = (row: City) => row.id;
+    }
+
+    /** A server that sends its two pages one press of Load more at a time. */
+    @Component({
+      imports: [AdaptDataTable],
+      template: `
+        <adapt-data-table
+          [source]="source"
+          [columns]="columns"
+          [rowKey]="rowKey"
+          [forceMobile]="false"
+        />
+      `,
+    })
+    class LoadMoreHost {
+      readonly loading = signal(false);
+      readonly loaded = signal(2);
+      readonly source: Signal<TableSource<City>> = injectQuerySource<City>({
+        urlSync: false,
+        defaults: { limit: 2 },
+        paginationMode: "infinite",
+        query: () => ({
+          data: computed(() => ({
+            pages: [
+              {
+                rows: CITIES.slice(0, this.loaded()),
+                total: 5,
+                page: 1,
+                limit: 2,
+              },
+            ],
+            pageParams: [1],
+          })),
+          isLoading: signal(false),
+          isFetching: this.loading,
+          isFetchingNextPage: this.loading,
+          hasNextPage: computed(() => this.loaded() < 5),
+          error: signal(null),
+          fetchNextPage: () => {
+            this.loading.set(true);
+          },
+          refetch: () => undefined,
+        }),
+      });
+      readonly columns: ColumnDef<City>[] = [
+        ...COLUMNS,
+        { key: "id", cell: LinkCell },
+      ];
+      readonly rowKey = (row: City) => row.id;
+      /** The server answers with everything up to a row. */
+      answer(upTo: number): void {
+        this.loaded.set(upTo);
+        this.loading.set(false);
+      }
     }
 
     /**
@@ -283,6 +340,39 @@ export function dataTiersTests(
     });
 
     describe(`the ${kit.name} Angular table's data tiers`, () => {
+      it("keeps the focus on Load more while rows load, then on the rows", async () => {
+        const fixture = TestBed.createComponent(LoadMoreHost);
+        document.body.append(fixture.nativeElement as HTMLElement);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        const host = fixture.componentInstance;
+        const more = () => part("load-more-button") as HTMLButtonElement;
+        const load = async (upTo: number) => {
+          more().focus();
+          more().click();
+          await fixture.whenStable();
+          expect(more().disabled).toBe(true);
+          // What a browser does to a button that is disabled.
+          const elsewhere = document.createElement("button");
+          document.body.append(elsewhere);
+          elsewhere.focus();
+          elsewhere.remove();
+          expect(document.activeElement).toBe(document.body);
+          host.answer(upTo);
+          await fixture.whenStable();
+        };
+        await load(4);
+        expect(names()).toHaveLength(4);
+        expect(document.activeElement).toBe(more());
+        await load(5);
+        expect(more()).toBeNull();
+        expect(
+          part("row")!.parentElement!.lastElementChild!.contains(
+            document.activeElement
+          )
+        ).toBe(true);
+      });
+
       it("pages a cursor source that has no count", async () => {
         const { host, settle } = await mount(CursorHost);
         const shows = (name: string) =>

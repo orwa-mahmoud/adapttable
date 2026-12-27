@@ -147,6 +147,7 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
               [style]="rowStyle"
             >
               <input
+                #nameInput
                 class="form-control form-control-sm"
                 data-adapttable-part="views-input"
                 data-ng-bootstrap-part="views-input"
@@ -204,6 +205,8 @@ export class AdaptSavedViewsMenu implements OnInit {
 
   private readonly injector = inject(Injector);
   protected readonly menuOpen = signal(false);
+  private readonly nameInput =
+    viewChild<ElementRef<HTMLInputElement>>("nameInput");
   private readonly dropdown = viewChild(NgbDropdown);
   private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
   protected readonly popover = {
@@ -243,5 +246,6 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected save(): void {
     this.views()?.save(this.trimmed());
     this.name.set("");
+    this.nameInput()?.nativeElement.focus();
   }
 }

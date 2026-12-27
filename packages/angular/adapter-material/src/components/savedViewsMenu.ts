@@ -144,6 +144,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
             >
               <mat-form-field appearance="outline" subscriptSizing="dynamic"
                 ><input
+                  #nameInput
                   matInput
                   data-adapttable-part="views-input"
                   class="adapt-material-views-input"
@@ -198,6 +199,8 @@ export class AdaptSavedViewsMenu implements OnInit {
     unknown,
     ElementRef<HTMLElement>
   >("trigger", { read: ElementRef });
+  private readonly nameInput =
+    viewChild<ElementRef<HTMLInputElement>>("nameInput");
   private readonly panel = viewChild<ElementRef<HTMLElement>>("panel");
   protected readonly popover = menuPopover(
     {
@@ -239,5 +242,6 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected save(): void {
     this.views()?.save(this.trimmed());
     this.name.set("");
+    this.nameInput()?.nativeElement.focus();
   }
 }
