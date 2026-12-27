@@ -287,7 +287,7 @@ function bodyContent<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
   if (!headerAlone) {
     if (region === "skeleton" || (region === "empty" && !failed))
       return rowlessState(props);
-    if (!table.rows.value.length) return createCommentVNode();
+    if (region === "empty") return createCommentVNode();
   }
   const desktop = () => {
     const model = shell.desktop.value;

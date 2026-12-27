@@ -5,6 +5,7 @@ import {
   type PaginatedResponse,
   type QueryAggregate,
   type QuerySupport,
+  sourceCapabilities,
   type TableQueryParams,
   type TableSource,
 } from "@adapttable/core";
@@ -146,6 +147,10 @@ export function useQuerySource<
         honorsAggregates:
           Boolean(supports?.aggregates) ||
           Boolean(supports?.aggregateOperations),
+        // The groups arrive with the answer; that they will is said before it.
+        capabilities: supports?.grouping
+          ? sourceCapabilities({ total: frame.total }, supports)
+          : undefined,
         isLoading: answer.isLoading,
         isFetching: answer.isFetching,
         isFetchingNextPage: frame.isFetchingNextPage,

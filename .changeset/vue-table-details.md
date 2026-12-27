@@ -22,3 +22,5 @@
 - Development says where `defaults` go when a table has a `source`: `useServerData({ defaults })`.
 - An infinite server list keeps the rows it has loaded when the next page fails, with the error and Retry under them.
 - The pager of a cursor source offers the pages it can open and still names them all when the server counts its rows: "Page 2 of 28".
+- Rows a server sends inside its groups can be edited, selected and acted on like any other, and groups sent with counts alone are drawn.
+- A server source that supports grouping no longer says grouping is unavailable while its groups load.

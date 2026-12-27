@@ -1,3 +1,4 @@
+import { groupingIgnoredWarning } from "@adapttable/core/binding";
 import { describe, expect, it, vi } from "vitest";
 import {
   createApp,
@@ -20,6 +21,20 @@ interface Row {
 }
 
 describe("useServerData", () => {
+  it("says the server groups before its first answer", () => {
+    const scope = effectScope();
+    const grouping = (supports: UseServerDataOptions<Row>["supports"]) =>
+      scope.run(() => useServerData<Row>({ rows: [], total: 0, supports }))!
+        .value;
+    expect(
+      groupingIgnoredWarning(["team"], grouping({ grouping: true }))
+    ).toBeUndefined();
+    expect(groupingIgnoredWarning(["team"], grouping({}))).toContain(
+      "this source cannot group"
+    );
+    scope.stop();
+  });
+
   it("aborts superseded requests and forwards current callbacks without getter calls", async () => {
     const scope = effectScope();
     const requests: TableQueryInfo[] = [];
