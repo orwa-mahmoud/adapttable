@@ -212,6 +212,13 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+/* A row's action buttons stand apart. Edit controls take a line of their own. */
+.adapttable-naive
+  [data-adapttable-part="actions-cell"]
+  > :not([data-adapttable-part="row-edit-actions"])
+  + * {
+  margin-inline-start: 0.25rem;
+}
 .adapttable-naive
   [data-adapttable-part="card-value"]
   [data-adapttable-part="edit-cell-activate"] {
