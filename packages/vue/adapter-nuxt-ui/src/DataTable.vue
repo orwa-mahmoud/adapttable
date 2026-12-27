@@ -482,6 +482,13 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   align-items: center;
   gap: 0.5rem;
 }
+/* A row's action buttons stand apart. Edit controls take a line of their own. */
+.adapttable-nuxt
+  [data-adapttable-part="actions-cell"]
+  > :not([data-adapttable-part="row-edit-actions"])
+  + * {
+  margin-inline-start: 0.25rem;
+}
 .adapttable-nuxt-card [data-adapttable-part="card-detail"] {
   margin-block-start: 0.75rem;
 }

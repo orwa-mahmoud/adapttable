@@ -1,5 +1,6 @@
 import {
   type DataTableClassNames,
+  filterPanelButtonClass,
   FilterPanelChrome,
   type FilterPanelModel,
   type FilterPanelSlots,
@@ -49,9 +50,7 @@ export const WidgetFilterPanel = defineComponent(
             "data-adapttable-part": control.part,
             class: cn(
               "min-h-11 sm:min-h-9",
-              control.part === "filters-close"
-                ? names().filtersClose
-                : undefined
+              filterPanelButtonClass(control.part, names())
             ),
           },
         }),

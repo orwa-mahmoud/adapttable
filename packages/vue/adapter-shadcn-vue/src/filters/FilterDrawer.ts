@@ -47,7 +47,6 @@ export const FilterDrawer = defineComponent(
             portalTo: props.container ?? undefined,
             class: cn(
               "w-full max-w-full overflow-y-auto p-4 sm:max-w-md",
-              props.classNames.filtersDrawer,
               props.className
             ),
             overlayClass: props.classNames.filtersBackdrop,

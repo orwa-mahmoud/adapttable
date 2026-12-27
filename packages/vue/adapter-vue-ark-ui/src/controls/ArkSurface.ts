@@ -27,7 +27,6 @@ type SurfaceProps = FilterPanelSurfaceProps & {
   readonly modal: boolean;
   readonly part?: string;
   readonly backdropClassName?: string;
-  readonly drawerClassName?: string;
   readonly contentAttrs?: Attrs;
   readonly isCurrent?: () => boolean;
 };
@@ -126,7 +125,6 @@ export const ArkSurface = defineComponent(
             ? "adapttable-ark-ui-drawer-panel"
             : "adapttable-ark-ui-popover",
           props.className,
-          props.modal ? props.drawerClassName : undefined,
         ],
         onClickCapture: () => {
           reason = "done";
@@ -192,7 +190,6 @@ export const ArkSurface = defineComponent(
       "part",
       "className",
       "backdropClassName",
-      "drawerClassName",
       "contentAttrs",
       "isCurrent",
     ],

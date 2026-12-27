@@ -31,6 +31,7 @@ import {
   watch,
 } from "vue";
 
+import { sameData } from "../sameData";
 import { requireScope, useScopeActivity } from "../store";
 import { useFilterActionOwner } from "./filterActionOwner";
 
@@ -67,7 +68,14 @@ export interface FilterOptionsState {
   readonly loading: boolean;
   readonly error?: unknown;
 }
-/** A replaced loader cannot publish into its successor, and SSR starts no load. */
+/**
+ * A filter's choices, from its own list or its loader.
+ *
+ * A replaced loader cannot publish into its successor, and SSR starts no load.
+ * A filter written where its table is drawn brings a new loader with each
+ * draw: the choices already there stay while it loads again, and a load that
+ * brings the same ones changes nothing.
+ */
 export function useFilterOptions<TRow>(
   definition: MaybeRefOrGetter<FilterDef<TRow>>
 ): ComputedRef<FilterOptionsState> {
@@ -77,36 +85,48 @@ export function useFilterOptions<TRow>(
     options: [],
     loading: false,
   });
+  const show = (next: FilterOptionsState): void => {
+    if (!sameData(loaded.value, next)) loaded.value = next;
+  };
+  /** The filter whose loader has answered: loading again shows nothing. */
+  let answered: string | undefined;
   watch(
-    [() => toValue(definition).options, active],
-    ([options, enabled], _previous, cleanup) => {
+    [() => toValue(definition).options, active, () => toValue(definition).key],
+    ([options, enabled, key], _previous, cleanup) => {
       let current = true;
       cleanup(() => {
         current = false;
       });
       if (typeof options !== "function") {
-        loaded.value = {
+        answered = undefined;
+        show({
           options: Array.isArray(options) ? options : [],
           loading: false,
-        };
+        });
         return;
       }
-      loaded.value = { options: [], loading: enabled };
+      if (answered !== key) {
+        answered = undefined;
+        show({ options: [], loading: enabled });
+      }
       if (!enabled) return;
       Promise.resolve()
         .then(() => (current ? options() : []))
         .then(
           (value) => {
-            if (current) loaded.value = { options: value, loading: false };
+            if (!current) return;
+            answered = key;
+            show({ options: value, loading: false });
           },
           (error) => {
             if (!current) return;
-            loaded.value = {
+            answered = key;
+            show({
               options: [],
               loading: false,
               // Never absent: a loader that rejects with nothing failed too.
               error: error ?? new Error("The filter's options did not load."),
-            };
+            });
             devWarn(
               `async options for filter "${toValue(definition).key}" failed to load.`,
               error

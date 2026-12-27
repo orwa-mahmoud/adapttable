@@ -10,7 +10,7 @@ import {
   useTableLink,
 } from "@adapttable/vue/features";
 import { expect, vi } from "vitest";
-import { createApp, defineComponent, h } from "vue";
+import { createApp, defineComponent, h, shallowRef } from "vue";
 
 import { settle, type VueKitTable } from "./harness";
 
@@ -99,6 +99,54 @@ export function inlineLinkTests(
       expect(root.querySelectorAll("tbody [data-row-id]")).toHaveLength(5);
       expect(draws).toBeLessThan(12);
       expect(load.mock.calls.length).toBeLessThan(10);
+      app.unmount();
+      root.remove();
+    });
+
+    it("keeps a filter's choices while the page is drawn again", async () => {
+      const load = vi.fn(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        return [{ value: "Core", label: "Core team" }];
+      });
+      const seen: string[] = [];
+      const Page = defineComponent(() => {
+        const link = useTableLink<Row>();
+        const team = useFilter(link, "team");
+        const clock = shallowRef(0);
+        tick = () => {
+          clock.value += 1;
+        };
+        return () => {
+          seen.push(team.options.map((option) => option.label).join());
+          return [
+            h("output", String(clock.value)),
+            h(kit.DataTable, {
+              data: ROWS,
+              columns: [{ key: "team" }],
+              rowKey: (row: Row) => row.id,
+              features: [
+                link.feature,
+                kit.filters<Row>([
+                  // A loader of its own with each draw, as a template writes it.
+                  { key: "team", type: "select", options: () => load() },
+                ]),
+              ],
+            }),
+          ];
+        };
+      });
+      let tick = (): void => undefined;
+      const root = document.createElement("div");
+      document.body.append(root);
+      const app = createApp(Page);
+      kit.install?.(app);
+      app.mount(root);
+      await vi.waitFor(() => expect(seen.at(-1)).toBe("Core team"));
+      const from = seen.length;
+      tick();
+      await settle();
+      expect(seen.length).toBeGreaterThan(from);
+      expect(new Set(seen.slice(from))).toEqual(new Set(["Core team"]));
       app.unmount();
       root.remove();
     });

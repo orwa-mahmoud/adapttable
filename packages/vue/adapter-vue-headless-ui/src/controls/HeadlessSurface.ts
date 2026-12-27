@@ -26,7 +26,6 @@ type SurfaceProps = FilterPanelSurfaceProps & {
   readonly modal: boolean;
   readonly part?: string;
   readonly backdropClassName?: string;
-  readonly drawerClassName?: string;
   readonly contentAttrs?: Attrs;
   readonly isCurrent?: () => boolean;
 };
@@ -127,7 +126,6 @@ export const HeadlessSurface = defineComponent(
             "at-headless-surface",
             props.modal ? "at-headless-drawer-panel" : "at-headless-popover",
             props.className,
-            props.modal ? props.drawerClassName : undefined,
           ],
           onClickCapture: () => {
             reason = "done";
@@ -197,7 +195,6 @@ export const HeadlessSurface = defineComponent(
       "part",
       "className",
       "backdropClassName",
-      "drawerClassName",
       "contentAttrs",
       "isCurrent",
     ],

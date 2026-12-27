@@ -28,7 +28,7 @@ import type { StaticTableFeature } from "../features/tableFeature";
 import { useFilterOptions } from "../filters/filterModels";
 import { useSearchInput } from "../searchInput";
 import { useScopeActivity } from "../store";
-import { useLinkedControl, useSettledOptions } from "./linkedControl";
+import { useLinkedControl } from "./linkedControl";
 
 export type {
   FilterControl,
@@ -122,7 +122,7 @@ export function useFilter<TRow>(link: TableLink<TRow>, key: string) {
         type: "select",
       }
   );
-  const loaded = useSettledOptions(useFilterOptions(definition));
+  const loaded = useFilterOptions(definition);
   const range = computed((): FilterControl["range"] => {
     const bounds = control.value.range;
     return (

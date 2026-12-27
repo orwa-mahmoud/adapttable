@@ -24,7 +24,6 @@ type SurfaceProps = FilterPanelSurfaceProps & {
   readonly modal: boolean;
   readonly part?: string;
   readonly backdropClassName?: string;
-  readonly drawerClassName?: string;
   readonly contentAttrs?: Attrs;
   readonly isCurrent?: () => boolean;
 };
@@ -86,7 +85,6 @@ export const RekaSurface = defineComponent(
           "at-reka-surface",
           props.modal ? "at-reka-drawer-panel" : "at-reka-popover",
           props.className,
-          props.modal ? props.drawerClassName : undefined,
         ],
         onEscapeKeyDown: () => {
           reason = "escape";
@@ -197,7 +195,6 @@ export const RekaSurface = defineComponent(
       "part",
       "className",
       "backdropClassName",
-      "drawerClassName",
       "contentAttrs",
       "isCurrent",
     ],

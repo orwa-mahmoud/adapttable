@@ -2,6 +2,7 @@
 import { ACTIONS_COLUMN_KEY, type RowAction } from "@adapttable/core";
 import {
   coreRowActions,
+  resolveDisabledReason,
   withRowMutationActions,
 } from "@adapttable/core/binding";
 import type {
@@ -46,6 +47,14 @@ function useRowActions<TRow>(context: FeatureMountContext<TRow>): void {
   const invokeHost = (key: string, row: TRow): unknown => {
     if (disposed || !context.active.value) return;
     const current = options.value.rowActions?.find((item) => item.key === key);
+    // A confirmation may be answered after the host declared the action anew:
+    // it runs as it is declared now, if it still may.
+    if (
+      current?.isHidden?.(row) === true ||
+      current?.isDisabled?.(row) === true ||
+      resolveDisabledReason(current?.disabledReason?.(row)) !== undefined
+    )
+      return;
     return current?.onClick?.(row);
   };
   // The declared actions alone: the options object is rebuilt with the data.
@@ -95,13 +104,6 @@ export function rowActions<TRow>(
   return {
     id: base.id,
     labels: base.labels,
-    dependencies: [
-      actions,
-      handlers?.onAddRow,
-      handlers?.onDuplicateRow,
-      handlers?.onDeleteRow,
-      handlers?.confirmDeleteRow,
-    ],
     apply: (input) => ({ ...base.apply?.(input), rowActionControls }),
     mount: useRowActions,
   };

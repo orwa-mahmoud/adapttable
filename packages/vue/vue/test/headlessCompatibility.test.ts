@@ -696,12 +696,11 @@ describe("current commands and boundaries", () => {
       columnLayout(),
       rowActions<Row>([{ key: "open", label: "Open", onClick: latest }]),
     ];
+    // The same action declared anew, as a template does on each draw: a
+    // confirmation asked before it runs the action as it is declared now.
     click?.(required(rows[1]));
-    expect(latest).not.toHaveBeenCalled();
-    test.table.state
-      .get(rowActionsModelKey<Row>())
-      .value?.rowActions?.[0]?.onClick?.(required(rows[1]));
-    expect(latest).toHaveBeenCalledWith(required(rows[1]));
+    expect(old).toHaveBeenCalledTimes(1);
+    expect(latest).toHaveBeenCalledExactlyOnceWith(required(rows[1]));
     expect(
       test.table.runtime.view()?.actions?.row.map((action) => action.key)
     ).toEqual(["open"]);
