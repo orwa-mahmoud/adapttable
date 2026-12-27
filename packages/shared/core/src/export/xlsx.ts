@@ -16,9 +16,9 @@
  * of exporting to a spreadsheet rather than a CSV.
  */
 
-import { isDateOnly, wallClockMs } from "./dateText";
+import { dateCellText, isDateOnly, wallClockMs } from "./dateText";
 import type { ExportTable, ExportWriter } from "./exportWriter";
-import { columnLetter, safeSheetName, safeText } from "./sheetText";
+import { columnLetter, firstUnits, safeSheetName, safeText } from "./sheetText";
 import { buildZip, deflateRaw, utf8, type ZipEntry } from "./zip";
 
 export type { ExportWriter };
@@ -46,6 +46,15 @@ const STYLE = {
 const EXCEL_EPOCH_MS = /* @__PURE__ */ Date.UTC(1899, 11, 30);
 
 /**
+ * The first moment a serial names in every spreadsheet: Excel counts a 29
+ * February 1900 that never was, and has no serial at all before 1900.
+ */
+const FIRST_SERIAL_MS = /* @__PURE__ */ Date.UTC(1900, 2, 1);
+
+/** The most characters one Excel cell holds; a longer one breaks the file. */
+const MAX_CELL_TEXT = 32_767;
+
+/**
  * Excel serial: days (and a fraction) since 1899-12-30. A serial carries no
  * time zone, so it is the wall clock a reader sees, not the UTC instant.
  */
@@ -71,14 +80,15 @@ function styleAttr(style: number): string {
  *
  * Dates stay dates: a `Date` becomes an Excel serial with a date or
  * datetime number format, so a spreadsheet can sort and filter the column
- * instead of reading a string that looks like one.
+ * instead of reading a string that looks like one. A day before March 1900,
+ * which has no serial of its own, is written as its text.
  */
 function cellXml(
   ref: string,
   value: unknown,
   style: number = STYLE.default
 ): string {
-  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+  if (value instanceof Date && wallClockMs(value) >= FIRST_SERIAL_MS) {
     const dateStyle = isDateOnly(value) ? STYLE.date : STYLE.datetime;
     return `<c r="${ref}"${styleAttr(dateStyle)}><v>${excelSerial(value)}</v></c>`;
   }
@@ -88,11 +98,19 @@ function cellXml(
   if (typeof value === "boolean") {
     return `<c r="${ref}"${styleAttr(style)} t="b"><v>${value ? 1 : 0}</v></c>`;
   }
-  const text = typeof value === "string" ? value : "";
+  const text = cellString(value);
   if (text === "") return `<c r="${ref}"${styleAttr(style)}/>`;
   return `<c r="${ref}"${styleAttr(style)} t="inlineStr"><is><t xml:space="preserve">${xml(
-    safeText(text)
+    firstUnits(safeText(text), MAX_CELL_TEXT)
   )}</t></is></c>`;
+}
+
+/** The text of a value that has no type of its own in a sheet. */
+function cellString(value: unknown): string {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return dateCellText(value);
+  }
+  return typeof value === "string" ? value : "";
 }
 
 /** How many characters a written value takes, so its column can show it. */
@@ -162,10 +180,11 @@ function sheetXml(table: ExportTable): string {
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
     '<sheetPr><outlinePr summaryBelow="0"/></sheetPr>' +
-    `<sheetFormatPr defaultRowHeight="15" outlineLevelRow="${String(maxLevel)}"/>` +
+    // The format fixes this order: views, then row format, then columns.
     '<sheetViews><sheetView workbookViewId="0">' +
     '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' +
     "</sheetView></sheetViews>" +
+    `<sheetFormatPr defaultRowHeight="15" outlineLevelRow="${String(maxLevel)}"/>` +
     colsXml(table) +
     `<sheetData>${lines.join("")}</sheetData>` +
     "</worksheet>"
