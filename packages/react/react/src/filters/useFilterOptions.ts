@@ -32,7 +32,8 @@ const EMPTY: readonly FilterOption[] = [];
  * @public
  */
 export function useFilterOptions<TRow>(
-  def: Pick<FilterDef<TRow>, "key" | "options">
+  def: Pick<FilterDef<TRow>, "key" | "options"> &
+    Partial<Pick<FilterDef<TRow>, "type">>
 ): ResolvedFilterOptions {
   const source = def.options;
   const isLoader = typeof source === "function";
