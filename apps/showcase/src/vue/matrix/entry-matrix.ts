@@ -16,6 +16,7 @@ import { createApp, h } from "vue";
 import { resolveMatrixRoute } from "../../matrix/content";
 import { SHOWCASE_PRESENTATION } from "./data";
 import { activateKitStyles } from "./kitStyles";
+import { loadBody } from "./loadBody";
 import { loadVueShowcaseKit } from "./loadKit";
 import MatrixPage from "./MatrixPage.vue";
 import { SHOWCASE_KIT } from "./showcaseKit";
@@ -38,7 +39,10 @@ if (!route) {
   );
 }
 
-const { kit } = await loadVueShowcaseKit(route.adapter.key);
+const [{ kit }, body] = await Promise.all([
+  loadVueShowcaseKit(route.adapter.key),
+  loadBody(route.feature?.slug),
+]);
 
 const dark = (() => {
   try {
@@ -49,7 +53,7 @@ const dark = (() => {
   }
 })();
 
-const app = createApp({ render: () => h(MatrixPage, { route }) });
+const app = createApp({ render: () => h(MatrixPage, { route, body }) });
 app.provide(SHOWCASE_KIT, kit);
 activateKitStyles(kit.key);
 kit.install?.(app, {

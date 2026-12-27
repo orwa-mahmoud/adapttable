@@ -41,28 +41,6 @@ import {
   listenForNotices,
   noticeStyle,
 } from "../../shared/demoNotice";
-import AccessibilityBody from "./bodies/AccessibilityBody.vue";
-import AggregationBody from "./bodies/AggregationBody.vue";
-import AiBody from "./bodies/AiBody.vue";
-import ColumnGroupsBody from "./bodies/ColumnGroupsBody.vue";
-import ColumnsBody from "./bodies/ColumnsBody.vue";
-import EditingBody from "./bodies/EditingBody.vue";
-import ExportBody from "./bodies/ExportBody.vue";
-import FilteringBody from "./bodies/FilteringBody.vue";
-import FormulasBody from "./bodies/FormulasBody.vue";
-import GroupingBody from "./bodies/GroupingBody.vue";
-import LandingTable from "./bodies/LandingTable.vue";
-import MobileCardsBody from "./bodies/MobileCardsBody.vue";
-import NestedTablesBody from "./bodies/NestedTablesBody.vue";
-import PivotBody from "./bodies/PivotBody.vue";
-import RealtimeBody from "./bodies/RealtimeBody.vue";
-import RowReorderingBody from "./bodies/RowReorderingBody.vue";
-import RowsBody from "./bodies/RowsBody.vue";
-import RtlBody from "./bodies/RtlBody.vue";
-import SavedViewsBody from "./bodies/SavedViewsBody.vue";
-import ScaleBody from "./bodies/ScaleBody.vue";
-import SelectionBody from "./bodies/SelectionBody.vue";
-import TreeBody from "./bodies/TreeBody.vue";
 import { SHOWCASE_PRESENTATION } from "./data";
 import InstallPlate from "./InstallPlate.vue";
 import MoreExamples from "./MoreExamples.vue";
@@ -71,32 +49,11 @@ import { useShowcaseKit } from "./showcaseKit";
 import ShowcaseNav from "./ShowcaseNav.vue";
 import ShowcaseWordmark from "./ShowcaseWordmark.vue";
 
-/** Feature slug to the demo that page shows. */
-const FEATURE_BODIES: Readonly<Record<string, Component>> = {
-  ai: AiBody,
-  columns: ColumnsBody,
-  aggregation: AggregationBody,
-  pivot: PivotBody,
-  formulas: FormulasBody,
-  rtl: RtlBody,
-  realtime: RealtimeBody,
-  accessibility: AccessibilityBody,
-  filtering: FilteringBody,
-  selection: SelectionBody,
-  "row-reordering": RowReorderingBody,
-  editing: EditingBody,
-  grouping: GroupingBody,
-  export: ExportBody,
-  scale: ScaleBody,
-  "mobile-cards": MobileCardsBody,
-  "saved-views": SavedViewsBody,
-  tree: TreeBody,
-  "nested-tables": NestedTablesBody,
-  rows: RowsBody,
-  "column-groups": ColumnGroupsBody,
-};
-
-const props = defineProps<{ route: MatrixRoute }>();
+const props = defineProps<{
+  route: MatrixRoute;
+  /** The demo under the seam, loaded by the entry before the page mounts. */
+  body: Component;
+}>();
 
 const kit = useShowcaseKit();
 const adapter = props.route.adapter;
@@ -146,12 +103,6 @@ const code = feature
   ? fill(snippetFor(feature, adapter, props.route.framework))
   : "";
 const note = feature ? feature.notes[adapter.key] : undefined;
-const body: Component = (() => {
-  if (!feature) return LandingTable;
-  const found = FEATURE_BODIES[feature.slug];
-  if (!found) throw new Error(`No Vue demo body for feature "${feature.slug}"`);
-  return found;
-})();
 
 try {
   window.localStorage.setItem(FRAMEWORK_STORAGE_KEY, "vue");

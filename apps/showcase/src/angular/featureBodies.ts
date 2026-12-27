@@ -215,7 +215,6 @@ import {
   withScaleBudget,
 } from "../shared/scaleScenario";
 import { TREE_HINTS, TREE_URL_KEY } from "../shared/treeScenario";
-import { AiBody } from "./aiBody";
 import {
   applyPersonEdit,
   currentDataLocale,
@@ -2233,8 +2232,6 @@ class AccessibilityBody {
 
 /** Feature slug to the demo that page shows. */
 export const FEATURE_BODIES: Readonly<Record<string, Type<unknown>>> = {
-  ai: AiBody,
-  "agent-approval": AiBody,
   columns: ColumnsBody,
   aggregation: AggregationBody,
   pivot: PivotBody,
