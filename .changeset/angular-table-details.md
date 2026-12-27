@@ -1,0 +1,9 @@
+---
+"@adapttable/angular": patch
+---
+
+- With `fitColumns()`, the expand, reorder, selection and actions columns take the width their controls need, so none covers another. The buttons of the Actions column stand apart.
+- Select all on a grouped table selects every row it shows, and `selection({ getId })` marks rows, cards and group checkboxes by the same ids.
+- The side panel speaks the language of the UI library, and two tables on a page each tie their tabs to their own panel.
+- A server render opens no `injectRowPatchStream` connection.
+- Development says where `defaults` go when a table has a `source`, and names the filters whose `"auto"` choices it cannot derive.

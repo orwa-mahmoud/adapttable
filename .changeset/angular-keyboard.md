@@ -11,4 +11,4 @@
 "@adapttable/taiga-ui": patch
 ---
 
-The focus stays in the table when Undo, Redo, Clear all, Save view or Load more disables its own button.
+The focus stays where the reader works: in the pager on the last and first page, on a pinned row, on what "Show more" reveals, and beside Undo, Redo, Print, Export, "Clear all", "Load more", saved views and filter conditions once they are done.
