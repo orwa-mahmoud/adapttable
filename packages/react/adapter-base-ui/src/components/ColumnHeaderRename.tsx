@@ -34,12 +34,10 @@ function IconButton({
 const ROW = { display: "inline-flex", alignItems: "center", gap: 4 } as const;
 
 const LOOK: KitHeaderRenameLook = {
-  // The button, the caption and the announcer sit in the header's own flow,
-  // the button first.
+  // The caption, the button and the announcer sit in the header's own flow.
   root: { display: "contents" },
   form: ROW,
   actions: { display: "flex", gap: "0.25rem" },
-  buttonFirst: true,
 };
 
 const useLook = (): KitHeaderRenameLook => LOOK;

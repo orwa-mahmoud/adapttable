@@ -183,6 +183,7 @@ const SORT_BUTTON: CSSProperties = {
   padding: 0,
   display: "inline-flex",
   alignItems: "center",
+  gap: "0.25rem",
 };
 
 const SORT_INDEX: CSSProperties = {
@@ -222,7 +223,6 @@ function SortLabel({
           data-sort-index={index}
           size="1"
           weight="bold"
-          ml="1"
           style={SORT_INDEX}
         >
           {index}

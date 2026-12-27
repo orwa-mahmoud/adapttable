@@ -274,7 +274,7 @@ export const RenameField = /* @__PURE__ */ renameFieldOf(false);
 const noop = (): void => undefined;
 
 /** antd's own panel padding goes: the menu's panel brings its spacing. */
-const NO_PADDING = { content: { padding: 0 } } as const;
+const NO_PADDING = { container: { padding: 0 } } as const;
 
 /**
  * antd's popover under its trigger's end edge, mirrored in a right-to-left
@@ -284,10 +284,11 @@ const NO_PADDING = { content: { padding: 0 } } as const;
 export function panelPopover(
   flips: boolean
 ): (props: Readonly<KitPopoverProps>) => ReactElement {
-  const overflow: { readonly adjustX: 1; readonly adjustY: 0 | 1 } = {
-    adjustX: 1,
-    adjustY: flips ? 1 : 0,
-  };
+  // A trigger in the middle of a phone has no room on either side for the
+  // panel, so it also slides back inside the window.
+  const align = {
+    overflow: { adjustX: 1, adjustY: flips ? 1 : 0, shiftX: true },
+  } as const;
   return function Popover({
     trigger,
     children,
@@ -304,7 +305,7 @@ export function panelPopover(
         open={open}
         onOpenChange={onOpenChange}
         placement={dir === "rtl" ? "bottomLeft" : "bottomRight"}
-        autoAdjustOverflow={overflow}
+        align={align}
         content={
           <dialog
             ref={panelRef}
