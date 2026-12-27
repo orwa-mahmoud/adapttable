@@ -98,6 +98,7 @@ import {
   tableFeaturesOf,
 } from "./featureHost";
 import { createFeatureState, type FeatureState } from "./featureState";
+import { keepingPagerFocus } from "./focus/pagerFocus";
 import { withRailRoom } from "./layout/railRoom";
 import type { SearchField } from "./searchContracts";
 import { createSearchField } from "./searchInput";
@@ -657,6 +658,9 @@ function dataTableWith<TRow>(
     loadMore,
     injector
   );
+  const goToPage = keepingPagerFocus((page) => {
+    source().setPage(page);
+  }, injector);
   const statusAnnouncement = trackTableStatus(
     source,
     labels,
@@ -769,7 +773,7 @@ function dataTableWith<TRow>(
         total: current.total,
         fromIndex,
         toIndex,
-        onPageChange: (page) => current.setPage(page),
+        onPageChange: goToPage,
         onLimitChange: (limit) => current.setLimit(limit),
       };
     }),
