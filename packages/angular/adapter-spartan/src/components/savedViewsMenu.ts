@@ -29,13 +29,12 @@ import {
   viewChild,
 } from "@angular/core";
 import {
-  BrnPopover,
   BrnPopoverContent,
   BrnPopoverTrigger,
 } from "@spartan-ng/brain/popover";
 
 import { HlmButton, HlmInput, HlmSeparator } from "../helm/controls";
-import { HlmPopoverLabel } from "../helm/popover";
+import { HlmPopover, HlmPopoverLabel } from "../helm/popover";
 import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
 
 /**
@@ -47,7 +46,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
   imports: [
     AdaptComposingKeys,
     AdaptFieldEscape,
-    BrnPopover,
+    HlmPopover,
     HlmPopoverLabel,
     BrnPopoverContent,
     BrnPopoverTrigger,
@@ -68,7 +67,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
   template: `
     @let l = props().labels;
     <div
-      brnPopover
+      adaptHlmPopover
       [align]="'end'"
       [adaptHlmPopoverLabel]="l.savedViews"
       [state]="popover.open() ? 'open' : 'closed'"

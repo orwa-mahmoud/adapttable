@@ -1239,6 +1239,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     read: {
       readonly source: Signal<TableSource<TRow>>;
       readonly rows: Signal<readonly TRow[]>;
+      readonly tree: Signal<TableTree<TRow> | undefined>;
     },
     labels: Signal<TableLabels | undefined>
   ): RowSelection | undefined {
@@ -1548,6 +1549,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         return model ? this.groupedSource(read, model) : read;
       })
     );
+    // The tree is made over the table, so the selection and
+    // the table read it through a signal.
+    const treeRef = resources.use("tree-ref", [], () =>
+      signal<Signal<TableTree<TRow> | undefined> | undefined>(undefined)
+    );
     const bulk = bulkActionsOf(featureOptions.bulkActions);
     const selection = this.rowSelection(
       featureOptions.selectable === true || bulk !== undefined
@@ -1555,7 +1561,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         : undefined,
       resources,
       liveOptions,
-      { source, rows: computed(() => viewSource().rows) },
+      {
+        source,
+        rows: computed(() => viewSource().rows),
+        tree: computed(() => treeRef()?.()),
+      },
       labels
     );
     const selectionRef = resources.use("selection-ref", [], () =>
@@ -1571,10 +1581,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
     this.noticeUnreadAddress(resources);
     this.noticeUnappliedLayout(resources, () => layoutRef() !== undefined);
-    // The tree is made over the table, so the table reads it through a signal.
-    const treeRef = resources.use("tree-ref", [], () =>
-      signal<Signal<TableTree<TRow> | undefined> | undefined>(undefined)
-    );
     const searchRef = resources.use("search-ref", [], () =>
       signal<SearchField | undefined>(undefined)
     );

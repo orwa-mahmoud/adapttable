@@ -1,7 +1,7 @@
 <ng-template #launcherContent>
   <span data-adapttable-part="assistant-launcher-mark" [style]="launcherMark"
     ><adapt-speaker-mark [avatar]="props().avatars?.assistant" />
-    @if (props().approval) {
+    @if (approval()) {
       <span
         data-adapttable-part="assistant-launcher-waiting"
         aria-hidden="true"
@@ -13,7 +13,7 @@
 </ng-template>
 <ng-template #modalContent>
   @if (modalReview(); as review) {
-    @if (props().approval; as pending) {
+    @if (approval(); as pending) {
       <div data-adapttable-part="assistant-approval-modal-content">
         <adapt-approval-review-chrome
           [review]="review"
@@ -237,7 +237,7 @@
           }
         }
       }
-      @if (props().approval && !widgetApproval()) {
+      @if (approval() && !widgetApproval()) {
         <p
           data-adapttable-part="assistant-approval-elsewhere"
           style="margin: 0"
