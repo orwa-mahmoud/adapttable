@@ -69,6 +69,7 @@ import {
 } from "../grouping/GroupMoreButton";
 import { useOpenForQuestion } from "../hooks/useOpenForQuestion";
 import { ExpandChevron } from "../icons";
+import { keepFocusOnRedrawn } from "../overlays/keepFocusNear";
 import { returnFocus } from "../overlays/restoreFocus";
 import {
   RowReorderButtonsChrome,
@@ -382,7 +383,10 @@ export function createColumnGroupToggle(
         aria-expanded={expanded}
         aria-label={label}
         className={className}
-        onClick={onClick}
+        onClick={() => {
+          keepFocusOnRedrawn("column-group-toggle");
+          onClick();
+        }}
       >
         <PressArea>
           <ExpandChevron open={expanded} />
