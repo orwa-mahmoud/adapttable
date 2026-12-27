@@ -28,6 +28,7 @@ import type { StaticTableFeature } from "../features/tableFeature";
 import { useFilterOptions } from "../filters/filterModels";
 import { useSearchInput } from "../searchInput";
 import { useScopeActivity } from "../store";
+import { useLinkedControl, useSettledOptions } from "./linkedControl";
 
 export type {
   FilterControl,
@@ -110,7 +111,8 @@ export function useTableLink<TRow>(): TableLink<TRow> & {
  */
 export function useFilter<TRow>(link: TableLink<TRow>, key: string) {
   const { view, change } = useLinkedView(link);
-  const control = computed(() => filterControlOf(view.value, key));
+  const latest = () => filterControlOf(view.value, key);
+  const control = useLinkedControl(latest);
   // The table keeps an async list as its loader, memoized per table, so the
   // list is read the way the Filters popover reads it: the loader runs once.
   const definition = computed<FilterDef>(
@@ -120,14 +122,14 @@ export function useFilter<TRow>(link: TableLink<TRow>, key: string) {
         type: "select",
       }
   );
-  const loaded = useFilterOptions(definition);
+  const loaded = useSettledOptions(useFilterOptions(definition));
   const range = computed((): FilterControl["range"] => {
     const bounds = control.value.range;
     return (
       bounds && {
         ...bounds,
-        setStart: (value) => change(() => bounds.setStart(value)),
-        setEnd: (value) => change(() => bounds.setEnd(value)),
+        setStart: (value) => change(() => latest().range?.setStart(value)),
+        setEnd: (value) => change(() => latest().range?.setEnd(value)),
       }
     );
   });
@@ -159,16 +161,16 @@ export function useFilter<TRow>(link: TableLink<TRow>, key: string) {
       return control.value.value;
     },
     set value(next: FilterControl["value"]) {
-      change(() => control.value.set(next));
+      change(() => latest().set(next));
     },
     get active() {
       return control.value.active;
     },
     set(value: FilterControl["value"]) {
-      change(() => control.value.set(value));
+      change(() => latest().set(value));
     },
     clear() {
-      change(() => control.value.clear());
+      change(() => latest().clear());
     },
     get range() {
       return range.value;
@@ -188,7 +190,8 @@ export function useFilter<TRow>(link: TableLink<TRow>, key: string) {
  */
 export function usePagination<TRow>(link: TableLink<TRow>) {
   const { view, change } = useLinkedView(link);
-  const control = computed(() => paginationControlOf(view.value));
+  const latest = () => paginationControlOf(view.value);
+  const control = useLinkedControl(latest);
   return reactive({
     get ready() {
       return control.value.ready;
@@ -197,7 +200,7 @@ export function usePagination<TRow>(link: TableLink<TRow>) {
       return control.value.page;
     },
     set page(next: number) {
-      change(() => control.value.onPageChange(next));
+      change(() => latest().onPageChange(next));
     },
     get totalPages() {
       return control.value.totalPages;
@@ -206,7 +209,7 @@ export function usePagination<TRow>(link: TableLink<TRow>) {
       return control.value.limit;
     },
     set limit(next: number) {
-      change(() => control.value.onLimitChange(next));
+      change(() => latest().onLimitChange(next));
     },
     get defaultLimit() {
       return control.value.defaultLimit;
@@ -224,10 +227,10 @@ export function usePagination<TRow>(link: TableLink<TRow>) {
       return control.value.toIndex;
     },
     onPageChange(page: number) {
-      change(() => control.value.onPageChange(page));
+      change(() => latest().onPageChange(page));
     },
     onLimitChange(limit: number) {
-      change(() => control.value.onLimitChange(limit));
+      change(() => latest().onLimitChange(limit));
     },
   });
 }
@@ -241,7 +244,8 @@ export function usePagination<TRow>(link: TableLink<TRow>) {
  */
 export function useSort<TRow>(link: TableLink<TRow>) {
   const { view, change } = useLinkedView(link);
-  const control = computed(() => sortControlOf(view.value));
+  const latest = () => sortControlOf(view.value);
+  const control = useLinkedControl(latest);
   return reactive({
     get ready() {
       return control.value.ready;
@@ -253,19 +257,19 @@ export function useSort<TRow>(link: TableLink<TRow>) {
       return control.value.value;
     },
     set value(next: SortControl["value"]) {
-      change(() => control.value.set(next, control.value.direction));
+      change(() => latest().set(next, latest().direction));
     },
     get direction() {
       return control.value.direction;
     },
     set(key: string | undefined, direction?: SortDirection) {
-      change(() => control.value.set(key, direction));
+      change(() => latest().set(key, direction));
     },
     toggleDirection() {
-      change(() => control.value.toggleDirection());
+      change(() => latest().toggleDirection());
     },
     clear() {
-      change(() => control.value.clear());
+      change(() => latest().clear());
     },
   });
 }
@@ -293,11 +297,12 @@ export function useSearch<TRow>(
   options: UseSearchOptions = {}
 ) {
   const { view, change } = useLinkedView(link);
-  const control = computed(() => searchControlOf(view.value));
+  const latest = () => searchControlOf(view.value);
+  const control = useLinkedControl(latest);
   const active = useScopeActivity();
   const input = useSearchInput({
     committed: () => control.value.value,
-    setSearch: (term) => change(() => control.value.set(term)),
+    setSearch: (term) => change(() => latest().set(term)),
     delayMs: () => options.debounceMs ?? SEARCH_DEBOUNCE_MS,
     active: () => active.value,
   });
@@ -329,7 +334,8 @@ export function useSearch<TRow>(
  */
 export function useViews<TRow>(link: TableLink<TRow>) {
   const { view, change } = useLinkedView(link);
-  const control = computed(() => viewsControlOf(view.value));
+  const latest = () => viewsControlOf(view.value);
+  const control = useLinkedControl(latest);
   return reactive({
     get ready() {
       return control.value.ready;
@@ -341,16 +347,16 @@ export function useViews<TRow>(link: TableLink<TRow>) {
       return control.value.mode;
     },
     set mode(key: string) {
-      change(() => control.value.setMode(key));
+      change(() => latest().setMode(key));
     },
     setMode(key: string) {
-      change(() => control.value.setMode(key));
+      change(() => latest().setMode(key));
     },
     get activeRowId() {
       return control.value.activeRowId;
     },
     setActiveRow(id: string | undefined) {
-      change(() => control.value.setActiveRow(id));
+      change(() => latest().setActiveRow(id));
     },
   });
 }
