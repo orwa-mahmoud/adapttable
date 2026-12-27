@@ -24,6 +24,7 @@ import {
   shallowReadonly,
   type ShallowRef,
   shallowRef,
+  toValue,
 } from "vue";
 
 import { type TableFeatureState } from "./featureState";
@@ -79,6 +80,8 @@ export function useFeatureLifecycle<TRow>(options: {
   // fresh host, and nothing it registered needs releasing.
   let registered = new Map<string, Registered<TRow>>();
   let composed: readonly ComposedFeature<TRow>[] = [];
+  /** The same list, for a mounted feature that reads its declaration. */
+  const declared = shallowRef(composed);
   let disposed = false;
   const { syncOptions, ...context } = options;
   const contextFor = (
@@ -92,7 +95,11 @@ export function useFeatureLifecycle<TRow>(options: {
     },
     source: options.source ?? options.table.source,
     featureHost: options.featureHost ?? host,
-    feature: latest,
+    feature: () => {
+      // Tracked, so what a feature computes from its declaration follows it.
+      toValue(declared);
+      return latest();
+    },
     state,
     scope,
     flush: (run) => {
@@ -177,6 +184,7 @@ export function useFeatureLifecycle<TRow>(options: {
       );
     registered = next;
     composed = resolved;
+    declared.value = resolved;
     if (sameRegistrations) return;
     host.value = projectFeatureHosts(
       resolved.flatMap((declaration) => {

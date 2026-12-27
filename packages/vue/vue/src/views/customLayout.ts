@@ -177,6 +177,8 @@ export function useCustomLayout<TRow>(input: {
       const own = new ResizeObserver(measure);
       own.observe(node);
       observer = own;
+      // A mode replaced in the same patch was watched before this observer.
+      watchFirstItem();
       cleanup(() => {
         own.disconnect();
         observer = undefined;
