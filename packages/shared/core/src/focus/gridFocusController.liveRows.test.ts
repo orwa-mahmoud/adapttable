@@ -206,3 +206,44 @@ it("keeps every chosen row when a sort moves them among themselves", () => {
     head: at(1),
   });
 });
+
+it("goes on with a drag while only the values change, and ends it when the rows do", () => {
+  const { controller, update } = grid([row("a"), row("b"), row("c")]);
+  controller.pressCell(at(0), {});
+  update([row("a"), row("b"), row("c")]);
+  controller.enterCell(at(1));
+  const dragged = { anchor: at(0), head: at(1) };
+  expect(controller.getSnapshot().range).toEqual(dragged);
+  update([row("a"), row("c"), row("b")]);
+  const before = controller.getSnapshot().range;
+  controller.enterCell(at(2));
+  expect(controller.getSnapshot().range).toBe(before);
+});
+
+it("leaves the selection for a cell the focus goes to by itself", () => {
+  const { controller } = grid([row("a"), row("b"), row("c")]);
+  controller.selectRange({ anchor: at(0), head: at(1) });
+  controller.trackFocus(at(1));
+  expect(controller.getSnapshot().range).toEqual({
+    anchor: at(0),
+    head: at(1),
+  });
+  controller.trackFocus(at(2));
+  expect(controller.getSnapshot().range).toEqual(single(2));
+});
+
+it("moves to its own row, not to a row of a table inside it", () => {
+  const cells = (rows: number[], inner = "") =>
+    rows
+      .map((n) => `<i tabindex="0" ${GRID_CELL_ATTR}="${n}:0"></i>`)
+      .join(inner);
+  document.body.innerHTML = `<div data-adapttable-part="root"><section>${cells(
+    [0, 1],
+    `<div data-adapttable-part="root">${cells([0, 1])}</div>`
+  )}</section></div>`;
+  const { controller } = grid([row("a"), row("b")]);
+  controller.attach(document.querySelector("section"));
+  controller.focusCell(at(1));
+  controller.syncFocus();
+  expect(document.activeElement?.parentElement?.tagName).toBe("SECTION");
+});

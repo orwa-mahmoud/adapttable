@@ -23,3 +23,8 @@ Rows and cells:
   a column that is gone is no longer read out.
 - A date and time editor opens on what an API sends, `2026-08-13T14:05:00Z` or a
   day alone, instead of empty.
+- Ctrl+V and the arrow keys stay in the table they are pressed in, also with a
+  table nested in a row, and a copy after Tab is of the cell now focused.
+- Merged cells copy as one, and a paste or a fill writes nothing into the cells
+  under them.
+- Selecting, filling and resizing by drag go on while live data updates values.
