@@ -149,6 +149,7 @@ it("goes on from a cell whose own link took the focus", async () => {
     app.unmount();
     root.remove();
   });
+  await nextTick();
   root.querySelectorAll("a")[1]!.focus();
   await nextTick();
   expect([...root.querySelectorAll("td")].map((cell) => cell.tabIndex)).toEqual(
