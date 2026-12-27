@@ -191,6 +191,7 @@ import type {
 } from "../filters/tableFilters";
 import { onBrowser } from "../hooks/platform";
 import { staggerMounted } from "../motion/mountStagger";
+import { selectionIdOf } from "../selection/selectionId";
 import { boxLoadMore } from "./boxLoadMore";
 import {
   createdInBrowser,
@@ -2548,11 +2549,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         features,
         FEATURE_IMPLEMENTATIONS.selectionCheckbox
       ),
-      selectionRowId: (row) => {
-        const getId = liveOptions().selectionGetId as
-          ((row: TRow) => string) | undefined;
-        return (getId ?? this.rowKey())(row);
-      },
+      selectionRowId: (row) => selectionIdOf(liveOptions(), this.rowKey())(row),
       grid,
       findBar,
       commandPalette,

@@ -110,6 +110,7 @@ import type { RowEditActionsProps } from "../editing/rowEditGate";
 import { rowIsDirty } from "../editing/rowEditingHelpers";
 import type { TableGrouping } from "../grouping/tableGrouping";
 import type { RowReorderState } from "../rows/rowReorder";
+import { selectionIdOf } from "../selection/selectionId";
 import { frontendRowModelOf } from "../source/rowModel";
 import type { TableRowDetail } from "../tree/tableRowDetail";
 import type { TableTree } from "../tree/tableTree";
@@ -927,6 +928,24 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
     density: density(),
     labels: labels(),
   }));
+  // A group's box ticks its rows by the ids the selection holds.
+  const groupSlots = computed((): readonly BodySlot<TRow>[] => {
+    const slots = body();
+    const rowId = rowKey();
+    const selectionId = selectionIdOf(table.featureOptions, rowId);
+    if (selection === undefined || selectionId === rowId) return slots;
+    return slots.map((slot) =>
+      slot.kind === "group"
+        ? {
+            ...slot,
+            entry: {
+              ...slot.entry,
+              leafIds: slot.entry.leafRows.map(selectionId),
+            },
+          }
+        : slot
+    );
+  });
   const groupHeaders =
     (grouping &&
       featureImplementation(
@@ -935,7 +954,7 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
       )?.<TRow>({
         table,
         grouping,
-        slots: body,
+        slots: groupSlots,
         columns: renderedColumns,
         selection,
         leadingCells: computed(() => renderModel().leadingCells),
