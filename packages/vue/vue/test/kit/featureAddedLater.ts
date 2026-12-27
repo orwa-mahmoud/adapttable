@@ -4,6 +4,7 @@ import {
 } from "@adapttable/core/conformance";
 import type { sidePanel, tree } from "@adapttable/vue/features";
 import { expect, vi } from "vitest";
+import { defineComponent, h } from "vue";
 
 import { mountTable, part, type VueKitTable } from "./harness";
 
@@ -71,6 +72,36 @@ export function featureAddedLaterTests(
       await change({ features: [] });
       expect(document.body.textContent).not.toContain("Call Ada");
       expect(root.querySelector(part("table"))).not.toBeNull();
+      unmount();
+    });
+
+    it("gives the side panels of two tables on a page tabs of their own", async () => {
+      const panels = ["notes", "files"].map((key) => ({
+        key,
+        label: key,
+        content: key,
+      }));
+      const pair = {
+        ...kit,
+        DataTable: defineComponent({
+          inheritAttrs: false,
+          setup: (_props, { attrs }) => {
+            return () => [h(kit.DataTable, attrs), h(kit.DataTable, attrs)];
+          },
+        }),
+      };
+      const { unmount } = await mountTable(pair, {
+        data: ROWS,
+        columns: [{ key: "name" }],
+        features: [
+          kit.sidePanel({ open: "notes", onOpenChange: vi.fn(), panels }),
+        ],
+      });
+      const tabs = [...document.querySelectorAll('[role="tab"]')];
+      expect(tabs).toHaveLength(4);
+      expect(new Set(tabs.map((tab) => tab.id)).size).toBe(4);
+      const bodies = [...document.querySelectorAll('[role="tabpanel"]')];
+      expect(new Set(bodies.map((body) => body.id)).size).toBe(bodies.length);
       unmount();
     });
   });
