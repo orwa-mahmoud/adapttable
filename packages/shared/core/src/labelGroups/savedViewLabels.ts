@@ -21,6 +21,7 @@ export const SAVED_VIEW_LABELS: Pick<
   | "defaultViewBadge"
   | "readOnlyViewBadge"
   | "savedViewsError"
+  | "viewNameTaken"
 > = {
   savedViews: "Saved views",
   saveView: "Save view",
@@ -33,4 +34,5 @@ export const SAVED_VIEW_LABELS: Pick<
   defaultViewBadge: "Default",
   readOnlyViewBadge: "Read-only",
   savedViewsError: "Saved views could not be updated",
+  viewNameTaken: "Another view has this name",
 };

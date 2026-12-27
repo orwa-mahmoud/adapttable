@@ -1,5 +1,6 @@
 ---
 "@adapttable/angular": patch
+"@adapttable/antd": patch
 "@adapttable/angular-aria": patch
 "@adapttable/angular-cdk": patch
 "@adapttable/angular-material": patch
@@ -23,4 +24,4 @@ Tables with server data:
   rows, and a page that has lost its rows gives way to the last one.
 - A server that answers with groups is drawn in full: the rows inside a group
   are selected and edited like any other, and groups that only count their rows
-  are shown.
+  are shown. A parent goes by the rows inside its nested groups.

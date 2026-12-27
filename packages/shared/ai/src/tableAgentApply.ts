@@ -5,6 +5,7 @@
  */
 import { conditionToExtra } from "@adapttable/core";
 import {
+  isRecord,
   type TableRuntime,
   type TableRuntimeView,
 } from "@adapttable/core/binding";
@@ -200,7 +201,12 @@ export function applyLiveFilters(
     live.clearExtras?.();
     return true;
   }
-  live.setExtras?.(filters as Record<string, unknown>);
+  // The table's own setter adds to the filters in force; the command replaces
+  // them, so every one it does not name is taken away in the same step.
+  const cleared = Object.keys(isRecord(live.extra) ? live.extra : {}).map(
+    (key) => [key, undefined] as const
+  );
+  live.setExtras?.({ ...Object.fromEntries(cleared), ...filters });
   return true;
 }
 

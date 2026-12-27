@@ -63,6 +63,7 @@ export const plTable: TableLocaleLabels = {
   defaultViewBadge: "Domyślny",
   readOnlyViewBadge: "Tylko do odczytu",
   savedViewsError: "Nie udało się zaktualizować zapisanych widoków",
+  viewNameTaken: "Inny widok ma już tę nazwę",
   loading: "Ładowanie…",
   loadMore: "Załaduj więcej",
   filters: "Filtry",

@@ -314,6 +314,25 @@ describe("the editor set", () => {
     ).toBe("14:05");
   });
 
+  it.each([
+    [
+      "an instant of an API",
+      "2026-08-13T14:05:30.123456Z",
+      "2026-08-13T14:05:30.123",
+    ],
+    ["a time with its zone", "2026-08-13T14:05+02:00", "2026-08-13T14:05"],
+    ["a day alone", "2026-08-13", "2026-08-13T00:00"],
+    ["a database's own form", "2026-08-13 14:05:00", "2026-08-13T14:05:00"],
+    ["text that is no time", "tomorrow", "tomorrow"],
+  ])("opens a date and time editor on %s", (_name, startsAt, shown) => {
+    expect(
+      readEditableCellValue(
+        { id: "1", startsAt },
+        { key: "startsAt", editable: true, editor: "datetime" }
+      )
+    ).toBe(shown);
+  });
+
   it("trims a plain time string for a time editor", () => {
     const row = { id: "1", startsAt: "09:30:00" };
     expect(

@@ -8,6 +8,7 @@ import {
 } from "../features/currentHost";
 import { devWarn } from "../utils/devWarn";
 import { getPath } from "../utils/path";
+import { plainNumberText } from "./numberText";
 
 /**
  * One choice in a select cell editor.
@@ -427,6 +428,11 @@ function trimToEditor(seed: string, editor: CellEditor | null): string {
     const at = seed.indexOf("T");
     return at === -1 ? seed.slice(0, 5) : seed.slice(at + 1, at + 6);
   }
+  if (editor === "datetime") {
+    // Its input takes a day and a time to the millisecond, and no zone.
+    const held = clockDraft(editor, seed.trim());
+    return held?.replace(ZONE_RE, "").replace(/(\.\d{3})\d+$/, "$1") ?? seed;
+  }
   return seed;
 }
 
@@ -520,7 +526,9 @@ function editorDraft(editor: CellEditor, text: string): string | undefined {
   const trimmed = text.trim();
   if (trimmed === "") return text;
   if (editor === "number") {
-    return parseNumberDraft(trimmed) === null ? undefined : trimmed;
+    return parseNumberDraft(trimmed) === null
+      ? plainNumberText(trimmed)
+      : trimmed;
   }
   if (editor === "boolean") {
     const flag = trimmed.toLowerCase();

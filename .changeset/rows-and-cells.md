@@ -19,3 +19,7 @@ Rows and cells:
 - A pivot's measure columns sort by their figures, and windowed columns cover the
   screen at the width they declare.
 - A table that keeps `useRowReorder` switched off no longer redraws without end.
+- A row that leaves the data while it is being moved ends the move, and a sort on
+  a column that is gone is no longer read out.
+- A date and time editor opens on what an API sends, `2026-08-13T14:05:00Z` or a
+  day alone, instead of empty.

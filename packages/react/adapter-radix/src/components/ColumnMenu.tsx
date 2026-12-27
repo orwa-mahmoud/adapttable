@@ -114,6 +114,7 @@ export function panelPopover(
     children,
     open,
     onOpenChange,
+    part,
     dir,
     "aria-label": label,
   }) {
@@ -131,6 +132,7 @@ export function panelPopover(
         <RadixPopover.Content
           container={portalContainer}
           aria-label={label}
+          data-adapttable-part={part}
           align="end"
           side="bottom"
           minWidth={size.minWidth}

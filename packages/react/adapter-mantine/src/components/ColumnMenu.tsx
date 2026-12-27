@@ -152,6 +152,7 @@ export function Popover({
   open,
   onOpenChange,
   side = "bottom",
+  part,
   dir,
   "aria-label": label,
 }: Readonly<KitPopoverProps>) {
@@ -189,6 +190,7 @@ export function Popover({
       <MantinePopover.Dropdown
         dir={dir}
         aria-label={label}
+        data-adapttable-part={part}
         style={{ overflowY: "auto" }}
       >
         {children}

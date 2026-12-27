@@ -11,4 +11,4 @@
 "@adapttable/taiga-ui": patch
 ---
 
-The focus stays where the reader works: in the pager on the last and first page, on a pinned row, on what "Show more" reveals, and beside Undo, Redo, Print, Export, "Clear all", "Load more", saved views and filter conditions once they are done. Answering an approval in the assistant panel, undoing what it did, or taking a permission back moves the focus on to the message box.
+The focus stays where the reader works: in the pager on the last and first page, on a pinned row, on what "Show more" reveals, and beside Undo, Redo, Print, Export, "Clear all", "Load more", saved views and filter conditions once they are done. Answering an approval in the assistant panel, undoing what it did, or taking a permission back moves the focus on to the message box. An editor or button keeps the focus while live data or a new column order moves its row, and hands it to the row in its place when the row is gone.

@@ -5,6 +5,7 @@ import {
   type TableSource,
 } from "@adapttable/core";
 import {
+  announcedSortLevels,
   bindFeatureHostFn,
   createTableStore,
   drawnFilterDefs,
@@ -262,7 +263,10 @@ export function useDataTableShell<TRow>(
     page: chrome.source.page,
     limit: chrome.source.limit,
     paged: chrome.source.paginationMode === "paged",
-    sortLevels: chrome.source.sortLevels,
+    sortLevels: announcedSortLevels(
+      chrome.allColumns,
+      chrome.source.sortLevels
+    ),
     columnName: (key) => sortedColumnName(chrome.allColumns, key),
   });
 

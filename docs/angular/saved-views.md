@@ -118,7 +118,8 @@ shared live list merely by using the same storage key; call `reload()` after
 an external change or make one controller the owner of a custom interface.
 
 While `error` is set, the panel shows and announces the menu's line,
-`labels.savedViewsError`, under the views.
+`labels.savedViewsError`, under the views. A rename to a name another view
+has keeps the field open and says so (`labels.viewNameTaken`).
 
 The panel focuses its rename input. Enter commits and Escape cancels. It
 shows read-only/default labels and disables unavailable management actions.

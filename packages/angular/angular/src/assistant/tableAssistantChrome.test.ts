@@ -1263,6 +1263,25 @@ describe("AdaptTableAssistantChrome", () => {
       ).toBe(focused);
     }
   );
+  it("leaves the keys pressed in an approval dialog to the dialog", async () => {
+    await mounted({
+      approval: {
+        decisions: ["pending"],
+        proposals: [{ rowKey: "1", column: "name", after: "Updated" }],
+        approve: () => undefined,
+        reject: () => undefined,
+        decideAt: () => undefined,
+        presentation: "modal",
+      },
+    });
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    part("agent-approval-approve")!.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(false);
+  });
   it("leaves the focus where the reader put it when a review closes", async () => {
     const approval: AgentApprovalPending = {
       decisions: ["pending"],

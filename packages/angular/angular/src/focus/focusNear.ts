@@ -2,9 +2,12 @@ import { focusAfterRemoval } from "@adapttable/core/binding";
 import {
   afterNextRender,
   afterRenderEffect,
+  effect,
   ElementRef,
   type Injector,
 } from "@angular/core";
+
+import { onBrowser } from "../hooks/platform";
 
 const CONTROLS =
   'button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex]:not([tabindex="-1"])';
@@ -209,6 +212,52 @@ export function keepFocusOnMoved(
       [buttons[same], buttons[same - step], ...buttons]
         .find((button) => button?.disabled === false)
         ?.focus();
+    },
+    { injector }
+  );
+}
+
+/**
+ * Keep the keyboard in the table while its rows or columns are drawn anew. A
+ * browser takes the focus off an editor or a button whose row it moves, and
+ * off one whose row left the data: the first takes it back, and the second
+ * hands it to the control now in its place. A focused cell is the grid's own
+ * to follow.
+ *
+ * @param drawn - Reads what is about to be drawn, tracked.
+ * @param root - The table's element.
+ * @param injector - The table's injector.
+ */
+export function keepHeldFocus(
+  drawn: () => void,
+  root: () => HTMLElement | null,
+  injector: Injector
+): void {
+  if (!onBrowser(injector)) return;
+  let held:
+    { element: HTMLElement; places: ReturnType<typeof placesOf> } | undefined;
+  effect(
+    () => {
+      drawn();
+      const element = root()?.ownerDocument.activeElement;
+      held =
+        element instanceof HTMLElement &&
+        element.closest("[data-row-id]") &&
+        !element.matches("td,th") &&
+        root()?.contains(element)
+          ? { element, places: placesOf(element) }
+          : undefined;
+    },
+    { injector }
+  );
+  afterRenderEffect(
+    () => {
+      drawn();
+      const was = held;
+      held = undefined;
+      if (!was || isHeld()) return;
+      if (was.element.isConnected) was.element.focus({ preventScroll: true });
+      else focusBeside(was.element, was.places);
     },
     { injector }
   );

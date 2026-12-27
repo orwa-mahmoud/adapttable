@@ -74,7 +74,9 @@ edit is the same thing an inline commit produces — same value, same shape, sam
 handler — so paste is not a second editing route, and whatever you
 wrap around a single-cell commit already covers a paste of two hundred. Text
 the column's editor cannot read (`n/a` in a number column) leaves the cell as
-it was. Give the column a `parseValue` to read formats of your own.
+it was. A number is read with its separators or in Arabic digits when that reads one way
+only: `1,234.5`, `1.234,5`, `12,5`. `1,234` could be either and is left out. Give the
+column a `parseValue` to read formats of your own, such as a percentage.
 
 **Validators run first.** A cell its column's `validate` refuses is left out and
 the rest are written. `validateRow` judges each row with all of its pasted cells

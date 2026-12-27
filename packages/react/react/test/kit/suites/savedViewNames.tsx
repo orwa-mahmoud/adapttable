@@ -68,6 +68,39 @@ export function savedViewNamesTests(
         }
       });
 
+      it("a name another view has keeps the field open and says why", () => {
+        const SavedViewsPanel = kitComponent(kit, "SavedViewsPanel");
+        const onRename = vi.fn();
+        render(
+          <SavedViewsPanel
+            views={[
+              { name: "Mine", search: "t.q=a" },
+              { name: "Yours", search: "t.q=b" },
+            ]}
+            onApply={vi.fn()}
+            onRename={onRename}
+            onMove={vi.fn()}
+            onSetDefault={vi.fn()}
+            onRemove={vi.fn()}
+          />
+        );
+        fireEvent.click(
+          screen.getByRole("button", { name: "Rename view: Mine" })
+        );
+        const field = screen.getByDisplayValue("Mine");
+        fireEvent.change(field, { target: { value: "Yours" } });
+        fireEvent.keyDown(field, { key: "Enter" });
+        expect(onRename).not.toHaveBeenCalled();
+        expect(screen.getByDisplayValue("Yours")).toBe(field);
+        expect(screen.getByRole("alert")).toHaveTextContent(
+          defaultLabels.viewNameTaken
+        );
+        fireEvent.change(field, { target: { value: "Ours" } });
+        expect(screen.queryByRole("alert")).toBeNull();
+        fireEvent.keyDown(field, { key: "Enter" });
+        expect(onRename).toHaveBeenCalledWith("Mine", "Ours");
+      });
+
       it("Escape clears a new name first and closes the menu next", async () => {
         render(
           <DataTable<{ id: string; name: string }>
