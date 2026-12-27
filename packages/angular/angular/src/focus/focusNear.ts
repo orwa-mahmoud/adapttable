@@ -267,6 +267,7 @@ export function keepFocusOnMovedRow(rowId: string, injector: Injector): void {
         control: partSelector("action-button"),
         index: 0,
         otherwise: ROW_CONTROLS,
+        preventScroll: true,
       });
     },
     { injector }

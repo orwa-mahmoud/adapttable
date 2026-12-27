@@ -253,14 +253,14 @@ export function rememberRowAction(): () => void {
         // Turned off, but there: the host is still at work.
         if (held?.isConnected) return false;
         const rows = rowsOf(table);
-        const place =
-          rows.find((candidate) => idOf(candidate) === id) ??
-          rows[Math.min(rowIndex, rows.length - 1)];
+        const moved = rows.find((candidate) => idOf(candidate) === id);
+        const place = moved ?? rows[Math.min(rowIndex, rows.length - 1)];
         return focusAfterRemoval({
           root: place ?? table,
           control: ACTION,
           index: Math.max(index, 0),
           otherwise: [MENU, ANY],
+          preventScroll: moved !== undefined,
         });
       },
       row
