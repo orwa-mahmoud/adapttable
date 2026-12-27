@@ -127,11 +127,13 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
               </button>
             </div>
           }
-          <div
-            adaptHlmSeparator
-            data-adapttable-part="views-divider"
-            data-spartan-part="views-divider"
-          ></div>
+          @if (views()?.views()?.length) {
+            <div
+              adaptHlmSeparator
+              data-adapttable-part="views-divider"
+              data-spartan-part="views-divider"
+            ></div>
+          }
           @if (errorText(); as text) {
             <p
               role="alert"
