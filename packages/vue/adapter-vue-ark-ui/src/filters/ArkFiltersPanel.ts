@@ -43,7 +43,6 @@ function useArkFiltersPanel(props: {
         ...control,
         modal: true,
         backdropClassName: names.value.filtersBackdrop,
-        drawerClassName: names.value.filtersDrawer,
       }),
   };
   return () =>

@@ -268,7 +268,6 @@ export const NativeFilterSurface = defineComponent(
         backdropLabel: props.backdropLabel ?? BASE_LABELS.cancel,
         part: partName(),
         panelClassName: props.className ?? names.value.filtersPanel,
-        drawerClassName: names.value.filtersDrawer,
         backdropClassName: names.value.filtersBackdrop,
         children: props.children,
         hostRef: (element: HTMLElement | null) => {

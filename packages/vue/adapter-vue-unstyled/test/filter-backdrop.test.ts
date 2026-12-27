@@ -26,7 +26,6 @@ function fixture() {
     {
       filtersBackdrop: "backdrop-only",
       filtersPanel: "pane-only",
-      filtersDrawer: "drawer-alias",
     }
   );
   return {
@@ -49,7 +48,7 @@ describe("addressable native modal backdrop", () => {
     expect(dialog.hasAttribute("tabindex")).toBe(false);
     expect(dialog.getAttribute("aria-modal")).toBe("true");
     expect(dialog.dir).toBe("rtl");
-    expect(panel.className).toBe("drawer-alias pane-only");
+    expect(panel.className).toBe("pane-only");
     expect(backdrop.tagName).toBe("BUTTON");
     expect(backdrop.type).toBe("button");
     expect(backdrop.getAttribute("aria-label")).toBe("Cancel filters");
