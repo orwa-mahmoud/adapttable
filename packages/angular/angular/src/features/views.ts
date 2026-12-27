@@ -52,6 +52,7 @@ import {
 
 import { withFeatureCode } from "../featureCode";
 import { selectionIdOf } from "../selection/selectionId";
+import { replacesRows } from "../source/replacesRows";
 import type {
   CustomLayoutItemProps,
   CustomLayoutRender,
@@ -410,11 +411,12 @@ function attachViews<TRow>(
     };
     const body = computed((): ViewBodyOutlet | null => {
       const def = host();
-      if (def === undefined || table.errorState() !== undefined) return null;
+      if (def === undefined || replacesRows(table.errorState())) return null;
       return {
         template: def.render,
         context: { $implicit: view() },
         box: boxAttrs,
+        failed: table.errorState() !== undefined,
       };
     });
     return { contribution, body, scrollBox: box };

@@ -1,6 +1,7 @@
 import {
   ADAPTTABLE_URL_ADAPTER,
   type ColumnDef,
+  injectServerData,
   provideAdaptTableFeatures,
 } from "@adapttable/angular";
 import {
@@ -24,6 +25,7 @@ import {
   Component,
   computed,
   input,
+  signal,
   type TemplateRef,
   viewChild,
 } from "@angular/core";
@@ -131,6 +133,74 @@ export function viewsTests(
         expect(root.querySelector(kitSelector("cards"))).toBeNull();
         expect(root.querySelector(kitSelector("toolbar"))).not.toBeNull();
         expect(root.querySelector(kitSelector("footer"))).not.toBeNull();
+      });
+
+      it("keeps a host layout above the failure of an infinite list's next page", async () => {
+        @Component({
+          imports: [AdaptDataTable, AdaptViewItems, AdaptViewItem],
+          template: `
+            <ng-template #list let-view>
+              <ul [adaptViewItems]="view">
+                @for (row of view.rows; track row.id; let i = $index) {
+                  <li [adaptViewItem]="{ view: view, row: row, index: i }">
+                    {{ row.name }}
+                  </li>
+                }
+              </ul>
+            </ng-template>
+            <adapt-data-table
+              [source]="source"
+              [columns]="columns"
+              [rowKey]="rowKey"
+              [forceMobile]="false"
+              [features]="features()"
+            />
+          `,
+        })
+        class FailingHost {
+          readonly list =
+            viewChild<TemplateRef<{ $implicit: CustomLayoutView<Row> }>>(
+              "list"
+            );
+          readonly features = computed(() => {
+            const render = this.list();
+            return render
+              ? [
+                  views<Row>({
+                    modes: [{ key: "list", label: "List", render }],
+                    defaultMode: "list",
+                  }),
+                ]
+              : [];
+          });
+          readonly columns = COLUMNS;
+          readonly rowKey = (row: Row) => row.id;
+          readonly source = injectServerData<Row>({
+            rows: signal(ROWS.slice(0, 2)),
+            total: 9,
+            error: new Error("offline"),
+            paginationMode: "infinite",
+            forceMobile: false,
+            urlSync: false,
+            onQueryChange: () => undefined,
+          });
+        }
+
+        const fixture = TestBed.createComponent(FailingHost);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        await fixture.whenStable();
+        const root = fixture.nativeElement as HTMLElement;
+        const layout = viewPart(root, "view-body")!;
+        expect(
+          layout.querySelectorAll('[data-adapttable-part="view-item"]')
+        ).toHaveLength(2);
+        const failure = root.querySelector(kitSelector("error"))!;
+        expect(
+          layout.compareDocumentPosition(failure) &
+            Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBeTruthy();
+        expect(root.querySelector("thead")).toBeNull();
       });
 
       it("draws the kit's cards at desktop width in cards mode", async () => {

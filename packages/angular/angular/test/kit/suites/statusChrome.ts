@@ -25,6 +25,7 @@ export function statusChromeTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
+  const { cards } = kit.features;
   const AdaptTableSkeleton = kitComponent(kit, "AdaptTableSkeleton");
   return collectConformanceTests(({ describe, it, afterEach }) => {
     /**
@@ -182,6 +183,88 @@ export function statusChromeTests(
         await fixture.whenStable();
         expect(retry()?.disabled).toBe(true);
       });
+
+      describe.each([
+        ["row", false],
+        ["card", true],
+      ] as const)(
+        "an infinite list whose next page fails (%s)",
+        (name, phone) => {
+          /** What stands on the page, top to bottom. */
+          const order = (above: Element, below: Element) =>
+            Boolean(
+              above.compareDocumentPosition(below) &
+              Node.DOCUMENT_POSITION_FOLLOWING
+            );
+
+          @Component({
+            imports: [AdaptDataTable],
+            template: `
+              <adapt-data-table
+                [source]="source"
+                [columns]="columns"
+                [rowKey]="rowKey"
+                [forceMobile]="phone"
+                [features]="features"
+              >
+                @if (own()) {
+                  <ng-template #error let-error>
+                    <p id="own-error">{{ error.message }}</p>
+                  </ng-template>
+                }
+              </adapt-data-table>
+            `,
+          })
+          class ListHost {
+            readonly columns = COLUMNS;
+            readonly features = [cards()];
+            readonly rowKey = (row: City) => row.id;
+            readonly phone = phone;
+            readonly own = signal(false);
+            readonly error = signal<Error | null>(null);
+            readonly asked = vi.fn();
+            readonly source = injectServerData<City>({
+              rows: signal(CITIES),
+              total: 9,
+              error: this.error,
+              paginationMode: "infinite",
+              urlSync: false,
+              forceMobile: phone,
+              onQueryChange: this.asked,
+            });
+          }
+
+          async function fail(own: boolean) {
+            const fixture = TestBed.createComponent(ListHost);
+            fixture.componentInstance.own.set(own);
+            document.body.append(fixture.nativeElement as HTMLElement);
+            fixture.autoDetectChanges();
+            await fixture.whenStable();
+            fixture.componentInstance.error.set(new Error("offline"));
+            await fixture.whenStable();
+            return fixture;
+          }
+
+          it("keeps the rows, with the failure and Retry under them", async () => {
+            const fixture = await fail(false);
+            expect(all(name)).toHaveLength(2);
+            expect(order(all(name).at(-1)!, part("error")!)).toBe(true);
+            const { asked } = fixture.componentInstance;
+            asked.mockClear();
+            part("retry-button")!.click();
+            await fixture.whenStable();
+            expect(asked).toHaveBeenCalledOnce();
+          });
+
+          it("draws the host's own error under the rows", async () => {
+            await fail(true);
+            const own = document.querySelector("#own-error")!;
+            expect(own.textContent).toBe("offline");
+            expect(order(all(name).at(-1)!, own)).toBe(true);
+            expect(part("error")).toBeNull();
+          });
+        }
+      );
 
       it("draws the host's loading, error and empty views in place of its own", async () => {
         @Component({

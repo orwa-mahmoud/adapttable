@@ -37,6 +37,8 @@ export interface ViewBodyOutlet {
   readonly context: { readonly $implicit: unknown };
   /** The `view-body` box: its part, and its scroll style under `maxHeight`. */
   readonly box: Attrs;
+  /** Whether the table's failure is drawn below the layout. */
+  readonly failed?: boolean;
 }
 
 /**

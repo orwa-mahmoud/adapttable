@@ -304,15 +304,17 @@ export function dataTiersTests(
       readonly rowKey = (row: City) => row.id;
       readonly rows = signal<readonly City[]>([]);
       readonly nextCursor = signal<string | null>(null);
+      readonly total = signal(0);
       readonly sent: (string | undefined)[] = [];
       readonly source = injectServerData<City>({
         rows: this.rows,
-        total: 0,
+        total: this.total,
         nextCursor: this.nextCursor,
         supports: { cursor: true },
         paginationMode: "paged",
         forceMobile: false,
         urlSync: false,
+        defaults: { limit: 5 },
         onQueryChange: async ({ cursor }) => {
           this.sent.push(cursor);
           await Promise.resolve();
@@ -457,6 +459,27 @@ export function dataTiersTests(
         expect(host.sent).toEqual([undefined, "t2"]);
         part("page-prev")!.click();
         await shows("City 1");
+      });
+
+      it("offers the pages a cursor can open, and names them all", async () => {
+        const { settle } = await mount(CursorHost, (host) => {
+          host.total.set(137);
+        });
+        await vi.waitFor(() => {
+          expect(names()).toEqual(["City 1"]);
+        });
+        await settle();
+        const text = () =>
+          part("footer")!.textContent.replaceAll(/\s+/g, " ").trim();
+        expect(text()).toContain("Page 1 of 28");
+        expect(text()).toMatch(/1\D+5 of 137/);
+        const pages = () =>
+          [
+            ...part("footer")!.querySelectorAll(
+              '[data-adapttable-part="page-number"]'
+            ),
+          ].map((page) => page.textContent.trim());
+        expect(pages()).toEqual(["1", "2"]);
       });
 
       it("renders a prebuilt source it is handed", async () => {
