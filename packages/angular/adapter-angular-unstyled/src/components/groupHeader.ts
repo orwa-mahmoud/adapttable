@@ -131,7 +131,7 @@ export class AdaptGroupMore {
         @if (view.plain()) {
           <adapt-group-toggle-spacer />
         } @else {
-          <span data-adapttable-part="group-count" style="opacity: 0.65">{{
+          <span data-adapttable-part="group-count">{{
             p.labels.groupCount(view.count())
           }}</span>
         }
@@ -225,7 +225,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
           }
         </span>
         @if (!view.plain()) {
-          <span data-adapttable-part="group-count" style="opacity: 0.65">{{
+          <span data-adapttable-part="group-count">{{
             p.labels.groupCount(view.count())
           }}</span>
         }

@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from "node:fs";
+
 import {
   type ColumnDef,
   injectServerData,
@@ -166,6 +168,36 @@ export function statusChromeTests(
         await fixture.whenStable();
         expect(part("error")).not.toBeNull();
         expect(part("retry-button")).toBeNull();
+      });
+
+      it("keeps the retry clear of the server's message", async () => {
+        const sheet = document.createElement("style");
+        if (existsSync("styles.css"))
+          sheet.textContent = readFileSync("styles.css", "utf8");
+        document.head.append(sheet);
+        try {
+          const fixture = await mount();
+          fixture.componentInstance.loading.set(false);
+          fixture.componentInstance.error.set(
+            new Error("The server answered 500")
+          );
+          await fixture.whenStable();
+          const retry = part("retry-button")!;
+          const message = retry.previousElementSibling;
+          // A library's alert may hold its action in a column of its own.
+          if (message === null) {
+            expect(retry.parentElement?.textContent).not.toContain("500");
+            return;
+          }
+          expect(message.textContent).toContain("The server answered 500");
+          const box = getComputedStyle(message.parentElement!);
+          // A box that spaces its lines, or a paragraph with its own margins.
+          if (/^(flex|grid)$/.test(box.display))
+            expect(parseFloat(box.gap)).toBeGreaterThan(0);
+          else expect(message.localName).toBe("p");
+        } finally {
+          sheet.remove();
+        }
       });
 
       it("holds the retry back while one is on its way", async () => {

@@ -276,6 +276,8 @@ export function bodyWindowFor<TRow>(options: {
   readonly awaited?: Signal<AwaitedWindow | undefined>;
   /** The height the first screenful fills, when the caller knows it. */
   readonly viewport?: () => number | undefined;
+  /** The screen height a server, or a table adopting its page, starts from. */
+  readonly initialViewport?: number;
   /** The open details: a card whose detail is open takes a whole line. */
   readonly rowDetail?: Signal<TableRowDetail<TRow>>;
   /** The host's extra rows: the card after one begins a line. */
@@ -395,6 +397,7 @@ export function bodyWindowFor<TRow>(options: {
     held,
     estimateSize,
     overscan,
+    initialViewport: options.initialViewport,
     injector,
   });
 }
