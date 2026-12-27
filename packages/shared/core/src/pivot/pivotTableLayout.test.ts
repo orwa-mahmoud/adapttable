@@ -121,6 +121,10 @@ describe("pivotTableLayout", () => {
     expect([first!, ...rest].map((column) => column.accessor(eu))).toEqual(
       eu.cells
     );
+    // A sort on a measure compares its figure.
+    expect([first!, ...rest].map((column) => column.sortValue(eu))).toEqual(
+      eu.cells
+    );
   });
 
   it("keeps every line and no footer without grand totals", () => {

@@ -323,6 +323,31 @@ describe("createServerSource", () => {
       expect(store.view.page).toBe(2);
     });
 
+    it("leaves a cursor's page once its rows are gone", () => {
+      const source = createServerSource<Row>();
+      const store = viewStore();
+      const answer = (
+        total: number,
+        nextCursor: string | null,
+        ...ids: string[]
+      ) =>
+        config({
+          rows: rowsOf(...ids),
+          total,
+          nextCursor,
+          supports: { cursor: true },
+        });
+      render(source, answer(3, "t2", "a", "b"), store);
+      source.setPage(2);
+      const third = answer(3, null, "c");
+      render(source, third, store);
+      // The request that finds the page empty is on its way, then answered.
+      render(source, { ...third, loading: true }, store);
+      expect(store.view.page).toBe(2);
+      render(source, answer(2, null), store);
+      expect(store.view.page).toBe(1);
+    });
+
     it("starts from page 1 on a page with no token, whatever the total", () => {
       const source = createServerSource<Row>();
       const store = viewStore({ page: 99 });

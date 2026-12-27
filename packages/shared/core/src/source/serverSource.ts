@@ -442,11 +442,12 @@ export function createServerSourceWith<TRow>(
     firstLoad.observe(loading, rowsPresent);
     // Clamp an out-of-range page (a hand-edited or stale shared link) once
     // the total is known and nothing is in flight, so `?page=999` heals to
-    // the last real page. Cursor mode has no offset arithmetic to clamp
-    // against — the trail gates which pages are reachable.
+    // the last real page. Cursor mode goes by its trail, which gates the pages
+    // a reader reaches, and by the count only once a page has lost its rows.
     const countKnown = countIsCurrent(latest);
+    const trailHolds = cursorMode && (rowsPresent || failed);
     const lastPage =
-      cursorMode || loading || !countKnown
+      trailHolds || loading || !countKnown
         ? undefined
         : clampedPage(view.page, view.limit, config.total);
     if (lastPage !== undefined) view.setPage(lastPage);
