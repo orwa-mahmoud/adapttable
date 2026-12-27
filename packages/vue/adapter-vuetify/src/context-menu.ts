@@ -27,6 +27,7 @@ function controls(
             item.danger ? "text-error" : undefined,
           ],
           "data-adapttable-part": "context-menu-item",
+          "data-danger": item.danger ? "" : undefined,
           onClick: onSelect,
         },
         () => item.label
