@@ -1,18 +1,10 @@
-import {
-  DataTable,
-  type DataTableProps,
-  PivotPanel,
-  SavedViewsPanel,
-} from "@adapttable/mantine";
-import { cards } from "@adapttable/mantine/cards";
-import { search } from "@adapttable/mantine/search";
+import type { DataTableProps } from "@adapttable/mantine";
 import type {
   PivotPanelChromeProps,
   SavedViewsPanelChromeProps,
 } from "@adapttable/react/adapter";
 import type { StaticTableFeature } from "@adapttable/react/features";
 import type { DataTableClassNames } from "@adapttable/unstyled";
-import { DirectionProvider, MantineProvider } from "@mantine/core";
 import {
   type ComponentType,
   lazy,
@@ -34,13 +26,11 @@ import { isPreloadable, preloadable } from "./preloadable";
  * scaffolding. Before this, such a page could only be single-kit, because the
  * provider was the one thing it could not supply generically.
  *
- * **Mantine stays eager, and that is load-bearing here** — the same rule
- * `kitDemos.tsx` follows for first paint, but for a second reason. `pnpm bench`
- * drives `/scale/` and times a burst of row patches; behind `React.lazy` the
- * patch effect starts while the table is still suspended, so the burst times
- * updates against a table that has not mounted and reads ~3x faster for doing
- * less. The default kit mounting synchronously keeps the measured path
- * identical to a direct import.
+ * Every kit is fetched on demand, the default one included: a page that
+ * imported one of them directly would carry it under the seven others too. A
+ * page whose first render must hold the table awaits `preloadKit` first —
+ * `/scale/` does, because `pnpm bench` times a burst of row patches there and
+ * must not time a table that is still loading.
  */
 
 /** What a kit's provider needs to theme its subtree. */
@@ -57,26 +47,25 @@ function PlainProvider({ children }: Readonly<KitProviderProps>) {
   return <>{children}</>;
 }
 
-function MantineKitProvider({
-  dark,
-  dir,
-  children,
-}: Readonly<KitProviderProps>) {
-  return (
-    // Mantine reads direction from its own provider, and its overlays portal
-    // to the document root — outside whatever `dir` an ancestor set. Without
-    // this the assistant's mobile sheet renders Arabic text in a left-to-right
-    // layout, because the portal never sees the RTL subtree it came from.
-    <DirectionProvider initialDirection={dir} detectDirection={false}>
-      <MantineProvider forceColorScheme={dark ? "dark" : "light"}>
-        {children}
-      </MantineProvider>
-    </DirectionProvider>
-  );
-}
-
 const PROVIDERS: Record<string, Provider> = {
-  mantine: MantineKitProvider,
+  mantine: preloadable(async () => {
+    const { DirectionProvider, MantineProvider } =
+      await import("@mantine/core");
+    return {
+      default: ({ dark, dir, children }: KitProviderProps) => (
+        // Mantine reads direction from its own provider, and its overlays
+        // portal to the document root — outside whatever `dir` an ancestor
+        // set. Without this the assistant's mobile sheet renders Arabic text
+        // in a left-to-right layout, because the portal never sees the RTL
+        // subtree it came from.
+        <DirectionProvider initialDirection={dir} detectDirection={false}>
+          <MantineProvider forceColorScheme={dark ? "dark" : "light"}>
+            {children}
+          </MantineProvider>
+        </DirectionProvider>
+      ),
+    };
+  }),
   mui: preloadable(async () => {
     const { createTheme, ThemeProvider } = await import("@mui/material/styles");
     return {
@@ -188,60 +177,73 @@ function kitTableOf({
 }
 
 /**
+ * A kit's table from its three modules, asked for together: one after the
+ * other, each would wait a round trip for the one before it.
+ */
+function loadedTable<TMain extends Pick<TableKit, "DataTable">>(
+  load: () => readonly [
+    Promise<TMain>,
+    Promise<Pick<TableKit, "cards">>,
+    Promise<Pick<TableKit, "search">>,
+  ]
+): ComponentType<never> {
+  return preloadable<never>(async () => {
+    const [main, own, box] = await Promise.all(load());
+    return {
+      default: kitTableOf({
+        DataTable: main.DataTable,
+        cards: own.cards,
+        search: box.search,
+      }),
+    };
+  });
+}
+
+/**
  * Each kit's `DataTable`. Every prop AdaptTable's tables take is a core prop,
  * so one call site can drive any of them — only the provider ever differed.
  */
 const TABLES: Record<string, ComponentType<never>> = {
-  mantine: kitTableOf({ DataTable, cards, search }),
-  mui: preloadable(async () => ({
-    default: kitTableOf({
-      ...(await import("@adapttable/mui")),
-      ...(await import("@adapttable/mui/cards")),
-      ...(await import("@adapttable/mui/search")),
-    }),
-  })),
-  chakra: preloadable(async () => ({
-    default: kitTableOf({
-      ...(await import("@adapttable/chakra")),
-      ...(await import("@adapttable/chakra/cards")),
-      ...(await import("@adapttable/chakra/search")),
-    }),
-  })),
-  antd: preloadable(async () => ({
-    default: kitTableOf({
-      ...(await import("@adapttable/antd")),
-      ...(await import("@adapttable/antd/cards")),
-      ...(await import("@adapttable/antd/search")),
-    }),
-  })),
-  radix: preloadable(async () => ({
-    default: kitTableOf({
-      ...(await import("@adapttable/radix")),
-      ...(await import("@adapttable/radix/cards")),
-      ...(await import("@adapttable/radix/search")),
-    }),
-  })),
-  "base-ui": preloadable(async () => ({
-    default: kitTableOf({
-      ...(await import("@adapttable/base-ui")),
-      ...(await import("@adapttable/base-ui/cards")),
-      ...(await import("@adapttable/base-ui/search")),
-    }),
-  })),
-  shadcn: preloadable(async () => ({
-    default: kitTableOf({
-      ...(await import("@adapttable/shadcn")),
-      ...(await import("@adapttable/shadcn/cards")),
-      ...(await import("@adapttable/shadcn/search")),
-    }),
-  })),
-  tailwind: preloadable(async () => ({
-    default: kitTableOf({
-      ...(await import("@adapttable/unstyled")),
-      ...(await import("@adapttable/unstyled/cards")),
-      ...(await import("@adapttable/unstyled/search")),
-    }),
-  })),
+  mantine: loadedTable(() => [
+    import("@adapttable/mantine"),
+    import("@adapttable/mantine/cards"),
+    import("@adapttable/mantine/search"),
+  ]),
+  mui: loadedTable(() => [
+    import("@adapttable/mui"),
+    import("@adapttable/mui/cards"),
+    import("@adapttable/mui/search"),
+  ]),
+  chakra: loadedTable(() => [
+    import("@adapttable/chakra"),
+    import("@adapttable/chakra/cards"),
+    import("@adapttable/chakra/search"),
+  ]),
+  antd: loadedTable(() => [
+    import("@adapttable/antd"),
+    import("@adapttable/antd/cards"),
+    import("@adapttable/antd/search"),
+  ]),
+  radix: loadedTable(() => [
+    import("@adapttable/radix"),
+    import("@adapttable/radix/cards"),
+    import("@adapttable/radix/search"),
+  ]),
+  "base-ui": loadedTable(() => [
+    import("@adapttable/base-ui"),
+    import("@adapttable/base-ui/cards"),
+    import("@adapttable/base-ui/search"),
+  ]),
+  shadcn: loadedTable(() => [
+    import("@adapttable/shadcn"),
+    import("@adapttable/shadcn/cards"),
+    import("@adapttable/shadcn/search"),
+  ]),
+  tailwind: loadedTable(() => [
+    import("@adapttable/unstyled"),
+    import("@adapttable/unstyled/cards"),
+    import("@adapttable/unstyled/search"),
+  ]),
 };
 
 /**
@@ -306,6 +308,11 @@ type SavedViewsPanelComponent = ComponentType<
   }
 >;
 
+/** The panel an unknown kit gets as well. */
+const MANTINE_PIVOT_PANEL: PivotPanelComponent = lazy(async () => ({
+  default: (await import("@adapttable/mantine")).PivotPanel,
+}));
+
 /**
  * Each kit's pivot configuration panel.
  *
@@ -315,7 +322,7 @@ type SavedViewsPanelComponent = ComponentType<
  * nothing type-checks the pairing.
  */
 const PIVOT_PANELS: Record<string, PivotPanelComponent> = {
-  mantine: PivotPanel,
+  mantine: MANTINE_PIVOT_PANEL,
   mui: lazy(async () => ({
     default: (await import("@adapttable/mui")).PivotPanel,
   })),
@@ -339,9 +346,14 @@ const PIVOT_PANELS: Record<string, PivotPanelComponent> = {
   })),
 };
 
+/** The panel an unknown kit gets as well. */
+const MANTINE_SAVED_VIEWS_PANEL: SavedViewsPanelComponent = lazy(async () => ({
+  default: (await import("@adapttable/mantine")).SavedViewsPanel,
+}));
+
 /** Each kit's saved-views management panel. */
 const SAVED_VIEWS_PANELS: Record<string, SavedViewsPanelComponent> = {
-  mantine: SavedViewsPanel,
+  mantine: MANTINE_SAVED_VIEWS_PANEL,
   mui: lazy(async () => ({
     default: (await import("@adapttable/mui")).SavedViewsPanel,
   })),
@@ -367,10 +379,10 @@ const SAVED_VIEWS_PANELS: Record<string, SavedViewsPanelComponent> = {
 
 /** `kit`'s pivot panel, falling back to Mantine's for an unknown key. */
 export function kitPivotPanel(kit: string): PivotPanelComponent {
-  return PIVOT_PANELS[kit] ?? PivotPanel;
+  return PIVOT_PANELS[kit] ?? MANTINE_PIVOT_PANEL;
 }
 
 /** `kit`'s saved-views panel, falling back to Mantine's for an unknown key. */
 export function kitSavedViewsPanel(kit: string): SavedViewsPanelComponent {
-  return SAVED_VIEWS_PANELS[kit] ?? SavedViewsPanel;
+  return SAVED_VIEWS_PANELS[kit] ?? MANTINE_SAVED_VIEWS_PANEL;
 }

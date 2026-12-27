@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { getLabels } from "@adapttable/i18n/catalog";
 import { aggregate } from "@adapttable/vue";
 import { type ColumnDef, DataTable } from "@adapttable/vue-unstyled";
 import { cards } from "@adapttable/vue-unstyled/cards";
@@ -15,6 +14,7 @@ import { tree } from "@adapttable/vue-unstyled/tree";
 import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { computed, h, shallowRef } from "vue";
 
+import { getLabels } from "../../shared/demoLabels";
 import { workspaceCopy } from "./copy";
 import { type Order, regionLabel, type WorkspaceProps } from "./data";
 import { type Region, REGIONS, runId, useWorkspaceSession } from "./session";

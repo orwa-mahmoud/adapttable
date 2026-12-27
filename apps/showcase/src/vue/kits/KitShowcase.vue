@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import "./showcase.css";
 
-import { getLabels } from "@adapttable/i18n/catalog";
 import {
   type ColumnDef,
   type ColumnLayoutState,
@@ -10,6 +9,7 @@ import {
 import type { DataTableProps } from "@adapttable/vue/adapter";
 import { computed, shallowRef, type VNodeChild, watch } from "vue";
 
+import { getLabels } from "../../shared/demoLabels";
 import { revealHiddenOnPin } from "../../shared/peopleTable";
 import { workspaceCopy } from "../workspace/copy";
 import {

@@ -397,6 +397,14 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             {
+              // A group takes what its modules import with it, so without
+              // this one React and the helpers every kit shares land in the
+              // MUI chunk, and every React page downloads MUI.
+              name: "react",
+              test: /[\\/]node_modules[\\/](react|react-dom|react-is|scheduler|clsx|@babel[\\/]runtime|use-sync-external-store)[\\/]/,
+              priority: 30,
+            },
+            {
               name: "mui",
               test: /[\\/]node_modules[\\/](@mui|@emotion)[\\/]/,
               priority: 20,

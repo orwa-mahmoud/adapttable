@@ -1,6 +1,4 @@
 import { isPivotReady, type PivotConfig } from "@adapttable/core/pivot";
-import { getLabels } from "@adapttable/i18n/catalog";
-import { FilterDrawer } from "@adapttable/mantine";
 import {
   type ColumnDef,
   type FeatureProps,
@@ -10,8 +8,8 @@ import {
 } from "@adapttable/react";
 import { buildFormulaColumns } from "@adapttable/react/formula";
 import { usePivotUrlState } from "@adapttable/react/pivot";
-import { MantineProvider } from "@mantine/core";
 import {
+  lazy,
   type ReactNode,
   startTransition,
   Suspense,
@@ -60,7 +58,11 @@ import {
 import { LabCellFlash } from "./labCellFlash";
 import { PivotTableView } from "./PivotTableView";
 import { SectionHead } from "./sections";
+import { getLabels } from "./shared/demoLabels";
 import { ADAPTER_TOKENS } from "./themeTokens";
+
+const loadDrawer = () => import("./LabDrawer");
+const LabDrawer = lazy(loadDrawer);
 
 type OnOff = "on" | "off";
 type Structure = "flat" | "grouped" | "tree" | "nested";
@@ -414,6 +416,8 @@ function LabRows({
 export function AllOptionsDemo({ dark }: Readonly<{ dark: boolean }>) {
   const [adapter, setAdapter] = useState(readKitFromUrl);
   const [controlsOpen, setControlsOpen] = useState(false);
+  // Kept once opened, so closing plays out and focus returns to the trigger.
+  const [drawerUsed, setDrawerUsed] = useState(false);
   const [recipe, setRecipe] = useState<Recipe | null>("baseline");
   const [filterSet, setFilterSet] = useState<"live" | "kitchen">("live");
   const [advancedFilters, setAdvancedFilters] = useState(false);
@@ -677,290 +681,303 @@ export function AllOptionsDemo({ dark }: Readonly<{ dark: boolean }>) {
           className="lab-config-trigger"
           aria-haspopup="dialog"
           aria-expanded={controlsOpen}
-          onClick={() => setControlsOpen(true)}
+          // The drawer's code is on its way before the press lands.
+          onPointerEnter={() => void loadDrawer()}
+          onFocus={() => void loadDrawer()}
+          onClick={() => {
+            setDrawerUsed(true);
+            setControlsOpen(true);
+          }}
         >
           Configure options
         </button>
       </div>
 
       <div className="lab-layout">
-        <MantineProvider forceColorScheme={dark ? "dark" : "light"}>
-          <FilterDrawer
-            opened={controlsOpen}
-            onClose={() => setControlsOpen(false)}
-            filters={
-              <>
-                <p className="lab-options-drawer__intro">
-                  Only compatible combinations can be enabled.
-                </p>
-                {/* The configuration summary is a live region, and a live
+        {drawerUsed && (
+          <Suspense fallback={null}>
+            <LabDrawer
+              dark={dark}
+              opened={controlsOpen}
+              onClose={() => setControlsOpen(false)}
+              filters={
+                <>
+                  <p className="lab-options-drawer__intro">
+                    Only compatible combinations can be enabled.
+                  </p>
+                  {/* The configuration summary is a live region, and a live
                     region the reader has been moved away from announces
                     nothing useful — so while the drawer holds focus it lives
                     in here, beside the controls that change it. */}
-                <div className="visually-hidden" role="status">
-                  {configSummary}
-                </div>
-                <aside
-                  className="opt-board lab-options-drawer__controls"
-                  aria-label="Feature Lab controls"
-                >
-                  <ControlPanel title="Data and chrome">
-                    <Control label="Data">
-                      <Segmented
-                        label="data source"
-                        value={mode}
-                        onChange={changeMode}
-                        options={[
-                          { value: "frontend", label: "Frontend" },
-                          { value: "backend", label: "Backend" },
-                          { value: "large", label: "Large data" },
-                        ]}
+                  <div className="visually-hidden" role="status">
+                    {configSummary}
+                  </div>
+                  <aside
+                    className="opt-board lab-options-drawer__controls"
+                    aria-label="Feature Lab controls"
+                  >
+                    <ControlPanel title="Data and chrome">
+                      <Control label="Data">
+                        <Segmented
+                          label="data source"
+                          value={mode}
+                          onChange={changeMode}
+                          options={[
+                            { value: "frontend", label: "Frontend" },
+                            { value: "backend", label: "Backend" },
+                            { value: "large", label: "Large data" },
+                          ]}
+                        />
+                      </Control>
+                      <Control label="Locale">
+                        <Segmented
+                          label="locale"
+                          value={locale}
+                          onChange={(next) => customize(setLocale, next)}
+                          options={[
+                            { value: "en", label: "EN" },
+                            { value: "ar", label: "العربية" },
+                          ]}
+                        />
+                      </Control>
+                      <Control label="Filter UI">
+                        <Segmented
+                          label="filters container"
+                          value={filtersUi}
+                          onChange={(next) => customize(setFiltersUi, next)}
+                          options={[
+                            { value: "popover", label: "Popover" },
+                            { value: "drawer", label: "Drawer" },
+                            { value: "header", label: "Header" },
+                          ]}
+                        />
+                      </Control>
+                      <Control label="Density">
+                        <Segmented
+                          label="density"
+                          value={density}
+                          onChange={(next) => customize(setDensity, next)}
+                          options={[
+                            { value: "comfortable", label: "Comfortable" },
+                            { value: "compact", label: "Compact" },
+                          ]}
+                        />
+                      </Control>
+                      <Toggle
+                        label="Motion"
+                        value={motion}
+                        onChange={(next) => customize(setMotion, next)}
                       />
-                    </Control>
-                    <Control label="Locale">
-                      <Segmented
-                        label="locale"
-                        value={locale}
-                        onChange={(next) => customize(setLocale, next)}
-                        options={[
-                          { value: "en", label: "EN" },
-                          { value: "ar", label: "العربية" },
-                        ]}
-                      />
-                    </Control>
-                    <Control label="Filter UI">
-                      <Segmented
-                        label="filters container"
-                        value={filtersUi}
-                        onChange={(next) => customize(setFiltersUi, next)}
-                        options={[
-                          { value: "popover", label: "Popover" },
-                          { value: "drawer", label: "Drawer" },
-                          { value: "header", label: "Header" },
-                        ]}
-                      />
-                    </Control>
-                    <Control label="Density">
-                      <Segmented
-                        label="density"
-                        value={density}
-                        onChange={(next) => customize(setDensity, next)}
-                        options={[
-                          { value: "comfortable", label: "Comfortable" },
-                          { value: "compact", label: "Compact" },
-                        ]}
-                      />
-                    </Control>
-                    <Toggle
-                      label="Motion"
-                      value={motion}
-                      onChange={(next) => customize(setMotion, next)}
-                    />
-                  </ControlPanel>
+                    </ControlPanel>
 
-                  <ControlPanel title="Structure">
-                    <Control label="Row structure">
-                      <Segmented
-                        label="row structure"
-                        value={structure}
-                        onChange={changeStructure}
-                        options={[
-                          { value: "flat", label: "Flat" },
-                          {
-                            value: "grouped",
-                            label: "Grouped",
-                            disabled: Boolean(groupedReason),
-                            title: groupedReason,
-                          },
-                          {
-                            value: "tree",
-                            label: "Tree",
-                            disabled: Boolean(treeReason),
-                            title: treeReason,
-                          },
-                          {
-                            value: "nested",
-                            label: "Detail",
-                            disabled: Boolean(clientOnlyReason),
-                            title: clientOnlyReason,
-                          },
-                        ]}
+                    <ControlPanel title="Structure">
+                      <Control label="Row structure">
+                        <Segmented
+                          label="row structure"
+                          value={structure}
+                          onChange={changeStructure}
+                          options={[
+                            { value: "flat", label: "Flat" },
+                            {
+                              value: "grouped",
+                              label: "Grouped",
+                              disabled: Boolean(groupedReason),
+                              title: groupedReason,
+                            },
+                            {
+                              value: "tree",
+                              label: "Tree",
+                              disabled: Boolean(treeReason),
+                              title: treeReason,
+                            },
+                            {
+                              value: "nested",
+                              label: "Detail",
+                              disabled: Boolean(clientOnlyReason),
+                              title: clientOnlyReason,
+                            },
+                          ]}
+                        />
+                      </Control>
+                      <Toggle
+                        label="Column groups"
+                        value={columnGroups}
+                        onChange={(next) => customize(setColumnGroups, next)}
                       />
-                    </Control>
-                    <Toggle
-                      label="Column groups"
-                      value={columnGroups}
-                      onChange={(next) => customize(setColumnGroups, next)}
-                    />
-                    <Toggle
-                      label="Sparkline column"
-                      value={sparkline}
-                      onChange={(next) => customize(setSparkline, next)}
-                    />
-                    <Toggle
-                      label="Formula column"
-                      value={formulaColumn}
-                      onChange={(next) => customize(setFormulaColumn, next)}
-                    />
-                    <Toggle
-                      label="Boolean & multi-select editors"
-                      value={editorShowcase}
-                      onChange={(next) => customize(setEditorShowcase, next)}
-                    />
-                    <Toggle
-                      label="Status bar"
-                      value={statusBar}
-                      onChange={(next) => customize(setStatusBar, next)}
-                    />
-                    <Toggle
-                      label="Undo / Redo buttons"
-                      value={undoRedo}
-                      disabledOn={
-                        editingMode === "off"
-                          ? "Turn on an editing mode first — the buttons drive the edit history."
-                          : undefined
-                      }
-                      onChange={(next) => customize(setUndoRedo, next)}
-                    />
-                    <Toggle
-                      label="Side panel"
-                      value={settingsPanel}
-                      onChange={(next) => customize(setSettingsPanel, next)}
-                    />
-                    <Toggle
-                      label="Right-click menus"
-                      value={contextMenu}
-                      onChange={(next) => customize(setContextMenu, next)}
-                    />
-                    <Toggle
-                      label="Command palette (⌘K)"
-                      value={palette}
-                      onChange={(next) => customize(setPalette, next)}
-                    />
-                    <Toggle
-                      label="Print button"
-                      value={printButton}
-                      onChange={(next) => customize(setPrintButton, next)}
-                    />
-                    <Toggle
-                      label="Column checkboxes"
-                      value={columnSelect}
-                      disabledOn={columnSelectReason}
-                      onChange={(next) => customize(setColumnSelect, next)}
-                    />
-                    <Toggle
-                      label="Density & fullscreen"
-                      value={chrome}
-                      onChange={(next) => customize(setChrome, next)}
-                    />
-                    <Control label="Load failure">
-                      <Segmented
-                        label="load failure"
-                        value={failure}
-                        onChange={(next) => customize(setFailure, next)}
-                        options={[
-                          { value: "off", label: "Off" },
-                          { value: "builtin", label: "Built-in" },
-                          { value: "replaced", label: "Replaced" },
-                        ]}
+                      <Toggle
+                        label="Sparkline column"
+                        value={sparkline}
+                        onChange={(next) => customize(setSparkline, next)}
                       />
-                    </Control>
-                    <Toggle
-                      label="Highlight changed rows"
-                      value={highlight}
-                      disabledOn={highlightReason}
-                      onChange={(next) => customize(setHighlight, next)}
-                    />
-                    <Toggle
-                      label="Flash changed cells"
-                      value={cellFlash}
-                      disabledOn={cellFlashReason}
-                      onChange={(next) => customize(setCellFlash, next)}
-                    />
-                  </ControlPanel>
+                      <Toggle
+                        label="Formula column"
+                        value={formulaColumn}
+                        onChange={(next) => customize(setFormulaColumn, next)}
+                      />
+                      <Toggle
+                        label="Boolean & multi-select editors"
+                        value={editorShowcase}
+                        onChange={(next) => customize(setEditorShowcase, next)}
+                      />
+                      <Toggle
+                        label="Status bar"
+                        value={statusBar}
+                        onChange={(next) => customize(setStatusBar, next)}
+                      />
+                      <Toggle
+                        label="Undo / Redo buttons"
+                        value={undoRedo}
+                        disabledOn={
+                          editingMode === "off"
+                            ? "Turn on an editing mode first — the buttons drive the edit history."
+                            : undefined
+                        }
+                        onChange={(next) => customize(setUndoRedo, next)}
+                      />
+                      <Toggle
+                        label="Side panel"
+                        value={settingsPanel}
+                        onChange={(next) => customize(setSettingsPanel, next)}
+                      />
+                      <Toggle
+                        label="Right-click menus"
+                        value={contextMenu}
+                        onChange={(next) => customize(setContextMenu, next)}
+                      />
+                      <Toggle
+                        label="Command palette (⌘K)"
+                        value={palette}
+                        onChange={(next) => customize(setPalette, next)}
+                      />
+                      <Toggle
+                        label="Print button"
+                        value={printButton}
+                        onChange={(next) => customize(setPrintButton, next)}
+                      />
+                      <Toggle
+                        label="Column checkboxes"
+                        value={columnSelect}
+                        disabledOn={columnSelectReason}
+                        onChange={(next) => customize(setColumnSelect, next)}
+                      />
+                      <Toggle
+                        label="Density & fullscreen"
+                        value={chrome}
+                        onChange={(next) => customize(setChrome, next)}
+                      />
+                      <Control label="Load failure">
+                        <Segmented
+                          label="load failure"
+                          value={failure}
+                          onChange={(next) => customize(setFailure, next)}
+                          options={[
+                            { value: "off", label: "Off" },
+                            { value: "builtin", label: "Built-in" },
+                            { value: "replaced", label: "Replaced" },
+                          ]}
+                        />
+                      </Control>
+                      <Toggle
+                        label="Highlight changed rows"
+                        value={highlight}
+                        disabledOn={highlightReason}
+                        onChange={(next) => customize(setHighlight, next)}
+                      />
+                      <Toggle
+                        label="Flash changed cells"
+                        value={cellFlash}
+                        disabledOn={cellFlashReason}
+                        onChange={(next) => customize(setCellFlash, next)}
+                      />
+                    </ControlPanel>
 
-                  <ControlPanel title="Editing">
-                    <Control label="Editing mode">
-                      <Segmented
-                        label="editing mode"
-                        value={editingMode}
-                        onChange={(next) => customize(setEditingMode, next)}
-                        options={[
-                          { value: "off", label: "Off" },
-                          {
-                            value: "cell",
-                            label: "Cell",
-                            disabled: Boolean(editingReason),
-                            title: editingReason,
-                          },
-                          {
-                            value: "row",
-                            label: "Row",
-                            disabled: Boolean(editingReason),
-                            title: editingReason,
-                          },
-                          {
-                            value: "batch",
-                            label: "Batch",
-                            disabled: Boolean(editingReason),
-                            title: editingReason,
-                          },
-                        ]}
-                      />
-                    </Control>
-                  </ControlPanel>
+                    <ControlPanel title="Editing">
+                      <Control label="Editing mode">
+                        <Segmented
+                          label="editing mode"
+                          value={editingMode}
+                          onChange={(next) => customize(setEditingMode, next)}
+                          options={[
+                            { value: "off", label: "Off" },
+                            {
+                              value: "cell",
+                              label: "Cell",
+                              disabled: Boolean(editingReason),
+                              title: editingReason,
+                            },
+                            {
+                              value: "row",
+                              label: "Row",
+                              disabled: Boolean(editingReason),
+                              title: editingReason,
+                            },
+                            {
+                              value: "batch",
+                              label: "Batch",
+                              disabled: Boolean(editingReason),
+                              title: editingReason,
+                            },
+                          ]}
+                        />
+                      </Control>
+                    </ControlPanel>
 
-                  <ControlPanel title="Rows">
-                    <Toggle
-                      label="Add / delete"
-                      value={rowMutations}
-                      disabledOn={clientOnlyReason ?? wholeSetWriteReason}
-                      onChange={(next) => customize(setRowMutations, next)}
-                    />
-                    <Toggle
-                      label="Reorder"
-                      value={rowReorder}
-                      disabledOn={reorderReason}
-                      onChange={(next) => customize(setRowReorder, next)}
-                    />
-                    <Toggle
-                      label="Pin rows"
-                      value={rowPinning}
-                      disabledOn={pinReason}
-                      onChange={(next) => customize(setRowPinning, next)}
-                    />
-                    <Toggle
-                      label="Summary rows"
-                      value={pinnedSummaryRows}
-                      onChange={(next) => customize(setPinnedSummaryRows, next)}
-                    />
-                    <Toggle
-                      label="Span cells"
-                      value={cellSpan}
-                      disabledOn={clientOnlyReason}
-                      onChange={(next) => customize(setCellSpan, next)}
-                    />
-                    <Toggle
-                      label="Extra attached to a person"
-                      value={extraRows}
-                      disabledOn={clientOnlyReason}
-                      onChange={(next) => customize(setExtraRows, next)}
-                    />
-                    <Toggle
-                      label="Row style"
-                      value={rowStyle}
-                      disabledOn={clientOnlyReason}
-                      onChange={(next) => customize(setRowStyle, next)}
-                    />
-                  </ControlPanel>
-                </aside>
-              </>
-            }
-            activeFilterCount={recipe === "baseline" && locale === "en" ? 0 : 1}
-            onClearFilters={resetOptions}
-            labels={FEATURE_LAB_DRAWER_LABELS}
-          />
-        </MantineProvider>
+                    <ControlPanel title="Rows">
+                      <Toggle
+                        label="Add / delete"
+                        value={rowMutations}
+                        disabledOn={clientOnlyReason ?? wholeSetWriteReason}
+                        onChange={(next) => customize(setRowMutations, next)}
+                      />
+                      <Toggle
+                        label="Reorder"
+                        value={rowReorder}
+                        disabledOn={reorderReason}
+                        onChange={(next) => customize(setRowReorder, next)}
+                      />
+                      <Toggle
+                        label="Pin rows"
+                        value={rowPinning}
+                        disabledOn={pinReason}
+                        onChange={(next) => customize(setRowPinning, next)}
+                      />
+                      <Toggle
+                        label="Summary rows"
+                        value={pinnedSummaryRows}
+                        onChange={(next) =>
+                          customize(setPinnedSummaryRows, next)
+                        }
+                      />
+                      <Toggle
+                        label="Span cells"
+                        value={cellSpan}
+                        disabledOn={clientOnlyReason}
+                        onChange={(next) => customize(setCellSpan, next)}
+                      />
+                      <Toggle
+                        label="Extra attached to a person"
+                        value={extraRows}
+                        disabledOn={clientOnlyReason}
+                        onChange={(next) => customize(setExtraRows, next)}
+                      />
+                      <Toggle
+                        label="Row style"
+                        value={rowStyle}
+                        disabledOn={clientOnlyReason}
+                        onChange={(next) => customize(setRowStyle, next)}
+                      />
+                    </ControlPanel>
+                  </aside>
+                </>
+              }
+              activeFilterCount={
+                recipe === "baseline" && locale === "en" ? 0 : 1
+              }
+              onClearFilters={resetOptions}
+              labels={FEATURE_LAB_DRAWER_LABELS}
+            />
+          </Suspense>
+        )}
 
         <div className="lab-preview">
           {!controlsOpen && (

@@ -1,4 +1,3 @@
-import { getLabels } from "@adapttable/i18n/catalog";
 import { usePivotUrlState } from "@adapttable/react/pivot";
 import { Suspense } from "react";
 
@@ -7,6 +6,7 @@ import { initialDemoDirection, initialDemoLocale } from "./demoPresentation";
 import { kitClassNames, kitPivotPanel, KitProvider } from "./kitProviders";
 import type { FeatureBodyProps } from "./matrix/featureBodies";
 import { PivotTableView } from "./PivotTableView";
+import { getLabels } from "./shared/demoLabels";
 import { PIVOT_FIELDS, PIVOT_START } from "./shared/pivotScenario";
 
 /**

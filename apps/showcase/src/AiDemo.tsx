@@ -21,7 +21,6 @@ import type {
 } from "@adapttable/ai";
 import { tableAgent, useTableAssistant } from "@adapttable/ai-react";
 import type { ApprovalPresentation, RowPinState } from "@adapttable/core";
-import { getLabels } from "@adapttable/i18n/catalog";
 import type { BatchRowEdit, CellProps, ColumnDef } from "@adapttable/react";
 import {
   type AgentApprovalPending,
@@ -48,7 +47,7 @@ import {
   type DemoActionApprovalControl,
   type DemoExclusion,
 } from "./AiDemoOptions";
-import { AI_KIT_FEATURES, type AiKitKey } from "./aiKitFeatures";
+import { AI_KIT_FEATURES } from "./aiKitFeatures";
 import { setAssistantActive } from "./assistantActivity";
 import type { Locale } from "./data";
 import { DemoFallback, Segmented } from "./kitDemos";
@@ -95,6 +94,7 @@ import {
   demoTransport,
   UNSUPPORTED_REPLIES,
 } from "./shared/aiScenario";
+import { getLabels } from "./shared/demoLabels";
 
 /**
  * Put the inspector in the documentation column, where a reader looking at
@@ -158,7 +158,15 @@ function AiDemoWatch(): ReactElement {
   );
 }
 
-export function AiDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
+export function AiDemo(props: Readonly<FeatureBodyProps>) {
+  return (
+    <Suspense fallback={<DemoFallback />}>
+      <AiDemoBody {...props} />
+    </Suspense>
+  );
+}
+
+function AiDemoBody({ dark, adapter }: Readonly<FeatureBodyProps>) {
   const [rtl, setRtl] = useState(staffStartsRtl);
   const [toggles, setToggles] = useState<DemoToggles>(INITIAL_TOGGLES);
   const [rows, setRows] = useState<StaffRow[]>(() => [...STAFF]);
@@ -246,8 +254,7 @@ export function AiDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
   );
 
   const Table = kitTable<StaffRow>(adapter);
-  const factories =
-    AI_KIT_FEATURES[adapter as AiKitKey] ?? AI_KIT_FEATURES.mantine;
+  const factories = AI_KIT_FEATURES.useKit(adapter);
   const Assistant = factories.Assistant;
 
   // Stable across renders so the session is not rebuilt on every keystroke,
