@@ -355,6 +355,14 @@ export function RowReorderChrome<TRow>(
     [...controls, menuNode]
   );
 }
+/** What `rowReorder()` was last given, in the table's options. */
+interface RowReorderPatch<TRow> {
+  readonly bodyModel: typeof projectHeadlessRows;
+  readonly rowReorderHandler: RowReorderHandler<TRow>;
+  readonly rowReorderOptions: MaybeRefOrGetter<
+    RowReorderOptions<TRow> | undefined
+  >;
+}
 /** The row is the table's own when the feature is written inside it. @public */
 export function rowReorder<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 export function rowReorder<TRow>(
@@ -366,6 +374,9 @@ export function rowReorder<TRow>(
   options?: MaybeRefOrGetter<RowReorderOptions<TRow> | undefined>
 ): TableFeature<TRow> {
   function useRowReorderMount(context: FeatureMountContext<TRow>): void {
+    // The feature stays mounted while the host declares it anew, so what it
+    // was given is read from the table's options and not from this call.
+    const given = () => context.options.value as RowReorderPatch<TRow>;
     let previousOrder: ReadonlyMap<string, number> | undefined;
     const hostOrder = computed(() => {
       const previous = previousOrder;
@@ -437,8 +448,8 @@ export function rowReorder<TRow>(
             context.rowInventory?.value.visibleRows[index] ??
             context.runtime.rowAt(index),
         },
-        onRowReorder,
-        toValue(options)
+        given().rowReorderHandler,
+        toValue(given().rowReorderOptions)
       ),
       enabled: context.active.value,
       session: session.value,
@@ -459,7 +470,12 @@ export function rowReorder<TRow>(
     id: "row-reorder",
     labels: ROW_LABELS,
     requiredSlots: [rowReorderControlKey<never>()],
-    apply: () => ({ bodyModel: projectHeadlessRows }),
+    apply: () =>
+      ({
+        bodyModel: projectHeadlessRows,
+        rowReorderHandler: onRowReorder,
+        rowReorderOptions: options,
+      }) satisfies RowReorderPatch<TRow>,
     mount: useRowReorderMount,
   };
 }
