@@ -33,6 +33,7 @@ import {
   AGENT_APPROVAL_STATE,
   AGENT_PROGRESS_STATE,
   AGENT_VIEW_STATE,
+  type AgentApprovalPending,
   useFeatureState,
 } from "@adapttable/react/adapter";
 import {
@@ -154,7 +155,7 @@ export function useTableAssistant(
 
   return {
     ...tableAssistantFields(state, store),
-    approval: approval ?? null,
+    approval: approval ?? (state.approval as AgentApprovalPending | null),
     open,
     setOpen,
   };
