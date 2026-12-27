@@ -14,13 +14,7 @@ import type { VNodeChild } from "vue";
 import type { Attrs } from "../attrs";
 import type { ColumnDef } from "../columnDef";
 import type { RowSelection } from "../selection/selection";
-export interface TableGrouping<TRow> extends GroupedTableView<
-  TRow,
-  GroupCollapseState
-> {
-  /** The rows a server put inside its groups, which the table then holds. */
-  readonly servedRows?: readonly TRow[];
-}
+export type TableGrouping<TRow> = GroupedTableView<TRow, GroupCollapseState>;
 export interface TableTree<TRow> {
   readonly entries: readonly TreeEntry<TRow>[];
   readonly allEntries: readonly TreeEntry<TRow>[];

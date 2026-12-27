@@ -12,6 +12,7 @@ import {
   type GroupSort,
 } from "@adapttable/core";
 import {
+  chromeBodyRegion,
   computePagination,
   coreGrouping,
   desktopBodySlots,
@@ -248,6 +249,16 @@ export function LiveGrouping<TRow>({
     ...chrome,
     source: viewSource,
     editingRows: viewSource.rows,
+    // A server that groups may answer with counts alone: lines, and no rows.
+    body:
+      chrome.body === "empty" && grouping?.entries.length
+        ? chromeBodyRegion({
+            isLoading: false,
+            rowCount: grouping.entries.length,
+            isEmpty: false,
+            isMobile: chrome.isMobile,
+          })
+        : chrome.body,
     table: {
       ...chrome.table,
       pagination: computePagination({

@@ -342,13 +342,9 @@ export function useDataTableShell<TRow>(
       applyWindowFacts(readWindowFacts());
     });
   const detail = state.get(rowDetailModelKey<TRow>());
-  const viewSource = computed(() => {
-    const view = projectedGroupingSource(source.value, {
-      model: grouping.value,
-    });
-    const served = grouping.value?.servedRows;
-    return served ? { ...view, rows: served } : view;
-  });
+  const viewSource = computed(() =>
+    projectedGroupingSource(source.value, { model: grouping.value })
+  );
   const pinning = state.get(rowPinningModelKey<TRow>());
   const rowInventory = computed(() =>
     tableRowInventory({
@@ -387,7 +383,7 @@ export function useDataTableShell<TRow>(
   const drawnCount = computed(
     () =>
       tree.value?.entries.length ??
-      (grouping.value?.servedRows && grouping.value.entries.length)
+      (source.value.groups && grouping.value?.entries.length)
   );
   const cardParts = computed(() => partsOf(resolved.value).cardParts);
   const table = useTableModel(

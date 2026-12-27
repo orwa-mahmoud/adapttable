@@ -634,9 +634,11 @@ function dataTableWith<TRow>(
   };
 
   const windowStart = computed(() => sourceWindowStart(source()));
-  const isEmpty = computed(
-    () => source().rows.length === 0 && !source().isLoading
+  // A server that groups may answer with counts alone: lines, and no rows.
+  const lineCount = computed(
+    () => source().rows.length || (drawnCount?.() ?? 0)
   );
+  const isEmpty = computed(() => lineCount() === 0 && !source().isLoading);
   /**
    * Whether the rendered rows are a slice of the dataset — a page, or a
    * window. A reader counts the rows it can reach, so a slice states the
@@ -747,7 +749,7 @@ function dataTableWith<TRow>(
     bodyRegion: computed(() =>
       chromeBodyRegion({
         isLoading: source().isLoading,
-        rowCount: source().rows.length,
+        rowCount: lineCount(),
         isEmpty: isEmpty(),
         isMobile: isMobile(),
       })

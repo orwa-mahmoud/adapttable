@@ -13,6 +13,7 @@ import {
 } from "../aggregate/aggregate";
 import type { ColumnMetadata } from "../contracts/columns";
 import type { ExtraRow } from "../rows/extraRows";
+import type { QueryGroupRow } from "../source/queryGroups";
 import type { GroupCollapseActions } from "./groupCollapse";
 import {
   type GroupedRowModel,
@@ -222,7 +223,10 @@ export function projectGrouping<TRow>(
  * @public
  */
 export function projectedGroupingSource<
-  TSource extends { readonly allFilteredRows?: readonly unknown[] },
+  TSource extends {
+    readonly allFilteredRows?: readonly unknown[];
+    readonly groups?: readonly QueryGroupRow<unknown>[];
+  },
 >(source: TSource, projection: { readonly model: unknown }): TSource {
   return projection.model == null ? source : groupedViewSource(source);
 }
