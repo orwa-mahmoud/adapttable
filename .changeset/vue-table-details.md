@@ -31,3 +31,4 @@
 - Reka UI, Headless UI, Ark UI: the check mark of a ticked box reads in a dark theme.
 - The keyboard stays in the table once a batch of edits is saved.
 - A row that moves while its cell is edited, as live data arrives, keeps the editor's keyboard focus, and so does any other control of the row.
+- Vuetify: opening a filter panel takes the keyboard into it, from the toolbar and from a column.
