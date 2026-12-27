@@ -160,7 +160,9 @@ export function nativeConformanceDriver(kit: NativeKit): NativeDriver {
         const flash = scenario.isCellFlashing;
         return kit.render({
           ...props,
-          ...(source ? { data: undefined, source: source.value } : {}),
+          ...(source
+            ? { data: undefined, defaults: undefined, source: source.value }
+            : {}),
           isCellFlashing: flash
             ? (rowId, columnKey) =>
                 generation >= 0 && flash(rowId, columnKey) === true
