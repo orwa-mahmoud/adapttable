@@ -1431,8 +1431,10 @@ export {
   chordMatches,
   createShortcutHandler,
   isTextEntryTarget,
+  listenForShortcuts,
   parseChord,
 } from "./actions/shortcuts";
+export { eventOrigin } from "./actions/tableClaims";
 export {
   allowsOperation,
   allowsReaderOperation,

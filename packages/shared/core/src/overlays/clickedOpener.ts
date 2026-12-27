@@ -8,6 +8,7 @@
  * @public
  */
 import { focusedElement } from "../a11y/focusedElement";
+import { eventOrigin } from "../actions/tableClaims";
 
 export interface ClickedOpener {
   /**
@@ -30,7 +31,7 @@ export interface ClickedOpener {
 export function watchClickedOpener(doc: Document): ClickedOpener {
   let pressed: HTMLElement | null = null;
   const onClick = (event: Event): void => {
-    const target = event.target;
+    const target = eventOrigin(event);
     if (!(target instanceof Element)) return;
     const button = target.closest("button");
     if (button instanceof HTMLElement) pressed = button;

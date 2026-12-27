@@ -23,6 +23,7 @@ import {
 } from "@adapttable/core/binding";
 import {
   createContext,
+  type RefObject,
   useCallback,
   useContext,
   useMemo,
@@ -119,6 +120,8 @@ export interface UseCommandPaletteOptions extends TableCommandOptions {
   labels: TableLabels;
   /** The host of THIS table. Omit it only under {@link FeatureHostProvider}. */
   featureHost?: FeatureHostState;
+  /** The table's root, so that one palette of a page answers its shortcut. */
+  root?: RefObject<Element | null>;
 }
 
 /**
@@ -179,6 +182,7 @@ export function useCommandPalette(
     enabled,
     shortcuts: config?.shortcuts,
     onCommand,
+    root: options.root,
   });
 
   const commands = useMemo(

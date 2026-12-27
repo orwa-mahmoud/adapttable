@@ -3,7 +3,8 @@
  * column keys, so a search by any of them stops at the table it is for.
  */
 
-const TABLE = '[data-adapttable-part="root"]';
+/** A table's root element. */
+export const TABLE_ROOT = '[data-adapttable-part="root"]';
 
 /**
  * The elements of one table, without those of a table nested in it.
@@ -20,6 +21,7 @@ export function ownElements<T extends Element = HTMLElement>(
 ): readonly T[] {
   if (!scope) return [];
   const found = [...scope.querySelectorAll<T>(selector)];
-  const table = scope.closest(TABLE) ?? found[0]?.closest(TABLE) ?? null;
-  return found.filter((element) => element.closest(TABLE) === table);
+  const table =
+    scope.closest(TABLE_ROOT) ?? found[0]?.closest(TABLE_ROOT) ?? null;
+  return found.filter((element) => element.closest(TABLE_ROOT) === table);
 }
