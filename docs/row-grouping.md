@@ -234,6 +234,11 @@ state, so the panel, menu, URL, and Saved Views cannot disagree.
 
 ## Paging groups, and paging inside one
 
+On rows held in the browser, a grouped table shows every matching row: the page
+size waits until the grouping is off, the pager offers no page size, and select
+all takes every row shown. A group cut by a page would show a total that is not
+the group's. Keep a long table short with the two limits below.
+
 A table grouped by customer can have ten thousand groups. `groupPageSize` shows
 a screenful and offers the rest; `groupRowPageSize` does the same for the rows
 inside each group:
