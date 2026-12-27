@@ -262,6 +262,23 @@ export function savedViewNameTests(
       said();
     });
 
+    it("draws a line under the saved views, and none while there are none", async () => {
+      const { input } = await openMenu({
+        storageKey: "divider",
+        storage: { getItem: () => null, setItem: ignore, removeItem: ignore },
+      });
+      const line = () => document.querySelector(part("views-divider"));
+      expect(line()).toBeNull();
+      await type(input, "Mine");
+      find(part("views-save")).click();
+      await settle();
+      expect(line()).not.toBeNull();
+      expect(input.isConnected).toBe(true);
+      find(`button[aria-label="${labels.deleteView}: Mine"]`).click();
+      await settle();
+      expect(line()).toBeNull();
+    });
+
     it("says in the panel too that a change was not kept", async () => {
       const error = shallowRef<unknown>();
       // A view may be called anything, the word for what went wrong too.

@@ -43,6 +43,7 @@ export interface SavedViewsMenuChromeProps extends SavedViewsControlProps {
 }
 /** Never the key of a row, which is the name the reader gave the view. */
 const ERROR_KEY = Symbol("views-error");
+const DIVIDER_KEY = Symbol("views-divider");
 export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
   (props: SavedViewsMenuChromeProps) => {
     const active = useScopeActivity();
@@ -250,7 +251,14 @@ export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
           : h("div", errorAttrs, text);
       const content = [
         ...rows,
-        h("hr", parts("views-divider", names.viewsDivider)),
+        // It parts the views from the field below them; without a view there
+        // is nothing to part.
+        rows.length > 0
+          ? h("hr", {
+              key: DIVIDER_KEY,
+              ...parts("views-divider", names.viewsDivider),
+            })
+          : null,
         errorText === undefined ? null : errorLine(errorText),
         h(
           "div",
