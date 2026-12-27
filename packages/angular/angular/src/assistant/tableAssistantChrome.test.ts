@@ -1234,18 +1234,20 @@ describe("AdaptTableAssistantChrome", () => {
     expect(part("assistant-conversation")?.hidden).toBe(false);
   });
   it.each([
-    ["mouse", "assistant-input"],
-    ["touch", null],
-  ])(
-    "hands the focus of an answered review on after a %s press",
-    async (pointerType, focused) => {
+    ["widget", "mouse", "assistant-input"],
+    ["widget", "touch", null],
+    ["modal", "mouse", "assistant-input"],
+    ["modal", "touch", null],
+  ] as const)(
+    "hands the focus of an answered %s review on after a %s press",
+    async (presentation, pointerType, focused) => {
       const approval: AgentApprovalPending = {
         decisions: ["pending"],
         proposals: [{ rowKey: "1", column: "name", after: "Updated" }],
         approve: () => fixture.componentInstance.extras.set({}),
         reject: () => undefined,
         decideAt: () => undefined,
-        presentation: "widget",
+        presentation,
       };
       const fixture = await mounted({ approval });
       const button = part("agent-approval-approve")!;
@@ -1255,7 +1257,7 @@ describe("AdaptTableAssistantChrome", () => {
       button.focus();
       button.click();
       await settle(fixture);
-      expect(part("assistant-approval")).toBeNull();
+      expect(part("agent-approval-approve")).toBeNull();
       expect(
         document.activeElement?.getAttribute("data-adapttable-part") ?? null
       ).toBe(focused);

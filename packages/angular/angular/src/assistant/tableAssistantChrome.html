@@ -14,7 +14,11 @@
 <ng-template #modalContent>
   @if (modalReview(); as review) {
     @if (approval(); as pending) {
-      <div data-adapttable-part="assistant-approval-modal-content">
+      <div
+        data-adapttable-part="assistant-approval-modal-content"
+        (keydown)="tapped = false"
+        (pointerdown)="onPointerDown($event)"
+      >
         <adapt-approval-review-chrome
           [review]="review"
           [labels]="props().labels"
