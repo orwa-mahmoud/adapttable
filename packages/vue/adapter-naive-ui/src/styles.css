@@ -447,6 +447,10 @@
   flex-shrink: 0;
 }
 
+/* The empty view takes the height Naive UI gives the one of its own table. */
+.adapttable-naive [data-adapttable-part="empty"] {
+  padding: 48px 1rem;
+}
 /* The table's error alert and refresh line. */
 .adapttable-naive-error-message {
   margin: 0 0 0.5rem;
