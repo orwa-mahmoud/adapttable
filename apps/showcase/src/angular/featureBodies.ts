@@ -155,6 +155,7 @@ import {
   liveNameUpdate,
   ORDER_COLUMNS,
   orderKey,
+  roleColumn,
 } from "../shared/peopleTable";
 import {
   PIVOT_AGGREGATORS,
@@ -1805,7 +1806,7 @@ class ColumnsBody {
       ...column,
       minWidth: typeof column.width === "number" ? column.width : undefined,
     })),
-    { key: "role", width: 220, minWidth: 220 },
+    { ...roleColumn(currentDataLocale()), width: 220, minWidth: 220 },
   ]);
   readonly layout = signal<ColumnLayoutState>({
     hidden: [],
