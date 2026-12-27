@@ -13,6 +13,7 @@ import {
   type UseRowPinningUrlStateResult,
 } from "@adapttable/core/binding";
 
+import { useKept } from "../hooks/useKept";
 import type { UrlStateAdapter } from "./adapter";
 import { useUrlSlice } from "./useUrlSlice";
 export type { UseRowPinningUrlStateResult } from "@adapttable/core/binding";
@@ -50,5 +51,5 @@ export function useRowPinningUrlState(
     rowPinningSlice,
     NO_CONFIG
   );
-  return { pinnedRowIds, onPinnedRowIdsChange };
+  return useKept({ pinnedRowIds, onPinnedRowIdsChange });
 }

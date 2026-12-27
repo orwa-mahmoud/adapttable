@@ -8,18 +8,13 @@ import {
   type Flavor,
   PRODUCTION,
 } from "../../../scripts/dev-build.mjs";
+import { onDemandFile } from "../../../scripts/on-demand-file.mjs";
 
 const SOURCE_DIR = fileURLToPath(new URL("src/", import.meta.url));
 
 function flavorPlugins(flavor: Flavor): TsdownPlugin[] {
   return devWarningPlugins(flavor, SOURCE_DIR);
 }
-
-/**
- * The server tier's engine, as the bindings load it: `#server-engine`, the
- * package's private import that `package.json` maps to its own file.
- */
-const SERVER_ENGINE = "#server-engine";
 
 /**
  * The engine's module, and the one file that loads it on demand.
@@ -32,47 +27,12 @@ const SERVER_ENGINE = "#server-engine";
  * costs more than the copy: the entry chunk then has to export them.
  */
 const ENGINE_SOURCE = "src/source/serverSource.ts";
-const ENGINE_LOADER = /[\\/]source[\\/]lazyServerSource\.ts$/;
-const ENGINE_IMPORT = "./serverSource";
-
-/**
- * Point the loader's dynamic import at the engine's own file. The build fails
- * when the loader is in the graph and its import was not rewritten, because
- * the import would then resolve into the shared graph and load nothing on
- * demand.
- */
-function serverEnginePlugin(): TsdownPlugin {
-  let loaderSeen = false;
-  let rewritten = false;
-  return {
-    name: "adapttable:server-engine",
-    transform(_code, id) {
-      if (ENGINE_LOADER.test(id)) loaderSeen = true;
-      return null;
-    },
-    resolveId(source, importer, extra) {
-      if (
-        extra.kind === "dynamic-import" &&
-        source === ENGINE_IMPORT &&
-        importer !== undefined &&
-        ENGINE_LOADER.test(importer)
-      ) {
-        rewritten = true;
-        return { id: SERVER_ENGINE, external: true };
-      }
-      return null;
-    },
-    buildEnd(error) {
-      // A build that already failed reports its own error.
-      if (error) return;
-      if (loaderSeen && !rewritten) {
-        throw new Error(
-          `The server engine loader no longer imports "${ENGINE_IMPORT}"; ${SERVER_ENGINE} would load nothing on demand.`
-        );
-      }
-    },
-  };
-}
+const serverEnginePlugin = () =>
+  onDemandFile({
+    loader: /[\\/]source[\\/]lazyServerSource\.ts$/,
+    source: "./serverSource",
+    target: "#server-engine",
+  });
 
 const outExtensions: UserConfig["outExtensions"] = ({ format }) => ({
   js: format === "es" ? ".js" : ".cjs",
@@ -140,10 +100,28 @@ const library = (flavor: Flavor) =>
             test: /labelGroups[\\/]\w+\.ts$/,
           },
           {
-            // Row measurement stays with the plain body. This chunk is only the
-            // arithmetic and print observation a window feature calls.
+            // What only a windowed body runs: its arithmetic, its measuring and
+            // print observation. The bindings load the window on demand, and a
+            // module that a first load also reads would hold all of this there.
             name: "window-math",
-            test: /[\\/]virtual[\\/](windowMath|nativePrint)\.ts$/,
+            test: /[\\/]virtual[\\/](windowMath|nativePrint|cardLines|cardGridReader|rowMeasurement)\.ts$/,
+            includeDependenciesRecursively: false,
+          },
+          {
+            // What the window reads and a first load reads too.
+            name: "card-grid",
+            test: /[\\/](layout[\\/]cardGrid|focus[\\/]itemsPerLine)\.ts$/,
+            includeDependenciesRecursively: false,
+          },
+          {
+            // A binding may load the assembled desktop body on demand.
+            name: "body-slots",
+            test: /[\\/]layout[\\/]desktopBodySlots\.ts$/,
+            includeDependenciesRecursively: false,
+          },
+          {
+            name: "extra-rows",
+            test: /[\\/]rows[\\/]extraRows\.ts$/,
             includeDependenciesRecursively: false,
           },
         ],
@@ -170,9 +148,32 @@ const serverEngine = (flavor: Flavor) =>
     plugins: flavorPlugins(flavor),
   });
 
+/**
+ * The window's file. A bundler places whole files, and the package's other
+ * entries re-export these modules, so a shared one would stay in every
+ * table's first load. This one holds its dependencies. It raises no
+ * development warning, so there is none to strip.
+ */
+const windowFile = (flavor: Flavor) =>
+  defineConfig({
+    tsconfig: "./tsconfig.build.json",
+    outDir: flavor.outDir,
+    entry: { window: "src/window.ts" },
+    format: ["esm", "cjs"],
+    dts: flavor.production ? { eager: true } : false,
+    sourcemap: true,
+    // The library build writes the rest of `dist/` first.
+    clean: false,
+    treeshake: true,
+    outputOptions: { codeSplitting: false },
+    outExtensions,
+  });
+
 export default [
   library(PRODUCTION),
   library(DEVELOPMENT),
   serverEngine(PRODUCTION),
   serverEngine(DEVELOPMENT),
+  windowFile(PRODUCTION),
+  windowFile(DEVELOPMENT),
 ];

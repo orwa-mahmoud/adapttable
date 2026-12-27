@@ -7,6 +7,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useMemo } from "react";
 import { describe, expect, it } from "vitest";
 
+import { expectPressArea } from "../../react/test/kit/pressArea";
+import { cards } from "./cards";
 import { DataTable } from "./DataTable";
 import { groupingPanel } from "./grouping-panel";
 
@@ -42,8 +44,10 @@ function renderTable(initial: readonly string[] = []) {
 
 function Harness({
   initial,
+  mobile = false,
 }: Readonly<{
   initial: readonly string[];
+  mobile?: boolean;
 }>) {
   const urlAdapter = useMemo(() => createMemoryAdapter(""), []);
   const source = useFrontendData({ data: rows, columns, urlAdapter });
@@ -52,7 +56,8 @@ function Harness({
       source={source}
       columns={columns}
       rowKey={(row) => row.id}
-      features={[groupingPanel<Row>(initial, {})]}
+      forceMobile={mobile}
+      features={[cards(), groupingPanel<Row>(initial, {})]}
     />
   );
 }
@@ -66,6 +71,38 @@ function groupingKeys(): string[] {
 }
 
 describe("unstyled GroupingPanel", () => {
+  it("removes a chip from a 24 px press area", () => {
+    render(<Harness initial={["team"]} mobile={false} />);
+    expectPressArea(
+      screen.getByRole("button", { name: "Remove Team from grouping" })
+    );
+  });
+
+  it("removes a chip from a 44 px button on a phone", () => {
+    render(<Harness initial={["team"]} mobile={true} />);
+    expect(
+      screen.getByRole("button", { name: "Remove Team from grouping" })
+    ).toHaveStyle({ minWidth: "44px", minHeight: "44px" });
+  });
+
+  it("removes an aggregation from a 24 px press area", () => {
+    render(<Harness initial={["team"]} mobile={false} />);
+    expectPressArea(
+      document.querySelector(
+        '[data-adapttable-part="grouping-aggregation-remove"]'
+      )
+    );
+  });
+
+  it("removes an aggregation from a 44 px button on a phone", () => {
+    render(<Harness initial={["team"]} mobile={true} />);
+    expect(
+      document.querySelector(
+        '[data-adapttable-part="grouping-aggregation-remove"]'
+      )
+    ).toHaveStyle({ minWidth: "44px", minHeight: "44px" });
+  });
+
   it("renders above the table with shared part names and native controls", () => {
     renderTable(["team"]);
 

@@ -1,8 +1,9 @@
 import {
+  finishOverlayFocus,
   type RowMoveMenuSlotProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
-import { defineComponent, h, type PropType, shallowRef, watch } from "vue";
+import { defineComponent, h, shallowRef, useId, watch } from "vue";
 import { VBtn } from "vuetify/components/VBtn";
 import {
   VCard,
@@ -14,14 +15,15 @@ import { VDialog } from "vuetify/components/VDialog";
 import { VList, VListItem } from "vuetify/components/VList";
 import { VMenu } from "vuetify/components/VMenu";
 
-import { finishOverlayFocus } from "../actions/focusHandoff";
 import { vuetifyButton } from "../controls";
+import { overlayAttach } from "../controls/hint";
 
 /** Local open state is presentation-only; destinations and approval stay shared. */
 export const VuetifyMoveMenu = defineComponent(
   (props: { readonly control: RowMoveMenuSlotProps }) => {
     const active = useScopeActivity();
     const open = shallowRef(false);
+    const descriptionId = `adapttable-row-move-${useId()}`;
     const trigger = shallowRef<InstanceType<typeof VBtn> | null>(null);
     const card = shallowRef<InstanceType<typeof VCard> | null>(null);
     const list = shallowRef<InstanceType<typeof VList> | null>(null);
@@ -80,7 +82,7 @@ export const VuetifyMoveMenu = defineComponent(
       ];
       const body = [
         h(VCardTitle, { tag: "h2" }, () => control.title),
-        h(VCardText, {}, () => control.description),
+        h(VCardText, { id: descriptionId }, () => control.description),
         h(VCardActions, {}, () => buttons),
       ];
       return h(
@@ -93,6 +95,7 @@ export const VuetifyMoveMenu = defineComponent(
           contentProps: {
             role: "alertdialog",
             "aria-label": control.title,
+            "aria-describedby": descriptionId,
             "data-adapttable-part": "row-move-confirmation",
             dir,
           },
@@ -146,9 +149,7 @@ export const VuetifyMoveMenu = defineComponent(
         element()?.closest("[dir]")?.getAttribute("dir") === "rtl"
           ? "rtl"
           : "ltr";
-      const fullscreen =
-        typeof document === "undefined" ? null : document.fullscreenElement;
-      const attach = fullscreen instanceof HTMLElement ? fullscreen : false;
+      const attach = overlayAttach();
       return h("span", { "data-adapttable-part": "row-move-menu" }, [
         h(
           VMenu,
@@ -191,8 +192,6 @@ export const VuetifyMoveMenu = defineComponent(
   },
   {
     name: "VuetifyMoveMenu",
-    props: {
-      control: { type: Object as PropType<RowMoveMenuSlotProps> },
-    },
+    props: ["control"],
   }
 );

@@ -10,12 +10,13 @@ import {
   type KitTable,
   type KitTableFrameProps,
   TableComposition,
-  type VirtualTableRow,
 } from "@adapttable/react/adapter";
 import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { cardsInWindow } from "../../react/test/kit/cardsInWindow";
+import { cards } from "./cards";
 import { FilterDrawer } from "./components/FilterDrawer";
 import { FilterPopover } from "./components/FilterPopover";
 import { LoadingState } from "./components/TableSkeleton";
@@ -48,47 +49,12 @@ const actualCore = await vi.importActual<typeof AdapterModule>(
   "@adapttable/react/adapter"
 );
 
-/**
- * Run the real composition, then patch what the kit receives: the finished
- * view its body draws (the windowed `tableProps`, as from a real virtualizer)
- * or the regions its frame lays out (no next page to load).
- */
-function mockComposition(edit: {
-  readonly window?: {
-    readonly rows: VirtualTableRow<Row>[];
-    readonly paddingTop: number;
-    readonly paddingBottom: number;
-  };
-  readonly frame?: (props: KitTableFrameProps) => KitTableFrameProps;
-}) {
+/** Run the real composition, then patch the regions the kit's frame lays out. */
+function mockFrame(edit: (props: KitTableFrameProps) => KitTableFrameProps) {
   let Frame: KitTable["Frame"] | undefined;
   vi.mocked(TableComposition).mockImplementation(({ props, kit }) => {
-    Frame ??= (frame) => kit.Frame(edit.frame ? edit.frame(frame) : frame);
-    const { window } = edit;
-    return actualCore.TableComposition({
-      props,
-      kit: {
-        ...kit,
-        Frame,
-        body: (view, headerOffset, tableProps) =>
-          kit.body(
-            window
-              ? {
-                  ...view,
-                  tableProps: {
-                    ...view.tableProps,
-                    rowEntries: window.rows as never,
-                    paddingTop: window.paddingTop,
-                    paddingBottom: window.paddingBottom,
-                    measureElement: vi.fn(),
-                  },
-                }
-              : view,
-            headerOffset,
-            tableProps
-          ),
-      },
-    });
+    Frame ??= (frame) => kit.Frame(edit(frame));
+    return actualCore.TableComposition({ props, kit: { ...kit, Frame } });
   });
 }
 
@@ -145,7 +111,7 @@ describe("chrome.tsx branches", () => {
     fireEvent.change(screen.getByLabelText(defaultLabels.sortBy), {
       target: { value: "" },
     });
-    expect(adapter.getSearch()).not.toContain("sortBy=name");
+    expect(adapter.getSearch()).not.toMatch(/sort(By)?=name/);
   });
 
   it("renders a bulk-action element icon (isValidElement true branch)", () => {
@@ -203,6 +169,13 @@ describe("chrome.tsx branches", () => {
     expect(
       container.querySelector('[data-adapttable-part="loading-table"]')
     ).not.toBeNull();
+    // One bar per column in the kit's own table: a header row and two rows.
+    expect(
+      container.querySelectorAll('[data-adapttable-part="loading"] tr')
+    ).toHaveLength(3);
+    expect(
+      container.querySelectorAll('[data-adapttable-part="loading"] tbody td')
+    ).toHaveLength(4);
   });
 
   it("LoadingState marks cards when the table is in the card layout", () => {
@@ -358,7 +331,7 @@ describe("tables.tsx branches", () => {
       )!;
       const spacing = {
         body: body.className,
-        field: field.style.padding,
+        field: field.style.columnGap,
         gap: field.parentElement!.style.gap,
       };
       unmount();
@@ -368,24 +341,28 @@ describe("tables.tsx branches", () => {
     const comfortable = spacingFor("comfortable");
     expect(compact.body).not.toBe("");
     expect(compact.body).not.toBe(comfortable.body);
-    expect(compact.field).toBe("0.375rem");
-    expect(comfortable.field).toBe("0.5rem");
-    expect(compact.gap).toBe("0.5rem");
-    expect(comfortable.gap).toBe("0.75rem");
+    // One field to a line: the space is between the lines, and between a
+    // label and its value.
+    expect(compact.field).toBe("0.5rem");
+    expect(comfortable.field).toBe("1rem");
+    expect(compact.gap).toBe("0.25rem");
+    expect(comfortable.gap).toBe("0.5rem");
   });
 
   it("renders trailing padding in virtualized mobile cards (paddingBottom > 0 true branch)", () => {
-    mockComposition({
-      window: {
-        rows: [{ row: ROWS[1]!, index: 1, key: "b" }],
-        paddingTop: 0,
-        paddingBottom: 40,
-      },
+    const windowed = cardsInWindow(cards(), {
+      rows: [{ row: ROWS[1]!, index: 1, key: "b" }],
+      paddingTop: 0,
+      paddingBottom: 40,
     });
-    mount({ virtualize: true, estimateCardSize: 40 }, "", {
-      mode: "infinite",
-      isMobile: true,
-    });
+    mount(
+      { virtualize: true, estimateCardSize: 40, features: [windowed] },
+      "",
+      {
+        mode: "infinite",
+        isMobile: true,
+      }
+    );
     expect(screen.getByText("Bob")).toBeInTheDocument();
   });
 });
@@ -448,7 +425,7 @@ describe("DataTable.tsx branches", () => {
   it("hides the load-more affordance when the body data says it cannot load more", () => {
     // canLoadMore=false (paged mode / error in core) reaches the frame as no
     // load-more region, even when the source reports a next page.
-    mockComposition({ frame: (frame) => ({ ...frame, loadMore: undefined }) });
+    mockFrame((frame) => ({ ...frame, loadMore: undefined }));
     mount({}, "limit=1", { mode: "infinite" });
     expect(
       screen.queryByRole("button", { name: defaultLabels.loadMore })

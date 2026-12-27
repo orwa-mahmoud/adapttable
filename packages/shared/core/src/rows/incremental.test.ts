@@ -18,7 +18,7 @@ import {
   buildGroupedFlatModel,
   type GroupedFlatEntry,
 } from "../grouping/groupRows";
-import { sortRows, sortRowsMulti } from "../sort/referenceSort";
+import { sortRowsMulti } from "../sort/referenceSort";
 import {
   applyRowPatchesToView,
   applyRowPatchLogToView,
@@ -152,17 +152,6 @@ function oracle(
         : (config.columns
             ?.find((column) => column.key === key)
             ?.sortValue?.(row) ?? null)
-    );
-  } else if (config.sortBy && config.sortDir) {
-    sorted = sortRows(
-      filtered,
-      (row) =>
-        config.getSortValue
-          ? config.getSortValue(row, config.sortBy!)
-          : (config.columns
-              ?.find((column) => column.key === config.sortBy)
-              ?.sortValue?.(row) ?? null),
-      config.sortDir
     );
   }
   const groups = config.groupBy
@@ -298,8 +287,7 @@ describe("createIncrementalView / applyRowPatchesToView", () => {
     const config: IncrementalViewConfig<Person> = {
       getRowId: byId,
       columns: COLS,
-      sortBy: "budget",
-      sortDir: "asc",
+      sortLevels: [{ key: "budget", dir: "asc" }],
     };
     const start = createIncrementalView(ROWS, config);
     expect(ids(start.sorted)).toEqual(["2", "4", "3", "1"]);
@@ -355,8 +343,7 @@ describe("createIncrementalView / applyRowPatchesToView", () => {
       columns: COLS,
       filterFn: (row) => row.budget >= 50,
       extra: {},
-      sortBy: "budget",
-      sortDir: "desc",
+      sortLevels: [{ key: "budget", dir: "desc" }],
     };
     const start = createIncrementalView(ROWS, config);
     const next = apply(start, [
@@ -473,6 +460,24 @@ describe("createIncrementalView / applyRowPatchesToView", () => {
     expect(next.groups?.[0]).toMatchObject({ kind: "group", label: "Labs" });
   });
 
+  it("totals fractions as a full pass does once they leave", () => {
+    const config: IncrementalViewConfig<Person> = {
+      getRowId: byId,
+      columns: COLS,
+      aggregateSpec: { budget: "sum" },
+      aggregateOptions: { columns: COLS },
+    };
+    let view = createIncrementalView(
+      ROWS.map((row, index) => ({ ...row, budget: (index + 1) / 10 })),
+      config
+    );
+    for (const { id } of ROWS) {
+      view = apply(view, [updateRow(id, { budget: 0 })]);
+      expectMatch(view, view.rows, config);
+    }
+    expect(view.aggregates).toEqual({ budget: 0 });
+  });
+
   it("matches incremental built-in aggregates, including a min eviction", () => {
     const config: IncrementalViewConfig<Person> = {
       getRowId: byId,
@@ -529,8 +534,7 @@ describe("createIncrementalView / applyRowPatchesToView", () => {
       filterFn,
       extra: {},
       getSortValue,
-      sortBy: "budget",
-      sortDir: "asc",
+      sortLevels: [{ key: "budget", dir: "asc" }],
     };
     const view = createIncrementalView(ROWS, config);
     filterFn.mockClear();
@@ -547,8 +551,7 @@ describe("createIncrementalView / applyRowPatchesToView", () => {
     const config: IncrementalViewConfig<Person> = {
       getRowId: byId,
       columns: COLS,
-      sortBy: "budget",
-      sortDir: "asc",
+      sortLevels: [{ key: "budget", dir: "asc" }],
     };
     const view = createIncrementalView(ROWS, config);
     const nextRows = applyRowPatches(
@@ -619,6 +622,206 @@ describe("configureIncrementalView", () => {
     expect(again.sorted).toBe(view.sorted);
   });
 
+  describe("a group order or filter given anew over the same rows", () => {
+    const grouped = (config: Partial<IncrementalViewConfig<Person>>) =>
+      createIncrementalView(ROWS, {
+        getRowId: byId,
+        columns: COLS,
+        groupBy: "team",
+        ...config,
+      });
+    const labels = (view: IncrementalView<Person>) =>
+      view.groups?.flatMap((entry) =>
+        entry.kind === "group" ? [entry.label] : []
+      );
+
+    it("asks the new filter and the new comparator", () => {
+      const view = grouped({ groupFilter: () => true });
+      const all = labels(view)!;
+      expect(all.length).toBeGreaterThan(1);
+
+      const refused = configureIncrementalView(view, {
+        groupFilter: (group) => group.label !== all[0],
+      });
+      expect(labels(refused)).toEqual(all.slice(1));
+
+      const up = [...all].sort((a, b) => a.localeCompare(b));
+      const ordered = configureIncrementalView(view, {
+        groupSort: (a, b) => a.label.localeCompare(b.label),
+      });
+      expect(labels(ordered)).toEqual(up);
+      const turned = configureIncrementalView(ordered, {
+        groupSort: (a, b) => b.label.localeCompare(a.label),
+      });
+      expect(labels(turned)).toEqual([...up].reverse());
+    });
+
+    it("counts the groups a filter drops behind Show more", () => {
+      const view = grouped({ groupBy: "name", groupPageSize: 1 });
+      const waiting = (of: IncrementalView<Person>) =>
+        of.groups?.flatMap((entry) =>
+          entry.kind === "groupMore" ? [entry.remaining] : []
+        );
+      expect(waiting(view)).toEqual([3]);
+      const next = configureIncrementalView(view, {
+        groupFilter: (group) => group.label !== "Kate",
+      });
+      expect(labels(next)).toEqual(["Ada"]);
+      expect(waiting(next)).toEqual([2]);
+    });
+
+    it("keeps the drawn entries and the totals when the answer is the same", () => {
+      const totals = vi.fn((rows: readonly Person[]) => ({ n: rows.length }));
+      const view = grouped({
+        groupAggregates: totals,
+        groupFilter: () => true,
+        groupSort: (a, b) => a.label.localeCompare(b.label),
+      });
+      const reads = totals.mock.calls.length;
+      const filter = vi.fn(() => true);
+      const inline = {
+        groupFilter: filter,
+        groupSort: (a: { label: string }, b: { label: string }) =>
+          a.label.localeCompare(b.label),
+      };
+      const next = configureIncrementalView(view, inline);
+      expect(next.groups).toBe(view.groups);
+      const asked = filter.mock.calls.length;
+      expect(asked).toBeGreaterThan(0);
+
+      // The same functions again have nothing to answer.
+      const again = configureIncrementalView(next, inline);
+      expect(again.groups).toBe(view.groups);
+      expect(filter).toHaveBeenCalledTimes(asked);
+      expect(totals).toHaveBeenCalledTimes(reads);
+    });
+  });
+
+  describe("group totals given anew over the same rows", () => {
+    const totalsIn = (unit: string) =>
+      vi.fn((rows: readonly Person[]) => ({
+        budget: `${String(rows.length)} ${unit}`,
+      }));
+    const start = (
+      groupAggregates: ReturnType<typeof totalsIn>,
+      config: Partial<IncrementalViewConfig<Person>> = {}
+    ) =>
+      createIncrementalView(ROWS, {
+        getRowId: byId,
+        columns: COLS,
+        groupBy: ["team", "status"],
+        groupFooters: true,
+        groupAggregates,
+        ...config,
+      });
+    const cells = (view: IncrementalView<Person>) =>
+      view.groups?.flatMap((entry) =>
+        entry.kind === "group" || entry.kind === "groupFooter"
+          ? [entry.aggregateCells?.budget]
+          : []
+      );
+
+    it("asks a function that reads the host's own state again", () => {
+      const view = start(totalsIn("USD"));
+      const euros = totalsIn("EUR");
+      const next = configureIncrementalView(view, { groupAggregates: euros });
+      expect(cells(next)).toEqual(cells(start(totalsIn("EUR"))));
+      expect(cells(next)).not.toEqual(cells(view));
+      expect(next.sorted).toBe(view.sorted);
+
+      // The function it holds reads no row again.
+      const reads = euros.mock.calls.length;
+      const again = configureIncrementalView(next, { groupAggregates: euros });
+      expect(again.groups).toBe(next.groups);
+      expect(euros).toHaveBeenCalledTimes(reads);
+    });
+
+    it("keeps the drawn entries when a new function answers alike", () => {
+      const view = start(totalsIn("USD"));
+      const inline = totalsIn("USD");
+      const next = configureIncrementalView(view, { groupAggregates: inline });
+      expect(next.groups).toBe(view.groups);
+      expect(inline).toHaveBeenCalled();
+    });
+
+    it("asks it for a group that was folded away when it changed", () => {
+      const view = start(totalsIn("USD"));
+      const top = view.groups?.find((entry) => entry.kind === "group")?.key;
+      const folded = configureIncrementalView(view, {
+        collapsedGroupIds: new Set([top ?? ""]),
+      });
+      const turned = configureIncrementalView(folded, {
+        groupAggregates: totalsIn("EUR"),
+      });
+      const open = configureIncrementalView(turned, {
+        collapsedGroupIds: new Set<string>(),
+      });
+      expect(cells(open)).toEqual(cells(start(totalsIn("EUR"))));
+    });
+
+    it("asks nothing when only the reader's overrides are applied anew", () => {
+      const host = totalsIn("USD");
+      const wrapped = () =>
+        withGroupAggregateOverrides<Person>(host, { budget: "none" }, [
+          { key: "budget", header: "Budget", aggregatable: true },
+        ]);
+      const view = start(host, { groupAggregates: wrapped() });
+      const reads = host.mock.calls.length;
+      const next = configureIncrementalView(view, {
+        groupAggregates: wrapped(),
+      });
+      expect(next.groups).toBe(view.groups);
+      expect(host).toHaveBeenCalledTimes(reads);
+    });
+  });
+
+  describe("a column's own calculation given anew over the same rows", () => {
+    const totalsIn = (unit: string) =>
+      vi.fn((values: readonly unknown[]) => `${String(values.length)} ${unit}`);
+    const mapped = (calculate: ReturnType<typeof totalsIn>) =>
+      withGroupAggregateOverrides<Person>(undefined, {}, [
+        {
+          key: "budget",
+          header: "Budget",
+          aggregatable: {
+            operations: [{ id: "spent", label: "Spent", calculate }],
+            default: "spent",
+          },
+        },
+      ]);
+    const start = (calculate: ReturnType<typeof totalsIn>) =>
+      createIncrementalView(ROWS, {
+        getRowId: byId,
+        columns: COLS,
+        groupBy: ["team"],
+        groupAggregates: mapped(calculate),
+      });
+    const cells = (view: IncrementalView<Person>) =>
+      view.groups?.flatMap((entry) =>
+        entry.kind === "group" ? [entry.aggregateCells?.budget] : []
+      );
+
+    it("asks a calculation that reads the host's own state again", () => {
+      const view = start(totalsIn("USD"));
+      const next = configureIncrementalView(view, {
+        groupAggregates: mapped(totalsIn("EUR")),
+      });
+      expect(cells(next)).toEqual(cells(start(totalsIn("EUR"))));
+      expect(cells(next)).not.toEqual(cells(view));
+    });
+
+    it("reads no row again for the calculation it holds", () => {
+      const calculate = totalsIn("USD");
+      const view = start(calculate);
+      const reads = calculate.mock.calls.length;
+      const next = configureIncrementalView(view, {
+        groupAggregates: mapped(calculate),
+      });
+      expect(next.groups).toBe(view.groups);
+      expect(calculate).toHaveBeenCalledTimes(reads);
+    });
+  });
+
   describe("a column's value inputs under the same key", () => {
     interface Named {
       id: string;
@@ -635,8 +838,7 @@ describe("configureIncrementalView", () => {
         getRowId: (row) => row.id,
         columns: [column],
         locale: "ar",
-        sortBy: "name",
-        sortDir: "asc",
+        sortLevels: [{ key: "name", dir: "asc" }],
       });
     const order = (view: IncrementalView<Named>) =>
       view.sorted.map((row) => row.id);
@@ -846,8 +1048,7 @@ describe("createIncrementalView — localized sort", () => {
       getRowId: idOf,
       columns: [{ key: "name", i18n: { ar: "nameAr" } }],
       locale: "ar",
-      sortBy: "name",
-      sortDir: "asc",
+      sortLevels: [{ key: "name", dir: "asc" }],
     });
     expect(view.sorted.map(idOf)).toEqual(["2", "1"]);
   });
@@ -856,8 +1057,7 @@ describe("createIncrementalView — localized sort", () => {
     const view = createIncrementalView(named, {
       getRowId: idOf,
       columns: [{ key: "name", i18n: { ar: "nameAr" } }],
-      sortBy: "name",
-      sortDir: "asc",
+      sortLevels: [{ key: "name", dir: "asc" }],
     });
     expect(view.sorted.map(idOf)).toEqual(["1", "2"]);
   });
@@ -869,8 +1069,7 @@ describe("createIncrementalView — localized sort", () => {
         { key: "name", i18n: { ar: "nameAr" }, sortValue: (row) => row.rank },
       ],
       locale: "ar",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
     });
     expect(view.sorted.map(idOf)).toEqual(["1", "2"]);
   });
@@ -879,8 +1078,7 @@ describe("createIncrementalView — localized sort", () => {
     const view = createIncrementalView(named, {
       getRowId: idOf,
       columns: [{ key: "name", i18n: { ar: "nameAr" } }],
-      sortBy: "name",
-      sortDir: "asc",
+      sortLevels: [{ key: "name", dir: "asc" }],
     });
     const arabic = configureIncrementalView(view, { locale: "ar" });
     expect(arabic.sorted.map(idOf)).toEqual(["2", "1"]);
@@ -1061,8 +1259,7 @@ const TRACED_PROFILES: [string, TracedProfile][] = [
       getRowId: byId,
       columns: COLS,
       getSortValue: tracedSortValue(trace),
-      sortBy: "budget",
-      sortDir: "asc",
+      sortLevels: [{ key: "budget", dir: "asc" }],
     }),
   ],
   [
@@ -1097,8 +1294,7 @@ const TRACED_PROFILES: [string, TracedProfile][] = [
       filterFn: tracedFilter(trace),
       extra: {},
       getSortValue: tracedSortValue(trace),
-      sortBy: "budget",
-      sortDir: "desc",
+      sortLevels: [{ key: "budget", dir: "desc" }],
       groupBy: ["team", "status"],
       groupAggregates: (rows) => ({ budget: rows.length }),
       aggregateSpec: { budget: "min" },
@@ -1203,8 +1399,7 @@ const WORK_PROFILES: [string, WorkProfile][] = [
     (work) => ({
       getRowId: (row) => (work.rowIds++, row.id),
       getSortValue: (row) => (work.sortCalls++, row.budget),
-      sortBy: "budget",
-      sortDir: "asc",
+      sortLevels: [{ key: "budget", dir: "asc" }],
     }),
   ],
   [
@@ -1214,8 +1409,7 @@ const WORK_PROFILES: [string, WorkProfile][] = [
       filterFn: (row) => (work.filterCalls++, row.budget % 2 === 0),
       extra: {},
       getSortValue: (row) => (work.sortCalls++, row.budget),
-      sortBy: "budget",
-      sortDir: "asc",
+      sortLevels: [{ key: "budget", dir: "asc" }],
     }),
   ],
 ];

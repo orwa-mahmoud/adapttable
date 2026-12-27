@@ -1,10 +1,7 @@
 import type { StaticTableFeature } from "@adapttable/vue";
 import {
-  type ActionPresentation,
   COMMAND_PALETTE_CONTROL,
-  CommandPaletteChrome,
-  type CommandPaletteModel,
-  type CommandPaletteSlots,
+  createKitCommandPalette,
   extendFeature,
   managedCommandPaletteSurface,
   slotRender,
@@ -12,16 +9,16 @@ import {
 } from "@adapttable/vue/adapter";
 import { commandPalette as bindingCommandPalette } from "@adapttable/vue/features";
 import { NText } from "naive-ui";
-import { defineComponent, h, type PropType } from "vue";
+import { h } from "vue";
 
 import { NaivePaletteSurface } from "./actions/NaivePaletteSurface";
 import { naiveButton } from "./controls/button";
 import { naiveInput } from "./controls/input";
 
-const NaiveCommandPalette = /*#__PURE__*/ defineComponent(
-  (props: ActionPresentation & { readonly model: CommandPaletteModel }) => {
-    // A stable surface identity lets the shared controller retain queued actions.
-    const slots: CommandPaletteSlots = {
+const NaiveCommandPalette = /* @__PURE__ */ createKitCommandPalette(
+  "NaiveCommandPalette",
+  {
+    useSlots: (props) => ({
       Surface: managedCommandPaletteSurface((control) =>
         h(NaivePaletteSurface, {
           control,
@@ -60,67 +57,8 @@ const NaiveCommandPalette = /*#__PURE__*/ defineComponent(
           },
           { default: () => control.message }
         ),
-    };
-    return () => [
-      props.model.button
-        ? naiveButton(
-            {
-              "data-adapttable-part": "command-palette-button",
-              "aria-haspopup": "dialog",
-              "aria-expanded": props.model.open,
-              class: props.classNames?.commandPaletteButton,
-              onClick: props.model.show,
-            },
-            props.labels.commandPalette
-          )
-        : null,
-      h(CommandPaletteChrome, {
-        commands: props.model.commands,
-        open: props.model.open,
-        onClose: props.model.close,
-        labels: props.labels,
-        className: props.classNames?.commandPalette,
-        slots,
-      }),
-    ];
-  },
-  {
-    name: "NaiveCommandPalette",
-    props: {
-      model: {
-        type: Object as PropType<
-          (ActionPresentation & {
-            readonly model: CommandPaletteModel;
-          })["model"]
-        >,
-      },
-      labels: {
-        type: Object as PropType<
-          (ActionPresentation & {
-            readonly model: CommandPaletteModel;
-          })["labels"]
-        >,
-      },
-      dir: {
-        type: String as PropType<
-          (ActionPresentation & { readonly model: CommandPaletteModel })["dir"]
-        >,
-      },
-      classNames: {
-        type: Object as PropType<
-          (ActionPresentation & {
-            readonly model: CommandPaletteModel;
-          })["classNames"]
-        >,
-      },
-      container: {
-        type: Object as PropType<
-          (ActionPresentation & {
-            readonly model: CommandPaletteModel;
-          })["container"]
-        >,
-      },
-    },
+    }),
+    button: naiveButton,
   }
 );
 export function commandPalette(

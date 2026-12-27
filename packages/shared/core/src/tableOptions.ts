@@ -138,7 +138,7 @@ export interface TableOptions<TRow, TNode = unknown> {
   mobileBreakpoint?: number;
   /**
    * Initial state applied while the URL is silent about a key — e.g.
-   * `defaults={{ limit: 10, sortBy: "name" }}`. The user's own changes
+   * `defaults={{ limit: 10, search: "ada" }}`. The user's own changes
    * (and explicit URL params) always win.
    */
   defaults?: Partial<TableQueryParams> & { extra?: ExtraFilters };
@@ -450,6 +450,7 @@ export interface TableOptions<TRow, TNode = unknown> {
   /**
    * Mount the per-field Filters form. Default on. Pass `false` to keep only
    * the AND/OR tree in that chrome — the field list is gone, not hidden.
+   * With header filters the default is off while the table draws header cells.
    */
   filterFields?: boolean;
 

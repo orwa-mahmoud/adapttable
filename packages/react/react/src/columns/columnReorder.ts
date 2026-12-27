@@ -12,12 +12,15 @@ export type { ColumnDragRowAttrs } from "@adapttable/core";
 import {
   acceptColumnDrag,
   columnDragRowAttrs,
+  type ColumnKeyAnnouncer,
   columnReorderKeyDown,
   createColumnDragController,
   dropColumn,
   isRtlElement,
   startColumnDrag,
 } from "@adapttable/core/binding";
+
+import { useKept } from "../hooks/useKept";
 
 export { COLUMN_DND_MIME } from "@adapttable/core/binding";
 
@@ -79,6 +82,7 @@ export interface ColumnReorderKeyProps {
  * @param index - The column's current index in the full order.
  * @param move - Layout mutator that moves a column to a new index.
  * @param label - Accessible label for the grip.
+ * @param announce - Says where a key moved the column, out of how many.
  *
  * @public
  */
@@ -86,7 +90,8 @@ export function columnReorderKeyProps(
   key: string,
   index: number,
   move: (key: string, toIndex: number) => void,
-  label: string
+  label: string,
+  announce?: ColumnKeyAnnouncer & { readonly total: number }
 ): ColumnReorderKeyProps {
   return {
     role: "button",
@@ -96,8 +101,13 @@ export function columnReorderKeyProps(
     // An explicit `[dir]` ancestor wins (what the adapters set on the root),
     // falling back to the resolved CSS `direction`.
     onKeyDown: (event) =>
-      columnReorderKeyDown(event, key, index, move, (element) =>
-        isRtlElement(element as HTMLElement | null)
+      columnReorderKeyDown(
+        event,
+        key,
+        index,
+        move,
+        (element) => isRtlElement(element as HTMLElement | null),
+        announce
       ),
   };
 }
@@ -195,11 +205,11 @@ export function useColumnDragState(): ColumnDragState {
     (key, index) => columnDragRowAttrs(drag, overIndex, key, index),
     [drag, overIndex]
   );
-  return {
+  return useKept({
     draggingKey: drag?.key ?? null,
     overIndex,
     rowDragProps,
     dropProps,
     rowAttrs,
-  };
+  });
 }

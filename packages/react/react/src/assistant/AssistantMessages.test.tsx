@@ -79,3 +79,17 @@ describe("a voice message still being transcribed", () => {
     expect(text()?.dataset.streaming).toBe("true");
   });
 });
+
+describe("a message's bubble", () => {
+  it("has its small corner beside the speaker, in either reading direction", () => {
+    const { unmount } = show(
+      { id: "a-1", role: "assistant", text: "Sorted." },
+      defaultLabels
+    );
+    expect(text()?.style.borderEndStartRadius).toBe("0.35em");
+    unmount();
+
+    show({ id: "u-2", role: "user", text: "Sort it" }, defaultLabels);
+    expect(text()?.style.borderEndEndRadius).toBe("0.35em");
+  });
+});

@@ -4,6 +4,7 @@
  * The plain path and the virtualize feature both assemble {@link ChromeBodyData}
  * from these. Only {@link ./useVirtualChromeBodyData} may reach TanStack.
  */
+
 import {
   type GroupedFlatEntry,
   type TableVirtualization,
@@ -15,8 +16,15 @@ import {
   fetchNextBodyPage,
   hasLoadedChildren as coreHasLoadedChildren,
   pinnedScrollRows,
+  watchBoxEnd,
 } from "@adapttable/core/binding";
-import { type RefCallback, type RefObject, useCallback, useMemo } from "react";
+import {
+  type RefCallback,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useMemo,
+} from "react";
 
 import type { TableChrome } from "../chrome/tableChromeContract";
 import { useFeatureState } from "../features/featureState";
@@ -27,9 +35,13 @@ import {
   TREE_STATE,
   type TreeState,
 } from "../features/stateKeys";
+import { useEventCallback } from "../hooks/useEventCallback";
 import { useInfiniteScroll } from "../hooks/useInfiniteScroll";
 import type { ComposedTableProps } from "../props";
 import type { ColumnWindow } from "./useColumnWindow";
+
+/** The rows of a body that has none, one list for every render. */
+export const NO_ROWS: never[] = [];
 
 /**
  * Result of the chrome-body path — plain or virtualized.
@@ -57,8 +69,8 @@ export interface ChromeBodyData<TRow> {
   canLoadMore: boolean;
   /**
    * Attach to the `maxHeight` scroll box (when one renders) so the virtual
-   * window tracks the box's scrolling instead of the page's. Harmless to
-   * attach when virtualization is off.
+   * window and the loading of further pages track the box's scrolling instead
+   * of the page's.
    */
   virtualScrollRef: RefCallback<HTMLElement>;
   /** Top-pinned rows, removed from the virtual window. */
@@ -105,7 +117,6 @@ export type BodyChrome<TRow> = TableChrome<TRow> & {
 export function useBodyChrome<TRow>(
   chrome: TableChrome<TRow>
 ): BodyChrome<TRow> {
-  "use no memo";
   const grouping = useFeatureState(GROUPING_STATE) as
     GroupingState<TRow> | undefined;
   const tree = useFeatureState(TREE_STATE) as TreeState<TRow> | undefined;
@@ -143,18 +154,33 @@ export function useFetchNextPage<TRow>(chrome: TableChrome<TRow>): () => void {
   return useCallback(() => fetchNextBodyPage(source), [source]);
 }
 
-/** Infinite-scroll sentinel used by both the plain and virtual body paths. */
+/**
+ * Infinite-scroll sentinel used by both the plain and virtual body paths.
+ *
+ * Rows drawn whole inside a scroll box load as that box nears its end: the
+ * sentinel below the box stays in view however many rows the box holds.
+ */
 export function useBodyLoadMore<TRow>(
   chrome: BodyChrome<TRow>,
   fetchNext: () => void,
-  canLoadMore: boolean
+  canLoadMore: boolean,
+  box: HTMLElement | null
 ): RefObject<HTMLDivElement | null> {
   const { source } = chrome;
+  const hasNextPage = Boolean(source.hasNextPage);
+  const itemCount = bodySentinelCount(chrome);
+  const onNearEnd = useEventCallback(fetchNext);
+  // The item count watches the box anew after each page, so one too short to
+  // fill it is followed by the next.
+  useEffect(() => {
+    if (box === null || !canLoadMore || !hasNextPage) return undefined;
+    return watchBoxEnd(box, onNearEnd);
+  }, [box, canLoadMore, hasNextPage, itemCount, onNearEnd]);
   return useInfiniteScroll<HTMLDivElement>({
-    hasNextPage: Boolean(source.hasNextPage),
+    hasNextPage,
     isFetchingNextPage: Boolean(source.isFetchingNextPage),
     fetchNextPage: fetchNext,
-    itemCount: bodySentinelCount(chrome),
-    enabled: canLoadMore,
+    itemCount,
+    enabled: canLoadMore && box === null,
   });
 }

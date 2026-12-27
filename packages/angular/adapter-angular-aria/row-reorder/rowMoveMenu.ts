@@ -3,17 +3,14 @@
  * dialog when the move policy asks for one.
  */
 import {
-  restoreFocusSoon,
+  AdaptFloatingDetails,
+  AdaptMenuKeys,
+  AdaptNativeMoveMenu,
+  AdaptPanelFocus,
   type RowMoveMenuSlotProps,
 } from "@adapttable/angular/adapter";
-import {
-  ChangeDetectionStrategy,
-  Component,
-  effect,
-  type ElementRef,
-  input,
-  viewChild,
-} from "@angular/core";
+import { placeOverlayBelowTrigger } from "@adapttable/angular-aria";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
 const REORDER_BUTTON = {
   display: "inline-flex",
@@ -35,18 +32,27 @@ const REORDER_BUTTON = {
  * @public
  */
 @Component({
+  imports: [
+    AdaptFloatingDetails,
+    AdaptMenuKeys,
+    AdaptNativeMoveMenu,
+    AdaptPanelFocus,
+  ],
   selector: "adapt-row-move-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "adapt-aria", style: "display: contents" },
   template: `
     @let p = props();
     <details
-      #details
+      #menu="adaptNativeMoveMenu"
+      [adaptNativeMoveMenu]="p"
       data-adapttable-part="row-move-menu"
+      [adaptFloatingDetails]="list"
+      [place]="place"
+      (toggle)="$any($event.target).open && keys.focusFirst()"
       style="display: inline-block; position: relative"
     >
       <summary
-        #trigger
         [attr.aria-label]="p.label"
         data-adapttable-part="row-move-menu-trigger"
         [style]="triggerStyle"
@@ -54,10 +60,13 @@ const REORDER_BUTTON = {
         ⋮
       </summary>
       <div
-        role="menu"
-        [attr.aria-label]="p.label"
+        [attr.role]="p.confirmation ? null : 'menu'"
+        [attr.aria-label]="p.confirmation ? null : p.label"
         data-adapttable-part="row-move-menu-content"
-        style="position: absolute; z-index: 20; inset-inline-start: 0; min-width: 12rem; padding: 0.5rem; border: 1px solid currentColor; border-radius: 0.375rem; background: Canvas; color: CanvasText"
+        adaptMenuKeys
+        #keys="adaptMenuKeys"
+        #list
+        style="position: fixed; box-sizing: border-box; margin: 0; overflow-y: auto; min-width: 12rem; padding: 0.5rem; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 0.375rem; background: Canvas; color: CanvasText"
       >
         @if (p.confirmation; as confirmation) {
           <div
@@ -67,10 +76,14 @@ const REORDER_BUTTON = {
           >
             <strong>{{ confirmation.title }}</strong>
             <p>{{ confirmation.description }}</p>
-            <button type="button" (click)="finish(confirmation.onConfirm)">
+            <button type="button" (click)="menu.finish(confirmation.onConfirm)">
               {{ confirmation.confirmLabel }}
             </button>
-            <button type="button" (click)="finish(confirmation.onCancel)">
+            <button
+              adaptPanelFocus
+              type="button"
+              (click)="menu.finish(confirmation.onCancel)"
+            >
               {{ confirmation.cancelLabel }}
             </button>
           </div>
@@ -83,7 +96,7 @@ const REORDER_BUTTON = {
               [attr.title]="item.disabledReason ?? null"
               data-adapttable-part="row-move-menu-item"
               style="display: block; width: 100%; min-height: 2.75rem; text-align: start"
-              (click)="item.onSelect()"
+              (click)="menu.choose(item.onSelect)"
             >
               {{ item.label }}
             </button>
@@ -102,39 +115,5 @@ export class AdaptRowMoveMenu {
     cursor: "pointer",
     listStyle: "none",
   };
-
-  private readonly details =
-    viewChild<ElementRef<HTMLDetailsElement>>("details");
-  private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
-
-  constructor() {
-    effect(() => {
-      const confirmation = this.props().confirmation;
-      const el = this.details()?.nativeElement;
-      if (confirmation && el) el.open = true;
-    });
-    effect((onCleanup) => {
-      const confirmation = this.props().confirmation;
-      if (!confirmation) return;
-      const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key !== "Escape") return;
-        event.preventDefault();
-        this.finish(confirmation.onCancel);
-      };
-      document.addEventListener("keydown", onKeyDown);
-      onCleanup(() => {
-        document.removeEventListener("keydown", onKeyDown);
-      });
-    });
-  }
-
-  protected finish(action: () => void): void {
-    action();
-    const details = this.details()?.nativeElement;
-    if (details) details.open = false;
-    const trigger = this.trigger()?.nativeElement ?? null;
-    queueMicrotask(() => {
-      restoreFocusSoon(trigger);
-    });
-  }
+  protected readonly place = placeOverlayBelowTrigger;
 }

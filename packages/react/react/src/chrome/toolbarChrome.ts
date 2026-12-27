@@ -9,6 +9,7 @@ import {
 import { useCallback, useState } from "react";
 
 import type { EditHistoryState } from "../editing/editHistory";
+import { useKept } from "../hooks/useKept";
 
 /**
  * The resolved density contract and the optional fullscreen toggle.
@@ -120,12 +121,12 @@ export function useFilterTriggerToggle(
   setOpen: (next: boolean | ((current: boolean) => boolean)) => void
 ): FilterTriggerToggle {
   const [toggle] = useState(() => new FilterTriggerToggleState());
-  return {
+  return useKept({
     onPointerDown: useCallback(() => {
       toggle.pointerDown(open);
     }, [open, toggle]),
     onClick: useCallback(() => {
       if (toggle.click(open)) setOpen((current) => !current);
     }, [open, setOpen, toggle]),
-  };
+  });
 }

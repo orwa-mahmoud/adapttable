@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import type { ExtraFilters } from "../contracts/columns";
 import { computeFilterFacets, rowsExcludingFilter } from "./facets";
 import { defaultFilterRegistry } from "./filterBuiltins";
 import type { FilterDef } from "./filterDefs";
@@ -75,5 +76,63 @@ describe("computeFilterFacets", () => {
       registry
     );
     expect(facets.team).toHaveLength(2);
+  });
+});
+
+describe("computeFilterFacets over several checklists", () => {
+  const BOTH: FilterDef<Row>[] = [
+    { key: "team", type: "checklist" },
+    { key: "status", type: "checklist" },
+  ];
+  const allows = (state: unknown, value: string) =>
+    !Array.isArray(state) || state.length === 0 || state.includes(value);
+  const matches = (row: Row, extra: ExtraFilters) =>
+    allows(extra.team, row.team) && allows(extra.status, row.status);
+
+  it("asks the predicate once per row while nothing is selected", () => {
+    const keep = vi.fn(matches);
+    const facets = computeFilterFacets(BOTH, ROWS, {}, keep);
+    expect(keep).toHaveBeenCalledTimes(ROWS.length);
+    expect(facets.team).toEqual([
+      { value: "Core", label: "Core", count: 2 },
+      { value: "Web", label: "Web", count: 2 },
+    ]);
+    expect(facets.status).toEqual([
+      { value: "active", label: "active", count: 3 },
+      { value: "blocked", label: "blocked", count: 1 },
+    ]);
+  });
+
+  it("clears only its own filter for each selected checklist", () => {
+    const extra = { team: ["Core"], status: ["active"] };
+    const facets = computeFilterFacets(BOTH, ROWS, extra, matches);
+    expect(facets.team).toEqual([
+      { value: "Core", label: "Core", count: 2 },
+      { value: "Web", label: "Web", count: 1 },
+    ]);
+    expect(facets.status).toEqual([
+      { value: "active", label: "active", count: 2 },
+    ]);
+  });
+
+  it("keeps a selected value that no row has, with a count of zero", () => {
+    const extra = { team: ["Gone"] };
+    const facets = computeFilterFacets(BOTH, ROWS, extra, matches);
+    expect(facets.team).toContainEqual({
+      value: "Gone",
+      label: "Gone",
+      count: 0,
+    });
+    expect(facets.status).toEqual([]);
+  });
+
+  it("counts the rows each checklist would keep on its own", () => {
+    const extra = { status: ["blocked"] };
+    const facets = computeFilterFacets(BOTH, ROWS, extra, matches);
+    for (const def of BOTH) {
+      const alone = rowsExcludingFilter(ROWS, extra, def.key, matches);
+      const total = facets[def.key]!.reduce((sum, item) => sum + item.count, 0);
+      expect(total).toBe(alone.length);
+    }
   });
 });

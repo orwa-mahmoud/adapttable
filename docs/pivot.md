@@ -5,7 +5,7 @@ total per team **per quarter**" — and that second dimension has to become
 columns that were never in the data.
 
 `@adapttable/core/pivot` is a separate entry, so a table that never pivots
-never downloads the engine. It costs 1.6 KiB gzipped to the tables that import
+never downloads the engine. It costs 1.5 KiB gzipped to the tables that import
 it and nothing to the rest, which the bundle budget checks on every build.
 
 ▶ **See it working:** [pivot in Mantine](https://adapttable.orwamahmoud.com/react/demo/mantine/pivot/) — the same page exists for MUI, Chakra, antd, Radix, Base UI, shadcn and Tailwind.
@@ -13,7 +13,7 @@ it and nothing to the rest, which the bundle budget checks on every build.
 Three entries share the work: `@adapttable/core/pivot` holds the engine and the
 codecs; `@adapttable/react/pivot` re-exports them and adds `pivotTableModel`,
 `usePivotUrlState` and `PIVOT_ROW_COLUMN_KEY`; `@adapttable/<kit>/pivot` adds
-the kit's `PivotPanel` to the core re-export.
+the kit's `PivotPanel` to everything on `@adapttable/react/pivot`.
 
 ## The shape
 
@@ -82,7 +82,8 @@ measure column carries its `PivotColumnLeaf` in `column.meta.pivotLeaf`, so a
 host can find the measure and the column path behind any cell.
 
 Options are all optional: `fields` captions the measures (the same list the
-panel takes), `labels` localizes the grand-total captions, `rowHeader` names the
+panel takes), `labels` localizes the aggregation names ("Sum Amount") and the grand-total
+captions, `rowHeader` names the
 corner cell — pass your row dimensions' captions, or take the localized "Rows" —
 and `indent` is the pixels per nesting level down the side.
 
@@ -255,8 +256,8 @@ Every pivot UI in every spreadsheet is drag-and-drop, and every one of them is
 unusable without a mouse. This panel is keyboard-first instead: each field
 carries buttons that move it one step, so the whole thing is drivable with Tab
 and Enter. A kit that wants dragging can add it on top — nothing here forbids
-it and nothing depends on it. The move controls are withheld at each end
-rather than disabled, because a field at the top has nowhere up to go.
+it and nothing depends on it. At each end the button that has nowhere to go
+is disabled: a field at the top cannot move up.
 
 Drop it into a [side panel](./customization.md) as that panel's content, and
 the pivot configuration lives beside the table rather than over it.

@@ -65,6 +65,8 @@ describe("consumer fixtures", () => {
         ceiling <= ITEM1_ADAPTER_BASELINE_KB[kit] * 0.65 + 1e-9,
         `${kit} is not 35% below item-1`
       );
+      const table = FIXTURES.find((f) => f.name === `${kit} · table`);
+      assert.ok(table && table.initialKB <= ceiling, `${kit} is over its cap`);
     }
   });
 

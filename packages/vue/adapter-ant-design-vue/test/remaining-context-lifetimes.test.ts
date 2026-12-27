@@ -1,3 +1,5 @@
+import "./drawn-observer";
+
 import {
   ContextMenuChrome,
   type ContextMenuSlots,

@@ -195,6 +195,17 @@ describe("filter overlay a11y (axe) — Chakra", () => {
     });
   });
 
+  it("leaves an Escape that a layer over the popover answered", async () => {
+    renderTable();
+    await openFilterForm();
+    const answered = (event: Event) => event.preventDefault();
+    window.addEventListener("keydown", answered, true);
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    window.removeEventListener("keydown", answered, true);
+    expect(trigger()).toHaveAttribute("aria-expanded", "true");
+    await closeOverlay();
+  });
+
   it("reclaims focus the closing panel dropped to the document", async () => {
     renderTable();
     await openFilterForm();

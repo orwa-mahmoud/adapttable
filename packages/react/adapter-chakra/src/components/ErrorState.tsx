@@ -1,5 +1,5 @@
 /** Load failure, with a retry. */
-import type { TableLabels } from "@adapttable/react/adapter";
+import type { KitErrorProps } from "@adapttable/react/adapter";
 import { Alert, Button } from "@chakra-ui/react";
 
 /** Error alert with retry. */
@@ -7,11 +7,8 @@ export function ErrorState({
   error,
   labels,
   onRetry,
-}: Readonly<{
-  error: Error;
-  labels: Required<TableLabels>;
-  onRetry?: () => void;
-}>) {
+  retrying,
+}: Readonly<KitErrorProps>) {
   return (
     <Alert.Root
       data-adapttable-part="error"
@@ -25,7 +22,12 @@ export function ErrorState({
         <Alert.Description fontSize="sm">{error.message}</Alert.Description>
       </Alert.Content>
       {onRetry && (
-        <Button size="sm" onClick={onRetry}>
+        <Button
+          size="sm"
+          data-adapttable-part="retry-button"
+          disabled={retrying}
+          onClick={onRetry}
+        >
           {labels.retry}
         </Button>
       )}

@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 import { it } from "vitest";
 
 import { editValidationTests } from "../../angular/test/kit/suites/editValidation";

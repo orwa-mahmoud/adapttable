@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { type ColumnDef, DataTable } from "@adapttable/shadcn";
+import { cards } from "@adapttable/shadcn/cards";
 import { cellNavigation } from "@adapttable/shadcn/cell-navigation";
 import { columnMenu } from "@adapttable/shadcn/column-menu";
 import {
@@ -13,6 +14,8 @@ import { filters } from "@adapttable/shadcn/filters";
 import { groupingPanel } from "@adapttable/shadcn/grouping-panel";
 import { multiSort } from "@adapttable/shadcn/multi-sort";
 import { resizableColumns } from "@adapttable/shadcn/resizable-columns";
+import { search } from "@adapttable/shadcn/search";
+import { urlState } from "@adapttable/shadcn/url-state";
 
 import { type Person, people } from "./data";
 
@@ -64,6 +67,9 @@ export function App() {
       // Each import is the switch: a feature the table never names is a
       // feature it never downloads.
       features={[
+        urlState(),
+        search(),
+        cards(),
         // Arms every column `filter` above: the Filters control, chips and URL.
         filters([]),
         // Drag a header onto the panel to group; starts grouped by role.

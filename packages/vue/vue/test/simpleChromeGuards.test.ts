@@ -5,10 +5,19 @@ import { h, isVNode } from "vue";
 
 import {
   type ActionButtonSlots,
+  BulkActionsChrome,
+  type BulkActionsChromeProps,
   HistoryButtonsChrome,
   type HistoryButtonsChromeProps,
   PrintChrome,
 } from "../src/actions/simpleChrome";
+import {
+  ExportChrome,
+  type ExportChromeProps,
+  ExportProgressChrome,
+  type ExportProgressChromeProps,
+} from "../src/export/exportChrome";
+import { FilterChipsChrome } from "../src/filters/filterChipsChrome";
 import { GROUP_ROW, type GroupRowDraw } from "../src/layout/groupRowSlot";
 
 const labels = resolveLabels(undefined);
@@ -30,6 +39,35 @@ describe("simple action Chrome", () => {
     expect(() => HistoryButtonsChrome(toolbar(missing))).toThrow(
       "AdaptTable: HistoryButtonsChrome requires the Button control slot."
     );
+  });
+
+  it.each([
+    [
+      "BulkActionsChrome requires the Button",
+      () =>
+        BulkActionsChrome({ slots: {} } as unknown as BulkActionsChromeProps),
+    ],
+    [
+      "ExportChrome requires the Button",
+      () => ExportChrome({ slots: {} } as unknown as ExportChromeProps),
+    ],
+    [
+      "ExportProgressChrome requires the Surface",
+      () =>
+        ExportProgressChrome({
+          slots: {},
+        } as unknown as ExportProgressChromeProps),
+    ],
+    [
+      "FilterChipsChrome requires the Clear",
+      () =>
+        FilterChipsChrome({
+          chips: [{ key: "name", label: "Ada" }],
+          slots: { Remove: () => null },
+        } as unknown as Parameters<typeof FilterChipsChrome>[0]),
+    ],
+  ])("says which control a kit left out: %s", (says, draw) => {
+    expect(draw).toThrow(`AdaptTable: ${says} control slot.`);
   });
 
   it("renders the print button and only the history buttons a host wires", () => {

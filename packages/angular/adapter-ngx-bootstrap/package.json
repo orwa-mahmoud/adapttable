@@ -49,6 +49,10 @@
       "types": "./dist/types/adapttable-ngx-bootstrap-bulk-actions.d.ts",
       "default": "./dist/fesm2022/adapttable-ngx-bootstrap-bulk-actions.mjs"
     },
+    "./cards": {
+      "types": "./dist/types/adapttable-ngx-bootstrap-cards.d.ts",
+      "default": "./dist/fesm2022/adapttable-ngx-bootstrap-cards.mjs"
+    },
     "./cell-navigation": {
       "types": "./dist/types/adapttable-ngx-bootstrap-cell-navigation.d.ts",
       "default": "./dist/fesm2022/adapttable-ngx-bootstrap-cell-navigation.mjs"
@@ -112,6 +116,10 @@
     "./fit-columns": {
       "types": "./dist/types/adapttable-ngx-bootstrap-fit-columns.d.ts",
       "default": "./dist/fesm2022/adapttable-ngx-bootstrap-fit-columns.mjs"
+    },
+    "./search": {
+      "types": "./dist/types/adapttable-ngx-bootstrap-search.d.ts",
+      "default": "./dist/fesm2022/adapttable-ngx-bootstrap-search.mjs"
     },
     "./selection": {
       "types": "./dist/types/adapttable-ngx-bootstrap-selection.d.ts",
@@ -201,6 +209,10 @@
       "types": "./dist/types/adapttable-ngx-bootstrap-tree.d.ts",
       "default": "./dist/fesm2022/adapttable-ngx-bootstrap-tree.mjs"
     },
+    "./url-state": {
+      "types": "./dist/types/adapttable-ngx-bootstrap-url-state.d.ts",
+      "default": "./dist/fesm2022/adapttable-ngx-bootstrap-url-state.mjs"
+    },
     "./virtualize": {
       "types": "./dist/types/adapttable-ngx-bootstrap-virtualize.d.ts",
       "default": "./dist/fesm2022/adapttable-ngx-bootstrap-virtualize.mjs"
@@ -213,7 +225,7 @@
     "./styles.css": "./styles.css"
   },
   "scripts": {
-    "build": "node scripts/build-styles.mjs && ng-packagr -p ng-package.json -c tsconfig.build.json && node -e \"require('node:fs').rmSync('dist/package.json')\"",
+    "build": "node scripts/build-styles.mjs && ng-packagr -p ng-package.json -c tsconfig.build.json && node -e \"require('node:fs').rmSync('dist/package.json')\" && node ../../../scripts/kit-declarations.mjs",
     "test": "node --test scripts/styles.test.mjs && vitest run && vitest run -c vitest.ssr.config.ts",
     "test:coverage": "node --test scripts/styles.test.mjs && vitest run --coverage && vitest run -c vitest.ssr.config.ts",
     "lint": "eslint .",

@@ -4,7 +4,10 @@
 
 ```ts
 
+import { columnLayout } from '@adapttable/vue/features';
 import { StaticTableFeature } from '@adapttable/vue';
+
+export { columnLayout }
 
 // @public
 export function columnLayoutFamily(): readonly StaticTableFeature[];

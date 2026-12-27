@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import type { SortLevel } from "@adapttable/core";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   AI_SDK_STREAM_VERSION,
@@ -27,9 +28,13 @@ const PAGE_ONLY = {
 
 function liveTable(): {
   session: AgentSession;
-  state: { page: number; sortBy?: string; revision: number };
+  state: { page: number; sortLevels?: readonly SortLevel[]; revision: number };
 } {
-  const state: { page: number; sortBy?: string; revision: number } = {
+  const state: {
+    page: number;
+    sortLevels?: readonly SortLevel[];
+    revision: number;
+  } = {
     page: 1,
     revision: 1,
   };
@@ -69,8 +74,8 @@ function liveTable(): {
         state.page = page;
         state.revision += 1;
       },
-      setSort: (key) => {
-        state.sortBy = key;
+      setSortLevels: (levels) => {
+        state.sortLevels = levels;
         state.revision += 1;
       },
     },
@@ -136,7 +141,7 @@ describe("what a route declares", () => {
     expect(Object.keys(tools)).toEqual(
       session.catalog().map((entry) => aiSdkToolName(TABLE_ID, entry.key))
     );
-    const sort = tools[aiSdkToolName(TABLE_ID, "view.setSort")];
+    const sort = tools[aiSdkToolName(TABLE_ID, "view.setSortLevels")];
     expect(sort?.description).toBe("Change or clear the sort.");
     expect(sort?.inputSchema).toMatchObject({ type: "object" });
   });
@@ -855,6 +860,22 @@ describe("an approval the route enumerated rows for", () => {
     });
   });
 
+  it("shows a deleted row as the row alone, with no invented values", async () => {
+    const { table, subjects, transport } = approvalRun(
+      { proposals: [{ rowKey: "r1" }] },
+      () => true
+    );
+
+    await transport
+      .send({ session: table.session, text: "delete it", conversation: [] })
+      .catch(() => undefined);
+
+    expect(subjects[0]).toMatchObject({ kind: "rows", perItem: false });
+    expect((subjects[0] as { proposals: unknown }).proposals).toEqual([
+      { rowKey: "r1" },
+    ]);
+  });
+
   it("falls back to the tool when no row could be addressed", async () => {
     const { table, subjects, transport } = approvalRun(
       { proposals: [{ column: "name" }] },
@@ -992,9 +1013,13 @@ describe("what a call is bound to", () => {
               // The reader acts while the next tool call is still streaming.
               table.state.page = 3;
               table.state.revision += 1;
-              yield* callsTool("second", "view.setSort", {
-                key: "total",
-                dir: "asc",
+              yield* callsTool("second", "view.setSortLevels", {
+                levels: [
+                  {
+                    key: "total",
+                    dir: "asc",
+                  },
+                ],
               });
               yield FINISH;
             })();
@@ -1008,7 +1033,7 @@ describe("what a call is bound to", () => {
       });
       expect(reply.results?.[0]?.ok).toBe(true);
       expect(reply.results?.[1]?.error?.code).toBe("revision-mismatch");
-      expect(table.state.sortBy).toBeUndefined();
+      expect(table.state.sortLevels).toBeUndefined();
       expect(table.state.page).toBe(3);
     }
   );
@@ -1128,7 +1153,9 @@ describe("what a call is bound to", () => {
       () => [
         START,
         ...callsTool("c1", "view.setPage", { page: 2 }),
-        ...callsTool("c2", "view.setSort", { key: "total", dir: "asc" }),
+        ...callsTool("c2", "view.setSortLevels", {
+          levels: [{ key: "total", dir: "asc" }],
+        }),
         FINISH,
       ],
       () => [START, ...says("Paged and sorted."), FINISH],
@@ -1145,7 +1172,7 @@ describe("what a call is bound to", () => {
     // request was planned against.
     expect(reply.results?.map((result) => result.ok)).toEqual([true, true]);
     expect(table.state.page).toBe(2);
-    expect(table.state.sortBy).toBe("total");
+    expect(table.state.sortLevels).toEqual([{ key: "total", dir: "asc" }]);
   });
 
   it("gives a reused tool-call id an identity of its own on a later request", async () => {
@@ -1168,5 +1195,42 @@ describe("what a call is bound to", () => {
     expect(reply.results?.map((result) => result.ok)).toEqual([true, true]);
     // The second call ran rather than replaying the first one's result.
     expect(table.state.page).toBe(5);
+  });
+});
+
+describe("parts that are the route's own business", () => {
+  it("reads past its steps and its own tools, and runs only ours", async () => {
+    const table = liveTable();
+    const seen: string[] = [];
+    const close = vi.fn();
+    const route = recorded([
+      () => [
+        START,
+        { type: "start-step" },
+        { type: "tool-input-start", toolCallId: "r1" },
+        { type: "tool-input-delta", toolCallId: "r1" },
+        { type: "tool-output-available", toolCallId: "r1" },
+        { type: "tool-output-error", toolCallId: "r2", errorText: "down" },
+        ...says("Two pages."),
+        { type: "finish-step" },
+        FINISH,
+      ],
+    ]);
+    const transport = aiSdkTransport({
+      connection: { ...route.connection, close },
+      onPart: (part) => seen.push(part.type),
+    });
+    const reply = await transport.send({
+      session: table.session,
+      text: "how many pages",
+      conversation: [],
+    });
+    expect(reply.text).toBe("Two pages.");
+    expect(reply.results).toEqual([]);
+    expect(route.requests).toHaveLength(1);
+    // The host still hears about every one of them.
+    expect(seen).toContain("tool-output-error");
+    transport.disconnect?.();
+    expect(close).toHaveBeenCalledOnce();
   });
 });

@@ -11,6 +11,7 @@
  * permanent second status region would leave nothing able to identify "the
  * table's status".
  */
+
 import type { ReactElement } from "react";
 
 import { LiveRegion } from "./LiveRegion";

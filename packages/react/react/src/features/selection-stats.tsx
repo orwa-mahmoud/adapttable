@@ -5,6 +5,7 @@
  * when requested, in-tree through
  * its live stage.
  */
+
 import { selectionStats as compute } from "@adapttable/core";
 import {
   coreSelectionStats,
@@ -13,10 +14,11 @@ import {
 } from "@adapttable/core/binding";
 import type { ReactNode } from "react";
 
+import { drawnColumns } from "../chrome/drawnColumns";
 import { STATUS_BAR_RENDER } from "./areaRegions";
+import { useDrawnSource } from "./drawnRows";
 import type { LiveStageProps } from "./liveStage";
 import { slotRender } from "./providers";
-import { SELECTION_LIVE_RENDER } from "./selection-live";
 import { type SelectionStatsLiveSlotProps } from "./slotKeys";
 import type { StaticTableFeature } from "./tableFeature";
 
@@ -32,12 +34,12 @@ function SelectionStatsStage<TRow>({
   live,
   children,
 }: LiveStageProps<TRow>): ReactNode {
-  "use no memo";
+  const source = useDrawnSource(shell);
   const statsProps = {
     range: live.gridFocus.range,
-    rows: shell.chrome.source.rows,
-    columns: shell.chrome.columnLayout.visibleColumns,
-    firstRowIndex: sourceWindowStart(shell.chrome.source),
+    rows: source.rows,
+    columns: drawnColumns(shell.chrome),
+    firstRowIndex: sourceWindowStart(source),
     children: (stats: LiveStageProps<TRow>["live"]["stats"]) =>
       children({ ...live, stats }),
   } satisfies SelectionStatsLiveSlotProps<TRow>;
@@ -62,20 +64,21 @@ function LiveSelectionStats<TRow>({
   );
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(SELECTION_STATS_STAGE, (props) => (
+    <SelectionStatsStage {...props} />
+  )),
+  STATUS_BAR_RENDER,
+];
+
 /**
- * Show aggregates for the selected cells.
+ * Show aggregates for the selected cells, which `cellNavigation()` provides.
  *
  * @public
  */
 export function selectionStats(): StaticTableFeature {
   return {
     ...coreSelectionStats(),
-    renders: [
-      SELECTION_LIVE_RENDER,
-      slotRender(SELECTION_STATS_STAGE, (props) => (
-        <SelectionStatsStage {...props} />
-      )),
-      STATUS_BAR_RENDER,
-    ],
+    renders: DRAWS,
   };
 }

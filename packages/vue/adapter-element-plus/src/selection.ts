@@ -1,7 +1,14 @@
 /**
  * Row selection — `@adapttable/element-plus/selection`.
  *
- * Headless: the selection state lives in the binding. This entry carries
- * the feature under the kit's own subpath.
+ * `selection()` lets rows be selected, with the kit's own checkbox on each
+ * row, on each card and in the header.
  */
-export { selection } from "@adapttable/vue/features";
+import { createAdapterSelectionFeature } from "@adapttable/vue/adapter";
+
+import { elementSelectionCheckbox } from "./controls/checkbox";
+
+/** Let rows be selected with the kit's checkbox. @public */
+export const selection = /* @__PURE__ */ createAdapterSelectionFeature(
+  elementSelectionCheckbox
+);

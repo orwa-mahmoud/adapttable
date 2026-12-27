@@ -135,8 +135,8 @@ class TestMoveButton {
       <adapt-row-reorder-buttons-chrome
         [reorder]="state"
         [labels]="labels"
-        [localIndex]="0"
-        [row]="people[0]"
+        [localIndex]="place()"
+        [row]="people[place()]"
         [windowStart]="0"
         [rowCount]="3"
         [slots]="buttonSlots"
@@ -149,6 +149,8 @@ class TestMoveButton {
 })
 class ChromeHost {
   readonly people = PEOPLE;
+  /** Which row the buttons move. */
+  readonly place = signal(0);
   readonly labels = LABELS;
   readonly data = signal(PEOPLE);
   readonly onRowReorder = vi.fn();
@@ -322,6 +324,29 @@ describe("AdaptRowReorderButtonsChrome", () => {
     expect(
       fixture.componentInstance.onRowReorder
     ).toHaveBeenCalledExactlyOnceWith(0, 1, PEOPLE[0]);
+  });
+
+  it("moves up through the host callback, except from the first row", async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ADAPTTABLE_URL_ADAPTER, useValue: createMemoryAdapter() },
+      ],
+    });
+    const fixture = TestBed.createComponent(ChromeHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const up = () =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+        '[data-adapttable-part="row-reorder-up"]'
+      )!;
+    expect(up().disabled).toBe(true);
+    fixture.componentInstance.place.set(1);
+    await fixture.whenStable();
+    expect(up().disabled).toBe(false);
+    up().click();
+    expect(
+      fixture.componentInstance.onRowReorder
+    ).toHaveBeenCalledExactlyOnceWith(1, 0, PEOPLE[1]);
   });
 });
 

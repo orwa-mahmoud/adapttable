@@ -14,7 +14,7 @@
   "include": [
     "src",
     "test",
-    "tsup.config.ts",
+    "tsdown.config.ts",
     "vitest.config.ts",
     "vitest.setup.ts"
   ],

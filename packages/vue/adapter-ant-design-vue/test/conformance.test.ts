@@ -11,20 +11,24 @@ import {
   nativeTableConformanceTests,
 } from "../../vue/test/nativeConformanceDriver";
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { editing } from "../src/editing";
 import { grouping } from "../src/grouping";
 import { rowReorder } from "../src/row-reorder";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 import { virtualize } from "../src/virtualize";
 
 const driver = nativeConformanceDriver({
   name: "ant-design-vue",
   render: (props) => h(DataTable<ConformanceRow>, props),
+  cards,
   cellNavigation,
   editing,
   grouping,
   rowReorder,
+  search,
   selection,
   virtualize,
 });

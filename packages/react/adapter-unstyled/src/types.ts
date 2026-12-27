@@ -1,8 +1,4 @@
-import {
-  type BaseDataTableProps,
-  type Slot,
-  type UrlStateAdapter,
-} from "@adapttable/react";
+import { type BaseDataTableProps, type Slot } from "@adapttable/react";
 import {
   type TableErrorState,
   type TableSource,
@@ -299,6 +295,8 @@ export interface DataTableClassNames {
   viewsItem?: string;
   /** A saved view's delete button. */
   viewsDelete?: string;
+  /** The "read-only" or "default" mark beside a view's name in the panel. */
+  viewsBadge?: string;
   /** The save row — the name input beside the save button. */
   viewsSaveRow?: string;
   /** The view-name input in the save row. */
@@ -307,6 +305,20 @@ export interface DataTableClassNames {
   viewsSave?: string;
   /** The separator between the views list and the save row. */
   viewsDivider?: string;
+  /** The line saying a change to the views was not kept. */
+  viewsError?: string;
+  /** The pivot configuration panel. */
+  pivotPanel?: string;
+  /** One of the pivot panel's zones: rows, columns or measures. */
+  pivotZone?: string;
+  /** A pivot zone's name. */
+  pivotZoneLabel?: string;
+  /** One field placed in a pivot zone. */
+  pivotField?: string;
+  /** A pivot field's move or remove button. */
+  pivotButton?: string;
+  /** A pivot zone's "add field" select and a measure's aggregation select. */
+  pivotSelect?: string;
   /** The drag handle on a column edge. */
   resizeHandle?: string;
   /** The bar of actions for the selected rows. */
@@ -387,6 +399,8 @@ export interface DataTableClassNames {
   rowActionsTrigger?: string;
   /** The row-actions menu surface (`rowActionsLayout="menu"`). */
   rowActionsMenu?: string;
+  /** The floating list of actions inside that menu. */
+  rowActionsList?: string;
   /** The leading row-reorder header cell. */
   reorderHeader?: string;
   /** The leading row-reorder body cell on each row. */
@@ -589,21 +603,6 @@ export interface DataTablePropsBase<TRow> extends Omit<
   loading?: boolean;
   /** Forwarded error to display in the table's error state. */
   error?: Error | null;
-  /**
-   * URL-state adapter for the managed tiers (router integration, memory
-   * adapter for tests/SSR). Defaults to the browser History API.
-   */
-  urlAdapter?: UrlStateAdapter;
-  /**
-   * Sync table state (search, sort, page, filters) to the URL. `false`
-   * keeps everything in memory — the table works identically, the address
-   * bar never changes, and any `urlAdapter` is ignored.
-   *
-   * @default true
-   */
-  urlSync?: boolean;
-  /** Per-table URL namespace (e.g. `"left"` → `left.q`, `left.page`). */
-  urlKey?: string;
   /** Per-part class name overrides. */
   classNames?: DataTableClassNames;
   /** Replace sub-components (loading skeleton, empty state). */

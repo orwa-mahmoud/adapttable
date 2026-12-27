@@ -10,9 +10,15 @@ import {
   type TableAssistantProps,
   type TableAssistantSlots,
 } from "@adapttable/vue/adapter";
-import { defineComponent, h, type PropType, type VNodeChild } from "vue";
+import {
+  defineComponent,
+  type DefineSetupFnComponent,
+  h,
+  type PropType,
+  type VNodeChild,
+} from "vue";
 
-/** Props every kit assistant chrome component declares. @internal */
+/** Props every kit assistant chrome component declares. @public */
 export const TABLE_ASSISTANT_ENTRY_PROPS = {
   assistant: { type: Object as PropType<TableAssistantProps["assistant"]> },
   speech: { type: Object as PropType<TableAssistantProps["speech"]> },
@@ -53,7 +59,7 @@ export const TABLE_ASSISTANT_ENTRY_PROPS = {
   dir: { type: String as PropType<TableAssistantProps["dir"]> },
 } as const;
 
-/** Props every kit agent-approval chrome component declares. @internal */
+/** Props every kit agent-approval chrome component declares. @public */
 export const AGENT_APPROVAL_ENTRY_PROPS = {
   pending: { type: Object as PropType<AgentApprovalProps["pending"]> },
   labels: { type: Object as PropType<AgentApprovalProps["labels"]> },
@@ -66,13 +72,30 @@ export const AGENT_APPROVAL_ENTRY_PROPS = {
 export interface KitAssistantEntryOptions {
   tableAssistantName: string;
   agentApprovalName: string;
-  defaultAccent: string;
+  /** The accent where the app names none; without it the text colour is used. */
+  defaultAccent?: string;
   assistantSlots: TableAssistantSlots;
   approvalSlots: ApprovalReviewSlots;
   wrapTableChrome?: (
     props: TableAssistantProps,
     chrome: () => VNodeChild
   ) => () => VNodeChild;
+}
+
+/**
+ * A kit's assistant components and features.
+ *
+ * @public
+ */
+export interface KitAssistantEntry {
+  /** The assistant's panel, window or drawer. */
+  readonly TableAssistant: DefineSetupFnComponent<TableAssistantProps>;
+  /** The review of what an agent proposes. */
+  readonly AgentApproval: DefineSetupFnComponent<AgentApprovalProps>;
+  /** Compose the assistant into a table. */
+  tableAssistant(): StaticTableFeature;
+  /** Compose the review into a table. */
+  agentApproval(): StaticTableFeature;
 }
 
 /** Kit chrome components and feature factories with one shared prop definition. @public */
@@ -83,7 +106,7 @@ export function createKitAssistantEntry({
   assistantSlots,
   approvalSlots,
   wrapTableChrome,
-}: KitAssistantEntryOptions) {
+}: KitAssistantEntryOptions): KitAssistantEntry {
   const TableAssistant = defineComponent(
     (props: TableAssistantProps) => {
       const renderChrome = () =>

@@ -1,4 +1,4 @@
-import type { RowPinState } from "@adapttable/react/adapter";
+import { type RowPinState, tintedSurface } from "@adapttable/react/adapter";
 import { Theme } from "@radix-ui/themes";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -91,7 +91,9 @@ describe("row pinning (radix)", () => {
     const pinnedActions = part("pinned-top")!.querySelector<HTMLElement>(
       '[data-adapttable-part="actions-cell"]'
     )!;
-    expect(pinnedActions.style.background).toBe("var(--color-background)");
+    expect(pinnedActions.style.background).toBe(
+      tintedSurface("var(--color-background)")
+    );
     const scrollingActions = part("tbody")!.querySelector<HTMLElement>(
       'tr:not([data-row-pin]) [data-adapttable-part="actions-cell"]'
     )!;

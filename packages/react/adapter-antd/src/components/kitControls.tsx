@@ -20,30 +20,44 @@ import {
   createTreeToggle,
   type EditableCellSlots,
   type FilterHeaderControlProps,
-  filterLabel,
   hasActiveHeaderFilter,
-  restoreFocusSoon,
+  headerFilterLabel,
+  returnFocus,
   type RowMoveMenuSlotProps,
+  useLatest,
+  useMenuKeyboard,
+  useMobileTarget,
+  useOpenForQuestion,
 } from "@adapttable/react/adapter";
 import {
   Button as AntButton,
+  ConfigProvider,
+  Flex,
   Popover as AntPopover,
   Typography as AntTypography,
 } from "antd";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import {
+  type CSSProperties,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+} from "react";
 
 import { FiltersIcon, iconForRowEditPart } from "../icons";
 import { AutoFilterForm } from "./AutoFilterForm";
+import { stopClick, stopEnter } from "./headerEvents";
 import {
   Button,
   Checkbox,
   IconButton,
+  INLINE_DIALOG,
   Popover,
   Select,
   TextButton,
   TextInput,
 } from "./kitPrimitives";
+import { usePanelFocus } from "./usePanelFocus";
 
 export type {
   AgentApprovalProps,
@@ -69,50 +83,81 @@ export const FilterHeaderRow = /* @__PURE__ */ createFilterHeaderRow(headerKit);
 export const FilterHeaderControl =
   /* @__PURE__ */ createFilterHeaderControl(headerKit);
 
+/** Opened and closed by the binding's overlay session, never by antd. */
+const NO_TRIGGER: never[] = [];
+
+const INLINE_FLEX: CSSProperties = { display: "inline-flex" };
+
+/** The named region inside antd's popover; the popover draws the surface. */
+const HEADER_FILTER_PANEL: CSSProperties = {
+  ...INLINE_DIALOG,
+  minWidth: "20rem",
+};
+
 /** Funnel on the column header — the same field the Filters panel draws. */
 export function FilterHeaderTrigger<TRow>(
   props: Readonly<FilterHeaderControlProps<TRow>>
 ) {
   const active = hasActiveHeaderFilter(props);
-  const triggerRef = useRef<HTMLSpanElement>(null);
   const panelId = useId();
-  const label = filterLabel(props.def);
-  const [anchor, setAnchor] = useState<{ top: number; left: number } | null>(
-    null
-  );
+  const label = headerFilterLabel(props.def, props.labels);
+  const { getPopupContainer } = useContext(ConfigProvider.ConfigContext);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const { open, setOpen, source, sessionProps } = useHeaderFilterOverlay(
     props,
     {
       nestedSelector:
         ".ant-dropdown,.ant-select-dropdown,.ant-picker-dropdown,[role='listbox']",
+      afterEscape: () => triggerRef.current?.focus(),
     }
   );
-  useLayoutEffect(() => {
-    if (!open) {
-      setAnchor(null);
-      return;
-    }
-    const update = (): void => {
-      const box = triggerRef.current?.getBoundingClientRect();
-      if (box == null) return;
-      setAnchor({ top: box.bottom + 4, left: box.left });
-    };
-    update();
-    window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, true);
-    return () => {
-      window.removeEventListener("resize", update);
-      window.removeEventListener("scroll", update, true);
-    };
-  }, [open]);
+  const { panelRef, afterOpenChange } = usePanelFocus();
   return (
-    <>
-      <span
-        {...sessionProps}
-        ref={triggerRef}
-        style={{ display: "inline-flex" }}
-      >
+    <AntPopover
+      afterOpenChange={afterOpenChange}
+      // The binding's overlay session opens and closes the field; antd places
+      // it under the trigger, keeps it on screen and draws its surface.
+      open={open}
+      trigger={NO_TRIGGER}
+      placement="bottomLeft"
+      arrow={false}
+      // Fullscreen hides everything outside the promoted element, the body
+      // included; the field opens inside it while it is up.
+      getPopupContainer={(node) =>
+        (document.fullscreenElement as HTMLElement | null) ??
+        getPopupContainer?.(node) ??
+        document.body
+      }
+      content={
+        // Closed means gone: the field and its form leave with the session.
+        open ? (
+          // React hands the popover's events on to the header it is drawn in,
+          // which sorts on a click and on Enter.
+          <Flex onClick={stopClick} onKeyDown={stopEnter}>
+            <dialog
+              {...sessionProps}
+              ref={panelRef}
+              id={panelId}
+              open
+              tabIndex={-1}
+              aria-label={label}
+              data-adapttable-part="filter-header-cell"
+              style={HEADER_FILTER_PANEL}
+            >
+              <AutoFilterForm
+                defs={[props.def]}
+                source={source}
+                labels={props.labels}
+                registry={props.registry}
+              />
+            </dialog>
+          </Flex>
+        ) : null
+      }
+    >
+      <span {...sessionProps} style={INLINE_FLEX}>
         <AntButton
+          ref={triggerRef}
           type={active ? "primary" : "text"}
           size="small"
           aria-label={label}
@@ -126,48 +171,12 @@ export function FilterHeaderTrigger<TRow>(
             event.stopPropagation();
             setOpen(!open);
           }}
+          onKeyDown={stopEnter}
         >
           <FiltersIcon size={14} />
         </AntButton>
       </span>
-      {open &&
-        anchor != null &&
-        createPortal(
-          <dialog
-            {...sessionProps}
-            id={panelId}
-            open
-            aria-label={label}
-            data-adapttable-part="filter-header-cell"
-            style={{
-              position: "fixed",
-              top: anchor.top,
-              left: anchor.left,
-              right: "auto",
-              bottom: "auto",
-              margin: 0,
-              border: "none",
-              zIndex: 1050,
-              minWidth: "20rem",
-              padding: 12,
-              background: "var(--ant-color-bg-elevated, #fff)",
-              boxShadow:
-                "var(--ant-box-shadow-secondary, 0 6px 16px rgba(0,0,0,0.08))",
-              borderRadius: 8,
-            }}
-          >
-            <AutoFilterForm
-              defs={[props.def]}
-              source={source}
-              labels={props.labels}
-              registry={props.registry}
-            />
-          </dialog>,
-          // Fullscreen hides everything outside the promoted element, the body
-          // included; the field opens inside it while it is up.
-          (document.fullscreenElement as HTMLElement | null) ?? document.body
-        )}
-    </>
+    </AntPopover>
   );
 }
 
@@ -202,116 +211,149 @@ export const GroupMoreButton = /* @__PURE__ */ createGroupMoreButton({
   Button,
 });
 
+const MOVE_PANEL: CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  gap: 4,
+  minWidth: "12rem",
+};
+
+/** The places a row can move to, walked with the arrow keys. */
+function MoveEntries({
+  label,
+  items,
+  onChoose,
+  onClose,
+}: Readonly<
+  Pick<RowMoveMenuSlotProps, "label" | "items"> & {
+    /** Moves the row to the place chosen. */
+    onChoose: (select: () => void) => void;
+    onClose: () => void;
+  }
+>) {
+  const { ref, onKeyDown } = useMenuKeyboard(onClose);
+  return (
+    <div
+      ref={ref}
+      role="menu"
+      aria-label={label}
+      tabIndex={-1}
+      data-adapttable-part="row-move-menu-content"
+      style={MOVE_PANEL}
+      onClick={stopClick}
+      onKeyDown={onKeyDown}
+    >
+      {items.map((item) => (
+        <AntButton
+          key={item.id}
+          type="text"
+          role="menuitem"
+          tabIndex={-1}
+          block
+          disabled={item.disabled}
+          data-adapttable-part="row-move-menu-item"
+          style={{ height: "auto", textAlign: "start", whiteSpace: "normal" }}
+          onClick={() => onChoose(item.onSelect)}
+        >
+          <span
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              width: "100%",
+            }}
+          >
+            <AntTypography.Text>{item.label}</AntTypography.Text>
+            {item.disabledReason ? (
+              <AntTypography.Text type="secondary">
+                {item.disabledReason}
+              </AntTypography.Text>
+            ) : null}
+          </span>
+        </AntButton>
+      ))}
+    </div>
+  );
+}
+
+/** The question before a move; the focus starts on the answer that keeps. */
+function MoveConfirmation({
+  confirmation,
+  onFinish,
+  onClose,
+}: Readonly<{
+  confirmation: NonNullable<RowMoveMenuSlotProps["confirmation"]>;
+  /** Closes the question and gives its answer. */
+  onFinish: (answer: () => void) => void;
+  onClose: () => void;
+}>) {
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    cancelRef.current?.focus({ preventScroll: true });
+  }, []);
+  return (
+    <Flex
+      vertical
+      data-adapttable-part="row-move-menu-content"
+      style={MOVE_PANEL}
+      onClick={stopClick}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        // Closing the popover is the single cancel path: its `onOpenChange`
+        // abandons the pending move.
+        onClose();
+      }}
+    >
+      <div
+        role="alertdialog"
+        aria-label={confirmation.title}
+        data-adapttable-part="row-move-confirmation"
+        style={{ display: "flex", flexDirection: "column", gap: 8 }}
+      >
+        <AntTypography.Text strong>{confirmation.title}</AntTypography.Text>
+        <AntTypography.Text>{confirmation.description}</AntTypography.Text>
+        <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+          <AntButton
+            ref={cancelRef}
+            size="small"
+            onClick={() => onFinish(confirmation.onCancel)}
+          >
+            {confirmation.cancelLabel}
+          </AntButton>
+          <AntButton
+            type="primary"
+            size="small"
+            onClick={() => onFinish(confirmation.onConfirm)}
+          >
+            {confirmation.confirmLabel}
+          </AntButton>
+        </div>
+      </div>
+    </Flex>
+  );
+}
+
 function RowMoveMenu({
   label,
   items,
   confirmation,
 }: Readonly<RowMoveMenuSlotProps>) {
-  const [open, setOpen] = useState(false);
+  const targetStyle = useMobileTarget();
+  const [open, setOpen] = useOpenForQuestion(confirmation);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const confirmationRef = useRef(confirmation);
-  confirmationRef.current = confirmation;
-  useEffect(() => {
-    if (confirmation) setOpen(true);
-  }, [confirmation]);
+  const confirmationRef = useLatest(confirmation);
 
-  const restoreTriggerFocus = () => {
-    queueMicrotask(() => restoreFocusSoon(triggerRef.current));
-  };
-  const close = () => {
+  // The button takes the focus before the row moves: what the move opens, the
+  // question or a dialog of the host's, keeps it.
+  const leave = () => {
+    triggerRef.current?.focus();
     setOpen(false);
-    restoreTriggerFocus();
+    returnFocus(triggerRef);
   };
-
-  const content = (
-    <div
-      role={confirmation ? undefined : "menu"}
-      aria-label={confirmation ? undefined : label}
-      data-adapttable-part="row-move-menu-content"
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 4,
-        minWidth: "12rem",
-      }}
-      onClick={(event) => event.stopPropagation()}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          event.preventDefault();
-          // Closing the popover is the single cancel path: its
-          // `onOpenChange` abandons the pending move.
-          close();
-        }
-      }}
-    >
-      {confirmation ? (
-        <div
-          role="alertdialog"
-          aria-label={confirmation.title}
-          data-adapttable-part="row-move-confirmation"
-          style={{ display: "flex", flexDirection: "column", gap: 8 }}
-        >
-          <AntTypography.Text strong>{confirmation.title}</AntTypography.Text>
-          <AntTypography.Text>{confirmation.description}</AntTypography.Text>
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
-            <AntButton
-              size="small"
-              onClick={() => {
-                confirmation.onCancel();
-                close();
-              }}
-            >
-              {confirmation.cancelLabel}
-            </AntButton>
-            <AntButton
-              type="primary"
-              size="small"
-              onClick={() => {
-                confirmation.onConfirm();
-                close();
-              }}
-            >
-              {confirmation.confirmLabel}
-            </AntButton>
-          </div>
-        </div>
-      ) : (
-        items.map((item) => (
-          <AntButton
-            key={item.id}
-            type="text"
-            role="menuitem"
-            block
-            disabled={item.disabled}
-            title={item.disabledReason}
-            data-adapttable-part="row-move-menu-item"
-            style={{ height: "auto", textAlign: "start", whiteSpace: "normal" }}
-            onClick={() => {
-              item.onSelect();
-              setTimeout(() => {
-                if (!confirmationRef.current) close();
-              }, 0);
-            }}
-          >
-            <span
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                width: "100%",
-              }}
-            >
-              <AntTypography.Text>{item.label}</AntTypography.Text>
-              {item.disabledReason ? (
-                <AntTypography.Text type="secondary">
-                  {item.disabledReason}
-                </AntTypography.Text>
-              ) : null}
-            </span>
-          </AntButton>
-        ))
-      )}
-    </div>
-  );
+  const leaveWith = (action: () => void) => {
+    leave();
+    action();
+  };
 
   return (
     <span data-adapttable-part="row-move-menu">
@@ -319,20 +361,37 @@ function RowMoveMenu({
         open={open}
         trigger="click"
         placement="bottomLeft"
-        content={content}
+        content={
+          confirmation ? (
+            <MoveConfirmation
+              confirmation={confirmation}
+              onFinish={leaveWith}
+              onClose={leave}
+            />
+          ) : (
+            <MoveEntries
+              label={label}
+              items={items}
+              onClose={leave}
+              onChoose={leaveWith}
+            />
+          )
+        }
         destroyOnHidden
         onOpenChange={(next) => {
-          if (!next) {
-            confirmationRef.current?.onCancel();
-            restoreTriggerFocus();
+          if (next) {
+            setOpen(true);
+            return;
           }
-          setOpen(next);
+          leave();
+          confirmationRef.current?.onCancel();
         }}
       >
         <AntButton
           ref={triggerRef}
           type="text"
           size="small"
+          style={targetStyle}
           aria-label={label}
           data-adapttable-part="row-move-menu-trigger"
           onClick={(event) => event.stopPropagation()}

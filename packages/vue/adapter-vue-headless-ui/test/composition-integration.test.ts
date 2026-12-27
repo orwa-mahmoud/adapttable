@@ -48,7 +48,6 @@ it.each(["ltr", "rtl"] as const)(
         data: [{ id: "a", name: "Ada" }],
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         dir,
         features: [resizableColumns()],
@@ -112,7 +111,6 @@ it("keeps a nested Headless table and its focused child control stable across pa
             data: [{ id: "note", note: "Child note" }],
             columns: [{ key: "note" }],
             rowKey: (child) => child.id,
-            urlSync: false,
             forceMobile: false,
             searchable: false,
           },
@@ -131,7 +129,6 @@ it("keeps a nested Headless table and its focused child control stable across pa
       rowKey: (row) => row.id,
       features: [feature],
       density: density.value,
-      urlSync: false,
       forceMobile: false,
     })
   );

@@ -5,7 +5,6 @@ import {
   createVNode,
   defineComponent,
   h,
-  type PropType,
   resolveDynamicComponent,
   shallowRef,
   type VNodeChild,
@@ -62,10 +61,7 @@ const ArkTarget = defineComponent(
   },
   {
     name: "ArkTarget",
-    props: {
-      component: { type: [Object, Function] as PropType<ArkPart> },
-      targetAttrs: { type: Object as PropType<Attrs> },
-    },
+    props: ["component", "targetAttrs"],
     inheritAttrs: false,
   }
 );

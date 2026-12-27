@@ -25,6 +25,7 @@ import {
   createEditCommitLifecycle,
   type EditCommitSnapshot,
   type EditCommitValidationOptions,
+  savesAlike,
   validateEditCommit,
 } from "./editCommitLifecycle";
 import type { BatchRowEdit, EditEventHandler } from "./editContracts";
@@ -314,15 +315,7 @@ export function createBatchEditStore<TRow>(
     subscribe: state.subscribe,
     configure(next) {
       if (disposed) return;
-      if (
-        next.enabled !== current.enabled ||
-        next.columns !== current.columns ||
-        next.onBatchEdit !== current.onBatchEdit ||
-        next.validateRow !== current.validateRow ||
-        next.applyEdit !== current.applyEdit ||
-        next.featureHost !== current.featureHost
-      )
-        commit.invalidate();
+      if (!savesAlike(next, current, "onBatchEdit")) commit.invalidate();
       current = next;
     },
     dispose() {
@@ -461,14 +454,19 @@ export function createBatchEditStore<TRow>(
       if (disposed) return;
       const entry = state.get().pending[rowId];
       if (!entry) return;
+      const incoming = incomingOf(row, columnKeys);
+      if (columnKeys.every((key) => incoming[key] === entry.drafts[key])) {
+        // The host shows what the reader typed: saved, or only shown ahead of
+        // its answer. The draft stays until the save succeeds, and a retry
+        // sends the row as it reads now.
+        if (entry.row !== row)
+          write({ ...state.get().pending, [rowId]: { ...entry, row } });
+        return;
+      }
       commit.invalidate();
       write({
         ...state.get().pending,
-        [rowId]: {
-          ...entry,
-          row,
-          seeds: { ...entry.seeds, ...incomingOf(row, columnKeys) },
-        },
+        [rowId]: { ...entry, row, seeds: { ...entry.seeds, ...incoming } },
       });
     },
     takeSeeds(row, rowId, columnKeys) {

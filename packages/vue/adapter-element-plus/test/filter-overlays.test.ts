@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { h, nextTick, ref } from "vue";
 
+import { ElementDateInput } from "../src/controls/ElementDateInput";
 import ElementInput from "../src/controls/ElementInput.vue";
 import ElementSelect from "../src/controls/ElementSelect.vue";
 import { ElementFilterSurface } from "../src/filters/ElementFilterSurface";
@@ -36,6 +37,7 @@ function fixture(modal: boolean, accept = true, select = false) {
       onClose: close,
       children: select
         ? h(ElementSelect, {
+            teleported: true,
             value: "a",
             options: [
               { value: "a", label: "Alpha" },
@@ -57,6 +59,13 @@ function escape(element: HTMLElement) {
       cancelable: true,
     })
   );
+}
+
+function press(element: Element) {
+  for (const type of ["mousedown", "mouseup"])
+    element.dispatchEvent(
+      new MouseEvent(type, { bubbles: true, cancelable: true })
+    );
 }
 
 describe("Element Plus filter overlays", () => {
@@ -110,6 +119,30 @@ describe("Element Plus filter overlays", () => {
       expect(state.open.value).toBe(false);
       expect(state.selectChange).not.toHaveBeenCalled();
       await vi.waitFor(() => expect(document.activeElement).toBe(state.anchor));
+    });
+
+    it(`${mode}: a press in the list of its select is not a press outside`, async () => {
+      const state = fixture(modal, true, true);
+      await tick();
+      const input = node<HTMLInputElement>(
+        document,
+        'input[aria-label="Filter choice"]'
+      );
+      input.focus();
+      input.click();
+      await tick();
+      const beta = [
+        ...document.querySelectorAll<HTMLElement>('[role="option"]'),
+      ].find((item) => item.textContent?.trim() === "Beta");
+      if (!beta) throw new Error("Missing option Beta");
+      expect(beta.closest('[data-adapttable-part^="filters-"]')).toBeNull();
+      press(beta);
+      beta.click();
+      await tick();
+      expect(state.selectChange).toHaveBeenCalledExactlyOnceWith("b");
+      expect(state.close).not.toHaveBeenCalled();
+      expect(state.open.value).toBe(true);
+      expect(document.activeElement).toBe(input);
     });
 
     it(`${mode}: a closed select requests outer Escape once and preserves rejected state and focus`, async () => {
@@ -193,6 +226,41 @@ describe("Element Plus filter overlays", () => {
         document.querySelector('[data-adapttable-part="filters-popover"]')
       ).toBeNull()
     );
+  });
+
+  it("keeps the popover open for a press in the calendar of its date field", async () => {
+    const anchor = document.createElement("button");
+    document.body.append(anchor);
+    anchors.push(anchor);
+    const close = vi.fn();
+    mount(() =>
+      h(ElementFilterSurface, {
+        open: true,
+        dir: "ltr",
+        modal: false,
+        anchor,
+        label: "Filter records",
+        onClose: close,
+        children: h(ElementDateInput, {
+          value: "2024-03-05",
+          teleported: true,
+          "aria-label": "From",
+        }),
+      })
+    );
+    await tick();
+    const input = node<HTMLInputElement>(document, 'input[aria-label="From"]');
+    input.focus();
+    press(input);
+    await tick();
+    const calendar = node(document, ".el-picker-panel");
+    expect(
+      calendar.closest('[data-adapttable-part="filters-popover"]')
+    ).toBeNull();
+    press(calendar);
+    expect(close).not.toHaveBeenCalled();
+    press(document.body);
+    expect(close).toHaveBeenCalledExactlyOnceWith("outside");
   });
 
   it("retains a rejected outside close without taking host state", async () => {

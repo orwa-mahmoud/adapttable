@@ -1,38 +1,27 @@
 # Angular responsive tables and mobile cards
 
-All nine supported Angular kits switch from a desktop table to a labeled card list on narrow
-screens. `forceMobile` can choose the layout explicitly. The same source,
-column definitions, host callbacks and optional features drive both layouts.
+Compose `cards()` from your kit's `/cards` entry and the table shows a labeled
+card per row on narrow screens, in all nine Angular kits. The same source, column
+definitions, host callbacks and optional features drive both layouts.
+`standardFeatures()` includes it.
 
 ## Automatic cards or a scrolling table
 
-Omit `forceMobile` for automatic cards below the default 768px viewport
-breakpoint; `[mobileBreakpoint]` sets another width. Set `[forceMobile]="true"` to preview cards at any width, or
-`[forceMobile]="false"` to keep the desktop table with horizontal scrolling on
-phones. No second table instance is needed, so sorting, filtering and selection
-remain with the same table.
+Cards show at 768px and below; `[mobileBreakpoint]` sets another width. A table
+without `cards()` keeps the desktop layout with horizontal scrolling on phones.
+With the feature composed, `[forceMobile]="true"` shows cards at any width and
+`[forceMobile]="false"` always shows the table. No second table instance is needed,
+so sorting, filtering and selection remain with the same table.
 
-```html
-<adapt-data-table
-  [data]="people"
-  [columns]="columns"
-  [rowKey]="rowKey"
-  [forceMobile]="false"
-  paginationMode="paged"
-  tableLabel="People"
-/>
-```
-
-The built-in card body groups fields according to the available card width.
-Labels sit above values, and `mobileLabel: ""` gives a self-explanatory field
-the full width. Native cells remain native: status tags, progress indicators,
-custom components and composed editors still render through their kit.
-Long values wrap, and small containers reduce the number of field columns.
-Custom `renderCard` bodies keep their own layout.
+The built-in card lists one field to a line, the label beside its value. The
+first field with `mobileLabel: ""` is the card's title. Native cells remain
+native: status tags, progress indicators, custom components and composed editors
+still render through their kit. Long values wrap, and a wide table puts several
+cards on a line. Custom `renderCard` bodies keep their own layout.
 
 The [mobile demo](/angular/demo/ng-zorro/mobile-cards/) offers Automatic,
 Phone cards and Scrollable table choices. Its preview starts with forced cards
-so desktop visitors can see the phone presentation; the library default is automatic.
+so desktop visitors can see the phone presentation.
 
 ## Customize a card's fields
 
@@ -46,6 +35,7 @@ import { NgTemplateOutlet } from "@angular/common";
 import { Component } from "@angular/core";
 import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { cards } from "@adapttable/angular-unstyled/cards";
 
 interface Person {
   id: string;
@@ -78,10 +68,12 @@ interface Person {
       [forceMobile]="true"
       [renderCard]="cardBody"
       tableLabel="People"
+      [features]="features"
     />
   `,
 })
 export class PeopleCards {
+  readonly features = [cards()];
   readonly people: Person[] = [
     { id: "ada", name: "Ada", email: "ada@example.com" },
   ];

@@ -6,7 +6,7 @@ import {
   type MigrationResult,
   reportPatterns,
   rewriteImports,
-  VUE_SCRIPT_BLOCK,
+  vueScripts,
 } from "./importMigration";
 import {
   KIT_FEATURE_BARREL_REDIRECTS,
@@ -442,10 +442,7 @@ export function migrateV4File(
   let code = "";
   let cursor = 0;
   let movedImports = 0;
-  const scripts = source.matchAll(VUE_SCRIPT_BLOCK);
-  for (const match of scripts) {
-    const body = match[1] ?? "";
-    const bodyStart = (match.index ?? 0) + match[0].indexOf(body);
+  for (const { start: bodyStart, body } of vueScripts(source)) {
     code += source.slice(cursor, bodyStart);
     const rewritten = migrateBlock(source, body, bodyStart);
     code += rewritten.code;

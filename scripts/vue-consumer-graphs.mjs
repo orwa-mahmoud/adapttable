@@ -17,6 +17,18 @@ import {
 import { buildVueCssConsumer } from "./vue-css-consumer.mjs";
 import { buildVueNativeConsumer } from "./vue-native-consumer.mjs";
 
+/** The chunks an entry imports before it runs, without the on-demand ones. */
+export function firstLoadChunks(chunks) {
+  const byName = new Map(chunks.map((chunk) => [chunk.fileName, chunk]));
+  const loaded = new Set(chunks.filter((chunk) => chunk.isEntry));
+  for (const chunk of loaded)
+    for (const name of chunk.imports) {
+      const next = byName.get(name);
+      if (next) loaded.add(next);
+    }
+  return [...loaded];
+}
+
 export async function vueConsumerGraph(fixture, dir) {
   const base = join(packageDir(fixture.pkg), "dist");
   const entries = [join(base, fixture.entryFile ?? "index.js")];
@@ -77,6 +89,9 @@ export async function vueConsumerGraph(fixture, dir) {
     const chunks = output.output.filter((chunk) => chunk.type === "chunk");
     return {
       code: chunks.map((chunk) => chunk.code).join("\n"),
+      firstLoad: firstLoadChunks(chunks)
+        .map((chunk) => chunk.code)
+        .join("\n"),
       css: vueEmittedCss(output.output),
       imports,
       entries,

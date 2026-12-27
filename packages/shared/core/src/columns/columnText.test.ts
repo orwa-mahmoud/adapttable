@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ColumnModel } from "../contracts/columns";
 import { columnText } from "./columnText";
+import { cellsDrawnOutside } from "./columnValue";
 
 interface Row {
   id: string;
@@ -65,6 +66,41 @@ describe("columnText", () => {
       exportValue: () => "",
     };
     expect(columnText(column, ROW)).toBe("");
+  });
+
+  it.each([null, undefined, ""])(
+    "reads a cell the accessor leaves empty with %j as empty",
+    (nothing) => {
+      const column: ColumnModel<Row> = {
+        key: "name",
+        accessor: () => nothing,
+        sortValue: (row) => row.name,
+      };
+      expect(columnText(column, ROW)).toBe("");
+    }
+  );
+
+  it("reads the value behind a cell that the column's own renderer draws", () => {
+    const column = { key: "name", accessor: () => null };
+    const draw = () => "drawn";
+    // Each binding names its renderer, which core's own column does not know.
+    for (const drawn of [{ Cell: draw }, { cell: draw }])
+      expect(columnText({ ...column, ...drawn }, ROW)).toBe("Ada");
+  });
+
+  it("reads the value behind a cell the host draws outside the column", () => {
+    const column = { key: "name", accessor: () => null };
+    cellsDrawnOutside([column]);
+    // A copy of the column, as a layout makes one, is drawn as well.
+    expect(columnText({ ...column }, ROW)).toBe("Ada");
+  });
+
+  it("reads the value behind a cell drawn as something else than text", () => {
+    const column: ColumnModel<Row> = {
+      key: "name",
+      accessor: () => ({ drawn: true }),
+    };
+    expect(columnText(column, ROW)).toBe("Ada");
   });
 
   it("never returns undefined, whatever the column does", () => {

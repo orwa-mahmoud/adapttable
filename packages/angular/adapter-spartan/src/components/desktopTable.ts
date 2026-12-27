@@ -9,9 +9,7 @@ import {
 import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 
-import { HlmButton, SpartanSelection } from "../helm/controls";
-import { AdaptColumnHeaderRename } from "./columnHeaderRename";
-import { AdaptRowActions } from "./rowActionButtons";
+import { HlmButton } from "../helm/controls";
 
 /**
  * The desktop table body. Layout, rows and part names come from
@@ -24,14 +22,11 @@ import { AdaptRowActions } from "./rowActionButtons";
   providers: [AdaptHeaderTemplateSlot],
   imports: [
     AdaptAttrs,
-    AdaptColumnHeaderRename,
     AdaptHeaderTemplate,
     AdaptDesktopStructure,
     AdaptHeader,
-    AdaptRowActions,
     HlmButton,
     NgTemplateOutlet,
-    SpartanSelection,
   ],
   templateUrl: "./desktopTable.html",
   changeDetection: ChangeDetectionStrategy.OnPush,

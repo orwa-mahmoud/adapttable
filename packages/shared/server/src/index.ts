@@ -5,7 +5,7 @@
  * The table already puts its whole state in the URL, which is what makes a
  * view shareable and a page reloadable. The moment that URL reaches a backend
  * it stops being state and becomes **user input**: `limit=999999`,
- * `sortBy=password`, a filter on a column that is not in the table at all.
+ * `sort=password:asc`, a filter on a column that is not in the table at all.
  * Every one of those is one fetch away from a slow query, a leaked field, or
  * a stack trace in a log.
  *
@@ -46,6 +46,7 @@ import {
   type GroupAggregateOverrides,
   isFilterGroup,
   MAX_LIMIT,
+  PARAM_CURSOR,
   PARAM_GROUP_AGGREGATES,
   PARAM_GROUP_BY,
   PARAM_LIMIT,
@@ -97,12 +98,6 @@ export {
 export { splitListParam } from "@adapttable/core/query";
 
 /**
- * The cursor parameter: the server's own, beside the table's state, for a
- * backend that pages by cursor.
- */
-const PARAM_CURSOR = "cursor";
-
-/**
  * What a client is allowed to ask for.
  *
  * @public
@@ -112,7 +107,7 @@ export interface QuerySchema {
    * The columns a client may sort, filter, group or pivot by.
    *
    * This is the allowlist, and it is the reason this package exists. A
-   * `sortBy` that reaches your database because nobody checked it is a column
+   * sort key that reaches your database because nobody checked it is a column
    * name chosen by whoever sent the request.
    *
    * `"any"` checks no names at all: everything is parsed and shaped, and
@@ -177,7 +172,7 @@ export interface ServerTableQuery {
   /** The free-text search, or `undefined` when there was none. */
   search?: string;
   /**
-   * The sort chain, outermost first. Empty when nothing valid was asked for
+   * The columns to sort by, first level first. Empty when nothing valid was asked for
    * — never a guess at what the caller meant.
    */
   sort: readonly SortLevel[];
@@ -517,38 +512,41 @@ function wholeCount(raw: string | null): number | undefined {
 /** Whether the schema lets a client name a column. */
 type Allows = (key: string) => boolean;
 
-/** The sort chain, minus any level naming a column the client may not sort. */
+/**
+ * The sort, minus any level naming a column the client may not sort: the
+ * levels of `sort`, or the `sortBy` and `sortDir` pair of a link that holds
+ * one column.
+ */
 function validSort(
   get: (name: string) => string | null,
   allowed: Allows,
   refuse: Refuse
 ): SortLevel[] {
-  const levels = readChain(get(PARAM_SORT));
-  if (levels.length > 0) {
+  const raw = get(PARAM_SORT);
+  const levels = readChain(raw);
+  if (levels.length > 0 || raw === "") {
     return levels.filter((level) => {
       if (allowed(level.key)) return true;
       refuse(PARAM_SORT, level.key, "not a sortable column");
       return false;
     });
   }
-  // The single-column form the table writes for a one-column sort.
   const by = get(PARAM_SORT_BY);
   if (by === null || by === "") return [];
   if (!allowed(by)) {
     refuse(PARAM_SORT_BY, by, "not a sortable column");
     return [];
   }
-  const raw = get(PARAM_SORT_DIR);
-  const dir: SortDirection = raw === "desc" ? "desc" : "asc";
+  const dir: SortDirection = get(PARAM_SORT_DIR) === "desc" ? "desc" : "asc";
   return [{ key: by, dir }];
 }
 
 /**
- * The multi-sort chain as the table writes it: `name:asc,team:desc`, each key
- * percent-encoded so a key holding `:` or `,` survives the chain's own
+ * The sort as the table writes it: `name:asc,team:desc`, each key
+ * percent-encoded so a key holding `:` or `,` survives the list's own
  * separators. A key that does not decode is kept as it arrived.
  *
- * A malformed level is skipped rather than failing the chain — losing one
+ * A malformed level is skipped rather than failing the sort — losing one
  * level of an ordering is a smaller lie than losing the ordering.
  */
 function readChain(raw: string | null): SortLevel[] {

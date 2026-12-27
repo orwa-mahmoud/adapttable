@@ -5,7 +5,7 @@
  * from Base UI, and that the structure the chrome owns arrives intact.
  */
 import { defaultLabels } from "@adapttable/react/adapter";
-import { fireEvent, render, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -38,7 +38,7 @@ interface View {
   setDraft: (draft: string) => void;
   send: (text?: string) => void;
   stop: () => void;
-  suggestions: { id: string; title: string }[];
+  suggestions: { id: string; title: string; description?: string }[];
   runSuggestion: (id: string) => void;
   answer?: (answer: { optionId?: string; text?: string }) => void;
 }
@@ -361,5 +361,31 @@ describe("the dictation language chooser", () => {
         '[data-adapttable-part="assistant-voice-language"]'
       )
     ).toBeNull();
+  });
+});
+
+describe("what a control tells the reader", () => {
+  it("says under a shortcut what it does", async () => {
+    mount(
+      <TableAssistant
+        assistant={view({
+          suggestions: [
+            {
+              id: "s1",
+              title: "Group by city",
+              description: "One group for each city",
+            },
+          ],
+        })}
+        labels={defaultLabels}
+        open
+        onOpenChange={() => undefined}
+      />
+    );
+    fireEvent.click(part("assistant-examples-menu")!);
+    const description = await screen.findByText("One group for each city");
+    expect(
+      description.closest('[data-adapttable-part="assistant-examples-item"]')
+    ).toHaveTextContent("Group by city");
   });
 });

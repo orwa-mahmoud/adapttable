@@ -91,6 +91,7 @@ export function FilterPanelChrome<TRow>(props: {
   // on the model, which the shell reads even when this chrome renders nothing.
   if (model.defs.length === 0 && (model.tree?.defs.length ?? 0) === 0)
     return null;
+  if (model.fields === false && !model.tree) return null;
   for (const key of [
     "Trigger",
     "Button",

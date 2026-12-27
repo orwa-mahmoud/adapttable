@@ -7,6 +7,7 @@ import {
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectPressArea } from "../../react/test/kit/pressArea";
 import { GroupingPanel } from "./components/GroupingPanel";
 import { renderAntd } from "./test-utils";
 
@@ -65,6 +66,13 @@ function props(
   return { state, columns, labels: defaultLabels, mobile };
 }
 
+/** Open one of the panel's selects and pick an entry by its caption. */
+function choose(name: string, option: string) {
+  fireEvent.mouseDown(screen.getByRole("combobox", { name }));
+  const entries = screen.getAllByTitle(option);
+  fireEvent.click(entries[entries.length - 1]!);
+}
+
 describe("GroupingPanel (antd)", () => {
   it("renders visible kit-owned drop targets and accessible chip controls", () => {
     const { state, remove, moveBy } = panelState();
@@ -113,7 +121,82 @@ describe("GroupingPanel (antd)", () => {
       screen.getByRole("button", {
         name: "Remove Team from grouping",
       })
-    ).toHaveStyle({ minHeight: "40px" });
+    ).toHaveStyle({ minHeight: "44px" });
+
+    choose("Add grouping column", "Amount");
+    expect(state.add).toHaveBeenCalledWith("amount");
+  });
+
+  it("says who set a total the reader cannot change", () => {
+    const { state } = panelState();
+    state.aggregations = {
+      items: [
+        {
+          columnKey: "amount",
+          operationId: "sum",
+          editable: false,
+          origin: "declared",
+          operations: [{ id: "sum", builtIn: true }],
+        },
+      ],
+      candidates: [],
+      atDefaults: true,
+      hasDefaults: true,
+    };
+    renderAntd(<GroupingPanel {...props(state)} />);
+
+    expect(screen.getByText("Set by the app")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("combobox", { name: "Amount aggregation" })
+    ).toBeNull();
+  });
+
+  it("removes an aggregation from a 24 px press area", () => {
+    const { state } = panelState();
+    state.aggregations = {
+      items: [
+        {
+          columnKey: "amount",
+          operationId: "sum",
+          editable: true,
+          origin: "declared",
+          operations: [{ id: "sum", builtIn: true }],
+        },
+      ],
+      candidates: [],
+      atDefaults: true,
+      hasDefaults: true,
+    };
+    renderAntd(<GroupingPanel {...props(state, false)} />);
+    expectPressArea(
+      document.querySelector(
+        '[data-adapttable-part="grouping-aggregation-remove"]'
+      )
+    );
+  });
+
+  it("removes an aggregation from a 44 px button on a phone", () => {
+    const { state } = panelState();
+    state.aggregations = {
+      items: [
+        {
+          columnKey: "amount",
+          operationId: "sum",
+          editable: true,
+          origin: "declared",
+          operations: [{ id: "sum", builtIn: true }],
+        },
+      ],
+      candidates: [],
+      atDefaults: true,
+      hasDefaults: true,
+    };
+    renderAntd(<GroupingPanel {...props(state, true)} />);
+    expect(
+      document.querySelector(
+        '[data-adapttable-part="grouping-aggregation-remove"]'
+      )
+    ).toHaveStyle({ minWidth: "44px", minHeight: "44px" });
   });
 
   it("edits aggregations and restores declared defaults", () => {
@@ -157,6 +240,10 @@ describe("GroupingPanel (antd)", () => {
     expect(
       screen.getByRole("combobox", { name: "Add aggregation column" })
     ).toBeInTheDocument();
+    choose("Amount aggregation", "Average");
+    expect(state.setAggregateOperation).toHaveBeenCalledWith("amount", "avg");
+    choose("Add aggregation column", "Team");
+    expect(state.addAggregate).toHaveBeenCalledWith("team");
     fireEvent.click(
       screen.getByRole("button", { name: "Remove Amount aggregation" })
     );

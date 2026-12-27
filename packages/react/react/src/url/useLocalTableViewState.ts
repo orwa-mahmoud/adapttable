@@ -2,10 +2,9 @@ import {
   createLocalTableViewStore,
   type UseTableUrlStateResult,
 } from "@adapttable/core/binding";
-import { useMemo, useState, useSyncExternalStore } from "react";
 
 import type { UseTableUrlStateOptions } from "./useTableUrlState";
-import { viewStateResult } from "./viewStateResult";
+import { useViewStore } from "./useViewStore";
 
 /**
  * Options for `useLocalTableViewState`: the view's defaults and the table's
@@ -32,25 +31,10 @@ export type UseLocalTableViewStateOptions = Pick<
 export function useLocalTableViewState(
   options: UseLocalTableViewStateOptions = {}
 ): UseTableUrlStateResult {
-  const {
-    defaults,
-    numberExtraKeys,
-    arrayExtraKeys,
-    store: tableStore,
-  } = options;
-  const config = { defaults, numberExtraKeys, arrayExtraKeys };
-  // The store is created once per table store; later configuration reaches
-  // it through `configure`, which keeps every unchanged value's identity.
-  const [initialConfig] = useState(config);
-  const store = useMemo(
-    () => createLocalTableViewStore(initialConfig, { store: tableStore }),
-    [initialConfig, tableStore]
+  const { defaults, numberExtraKeys, arrayExtraKeys, store } = options;
+  return useViewStore(
+    createLocalTableViewStore,
+    { defaults, numberExtraKeys, arrayExtraKeys },
+    store
   );
-  store.configure(config);
-  const state = useSyncExternalStore(
-    store.subscribe,
-    store.getSnapshot,
-    store.getServerSnapshot
-  );
-  return viewStateResult(state, store);
 }

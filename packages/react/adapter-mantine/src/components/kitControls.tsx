@@ -19,16 +19,18 @@ import {
   createTreeToggle,
   type EditableCellSlots,
   type FilterHeaderControlProps,
-  filterLabel,
   hasActiveHeaderFilter,
+  headerFilterLabel,
   type KitButtonProps,
-  restoreFocusSoon,
+  type KitIconButtonProps,
+  returnFocus,
   type RowMoveMenuSlotProps,
   type TableSource,
 } from "@adapttable/react/adapter";
 import {
   ActionIcon,
   Button as MantineButton,
+  FocusTrap,
   Menu,
   Paper,
   Popover as MantinePopover,
@@ -48,6 +50,7 @@ import {
   Select,
   TextInput,
   TooltipIconButton,
+  unclipped,
 } from "./primitives";
 
 export type {
@@ -67,6 +70,10 @@ export type { FilterHeaderControlProps };
 
 const Button = /* @__PURE__ */ button("xs");
 const IconButton = /* @__PURE__ */ iconButton("sm");
+/** A tree's or a column group's chevron, its press area whole. */
+const ToggleButton = ({ style, ...rest }: Readonly<KitIconButtonProps>) => (
+  <IconButton {...rest} style={unclipped(style)} />
+);
 /** A whole touch target for the cards' move-up and move-down. */
 const TouchIconButton = /* @__PURE__ */ iconButton("xl");
 
@@ -82,7 +89,6 @@ function HeaderButton({
   style: _style,
   ...rest
 }: Readonly<KitButtonProps>) {
-  "use no memo";
   return (
     <MantineButton
       ref={elementRef}
@@ -119,15 +125,23 @@ export const FilterHeaderRow = /* @__PURE__ */ createFilterHeaderRow(headerKit);
 export const FilterHeaderControl =
   /* @__PURE__ */ createFilterHeaderControl(headerKit);
 
+/** Mantine's own lists, which open in portals; this field's panel is no list. */
+const NESTED_LISTS =
+  ".mantine-Popover-dropdown:not([data-adapttable-header-filter]),.mantine-Combobox-dropdown";
+
 /** Funnel on the column header — the same field the Filters panel draws. */
 export function FilterHeaderTrigger<TRow>(
   props: Readonly<FilterHeaderControlProps<TRow>>
 ) {
   const active = hasActiveHeaderFilter(props);
+  // Closing draws the popover anew with its button, so the button that takes
+  // the focus back is the new one.
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const { setOpen, source, sessionProps, resetKey } = useHeaderFilterOverlay(
     props,
     {
-      nestedSelector: ".mantine-Popover-dropdown,.mantine-Combobox-dropdown",
+      nestedSelector: NESTED_LISTS,
+      afterEscape: () => triggerRef.current?.focus(),
     }
   );
   return (
@@ -136,14 +150,19 @@ export function FilterHeaderTrigger<TRow>(
         key={resetKey}
         onChange={setOpen}
         closeOnClickOutside={false}
+        // The binding's session answers Escape: it leaves the key to an open
+        // list in the field, and to an input method.
+        closeOnEscape={false}
+        trapFocus
         position="bottom-start"
         shadow="md"
       >
         <MantinePopover.Target>
           <ActionIcon
+            ref={triggerRef}
             variant={active ? "light" : "subtle"}
             size="sm"
-            aria-label={filterLabel(props.def)}
+            aria-label={headerFilterLabel(props.def, props.labels)}
             data-adapttable-part="filter-header-trigger"
             data-active={active ? "" : undefined}
           >
@@ -204,14 +223,18 @@ export const AgentApproval = /* @__PURE__ */ createAgentApproval({ Button });
  *
  * @public
  */
-export const TreeToggle = /* @__PURE__ */ createTreeToggle({ IconButton });
+export const TreeToggle = /* @__PURE__ */ createTreeToggle({
+  IconButton: ToggleButton,
+});
 
 /**
  * A tree row's first cell: indentation, toggle and content.
  *
  * @public
  */
-export const TreeCell = /* @__PURE__ */ createTreeCell({ IconButton });
+export const TreeCell = /* @__PURE__ */ createTreeCell({
+  IconButton: ToggleButton,
+});
 
 /**
  * The control that collapses a grouped column header.
@@ -219,7 +242,7 @@ export const TreeCell = /* @__PURE__ */ createTreeCell({ IconButton });
  * @public
  */
 export const ColumnGroupToggle = /* @__PURE__ */ createColumnGroupToggle({
-  IconButton,
+  IconButton: ToggleButton,
 });
 
 /**
@@ -232,8 +255,8 @@ export const GroupMoreButton = /* @__PURE__ */ createGroupMoreButton({
 });
 
 /**
- * Mantine's own move menu: the destinations stay open while a row is moved,
- * and a confirmation is a centred sheet rather than a popover.
+ * Mantine's own move menu: it closes once a row has moved, and a confirmation
+ * is a centred sheet rather than a popover.
  */
 function RowMoveMenu({
   label,
@@ -242,14 +265,16 @@ function RowMoveMenu({
 }: Readonly<RowMoveMenuSlotProps>) {
   const [opened, setOpened] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const setMenuOpen = (next: boolean) => {
-    setOpened(next);
-    if (!next) queueMicrotask(() => restoreFocusSoon(triggerRef.current));
-  };
-  const finish = (callback: () => void) => {
-    callback();
+  // The button takes the focus before the row moves: what the move opens, the
+  // question or a dialog of the host's, keeps it.
+  const leave = () => {
+    triggerRef.current?.focus();
     setOpened(false);
-    queueMicrotask(() => restoreFocusSoon(triggerRef.current));
+    returnFocus(triggerRef);
+  };
+  const finish = (action: () => void) => {
+    leave();
+    action();
   };
   if (confirmation) {
     return (
@@ -270,51 +295,54 @@ function RowMoveMenu({
           </ActionIcon>
         </span>
         <Portal>
-          <Paper
-            shadow="md"
-            p="sm"
-            data-adapttable-part="row-move-menu-content"
-            style={{
-              position: "fixed",
-              top: "50%",
-              left: "50%",
-              minWidth: "12rem",
-              transform: "translate(-50%, -50%)",
-              zIndex: 400,
-            }}
-          >
-            <Stack
-              gap="xs"
-              role="alertdialog"
-              aria-label={confirmation.title}
-              data-adapttable-part="row-move-confirmation"
-              onKeyDown={(event) => {
-                if (event.key !== "Escape") return;
-                event.preventDefault();
-                finish(confirmation.onCancel);
+          <FocusTrap>
+            <Paper
+              shadow="md"
+              p="sm"
+              data-adapttable-part="row-move-menu-content"
+              style={{
+                position: "fixed",
+                top: "50%",
+                left: "50%",
+                minWidth: "12rem",
+                transform: "translate(-50%, -50%)",
+                zIndex: 400,
               }}
             >
-              <Text fw={600} size="sm">
-                {confirmation.title}
-              </Text>
-              <Text size="sm">{confirmation.description}</Text>
-              <MantineButton
-                type="button"
-                size="compact-xs"
-                onClick={() => finish(confirmation.onConfirm)}
+              <Stack
+                gap="xs"
+                role="alertdialog"
+                aria-label={confirmation.title}
+                data-adapttable-part="row-move-confirmation"
+                onKeyDown={(event) => {
+                  if (event.key !== "Escape") return;
+                  event.preventDefault();
+                  finish(confirmation.onCancel);
+                }}
               >
-                {confirmation.confirmLabel}
-              </MantineButton>
-              <MantineButton
-                type="button"
-                size="compact-xs"
-                variant="default"
-                onClick={() => finish(confirmation.onCancel)}
-              >
-                {confirmation.cancelLabel}
-              </MantineButton>
-            </Stack>
-          </Paper>
+                <Text fw={600} size="sm">
+                  {confirmation.title}
+                </Text>
+                <Text size="sm">{confirmation.description}</Text>
+                <MantineButton
+                  type="button"
+                  size="compact-xs"
+                  onClick={() => finish(confirmation.onConfirm)}
+                >
+                  {confirmation.confirmLabel}
+                </MantineButton>
+                <MantineButton
+                  type="button"
+                  size="compact-xs"
+                  variant="default"
+                  data-autofocus
+                  onClick={() => finish(confirmation.onCancel)}
+                >
+                  {confirmation.cancelLabel}
+                </MantineButton>
+              </Stack>
+            </Paper>
+          </FocusTrap>
         </Portal>
       </>
     );
@@ -326,7 +354,12 @@ function RowMoveMenu({
         position="bottom-start"
         shadow="sm"
         opened={opened}
-        onChange={setMenuOpen}
+        // Mantine would take the focus back from what the move opened.
+        returnFocus={false}
+        onChange={(next) => {
+          if (next) setOpened(true);
+          else leave();
+        }}
         closeOnItemClick={false}
       >
         <Menu.Target>
@@ -354,16 +387,15 @@ function RowMoveMenu({
             <Menu.Item
               key={item.id}
               disabled={item.disabled}
-              title={item.disabledReason}
               data-adapttable-part="row-move-menu-item"
-              onClick={item.onSelect}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter" && event.key !== " ") return;
-                event.preventDefault();
-                item.onSelect();
-              }}
+              onClick={() => finish(item.onSelect)}
             >
               {item.label}
+              {item.disabledReason ? (
+                <Text component="span" display="block" size="xs" c="dimmed">
+                  {item.disabledReason}
+                </Text>
+              ) : null}
             </Menu.Item>
           ))}
         </Menu.Dropdown>

@@ -6,6 +6,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import NuxtCheckbox from "../src/controls/NuxtCheckbox.vue";
 import { filters } from "../src/filters";
 
@@ -24,10 +25,10 @@ describe("Nuxt filters in Node SSR", () => {
             data: [{ id: "a", name: "Ada" }],
             columns: [{ key: "name" }],
             rowKey: (row) => row.id,
-            urlSync: false,
             forceMobile: mobile,
             dir: "rtl",
             features: [
+              cards(),
               filters<Row>([{ key: "name", type: "text" }], { tree: true }),
             ],
           }),

@@ -7,7 +7,7 @@
  * imports nothing either.
  */
 
-import { dateDayText, dateTimeText, isDateOnly } from "./dateText";
+import { dateCellText } from "./dateText";
 
 /**
  * The direction the print document should use.
@@ -31,6 +31,9 @@ export function resolvePrintDirection(
  * and carriage return become a space so a cell stays one line.
  */
 function safeText(text: string): string {
+  let clean = 0;
+  while ((text.codePointAt(clean) ?? 0) >= 0x20) clean++;
+  if (clean === text.length) return text;
   let out = "";
   for (const ch of text) {
     if (ch === "\t" || ch === "\n" || ch === "\r") out += " ";
@@ -47,7 +50,7 @@ export function exportCellText(value: unknown): string {
   }
   if (typeof value === "boolean") return value ? "true" : "false";
   if (value instanceof Date && !Number.isNaN(value.getTime())) {
-    return isDateOnly(value) ? dateDayText(value) : dateTimeText(value);
+    return dateCellText(value);
   }
   return "";
 }

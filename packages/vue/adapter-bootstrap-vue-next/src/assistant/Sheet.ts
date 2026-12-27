@@ -1,9 +1,11 @@
 import {
+  isComposingKey,
   type TableAssistantSheetProps,
+  useFullscreenContainer,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { BOffcanvas } from "bootstrap-vue-next";
-import { defineComponent, h, type PropType, shallowRef } from "vue";
+import { defineComponent, h, shallowRef } from "vue";
 
 import { firstTabbable, trapTab } from "../controls/focusTrap";
 import { drawerPlacement } from "../overlays/drawerPlacement";
@@ -23,6 +25,7 @@ interface HideRequest {
 export const BvnAssistantSheet = defineComponent(
   (props: TableAssistantSheetProps) => {
     const active = useScopeActivity();
+    const container = useFullscreenContainer();
     const release = useKitRelease();
     const requestClose = () => {
       if (active.value && props.open) props.onClose();
@@ -41,7 +44,11 @@ export const BvnAssistantSheet = defineComponent(
     const keydown = (event: KeyboardEvent) => {
       const dialog = body.value?.closest<HTMLElement>('[role="dialog"]');
       if (dialog && trapTab(event, dialog)) return;
-      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing)
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        isComposingKey(event)
+      )
         return;
       if (fromInnerOverlay(event, dialog ?? null)) return;
       event.preventDefault();
@@ -78,6 +85,7 @@ export const BvnAssistantSheet = defineComponent(
           // scrollbar or a reserved gutter; 100vw does not.
           width: "min(28rem, 100%)",
           noHeader: true,
+          teleportTo: container() ?? "body",
           lazy: true,
           unmountLazy: true,
           // Chrome chooses the initial focus, so the sheet must not.
@@ -85,7 +93,7 @@ export const BvnAssistantSheet = defineComponent(
           // The sheet holds Tab inside itself (see `trapTab`).
           noTrap: true,
           noCloseOnEsc: true,
-          bodyClass: "p-0",
+          bodyClass: "p-3",
           "aria-label": props.label,
           "aria-labelledby": undefined,
           "data-adapttable-part": props.part,
@@ -128,26 +136,6 @@ export const BvnAssistantSheet = defineComponent(
   },
   {
     name: "BvnAssistantSheet",
-    props: {
-      label: { type: String as PropType<TableAssistantSheetProps["label"]> },
-      part: { type: String as PropType<TableAssistantSheetProps["part"]> },
-      className: {
-        type: String as PropType<TableAssistantSheetProps["className"]>,
-      },
-      dir: { type: String as PropType<TableAssistantSheetProps["dir"]> },
-      open: {
-        type: Boolean as PropType<TableAssistantSheetProps["open"]>,
-        default: undefined,
-      },
-      onClose: {
-        type: Function as PropType<TableAssistantSheetProps["onClose"]>,
-      },
-      children: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          TableAssistantSheetProps["children"]
-        >,
-        default: undefined,
-      },
-    },
+    props: ["label", "part", "className", "dir", "open", "onClose", "children"],
   }
 );

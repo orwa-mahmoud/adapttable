@@ -1,13 +1,22 @@
 /** A row's actions, decided by the binding and drawn with antd's controls. */
 import {
   createRowActionButtons,
+  isDangerColor,
+  type KitDataAttributes,
   type KitRowActionMenuProps,
   type KitRowActionProps,
 } from "@adapttable/react/adapter";
-import { Button, Dropdown, Tooltip } from "antd";
-import type { ReactNode } from "react";
+import { Button, Dropdown, type MenuRef, Tooltip, Typography } from "antd";
+import {
+  cloneElement,
+  isValidElement,
+  type ReactNode,
+  type RefAttributes,
+  type RefObject,
+  useEffect,
+  useRef,
+} from "react";
 
-import { isDangerColor } from "../colors";
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
 
 const targetOf = (size: number | undefined) => ({
@@ -28,7 +37,6 @@ function Action({
   minTargetSize,
   onClick,
 }: Readonly<KitRowActionProps>) {
-  "use no memo";
   return (
     <Tooltip
       title={reason ?? label}
@@ -55,13 +63,36 @@ function Action({
 }
 
 function Strip({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return children;
 }
 
-/** Tags the dropdown surface with its part name. */
-function renderMenuSurface(menu: ReactNode): ReactNode {
-  return <div data-adapttable-part="row-actions-menu">{menu}</div>;
+/**
+ * The part goes on antd's own menu, which takes the focus and walks its
+ * entries: an element around it would keep the keyboard out.
+ */
+const MENU_PART: KitDataAttributes = {
+  "data-adapttable-part": "row-actions-menu",
+};
+const MENU_SELECTOR = '[data-adapttable-part="row-actions-menu"]';
+
+/** A ref whose menu takes the focus once, as it mounts. */
+function useFocusOnMount(): RefObject<MenuRef | null> {
+  const menuRef = useRef<MenuRef>(null);
+  useEffect(() => {
+    menuRef.current?.focus({ preventScroll: true });
+  }, []);
+  return menuRef;
+}
+
+/**
+ * antd's menu, taking the focus as it opens. It mounts with each opening and
+ * adds no element of its own.
+ */
+function FocusedMenu({ menu }: Readonly<{ menu: ReactNode }>) {
+  const menuRef = useFocusOnMount();
+  return isValidElement<RefAttributes<MenuRef>>(menu)
+    ? cloneElement(menu, { ref: menuRef })
+    : menu;
 }
 
 function Menu({
@@ -69,19 +100,36 @@ function Menu({
   minTargetSize,
   items,
 }: Readonly<KitRowActionMenuProps>) {
-  "use no memo";
+  const triggerRef = useRef<HTMLButtonElement>(null);
   return (
     <Dropdown
       trigger={["click"]}
-      popupRender={renderMenuSurface}
+      destroyOnHidden
+      popupRender={(menu) => <FocusedMenu menu={menu} />}
+      onOpenChange={(open) => {
+        // The menu goes with the focus in it: the button takes it back.
+        if (!open && document.activeElement?.closest(MENU_SELECTOR)) {
+          triggerRef.current?.focus();
+        }
+      }}
       menu={{
+        ...MENU_PART,
         items: items.map((item) => ({
           key: item.key,
-          label: item.label,
+          label: item.reason ? (
+            <>
+              <div>{item.label}</div>
+              <Typography.Text type="secondary">{item.reason}</Typography.Text>
+            </>
+          ) : (
+            item.label
+          ),
           icon: item.icon,
           disabled: item.disabled,
           danger: isDangerColor(item.color),
           title: item.reason,
+          style: targetOf(item.minTargetSize),
+          "data-adapttable-part": "action-button",
         })),
         onClick: (info) => {
           // The menu sits inside the row, so the choice must not read as a
@@ -92,6 +140,7 @@ function Menu({
       }}
     >
       <Button
+        ref={triggerRef}
         size="small"
         type="text"
         aria-label={label}

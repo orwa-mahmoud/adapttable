@@ -49,6 +49,7 @@ const FIELDS: Record<keyof SavedViewsPanelProps, true> = {
   onMove: true,
   onSetDefault: true,
   onRemove: true,
+  error: true,
   labels: true,
   footer: true,
   className: true,
@@ -87,7 +88,7 @@ describe("SavedViewsPanelProps", () => {
     expect(Object.keys(FIELDS).sort(byName)).toEqual(
       Object.keys(derivedFields).sort(byName)
     );
-    expect(Object.keys(FIELDS)).toHaveLength(10);
+    expect(Object.keys(FIELDS)).toHaveLength(11);
   });
 });
 
@@ -95,9 +96,21 @@ describe("SavedViewsPanel", () => {
   it("renders the views with the shadcn preset applied", () => {
     render(<SavedViewsPanel views={VIEWS} {...handlers} />);
 
-    const apply = screen.getByRole("button", { name: /open items/i });
+    const apply = screen.getByRole("button", { name: "Open items" });
     expect(apply).toBeInTheDocument();
     expect(apply).toHaveClass(...shadcnClassNames.viewsItem.split(" "));
+  });
+
+  it("says a change was not kept while the views carry an error", () => {
+    const { rerender } = render(
+      <SavedViewsPanel views={VIEWS} {...handlers} error={new Error("Quota")} />
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /^Saved views could not be updated$/
+    );
+
+    rerender(<SavedViewsPanel views={VIEWS} {...handlers} />);
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("merges your class map over the preset, key by key", () => {
@@ -109,13 +122,13 @@ describe("SavedViewsPanel", () => {
       />
     );
 
-    const apply = screen.getByRole("button", { name: /open items/i });
+    const apply = screen.getByRole("button", { name: "Open items" });
     // The overridden key is yours outright…
     expect(apply).toHaveClass("mine-only");
     expect(apply).not.toHaveClass(...shadcnClassNames.viewsItem.split(" "));
     // …and every key you did not name still comes from the preset.
-    expect(screen.getByRole("button", { name: /delete/i })).toHaveClass(
-      ...shadcnClassNames.viewsDelete.split(" ")
-    );
+    expect(
+      screen.getByRole("button", { name: "Delete view: Open items" })
+    ).toHaveClass(...shadcnClassNames.viewsDelete.split(" "));
   });
 });

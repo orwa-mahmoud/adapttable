@@ -82,8 +82,7 @@ describe("<DataTable> (unstyled)", () => {
       target: { value: "name" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Sort descending" }));
-    expect(adapter.getSearch()).toContain("sortBy=name");
-    expect(adapter.getSearch()).toContain("sortDir=desc");
+    expect(adapter.getSearch()).toContain("sort=name%3Adesc");
     const cards = () => [
       ...container.querySelectorAll('[data-adapttable-part="card"]'),
     ];
@@ -502,9 +501,9 @@ describe("<DataTable> (unstyled)", () => {
     renderHarness();
     const btn = screen.getByRole("button", { name: /sort by: name/i });
     fireEvent.click(btn);
-    expect(adapter.getSearch()).toContain("sortDir=asc");
+    expect(adapter.getSearch()).toContain("%3Aasc");
     fireEvent.click(btn);
-    expect(adapter.getSearch()).toContain("sortDir=desc");
+    expect(adapter.getSearch()).toContain("%3Adesc");
   });
 
   it("paginates via the footer next button", () => {

@@ -1,4 +1,4 @@
-import { scheduleTick } from "@adapttable/vue/adapter";
+import { isComposingKey, scheduleTick } from "@adapttable/vue/adapter";
 import { onScopeDispose } from "vue";
 
 /** Naive emits close after its topmost trap check but omits the originating event. */
@@ -18,7 +18,7 @@ export function useNaiveModalEscape(root: () => HTMLElement | null) {
     allow: () => {
       const event = pending;
       if (!event) return true;
-      if (event.defaultPrevented || event.isComposing) return false;
+      if (event.defaultPrevented || isComposingKey(event)) return false;
       return (
         event.target instanceof Element &&
         event.target.closest(

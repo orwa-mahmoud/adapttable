@@ -4,69 +4,44 @@
 import { ADAPTTABLE_FIND_STATE } from "@adapttable/angular";
 import {
   AdaptFindBarChrome,
+  AdaptFindField,
   type FindBarProps,
   type FindBarSlots,
-  type FindButtonKind,
-  type FindButtonProps,
+  type FindButtonSlotProps,
   type FindSearchProps,
   type ToolbarEntrySlotProps,
 } from "@adapttable/angular/adapter";
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  type ElementRef,
   inject,
   input,
-  viewChild,
 } from "@angular/core";
 import { NzButtonModule } from "ng-zorro-antd/button";
 import { NzInputModule } from "ng-zorro-antd/input";
 
-const FIND_GLYPH: Record<FindButtonKind, string> = {
-  previous: "↑",
-  next: "↓",
-  close: "✕",
-};
-
 /** The search box the find bar focuses when it opens. @internal */
 @Component({
   selector: "adapt-find-search",
-  imports: [NzInputModule],
+  imports: [AdaptFindField, NzInputModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <input
       nz-input
       nzSize="small"
-      #box
+      [adaptFindField]="props()"
       type="search"
       data-adapttable-part="find-input"
       [attr.aria-label]="props().label"
       [attr.placeholder]="props().placeholder"
       [value]="props().value"
       style="min-width: 12em"
-      (input)="changed($event)"
-      (keydown)="props().onKeyDown($event)"
     />
   `,
 })
 export class AdaptFindSearch {
   /** The search field's props. */
   readonly props = input.required<FindSearchProps>();
-  private readonly box =
-    viewChild.required<ElementRef<HTMLInputElement>>("box");
-
-  constructor() {
-    afterNextRender(() => {
-      const element = this.box().nativeElement;
-      this.props().focusRef({ focus: () => element.focus() });
-    });
-  }
-
-  /** Report the typed value. */
-  protected changed(event: Event): void {
-    this.props().onChange((event.target as HTMLInputElement).value);
-  }
 }
 
 /** Previous, next and close. @internal */
@@ -84,21 +59,14 @@ export class AdaptFindSearch {
       [disabled]="props().disabled === true"
       (click)="props().onClick()"
     >
-      <span>{{ glyph() }} </span>
+      <span>{{ props().glyph }} </span>
     </button>
   `,
 })
 export class AdaptFindStep {
   /** Which find-bar button this is. */
-  readonly props = input.required<FindButtonProps>();
-
-  /** The glyph for this button. */
-  protected glyph(): string {
-    return FIND_GLYPH[this.props().kind];
-  }
+  readonly props = input.required<FindButtonSlotProps>();
 }
-
-const SLOTS: FindBarSlots = { Search: AdaptFindSearch, Button: AdaptFindStep };
 
 /**
  * The find bar, drawn with this kit's input and buttons.
@@ -123,7 +91,10 @@ export class AdaptFindBar {
   /** The slot's props. */
   readonly props = input.required<FindBarProps>();
   /** This kit's search field and buttons. */
-  protected readonly slots = SLOTS;
+  protected readonly slots: FindBarSlots = {
+    Search: AdaptFindSearch,
+    Button: AdaptFindStep,
+  };
 }
 
 /**

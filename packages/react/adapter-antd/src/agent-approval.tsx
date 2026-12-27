@@ -1,4 +1,7 @@
-import { createAdapterAgentApprovalFeature } from "@adapttable/react/adapter";
+import {
+  createAdapterAgentApprovalFeature,
+  withAssistantLocaleLabels,
+} from "@adapttable/react/adapter";
 
 import { AgentApproval } from "./components/kitControls";
 
@@ -8,5 +11,7 @@ import { AgentApproval } from "./components/kitControls";
  * @public
  */
 export function agentApproval() {
-  return createAdapterAgentApprovalFeature(AgentApproval);
+  return withAssistantLocaleLabels(
+    createAdapterAgentApprovalFeature(AgentApproval)
+  );
 }

@@ -53,7 +53,7 @@ export function angularOverlaySelector(
       case "views-panel":
         return `.ant-popover:has(input[aria-label=${JSON.stringify(labels.viewName)}])`;
       case "column-menu-panel":
-        return `.ant-popover fieldset[aria-label=${JSON.stringify(labels.columns)}]`;
+        return `.ant-popover [role="dialog"][aria-label=${JSON.stringify(labels.columns)}]`;
     }
   }
   return themedPart(kit, name);

@@ -58,6 +58,11 @@ const PAINT_OVERHANG: Record<string, number> = { radix: 4 };
 
 async function fitOf(target: Locator) {
   return target.evaluate((root) => {
+    // An icon's press area reaches out of its button and holds no caption.
+    const areas = root.querySelectorAll<HTMLElement>(
+      'button span[aria-hidden="true"]:empty'
+    );
+    for (const area of areas) area.style.display = "none";
     const edge = root.getBoundingClientRect().right;
     let past = 0;
     let spill = 0;
@@ -76,6 +81,7 @@ async function fitOf(target: Locator) {
         }
       }
     }
+    for (const area of areas) area.style.display = "";
     return { past, spill, clipped };
   });
 }
@@ -138,15 +144,15 @@ test("a shared view is visibly read-only, not silently inert", async ({
 
   await expect(shared.getByText("Read-only")).toBeVisible();
   await expect(
-    shared.getByRole("button", { name: "Rename view" })
+    shared.getByRole("button", { name: "Rename view: Team: platform" })
   ).toBeDisabled();
   await expect(
-    shared.getByRole("button", { name: "Delete view" })
+    shared.getByRole("button", { name: "Delete view: Team: platform" })
   ).toBeDisabled();
   // Applying someone else's view is the point of a shared one — and applying
   // is clicking its name, which is the one control a shared row keeps.
   await expect(
-    shared.getByRole("button", { name: "Team: platform" })
+    shared.getByRole("button", { name: "Team: platform", exact: true })
   ).toBeEnabled();
 });
 
@@ -154,7 +160,7 @@ test("renames a view in place, with the keyboard", async ({ page }) => {
   await page.goto(`/${KIT}/saved-views/`);
 
   await rowFor(page, "Legacy view")
-    .getByRole("button", { name: "Rename view" })
+    .getByRole("button", { name: "Rename view: Legacy view" })
     .click();
   const input = page.getByRole("textbox", { name: "View name" });
   await expect(input).toBeFocused();
@@ -169,7 +175,7 @@ test("Escape abandons a rename", async ({ page }) => {
   await page.goto(`/${KIT}/saved-views/`);
 
   await rowFor(page, "Legacy view")
-    .getByRole("button", { name: "Rename view" })
+    .getByRole("button", { name: "Rename view: Legacy view" })
     .click();
   const input = page.getByRole("textbox", { name: "View name" });
   await input.fill("Nope");
@@ -189,7 +195,7 @@ test("reorders the list with buttons alone", async ({ page }) => {
   const before = await names();
 
   await rowFor(page, "Legacy view")
-    .getByRole("button", { name: "Move view up" })
+    .getByRole("button", { name: "Move view up: Legacy view" })
     .click();
 
   await expect.poll(names).not.toEqual(before);
@@ -199,7 +205,7 @@ test("marks a default, and only one", async ({ page }) => {
   await page.goto(`/${KIT}/saved-views/`);
 
   await rowFor(page, "Legacy view")
-    .getByRole("button", { name: "Set as default" })
+    .getByRole("button", { name: "Set as default: Legacy view" })
     .click();
 
   await expect(
@@ -224,7 +230,7 @@ for (const kit of KITS) {
     ).toHaveText("Read-only");
     await expect(
       rows.filter({ hasText: "Team: platform" }).getByRole("button", {
-        name: "Rename view",
+        name: "Rename view: Team: platform",
       })
     ).toBeDisabled();
 
@@ -241,7 +247,7 @@ for (const kit of KITS) {
     // Applying a view drives the table beside it.
     await rows
       .filter({ hasText: "Legacy view" })
-      .getByRole("button", { name: "Legacy view" })
+      .getByRole("button", { name: "Legacy view", exact: true })
       .click();
     await expect(root.getByPlaceholder(/Search/)).toHaveValue("a");
   });

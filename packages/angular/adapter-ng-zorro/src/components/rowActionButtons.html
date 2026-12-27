@@ -20,7 +20,7 @@
     [nzDropdownMenu]="menu"
     [nzBackdrop]="false"
     [nzVisible]="menuOpen()"
-    (nzVisibleChange)="menuOpen.set($event)"
+    (nzVisibleChange)="setMenuOpen($event)"
     data-adapttable-part="row-actions-trigger"
     [style.min-width.px]="minTargetSize()"
     [style.min-height.px]="minTargetSize()"
@@ -34,49 +34,70 @@
   >
     <span>⋮ </span>
   </button>
-  <nz-dropdown-menu #menu="nzDropdownMenu">
-    <div
-      #menuPanel
-      nz-menu
-      role="menu"
-      data-adapttable-part="row-actions-menu"
-      [class]="classNames().rowActionsMenu"
-      [attr.aria-label]="labels().rowActionsMenu"
-      (keydown)="menuKey($event)"
-      (pointerdown)="$event.stopPropagation()"
-    >
-      @for (item of items(); track item.action.key) {
-        <div>
-          <button
-            nz-menu-item
-            role="menuitem"
-            tabindex="-1"
-            type="button"
-            data-adapttable-part="action-button"
-            [style.min-width.px]="minTargetSize()"
-            [style.min-height.px]="minTargetSize()"
-            [class]="classNames().actionButton"
-            [attr.aria-label]="item.action.label"
-            [attr.title]="item.reason ?? null"
-            [attr.data-color]="item.action.color ?? null"
-            [nzDanger]="item.danger"
-            [nzDisabled]="item.disabled"
-            [disabled]="item.disabled"
-            (click)="run($event, item.action)"
-          >
-            {{ item.action.label }}
-          </button>
-        </div>
-      }
-    </div>
-  </nz-dropdown-menu>
+  <!-- NG-ZORRO takes the menu out of the page as it renders. Alone in an
+       element, it leaves no gap among the nodes hydration counts. -->
+  <span style="display: contents">
+    <nz-dropdown-menu #menu="nzDropdownMenu">
+      <div
+        #menuPanel
+        nz-menu
+        role="menu"
+        data-adapttable-part="row-actions-menu"
+        [class]="
+          (classNames().rowActionsMenu ?? '') +
+          ' ' +
+          (classNames().rowActionsList ?? '')
+        "
+        [attr.aria-label]="labels().rowActionsMenu"
+        (keydown)="menuKey($event)"
+        (pointerdown)="$event.stopPropagation()"
+      >
+        @if (menuDrawn()) {
+          @for (item of items(); track item.action.key) {
+            <div>
+              <button
+                nz-menu-item
+                class="adapt-zorro-menu-item"
+                role="menuitem"
+                tabindex="-1"
+                type="button"
+                data-adapttable-part="action-button"
+                [style.min-width.px]="minTargetSize()"
+                [style.min-height.px]="minTargetSize()"
+                [class]="classNames().actionButton"
+                [attr.aria-label]="item.action.label"
+                [attr.title]="item.reason ?? null"
+                [attr.data-color]="item.action.color ?? null"
+                [nzDanger]="item.danger"
+                [nzDisabled]="item.disabled"
+                [disabled]="item.disabled"
+                (click)="run($event, item.action)"
+              >
+                <span style="text-align: start">
+                  @if (item.icon; as icon) {
+                    <adapt-action-icon [icon]="icon" />
+                  }
+                  {{ item.action.label }}
+                  @if (item.reason) {
+                    <small style="display: block; white-space: normal">{{
+                      item.reason
+                    }}</small>
+                  }
+                </span>
+              </button>
+            </div>
+          }
+        }
+      </div>
+    </nz-dropdown-menu>
+  </span>
 } @else {
-  @for (item of items(); track item.action.key) {
+  <ng-template #button let-item>
     <button
       nz-button
       nzType="text"
       nz-tooltip
-      [nzTooltipTitle]="item.reason ?? item.action.label"
+      [nzTooltipTitle]="item.action.label"
       [nzDanger]="item.danger"
       type="button"
       data-adapttable-part="action-button"
@@ -86,18 +107,34 @@
       [attr.aria-label]="item.action.label"
       [attr.title]="item.reason ?? null"
       [attr.data-color]="item.action.color ?? null"
+      [style.pointer-events]="item.reason ? 'none' : null"
       [disabled]="item.disabled"
       (click)="run($event, item.action)"
     >
-      @if (actionIcon(item.action); as icon) {
-        @if (icon.template; as template) {
-          <ng-container [ngTemplateOutlet]="template" />
-        } @else if (icon.component; as component) {
-          <ng-container [ngComponentOutlet]="component" />
-        }
+      @if (item.icon; as icon) {
+        <adapt-action-icon [icon]="icon" />
       } @else {
         <span>{{ item.action.label }} </span>
       }
     </button>
+  </ng-template>
+  @for (item of items(); track item.action.key) {
+    @if (item.reason) {
+      <span
+        nz-tooltip
+        [nzTooltipTitle]="item.reason"
+        style="display: inline-flex; cursor: not-allowed"
+      >
+        <ng-container
+          [ngTemplateOutlet]="button"
+          [ngTemplateOutletContext]="{ $implicit: item }"
+        />
+      </span>
+    } @else {
+      <ng-container
+        [ngTemplateOutlet]="button"
+        [ngTemplateOutletContext]="{ $implicit: item }"
+      />
+    }
   }
 }

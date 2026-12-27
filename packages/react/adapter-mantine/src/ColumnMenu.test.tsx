@@ -269,7 +269,7 @@ describe("mantine ColumnMenu", () => {
 
     // The actions row gets the same eye toggle as data rows…
     const eye = byLabel("Hide column: Actions");
-    expect(eye).toHaveAttribute("aria-pressed", "true");
+    expect(eye).toHaveAttribute("data-active");
     fireEvent.click(eye);
     expect(layout.toggleVisible).toHaveBeenCalledWith("actions");
 
@@ -312,7 +312,7 @@ describe("mantine ColumnMenu", () => {
     await screen.findByText("Reset columns");
 
     const eye = byLabel("Show column: Actions");
-    expect(eye).toHaveAttribute("aria-pressed", "false");
+    expect(eye).not.toHaveAttribute("data-active");
     fireEvent.click(eye);
     expect(layout.toggleVisible).toHaveBeenCalledWith("actions");
 
@@ -368,6 +368,24 @@ describe("mantine ColumnMenu", () => {
     );
     expect(screen.getByText("Bravo")).toBeInTheDocument();
     expect(screen.queryByText("Alpha")).toBeNull();
+  });
+
+  it("closes on a press outside it", async () => {
+    const user = userEvent.setup();
+    render(
+      <MantineProvider>
+        <ColumnMenu
+          allColumns={cols}
+          layout={fakeLayout()}
+          labels={labels}
+          onAutoSize={() => undefined}
+        />
+      </MantineProvider>
+    );
+    await user.click(screen.getByRole("button", { name: "Columns" }));
+    await screen.findByText("Reset columns");
+    fireEvent.mouseDown(document.body);
+    await waitFor(() => expect(screen.queryByText("Reset columns")).toBeNull());
   });
 
   it("forwards dir to the portalled menu", async () => {

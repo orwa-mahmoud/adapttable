@@ -1,10 +1,13 @@
 /** Group rows and cards, drawn by the binding with Mantine's elements. */
 import {
   createGroupHeader,
+  ExpandChevron,
   type KitGroupCardProps,
   type KitGroupLook,
   type KitGroupTextProps,
   type KitGroupToggleProps,
+  PressArea,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import {
   ActionIcon,
@@ -12,36 +15,34 @@ import {
   Text as MantineText,
 } from "@mantine/core";
 
-import { ChevronRightIcon } from "../icons";
-import { Cell, Checkbox, Row } from "./DesktopTable";
+import { Cell, Row } from "./DesktopTable";
 import { GroupMoreButton } from "./kitControls";
+import { unclipped } from "./primitives";
+import { Checkbox } from "./RowCheckbox";
 
 function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
-  "use no memo";
   return (
     <ActionIcon
       variant="subtle"
       color="gray"
       size="sm"
+      fz={14}
+      // A touch target in a group card; the kit's size in the table.
+      style={unclipped(useMobileTarget())}
       data-adapttable-part="group-toggle"
       aria-expanded={expanded}
       aria-label={label}
       onClick={onToggle}
     >
-      <ChevronRightIcon
-        size={14}
-        style={{
-          transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
-          transition: "transform 150ms ease",
-        }}
-      />
+      <PressArea>
+        <ExpandChevron open={expanded} />
+      </PressArea>
     </ActionIcon>
   );
 }
 
 /** The label semibold, count and captions dimmed, subtotals at the end. */
 function Text({ kind, style, ...rest }: Readonly<KitGroupTextProps>) {
-  "use no memo";
   const muted = kind === "count" || kind === "caption";
   return (
     <MantineText
@@ -63,7 +64,6 @@ function Card({
   aggregates,
   ...data
 }: Readonly<KitGroupCardProps>) {
-  "use no memo";
   return (
     <MantineCard
       {...data}

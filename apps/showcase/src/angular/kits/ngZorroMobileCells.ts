@@ -35,7 +35,7 @@ export class ShowcasePerson extends ShowcaseMobileCellModel {}
     :host {
       display: grid;
       gap: 0.375rem;
-      min-width: 0;
+      min-width: 6rem;
     }
     progress {
       width: 100%;

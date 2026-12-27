@@ -2,7 +2,9 @@ import {
   type FilterTreeBuilderProps,
   FilterTreeChrome,
   type FilterTreeSlots,
+  type PopupLayer,
   useFilterTreeModel,
+  usePopupLayer,
   withProps,
 } from "@adapttable/vue/adapter";
 import {
@@ -21,24 +23,31 @@ import {
 } from "vue";
 
 import { elementButton } from "../controls/button";
-import ElementInput from "../controls/ElementInput.vue";
 import ElementSelect from "../controls/ElementSelect.vue";
+import { elementValueField } from "../controls/valueField";
 
-const controls: FilterTreeSlots<VNodeChild> = {
+/** A text of the builder, in the library's own type. */
+const caption = (text: string, part: string, className?: string): VNodeChild =>
+  h(
+    ElText,
+    { class: className, "data-adapttable-part": part },
+    { default: () => text }
+  );
+const fieldLabel = (control: {
+  readonly label: string;
+  readonly labelClassName?: string;
+}): VNodeChild =>
+  caption(control.label, "filter-label", control.labelClassName);
+
+const treeControls = (
+  layer: () => PopupLayer
+): FilterTreeSlots<VNodeChild> => ({
   Select: (control) =>
     h(
       ElFormItem,
       { class: control.fieldClassName, "data-adapttable-part": "filter-field" },
       {
-        label: () =>
-          h(
-            ElText,
-            {
-              class: control.labelClassName,
-              "data-adapttable-part": "filter-label",
-            },
-            { default: () => control.label }
-          ),
+        label: () => fieldLabel(control),
         default: () =>
           h(ElementSelect, {
             value: control.value,
@@ -47,6 +56,7 @@ const controls: FilterTreeSlots<VNodeChild> = {
             "aria-label": control.label,
             "data-adapttable-part": control.part,
             onChange: control.onChange,
+            ...layer(),
           }),
       }
     ),
@@ -55,24 +65,19 @@ const controls: FilterTreeSlots<VNodeChild> = {
       ElFormItem,
       { class: control.fieldClassName, "data-adapttable-part": "filter-field" },
       {
-        label: () =>
-          h(
-            ElText,
-            {
-              class: control.labelClassName,
-              "data-adapttable-part": "filter-label",
-            },
-            { default: () => control.label }
-          ),
+        label: () => fieldLabel(control),
         default: () =>
-          h(ElementInput, {
-            value: control.value,
-            type: control.type,
-            class: control.className,
-            "aria-label": control.label,
-            "data-adapttable-part": "filter-input",
-            onChange: control.onChange,
-          }),
+          elementValueField(
+            {
+              value: control.value,
+              type: control.type,
+              class: control.className,
+              "aria-label": control.label,
+              "data-adapttable-part": "filter-input",
+              onChange: control.onChange,
+            },
+            layer()
+          ),
       }
     ),
   Button: (control) =>
@@ -103,20 +108,17 @@ const controls: FilterTreeSlots<VNodeChild> = {
             { name: "query" },
             {
               title: () =>
-                h(
-                  ElText,
-                  {
-                    class: control.summaryClassName,
-                    "data-adapttable-part": "filter-tree-summary",
-                  },
-                  { default: () => control.label }
+                caption(
+                  control.label,
+                  "filter-tree-summary",
+                  control.summaryClassName
                 ),
               default: () => control.children,
             }
           ),
       }
     ),
-};
+});
 
 const treeProps = {
   defs: null,
@@ -130,6 +132,7 @@ const treeProps = {
 const ElementFilterTreePresentation = defineComponent(
   (props: FilterTreeBuilderProps<unknown>) => {
     const model = useFilterTreeModel(() => props);
+    const controls = treeControls(usePopupLayer());
     return () => FilterTreeChrome({ model: model.value, controls });
   },
   {

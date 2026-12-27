@@ -101,6 +101,19 @@ export interface RowPatchOptions {
 }
 
 /**
+ * What a patch stream hands its host: the change to make to the rows it holds.
+ * It fits the setter of rows held as an ordinary array and as a read-only one.
+ *
+ * @public
+ */
+export interface RowPatchUpdater<TRow> {
+  /** Patch rows held as an ordinary array. */
+  (rows: TRow[]): TRow[];
+  /** Patch rows held read-only. */
+  (rows: readonly TRow[]): readonly TRow[];
+}
+
+/**
  * One mutation `applyRowPatchesWithLog` actually performed.
  *
  * Incremental re-evaluation walks this list instead of scanning the row set

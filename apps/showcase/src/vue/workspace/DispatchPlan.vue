@@ -2,14 +2,17 @@
 import { getLabels } from "@adapttable/i18n/catalog";
 import { aggregate } from "@adapttable/vue";
 import { type ColumnDef, DataTable } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
 import { cellNavigation } from "@adapttable/vue-unstyled/cell-navigation";
 import { cellSpan } from "@adapttable/vue-unstyled/cell-span";
 import { exportCsv } from "@adapttable/vue-unstyled/export";
 import { findInTable } from "@adapttable/vue-unstyled/find-in-table";
 import { rowReorder } from "@adapttable/vue-unstyled/row-reorder";
+import { search } from "@adapttable/vue-unstyled/search";
 import { selection } from "@adapttable/vue-unstyled/selection";
 import { statusBar } from "@adapttable/vue-unstyled/status-bar";
 import { tree } from "@adapttable/vue-unstyled/tree";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { computed, h, shallowRef } from "vue";
 
 import { workspaceCopy } from "./copy";
@@ -115,6 +118,9 @@ function move(from: number, to: number, row: Delivery): void {
   message.value = text.value.moved;
 }
 const features = [
+  urlState({ key: "workspace-dispatch" }),
+  search(),
+  cards(),
   selection({
     selectedIds: selected,
     onSelectionChange: (ids) => {
@@ -154,6 +160,9 @@ const manifestColumns = computed<readonly ColumnDef<Delivery>[]>(() => [
   },
 ]);
 const manifestFeatures = [
+  urlState({ key: "workspace-manifest" }),
+  search(),
+  cards(),
   selection(),
   cellSpan<Delivery>(({ row, column, sectionRows, sectionRowIndex }) => {
     if (column.key !== "pickup") return undefined;
@@ -192,8 +201,6 @@ const summary = aggregate<Delivery>({ parcels: "sum" });
       :dir="locale === 'ar' ? 'rtl' : 'ltr'"
       :force-mobile="mobile"
       :defaults="{ limit: 10 }"
-      url-key="workspace-dispatch"
-      :url-sync="true"
       :search-debounce-ms="0"
       :table-label="text.dispatch"
     >
@@ -217,8 +224,6 @@ const summary = aggregate<Delivery>({ parcels: "sum" });
       :dir="locale === 'ar' ? 'rtl' : 'ltr'"
       :force-mobile="mobile"
       :defaults="{ limit: 6 }"
-      url-key="workspace-manifest"
-      :url-sync="true"
       :search-debounce-ms="0"
       :table-label="text.manifest"
     >

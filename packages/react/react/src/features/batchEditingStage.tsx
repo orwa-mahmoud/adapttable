@@ -3,6 +3,7 @@
  * check across them and the cell a batch draws. Only `batchEditing()` brings
  * it.
  */
+
 import { type ReactNode, useEffect } from "react";
 
 import { useBatchEditing } from "../editing/batchEditing";
@@ -14,6 +15,7 @@ import {
 } from "./editingStageKeys";
 import { featureHostOf } from "./featureHost";
 import { slotRender } from "./providers";
+import { useUnitSaves } from "./unitSaves";
 
 function BatchEditingStage({
   enabled,
@@ -21,13 +23,16 @@ function BatchEditingStage({
   columns,
   lifecycle,
   conflict,
+  dirty,
   rows,
   children,
 }: EditUnitStageProps<ReturnType<typeof useBatchEditing<unknown>>>): ReactNode {
+  const track = useUnitSaves(dirty);
+  const { onBatchEdit } = props;
   const batch = useBatchEditing({
     enabled,
     columns,
-    onBatchEdit: props.onBatchEdit,
+    onBatchEdit: onBatchEdit && ((edits) => track(edits, onBatchEdit(edits))),
     onEditStart: lifecycle.onEditStart,
     onEditCancel: lifecycle.onEditCancel,
     onEditCommit: lifecycle.onEditCommit,

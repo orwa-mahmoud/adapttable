@@ -24,6 +24,7 @@ import {
   createEditCommitLifecycle,
   type EditCommitSnapshot,
   type EditCommitValidationOptions,
+  savesAlike,
   validateEditCommit,
 } from "./editCommitLifecycle";
 import type { EditEventHandler } from "./editContracts";
@@ -311,15 +312,7 @@ export function createRowEditStore<TRow>(
     subscribe: state.subscribe,
     configure(next) {
       if (disposed) return;
-      if (
-        next.enabled !== current.enabled ||
-        next.columns !== current.columns ||
-        next.onRowEdit !== current.onRowEdit ||
-        next.validateRow !== current.validateRow ||
-        next.applyEdit !== current.applyEdit ||
-        next.featureHost !== current.featureHost
-      )
-        commit.invalidate();
+      if (!savesAlike(next, current, "onRowEdit")) commit.invalidate();
       current = next;
     },
     dispose() {

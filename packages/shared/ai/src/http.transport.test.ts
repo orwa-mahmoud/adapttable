@@ -926,6 +926,66 @@ describe("what a turn does with a reader who will not answer", () => {
   });
 });
 
+describe("an assistant transport on its own", () => {
+  it("reports a question nobody could be asked as unfinished work", async () => {
+    const transport = assistantHttpTransport({
+      endpoint: "https://alone.example/turn",
+      request: () =>
+        Promise.resolve({
+          schemaVersion: AGENT_SCHEMA_VERSION,
+          text: "",
+          askUser: { id: "q1", question: "Which region?", allowFreeText: true },
+        }),
+    });
+    const reply = await transport.send({
+      session: session(),
+      text: "summarise",
+      conversation: [],
+    });
+    expect(reply.unresolved?.message).toBeTruthy();
+    expect(reply.results).toEqual([]);
+  });
+
+  it("has nothing to let go of before it connected", () => {
+    const request = vi.fn();
+    const transport = assistantHttpTransport({
+      endpoint: "https://alone.example/turn",
+      request,
+    });
+    expect(() => transport.disconnect?.()).not.toThrow();
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("shows streamed text to the host and to the turn", async () => {
+    const encoder = new TextEncoder();
+    const onStreamText = vi.fn();
+    const onPartialText = vi.fn();
+    const transport = assistantHttpTransport({
+      endpoint: "https://alone.example/turn",
+      stream: true,
+      onStreamText,
+      fetch: () =>
+        Promise.resolve(
+          new Response(
+            encoder.encode(
+              'event: text-delta\ndata: {"text":"Hi"}\n\nevent: done\ndata: {}\n\n'
+            ),
+            { headers: { "content-type": "text/event-stream" } }
+          )
+        ),
+    });
+    const reply = await transport.send({
+      session: session(),
+      text: "hello",
+      conversation: [],
+      onPartialText,
+    });
+    expect(reply.text).toBe("Hi");
+    expect(onStreamText).toHaveBeenCalledWith("Hi");
+    expect(onPartialText).toHaveBeenCalledWith("Hi");
+  });
+});
+
 describe("a backend that will not hold the contract", () => {
   it("keeps sending it when the pin exchange is declined", async () => {
     const bodies: unknown[] = [];
@@ -1202,6 +1262,20 @@ describe("backend handles, per connection and table", () => {
       "handle-for-handles-a",
       "handle-for-handles-b",
     ]);
+  });
+
+  it("lets the oldest handle go on a page with very many tables", async () => {
+    const { client, bodies } = backend(
+      "https://many.example/turn",
+      (tableId) => `handle-for-${tableId}`
+    );
+    for (let index = 0; index < 17; index += 1) {
+      await client.connect(tableSession(`many-${String(index)}`));
+    }
+    await client.send(tableSession("many-16"), "newest");
+    expect(bodies.at(-1)?.sessionId).toBe("handle-for-many-16");
+    await client.send(tableSession("many-0"), "oldest");
+    expect(bodies.at(-1)?.sessionId).toBeUndefined();
   });
 
   it("resets only the connection that was reset", async () => {

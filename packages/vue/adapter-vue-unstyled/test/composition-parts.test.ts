@@ -5,6 +5,7 @@ import { createSSRApp, defineComponent, effectScope, h, shallowRef } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { provideClassNames } from "../src/classNamesContext";
 import { densityChooser } from "../src/density";
 import {
@@ -138,7 +139,6 @@ describe("canonical composition parts and class targets", () => {
                 data: groupedRows,
                 columns,
                 rowKey: (row) => row.id,
-                urlSync: false,
                 forceMobile: mobile,
                 classNames: {
                   groupLabel: "caption",
@@ -151,6 +151,7 @@ describe("canonical composition parts and class targets", () => {
                   groupAggregate: "aggregate",
                 },
                 features: [
+                  cards(),
                   selection(),
                   grouping<(typeof rows)[number]>("team", {
                     groupFooters: true,
@@ -213,7 +214,6 @@ describe("canonical composition parts and class targets", () => {
               data: rows,
               columns,
               rowKey: (row) => row.id,
-              urlSync: false,
               classNames: {
                 densityToggle: "density",
                 densitySelect: "legacy-density",
@@ -273,7 +273,7 @@ describe("canonical composition parts and class targets", () => {
     const view = mountNative(render);
     // Mounted ownership refreshes the guarded callbacks before interaction.
     await tick();
-    find(view.host, `button[aria-label="${labels.renameView}"]`).click();
+    find(view.host, `button[aria-label="${labels.renameView}: Team"]`).click();
     await tick();
     const input = find<HTMLInputElement>(view.host, "input.rename");
     await write(input, "Renamed");
@@ -297,7 +297,6 @@ describe("canonical composition parts and class targets", () => {
         data: rows,
         columns,
         rowKey: (row) => row.id,
-        urlSync: false,
         classNames: {
           filtersAnchor: "anchor",
           filtersButton: "trigger",

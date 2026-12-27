@@ -9,8 +9,8 @@
  *
  * So the parts of the model that are pure — the parameter names and page-size
  * limits, the filter operators, the AND/OR filter-tree encoding, the list,
- * pivot, group-aggregate and formula-column encodings, and the types that
- * describe them — are exported here as well, from an entry that imports
+ * pivot, group-aggregate and formula-column encodings, the writer of a whole
+ * query, and the types that describe them — are exported here as well, from an entry that imports
  * nothing. No
  * hooks, no components, no `"use client"` boundary: this file is the one place
  * in the package a backend can import and stay a backend.
@@ -37,21 +37,8 @@
  * @packageDocumentation
  */
 
-export type {
-  AggregateName,
-  AggregateOrderedValue,
-  Aggregator,
-} from "./aggregate/aggregate";
 export { DEFAULT_LIMIT, MAX_LIMIT } from "./constants";
-export {
-  FILTER_TYPES,
-  type FilterDef,
-  type FilterOption,
-  type FilterOptionsSource,
-  type FilterType,
-  RANGE_SUFFIXES,
-} from "./filters/filterDefs";
-export type { FilterTypeSpec } from "./filters/filterRegistry";
+export { FILTER_TYPES, RANGE_SUFFIXES } from "./filters/filterDefs";
 export {
   FILTER_TREE_PARAM,
   FILTER_TREE_VERSION,
@@ -90,15 +77,11 @@ export {
   serializePivot,
   serializePivotState,
 } from "./pivot/pivotUrlCodec";
-export type { SortLevel } from "./sort/compare";
-export {
-  isFilterGroup,
-  type QueryCondition,
-  type QueryFilterGroup,
-} from "./source/queryContract";
-export type { SortDirection } from "./types";
+export { isFilterGroup } from "./source/queryContract";
+export { serializeTableQuery } from "./url/tableQueryCodec";
 export {
   FILTER_PREFIX,
+  PARAM_CURSOR,
   PARAM_GROUP_AGGREGATES,
   PARAM_GROUP_BY,
   PARAM_LIMIT,
@@ -120,146 +103,11 @@ export { safeDecode } from "./utils/safeDecode";
  * public on `@adapttable/core`; this is the same declaration, reachable
  * from the entry that returns it.
  */
-export type { Command } from "./actions/commandRegistry";
-export type {
-  ContextMenuItem,
-  ContextMenuTarget,
-} from "./actions/contextMenuModel";
-export type {
-  Aggregatable,
-  AggregatableConfig,
-  AggregateOperation,
-  CustomAggregateOperation,
-  ResolvedAggregateOperation,
-} from "./aggregate/aggregatable";
-export type {
-  AggregateFormatContext,
-  AggregateOperationId,
-  AggregateOptions,
-  AggregateSpec,
-  DeclaredAggregates,
-} from "./aggregate/aggregate";
-export type {
-  AggregationCandidate,
-  AggregationItem,
-  AggregationModel,
-  AggregationOrigin,
-} from "./aggregate/aggregationModel";
-export type {
-  ColumnAiOptions,
-  ColumnGroupShow,
-  ColumnMetadata,
-  ColumnModel,
-  ColumnModelEditor,
-  ColumnModelFilter,
-  FilterValue,
-  RowCallback,
-} from "./columnModel";
-export type {
-  ColumnLayoutState,
-  PinOffset,
-  PinSide,
-  UseColumnLayoutResult,
-} from "./columns/columnLayoutModel";
-export type {
-  ColumnMenuAction,
-  ColumnMenuActionContext,
-  ColumnMenuChoice,
-  ColumnMenuChoiceOption,
-  ColumnMenuItem,
-  ColumnMenuLabels,
-  ColumnMenuRow,
-  PinnedSide,
-} from "./columns/columnMenuModel";
-export type { DisplayValue } from "./display";
-export type {
-  CustomCellEditorConflict,
-  CustomCellEditorCtrl,
-  CustomCellEditorRender,
-} from "./editing/cellEditing";
-export type {
-  TableCallbackRefresh,
-  TableEngine,
-  TableEngineConfigPatch,
-  TableEngineReader,
-  TableOperation,
-  TableRevisionAxis,
-  TableRevisions,
-  TableRowScope,
-  TableSnapshot,
-} from "./engine/createTableEngine";
-export type {
-  DeferredExportWriter,
-  ExportWriterOption,
-} from "./export/deferredWriter";
-export type {
-  ExportPayload,
-  ExportRowMeta,
-  ExportRowRole,
-  ExportTable,
-  ExportWriteContext,
-  ExportWriter,
-} from "./export/exportWriter";
-export type {
-  ColumnMenuActionFactory,
-  ContextMenuItemsFactory,
-  FeatureHostState,
-  FilterTypeExtend,
-  SidePanelEntry,
-} from "./features/currentHost";
-export type { ChecklistValue } from "./filters/checklistValues";
-export type { FacetCounts, FacetMap } from "./filters/facets";
-export type { ChipLabelResolver, FilterAiOptions } from "./filters/filterDefs";
-export type { FilterFormSource } from "./filters/filterFormModel";
-export type {
-  FilterWidgetKind,
-  FilterWidgetRenderProps,
-} from "./filters/filterRegistry";
+export type { TableQuery } from "./contracts/query";
 export {
   RELATIVE_NAMED,
   type RelativeDateToken,
 } from "./filters/relativeDates";
 export type { FormulaErrorCode } from "./formula/evaluate";
-export type {
-  GroupAggregateOverride,
-  GroupAggregateOverrides,
-} from "./grouping/groupAggregateOverrides";
-export type {
-  GroupingChipKeyboardProps,
-  GroupingDragEventLike,
-  GroupingDragProps,
-  GroupingDragSource,
-  GroupingDragState,
-  GroupingDropProps,
-  GroupingKeyEventLike,
-  GroupingPanelInteractions,
-  GroupingPanelState,
-} from "./grouping/groupingPanelModel";
-export type {
-  GroupingPanelSource,
-  GroupingPanelStateInput,
-} from "./grouping/groupingPanelState";
-export type { GroupAggregateOps } from "./grouping/groupRowLayout";
-export type {
-  GroupAggregatesFn,
-  GroupNode,
-  GroupPaging,
-  GroupSort,
-} from "./grouping/groupRows";
-export type { IncrementalViewConfig } from "./rows/incremental";
-export type {
-  ExportScopeCapability,
-  GroupingCapability,
-  TableSourceCapabilities,
-  TotalCountCapability,
-} from "./source/capabilities";
-export type { QueryAggregate } from "./source/queryContract";
-export type { QueryGroupRow } from "./source/queryGroups";
-export type { TableSource } from "./source/TableSource";
-export type { TableStateMutators } from "./tableStateMutators";
-export type {
-  ExtraFilters,
-  ResolvedPaginationMode,
-  SortableValue,
-  TableLabels,
-} from "./types";
+export type * from "./signatureTypes";
+export type { QueryExtensions } from "./source/queryContract";

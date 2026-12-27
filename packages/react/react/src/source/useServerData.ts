@@ -10,7 +10,6 @@ import {
 import {
   createLazyServerSource,
   type LazyServerSource,
-  resolvePaginationMode,
 } from "@adapttable/core/binding";
 import {
   useEffect,
@@ -31,6 +30,8 @@ import {
   sourceViewKey,
   takeRetainedFrame,
 } from "./retainedFrame";
+import { sourceOf } from "./sourceRows";
+import { useSourcePaginationMode } from "./useSourcePaginationMode";
 
 /**
  * One consolidated snapshot of everything a server query needs.
@@ -82,7 +83,10 @@ export interface UseServerDataOptions<TRow> extends Pick<
   loading?: boolean;
   /** Forwarded error to display. */
   error?: Error | null;
-  /** Pagination mode. Defaults to `"auto"` (mobile → infinite). */
+  /**
+   * Pagination mode. Defaults to the `paginationMode` of the table that draws
+   * this source, then to `"auto"` (mobile → infinite).
+   */
   paginationMode?: PaginationMode;
   /** Force the resolved mobile state instead of a media query (test/SSR seam). */
   forceMobile?: boolean;
@@ -183,16 +187,15 @@ export function useServerData<TRow>(
   // The source is created once. An active render, and the first inactive
   // render, apply this render's inputs; a later render of those same inputs
   // does not. A refetch still commits: it changes the source revision, not
-  // the inputs. The compiler's cache would skip a real refresh and add
-  // weight, so this hook stays opted out.
-  "use no memo";
+  // the inputs. The React Compiler leaves this hook as it is: the source moves
+  // in step with the render, and a ref remembers which frame React committed.
   const {
     rows,
     total,
     nextCursor = null,
     loading = false,
     error = null,
-    paginationMode = "auto",
+    paginationMode,
     forceMobile,
     mobileBreakpoint,
     supports,
@@ -208,7 +211,11 @@ export function useServerData<TRow>(
   } = options;
   const mediaMobile = useIsMobile(mobileBreakpoint);
   const isMobile = forceMobile ?? mediaMobile;
-  const resolvedMode = resolvePaginationMode(paginationMode, isMobile);
+  const {
+    mode: resolvedMode,
+    request: requestPaginationMode,
+    settle,
+  } = useSourcePaginationMode(paginationMode, isMobile);
 
   const state = useTableUrlStateFor(urlOptions, resolvedMode);
   const [source] = useState<LazyServerSource<TRow>>(createLazyServerSource);
@@ -275,14 +282,21 @@ export function useServerData<TRow>(
   // Once React accepts the render: send a changed query, latch the first
   // load, clamp, record the cursor, and settle the aggregate operations.
   useEffect(() => {
+    if (!settle(state.page, state.setPage)) return;
     if (skipped && seenRevision.current === revision) return;
     source.commit();
     seenRevision.current = revision;
     markFrameCommitted(held);
   });
-  // The request in flight is aborted when the table unmounts; a remount
-  // sends it again.
-  useEffect(() => source.dispose, [source]);
+  // The request in flight is aborted when the table unmounts or is hidden;
+  // forgetting the commit sends it again when the table is back.
+  useEffect(
+    () => () => {
+      source.dispose();
+      seenRevision.current = null;
+    },
+    [source]
+  );
 
   const honorsAggregates =
     Boolean(supports?.aggregates) || Boolean(supports?.aggregateOperations);
@@ -292,14 +306,12 @@ export function useServerData<TRow>(
     limit,
     defaultLimit,
     search,
-    sortBy,
-    sortDir,
     groupBy,
     groupAggregateOverrides,
     extra,
     filterTree,
     setLimit,
-    setSort,
+    setSortLevels,
     setGroupBy,
     initializeGroupBy,
     setGroupAggregateOverrides,
@@ -314,6 +326,7 @@ export function useServerData<TRow>(
   } = state;
   const {
     rows: frameRows,
+    pageCount,
     groupAggregations,
     isLoading,
     isFetchingNextPage,
@@ -323,56 +336,57 @@ export function useServerData<TRow>(
   // One object while nothing in it changes, so a host that re-renders for
   // its own state hands the table the same source.
   return useMemo(
-    () => ({
-      rows: frameRows,
-      total,
-      page,
-      limit,
-      defaultLimit,
-      search,
-      sortBy,
-      sortDir,
-      groupBy,
-      groupAggregateOverrides,
-      groupAggregations,
-      queryAggregates: aggregates,
-      aggregateOperations,
-      honorsAggregates,
-      extra,
-      facets,
-      filterTree,
-      isLoading,
-      isFetching: loading,
-      isFetchingNextPage,
-      hasNextPage,
-      error,
-      paginationMode: resolvedMode,
-      setPage,
-      setLimit,
-      setSort,
-      setGroupBy,
-      initializeGroupBy,
-      setGroupAggregateOverrides,
-      sortLevels,
-      toggleSortLevel,
-      setSearch,
-      setExtra,
-      setExtras,
-      setFilterTree,
-      clearExtras,
-      clearAll,
-      fetchNextPage,
-      refetch,
-    }),
+    () =>
+      sourceOf(rows, {
+        rows: frameRows,
+        total,
+        pageCount,
+        page,
+        limit,
+        defaultLimit,
+        search,
+        groupBy,
+        groupAggregateOverrides,
+        groupAggregations,
+        queryAggregates: aggregates,
+        aggregateOperations,
+        honorsAggregates,
+        extra,
+        facets,
+        filterTree,
+        isLoading,
+        isFetching: loading,
+        isFetchingNextPage,
+        hasNextPage,
+        error,
+        paginationMode: resolvedMode,
+        requestPaginationMode,
+        setPage,
+        setLimit,
+        setSortLevels,
+        setGroupBy,
+        initializeGroupBy,
+        setGroupAggregateOverrides,
+        sortLevels,
+        toggleSortLevel,
+        setSearch,
+        setExtra,
+        setExtras,
+        setFilterTree,
+        clearExtras,
+        clearAll,
+        fetchNextPage,
+        refetch,
+      }),
     [
+      rows,
       frameRows,
       total,
+      pageCount,
       page,
       limit,
       defaultLimit,
       search,
-      sortBy,
-      sortDir,
       groupBy,
       groupAggregateOverrides,
       groupAggregations,
@@ -388,9 +402,10 @@ export function useServerData<TRow>(
       hasNextPage,
       error,
       resolvedMode,
+      requestPaginationMode,
       setPage,
       setLimit,
-      setSort,
+      setSortLevels,
       setGroupBy,
       initializeGroupBy,
       setGroupAggregateOverrides,

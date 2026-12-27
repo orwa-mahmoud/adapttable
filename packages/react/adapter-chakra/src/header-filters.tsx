@@ -11,6 +11,12 @@ import {
 
 import { FilterHeaderTrigger } from "./components/kitControls";
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(FILTER_HEADER, (props) => (
+    <FilterHeaderTrigger {...props} />
+  )),
+];
+
 /**
  * Per-column header filter trigger, drawn with Chakra UI's own funnel and form.
  *
@@ -19,7 +25,5 @@ import { FilterHeaderTrigger } from "./components/kitControls";
 export function headerFilters(
   options?: HeaderFilterOptions
 ): StaticTableFeature {
-  return extendFeature(core(options), [
-    slotRender(FILTER_HEADER, (props) => <FilterHeaderTrigger {...props} />),
-  ]);
+  return extendFeature(core(options), DRAWS);
 }

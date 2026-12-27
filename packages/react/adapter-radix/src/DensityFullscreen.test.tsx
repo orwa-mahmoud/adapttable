@@ -1,11 +1,12 @@
+import { OVERLAY_LAYER } from "@adapttable/react/adapter";
 import { Theme } from "@radix-ui/themes";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { grantFullscreen } from "../../react/test/kit/fullscreen";
 import { densityFullscreenTests } from "../../react/test/kit/suites/densityFullscreen";
 import { DataTable, kit } from "./data-table.test-utils";
 import type { ColumnDef } from "./index";
-import { savedViews } from "./saved-views";
 
 for (const test of densityFullscreenTests(kit)) it(test.name, test.run);
 
@@ -66,42 +67,18 @@ describe("density and fullscreen (radix)", () => {
     expect(rendered).toHaveAttribute("data-size", "1");
   });
 
-  it("opens the table's overlays inside it while fullscreen", async () => {
-    // jsdom has no Fullscreen API: promote the element the way a browser does.
-    const promoted: Element[] = [];
-    Object.defineProperty(document, "fullscreenElement", {
-      get: () => promoted.at(-1) ?? null,
-      configurable: true,
-    });
-    Object.defineProperty(HTMLElement.prototype, "requestFullscreen", {
-      value(this: HTMLElement) {
-        promoted.push(this);
-        document.dispatchEvent(new Event("fullscreenchange"));
-        return Promise.resolve();
-      },
-      configurable: true,
-    });
+  it("keeps its overlays above the sticky header while fullscreen", () => {
+    const takeBack = grantFullscreen();
     try {
-      table({
-        fullscreen: true,
-        features: [savedViews({ storageKey: "fullscreen-views" })],
-      });
+      table({ fullscreen: true });
       fireEvent.click(part("fullscreen-toggle")!);
-      expect(document.fullscreenElement).toBe(part("root"));
-      await act(async () => {
-        fireEvent.click(screen.getByRole("button", { name: "Saved views" }));
-        await Promise.resolve();
+      // Radix gives its menus and lists no layer of their own.
+      expect(part("root")!.lastElementChild).toHaveStyle({
+        position: "absolute",
+        zIndex: OVERLAY_LAYER.panel,
       });
-      const nameField = await screen.findByPlaceholderText("View name");
-      // Outside the promoted element the popover would be hidden with the
-      // rest of the page.
-      expect(part("root")!.contains(nameField)).toBe(true);
     } finally {
-      Reflect.deleteProperty(HTMLElement.prototype, "requestFullscreen");
-      Object.defineProperty(document, "fullscreenElement", {
-        value: null,
-        configurable: true,
-      });
+      takeBack();
     }
   });
 });

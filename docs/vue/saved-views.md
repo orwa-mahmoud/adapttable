@@ -46,12 +46,19 @@ table-owned writers.
 `rename(from, to)`, `move(name, -1 | 1)`, `setDefault(name)` and `reload()`.
 `SavedView`, `SavedViewVisibility`, `SavedViewMigration`, `SavedViewsStore`
 and `SAVED_VIEW_VERSION` describe the shared persisted format and migration
-contract. Saving/applying through the installed feature flushes pending
+contract. `setDefault` marks one view, which the panel labels; the mark opens
+nothing by itself, so call `apply` with the name of `defaultView` when the table
+should start on it. Saving/applying through the installed feature flushes pending
 feature state writes first.
+
+`error` holds why the last change was not kept, or the list did not load. While
+it is set, the toolbar menu shows and announces one line,
+`labels.savedViewsError`; the store's own reason is never shown.
 
 `SavedViewsPanel` from the native entry takes `SavedViewsPanelProps`: `views`,
 `onApply`, `onRename`, `onMove`, `onSetDefault`, `onRemove`, optional labels,
-footer and class name. Connect these to `useSavedViews` for a separate
+footer, `error` and class name. With `error`, the panel shows and announces
+the same line under its views. Connect these to `useSavedViews` for a separate
 management surface. Adapter authors can render `SavedViewsPanelChrome` from
 `@adapttable/vue/adapter` with `SavedViewsPanelChromeProps`, providing the
 required `SavedViewsPanelSlots` controls. It coordinates row actions and rename
@@ -79,14 +86,14 @@ const features = [
     onCollapsedGroupIdsChange: collapse.onCollapsedGroupIdsChange,
   }),
 ];
-// Use urlKey="people" on the table and its Saved Views configuration too.
+// Use urlState({ key: "people" }) on the table and its Saved Views configuration too.
 ```
 
 `UseGroupCollapseUrlStateOptions` extends `UrlSliceOptions` with optional
 reactive default IDs; `UseGroupCollapseUrlStateResult` is the ref/change pair
 above. `useDensityUrlState(options?, activity?)` accepts
 `UseDensityUrlStateOptions`, returning `UseDensityUrlStateResult` with a
-`density` ref, `onDensityChange` and `flush`. `Density` aliases `TableDensity`;
+`density` ref, `onDensityChange` and `flush`.
 `URL_WRITE_DEBOUNCE_MS` exposes the shared write delay.
 `useRowPinningUrlState(options?)` accepts `UseRowPinningUrlStateOptions`
 (`enabled`, adapter, sync and key) and returns
@@ -113,10 +120,15 @@ state reactive in Vue.
 The binding root exports both layout-persistence composables. Neither is
 installed automatically by `DataTable`.
 
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
+
 ```vue
 <script setup lang="ts">
 import { useColumnLayoutUrlState } from "@adapttable/vue";
 import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { resizableColumns } from "@adapttable/vue-unstyled/resizable-columns";
 import { savedViews } from "@adapttable/vue-unstyled/saved-views";
 
@@ -132,6 +144,7 @@ const { layout, onLayoutChange, flush } = useColumnLayoutUrlState({
   urlKey: "people",
 });
 const features = [
+  urlState({ key: "people" }),
   resizableColumns(),
   savedViews({ storageKey: "people-views", flushViewState: flush }),
 ];
@@ -144,7 +157,6 @@ const features = [
     :row-key="rowKey"
     :features="features"
     :column-layout="layout"
-    url-key="people"
     @update:column-layout="onLayoutChange"
   />
 </template>
@@ -205,7 +217,9 @@ attrs, current value, localized options and `onChange`.
 `ViewControlButtonProps` with semantic attrs and label.
 `SavedViewsMenuChrome(props: SavedViewsMenuChromeProps)` requires
 `SavedViewsMenuSlots`: Trigger, Button, Input and Panel. It owns disclosure,
-keyboard and focus state; the kit draws each control/surface.
+keyboard and focus state; the kit draws each control/surface. An optional
+`Error` slot draws the line saying a change was not kept, from its attrs and
+text; without it the line is a plain element.
 
 ## Explore the implementation
 

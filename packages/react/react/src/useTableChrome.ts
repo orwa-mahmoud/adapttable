@@ -1,22 +1,16 @@
-import { resolvePinnedRows } from "@adapttable/core";
+import { type FeatureNotice, resolvePinnedRows } from "@adapttable/core";
 import {
-  applyFeatureNoticesAttribute,
   chromeBodyRegion,
   chromeEmptyVariant,
-  chromeFeatureNotices,
   chromeIsRefreshing,
   chromeShowFooter,
   clearChromeFilters,
   clearSearchAndFilters as clearSearchAndFiltersOf,
   defaultConfirm,
-  devWarn,
   responsiveColumns,
-  selectionObserverIds,
-  showsCards,
   tableErrorState,
-  VIEWS_STATE,
+  warnEditableWithoutWriter,
 } from "@adapttable/core/binding";
-import { parseGroupBy } from "@adapttable/core/grouping";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import { baseActiveFilterCount } from "./chrome/baseFilterCount";
@@ -28,19 +22,20 @@ import {
   declaredReactColumnLayout,
 } from "./columns/reactColumns";
 import { resolveColumns } from "./columns/resolveColumns";
-import { useFeatureState } from "./features/providers";
-import { ROW_REORDER } from "./features/rowReorderKey";
-import { useEventCallback } from "./hooks/useEventCallback";
-import { useIsMobile } from "./hooks/useIsMobile";
+import { useLayoutNames } from "./columns/useLayoutNames";
+import { useDrawsCards } from "./layout/useDrawsCards";
 import { useElementWidth } from "./layout/useElementWidth";
 import type { ComposedTableProps } from "./props";
-import { useDataTable } from "./useDataTable/useDataTable";
+import { useTableCore } from "./useDataTable/useTableCore";
 
 export type { EditHistoryState } from "./editing/editHistory";
 export type { ToolbarSlots } from "./props";
 export type { SelectionState } from "./selection/useSelection";
 export type { BulkAction, ConfirmHandler } from "@adapttable/core";
 export type { FeatureNotice, FeatureNoticeKind } from "@adapttable/core";
+
+/** What a chrome says before a feature raises a notice. */
+const NO_NOTICES: readonly FeatureNotice[] = [];
 
 /**
  * Assemble every piece of chrome a kit's toolbar and footer need.
@@ -50,9 +45,6 @@ export type { FeatureNotice, FeatureNoticeKind } from "@adapttable/core";
 export function useTableChrome<TRow>(
   props: ComposedTableProps<TRow>
 ): TableChrome<TRow> {
-  // The costly parts are memoized by hand below; compiling the rest adds
-  // bytes without saving a render.
-  "use no memo";
   const {
     source,
     columns,
@@ -64,21 +56,14 @@ export function useTableChrome<TRow>(
     forceMobile,
     mobileBreakpoint,
     onRowsChange,
-    bulkActions,
     selectionGetId,
-    selectedIds: selectedIdsProp,
-    onSelectionChange,
-    filterLabels,
     onClearFilters,
     extraChips,
     activeFilterCount: activeFilterCountProp,
     confirm: confirmProp,
   } = props;
 
-  const autoMobile = useIsMobile(mobileBreakpoint);
-  // The `views` feature's `cards` mode is the mobile layout at any width.
-  const isMobile =
-    showsCards(useFeatureState(VIEWS_STATE)) || (forceMobile ?? autoMobile);
+  const isMobile = useDrawsCards({ forceMobile, mobileBreakpoint });
   const confirm = confirmProp ?? defaultConfirm;
 
   // Declarative defaults (auto headers, dot-path accessors) resolve once
@@ -88,10 +73,7 @@ export function useTableChrome<TRow>(
     () => resolveColumns(flattened.leaves, props.locale),
     [flattened.leaves, props.locale]
   );
-  const persistedColumnNames =
-    props.columnLayout !== undefined
-      ? props.columnLayout.names
-      : props.defaultColumnLayout?.names;
+  const persistedColumnNames = useLayoutNames(props);
   const resolvedColumns = useMemo(
     () => applyReactColumnNames(declaredColumns, persistedColumnNames),
     [declaredColumns, persistedColumnNames]
@@ -121,13 +103,19 @@ export function useTableChrome<TRow>(
     () =>
       responsiveColumns<ColumnDef<TRow>>({
         columns: columnLayout.visibleColumns,
-        available: rootWidth,
+        // A card gives each column a line of its own, so it keeps them all.
+        available: isMobile ? undefined : rootWidth,
         widths: columnLayout.state.widths,
       }),
-    [columnLayout.visibleColumns, columnLayout.state.widths, rootWidth]
+    [
+      columnLayout.visibleColumns,
+      columnLayout.state.widths,
+      isMobile,
+      rootWidth,
+    ]
   );
 
-  const table = useDataTable<TRow>({
+  const table = useTableCore<TRow>({
     source: viewSource,
     columns: responsive.columns,
     rowKey,
@@ -136,13 +124,8 @@ export function useTableChrome<TRow>(
     featureLabels,
     dir,
     forceMobile: isMobile,
-    bulkActions,
     selectionGetId,
-    selectedIds: selectedIdsProp,
-    onSelectedIdsChange: onSelectionChange,
-    filterLabels,
     multiSort: props.multiSort,
-    searchDebounceMs: props.searchDebounceMs,
     locale: props.locale,
     fitColumns: props.fitColumns,
     // The user's dragged widths win over any share: they said what they wanted.
@@ -152,25 +135,6 @@ export function useTableChrome<TRow>(
   useEffect(() => {
     onRowsChange?.(table.rows);
   }, [onRowsChange, table.rows]);
-
-  // Selection observer (uncontrolled only): the Set identity only changes
-  // when the selection does, so this fires exactly once per user-visible
-  // change (including automatic resets and the documented mount fire with
-  // the empty selection). The handler is read through a ref-latch — the
-  // documented inline-arrow usage is a fresh identity every render, and
-  // keying the effect on it loops forever when the handler stores the ids
-  // in state. In the CONTROLLED mode the parent already receives change
-  // requests synchronously through useSelection's onChange — echoing them
-  // here would double-fire (and feed loops).
-  const controlledSelection = selectedIdsProp !== undefined;
-  const selectedIds = table.selection?.selectedIds;
-  const notifySelectionChange = useEventCallback((ids: string[]) => {
-    onSelectionChange?.(ids);
-  });
-  useEffect(() => {
-    const ids = selectionObserverIds(controlledSelection, selectedIds);
-    if (ids) notifySelectionChange(ids);
-  }, [controlledSelection, selectedIds, notifySelectionChange]);
 
   const activeFilterCount = baseActiveFilterCount(
     activeFilterCountProp,
@@ -206,102 +170,26 @@ export function useTableChrome<TRow>(
   // Grouping, tree, expansion and editing hooks live on their feature
   // entries. Base chrome leaves those fields empty; ChromeExtrasGate overlays
   // them when the matching feature is composed.
-  const onCellEdit = props.onCellEdit;
   const hasEditableColumn = resolvedColumns.some((column) => column.editable);
-  const hasEditHandler =
-    onCellEdit !== undefined ||
-    props.onRowEdit !== undefined ||
-    props.onBatchEdit !== undefined;
   useEffect(() => {
-    if (!hasEditableColumn || hasEditHandler) return;
-    devWarn(
-      "columns declare `editable` but no edit handler is composed — cell editing stays inert. Add `editing(handler)` to the table's features."
-    );
-  }, [hasEditableColumn, hasEditHandler]);
+    warnEditableWithoutWriter(hasEditableColumn, props);
+  }, [hasEditableColumn, props]);
 
   const getRowId = selectionGetId ?? rowKey;
 
-  const treeShaped =
-    props.getChildren !== undefined || props.getParentId !== undefined;
   const editingRows = viewSource.rows;
 
   // See TableChrome.editingRows — extras overlay the grouped leaf set.
 
-  // Whether row reorder is composed, for its notices; the shell reads the
-  // reorder state the feature published.
-  const requestedReorder = useFeatureState(ROW_REORDER) !== undefined;
-
-  const resolvedPinnedRows = resolvePinnedRows(props.pinnedRows);
-  const pinnedRows =
-    resolvedPinnedRows.top.length > 0 || resolvedPinnedRows.bottom.length > 0
-      ? resolvedPinnedRows
+  // A kit builds its body from these: the same totals stay the same object.
+  const pinnedRows = useMemo(() => {
+    const resolved = resolvePinnedRows(props.pinnedRows);
+    return resolved.top.length > 0 || resolved.bottom.length > 0
+      ? resolved
       : undefined;
+  }, [props.pinnedRows]);
 
   const showFooter = chromeShowFooter(viewSource, props.pager);
-
-  // What the host asked to group by, whatever composes the grouping engine.
-  // The notice is the chrome's to raise: a table told to group by a key its
-  // source cannot group on has to say so even when the feature that would
-  // have done the grouping was never imported.
-  const requestedGroupBy =
-    props.groupBy === undefined ? source.groupBy : props.groupBy;
-  const groupByKeys = useMemo(
-    () => parseGroupBy(requestedGroupBy),
-    [requestedGroupBy]
-  );
-  const featureNotices = useMemo(
-    () =>
-      chromeFeatureNotices({
-        options: {
-          virtualize: props.virtualize,
-          pinnedRowIds: props.pinnedRowIds,
-          onPinnedRowIdsChange: props.onPinnedRowIdsChange,
-          onCellEdit,
-          rowEditing: props.rowEditing,
-          onRowEdit: props.onRowEdit,
-          batchEditing: props.batchEditing,
-          onBatchEdit: props.onBatchEdit,
-          exportCsv: props.exportCsv,
-        },
-        source: {
-          paginationMode: source.paginationMode,
-          allFilteredRows: source.allFilteredRows,
-          groups: source.groups,
-          total: source.total,
-          capabilities: source.capabilities,
-        },
-        groupByKeys,
-        rowReorderRequested: requestedReorder,
-        nestedArmed: treeShaped,
-        hasEditableColumn,
-        labels: table.labels,
-      }),
-    [
-      props.virtualize,
-      source.paginationMode,
-      groupByKeys,
-      source.allFilteredRows,
-      source.groups,
-      source.total,
-      source.capabilities,
-      props.pinnedRowIds,
-      props.onPinnedRowIdsChange,
-      requestedReorder,
-      treeShaped,
-      hasEditableColumn,
-      onCellEdit,
-      props.rowEditing,
-      props.onRowEdit,
-      props.batchEditing,
-      props.onBatchEdit,
-      props.exportCsv,
-      table.labels,
-    ]
-  );
-
-  useEffect(() => {
-    applyFeatureNoticesAttribute(rootRef.current, featureNotices);
-  });
 
   return {
     source: viewSource,
@@ -325,7 +213,7 @@ export function useTableChrome<TRow>(
     columnLayout,
     columnGroups: flattened.groups,
     allColumns: resolvedColumns,
-    featureNotices,
+    featureNotices: NO_NOTICES,
   };
 }
 

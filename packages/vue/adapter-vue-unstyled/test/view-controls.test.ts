@@ -4,6 +4,7 @@ import { createSSRApp, defineComponent, h, nextTick, shallowRef } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { densityChooser } from "../src/density";
 import { fullscreen } from "../src/fullscreen";
 import {
@@ -11,6 +12,8 @@ import {
   SavedViewsPanel,
   type SavedViewsPanelProps,
 } from "../src/saved-views";
+import { search } from "../src/search";
+import { urlState } from "../src/url-state";
 import {
   clickControl,
   findControl,
@@ -112,7 +115,7 @@ describe("native view-control feature fills", () => {
       viewsSave: "save",
     };
     const fixture = mountViews({
-      features: features(),
+      features: [cards(), features()],
       searchable: false,
       forceMobile: true,
       dir: "rtl",
@@ -207,17 +210,19 @@ describe("native view-control feature fills", () => {
   it("captures pending search and density together, preserves other tables, and restores disclosure focus", async () => {
     const adapter = testUrlAdapter("other.q=Grace");
     const fixture = mountViews({
-      features: features(),
-      urlSync: true,
-      urlAdapter: adapter,
-      urlKey: "one",
+      features: [
+        urlState({ key: "one", adapter: adapter }),
+        search(),
+        ...features(),
+      ],
     });
     cleanup.push(fixture.stop);
     const other = mountViews({
-      features: [densityChooser()],
-      urlSync: true,
-      urlAdapter: adapter,
-      urlKey: "other",
+      features: [
+        urlState({ key: "other", adapter: adapter }),
+        search(),
+        densityChooser(),
+      ],
     });
     cleanup.push(other.stop);
     await setText(fixture.root, 'input[type="search"]', "Ada");
@@ -321,7 +326,7 @@ describe("native view-control feature fills", () => {
     await clickControl(fixture.root, part("fullscreen-toggle"));
     expect(browser.current()).toBe(root);
     expect(browser.request).toHaveBeenCalledTimes(1);
-    expect(button.getAttribute("aria-pressed")).toBe("true");
+    expect(button.getAttribute("data-active")).toBe("true");
     expect(button.getAttribute("aria-label")).toBe("Réduire");
     await selectDensity(fixture.root, "compact");
     expect(browser.current()).toBe(root);
@@ -334,7 +339,7 @@ describe("native view-control feature fills", () => {
     expect(fixture.root.querySelector(part("views-panel"))).toBeNull();
     await browser.exit();
     await nextTick();
-    expect(button.getAttribute("aria-pressed")).toBe("false");
+    expect(button.getAttribute("data-active")).toBeNull();
     await clickControl(fixture.root, part("fullscreen-toggle"));
     fixture.props.value = { ...fixture.props.value, features: [] };
     await nextTick();
@@ -437,14 +442,20 @@ describe("native saved-view management panel", () => {
       Array.from(first.querySelectorAll("button[aria-label]"), (button) =>
         button.getAttribute("aria-label")
       )
-    ).toEqual(["Rename", "Up", "Down", "Default", "Delete"]);
+    ).toEqual([
+      "Rename: First",
+      "Up: First",
+      "Down: First",
+      "Default: First",
+      "Delete: First",
+    ]);
     expect(
-      findControl<HTMLButtonElement>(first, '[aria-label="Up"]').disabled
+      findControl<HTMLButtonElement>(first, '[aria-label="Up: First"]').disabled
     ).toBe(true);
     expect(
       findControl<HTMLButtonElement>(
         first,
-        '[aria-label="Default"]'
+        '[aria-label="Default: First"]'
       ).getAttribute("aria-pressed")
     ).toBe("true");
     expect(
@@ -454,11 +465,11 @@ describe("native saved-view management panel", () => {
     ).toBe(true);
     await clickControl(first, 'button[title="Apply"]');
     expect(onApply).toHaveBeenCalledExactlyOnceWith("First");
-    await clickControl(first, '[aria-label="Down"]');
+    await clickControl(first, '[aria-label="Down: First"]');
     expect(onMove).toHaveBeenCalledExactlyOnceWith("First", 1);
-    await clickControl(first, '[aria-label="Default"]');
+    await clickControl(first, '[aria-label="Default: First"]');
     expect(onSetDefault).toHaveBeenCalledExactlyOnceWith("First");
-    await clickControl(first, '[aria-label="Rename"]');
+    await clickControl(first, '[aria-label="Rename: First"]');
     const input = findControl<HTMLInputElement>(first, "input");
     expect(document.activeElement).toBe(input);
     await setText(first, "input", "Renamed");
@@ -467,12 +478,12 @@ describe("native saved-view management panel", () => {
     await keyControl(input, "Enter");
     expect(onRename).toHaveBeenCalledExactlyOnceWith("First", "Renamed");
     const renamed = findControl(fixture.root, part("saved-view-row"));
-    await clickControl(renamed, '[aria-label="Rename"]');
+    await clickControl(renamed, '[aria-label="Rename: Renamed"]');
     await setText(renamed, "input", "Cancelled");
     await keyControl(findControl(renamed, "input"), "Escape");
     expect(fixture.root.querySelector("input")).toBeNull();
     expect(onRename).toHaveBeenCalledTimes(1);
-    await clickControl(renamed, '[aria-label="Delete"]');
+    await clickControl(renamed, '[aria-label="Delete: Renamed"]');
     expect(onRemove).toHaveBeenCalledExactlyOnceWith("Renamed");
   });
 
@@ -493,7 +504,7 @@ describe("native saved-view management panel", () => {
     expect(fixture.root.querySelector("p")?.textContent).toBe("Saved views");
     views.value = [{ name: "Temporary", search: "" }];
     await nextTick();
-    await clickControl(fixture.root, 'button[aria-label="Rename"]');
+    await clickControl(fixture.root, 'button[aria-label="Rename: Temporary"]');
     expect(fixture.root.querySelector("input")).not.toBeNull();
     views.value = [];
     await nextTick();

@@ -10,6 +10,7 @@ import { inflateRawSync } from "node:zlib";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { resolveColumnDefaults } from "../columns/resolveColumns";
 import type { ColumnMetadata } from "../contracts/columns";
 import type { ExportTable } from "./exportWriter";
 import { columnLetter, safeSheetName } from "./sheetText";
@@ -300,5 +301,28 @@ describe("xlsxWriter's asynchronous build", () => {
     expect(
       Buffer.from(built.parts[0] as Uint8Array).equals(Buffer.from(stored))
     ).toBe(true);
+  });
+});
+
+describe("a column that names only its key", () => {
+  const columns = resolveColumnDefaults<
+    Row,
+    ColumnMetadata<Row> & { header?: string }
+  >([{ key: "salary" }, { key: "active" }, { key: "zip" }]);
+
+  it("reaches the sheet as the value it is", () => {
+    const sheet = textOf(buildTableXlsx({ rows: ROWS, columns }));
+    expect(sheet).toContain("<v>1200.5</v>");
+    expect(sheet).toContain('t="b"><v>1</v>');
+    // Text that looks like a number stays text.
+    expect(sheet).toContain('<t xml:space="preserve">01730</t>');
+  });
+
+  it("still shows text in the table", () => {
+    expect(columns.map((column) => column.accessor?.(ROWS[0]!))).toEqual([
+      "1200.5",
+      "true",
+      "01730",
+    ]);
   });
 });

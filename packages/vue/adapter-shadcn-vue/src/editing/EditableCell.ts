@@ -15,7 +15,6 @@ import {
   defineComponent,
   Fragment,
   h,
-  type PropType,
   type SetupContext,
   type VNodeChild,
 } from "vue";
@@ -29,36 +28,19 @@ import {
 } from "../controls";
 import { shadcnAction } from "../tableControls";
 
-const propNames = {
-  editing: {
-    type: Object as PropType<VueEditableCellProps<unknown>["editing"]>,
-  },
-  row: { type: null },
-  column: { type: Object as PropType<VueEditableCellProps<unknown>["column"]> },
-  rowId: { type: String as PropType<VueEditableCellProps<unknown>["rowId"]> },
-  rowIndex: {
-    type: Number as PropType<VueEditableCellProps<unknown>["rowIndex"]>,
-  },
-  rows: { type: Array as PropType<VueEditableCellProps<unknown>["rows"]> },
-  columns: {
-    type: Array as PropType<VueEditableCellProps<unknown>["columns"]>,
-  },
-  rowKey: {
-    type: Function as PropType<VueEditableCellProps<unknown>["rowKey"]>,
-  },
-  editLabel: {
-    type: String as PropType<VueEditableCellProps<unknown>["editLabel"]>,
-  },
-  undoLabel: {
-    type: String as PropType<VueEditableCellProps<unknown>["undoLabel"]>,
-  },
-  display: {
-    type: [String, Number, Boolean, Array, Object] as PropType<
-      VueEditableCellProps<unknown>["display"]
-    >,
-    default: undefined,
-  },
-};
+const propNames: (keyof VueEditableCellProps<unknown>)[] = [
+  "editing",
+  "row",
+  "column",
+  "rowId",
+  "rowIndex",
+  "rows",
+  "columns",
+  "rowKey",
+  "editLabel",
+  "undoLabel",
+  "display",
+];
 
 const EditableCellPresentation = defineComponent(
   (props: VueEditableCellProps<unknown>) => {
@@ -153,27 +135,11 @@ const EditableCellPresentation = defineComponent(
 );
 
 /** The generic façade retains row typing without traversing framework-neutral SFC macros. */
-export const EditableCell = /* @__PURE__ */ withProps(
-  function EditableCell<TRow>(
-    props: VueEditableCellProps<TRow>,
-    context: Pick<SetupContext, "attrs">
-  ) {
-    return createVNode(EditableCellPresentation, {
-      ...context.attrs,
-      ...props,
-    });
-  },
-  Object.keys(propNames) as [
-    "editing",
-    "row",
-    "column",
-    "rowId",
-    "rowIndex",
-    "rows",
-    "columns",
-    "rowKey",
-    "editLabel",
-    "undoLabel",
-    "display",
-  ]
-);
+export const EditableCell = /* @__PURE__ */ withProps(function EditableCell<
+  TRow,
+>(props: VueEditableCellProps<TRow>, context: Pick<SetupContext, "attrs">) {
+  return createVNode(EditableCellPresentation, {
+    ...context.attrs,
+    ...props,
+  });
+}, propNames);

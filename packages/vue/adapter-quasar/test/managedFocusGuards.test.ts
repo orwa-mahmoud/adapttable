@@ -39,6 +39,7 @@ function fixture(mode: "outside" | "replace" | "reopen" | "dialog" | "hidden") {
         const value: UseSavedViewsResult = {
           views: computed(() => [{ name: "One", search: "" }]),
           defaultView: computed(() => undefined),
+          error: computed(() => undefined),
           save: () => undefined,
           apply: () => {
             if (mode === "replace") model.value = { ...value };

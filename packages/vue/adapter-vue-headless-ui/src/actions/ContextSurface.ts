@@ -4,7 +4,7 @@ import {
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { Menu, MenuItems } from "@headlessui/vue";
-import { defineComponent, h, type PropType, shallowRef } from "vue";
+import { defineComponent, h, shallowRef } from "vue";
 
 import { elementOf, useDismissLayer, usePlacement } from "../controls/overlay";
 import { headlessPortal } from "../controls/portal";
@@ -76,20 +76,15 @@ export const HeadlessContextSurface = defineComponent(
   },
   {
     name: "HeadlessContextSurface",
-    props: {
-      at: { type: Object as PropType<Props["at"]> },
-      anchorRef: { type: Object as PropType<Props["anchorRef"]> },
-      label: { type: String as PropType<Props["label"]> },
-      onClose: { type: Function as PropType<Props["onClose"]> },
-      container: { type: Object as PropType<Props["container"]> },
-      children: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          Props["children"]
-        >,
-        default: undefined,
-      },
-      className: { type: String as PropType<Props["className"]> },
-      dir: { type: String as PropType<Props["dir"]> },
-    },
+    props: [
+      "at",
+      "anchorRef",
+      "label",
+      "onClose",
+      "container",
+      "children",
+      "className",
+      "dir",
+    ],
   }
 );

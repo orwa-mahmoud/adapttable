@@ -10,7 +10,6 @@ import {
   defineComponent,
   h,
   mergeProps,
-  type PropType,
   shallowRef,
   type VNodeChild,
   watch,
@@ -203,9 +202,7 @@ const HeadlessListbox = defineComponent(
   },
   {
     name: "HeadlessSelect",
-    props: {
-      control: { type: Object as PropType<ListboxControl> },
-    },
+    props: ["control"],
     inheritAttrs: false,
   }
 );

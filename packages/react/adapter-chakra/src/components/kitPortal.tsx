@@ -1,5 +1,13 @@
 import { Portal, Theme } from "@chakra-ui/react";
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
+import { usePortalContainer } from "./portalContainer";
 
 /** What every portal re-reads when a class changes anywhere in the page. */
 const classListeners = new Set<() => void>();
@@ -33,11 +41,17 @@ function watchDocumentClasses(listener: () => void): () => void {
 /**
  * Portaled controls need Chakra's native theme scope for both `_dark` styles
  * and semantic color tokens. Follow the host's appearance when menus, drawers,
- * and dialogs move to `document.body`.
+ * and dialogs move to `document.body`, or into the table while it is
+ * fullscreen, where the rest of the page is hidden.
  */
 export function KitPortal({ children }: { readonly children: ReactNode }) {
   const probeRef = useRef<HTMLSpanElement>(null);
   const [mode, setMode] = useState<"dark" | "light">("light");
+  const container = usePortalContainer();
+  const target = useMemo(
+    () => (container ? { current: container } : undefined),
+    [container]
+  );
 
   useLayoutEffect(() => {
     const probe = probeRef.current;
@@ -52,7 +66,7 @@ export function KitPortal({ children }: { readonly children: ReactNode }) {
   return (
     <>
       <span ref={probeRef} hidden aria-hidden="true" />
-      <Portal>
+      <Portal container={target}>
         <Theme
           appearance={mode}
           data-adapttable-color-mode={mode}

@@ -21,7 +21,6 @@ const features = [columnMenu()];
     :columns="columns"
     :row-key="(row: Row) => row.id"
     :features="features"
-    :url-sync="false"
   />
   <ColumnMenu
     has-row-actions

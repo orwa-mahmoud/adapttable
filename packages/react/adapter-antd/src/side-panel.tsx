@@ -16,13 +16,17 @@ function SidePanelSlot(props: Readonly<Omit<SidePanelChromeProps, "slots">>) {
   return <SidePanel {...props} />;
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(SIDE_PANEL, (props) => (
+    <SidePanelSlot {...props} />
+  )),
+];
+
 /**
  * A panel docked beside the table, drawn with Ant Design's own surface and tabs.
  *
  * @public
  */
 export function sidePanel(options: SidePanelOptions): StaticTableFeature {
-  return extendFeature(core(options), [
-    slotRender(SIDE_PANEL, (props) => <SidePanelSlot {...props} />),
-  ]);
+  return extendFeature(core(options), DRAWS);
 }

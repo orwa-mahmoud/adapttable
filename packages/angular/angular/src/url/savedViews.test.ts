@@ -4,10 +4,16 @@ import {
   type SavedView,
   type SavedViewsStore,
 } from "@adapttable/core";
-import { Injector, signal } from "@angular/core";
+import {
+  createEnvironmentInjector,
+  EnvironmentInjector,
+  Injector,
+  signal,
+} from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 
 import { injectSavedViews, type SavedViewsOptions } from "./savedViews";
+import { ADAPTTABLE_URL_ADAPTER, injectTableUrlState } from "./tableUrlState";
 
 function storage(entries: Record<string, readonly SavedView[]> = {}) {
   const values = new Map(
@@ -127,6 +133,90 @@ describe("live saved-view options", () => {
       expect.stringContaining("Saved here")
     );
     expect(first.setItem).not.toHaveBeenCalled();
+  });
+
+  it("moves the table that keeps its state in the provided URL backend", () => {
+    const injector = createEnvironmentInjector(
+      [
+        {
+          provide: ADAPTTABLE_URL_ADAPTER,
+          useValue: createMemoryAdapter("q=ada"),
+        },
+      ],
+      TestBed.inject(EnvironmentInjector)
+    );
+    const open = (options: Partial<SavedViewsOptions> = {}) =>
+      injectSavedViews({
+        storageKey: "views",
+        storage: null,
+        injector,
+        ...options,
+      });
+    const table = injectTableUrlState({ injector });
+    const views = open();
+    views.save("Ada");
+    table.setSearch("grace");
+    views.apply("Ada");
+    expect(table.state().search).toBe("ada");
+
+    // A backend of its own still wins, and URL sync can still be off.
+    const own = open({ urlAdapter: createMemoryAdapter("q=own") });
+    own.save("Own");
+    expect(own.views()[0]?.search).toContain("q=own");
+    const apart = open({ urlSync: false });
+    apart.save("Apart");
+    expect(apart.views()[0]?.search).not.toContain("q=");
+    injector.destroy();
+  });
+
+  it("keeps views for the visit where the browser blocks storage", () => {
+    const native = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      get: () => {
+        throw new DOMException("Blocked", "SecurityError");
+      },
+    });
+    try {
+      const views = injectSavedViews({
+        storageKey: "views",
+        urlAdapter: createMemoryAdapter("q=ada"),
+        injector: TestBed.inject(Injector),
+      });
+      views.save("Ada");
+      expect(views.views().map((view) => view.name)).toEqual(["Ada"]);
+    } finally {
+      if (native) Object.defineProperty(globalThis, "localStorage", native);
+      else Reflect.deleteProperty(globalThis, "localStorage");
+    }
+  });
+
+  it("says why the store refused a change, until one is kept", async () => {
+    const refusal = new Error("Quota reached");
+    const { store, resolve } = deferredViews();
+    const views = injectSavedViews({
+      storageKey: "views",
+      store: {
+        ...store,
+        save: vi
+          .fn<SavedViewsStore["save"]>()
+          .mockRejectedValueOnce(refusal)
+          .mockResolvedValue(undefined),
+      },
+      urlSync: false,
+      injector: TestBed.inject(Injector),
+    });
+    resolve([]);
+    await Promise.resolve();
+    expect(views.error()).toBeUndefined();
+    views.save("Refused");
+    await vi.waitFor(() => {
+      expect(views.error()).toBe(refusal);
+    });
+    views.save("Kept");
+    await vi.waitFor(() => {
+      expect(views.error()).toBeUndefined();
+    });
   });
 
   it("ignores replaced store loads and disconnects the current load on destroy", async () => {

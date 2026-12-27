@@ -71,7 +71,7 @@ fetched into the prompt.
 (`AgentFilter` / `AgentFilterOption`).
 
 Pagination, sort and search already publish current state and a typed
-schema (`page` / `pageMax`, `sortBy` / sortable columns, the search
+schema (`page` / `pageMax`, `sortLevels` / sortable columns, the search
 string). Filters were the gap this catalog closes.
 
 ## Pinning
@@ -134,6 +134,11 @@ returns `status`, `busy`, `messages`, `draft`/`setDraft`, `send`, `stop`,
 ships is written against the same values, so it is a convenience and never a
 requirement. `examples/ai-assistant-custom-ui.tsx` is a complete panel with no
 widget in it.
+
+`errorCode` says why a turn stopped, and `request-failed` that its request got no
+usable answer. `labels.assistantUnresolved(errorCode)` is the sentence for a
+code; `error` is the message itself, to show when a code has no sentence or there is
+no code.
 
 The rules it keeps:
 
@@ -240,10 +245,11 @@ how much of the UI you keep.
 components, beside the table.
 
 ```tsx
-import { useTableAssistant } from "@adapttable/ai-react";
+import { useMemo } from "react";
+import { tableAgent, useTableAssistant } from "@adapttable/ai-react";
 import { assistantHttpTransport } from "@adapttable/ai/http";
+import { DataTable } from "@adapttable/mantine";
 import { TableAssistant } from "@adapttable/mantine/assistant";
-import { tableAgent } from "@adapttable/ai-react";
 
 const transport = useMemo(
   () => assistantHttpTransport({ endpoint: "/api/table-agent" }),
@@ -251,12 +257,14 @@ const transport = useMemo(
 );
 const assistant = useTableAssistant({ session, transport, suggestions });
 
-<DataTable {...props} features={[tableAgent({ tableId: "orders" })]} />
-<TableAssistant
-  assistant={assistant}
-  open={assistant.open}
-  onOpenChange={assistant.setOpen}
-/>;
+<>
+  <DataTable {...props} features={[tableAgent({ tableId: "orders" })]} />
+  <TableAssistant
+    assistant={assistant}
+    open={assistant.open}
+    onOpenChange={assistant.setOpen}
+  />
+</>;
 ```
 
 `session` comes from the table. Either read it inside the table's tree with
@@ -268,15 +276,22 @@ sibling.
 one panel, so turn the built-in one off and open it yourself.
 
 ```tsx
-<button type="button" onClick={() => { assistant.setOpen(true); }}>
-  Ask AI
-</button>
-<TableAssistant
-  assistant={assistant}
-  open={assistant.open}
-  onOpenChange={assistant.setOpen}
-  launcher={false}
-/>;
+<>
+  <button
+    type="button"
+    onClick={() => {
+      assistant.setOpen(true);
+    }}
+  >
+    Ask AI
+  </button>
+  <TableAssistant
+    assistant={assistant}
+    open={assistant.open}
+    onOpenChange={assistant.setOpen}
+    launcher={false}
+  />
+</>
 ```
 
 **3 — A controlled panel.** Own the open state and the surface. Pass
@@ -452,7 +467,7 @@ The table still never changes the data: the capability calls the host's own
 handler, and the host decides what the action does.
 
 Without React, `tableActionCapabilities(declared, source)` from
-`@adapttable/ai` builds the same definitions for `createAgentSession`.
+`@adapttable/ai/runtime` builds the same definitions for `createAgentSession`.
 `declared` is a `DeclaredTableActions` — the table's `row` and `bulk` actions —
 and `source` is a `TableActionSource`: `actions()`, `rowFor(rowKey)` and
 `selectedIds()`, read each time a capability plans or runs, so it acts on the

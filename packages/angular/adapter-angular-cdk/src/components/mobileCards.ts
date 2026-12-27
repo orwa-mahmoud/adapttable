@@ -1,16 +1,14 @@
 import {
-  AdaptAttrs,
   AdaptMobileCardsHost,
   AdaptMobileStructure,
 } from "@adapttable/angular/adapter";
 import { A11yModule } from "@angular/cdk/a11y";
+import { NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
 } from "@angular/core";
-
-import { AdaptRowActions } from "./rowActionButtons";
 
 /**
  * The phone card list. Layout comes from `AdaptMobileStructure`; this
@@ -20,7 +18,7 @@ import { AdaptRowActions } from "./rowActionButtons";
  */
 @Component({
   selector: "adapt-mobile-cards",
-  imports: [A11yModule, AdaptAttrs, AdaptMobileStructure, AdaptRowActions],
+  imports: [A11yModule, AdaptMobileStructure, NgTemplateOutlet],
   templateUrl: "./mobileCards.html",
   styleUrl: "./mobileCards.css",
   encapsulation: ViewEncapsulation.None,

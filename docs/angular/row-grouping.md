@@ -14,6 +14,7 @@ or the [NG-ZORRO row-grouping demo](https://adapttable.orwamahmoud.com/angular/d
 import { Component } from "@angular/core";
 import { aggregate, type ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { groupingPanel } from "@adapttable/angular-unstyled/grouping-panel";
 
 interface Work {
@@ -29,7 +30,6 @@ interface Work {
   template: `
     <adapt-data-table
       tableLabel="Work by team"
-      urlKey="work"
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
@@ -50,6 +50,7 @@ export class GroupedWork {
     { key: "hours", groupable: false },
   ];
   readonly features = [
+    urlState({ key: "work" }),
     groupingPanel<Work>(["team", "status"], {
       groupAggregates: aggregate<Work>(
         { hours: "sum" },
@@ -65,8 +66,7 @@ For fixed groups, replace the panel factory with `grouping(["team", "status"])`
 from `/grouping`. The panel already owns grouping; a second `grouping()` feature
 is unnecessary. For NG-ZORRO, use its matching root, `/grouping` and
 `/grouping-panel` entries.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Grouping state, URL persistence and client-side pagination
 
@@ -260,10 +260,14 @@ client grouping.
 
 ## Collapse groups, show aggregate footers and support mobile cards
 
-`collapsedGroupIds` and `onCollapsedGroupIdsChange` support controlled collapse.
-Use the stable group IDs the model supplies, not display captions that can be
-duplicated or localized. The headless grouping model also offers `expandAll`,
-`collapseAll` and `collapseToDepth` for custom controls.
+Groups start open. `grouping(groupBy, { defaultCollapsedGroupIds })` names the
+ones that start closed, with the IDs `onCollapsedGroupIdsChange` reports;
+`groupingPanel()` takes the same option. To hold the state yourself, pass
+`collapsedGroupIds` with `onCollapsedGroupIdsChange`. It is a plain list, so
+build the features in a `computed` that reads your signal. Use the stable group
+IDs the model supplies, not display captions that can be duplicated or
+localized. The headless grouping model also offers `expandAll`, `collapseAll`
+and `collapseToDepth` for custom controls.
 
 `groupAggregates` is a mapper from a group's rows to values keyed by column.
 [`aggregate()`](./aggregation.md) builds one and declares the operations the

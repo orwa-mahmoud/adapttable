@@ -18,6 +18,7 @@ import {
   rowKey,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 
@@ -110,8 +111,7 @@ function changeForm(event: Event): void {
     </div>
     <div v-if="ready" class="mx-demo__body">
       <!-- A new layout or form remounts the table, as React's `key` does. -->
-      <component
-        :is="kit.DataTable"
+      <KitTable
         :key="`${layout}-${form}`"
         v-bind="TABLE_PRESENTATION"
         table-label="People"

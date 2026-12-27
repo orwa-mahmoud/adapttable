@@ -1,9 +1,10 @@
 import {
   type TableAssistantSheetProps,
-  useScopeActivity,
+  useAssistantSheet,
+  useFullscreenContainer,
 } from "@adapttable/vue/adapter";
 import { ElDrawer } from "element-plus";
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h } from "vue";
 
 /**
  * Chrome chooses initial and return focus; ElDrawer contains focus and owns
@@ -12,18 +13,9 @@ import { defineComponent, h, type PropType } from "vue";
  */
 export const ElementAssistantSheet = defineComponent(
   (props: TableAssistantSheetProps) => {
-    const active = useScopeActivity();
-    const requestClose = () => {
-      if (active.value && props.open) props.onClose();
-    };
+    const { active, requestClose, keydown } = useAssistantSheet(props);
+    const container = useFullscreenContainer();
     const preventDefault = (event: Event) => event.preventDefault();
-    const keydown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing)
-        return;
-      event.preventDefault();
-      event.stopPropagation();
-      requestClose();
-    };
     return () => {
       if (!active.value) return null;
       return h(
@@ -34,6 +26,7 @@ export const ElementAssistantSheet = defineComponent(
           size: "min(28rem, 100vw)",
           withHeader: false,
           showClose: false,
+          appendTo: container() ?? "body",
           appendToBody: true,
           destroyOnClose: true,
           closeOnPressEscape: false,
@@ -55,26 +48,6 @@ export const ElementAssistantSheet = defineComponent(
   },
   {
     name: "ElementAssistantSheet",
-    props: {
-      label: { type: String as PropType<TableAssistantSheetProps["label"]> },
-      part: { type: String as PropType<TableAssistantSheetProps["part"]> },
-      className: {
-        type: String as PropType<TableAssistantSheetProps["className"]>,
-      },
-      dir: { type: String as PropType<TableAssistantSheetProps["dir"]> },
-      open: {
-        type: Boolean as PropType<TableAssistantSheetProps["open"]>,
-        default: undefined,
-      },
-      onClose: {
-        type: Function as PropType<TableAssistantSheetProps["onClose"]>,
-      },
-      children: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          TableAssistantSheetProps["children"]
-        >,
-        default: undefined,
-      },
-    },
+    props: ["label", "part", "className", "dir", "open", "onClose", "children"],
   }
 );

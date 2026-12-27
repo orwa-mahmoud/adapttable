@@ -31,7 +31,6 @@ const rowKey = (row: Row) => row.id;
     :features="[
       selection({ selectedIds: selected, onSelectionChange: changeSelection }),
     ]"
-    :url-sync="false"
   >
     <template #cell="{ row }"
       >{{ row.name }} {{ row.score.toFixed(2) }}</template

@@ -15,6 +15,7 @@ import { ExtraRowKind } from '@adapttable/vue';
 import { extraRows } from '@adapttable/vue/features';
 import { GetCellSpan } from '@adapttable/vue';
 import { GetCellSpanArgs } from '@adapttable/vue';
+import { NoCall } from '@adapttable/vue';
 import { PinnedRows } from '@adapttable/vue';
 import { PinnedSummaryEntry } from '@adapttable/vue';
 import { pinnedSummaryRows } from '@adapttable/vue/features';
@@ -27,6 +28,7 @@ import { RowPinningFeatureOptions } from '@adapttable/vue/features';
 import { RowPinSide } from '@adapttable/vue';
 import { RowPinState } from '@adapttable/vue';
 import { RowStyle } from '@adapttable/vue';
+import { RowTypedFeature } from '@adapttable/vue';
 import { StaticTableFeature } from '@adapttable/vue';
 import { TableFeature } from '@adapttable/vue';
 
@@ -59,6 +61,9 @@ export { PinnedSummaryEntry }
 export { pinnedSummaryRows }
 
 export { RowAction }
+
+// @public
+export function rowActions<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 
 // @public
 export function rowActions<TRow>(actions?: readonly RowAction<TRow>[], handlers?: RowMutationHandlers<TRow>): TableFeature<TRow>;

@@ -4,23 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
-    <meta name="description" content="Move rows in a Ant Design data table — flat, grouped and tree data, pointer and keyboard, a confirm policy, stable row identity, and host-owned persistence." />
+    <meta name="description" content="Move rows in an Ant Design data table — flat, grouped and tree data, pointer and keyboard, a confirm policy, stable row identity, and host-owned persistence." />
     <link rel="canonical" href="https://adapttable.orwamahmoud.com/react/demo/antd/row-reordering/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AdaptTable" />
     <meta property="og:title" content="Ant Design row reordering — AdaptTable" />
-    <meta property="og:description" content="Move rows in a Ant Design data table — flat, grouped and tree data, pointer and keyboard, a confirm policy, stable row identity, and host-owned persistence." />
+    <meta property="og:description" content="Move rows in an Ant Design data table — flat, grouped and tree data, pointer and keyboard, a confirm policy, stable row identity, and host-owned persistence." />
     <meta property="og:url" content="https://adapttable.orwamahmoud.com/react/demo/antd/row-reordering/" />
     <meta property="og:image" content="https://adapttable.orwamahmoud.com/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Ant Design row reordering — AdaptTable" />
-    <meta name="twitter:description" content="Move rows in a Ant Design data table — flat, grouped and tree data, pointer and keyboard, a confirm policy, stable row identity, and host-owned persistence." />
+    <meta name="twitter:description" content="Move rows in an Ant Design data table — flat, grouped and tree data, pointer and keyboard, a confirm policy, stable row identity, and host-owned persistence." />
     <meta name="twitter:image" content="https://adapttable.orwamahmoud.com/og.png" />
     <script type="application/ld+json">
-      {"@context":"https://schema.org","@type":"SoftwareApplication","name":"AdaptTable","description":"Move rows in a Ant Design data table — flat, grouped and tree data, pointer and keyboard, a confirm policy, stable row identity, and host-owned persistence.","url":"https://adapttable.orwamahmoud.com/react/demo/antd/row-reordering/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","license":"https://opensource.org/license/mit","programmingLanguage":"TypeScript","codeRepository":"https://github.com/orwa-mahmoud/adapttable","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+      {"@context":"https://schema.org","@type":"SoftwareApplication","name":"AdaptTable","description":"Move rows in an Ant Design data table — flat, grouped and tree data, pointer and keyboard, a confirm policy, stable row identity, and host-owned persistence.","url":"https://adapttable.orwamahmoud.com/react/demo/antd/row-reordering/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","license":"https://opensource.org/license/mit","programmingLanguage":"TypeScript","codeRepository":"https://github.com/orwa-mahmoud/adapttable","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
     </script>
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AdaptTable","item":"https://adapttable.orwamahmoud.com/"},{"@type":"ListItem","position":2,"name":"React demos","item":"https://adapttable.orwamahmoud.com/react/demo/"},{"@type":"ListItem","position":3,"name":"Ant Design","item":"https://adapttable.orwamahmoud.com/react/demo/antd/"},{"@type":"ListItem","position":4,"name":"Ant Design row reordering","item":"https://adapttable.orwamahmoud.com/react/demo/antd/row-reordering/"}]}
@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -215,7 +222,7 @@ export function Tasks({ rows, setRows, columns }) {
           <li><a href="/react/demo/antd/export/">Export and print in Ant Design</a> — Browser files or cancellable server jobs — CSV, XLSX and PDF.</li>
           <li><a href="/react/demo/antd/scale/">Row and column virtualization in Ant Design</a> — 100k rows, 40 columns, virtualized rows and columns, sticky chrome.</li>
           <li><a href="/react/demo/antd/tree/">Tree data in Ant Design</a> — Nesting, chevrons, URL expansion, and host-owned tree moves.</li>
-          <li><a href="/react/demo/antd/mobile-cards/">Mobile cards in Ant Design</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/react/demo/antd/mobile-cards/">Mobile cards in Ant Design</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/react/demo/antd/pivot/">Pivot tables in Ant Design</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/react/demo/antd/saved-views/">Saved views in Ant Design</a> — Name an arrangement, share it as a link, manage the list in place.</li>
           <li><a href="/react/demo/antd/formulas/">Spreadsheet formulas in Ant Design</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

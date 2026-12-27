@@ -93,33 +93,33 @@ function isBusy(
 }
 
 /** A glyph button: quiet unless the binding asks otherwise. */
-export const IconButton = forwardRef<HTMLButtonElement, KitIconButtonProps>(
-  function IconButton(
-    {
-      elementRef,
-      variant = "text",
-      tone,
-      fullWidth: _full,
-      justify: _j,
-      busy,
-      ...rest
-    },
-    ref
-  ) {
-    "use no memo";
-    return (
-      <ChakraIconButton
-        ref={mergeRefs(ref, elementRef)}
-        type="button"
-        size="xs"
-        variant={VARIANT[variant]}
-        colorPalette={tone === "danger" ? "red" : undefined}
-        loading={isBusy(busy, rest)}
-        {...rest}
-      />
-    );
-  }
-);
+export const IconButton = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitIconButtonProps
+>(function IconButton(
+  {
+    elementRef,
+    variant = "text",
+    tone,
+    fullWidth: _full,
+    justify: _j,
+    busy,
+    ...rest
+  },
+  ref
+) {
+  return (
+    <ChakraIconButton
+      ref={mergeRefs(ref, elementRef)}
+      type="button"
+      size="xs"
+      variant={VARIANT[variant]}
+      colorPalette={tone === "danger" ? "red" : undefined}
+      loading={isBusy(busy, rest)}
+      {...rest}
+    />
+  );
+});
 
 /** A single-line input; the part lands on the input, which is its root. */
 export function TextInput({
@@ -131,7 +131,6 @@ export function TextInput({
   invalid,
   ...rest
 }: Readonly<KitTextInputProps>): ReactElement {
-  "use no memo";
   return (
     <Input
       ref={elementRef}
@@ -159,7 +158,6 @@ export function Select({
   style,
   ...rest
 }: Readonly<KitSelectProps>): ReactElement {
-  "use no memo";
   return (
     <span
       className={className}
@@ -190,7 +188,6 @@ export function Checkbox({
   label,
   ...rest
 }: Readonly<KitCheckboxProps>): ReactElement {
-  "use no memo";
   return (
     <ChakraCheckbox
       size={label == null ? undefined : "sm"}
@@ -283,7 +280,6 @@ export function Text({
   tone,
   ...rest
 }: Readonly<KitTextProps>): ReactElement {
-  "use no memo";
   return (
     <ChakraText
       {...TEXT_VARIANT[variant]}
@@ -298,6 +294,5 @@ export function Divider({
   style,
   ...data
 }: Readonly<KitDividerProps>): ReactElement {
-  "use no memo";
   return <Separator style={style} {...data} />;
 }

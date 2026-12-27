@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { FacetMap } from "../contracts/query";
+import type { FacetMap, SortLevel } from "../contracts/query";
 import type { TableQueryParams } from "../types";
+import { resetDevWarnings } from "../utils/devWarn";
 import type { InfiniteQueryLike } from "./dataTier";
 import { createQuerySource, type QuerySourceConfig } from "./querySource";
-import type { ServerSourceViewState } from "./serverSource";
+import { createServerSource, type ServerSourceViewState } from "./serverSource";
 
 interface Row {
   id: string;
@@ -25,8 +26,6 @@ function viewStore(overrides: Partial<ServerSourceViewState> = {}) {
       page: 1,
       limit: 2,
       search: "",
-      sortBy: undefined,
-      sortDir: undefined,
       sortLevels: [],
       groupBy: [],
       groupAggregateOverrides: {},
@@ -87,6 +86,47 @@ describe("createQuerySource", () => {
     // An empty search is not sent at all.
     store.set({ search: "" });
     expect(source.params(config, store.view).search).toBeUndefined();
+  });
+
+  it("sends a sort chain in the shape the server source sends it", () => {
+    const sortLevels: SortLevel[] = [
+      { key: "team", dir: "asc" },
+      { key: "age", dir: "desc" },
+    ];
+    const store = viewStore({ sortLevels });
+    const query = createQuerySource<Row, TableQueryParams, Page>();
+    const params = query.params(PAGED, store.view);
+    const server = createServerSource<Row>().update(
+      { rows: [], total: 0, paginationMode: "paged" },
+      store.view
+    );
+    expect(params.sortLevels).toEqual(sortLevels);
+    expect(params.sortLevels).toEqual(server.query.sortLevels);
+  });
+
+  // The object is a query library's cache key, and an endpoint may refuse a
+  // parameter it does not know.
+  it("sends no sort for an unsorted table", () => {
+    const params = createQuerySource<Row, TableQueryParams, Page>().params(
+      PAGED,
+      viewStore().view
+    );
+    expect(params).not.toHaveProperty("sortLevels");
+  });
+
+  it("asks for no counts when no filter needs them", () => {
+    resetDevWarnings();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const store = viewStore();
+    const ask = (supports: { facets: true } | undefined) =>
+      createQuerySource<Row, TableQueryParams, Page>().params(
+        { ...PAGED, supports, facetKeys: [] },
+        store.view
+      );
+    expect(ask(undefined)).not.toHaveProperty("facets");
+    expect(warn).not.toHaveBeenCalled();
+    expect(ask({ facets: true })).not.toHaveProperty("facets");
+    warn.mockRestore();
   });
 
   it("gates capabilities and runs the sanitizer last", () => {
@@ -276,10 +316,8 @@ describe("createQuerySource", () => {
         (source.params(CURSOR, store.view) as Record<string, unknown>).cursor
       ).toBeUndefined();
       source.update({ query: queryOf([{ rows: rowsOf("a"), next: "t2" }]) });
+      // The frame already counts the next page, so nothing is drawn again.
       source.commit();
-      expect(listener).toHaveBeenCalledTimes(1);
-      expect(source.revision()).toBe(1);
-      // The same token again changes nothing.
       source.commit();
       store.set({ page: 2 });
       expect(
@@ -287,22 +325,107 @@ describe("createQuerySource", () => {
       ).toBe("t2");
       source.update({ query: queryOf([{ rows: rowsOf("b"), next: null }]) });
       source.commit();
-      expect(listener).toHaveBeenCalledTimes(1);
+      expect(listener).not.toHaveBeenCalled();
     });
 
-    it("records the same token once", () => {
+    it("counts the pages it can reach when no total is reported", () => {
       const source = createQuerySource<Row, TableQueryParams, Page>();
       const store = viewStore();
-      const listener = vi.fn();
-      source.subscribe(listener);
+      source.params(CURSOR, store.view);
+      const answer = queryOf([{ rows: rowsOf("a"), next: "t2" }]);
+      expect(source.update({ query: answer })).toMatchObject({
+        total: 0,
+        pageCount: 2,
+      });
+      source.commit();
+
+      store.set({ page: 2 });
+      source.params(CURSOR, store.view);
+      const last = queryOf([{ rows: rowsOf("b"), next: null }]);
+      source.update({ query: last });
+      source.commit();
+      expect(store.view.page).toBe(2);
+      expect(source.update({ query: last }).pageCount).toBe(2);
+    });
+
+    it("keeps the count a page reports", () => {
+      const source = createQuerySource<Row, TableQueryParams, Page>();
+      const store = viewStore();
+      source.params(CURSOR, store.view);
+      const frame = source.update({
+        query: queryOf([{ rows: rowsOf("a"), total: 9, next: "t2" }]),
+      });
+      expect(frame.total).toBe(9);
+      expect(frame.pageCount).toBeUndefined();
+    });
+
+    it("does not take the page before, still on screen, for the page asked for", () => {
+      const source = createQuerySource<Row, TableQueryParams, Page>();
+      const store = viewStore();
+      const cursorAt = (page: number) => {
+        store.set({ page });
+        return (source.params(CURSOR, store.view) as Record<string, unknown>)
+          .cursor;
+      };
+      source.params(CURSOR, store.view);
+      const first = queryOf([{ rows: rowsOf("a"), next: "t2" }]);
+      source.update({ query: first });
+      source.commit();
+
+      expect(cursorAt(2)).toBe("t2");
+      // The library keeps the first page while the second loads.
+      source.update({ query: first });
+      source.commit();
+      source.update({ query: queryOf([{ rows: rowsOf("b"), next: "t3" }]) });
+      source.commit();
+      expect(cursorAt(3)).toBe("t3");
+    });
+
+    it("starts over from page 1 when a link restores a page it has no token for", () => {
+      const source = createQuerySource<Row, TableQueryParams, Page>();
+      const store = viewStore({ page: 3 });
+      source.params(CURSOR, store.view);
+      source.update({ query: queryOf([{ rows: rowsOf("a"), next: "t2" }]) });
+      source.commit();
+      expect(store.view.page).toBe(1);
+    });
+
+    it("sends the last token a page handed over", () => {
+      const source = createQuerySource<Row, TableQueryParams, Page>();
+      const store = viewStore();
       source.params(CURSOR, store.view);
       source.update({ query: queryOf([{ rows: rowsOf("a"), next: "t2" }]) });
       source.commit();
       source.update({ query: queryOf([{ rows: rowsOf("a"), next: "t9" }]) });
       source.commit();
-      source.update({ query: queryOf([{ rows: rowsOf("a"), next: "t2" }]) });
-      source.commit();
-      expect(listener).toHaveBeenCalledTimes(3);
+      store.set({ page: 2 });
+      expect(
+        (source.params(CURSOR, store.view) as Record<string, unknown>).cursor
+      ).toBe("t9");
+    });
+
+    it("pages on when the reader returns to a query before the other answers", () => {
+      const source = createQuerySource<Row, TableQueryParams, Page>();
+      const store = viewStore();
+      const first = queryOf([{ rows: rowsOf("a"), next: "t2" }]);
+      const draw = (query: InfiniteQueryLike<Page>) => {
+        source.params(CURSOR, store.view);
+        const frame = source.update({ query });
+        source.commit();
+        return frame;
+      };
+      draw(first);
+      // Another search is asked for and dropped; the first answer stays.
+      store.set({ search: "ada" });
+      draw(first);
+      expect(draw(first).pageCount).toBe(1);
+      store.set({ search: "" });
+      draw(first);
+      expect(draw(first).pageCount).toBe(2);
+      store.set({ page: 2 });
+      expect(
+        (source.params(CURSOR, store.view) as Record<string, unknown>).cursor
+      ).toBe("t2");
     });
 
     it("restarts the trail from page 1 when the query means something else", () => {
@@ -325,7 +448,7 @@ describe("createQuerySource", () => {
       source.update({ query: queryOf(undefined) });
       source.commit();
       expect(store.view.page).toBe(1);
-      expect(listener).toHaveBeenCalledTimes(2);
+      expect(listener).toHaveBeenCalledTimes(1);
       store.set({ page: 2 });
       expect(
         (source.params(CURSOR, store.view) as Record<string, unknown>).cursor

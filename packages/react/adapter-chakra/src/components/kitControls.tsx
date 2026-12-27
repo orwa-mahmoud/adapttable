@@ -20,10 +20,12 @@ import {
   createTreeToggle,
   type EditableCellSlots,
   type FilterHeaderControlProps,
-  filterLabel,
   hasActiveHeaderFilter,
-  restoreFocusSoon,
+  headerFilterLabel,
+  returnFocus,
   type RowMoveMenuSlotProps,
+  useMobileTarget,
+  useOpenForQuestion,
 } from "@adapttable/react/adapter";
 import {
   Button as ChakraButton,
@@ -33,7 +35,7 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 
 import { FiltersIcon, iconForRowEditPart } from "../icons";
 import { AutoFilterForm } from "./AutoFilterForm";
@@ -46,6 +48,7 @@ import {
   Select,
   TextInput,
 } from "./kitPrimitives";
+import { useHostFocus } from "./useHostFocus";
 
 export type {
   AgentApprovalProps,
@@ -91,7 +94,7 @@ export function FilterHeaderTrigger<TRow>(
           type="button"
           size="xs"
           variant={active ? "solid" : "ghost"}
-          aria-label={filterLabel(props.def)}
+          aria-label={headerFilterLabel(props.def, props.labels)}
           data-adapttable-part="filter-header-trigger"
           data-active={active ? "" : undefined}
         >
@@ -102,7 +105,7 @@ export function FilterHeaderTrigger<TRow>(
         <ChakraPopover.Positioner>
           <ChakraPopover.Content
             {...sessionProps}
-            aria-label={filterLabel(props.def)}
+            aria-label={headerFilterLabel(props.def, props.labels)}
             width="max-content"
             minWidth="20rem"
             p={2}
@@ -157,27 +160,38 @@ function RowMoveMenu({
   items,
   confirmation,
 }: Readonly<RowMoveMenuSlotProps>) {
-  const [open, setOpen] = useState(false);
+  const targetStyle = useMobileTarget();
+  const [open, setOpen] = useOpenForQuestion(confirmation);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const hadConfirmationRef = useRef(false);
-  useEffect(() => {
-    const shouldOpen = Boolean(confirmation) && !hadConfirmationRef.current;
-    hadConfirmationRef.current = Boolean(confirmation);
-    if (shouldOpen) setOpen(true);
-  }, [confirmation]);
-  const setMenuOpen = (next: boolean) => {
-    setOpen(next);
-    if (!next) queueMicrotask(() => restoreFocusSoon(triggerRef.current));
+  const hostFocus = useHostFocus();
+  // A question is answered once: the menu that closes on an answer is not
+  // another one.
+  const answeredRef = useRef<object | undefined>(undefined);
+  // A question that comes of the choice keeps the menu open.
+  const leaveWith = (action: () => void) => {
+    setOpen(false);
+    hostFocus.run(action);
+    returnFocus(triggerRef);
   };
-  const finish = (callback: () => void) => {
-    callback();
-    setMenuOpen(false);
+  const finish = (answer: () => void) => {
+    if (answeredRef.current === confirmation) return;
+    answeredRef.current = confirmation;
+    leaveWith(answer);
   };
   return (
     <span data-adapttable-part="row-move-menu">
       <Menu.Root
         open={open}
-        onOpenChange={(event) => setMenuOpen(event.open)}
+        onOpenChange={(event) => {
+          // Closed without an answer, by a press outside: the row stays.
+          if (!event.open && confirmation) {
+            finish(confirmation.onCancel);
+            return;
+          }
+          answeredRef.current = undefined;
+          setOpen(event.open);
+          if (!event.open) returnFocus(triggerRef);
+        }}
         closeOnSelect={false}
         positioning={{ placement: "bottom-start" }}
       >
@@ -187,10 +201,12 @@ function RowMoveMenu({
             type="button"
             size="xs"
             variant="ghost"
+            style={targetStyle}
             aria-label={label}
             aria-haspopup="menu"
             aria-expanded={open}
             data-adapttable-part="row-move-menu-trigger"
+            onFocus={hostFocus.onFocus}
           >
             ⋮
           </ChakraIconButton>
@@ -245,16 +261,24 @@ function RowMoveMenu({
                     key={item.id}
                     value={item.id}
                     disabled={item.disabled}
-                    title={item.disabledReason}
                     data-adapttable-part="row-move-menu-item"
-                    onClick={item.onSelect}
+                    onClick={() => leaveWith(item.onSelect)}
                     onKeyDown={(event) => {
                       if (event.key !== "Enter" && event.key !== " ") return;
                       event.preventDefault();
-                      item.onSelect();
+                      leaveWith(item.onSelect);
                     }}
                   >
-                    {item.label}
+                    {item.disabledReason ? (
+                      <Stack gap="0" align="flex-start">
+                        <Text as="span">{item.label}</Text>
+                        <Text as="span" fontSize="xs" color="fg.muted">
+                          {item.disabledReason}
+                        </Text>
+                      </Stack>
+                    ) : (
+                      item.label
+                    )}
                   </Menu.Item>
                 ))
               )}

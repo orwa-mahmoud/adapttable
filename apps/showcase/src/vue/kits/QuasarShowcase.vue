@@ -1,15 +1,25 @@
 <script setup lang="ts">
 import { DataTable } from "@adapttable/quasar";
+import { cards } from "@adapttable/quasar/cards";
 import { columnMenu } from "@adapttable/quasar/column-menu";
 import { densityChooser } from "@adapttable/quasar/density";
 import { fullscreen } from "@adapttable/quasar/fullscreen";
+import { search } from "@adapttable/quasar/search";
 import { selection } from "@adapttable/quasar/selection";
+import { urlState } from "@adapttable/quasar/url-state";
 import { QBadge, QBtn } from "quasar";
 import { h } from "vue";
 
 import type { Order } from "../workspace/data";
 import KitShowcase from "./KitShowcase.vue";
-const features = [columnMenu(), densityChooser(), fullscreen()];
+const features = [
+  urlState({ key: "kit-quasar-orders" }),
+  search(),
+  cards(),
+  columnMenu(),
+  densityChooser(),
+  fullscreen(),
+];
 const statusType = {
   Review: "amber-9",
   Ready: "positive",

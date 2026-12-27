@@ -5,6 +5,7 @@ import {
   type CommandPaletteItemProps,
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
+  OVERLAY_LAYER,
 } from "@adapttable/react/adapter";
 import { Dialog, InputBase, ListItemButton, Typography } from "@mui/material";
 
@@ -33,6 +34,8 @@ function Surface({
       disableEnforceFocus
       fullWidth
       maxWidth="sm"
+      // The shortcut opens it over an open filters card too.
+      sx={{ zIndex: OVERLAY_LAYER.modal }}
       className={className}
       data-adapttable-part="command-palette"
       // The name goes on the PAPER, not on `Dialog`: MUI spreads unrecognised

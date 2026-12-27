@@ -3,15 +3,17 @@ import {
   createRowActionButtons,
   type KitRowActionMenuProps,
   type KitRowActionProps,
+  returnFocus,
 } from "@adapttable/react/adapter";
 import {
   ActionIcon,
   Button,
   Group,
   Menu as MantineMenu,
+  Text,
   Tooltip,
 } from "@mantine/core";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
 
@@ -20,7 +22,13 @@ const targetOf = (size: number | undefined) => ({
   minHeight: size,
 });
 
-/** One action: a glyph named in a tooltip, or a compact caption. */
+const REASON_ANCHOR = { display: "inline-flex" } as const;
+
+/**
+ * One action: a glyph named in a tooltip, or a compact caption. A blocked one
+ * says why in the tooltip, which opens over the box around it: a disabled
+ * button takes no pointer.
+ */
 function Action({
   label,
   icon,
@@ -30,42 +38,38 @@ function Action({
   minTargetSize,
   onClick,
 }: Readonly<KitRowActionProps>) {
-  "use no memo";
-  if (!icon) {
-    return (
-      <Button
-        variant="subtle"
-        color={color}
-        size="compact-sm"
-        disabled={disabled}
-        style={targetOf(minTargetSize)}
-        data-adapttable-part="action-button"
-        onClick={onClick}
-      >
-        {label}
-      </Button>
-    );
-  }
+  const shared = {
+    variant: "subtle",
+    color,
+    disabled,
+    "aria-description": reason,
+    style: targetOf(minTargetSize),
+    "data-adapttable-part": "action-button",
+    onClick,
+  } as const;
+  const button = icon ? (
+    <ActionIcon {...shared} size="sm" aria-label={label}>
+      {icon}
+    </ActionIcon>
+  ) : (
+    <Button {...shared} size="compact-sm">
+      {label}
+    </Button>
+  );
+  const tip = reason ?? (icon ? label : undefined);
+  if (tip === undefined) return button;
   return (
-    <Tooltip label={reason ?? label} withArrow openDelay={200}>
-      <ActionIcon
-        variant="subtle"
-        color={color}
-        size="sm"
-        disabled={disabled}
-        aria-label={label}
-        style={targetOf(minTargetSize)}
-        data-adapttable-part="action-button"
-        onClick={onClick}
-      >
-        {icon}
-      </ActionIcon>
+    <Tooltip label={tip} withArrow openDelay={200}>
+      {reason === undefined ? (
+        button
+      ) : (
+        <span style={REASON_ANCHOR}>{button}</span>
+      )}
     </Tooltip>
   );
 }
 
 function Strip({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return (
     <Group gap={4} justify="flex-end" wrap="nowrap">
       {children}
@@ -73,16 +77,32 @@ function Strip({ children }: Readonly<{ children: ReactNode }>) {
   );
 }
 
+const MENU_SELECTOR = '[data-adapttable-part="row-actions-menu"]';
+
 function Menu({
   label,
   minTargetSize,
   items,
 }: Readonly<KitRowActionMenuProps>) {
-  "use no memo";
+  const triggerRef = useRef<HTMLButtonElement>(null);
   return (
-    <MantineMenu withinPortal position="bottom-end" shadow="sm">
+    <MantineMenu
+      withinPortal
+      position="bottom-end"
+      shadow="sm"
+      // Mantine would take the focus back from what an action opened.
+      returnFocus={false}
+      onClose={() => {
+        // The menu goes with the focus in it: the button takes it back.
+        if (document.activeElement?.closest(MENU_SELECTOR)) {
+          triggerRef.current?.focus();
+        }
+        returnFocus(triggerRef);
+      }}
+    >
       <MantineMenu.Target>
         <ActionIcon
+          ref={triggerRef}
           variant="subtle"
           size="sm"
           aria-label={label}
@@ -109,6 +129,11 @@ function Menu({
             onClick={item.onSelect}
           >
             {item.label}
+            {item.reason ? (
+              <Text component="span" display="block" size="xs" c="dimmed">
+                {item.reason}
+              </Text>
+            ) : null}
           </MantineMenu.Item>
         ))}
       </MantineMenu.Dropdown>

@@ -3,7 +3,9 @@
  * dialog when the move policy asks for one.
  */
 import {
-  restoreFocusSoon,
+  AdaptMenuKeys,
+  AdaptPanelFocus,
+  injectRowMoveMenuSession,
   type RowMoveMenuSlotProps,
 } from "@adapttable/angular/adapter";
 import { ɵinjectBootstrapOverlayContainer as injectBootstrapOverlayContainer } from "@adapttable/ngx-bootstrap";
@@ -11,7 +13,6 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  effect,
   type ElementRef,
   input,
   signal,
@@ -45,6 +46,8 @@ const REORDER_BUTTON = {
 @Component({
   selector: "adapt-row-move-menu",
   imports: [
+    AdaptMenuKeys,
+    AdaptPanelFocus,
     BsDropdownDirective,
     BsDropdownMenuDirective,
     BsDropdownToggleDirective,
@@ -60,6 +63,7 @@ const REORDER_BUTTON = {
       [autoClose]="true"
       [insideClick]="true"
       #details="bs-dropdown"
+      (isOpenChange)="session.openChanged($event)"
       [isOpen]="ready() && p.confirmation !== undefined"
       data-adapttable-part="row-move-menu"
       style="display: inline-block; position: relative"
@@ -81,12 +85,16 @@ const REORDER_BUTTON = {
         (keydown.escape)="
           $event.preventDefault();
           $event.stopPropagation();
-          p.confirmation ? finish(p.confirmation.onCancel) : details.hide();
+          p.confirmation
+            ? session.finish(p.confirmation.onCancel)
+            : details.hide();
           trigger.focus()
         "
-        role="menu"
-        [attr.aria-label]="p.label"
+        [attr.role]="p.confirmation ? null : 'menu'"
+        [attr.aria-label]="p.confirmation ? null : p.label"
         data-adapttable-part="row-move-menu-content"
+        adaptMenuKeys
+        adaptPanelFocus
         style="min-width: 12rem; padding: 0.5rem"
       >
         @if (p.confirmation; as confirmation) {
@@ -100,14 +108,15 @@ const REORDER_BUTTON = {
             <button
               class="btn btn-outline-secondary btn-sm"
               type="button"
-              (click)="finish(confirmation.onConfirm)"
+              (click)="session.finish(confirmation.onConfirm)"
             >
               {{ confirmation.confirmLabel }}
             </button>
             <button
+              adaptPanelFocus
               class="btn btn-outline-secondary btn-sm"
               type="button"
-              (click)="finish(confirmation.onCancel)"
+              (click)="session.finish(confirmation.onCancel)"
             >
               {{ confirmation.cancelLabel }}
             </button>
@@ -122,7 +131,7 @@ const REORDER_BUTTON = {
               [attr.title]="item.disabledReason ?? null"
               data-adapttable-part="row-move-menu-item"
               style="display: block; width: 100%; min-height: 2.75rem; text-align: start"
-              (click)="item.onSelect()"
+              (click)="session.select(item.onSelect)"
             >
               {{ item.label }}
             </button>
@@ -147,29 +156,16 @@ export class AdaptRowMoveMenu {
   private readonly details = viewChild(BsDropdownDirective);
   private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
 
+  /** One answer to a question, however the menu closes. */
+  protected readonly session = injectRowMoveMenuSession({
+    props: this.props,
+    close: () => {
+      this.details()?.hide();
+    },
+    trigger: () => this.trigger()?.nativeElement,
+  });
+
   constructor() {
     afterNextRender(() => this.ready.set(true));
-    effect((onCleanup) => {
-      const confirmation = this.props().confirmation;
-      if (!confirmation) return;
-      const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key !== "Escape") return;
-        event.preventDefault();
-        this.finish(confirmation.onCancel);
-      };
-      document.addEventListener("keydown", onKeyDown);
-      onCleanup(() => {
-        document.removeEventListener("keydown", onKeyDown);
-      });
-    });
-  }
-
-  protected finish(action: () => void): void {
-    action();
-    this.details()?.hide();
-    const trigger = this.trigger()?.nativeElement ?? null;
-    queueMicrotask(() => {
-      restoreFocusSoon(trigger);
-    });
   }
 }

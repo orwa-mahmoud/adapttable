@@ -38,108 +38,26 @@
       @if (toolbarStart(); as start) {
         <ng-container [ngTemplateOutlet]="start" />
       }
-      @if (searchable()) {
-        <div data-adapttable-part="search-field">
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <span
-              matPrefix
-              data-adapttable-part="search-icon"
-              style="display: inline-flex; padding-inline: 12px 8px"
-            >
-              <svg [adaptIcon]="searchIcon"></svg> </span
-            ><input
-              [attr.aria-label]="v.table.labels().search"
-              matInput
-              data-adapttable-part="search"
-              [adaptAttrs]="v.table.searchInputAttrs()"
-          /></mat-form-field>
-        </div>
+      @if (searchable() && v.search; as field) {
+        <ng-container
+          [ngComponentOutlet]="field.control"
+          [ngComponentOutletInputs]="{ view: v }"
+        />
       }
-      @if (v.sortSelect().length > 0) {
-        <label>
-          {{ v.table.labels().sortBy }}
-          <mat-form-field appearance="outline" subscriptSizing="dynamic"
-            ><select
-              matNativeControl
-              class="adapt-material-sort-select"
-              [attr.aria-label]="v.table.labels().sortBy"
-              [value]="v.table.sortBy() ?? ''"
-              (change)="sortBy($event)"
-            >
-              <option value="">—</option>
-              @for (option of v.sortSelect(); track option.value) {
-                <option [value]="option.value">{{ option.label }}</option>
-              }
-            </select></mat-form-field
-          >
-        </label>
-        @if (v.table.isMobile()) {
-          <button
-            mat-stroked-button
-            type="button"
-            data-adapttable-part="sort-direction"
-            [disabled]="!v.table.sortBy()"
-            [attr.aria-label]="
-              v.table.sortDir() === 'desc'
-                ? v.table.labels().sortAscending
-                : v.table.labels().sortDescending
-            "
-            (click)="sortDirection()"
-          >
-            {{
-              v.table.sortDir() === "desc"
-                ? v.table.labels().sortDescending
-                : v.table.labels().sortAscending
-            }}
-          </button>
-        }
+      @if (v.cards; as cards) {
+        <ng-container
+          [ngComponentOutlet]="cards.sortChoice"
+          [ngComponentOutletInputs]="{ view: v }"
+        />
       }
       @if (toolbar(); as content) {
         <ng-container [ngTemplateOutlet]="content" />
       }
-      @if (v.filters; as f) {
-        <ng-template #filtersTrigger>
-          <button
-            mat-button
-            type="button"
-            class="adapt-material-filters-button"
-            style="flex-shrink: 0; white-space: nowrap"
-            [attr.aria-expanded]="f.mode === 'popover' ? f.open() : null"
-            [attr.data-active]="f.open() ? '' : null"
-            (pointerdown)="f.pointerDown()"
-            data-adapttable-part="filters-button"
-            (click)="f.click()"
-          >
-            <span
-              class="adapt-material-filters-icon"
-              style="display: inline-flex"
-              ><svg [adaptIcon]="filtersIcon"></svg
-            ></span>
-            {{ v.table.labels().filters }}
-            @if (f.count() > 0) {
-              <span class="adapt-material-filters-count">{{ f.count() }}</span>
-            }
-          </button>
-        </ng-template>
-        <ng-template #filtersForm>
-          <ng-container
-            [adaptSlot]="filterSlots.form"
-            [adaptSlotProps]="f.form()"
-            [adaptSlotTable]="v.table"
-          />
-        </ng-template>
-        @if (f.button) {
-          @if (f.mode === "popover") {
-            <ng-container
-              [adaptSlot]="filterSlots.popover"
-              [adaptSlotProps]="f.overlay()"
-              [adaptSlotTable]="v.table"
-            />
-          } @else {
-            <ng-container [ngTemplateOutlet]="filtersTrigger" />
-          }
-        }
-      }
+      <ng-container
+        [adaptSlot]="filterSlots.control"
+        [adaptSlotProps]="{ view: v }"
+        [adaptSlotTable]="v.table"
+      />
       <ng-container
         [adaptSlot]="toolbarExtrasSlot"
         [adaptSlotProps]="v.toolbarEntry()"
@@ -210,10 +128,19 @@
     }
 
     @if (v.table.isRefreshing()) {
-      <progress
-        [attr.aria-label]="v.table.labels().loading"
-        class="adapt-material-refresh-indicator"
-      ></progress>
+      @if (refreshBar(); as bar) {
+        <ng-container
+          [ngComponentOutlet]="bar"
+          [ngComponentOutletInputs]="{ label: v.table.labels().loading }"
+        />
+      } @else {
+        <progress
+          [attr.aria-label]="v.table.labels().loading"
+          class="adapt-material-refresh-indicator"
+          data-adapttable-part="refresh-indicator"
+          style="display: block; inline-size: 100%; block-size: 4px"
+        ></progress>
+      }
     }
 
     <ng-template #featureSidePanel>
@@ -225,58 +152,95 @@
         />
       }
     </ng-template>
-    <adapt-table-region [panel]="dockedPanel()" [side]="dockedSide()">
+    <adapt-table-region
+      [panel]="dockedPanel()"
+      [side]="dockedSide()"
+      [reserved]="hasSidePanel()"
+    >
       @if (v.table.errorState(); as failure) {
-        <adapt-error-state
-          [error]="failure.error"
-          [labels]="v.table.labels()"
-          [retry]="failure.retry"
-        />
+        @if (errorView(); as template) {
+          <ng-container
+            [ngTemplateOutlet]="template"
+            [ngTemplateOutletContext]="{
+              $implicit: failure.error,
+              retry: failure.retry,
+              retrying: failure.retrying,
+            }"
+          />
+        } @else {
+          <adapt-error-state
+            [error]="failure.error"
+            [labels]="v.table.labels()"
+            [retry]="failure.retry"
+            [retrying]="failure.retrying"
+          />
+        }
       } @else {
+        @if (v.table.bodyRegion() === "desktop" || emptyUnderHeader()) {
+          <adapt-desktop-table
+            #desktopSurface
+            [view]="v"
+            [rowKey]="rowKey()"
+            [maxHeight]="maxHeight()"
+          />
+        }
         @switch (v.table.bodyRegion()) {
           @case ("skeleton") {
-            <adapt-table-skeleton
-              [rows]="skeletonRows() ?? v.table.source().limit"
-              [columns]="v.table.columns().length"
-              [variant]="v.table.isMobile() ? 'cards' : 'table'"
-              [labels]="v.table.labels()"
-              [hasActions]="v.showActions()"
-            />
+            @if (loadingView(); as template) {
+              <ng-container [ngTemplateOutlet]="template" />
+            } @else {
+              <adapt-table-skeleton
+                [rows]="skeletonRows() ?? v.table.source().limit"
+                [columns]="v.table.columns().length"
+                [variant]="v.table.isMobile() ? 'cards' : 'table'"
+                [labels]="v.table.labels()"
+                [hasActions]="v.showActions()"
+                [hasHeader]="!emptyUnderHeader()"
+              />
+            }
           }
           @case ("empty") {
-            <output data-adapttable-part="empty">
-              {{
-                noResults()
-                  ? v.table.labels().noResults
-                  : v.table.labels().noData
-              }}
-              @if (noResults()) {
-                <button
-                  mat-button
-                  type="button"
-                  class="adapt-material-empty-clear"
-                  (click)="v.table.clearSearchAndFilters()"
-                >
-                  {{ v.table.labels().clearAll }}
-                </button>
-              }
-            </output>
+            @if (emptyView(); as template) {
+              <ng-container
+                [ngTemplateOutlet]="template"
+                [ngTemplateOutletContext]="{
+                  $implicit: noResults(),
+                  clear: v.table.clearSearchAndFilters,
+                }"
+              />
+            } @else {
+              <output data-adapttable-part="empty">
+                {{
+                  noResults()
+                    ? v.table.labels().noResults
+                    : v.table.labels().noData
+                }}
+                @if (noResults()) {
+                  <button
+                    mat-button
+                    type="button"
+                    class="adapt-material-empty-clear"
+                    data-adapttable-part="empty-clear"
+                    (click)="v.table.clearSearchAndFilters()"
+                  >
+                    {{ v.table.labels().clearAll }}
+                  </button>
+                }
+              </output>
+            }
           }
           @case ("mobile") {
-            <adapt-mobile-cards
-              #mobileSurface
-              [view]="v"
-              [rowKey]="rowKey()"
-              [maxHeight]="maxHeight()"
-            />
-          }
-          @case ("desktop") {
-            <adapt-desktop-table
-              #desktopSurface
-              [view]="v"
-              [rowKey]="rowKey()"
-              [maxHeight]="maxHeight()"
-            />
+            @if (v.cards; as cards) {
+              <ng-container
+                #mobileSurface="ngComponentOutlet"
+                [ngComponentOutlet]="cards.list"
+                [ngComponentOutletInputs]="{
+                  view: v,
+                  rowKey: rowKey(),
+                  maxHeight: maxHeight(),
+                }"
+              />
+            }
           }
         }
       }
@@ -285,15 +249,23 @@
     @if (v.table.canLoadMore()) {
       <div
         class="adapt-material-load-more"
+        data-adapttable-part="load-more"
         [adaptAttrs]="v.table.loadMoreAttrs()"
       >
         <button
           mat-button
           class="adapt-material-load-more-button"
+          data-adapttable-part="load-more-button"
           [adaptAttrs]="v.table.loadMoreButtonAttrs()"
         >
           {{ v.table.labels().loadMore }}
         </button>
+      </div>
+    }
+
+    @if (tableFooter(); as footer) {
+      <div data-adapttable-part="table-footer">
+        <ng-container [ngTemplateOutlet]="footer" />
       </div>
     }
 
@@ -303,12 +275,6 @@
         [labels]="v.table.labels()"
         [dir]="v.table.dir()"
       />
-    }
-
-    @if (tableFooter(); as footer) {
-      <div data-adapttable-part="table-footer">
-        <ng-container [ngTemplateOutlet]="footer" />
-      </div>
     }
 
     @if (assistant(); as props) {

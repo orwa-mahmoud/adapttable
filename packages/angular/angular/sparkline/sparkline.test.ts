@@ -6,6 +6,7 @@ import { TestBed } from "@angular/core/testing";
 import { describe, expect, it } from "vitest";
 
 import { AdaptCell } from "../src/cell";
+import { flattenColumns } from "../src/columnDef";
 import {
   AdaptSparkline,
   finiteSparklineValues,
@@ -141,6 +142,26 @@ class CellHost {
   row: Row = { id: "a", history: [1, 4, 2] };
 }
 
+@Component({
+  imports: [AdaptCell],
+  template: `<td [adaptCell]="column" [adaptCellRow]="row"></td>`,
+})
+class TableColumnHost {
+  // The column as a table hands it to a cell: a copy of the declared one.
+  readonly column = flattenColumns<Row>([
+    sparklineColumn<Row>({
+      key: "trend",
+      values: (row) => row.history,
+      kind: "area",
+      width: 100,
+      height: 32,
+      color: "red",
+      label: (values) => `${String(values.length)} days`,
+    }),
+  ]).leaves[0]!;
+  readonly row: Row = { id: "a", history: [4, 9, 6] };
+}
+
 describe("sparklineColumn", () => {
   const column = sparklineColumn<Row>({
     key: "trend",
@@ -181,5 +202,17 @@ describe("sparklineColumn", () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(chart()?.getAttribute("aria-label")).toBe("z:2");
+  });
+
+  it("draws a table's column the way it was declared", async () => {
+    const fixture = TestBed.createComponent(TableColumnHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const drawn = chart();
+    expect(drawn?.getAttribute("data-kind")).toBe("area");
+    expect(drawn?.getAttribute("width")).toBe("100");
+    expect(drawn?.getAttribute("height")).toBe("32");
+    expect(drawn?.getAttribute("aria-label")).toBe("3 days");
+    expect(drawn?.querySelector("path")?.getAttribute("fill")).toBe("red");
   });
 });

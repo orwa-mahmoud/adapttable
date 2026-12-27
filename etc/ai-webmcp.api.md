@@ -6,6 +6,9 @@
 
 import { ActionAiOptions } from '@adapttable/core';
 import { ApprovalPresentation } from '@adapttable/core';
+import { ExtraFilters } from '@adapttable/core';
+import { QueryCondition } from '@adapttable/core';
+import { SortLevel } from '@adapttable/core';
 import { TableSourceCapabilities } from '@adapttable/core';
 
 // @public
@@ -41,6 +44,7 @@ export interface AgentAggregationsPatch {
 export interface AgentApply {
     addRows?(rows: readonly Record<string, unknown>[]): unknown;
     applyView?(viewId: string): void;
+    conditionToExtra?(condition: QueryCondition): ExtraFilters | undefined;
     deleteRows?(keys: readonly string[]): unknown;
     editCells?(edits: readonly AgentCellEdit[]): unknown;
     hideColumn?(key: string, hidden: boolean): void;
@@ -59,7 +63,7 @@ export interface AgentApply {
     setPage?(page: number): void;
     setSearch?(search: string): void;
     setSelection?(ids: readonly string[] | undefined): void;
-    setSort?(key: string | undefined, dir?: "asc" | "desc"): void;
+    setSortLevels?(levels: readonly SortLevel[]): void;
     stageCells?(edits: readonly AgentCellEdit[]): unknown;
 }
 
@@ -220,8 +224,7 @@ export interface AgentObservation {
     readonly readMax?: number;
     readonly rowAddressScope: RowAddressScope;
     readonly search: string;
-    readonly sortBy?: string;
-    readonly sortDir?: "asc" | "desc";
+    readonly sortLevels?: readonly SortLevel[];
     readonly source: TableSourceCapabilities;
     readonly tableId: string;
     readonly viewRevision: number;

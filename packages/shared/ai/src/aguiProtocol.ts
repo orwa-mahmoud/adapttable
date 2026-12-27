@@ -19,14 +19,15 @@ import type {
 } from "./assistantContracts";
 import type { AssistantReceiptSubject } from "./assistantReceipts";
 import { errorMessage } from "./errorMessage";
+import { backendWorded, technical } from "./technicalError";
 import { type TurnRevision } from "./turnRevision";
 import type {
   AgentSession,
   ApprovalResult,
   ApprovalSubject,
   ExecuteResult,
-  WriteProposal,
 } from "./types";
+import { proposalsOf } from "./writeProposals";
 
 /** A run that did not behave like AG-UI. @public */
 export class AgUiProtocolError extends Error {
@@ -36,6 +37,7 @@ export class AgUiProtocolError extends Error {
     super(message);
     this.name = "AgUiProtocolError";
     this.code = code;
+    technical(this);
   }
 }
 
@@ -151,12 +153,10 @@ export function callKey(
  * way rather than an empty message.
  */
 export function runFailure(event: AgUiEvent): AgUiProtocolError {
-  return new AgUiProtocolError(
-    typeof event.code === "string" ? event.code : "run-error",
-    typeof event.message === "string"
-      ? event.message
-      : "the run failed without saying why"
-  );
+  const code = typeof event.code === "string" ? event.code : "run-error";
+  return typeof event.message === "string" && event.message !== ""
+    ? backendWorded(new AgUiProtocolError(code, event.message))
+    : new AgUiProtocolError(code, "the run failed without saying why");
 }
 
 /** The name a call was started with, or a refusal naming the call. */
@@ -194,31 +194,6 @@ export function parseArgs(text: string): unknown {
       `tool call arguments were not JSON: ${errorMessage(cause)}`
     );
   }
-}
-
-/**
- * The rows an interrupt enumerated, kept only where they are addressable.
- *
- * A proposal without a `rowKey` is not a row anyone can decide about, and
- * passing it on as one would put a control in front of the reader that
- * settles nothing.
- */
-function proposalsOf(payload: unknown): readonly WriteProposal[] | undefined {
-  if (!isRecord(payload)) return undefined;
-  const proposals = payload.proposals;
-  if (!Array.isArray(proposals)) return undefined;
-  const rows = proposals.flatMap((entry): WriteProposal[] => {
-    if (!isRecord(entry) || typeof entry.rowKey !== "string") return [];
-    return [
-      {
-        rowKey: entry.rowKey,
-        ...(typeof entry.column === "string" ? { column: entry.column } : {}),
-        ...("before" in entry ? { before: entry.before } : {}),
-        ...("after" in entry ? { after: entry.after } : {}),
-      },
-    ];
-  });
-  return rows.length > 0 ? rows : undefined;
 }
 
 /**

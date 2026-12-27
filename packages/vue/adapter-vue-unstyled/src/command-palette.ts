@@ -1,7 +1,7 @@
 import { type StaticTableFeature } from "@adapttable/vue";
 import {
   COMMAND_PALETTE_CONTROL,
-  CommandPaletteChrome,
+  createKitCommandPalette,
   extendFeature,
   slotRender,
 } from "@adapttable/vue/adapter";
@@ -12,33 +12,20 @@ import {
   nativeActionButton,
   nativePaletteSlots,
 } from "./actions/nativeControls";
+const NativeCommandPalette = /* @__PURE__ */ createKitCommandPalette(
+  "NativeCommandPalette",
+  {
+    useSlots: (props) => nativePaletteSlots(() => props.classNames ?? {}),
+    button: (attrs, label) => nativeActionButton({ attrs, label }),
+  }
+);
 export function commandPalette(
   options: Parameters<typeof bindingCommandPalette>[0] = true
 ): StaticTableFeature {
   return extendFeature(bindingCommandPalette(options), [
-    slotRender(COMMAND_PALETTE_CONTROL, (props) => [
-      props.model.button
-        ? nativeActionButton({
-            label: props.labels.commandPalette,
-            attrs: {
-              type: "button",
-              "data-adapttable-part": "command-palette-button",
-              "aria-haspopup": "dialog",
-              "aria-expanded": props.model.open,
-              class: props.classNames?.commandPaletteButton,
-              onClick: props.model.show,
-            },
-          })
-        : null,
-      h(CommandPaletteChrome, {
-        commands: props.model.commands,
-        open: props.model.open,
-        onClose: props.model.close,
-        labels: props.labels,
-        className: props.classNames?.commandPalette,
-        slots: nativePaletteSlots(props.classNames),
-      }),
-    ]),
+    slotRender(COMMAND_PALETTE_CONTROL, (props) =>
+      h(NativeCommandPalette, props)
+    ),
   ]);
 }
 export type { CommandPaletteOptions } from "@adapttable/vue/features";

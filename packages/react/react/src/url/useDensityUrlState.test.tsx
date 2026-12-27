@@ -184,6 +184,16 @@ describe("useDensityUrlState", () => {
     expect(urlAdapter.search).toContain("density=comfortable");
   });
 
+  it("reads the page's own address when it is given no adapter", () => {
+    window.history.replaceState(null, "", "/?density=compact");
+    try {
+      const { result } = renderHook(() => useDensityUrlState());
+      expect(result.current.density).toBe("compact");
+    } finally {
+      window.history.replaceState(null, "", "/");
+    }
+  });
+
   it("keeps other parameters intact", () => {
     const urlAdapter = memoryAdapter("sort=name&page=2");
     const { result } = renderHook(() => useDensityUrlState({ urlAdapter }));

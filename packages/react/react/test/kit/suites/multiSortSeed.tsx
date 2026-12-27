@@ -71,6 +71,21 @@ export function multiSortSeedTests(
         );
       });
 
+      it("keeps the level's space on the caption's side in either direction", () => {
+        table();
+        fireEvent.click(sortButton("Name"));
+        fireEvent.click(sortButton("Salary"), { shiftKey: true });
+
+        const marks = document.querySelectorAll<HTMLElement>(
+          '[data-adapttable-part="sort-index"]'
+        );
+        expect(marks).toHaveLength(2);
+        for (const mark of marks) {
+          const space = getComputedStyle(mark);
+          expect(space.marginLeft).toBe(space.marginRight);
+        }
+      });
+
       it("shift-Enter chains the same way", () => {
         const adapter = table();
         fireEvent.click(sortButton("Name"));

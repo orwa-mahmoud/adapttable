@@ -2,19 +2,19 @@
 import type { TableAssistantProps } from "@adapttable/angular";
 import {
   accentTableAssistantProps,
+  AdaptAssistantBadge,
   AdaptAssistantContent,
+  AdaptAssistantPanel,
   AdaptTableAssistantChrome,
   assistantSelectValue,
   assistantTextareaValue,
   closeDialogOnEscape,
   createAdapterTableAssistantFeature,
-  type TableAssistantBadgeProps,
   tableAssistantButtonInlineStyle,
   type TableAssistantButtonProps,
   type TableAssistantComposerProps,
   type TableAssistantLanguageChipProps,
   type TableAssistantMenuProps,
-  type TableAssistantPanelProps,
   type TableAssistantSheetProps,
   type TableAssistantSlots,
   type TableAssistantWindowProps,
@@ -32,6 +32,11 @@ import {
   input,
   viewChild,
 } from "@angular/core";
+
+export {
+  AdaptAssistantBadge,
+  AdaptAssistantPanel,
+} from "@adapttable/angular/adapter";
 
 /** Every assistant action is a native button with an accessible name. @public */
 @Component({
@@ -96,40 +101,6 @@ export class AdaptAssistantInput {
   }
 }
 
-/** Native connection badge. @public */
-@Component({
-  selector: "adapt-assistant-badge",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: "display: contents" },
-  template: `<span
-    [attr.data-adapttable-part]="props().part"
-    [attr.data-tone]="props().tone"
-    [class]="props().className"
-    >{{ props().label }}</span
-  >`,
-})
-export class AdaptAssistantBadge {
-  readonly props = input.required<TableAssistantBadgeProps>();
-}
-
-/** The in-flow conversation surface. @public */
-@Component({
-  selector: "adapt-assistant-panel",
-  imports: [NgTemplateOutlet],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: "display: contents" },
-  template: `<section
-    [attr.aria-label]="props().label"
-    [attr.data-adapttable-part]="props().part"
-    [class]="props().className"
-  >
-    <ng-container [ngTemplateOutlet]="props().children" />
-  </section>`,
-})
-export class AdaptAssistantPanel {
-  readonly props = input.required<TableAssistantPanelProps>();
-}
-
 /** CDK modal with a blocking backdrop, focus capture and restoration. @public */
 @Component({
   selector: "adapt-assistant-sheet",
@@ -157,7 +128,7 @@ export class AdaptAssistantPanel {
         [cdkTrapFocusAutoCapture]="true"
         class="adapt-cdk-surface"
         [attr.aria-label]="props().label"
-        [dir]="props().dir ?? 'ltr'"
+        [dir]="props().dir ?? inheritedDirection.valueSignal()"
         [attr.data-adapttable-part]="props().part"
         style="inline-size: min(420px, calc(100vw - 16px)); block-size: 80dvh; max-block-size: 80dvh; min-block-size: 0; box-sizing: border-box"
         [class]="props().className"
@@ -167,6 +138,7 @@ export class AdaptAssistantPanel {
     </ng-template>`,
 })
 export class AdaptAssistantSheet {
+  protected readonly inheritedDirection = inject(Directionality);
   readonly props = input.required<TableAssistantSheetProps>();
   protected readonly scrollStrategy = inject(Overlay).scrollStrategies.block();
   protected keydown(event: KeyboardEvent): void {
@@ -296,7 +268,7 @@ export class AdaptAssistantMenu {
   }
   protected select(id: string): void {
     if (this.props().disabled) return;
-    this.popover().close();
+    this.popover().closeOntoTrigger();
     this.props().onSelect(id);
   }
 }

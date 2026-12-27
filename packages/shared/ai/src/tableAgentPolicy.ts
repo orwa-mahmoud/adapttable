@@ -23,7 +23,9 @@ import { agentFiltersFromDefs } from "./filterCatalog";
 import { type TableAgentColumnPatch } from "./liveTable";
 import {
   aggregationInputs,
+  cellHides,
   findRow,
+  heldValue,
   type TableAgentRuntimeOptions,
 } from "./tableAgentObservation";
 import type {
@@ -84,8 +86,7 @@ export function viewInputsFromRuntime(
       ...(query?.page === undefined ? {} : { page: query.page }),
       ...(query?.limit === undefined ? {} : { limit: query.limit }),
       ...(query?.search === undefined ? {} : { search: query.search }),
-      ...(query?.sortBy ? { sortBy: query.sortBy } : {}),
-      ...(query?.sortDir ? { sortDir: query.sortDir } : {}),
+      ...(query?.sortLevels?.length ? { sortLevels: query.sortLevels } : {}),
       ...(view?.groupingState?.groupBy.length
         ? { groupBy: view.groupingState.groupBy }
         : {}),
@@ -217,7 +218,13 @@ export function readerResolver(
         ? view.rowLabel(row)
         : undefined;
     },
-    cellValue: (rowKey, column) => recordFor(rowKey)?.[column],
+    // A cell the column leaves empty has no value to show here either.
+    cellValue: (rowKey, column) => {
+      const row = findRow(runtime, rowKey);
+      return row === undefined || cellHides(runtime)(column, row)
+        ? undefined
+        : heldValue(row, column);
+    },
     cellText: (rowKey, column, value) => {
       const definition = runtime
         .view()
@@ -251,7 +258,7 @@ export const BINDING_VIEW_MUTATIONS: ReadonlySet<string> = new Set([
   "setPage",
   "setLimit",
   "setSearch",
-  "setSort",
+  "setSortLevels",
   "setFilters",
   "setGroupBy",
   "setAggregations",

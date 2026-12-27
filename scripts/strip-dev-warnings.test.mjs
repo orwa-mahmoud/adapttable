@@ -4,6 +4,7 @@ import { it } from "node:test";
 import { originalPositionFor, TraceMap } from "@jridgewell/trace-mapping";
 import { Rolldown } from "tsdown";
 
+import { isDevelopmentOnly } from "./dev-build.mjs";
 import { stripDevWarnings } from "./strip-dev-warnings.mjs";
 
 const WARN = `export function devWarn(message) { console.warn(message); }`;
@@ -70,6 +71,84 @@ it("fails when a module it reads has nothing to drop, so no warning ships unnoti
     bundle(`export const value = 1;`),
     /no devWarn\(\) statement was dropped/
   );
+});
+
+it("drops the calls of a function that only warns, and the function with them", async () => {
+  const sources = {
+    "/virtual/entry.ts": `
+      import { devWarn } from "./warn";
+      declare function subscribe(run: () => void): void;
+      function useSizeWarning(size: number): void {
+        subscribe(() => {
+          if (size > 9) devWarn("too large");
+        });
+      }
+      export function draw(size: number): number {
+        useSizeWarning(size);
+        return size * 2;
+      }
+    `,
+    "/virtual/warn.ts": WARN,
+  };
+  const build = await Rolldown.rolldown({
+    input: "/virtual/entry.ts",
+    plugins: [
+      {
+        name: "sources",
+        resolveId: (id) => sourceId(id, sources),
+        load: (id) => sources[id] ?? null,
+      },
+      stripDevWarnings({
+        callee: isDevelopmentOnly,
+        include: (id) => id === "/virtual/entry.ts",
+      }),
+    ],
+  });
+  const { output } = await build.generate({ format: "esm" });
+  const { code } = output[0];
+  assert.doesNotMatch(code, /too large|useSizeWarning|subscribe/);
+  assert.match(code, /size \* 2/);
+});
+
+it("drops a watcher made for a warning whole, with the warning inside it", async () => {
+  const sources = {
+    "/virtual/entry.ts": `
+      import { devWarn } from "./warn";
+      declare function devEffect(run: () => void): void;
+      export function setup(size: () => number): number {
+        devEffect(() => {
+          if (size() > 9) devWarn("too large");
+        });
+        return size() * 2;
+      }
+    `,
+    "/virtual/warn.ts": WARN,
+  };
+  const build = await Rolldown.rolldown({
+    input: "/virtual/entry.ts",
+    plugins: [
+      {
+        name: "sources",
+        resolveId: (id) => sourceId(id, sources),
+        load: (id) => sources[id] ?? null,
+      },
+      stripDevWarnings({
+        callee: isDevelopmentOnly,
+        include: (id) => id === "/virtual/entry.ts",
+      }),
+    ],
+  });
+  const { output } = await build.generate({ format: "esm" });
+  const { code } = output[0];
+  assert.doesNotMatch(code, /too large|devEffect/);
+  assert.match(code, /size\(\) \* 2/);
+});
+
+it("names the functions that only warn", () => {
+  for (const name of ["devWarn", "devEffect", "useCardsWarning"])
+    assert.equal(isDevelopmentOnly(name), true, name);
+  for (const name of ["warn", "useWarning", "groupingIgnoredWarning", "use"])
+    assert.equal(isDevelopmentOnly(name), false, name);
 });
 
 it("keeps every position of a module it edits in the bundle's source map", async () => {

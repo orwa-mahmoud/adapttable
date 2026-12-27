@@ -1,12 +1,8 @@
 /** Finding a column by the name a caller used for it. */
+import { fold } from "../fold";
 import { columnIds, withEnum } from "../liveSchemas";
 import type { AgentColumn, AgentObservation, CapabilityGuide } from "../types";
 import { ApplyError } from "./command";
-
-/** A name stripped of what never distinguishes two columns. */
-function fold(value: string): string {
-  return value.trim().toLocaleLowerCase();
-}
 
 /**
  * The column a name refers to, in the table's own spelling.

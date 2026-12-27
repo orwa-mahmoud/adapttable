@@ -41,7 +41,6 @@ const noop = () => undefined;
     :columns="columns"
     :row-key="(row: Row) => row.id"
     :features="features"
-    :url-sync="false"
   /><SavedViewsPanel
     :views="[]"
     :on-apply="noop"

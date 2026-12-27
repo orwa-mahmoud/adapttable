@@ -1,32 +1,98 @@
-# `@adapttable/ai`
+# @adapttable/ai
 
-[![AdaptTable AI — ask the table to filter, group, and aggregate](https://adapttable.orwamahmoud.com/media/ai/demo.gif)](https://adapttable.orwamahmoud.com/react/demo/mantine/ai/)
+Let an assistant work your table. It filters, sorts, groups, exports and edits through the
+features the table already has, within the permissions you set, and a write can wait for a
+person's approval. Bring any model: no model SDK is bundled.
 
-Provider-neutral context and execution for a live AdaptTable. Expose what this
-table can do **right now**, then execute the agent's commands against that
-contract. `catalog` and `describe` support discovery when more guidance is
-needed; they are not mandatory extra model calls before every action.
-No model SDK is bundled.
-`@adapttable/core`, the adapter roots and `@adapttable/server` do not
-import this package.
+**[Try the playground](https://adapttable.orwamahmoud.com/react/demo/mantine/ai/)** · **[Guide](https://adapttable.orwamahmoud.com/ai-integrations/)** · **[API](https://adapttable.orwamahmoud.com/ai/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
+<!-- clips: react/mantine ai -->
+
+**AI**: ask the assistant for a view, then approve a change
+
+[![Mantine data table: the assistant changes the view, proposes an edit, and applies it once it is approved](https://adapttable-media.orwamahmoud.com/react/mantine/ai-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mantine/ai/)
+
+<!-- /clips -->
 
 ```bash
 npm install @adapttable/ai
 ```
 
-```ts
-import { createAgentSession } from "@adapttable/ai";
-import { tableAgent } from "@adapttable/ai-react";
+With pnpm, write `pnpm add` in place of `npm install`. In an app, add the package of your
+framework too: [`@adapttable/ai-react`](https://www.npmjs.com/package/@adapttable/ai-react), [`@adapttable/ai-angular`](https://www.npmjs.com/package/@adapttable/ai-angular) or [`@adapttable/ai-vue`](https://www.npmjs.com/package/@adapttable/ai-vue).
+
+## A table with an assistant
+
+This is React with the Mantine kit. `/api/agent` is your backend, which calls the model:
+[connect a backend](https://adapttable.orwamahmoud.com/ai-http/).
+
+```tsx
+import { useState } from "react";
+import type { AgentSession } from "@adapttable/ai";
+import { assistantHttpTransport } from "@adapttable/ai/http";
+import { tableAgent, useTableAssistant } from "@adapttable/ai-react";
+import { DataTable } from "@adapttable/mantine";
+import { TableAssistant } from "@adapttable/mantine/assistant";
+
+const transport = assistantHttpTransport({ endpoint: "/api/agent" });
+
+function Orders({ orders }: { orders: Order[] }) {
+  const [session, setSession] = useState<AgentSession | null>(null);
+  const assistant = useTableAssistant({
+    session: session ?? undefined,
+    transport,
+  });
+
+  return (
+    <>
+      <DataTable
+        data={orders}
+        columns={columns}
+        rowKey={(order) => order.id}
+        features={[
+          tableAgent({ tableId: "orders", bridge: { attach: setSession } }),
+        ]}
+      />
+      <TableAssistant
+        assistant={assistant}
+        open={assistant.open}
+        onOpenChange={assistant.setOpen}
+      />
+    </>
+  );
+}
 ```
 
-For React, install `@adapttable/ai-react` and compose
-`tableAgent({ tableId, bridge, writePolicy, approval, commit, columns })`.
-Use the kit's `agentApproval()` surface or supply your own approval handler.
-`approval` defaults to `"writes"`;
-`commit` defaults to `"stage"`. The root import stays React-free so a
-backend worker can speak the same three calls.
+`approval` defaults to `"writes"`, so a change to your data waits for a yes. `commit`
+defaults to `"stage"`, so an edit is staged before it is saved.
 
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+## Why it is safe to connect
+
+- **It offers only what the table can do.** The catalog lists the enabled features, the permissions, the source and your callbacks. A table with filters and pages does not advertise editing.
+- **Your code does the writing.** The agent calls the same callbacks a person's click calls.
+- **Every command is checked.** A command carries the revision of the view it was made for, and the same command never runs twice.
+- **No extra model calls.** Running a command needs none, and `catalog` and `describe` are there when an agent wants to look something up.
+
+## See it work
+
+Ask the live table — the assistant runs the same capabilities the page
+already wired.
+
+**Filter, sort, and page size** — active people, salary high first, then 10 rows a page
+
+![filter-sort](https://adapttable.orwamahmoud.com/media/ai/parts/filter-sort.gif)
+
+**Group and aggregate** — group by team, average then min salary, then only active
+
+![group-average](https://adapttable.orwamahmoud.com/media/ai/parts/group-average.gif)
+
+**Date range** — only rows that started between 2020 and 2022
+
+![date-range](https://adapttable.orwamahmoud.com/media/ai/parts/date-range.gif)
+
+**Column management** — hide Person, show it again, Status first, then pin it
+
+![column-management](https://adapttable.orwamahmoud.com/media/ai/parts/column-management.gif)
 
 ## Integration levels
 
@@ -74,30 +140,15 @@ The catalog lists only enabled features, permissions, source support and
 host callbacks. A filtering + pagination table does not advertise
 editing, grouping or pivoting.
 
-## See it work
+## Documentation
 
-Ask the live table — the assistant runs the same capabilities the page
-already wired.
+[Agent integrations](https://adapttable.orwamahmoud.com/ai-integrations/) · [Connect a backend](https://adapttable.orwamahmoud.com/ai-http/) · [Voice](https://adapttable.orwamahmoud.com/react/ai-voice/) · [Capability contract](https://adapttable.orwamahmoud.com/react/agent-capabilities/) · [API](https://adapttable.orwamahmoud.com/ai/)
 
-**Filter, sort, and page size** — active people, salary high first, then 10 rows a page
+`@adapttable/core`, the kits and `@adapttable/server` do not import this package, and its root entry
+is React-free, so a backend worker can use it.
 
-![filter-sort](https://adapttable.orwamahmoud.com/media/ai/parts/filter-sort.gif)
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 
-**Group and aggregate** — group by team, average then min salary, then only active
+## License
 
-![group-average](https://adapttable.orwamahmoud.com/media/ai/parts/group-average.gif)
-
-**Date range** — only rows that started between 2020 and 2022
-
-![date-range](https://adapttable.orwamahmoud.com/media/ai/parts/date-range.gif)
-
-**Column management** — hide Person, show it again, Status first, then pin it
-
-![column-management](https://adapttable.orwamahmoud.com/media/ai/parts/column-management.gif)
-
-Try the [interactive playground](https://adapttable.orwamahmoud.com/react/demo/mantine/ai/)
-(no credentials). Guide:
-[agent integrations](https://adapttable.orwamahmoud.com/ai-integrations/).
-
-Docs: [capability contract](https://adapttable.orwamahmoud.com/react/agent-capabilities/) ·
-[reference](https://adapttable.orwamahmoud.com/ai/).
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

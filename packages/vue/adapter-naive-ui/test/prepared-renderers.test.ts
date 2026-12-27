@@ -4,12 +4,18 @@ import type {
   MobileCardsModel,
   TableRowModel,
 } from "@adapttable/vue";
-import type { TableChromeSlots } from "@adapttable/vue/adapter";
+import {
+  columnGroupHeaders,
+  type TableChromeSlots,
+} from "@adapttable/vue/adapter";
 import { describe, expect, it, vi } from "vitest";
 import { h } from "vue";
 
+import type { HeaderDrawing } from "../../vue/src/layout/headerRows";
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { collapsibleColumnGroups } from "../src/column-groups";
+import { naiveCheckbox } from "../src/controls/checkbox";
 import { naiveTableControls } from "../src/controls/table";
 import { grouping } from "../src/grouping";
 import { naiveLoadingState } from "../src/NaiveLoadingState";
@@ -78,6 +84,7 @@ function preparedModel(): DesktopTableModel<Person> {
 
 const controls = base({
   ...naiveTableControls<Person>(),
+  SelectionCheckbox: naiveCheckbox,
   RowActions: ({ controls: actions }) =>
     h(NaiveRowActions<Person>, { controls: actions, label: "Actions" }),
   GroupRow: ({ slot }) =>
@@ -114,6 +121,7 @@ describe("Naive prepared desktop renderer", () => {
       ...model,
       columnCount: 4,
       columnSpacers: { start: 25, end: 40 },
+      ...({ headerGroups: columnGroupHeaders } satisfies HeaderDrawing),
       headerPlan: [
         [
           { kind: "leaf", key: "name", columnIndex: 0, rowSpan: 1 },
@@ -250,7 +258,9 @@ describe("Naive prepared desktop renderer", () => {
       "expand-head"
     );
     expect(find(host, part("expand-cell")).classList).toContain("expand-cell");
-    expect(find(host, part("reorder-header")).textContent).toBe("Order");
+    const reorderHeader = find(host, part("reorder-header"));
+    expect(reorderHeader.getAttribute("aria-label")).toBe("Order");
+    expect(reorderHeader.textContent).toBe("");
     expect(find(host, part("actions-header")).textContent).toBe("Actions");
     expect(find(host, part("sort-index")).textContent).toBe("1");
     expect(find(host, part("header-actions")).textContent).toBe("More");
@@ -431,9 +441,7 @@ describe("Naive table surfaces over the real binding", () => {
         data: people,
         columns: [{ header: "Identity", children: columns }],
         rowKey: (row: Person) => row.id,
-        urlSync: false,
         forceMobile: false,
-        collapsibleColumnGroups: true,
         features: [collapsibleColumnGroups()],
       })
     );
@@ -458,9 +466,8 @@ describe("Naive table surfaces over the real binding", () => {
           data: people,
           columns,
           rowKey: (row: Person) => row.id,
-          urlSync: false,
           forceMobile: mobile,
-          features: [grouping("score")],
+          features: [cards(), grouping("score")],
         })
       );
       await tick();
@@ -484,7 +491,6 @@ describe("Naive table surfaces over the real binding", () => {
             data: people,
             columns,
             rowKey: (row: Person) => row.id,
-            urlSync: false,
             forceMobile: mobile,
             rowActionsLayout: layout,
             classNames: {
@@ -492,6 +498,7 @@ describe("Naive table surfaces over the real binding", () => {
               rowActionsTrigger: "custom-trigger",
             },
             features: [
+              cards(),
               rowActions<Person>([
                 { key: "open", label: "Open", onClick: open },
               ]),
@@ -546,6 +553,70 @@ describe("Naive table surfaces over the real binding", () => {
     }
   );
 
+  it("leaves the row menu on Tab past either end, back to its button", async () => {
+    const { host } = mount(() =>
+      h(DataTable<Person>, {
+        data: people,
+        columns,
+        rowKey: (row: Person) => row.id,
+        forceMobile: false,
+        rowActionsLayout: "menu",
+        features: [
+          rowActions<Person>([
+            { key: "open", label: "Open", onClick: vi.fn() },
+            { key: "share", label: "Share", onClick: vi.fn() },
+            {
+              key: "archive",
+              label: "Archive",
+              onClick: vi.fn(),
+              isDisabled: () => true,
+            },
+          ]),
+        ],
+      })
+    );
+    await tick();
+    const trigger = find<HTMLButtonElement>(host, part("row-actions-trigger"));
+    const openMenu = async () => {
+      trigger.click();
+      await tick();
+      return vi.waitFor(() => {
+        const items = [
+          ...find(
+            document.body,
+            part("row-actions-menu")
+          ).querySelectorAll<HTMLButtonElement>(part("action-button")),
+        ];
+        expect(items).toHaveLength(3);
+        return items;
+      });
+    };
+    const tab = async (from: Element | undefined, shiftKey: boolean) => {
+      const event = new KeyboardEvent("keydown", {
+        key: "Tab",
+        shiftKey,
+        bubbles: true,
+        cancelable: true,
+      });
+      from?.dispatchEvent(event);
+      await tick();
+      return event.defaultPrevented;
+    };
+    const expanded = () => trigger.getAttribute("aria-expanded");
+    let [first, last] = await openMenu();
+    // From one action to the next, Tab is the browser's.
+    expect(await tab(first, false)).toBe(false);
+    expect(expanded()).toBe("true");
+    // The action after it is disabled, so this one is the last to reach.
+    expect(await tab(last, false)).toBe(true);
+    expect(expanded()).toBe("false");
+    await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
+    [first, last] = await openMenu();
+    expect(await tab(last, true)).toBe(false);
+    expect(await tab(first, true)).toBe(true);
+    expect(expanded()).toBe("false");
+  });
+
   it.each([false, true])(
     "paints decorative skeletons in the kit's table and cards, mobile=%s",
     async (mobile) => {
@@ -582,7 +653,6 @@ describe("Naive row actions in right-to-left tables", () => {
         data: people,
         columns,
         rowKey: (row: Person) => row.id,
-        urlSync: false,
         forceMobile: false,
         dir: "rtl",
         rowActionsLayout: "menu",

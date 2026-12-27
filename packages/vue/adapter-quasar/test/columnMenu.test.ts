@@ -201,7 +201,7 @@ it("keeps controlled layout writes authoritative and uses binding rename validat
   expect(f.changed).toHaveBeenCalledTimes(1);
   expect(f.state.value.hidden).toEqual([]);
   expect(
-    element("column-menu-visibility", row("Name")).getAttribute("aria-pressed")
+    element("column-menu-visibility", row("Name")).getAttribute("data-active")
   ).toBe("true");
   await click("column-menu-more", row("Name"));
   const rename = [
@@ -366,14 +366,14 @@ it("keeps a rejected native close open and preserves outside focus after an acce
 });
 
 it("installs the optional factory and direct header rename on the actual table", async () => {
+  const renamed = vi.fn();
   const wrapper = mount(DataTable<ColumnRow>, {
     props: {
       data: [{ id: 1, name: "Ada" }],
       columns: columnDefinitions,
       rowKey: (row) => String(row.id),
       forceMobile: false,
-      urlSync: false,
-      features: [columnMenu()],
+      features: [columnMenu({ onRename: renamed })],
     },
     attachTo: document.body,
     global: { plugins: [Quasar] },
@@ -384,6 +384,7 @@ it("installs the optional factory and direct header rename on the actual table",
   expect(input.tagName).toBe("INPUT");
   await text("header-rename-input", "Display name");
   await key(input, "Enter");
+  expect(renamed).toHaveBeenCalledExactlyOnceWith("name", "Display name");
   expect(wrapper.text()).toContain("Display name");
   expect(document.body.querySelector(part("header-rename-form"))).toBeNull();
   expect(wrapper.findComponent(ColumnHeaderRenameChrome).exists()).toBe(true);

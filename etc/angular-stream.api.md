@@ -17,6 +17,7 @@ import { RowPatchEvent } from '@adapttable/core';
 import { RowPatchStreamHandle } from '@adapttable/core';
 import { RowPatchStreamReconnect } from '@adapttable/core';
 import { RowPatchStreamStatus } from '@adapttable/core';
+import { RowPatchUpdater } from '@adapttable/core/stream';
 import { Signal } from '@angular/core';
 import { StreamSocket } from '@adapttable/core';
 import { StreamSocketEvent } from '@adapttable/core';
@@ -90,7 +91,7 @@ export interface RowPatchStreamOptions<TRow> {
     readonly eventSource?: MaybeSignalOptional<string>;
     readonly getRowId: (row: TRow) => string;
     readonly injector?: Injector;
-    readonly onPatch: (update: (rows: readonly TRow[]) => readonly TRow[]) => void;
+    readonly onPatch: (update: RowPatchUpdater<TRow>) => void;
     readonly onPatches?: (patches: readonly RowPatch<TRow>[]) => void;
     readonly parse?: (frame: string) => readonly RowPatch<TRow>[];
     readonly protocols?: string | string[];
@@ -101,6 +102,8 @@ export interface RowPatchStreamOptions<TRow> {
 export { RowPatchStreamReconnect }
 
 export { RowPatchStreamStatus }
+
+export { RowPatchUpdater }
 
 export { StreamSocket }
 

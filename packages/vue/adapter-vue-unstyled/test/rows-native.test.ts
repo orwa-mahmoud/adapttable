@@ -11,6 +11,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { resizableColumns } from "../src/columns";
 import {
   cellSpan,
@@ -56,7 +57,6 @@ function fixture(
     columns,
     rowKey: (row) => row.id,
     forceMobile: false,
-    urlSync: false,
     searchable: false,
     ...extra,
   });
@@ -88,6 +88,7 @@ describe("native optional rows and columns", () => {
       const view = fixture({
         forceMobile: mobile,
         features: [
+          cards(),
           rowActions<Row>([{ key: "open", label: "Open row", onClick: run }], {
             onAddRow: add,
             onDuplicateRow: duplicate,
@@ -211,6 +212,7 @@ describe("native optional rows and columns", () => {
       const view = fixture({
         forceMobile: mobile,
         features: [
+          cards(),
           rowPinning({ pinnedRowIds: state, onPinnedRowIdsChange: update }),
         ],
       });
@@ -244,6 +246,7 @@ describe("native optional rows and columns", () => {
       const view = fixture({
         forceMobile: mobile,
         features: [
+          cards(),
           selection(),
           pinnedSummaryRows<Row>({
             top: [{ id: "total", team: "TOTAL", amount: 6 }],
@@ -306,7 +309,11 @@ describe("native optional rows and columns", () => {
       node<HTMLTableCellElement>(view.root, '[data-row-id="a"] td').rowSpan
     ).toBe(3);
     expect(node(view.root, '[data-row-id="b"]').children).toHaveLength(1);
-    view.props.value = { ...view.props.value, forceMobile: true };
+    view.props.value = {
+      ...view.props.value,
+      features: [cards(), ...(view.props.value.features ?? [])],
+      forceMobile: true,
+    };
     await settle();
     expect(node(view.root, '[data-row-id="b"]').textContent).toContain("Core");
     expect(view.root.querySelector("[rowspan]")).toBeNull();
@@ -352,7 +359,6 @@ describe("native optional rows and columns", () => {
       data: rows,
       columns,
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
       features: [
         rowActions<Row>([{ key: "open", label: "Open", onClick: run }]),

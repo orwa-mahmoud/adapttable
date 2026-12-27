@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ExtraFilters } from "../contracts/columns";
+import type { SortLevel } from "../contracts/query";
 import type { TableRuntimeView } from "../features/tableRuntime";
 import { defaultFilterRegistry } from "../filters/filterBuiltins";
 import { filterStateKeys, RANGE_SUFFIXES } from "../filters/filterDefs";
@@ -184,7 +185,8 @@ describe("filterControlOf", () => {
 });
 
 function queryBag() {
-  const state: { sortBy?: string; sortDir?: "asc" | "desc"; search: string } = {
+  const state: { sortLevels: readonly SortLevel[]; search: string } = {
+    sortLevels: [],
     search: "",
   };
   const query = {
@@ -193,20 +195,16 @@ function queryBag() {
     get search() {
       return state.search;
     },
-    get sortBy() {
-      return state.sortBy;
-    },
-    get sortDir() {
-      return state.sortDir;
+    get sortLevels() {
+      return state.sortLevels;
     },
     setPage: () => undefined,
     setLimit: () => undefined,
     setSearch(text: string) {
       state.search = text;
     },
-    setSort(key?: string, dir?: "asc" | "desc") {
-      state.sortBy = key;
-      state.sortDir = key === undefined ? undefined : dir;
+    setSortLevels(levels: readonly SortLevel[]) {
+      state.sortLevels = levels;
     },
   };
   return { state, query };
@@ -236,26 +234,43 @@ describe("sortControlOf", () => {
       { value: "hiredAt", label: "Hired" },
     ]);
     control.set("hiredAt");
-    expect(state).toMatchObject({ sortBy: "hiredAt", sortDir: "asc" });
+    expect(state).toMatchObject({
+      sortLevels: [{ key: "hiredAt", dir: "asc" }],
+    });
     control.set("status", "desc");
-    expect(state).toMatchObject({ sortBy: "status", sortDir: "desc" });
+    expect(state).toMatchObject({
+      sortLevels: [{ key: "status", dir: "desc" }],
+    });
     const next = sortControlOf(liveView(query));
     expect(next.value).toBe("status");
     expect(next.direction).toBe("desc");
     next.toggleDirection();
-    expect(state.sortDir).toBe("asc");
+    expect(state.sortLevels).toEqual([{ key: "status", dir: "asc" }]);
     next.set(undefined);
-    expect(state.sortBy).toBeUndefined();
+    expect(state.sortLevels).toEqual([]);
     control.set("status");
     control.clear();
-    expect(state.sortBy).toBeUndefined();
+    expect(state.sortLevels).toEqual([]);
+  });
+
+  it("shows no choice while several columns are sorted, and clears them", () => {
+    const { state, query } = queryBag();
+    state.sortLevels = [
+      { key: "status", dir: "asc" },
+      { key: "hiredAt", dir: "desc" },
+    ];
+    const control = sortControlOf(liveView(query));
+    expect(control.value).toBeUndefined();
+    expect(control.direction).toBeUndefined();
+    control.clear();
+    expect(state.sortLevels).toEqual([]);
   });
 
   it("warns when toggling with no sort and before the table has mounted", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const { state, query } = queryBag();
     sortControlOf(liveView(query)).toggleDirection();
-    expect(state.sortBy).toBeUndefined();
+    expect(state.sortLevels).toEqual([]);
     expect(warn.mock.calls[0]?.[0]).toContain(
       "toggleDirection needs an active sort"
     );
@@ -268,7 +283,7 @@ describe("sortControlOf", () => {
     expect(warn.mock.calls[1]?.[0]).toContain(
       "sortControlOf: the linked table has not mounted"
     );
-    expect(state.sortBy).toBeUndefined();
+    expect(state.sortLevels).toEqual([]);
   });
 });
 
@@ -308,7 +323,7 @@ describe("paginationControlOf", () => {
       setPage: (next: number) => writes.page.push(next),
       setLimit: (next: number) => writes.limit.push(next),
       setSearch: () => undefined,
-      setSort: () => undefined,
+      setSortLevels: () => undefined,
     };
     const view = {
       ...liveView(query),
@@ -329,6 +344,18 @@ describe("paginationControlOf", () => {
       toIndex: 20,
     });
     expect(paginationControlOf(view).pageSizeOptions).toContain(25);
+  });
+
+  it("offers the pages a source with no count can reach", () => {
+    const { view, writes } = pagedView(undefined);
+    const uncounted = {
+      ...view,
+      query: { ...view.query, pageCount: 3 },
+    } as TableRuntimeView<Row>;
+    const control = paginationControlOf(uncounted);
+    expect(control).toMatchObject({ page: 2, totalPages: 3 });
+    control.onPageChange(9);
+    expect(writes.page).toEqual([3]);
   });
 
   it("clamps a page past the end and writes through the table", () => {

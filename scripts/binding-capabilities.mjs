@@ -325,9 +325,9 @@ export function checkCapabilitySurface({
 }
 
 /**
- * The program a binding or kit tsconfig describes, with `@adapttable/core`
- * resolved to its source, so the check reads current types before any build
- * and never a stale `dist`.
+ * The program a binding or kit tsconfig describes, with `@adapttable/core` and
+ * the bindings resolved to their sources, so the check reads current types
+ * before any build and never a stale `dist`.
  *
  * @param {string} configPath
  * @param {string} root
@@ -342,15 +342,26 @@ function programFrom(configPath, root) {
     ts.sys,
     dirname(configPath)
   );
-  const core = join(coreDir(root), "src");
+  /** @type {Record<string, string[]>} */
+  const sources = {};
+  for (const [name, directory] of [
+    ["core", coreDir(root)],
+    ...SURFACES.map((surface) => [
+      surface.framework,
+      join(root, surface.directory),
+    ]),
+  ]) {
+    const source = join(directory, "src");
+    sources[`@adapttable/${name}`] = [join(source, "index.ts")];
+    sources[`@adapttable/${name}/*`] = [join(source, "*.ts")];
+  }
   return ts.createProgram({
     rootNames: parsed.fileNames,
     options: {
       ...parsed.options,
       paths: {
         ...parsed.options.paths,
-        "@adapttable/core": [join(core, "index.ts")],
-        "@adapttable/core/*": [join(core, "*.ts")],
+        ...sources,
       },
     },
   });

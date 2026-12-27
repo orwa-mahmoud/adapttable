@@ -13,5 +13,5 @@ export const CustomField = defineComponent(
     const content = useRegisteredFilterRender(() => props);
     return () => content.value ?? null;
   },
-  { name: "ShadcnCustomFilterField", props: basicFieldProps }
+  { name: "ShadcnCustomFilterField", props: [...basicFieldProps] }
 );

@@ -11,7 +11,6 @@ import type { ReactNode } from "react";
 
 /** Page size and range at the start, "page n of m" and the pager at the end. */
 function Frame({ rowsPerPage, range, pageOf, pages }: KitPagerFrameProps) {
-  "use no memo";
   return (
     <Group justify="space-between" align="center" wrap="wrap" gap="md" pt="xs">
       <Group gap="xs" align="center" wrap="nowrap">
@@ -27,7 +26,6 @@ function Frame({ rowsPerPage, range, pageOf, pages }: KitPagerFrameProps) {
 }
 
 function Caption({ children }: Readonly<{ children: ReactNode }>) {
-  "use no memo";
   return (
     <Text fz="xs" c="dimmed">
       {children}
@@ -42,12 +40,12 @@ function RowsPerPage({
   options,
   onValueChange,
 }: Readonly<KitRowsPerPageProps>) {
-  "use no memo";
   return (
     <>
       <Caption>{label}</Caption>
       <Select
         aria-label={label}
+        data-adapttable-part="rows-per-page"
         data={options.map((size) => ({
           value: String(size),
           label: String(size),
@@ -66,7 +64,6 @@ function RowsPerPage({
 
 /** Mantine's own pagination, its controls named in the table's labels. */
 function Pages({ page, totalPages, onPageChange, labels }: KitPagesProps) {
-  "use no memo";
   return (
     <Pagination
       total={totalPages}
@@ -77,11 +74,21 @@ function Pages({ page, totalPages, onPageChange, labels }: KitPagesProps) {
       boundaries={1}
       // Only previous/next control buttons render (boundaries keep
       // first/last away), so a total ternary labels them both.
-      getItemProps={(item) => ({ "aria-label": labels.goToPage(item) })}
-      getControlProps={(control) => ({
-        "aria-label":
-          control === "previous" ? labels.previousPage : labels.nextPage,
+      getItemProps={(item) => ({
+        "aria-label": labels.goToPage(item),
+        "data-adapttable-part": "page-number",
       })}
+      getControlProps={(control) =>
+        control === "previous"
+          ? {
+              "aria-label": labels.previousPage,
+              "data-adapttable-part": "page-prev",
+            }
+          : {
+              "aria-label": labels.nextPage,
+              "data-adapttable-part": "page-next",
+            }
+      }
     />
   );
 }

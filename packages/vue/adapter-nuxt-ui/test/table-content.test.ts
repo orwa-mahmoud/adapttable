@@ -12,6 +12,7 @@ import {
 } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { nuxtControlSize, provideNuxtDensity } from "../src/densityContext";
 import { rowActions } from "../src/row-actions";
 import { rowDetail } from "../src/row-detail";
@@ -62,7 +63,6 @@ describe("Nuxt prepared header content", () => {
           columns: [{ key: "name", headerActions: content }],
           rowKey: (row) => row.id,
           searchable: false,
-          urlSync: false,
           forceMobile: false,
         })
       );
@@ -79,7 +79,6 @@ describe("Nuxt prepared header content", () => {
           columns: [{ key: "name", headerActions: content }],
           rowKey: (row) => row.id,
           searchable: false,
-          urlSync: false,
           forceMobile: false,
           classNames: { headerActions: "host-actions" },
         })
@@ -114,10 +113,9 @@ describe("Nuxt column-aligned summaries", () => {
           data,
           columns,
           rowKey: (row) => row.id,
-          features: [selection(), ...features],
+          features: [cards(), selection(), ...features],
           forceMobile: mobile,
           searchable: false,
-          urlSync: false,
           summaryRow: () => ({ name: null, score: total.value }),
           classNames: {
             summary: "summary-paint",
@@ -164,9 +162,9 @@ describe("Nuxt column-aligned summaries", () => {
           data,
           columns: [{ key: "name" }, { key: "score" }],
           rowKey: (row) => row.id,
+          features: [cards()],
           forceMobile: mobile.value,
           searchable: false,
-          urlSync: false,
           summaryRow: () => ({}),
         },
         { footer: () => h("span", "Host footer") }

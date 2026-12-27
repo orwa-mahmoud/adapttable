@@ -18,6 +18,12 @@ function HeaderFilterSlot(props: Readonly<FilterHeaderControlProps<unknown>>) {
   return <FilterHeaderTrigger {...props} classNames={classNames} />;
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(FILTER_HEADER, (props) => (
+    <HeaderFilterSlot {...props} />
+  )),
+];
+
 /**
  * Per-column header filter trigger, drawn with native controls funnel and form.
  *
@@ -26,7 +32,5 @@ function HeaderFilterSlot(props: Readonly<FilterHeaderControlProps<unknown>>) {
 export function headerFilters(
   options?: HeaderFilterOptions
 ): StaticTableFeature {
-  return extendFeature(core(options), [
-    slotRender(FILTER_HEADER, (props) => <HeaderFilterSlot {...props} />),
-  ]);
+  return extendFeature(core(options), DRAWS);
 }

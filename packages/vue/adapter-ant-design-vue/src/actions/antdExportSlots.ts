@@ -1,4 +1,4 @@
-import type { ExportSlots } from "@adapttable/vue/adapter";
+import { exportMessages, type ExportSlots } from "@adapttable/vue/adapter";
 import { Progress, TypographyLink } from "ant-design-vue";
 import { h } from "vue";
 
@@ -57,27 +57,7 @@ export const antdExportSlots = (
                 "aria-label": props.progressLabel,
               })
             : null,
-          props.message
-            ? h(
-                "p",
-                {
-                  "data-adapttable-part": "export-progress-message",
-                  class: names.exportProgressMessage,
-                },
-                props.message
-              )
-            : null,
-          props.error
-            ? h(
-                "p",
-                {
-                  role: "alert",
-                  "data-adapttable-part": "export-progress-message",
-                  class: names.exportProgressMessage,
-                },
-                props.error
-              )
-            : null,
+          ...exportMessages(props, names.exportProgressMessage),
           h("div", { "data-adapttable-part": "export-progress-actions" }, [
             ...(
               [

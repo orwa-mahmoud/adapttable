@@ -1,170 +1,16 @@
 /**
- * The compact header-filter row, drawn with native controls.
+ * The compact header filters a host can place itself: one control, and the row
+ * under the column headers.
  */
-import type {
-  FilterDef,
-  FilterFormSource,
-  FilterTypeRegistry,
-  TableLabels,
-} from "@adapttable/angular";
 import {
   AdaptFilterHeaderChrome,
   AdaptFilterHeaderControlChrome,
-  type FilterHeaderClassNames,
-  type FilterHeaderMultiProps,
-  type FilterHeaderRangeProps,
-  type FilterHeaderSearchProps,
-  type FilterHeaderSelectProps,
-  type FilterHeaderSlots,
+  AdaptFilterHeaderControlModel,
+  AdaptFilterHeaderRowModel,
 } from "@adapttable/angular/adapter";
-import {
-  afterNextRender,
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  Injector,
-  input,
-  viewChild,
-} from "@angular/core";
-import { MatFormFieldModule } from "@angular/material/form-field";
-import { MatInputModule } from "@angular/material/input";
-import { MatSelect, MatSelectModule } from "@angular/material/select";
+import { ChangeDetectionStrategy, Component } from "@angular/core";
 
-/** A text search in a header cell. */
-@Component({
-  imports: [MatFormFieldModule, MatInputModule],
-  selector: "adapt-header-filter-search",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <mat-form-field appearance="outline" subscriptSizing="dynamic"
-      ><input
-        matInput
-        type="search"
-        data-adapttable-part="filter-header-input"
-        [attr.aria-label]="props().label"
-        [attr.placeholder]="props().placeholder"
-        [value]="props().value"
-        [class]="props().className"
-        (input)="props().onChange($any($event.target).value)"
-    /></mat-form-field>
-  `,
-})
-class AdaptHeaderFilterSearch {
-  /** The search box's props. */
-  readonly props = input.required<FilterHeaderSearchProps>();
-}
-
-/** A single-choice select in a header cell. */
-@Component({
-  imports: [MatFormFieldModule, MatInputModule],
-  selector: "adapt-header-filter-select",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <mat-form-field appearance="outline" subscriptSizing="dynamic"
-      ><select
-        matNativeControl
-        data-adapttable-part="filter-header-input"
-        [attr.aria-label]="props().label"
-        [value]="props().value"
-        [class]="props().className"
-        (change)="props().onChange($any($event.target).value)"
-      >
-        @for (option of props().options; track option.value) {
-          <option
-            [value]="option.value"
-            [selected]="option.value === props().value"
-          >
-            {{ option.label }}
-          </option>
-        }
-      </select></mat-form-field
-    >
-  `,
-})
-class AdaptHeaderFilterSelect {
-  /** The select's props. */
-  readonly props = input.required<FilterHeaderSelectProps>();
-}
-
-/** One bound of a number or date range. */
-@Component({
-  imports: [MatFormFieldModule, MatInputModule],
-  selector: "adapt-header-filter-range",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <mat-form-field appearance="outline" subscriptSizing="dynamic"
-      ><input
-        matInput
-        [type]="props().type"
-        [attr.aria-label]="props().label"
-        [value]="props().value"
-        (input)="props().onChange($any($event.target).value)"
-    /></mat-form-field>
-  `,
-})
-class AdaptHeaderFilterRange {
-  /** The bound's props. */
-  readonly props = input.required<FilterHeaderRangeProps>();
-}
-
-/** A compact native Material multi-select in a header cell. */
-@Component({
-  selector: "adapt-header-filter-multi",
-  imports: [MatSelectModule, MatFormFieldModule],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<mat-form-field appearance="outline" subscriptSizing="dynamic">
-    <mat-select
-      [panelClass]="['adapt-material-overlay', props().menuClassName ?? '']"
-      (openedChange)="namePanel($event)"
-      multiple
-      data-adapttable-part="filter-header-input"
-      [aria-label]="props().label"
-      [class]="props().className"
-      [value]="props().selected"
-      (selectionChange)="changed($event.value)"
-    >
-      <mat-select-trigger>{{ props().summary }}</mat-select-trigger>
-      @for (option of props().options; track option.value) {
-        <mat-option [value]="option.value">{{ option.label }}</mat-option>
-      }
-    </mat-select></mat-form-field
-  >`,
-})
-class AdaptHeaderFilterMulti {
-  private readonly injector = inject(Injector);
-  private readonly select = viewChild(MatSelect);
-  protected namePanel(opened: boolean): void {
-    if (!opened) return;
-    // Wait for Material's panel view query to be refreshed after opening.
-    afterNextRender(
-      {
-        write: () => {
-          const select = this.select();
-          if (!select?.panelOpen) return;
-          const panel = select.panel?.nativeElement as HTMLElement | undefined;
-          panel?.setAttribute("data-adapttable-part", "filter-header-menu");
-        },
-      },
-      { injector: this.injector }
-    );
-  }
-  readonly props = input.required<FilterHeaderMultiProps>();
-  protected changed(values: string[]): void {
-    const p = this.props();
-    for (const option of p.options) {
-      const selected = values.includes(option.value);
-      if (p.selected.includes(option.value) !== selected)
-        p.onToggle(option.value, selected);
-    }
-  }
-}
-
-const SLOTS: FilterHeaderSlots = {
-  Search: AdaptHeaderFilterSearch,
-  Select: AdaptHeaderFilterSelect,
-  Range: AdaptHeaderFilterRange,
-  Multi: AdaptHeaderFilterMulti,
-};
+import { FILTER_HEADER_SLOTS } from "./headerFilterControls";
 
 /**
  * One compact header filter, drawn with this kit's native controls.
@@ -175,7 +21,6 @@ const SLOTS: FilterHeaderSlots = {
   selector: "adapt-filter-header-control",
   imports: [AdaptFilterHeaderControlChrome],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: "display: contents" },
   template: `
     <adapt-filter-header-control-chrome
       [def]="def()"
@@ -187,34 +32,29 @@ const SLOTS: FilterHeaderSlots = {
     />
   `,
 })
-export class AdaptFilterHeaderControl<TRow> {
-  /** The filter this control edits. */
-  readonly def = input.required<FilterDef<TRow>>();
-  /** Reads and writes the active filter values. */
-  readonly source = input.required<FilterFormSource<TRow>>();
-  /** Resolved labels, every key filled. */
-  readonly labels = input.required<Required<TableLabels>>();
-  /** Class for the control. */
-  readonly className = input<string>();
-  /** Custom filter types, beyond the built-ins. */
-  readonly registry = input<FilterTypeRegistry>();
-
+export class AdaptFilterHeaderControl<
+  TRow,
+> extends AdaptFilterHeaderControlModel<TRow> {
   /** This kit's native controls. */
-  protected readonly slots = SLOTS;
+  protected readonly slots = FILTER_HEADER_SLOTS;
 }
 
 /**
  * The filter row under the column headers, drawn with this kit's controls.
  *
+ * In a table the server renders, put it on the head and keep your own header
+ * row inside: `<thead adaptFilterHeaderRow …><tr>…</tr></thead>`.
+ *
  * @public
  */
 @Component({
-  selector: "adapt-filter-header-row",
+  selector: "adapt-filter-header-row, thead[adaptFilterHeaderRow]",
   imports: [AdaptFilterHeaderChrome],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: "display: contents" },
   template: `
-    <adapt-filter-header-chrome
+    <ng-content />
+    <tr
+      adaptFilterHeaderChrome
       [enabled]="enabled()"
       [columns]="columns()"
       [defs]="defs()"
@@ -232,51 +72,12 @@ export class AdaptFilterHeaderControl<TRow> {
       [stickyAttr]="stickyAttr()"
       [classNames]="classNames()"
       [slots]="slots"
-    />
+    ></tr>
   `,
 })
-export class AdaptFilterHeaderRow<TRow> {
-  /** When false the row does not render, even if definitions exist. */
-  readonly enabled = input(true);
-  /** Visible columns, so each filter lands under its own header. */
-  readonly columns = input.required<readonly { readonly key: string }[]>();
-  /** Filter definitions to render. */
-  readonly defs = input.required<readonly FilterDef<TRow>[]>();
-  /** Reads and writes the active filter values. */
-  readonly source = input.required<FilterFormSource<TRow>>();
-  /** Resolved labels, every key filled. */
-  readonly labels = input.required<Required<TableLabels>>();
-  /** Custom filter types, beyond the built-ins. */
-  readonly registry = input<FilterTypeRegistry>();
-  /** Whether an expansion column is injected. */
-  readonly expandable = input(false);
-  /** Whether a reorder column is injected. */
-  readonly showReorder = input(false);
-  /** Whether a selection column is injected. */
-  readonly selection = input(false);
-  /** Whether an actions column is injected. */
-  readonly showActions = input(false);
-  /** Widths standing in for columns outside the window. */
-  readonly columnSpacers = input<{
-    readonly start: number;
-    readonly end: number;
-  }>();
-  /** Width and sticky offsets for a column's filter cell. */
-  readonly cellStyle =
-    input<
-      (column: {
-        readonly key: string;
-      }) => Readonly<Record<string, string>> | undefined
-    >();
-  /** Edge a column is pinned to, absent when it floats. */
-  readonly pinSide = input<(key: string) => "start" | "end" | undefined>();
-  /** Style for the spacer cells at either end. */
-  readonly padStyle = input<Readonly<Record<string, string>>>();
-  /** Present only when the row sticks, for styling hooks. */
-  readonly stickyAttr = input<true>();
-  /** Per-part classes for the row. */
-  readonly classNames = input<FilterHeaderClassNames>();
-
+export class AdaptFilterHeaderRow<
+  TRow,
+> extends AdaptFilterHeaderRowModel<TRow> {
   /** This kit's native controls. */
-  protected readonly slots = SLOTS;
+  protected readonly slots = FILTER_HEADER_SLOTS;
 }

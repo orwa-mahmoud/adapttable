@@ -17,12 +17,14 @@ import {
   type TableAssistantWindowProps,
 } from "@adapttable/angular/adapter";
 import { AdaptOverlayOrigin } from "@adapttable/ng-zorro";
+import { Directionality } from "@angular/cdk/bidi";
 import { NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
+  inject,
   input,
   signal,
   viewChild,
@@ -177,7 +179,10 @@ export class AdaptAssistantPanel {
   imports: [NgTemplateOutlet, NzCardModule, NzDrawerModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
-  template: `<div [dir]="props().dir ?? 'ltr'" style="display:contents">
+  template: `<div
+    [dir]="props().dir ?? inheritedDirection.valueSignal()"
+    style="display:contents"
+  >
     <nz-drawer
       nzPlacement="bottom"
       nzHeight="90%"
@@ -195,7 +200,7 @@ export class AdaptAssistantPanel {
           [nzBordered]="false"
           role="dialog"
           aria-modal="true"
-          [dir]="props().dir ?? 'ltr'"
+          [dir]="props().dir ?? inheritedDirection.valueSignal()"
           [attr.aria-label]="props().label"
           [attr.data-adapttable-part]="props().part"
           [class]="props().className"
@@ -215,6 +220,7 @@ export class AdaptAssistantPanel {
   </div>`,
 })
 export class AdaptAssistantSheet {
+  protected readonly inheritedDirection = inject(Directionality);
   readonly props = input.required<TableAssistantSheetProps>();
   protected onKeyDown(event: KeyboardEvent): void {
     if (event.key !== "Escape" || event.defaultPrevented) return;
@@ -336,11 +342,15 @@ export const TABLE_ASSISTANT_SLOTS: TableAssistantSlots = {
   imports: [AdaptTableAssistantChrome, NzCardModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
-  template: `<div [dir]="props().dir ?? 'ltr'" style="display:contents">
+  template: `<div
+    [dir]="props().dir ?? inheritedDirection.valueSignal()"
+    style="display:contents"
+  >
     <adapt-table-assistant-chrome [props]="accented()" [slots]="slots" />
   </div>`,
 })
 export class AdaptTableAssistant {
+  protected readonly inheritedDirection = inject(Directionality);
   readonly props = input.required<TableAssistantProps>();
   protected readonly accented = computed((): TableAssistantProps => ({
     accent: "var(--ant-primary-color, #1677ff)",

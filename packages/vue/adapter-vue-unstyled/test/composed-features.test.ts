@@ -49,7 +49,6 @@ function setup(
       data: rows.value,
       columns,
       rowKey,
-      urlSync: false,
       features: [
         selectionFeature({
           onSelectionChange: changes,
@@ -206,7 +205,6 @@ describe("native surfaces across KeepAlive", () => {
               data: [child],
               columns,
               rowKey,
-              urlSync: false,
               classNames: {
                 filtersPopover: "consumer-flex",
                 filtersDrawer: "consumer-flex",

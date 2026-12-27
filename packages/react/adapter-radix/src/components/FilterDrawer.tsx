@@ -1,9 +1,14 @@
 /** The filters drawer — the backdrop-ed alternative to the popover. */
-import type { Direction, TableLabels } from "@adapttable/react/adapter";
+import {
+  type Direction,
+  OVERLAY_LAYER,
+  type TableLabels,
+} from "@adapttable/react/adapter";
 import { Button, Dialog, Flex } from "@radix-ui/themes";
 import { type ReactNode } from "react";
 
 import type { RadixAccentColor } from "../types";
+import { keepOnComposingEscape } from "./composingEscape";
 import { usePortalContainer } from "./portalContainer";
 
 /** Filters dialog (Radix has no Drawer — a real modal with backdrop + focus trap). */
@@ -52,8 +57,8 @@ export function FilterDrawer({
   const enter = "340ms cubic-bezier(.32,.72,0,1)";
   const exit = "240ms cubic-bezier(.4,0,1,1)";
   const drawerCss = `
-.rt-DialogOverlay:has(.${drawerClass}){z-index:10050}
-.${drawerClass}{position:fixed;inset-block:0;inset-inline-end:0;inset-inline-start:auto;margin:0;width:min(420px,100vw);max-width:none;height:100dvh;max-height:100dvh;border-radius:0;display:flex;flex-direction:column;box-shadow:var(--shadow-6)}
+.rt-DialogOverlay:has(.${drawerClass}){z-index:${OVERLAY_LAYER.panel}}
+.${drawerClass}{position:fixed;inset-block:0;inset-inline-end:0;inset-inline-start:auto;margin:0;width:min(var(--container-1),100vw);max-width:none;height:100dvh;max-height:100dvh;border-radius:0;display:flex;flex-direction:column;box-shadow:var(--shadow-6)}
 @media(prefers-reduced-motion:no-preference){
 .${drawerClass}[data-state="open"]{animation:${drawerClass}-in ${enter}}
 .${drawerClass}[data-state="closed"]{animation:${drawerClass}-out ${exit}}
@@ -73,6 +78,7 @@ export function FilterDrawer({
       }}
     >
       <Dialog.Content
+        onEscapeKeyDown={keepOnComposingEscape}
         container={portalContainer}
         dir={dir}
         className={drawerClass}

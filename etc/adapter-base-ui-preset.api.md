@@ -4,13 +4,14 @@
 
 ```ts
 
+import { RowTypedFactory } from '@adapttable/react';
 import { StandardFeatureOptions } from '@adapttable/react/adapter';
 import { StandardFeaturesFactory } from '@adapttable/react/adapter';
 
 export { StandardFeatureOptions }
 
 // @public
-export const standardFeatures: StandardFeaturesFactory;
+export const standardFeatures: RowTypedFactory<StandardFeaturesFactory>;
 
 // (No @packageDocumentation comment for this package)
 

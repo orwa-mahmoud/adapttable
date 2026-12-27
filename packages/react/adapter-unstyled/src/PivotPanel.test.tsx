@@ -135,6 +135,7 @@ describe("PivotPanel", () => {
     )!;
     fireEvent.change(agg, { target: { value: "avg" } });
     expect(agg.value).toBe("avg");
+    expect(agg.selectedOptions[0]).toHaveTextContent("Average");
   });
 
   it("ignores a cleared add control", () => {

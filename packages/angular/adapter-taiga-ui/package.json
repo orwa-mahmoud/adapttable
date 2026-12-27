@@ -45,6 +45,10 @@
       "types": "./dist/types/adapttable-taiga-ui-bulk-actions.d.ts",
       "default": "./dist/fesm2022/adapttable-taiga-ui-bulk-actions.mjs"
     },
+    "./cards": {
+      "types": "./dist/types/adapttable-taiga-ui-cards.d.ts",
+      "default": "./dist/fesm2022/adapttable-taiga-ui-cards.mjs"
+    },
     "./cell-navigation": {
       "types": "./dist/types/adapttable-taiga-ui-cell-navigation.d.ts",
       "default": "./dist/fesm2022/adapttable-taiga-ui-cell-navigation.mjs"
@@ -108,6 +112,10 @@
     "./fit-columns": {
       "types": "./dist/types/adapttable-taiga-ui-fit-columns.d.ts",
       "default": "./dist/fesm2022/adapttable-taiga-ui-fit-columns.mjs"
+    },
+    "./search": {
+      "types": "./dist/types/adapttable-taiga-ui-search.d.ts",
+      "default": "./dist/fesm2022/adapttable-taiga-ui-search.mjs"
     },
     "./selection": {
       "types": "./dist/types/adapttable-taiga-ui-selection.d.ts",
@@ -197,6 +205,10 @@
       "types": "./dist/types/adapttable-taiga-ui-tree.d.ts",
       "default": "./dist/fesm2022/adapttable-taiga-ui-tree.mjs"
     },
+    "./url-state": {
+      "types": "./dist/types/adapttable-taiga-ui-url-state.d.ts",
+      "default": "./dist/fesm2022/adapttable-taiga-ui-url-state.mjs"
+    },
     "./virtualize": {
       "types": "./dist/types/adapttable-taiga-ui-virtualize.d.ts",
       "default": "./dist/fesm2022/adapttable-taiga-ui-virtualize.mjs"
@@ -208,7 +220,7 @@
     }
   },
   "scripts": {
-    "build": "ng-packagr -p ng-package.json -c tsconfig.build.json && node -e \"require('node:fs').rmSync('dist/package.json')\"",
+    "build": "ng-packagr -p ng-package.json -c tsconfig.build.json && node -e \"require('node:fs').rmSync('dist/package.json')\" && node ../../../scripts/kit-declarations.mjs",
     "test": "vitest run && vitest run -c vitest.ssr.config.ts",
     "test:coverage": "vitest run --coverage && vitest run -c vitest.ssr.config.ts",
     "lint": "eslint .",

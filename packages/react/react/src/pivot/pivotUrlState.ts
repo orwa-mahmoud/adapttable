@@ -15,6 +15,7 @@
  * and writes through: a browser is only one end of a shared link, and the
  * other end is a server that never renders.
  */
+
 import { type PivotConfig } from "@adapttable/core";
 import {
   pivotSlice,
@@ -22,6 +23,7 @@ import {
 } from "@adapttable/core/binding";
 import { useCallback, useMemo } from "react";
 
+import { useKept } from "../hooks/useKept";
 import type { UrlStateAdapter } from "../url/adapter";
 import { useUrlSlice } from "../url/useUrlSlice";
 export type { UsePivotUrlStateResult } from "@adapttable/core/binding";
@@ -81,5 +83,10 @@ export function usePivotUrlState(
     [change, latest]
   );
 
-  return { config: state.config, onConfigChange, collapsed, onCollapsedChange };
+  return useKept({
+    config: state.config,
+    onConfigChange,
+    collapsed,
+    onCollapsedChange,
+  });
 }

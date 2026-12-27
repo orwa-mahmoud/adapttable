@@ -2,6 +2,7 @@
  * AND/OR filter-tree layout. Structure only — adapters pass the Select,
  * Input and Button the end user clicks. Core does not draw form controls.
  */
+
 import {
   type FilterDef,
   type FilterTypeRegistry,
@@ -34,6 +35,7 @@ export type {
   FilterTreeSelectProps,
 } from "@adapttable/core/binding";
 import { VISUALLY_HIDDEN } from "../a11y/visuallyHidden";
+import { keepFocusNear } from "../overlays/keepFocusNear";
 
 /**
  * Kit disclosure that owns the Advanced section's visible chrome —
@@ -70,7 +72,6 @@ const TREE_STACK: CSSProperties = {
 };
 
 const TREE_GROUP_ROOT: CSSProperties = {
-  ...TREE_STACK,
   position: "relative",
   margin: 0,
   padding: 0,
@@ -80,7 +81,6 @@ const TREE_GROUP_ROOT: CSSProperties = {
 
 /** Nested groups sit on a rail so AND/OR depth is visible. */
 const TREE_GROUP_NESTED: CSSProperties = {
-  ...TREE_STACK,
   position: "relative",
   marginBlockStart: 4,
   marginInlineStart: 16,
@@ -168,7 +168,7 @@ function ConditionValue<TRow>({
           />
           {editor.counted ? (
             <Input
-              label="N"
+              label={labels.value}
               type="number"
               value={String(editor.n)}
               className={classNames.filterInput}
@@ -350,7 +350,10 @@ function GroupView<TRow>({
       data-adapttable-part="filter-tree-group"
       data-depth={path.length}
       className={classNames.filterTreeGroup}
-      style={path.length > 0 ? TREE_GROUP_NESTED : TREE_GROUP_ROOT}
+      style={{
+        ...TREE_STACK,
+        ...(path.length > 0 ? TREE_GROUP_NESTED : TREE_GROUP_ROOT),
+      }}
     >
       <legend style={VISUALLY_HIDDEN}>
         {group.combinator === "or"
@@ -451,6 +454,10 @@ export function FilterTreeChrome<TRow>({
   const Disclosure = slots.Disclosure;
 
   const actions = filterTreeEditorActions(tree, commit, first, registry);
+  const remove: typeof actions.remove = (path) => {
+    keepFocusNear("filter-tree-group");
+    actions.remove(path);
+  };
 
   return (
     <Disclosure
@@ -473,7 +480,7 @@ export function FilterTreeChrome<TRow>({
           onAddCondition={actions.addCondition}
           onAddGroup={actions.addGroup}
           onReplace={actions.replace}
-          onRemove={actions.remove}
+          onRemove={remove}
         />
       ) : (
         <GroupActions

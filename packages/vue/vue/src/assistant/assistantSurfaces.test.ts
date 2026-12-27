@@ -478,9 +478,13 @@ describe("assistant semantic surfaces", () => {
       },
     };
     await settle();
-    expect(host.get("assistant-working-dot").getAttribute("aria-hidden")).toBe(
-      "true"
-    );
+    // The status line speaks for it; the face that will answer is beside it.
+    const working = host.get("assistant-working");
+    expect(working.getAttribute("aria-hidden")).toBe("true");
+    expect(host.all("assistant-working-dot")).toHaveLength(3);
+    expect(
+      working.querySelector('[data-adapttable-part="assistant-message-mark"]')
+    ).not.toBeNull();
     expect(host.get("assistant-working-text").textContent).toContain("1");
     expect(host.get("assistant-always-allowed-item").tagName).toBe("LI");
     expect(

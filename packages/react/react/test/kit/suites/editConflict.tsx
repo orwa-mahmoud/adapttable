@@ -460,10 +460,13 @@ export function editConflictTests(
             );
             const accepted = [{ ...ROWS[0]!, title: "Ship it" }, ROWS[1]!];
             rerender(batchTable(accepted, onBatchEdit, mobile));
-            expect(part("batch-edit-save")).toBeNull();
+            // The reader's own value arriving is no question, and the message
+            // of the refused save stays.
+            expect(notices()).toHaveLength(0);
+            expect(part("batch-edit-error")).toHaveTextContent(
+              "Second row refused"
+            );
             expect(editors()[2]).toHaveValue("Test it");
-            fireEvent.click(part("edit-cell-take-theirs")!);
-            expect(part("batch-edit-count")).toHaveTextContent("1 unsaved row");
             fireEvent.click(
               part(
                 recovery === "retry" ? "batch-edit-save" : "batch-edit-cancel"
@@ -476,6 +479,7 @@ export function editConflictTests(
             );
             if (recovery === "retry")
               expect(onBatchEdit).toHaveBeenLastCalledWith([
+                { row: accepted[0], rowId: "1", patch: { title: "Ship it" } },
                 { row: ROWS[1], rowId: "2", patch: { title: "Test it" } },
               ]);
           }

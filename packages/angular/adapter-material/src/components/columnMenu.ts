@@ -10,6 +10,7 @@ import {
   AdaptColumnMenuRowModel,
   AdaptIcon,
   AdaptLiveRegion,
+  AdaptPanelFocus,
 } from "@adapttable/angular/adapter";
 import {
   ChangeDetectionStrategy,
@@ -20,6 +21,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
+import { MatDivider } from "@angular/material/divider";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
 
@@ -83,7 +85,6 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         type="button"
         class="adapt-material-column-menu-visibility"
         [attr.data-active]="r.hidden ? null : ''"
-        [attr.aria-pressed]="!r.hidden"
         [attr.aria-label]="
           (r.hidden ? p.labels.showColumn : p.labels.hideColumn) + ': ' + r.name
         "
@@ -102,7 +103,6 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         type="button"
         class="adapt-material-column-menu-pin"
         [attr.data-active]="r.pinned !== undefined ? '' : null"
-        [attr.aria-pressed]="r.pinned !== undefined"
         [attr.aria-label]="pinLabel(r, p) + ': ' + r.name"
         [disabled]="!r.canPin"
         (click)="p.layout.setPinned(r.key, nextPin(r))"
@@ -137,7 +137,12 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                     (change)="choice.onChange($any($event.target).value)"
                   >
                     @for (option of choice.options; track option.value) {
-                      <option [value]="option.value">{{ option.label }}</option>
+                      <option
+                        [value]="option.value"
+                        [selected]="option.value === choice.value"
+                      >
+                        {{ option.label }}
+                      </option>
                     }
                   </select></mat-form-field
                 >
@@ -235,7 +240,6 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
         type="button"
         class="adapt-material-column-menu-visibility"
         [attr.data-active]="hidden ? null : ''"
-        [attr.aria-pressed]="!hidden"
         [attr.aria-label]="(hidden ? showLabel() : hideLabel()) + ': ' + name()"
         (click)="layout().toggleVisible(columnKey())"
       >
@@ -251,7 +255,6 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
         type="button"
         class="adapt-material-column-menu-pin"
         [attr.data-active]="pinned ? '' : null"
-        [attr.aria-pressed]="pinned"
         [attr.aria-label]="(pinned ? unpinLabel() : pinLabel()) + ': ' + name()"
         (click)="layout().setPinned(columnKey(), pinned ? undefined : side())"
       >
@@ -270,8 +273,10 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
 @Component({
   selector: "adapt-column-menu",
   imports: [
+    AdaptPanelFocus,
     AdaptMaterialPopover,
     MatButtonModule,
+    MatDivider,
     MatFormFieldModule,
     MatInputModule,
     AdaptColumnMenuRow,
@@ -286,7 +291,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         #trigger
         type="button"
         data-adapttable-part="column-menu-button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
         [attr.data-active]="popover.open() ? '' : null"
@@ -299,8 +304,10 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
           [origin]="triggerElement()!.nativeElement"
           (dismiss)="popover.close()"
         >
-          <fieldset
+          <div
+            role="dialog"
             #panel
+            adaptPanelFocus
             class="adapt-material-column-menu-panel"
             [attr.aria-label]="p.labels.columns"
             [attr.dir]="p.dir ?? null"
@@ -351,7 +358,10 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
               <adapt-column-menu-row [row]="row" [props]="p" [drag]="drag" />
             }
             @if (p.hasRowReorder || p.hasRowActions) {
-              <hr class="adapt-material-column-menu-separator" />
+              <mat-divider
+                class="adapt-material-column-menu-separator"
+                style="margin-block: 8px"
+              />
             }
             @if (p.hasRowReorder) {
               <adapt-column-menu-edge-row
@@ -393,7 +403,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
             >
               {{ p.labels.resetColumns }}
             </button>
-          </fieldset>
+          </div>
         </adapt-material-popover>
       }
     </div>

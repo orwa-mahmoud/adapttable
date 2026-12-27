@@ -34,7 +34,7 @@ describe("command palette (mui)", () => {
           data={ROWS}
           columns={COLS}
           rowKey={(r) => r.id}
-          urlSync={false}
+
           commandPalette
           features={[commandPalette()]}
           onPrint={onPrint}
@@ -54,7 +54,7 @@ describe("command palette (mui)", () => {
         data={ROWS}
         columns={COLS}
         rowKey={(r) => r.id}
-        urlSync={false}
+
         {...extra}
       />
     );

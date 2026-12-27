@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { type ColumnDef, DataTable } from "@adapttable/naive-ui";
+import { cards } from "@adapttable/naive-ui/cards";
 import { cellNavigation } from "@adapttable/naive-ui/cell-navigation";
 import { commandPalette } from "@adapttable/naive-ui/command-palette";
 import { contextMenu } from "@adapttable/naive-ui/context-menu";
@@ -37,6 +38,7 @@ const openPanel = ref<string | null>("first");
 const reject = ref(false);
 const requests = ref(0);
 const features = computed(() => [
+  cards(),
   cellNavigation(),
   fullscreen(),
   groupingPanel<Row>("team", {
@@ -119,7 +121,6 @@ const Table = defineComponent({
       rowKey: (row) => row.id,
       features: features.value,
       forceMobile: mobile.value,
-      urlSync: false,
       searchable: false,
       dir: "rtl",
     }),

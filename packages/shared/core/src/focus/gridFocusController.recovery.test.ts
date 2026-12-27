@@ -21,7 +21,9 @@ const options = (
   patch: Partial<GridFocusControllerOptions<Row>> = {}
 ): GridFocusControllerOptions<Row> => ({
   enabled: true,
-  rows: Array.from({ length: rowCount }, (_, i) => ({ id: String(i) })),
+  rows: Array.from({ length: rowCount }, (_, i) => ({
+    id: String(i + (patch.firstRowIndex ?? 0)),
+  })),
   columns: [{ key: "a" }, { key: "b" }, { key: "c" }],
   rowCount,
   getRowId: (row) => row.id,

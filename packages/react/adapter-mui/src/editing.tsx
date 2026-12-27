@@ -1,32 +1,39 @@
+import type { StaticTableFeature } from "@adapttable/react";
 import {
+  createAdapterBatchEditing,
+  createAdapterEditHistory,
+  createAdapterEditing,
   createAdapterEditingFamily,
-  createAdapterEditingFeatures,
+  createAdapterRowEditing,
+  createAdapterUndoRedoButtons,
 } from "@adapttable/react/adapter";
+import { dirtyIndicators as bindingDirtyIndicators } from "@adapttable/react/features";
 
 import { EditableDataCell } from "./components/EditableCell";
 import { BatchEditBar, RowEditActions } from "./components/kitControls";
 import { UndoRedoButtons } from "./components/toolbarExtras";
 
-const editingFeatures = createAdapterEditingFeatures({
-  EditableCell: EditableDataCell,
-  RowEditActions,
-  BatchEditBar,
-  UndoRedoButtons,
-  historyIncludesControls: true,
-});
+// Each feature is built on its own, so a table keeps only the ones it names.
 
 /** Edit a single cell in place with this kit's controls. @public */
-export const editing = editingFeatures.editing;
+export const editing = /* @__PURE__ */ createAdapterEditing(EditableDataCell);
 /** Edit a whole row with this kit's controls. @public */
-export const rowEditing = editingFeatures.rowEditing;
+export const rowEditing = /* @__PURE__ */ createAdapterRowEditing(
+  EditableDataCell,
+  RowEditActions
+);
 /** Mark unsaved rows and cells. @public */
-export const dirtyIndicators = editingFeatures.dirtyIndicators;
+export const dirtyIndicators: () => StaticTableFeature = bindingDirtyIndicators;
 /** Track edit history. @public */
-export const editHistory = editingFeatures.editHistory;
+export const editHistory =
+  /* @__PURE__ */ createAdapterEditHistory(UndoRedoButtons);
 /** Add undo and redo controls. @public */
-export const undoRedoButtons = editingFeatures.undoRedoButtons;
+export const undoRedoButtons = /* @__PURE__ */ createAdapterUndoRedoButtons();
 /** Hold edits until the batch is saved or discarded. @public */
-export const batchEditing = editingFeatures.batchEditing;
+export const batchEditing = /* @__PURE__ */ createAdapterBatchEditing(
+  EditableDataCell,
+  BatchEditBar
+);
 
 /**
  * All of editing — cell editing, dirty marks, edit history and undo

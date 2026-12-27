@@ -12,14 +12,55 @@ import {
   type GroupingPanelSelectProps,
   type GroupingPanelSlots,
   type GroupingPanelSurfaceProps,
+  PressArea,
 } from "@adapttable/react/adapter";
 import { Button, Card, Flex, Select, Tag, Typography } from "antd";
 
-const TOUCH_TARGET = 40;
+import { useMobileTarget } from "./mobileTarget";
+
+const TOUCH_TARGET = 44;
 
 /** Closed add control: the shown placeholder plus the kit chevron. */
 function addControlWidth(label: string): string {
   return `calc(${Math.max(label.length, 1)}ch + 2.75rem)`;
+}
+
+function AggregationRemove({
+  label,
+  onRemove,
+  ...rest
+}: Readonly<GroupingPanelAggregationRemoveProps>) {
+  return (
+    <Button
+      type="text"
+      size="small"
+      aria-label={label}
+      onClick={onRemove}
+      style={useMobileTarget()}
+      {...rest}
+    >
+      <PressArea>{"\u00d7"}</PressArea>
+    </Button>
+  );
+}
+
+function AggregationRestore({
+  label,
+  disabled,
+  onRestore,
+  ...rest
+}: Readonly<GroupingPanelRestoreProps>) {
+  return (
+    <Button
+      size="small"
+      disabled={disabled}
+      onClick={onRestore}
+      style={useMobileTarget()}
+      {...rest}
+    >
+      {label}
+    </Button>
+  );
 }
 
 const slots: GroupingPanelSlots = {
@@ -220,7 +261,8 @@ const slots: GroupingPanelSlots = {
       align="center"
       data-read-only={readOnly || undefined}
       style={{
-        padding: "4px 6px 4px 12px",
+        paddingBlock: 4,
+        paddingInline: "12px 6px",
         borderRadius: 999,
         background: "var(--ant-color-fill-tertiary, #f5f5f5)",
         maxWidth: "100%",
@@ -235,21 +277,7 @@ const slots: GroupingPanelSlots = {
       )}
     </Flex>
   ),
-  AggregationRemove: ({
-    label,
-    onRemove,
-    ...rest
-  }: GroupingPanelAggregationRemoveProps) => (
-    <Button
-      type="text"
-      size="small"
-      aria-label={label}
-      onClick={onRemove}
-      {...rest}
-    >
-      {"\u00d7"}
-    </Button>
-  ),
+  AggregationRemove,
   AggregationPicker: ({
     label,
     options,
@@ -285,16 +313,7 @@ const slots: GroupingPanelSlots = {
       />
     );
   },
-  AggregationRestore: ({
-    label,
-    disabled,
-    onRestore,
-    ...rest
-  }: GroupingPanelRestoreProps) => (
-    <Button size="small" disabled={disabled} onClick={onRestore} {...rest}>
-      {label}
-    </Button>
-  ),
+  AggregationRestore,
 };
 
 /**

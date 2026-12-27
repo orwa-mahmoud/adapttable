@@ -4,51 +4,19 @@
 
 ```ts
 
+import { AdaptBootstrapSidePanelClose as AdaptSidePanelClose } from '@adapttable/angular/adapter';
+import { AdaptBootstrapSidePanelFrame as AdaptSidePanelFrame } from '@adapttable/angular/adapter';
+import { AdaptBootstrapSidePanelTab as AdaptSidePanelTab } from '@adapttable/angular/adapter';
 import { AdaptTableFeature } from '@adapttable/angular';
 import * as i0 from '@angular/core';
 import { InputSignal } from '@angular/core';
 import { SidePanelOptions } from '@adapttable/angular/features';
 import { SidePanelSlots } from '@adapttable/angular/adapter';
 import { TableLabels } from '@adapttable/angular';
-import { TemplateRef } from '@angular/core';
 
-// @public
-export class AdaptSidePanelClose {
-    readonly props: InputSignal<    {
-    readonly label: string;
-    readonly onClose: () => void;
-    }>;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptSidePanelClose, "adapt-side-panel-close", never, {
-        "props": {
-            "alias": "props";
-            "required": true;
-            "isSignal": true;
-        };
-    }, {}, never, never, true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptSidePanelClose, never>;
-}
+export { AdaptSidePanelClose }
 
-// @public
-export class AdaptSidePanelFrame {
-    readonly props: InputSignal<    {
-    readonly side: "start" | "end";
-    readonly className?: string;
-    readonly header?: TemplateRef<unknown>;
-    readonly body?: TemplateRef<unknown>;
-    }>;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptSidePanelFrame, "adapt-side-panel-frame", never, {
-        "props": {
-            "alias": "props";
-            "required": true;
-            "isSignal": true;
-        };
-    }, {}, never, never, true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptSidePanelFrame, never>;
-}
+export { AdaptSidePanelFrame }
 
 // @public
 export class AdaptSidePanelLive {
@@ -75,34 +43,7 @@ export class AdaptSidePanelLive {
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptSidePanelLive, never>;
 }
 
-// @public
-export class AdaptSidePanelTab {
-    readonly props: InputSignal<    {
-    readonly panel: {
-    readonly key: string;
-    readonly label?: string;
-    };
-    readonly selected: boolean;
-    readonly buttonProps: {
-    readonly id: string;
-    readonly tabIndex: number;
-    readonly "aria-selected": boolean;
-    readonly "aria-controls": string;
-    readonly onClick: () => void;
-    readonly onKeyDown: (event: KeyboardEvent) => void;
-    };
-    }>;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptSidePanelTab, "adapt-side-panel-tab", never, {
-        "props": {
-            "alias": "props";
-            "required": true;
-            "isSignal": true;
-        };
-    }, {}, never, never, true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptSidePanelTab, never>;
-}
+export { AdaptSidePanelTab }
 
 // @public
 export function sidePanel(options: SidePanelOptions): AdaptTableFeature;

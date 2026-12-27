@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { getDirection, isRtlLocale, primarySubtag } from "./direction";
+import { locales } from "./getLabels";
 
 describe("primarySubtag", () => {
   it("extracts the primary subtag and lower-cases it", () => {
@@ -51,5 +52,14 @@ describe("getDirection", () => {
   it("maps locales to rtl / ltr", () => {
     expect(getDirection("ar")).toBe("rtl");
     expect(getDirection("en-US")).toBe("ltr");
+  });
+});
+
+describe("the arrow between an old value and a new one", () => {
+  it.each(Object.entries(locales))("points to the new one in %s", (tag, t) => {
+    const arrow = getDirection(tag) === "rtl" ? "←" : "→";
+    expect(
+      t.proposalChange({ row: "A", column: "B", before: "1", after: "2" })
+    ).toBe(`A · B: 1 ${arrow} 2`);
   });
 });

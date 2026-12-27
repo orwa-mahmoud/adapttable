@@ -70,7 +70,6 @@ function fixture(
         data: rows,
         columns,
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         searchable: false,
         features,
@@ -183,7 +182,7 @@ describe("Nuxt column menu and rename", () => {
     expect(view.layout.hidden).toEqual([]);
     expect(document.querySelector('th[data-column-key="name"]')).not.toBeNull();
     expect(
-      find(part("column-menu-visibility")).getAttribute("aria-pressed")
+      find(part("column-menu-visibility")).getAttribute("data-active")
     ).toBe("true");
   });
   it("closes nested choice, row submenu and outer panel one Escape at a time", async () => {

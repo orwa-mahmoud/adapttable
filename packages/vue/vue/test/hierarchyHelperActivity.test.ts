@@ -58,6 +58,55 @@ describe("hierarchy helper activity", () => {
     expect(treeChange).toHaveBeenCalledOnce();
   });
 
+  it("follows a ref the group totals and the group filter read", () => {
+    interface Row {
+      id: string;
+      team: string;
+    }
+    const scope = effectScope();
+    const currency = shallowRef("USD");
+    const least = shallowRef(1);
+    const folded = shallowRef<readonly string[]>([]);
+    const totals = vi.fn((rows: readonly Row[]) => ({
+      id: `${String(rows.length)} ${currency.value}`,
+    }));
+    const shell = scope.run(() =>
+      useDataTableShell<Row>({
+        data: [
+          { id: "1", team: "A" },
+          { id: "2", team: "A" },
+          { id: "3", team: "B" },
+        ],
+        columns: [{ key: "id" }, { key: "team" }],
+        rowKey: (row) => row.id,
+        features: [
+          grouping<Row>("team", {
+            groupAggregates: totals,
+            groupFilter: (group) => group.leafRows.length >= least.value,
+            collapsedGroupIds: folded,
+          }),
+        ],
+      })
+    )!;
+    const cells = () =>
+      shell.grouping.value!.entries.flatMap((entry) =>
+        entry.kind === "group" ? [entry.aggregateCells?.id] : []
+      );
+    expect(cells()).toEqual(["2 USD", "1 USD"]);
+    currency.value = "EUR";
+    expect(cells()).toEqual(["2 EUR", "1 EUR"]);
+
+    // Closing a group changes nothing the totals read.
+    const reads = totals.mock.calls.length;
+    folded.value = [shell.grouping.value!.entries[0]!.key];
+    expect(cells()).toEqual(["2 EUR", "1 EUR"]);
+    expect(totals).toHaveBeenCalledTimes(reads);
+
+    least.value = 2;
+    expect(cells()).toEqual(["2 EUR"]);
+    scope.stop();
+  });
+
   it("preserves independent controlled callbacks in composed hierarchy features", () => {
     interface Row {
       id: string;
@@ -79,7 +128,6 @@ describe("hierarchy helper activity", () => {
         ],
         columns: [{ key: "team" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         features: [
           grouping("team", {
             collapsedGroupIds: groupIds,

@@ -5,24 +5,22 @@
  * reorder, select), the column-window spacers, the data cells with their tree,
  * editing and fill-handle chrome, the trailing actions rail, the detail row,
  * the header leaves and groups, the virtual spacers and the column summary.
- * A kit hands over its table elements, a checkbox, its sort control and row
- * actions, and the paint that keeps rails and pinned cells opaque in its own
- * colours.
+ * A kit hands over its table elements, its sort control, and the
+ * paint that keeps rails and pinned cells opaque in its own colours.
  */
+
 import {
   PINNED_SUMMARY_BOTTOM_PART,
   PINNED_SUMMARY_TOP_PART,
-  type RowAction,
 } from "@adapttable/core";
 import {
   cellFlashAttr,
   cellSpanMark,
-  columnGroupHeaderCaption,
   EXTRA_OVER_SPAN_ROW_STYLE,
   EXTRA_OVER_SPAN_STYLE,
   EXTRA_ROW_PARTS,
-  groupedHeaderLabelStyle,
   type HtmlGroupedHeaderCell,
+  rowReorderDropCellStyle,
 } from "@adapttable/core/binding";
 import {
   type ComponentType,
@@ -52,7 +50,6 @@ import {
 } from "../editing/rowEditTrigger";
 import { FeatureSlot, useFeatureSlotFilled } from "../features/providers";
 import {
-  COLUMN_GROUP_TOGGLE,
   COLUMN_HEADER_RENAME,
   COLUMN_SELECT,
   EDITABLE_CELL,
@@ -84,9 +81,13 @@ import type {
   SortButtonElementProps,
 } from "../useDataTable/useDataTable";
 import { ColumnSpacer } from "../virtual/ColumnSpacer";
+import { COLUMN_GROUP_HEADER } from "./columnGroupHeaderSlot";
 import { CellContent, CellValue } from "./featureSlots";
+import { measuredAt } from "./measuredRow";
 import { type KitUsePartClass, noPartClass } from "./partClass";
-import type { KitCheckboxProps, KitDataAttributes } from "./primitives";
+import type { KitDataAttributes } from "./primitives";
+import { ROW_ACTIONS } from "./rowActionsRegion";
+import { ROW_CHECKBOX } from "./rowCheckboxRegion";
 
 /**
  * Which body or summary cell a kit is drawing: a leading rail cell, a data
@@ -202,6 +203,27 @@ export interface KitDesktopLeafState {
 }
 
 /**
+ * One header over a group of columns.
+ *
+ * @public
+ */
+export type KitDesktopGroupCell = Exclude<
+  HtmlGroupedHeaderCell,
+  { readonly kind: "leaf" }
+>;
+
+/**
+ * The style a group header starts from in every kit: its alignment, its
+ * width and the hairline over its children, in the colour given.
+ *
+ * @public
+ */
+export type KitGroupHeaderStyle = (
+  cell: KitDesktopGroupCell,
+  hairline: string
+) => CSSProperties;
+
+/**
  * How a kit paints rails and pinned cells so the rows scrolling beneath them
  * never show through, in its own surface colours.
  *
@@ -258,9 +280,16 @@ export interface KitDesktopPaint {
     leaf: KitDesktopLeafState,
     pin: DesktopTablePin
   ) => CSSProperties | undefined;
-  /** A header over a group of columns. */
+  /**
+   * A header over a group of columns. It is drawn while the table composes
+   * `columnGroups()` or `collapsibleColumnGroups()`.
+   *
+   * @param cell - The group's header cell.
+   * @param shared - The style every kit starts from, given the kit's hairline.
+   */
   readonly group: (
-    cell: Exclude<HtmlGroupedHeaderCell, { readonly kind: "leaf" }>
+    cell: KitDesktopGroupCell,
+    shared: KitGroupHeaderStyle
   ) => CSSProperties;
   /** The column resize handle, given the binding's own style for it. */
   readonly resizeHandle: (style: CSSProperties) => CSSProperties;
@@ -283,28 +312,6 @@ export type KitDesktopTableProps<TRow, TExtra> =
     /** Text direction, when the host set one. */
     readonly dir?: "ltr" | "rtl";
   } & TExtra;
-
-/**
- * What a kit's row-actions cell receives: the row, its actions with any
- * row-edit controls folded in, and the host's confirm, labels, layout and
- * renderer. New fields arrive optional, so a kit's cell keeps compiling.
- *
- * @public
- */
-export interface KitRowActionsProps<TRow> {
-  /** The row the cell belongs to. */
-  readonly row: TRow;
-  /** The actions to offer, row-edit controls included. */
-  readonly actions: readonly RowAction<TRow>[];
-  /** The host's confirmation handler. */
-  readonly confirm: DesktopRowWiring<TRow>["confirm"];
-  /** The table's labels. */
-  readonly labels: DesktopRowWiring<TRow>["labels"];
-  /** How the actions lay out: inline buttons or a menu. */
-  readonly layout: DesktopRowWiring<TRow>["rowActionsLayout"];
-  /** The host's own renderer for the cell, when it supplied one. */
-  readonly render: DesktopRowWiring<TRow>["renderRowActions"];
-}
 
 /**
  * What a kit hands {@link createDesktopTable}.
@@ -331,12 +338,16 @@ export interface KitDesktopTable<TExtra> {
     readonly "data-adapttable-part": string;
     readonly children: ReactNode;
   }>;
-  /** The selection checkboxes. */
-  readonly Checkbox: ComponentType<KitCheckboxProps>;
   /** A sortable column's caption. */
   readonly SortLabel: ComponentType<KitSortLabelProps>;
-  /** A row's actions. */
-  readonly RowActions: <TRow>(props: KitRowActionsProps<TRow>) => ReactNode;
+  /**
+   * The caption of a column that cannot be sorted, with the header's
+   * tooltip, so a kit draws that tooltip as its `SortLabel` does. Absent,
+   * the caption carries the tooltip as a `title`.
+   */
+  readonly HeaderCaption?: ComponentType<
+    Pick<KitSortLabelProps, "title" | "children">
+  >;
   /** The paint, as a hook so it can read the kit's theme. */
   readonly usePaint: (stickyHeader: boolean) => KitDesktopPaint;
   /**
@@ -365,6 +376,7 @@ export interface KitDesktopTable<TExtra> {
     | "renderExtra"
     | "renderVirtualPad"
     | "renderSummary"
+    | "bodyEnd"
   >;
 }
 
@@ -406,16 +418,14 @@ const CAPTION_ROW: CSSProperties = {
 export function createDesktopTable<TExtra>(
   kit: KitDesktopTable<TExtra>
 ): <TRow>(props: Readonly<KitDesktopTableProps<TRow, TExtra>>) => ReactElement {
-  const { Cell, HeaderCell, Checkbox, SortLabel, RowActions } = kit;
+  const { Cell, HeaderCell, SortLabel, HeaderCaption } = kit;
+  const Caption = HeaderCaption ?? "span";
   const KitRow = kit.Row;
   const usePartClass = kit.usePartClass ?? noPartClass;
 
   function RowBase<TRow>(
     props: Readonly<DesktopRowWiring<TRow> & RowExtras<TRow>>
   ): ReactElement {
-    // Rows memoize through the wiring's own equality; a cache inside would
-    // repeat it.
-    "use no memo";
     const {
       row,
       index,
@@ -485,10 +495,14 @@ export function createDesktopTable<TExtra>(
     const summaryRow =
       pinPart === PINNED_SUMMARY_TOP_PART ||
       pinPart === PINNED_SUMMARY_BOTTOM_PART;
-    const rail = (side: "start" | "end", pinned: boolean, inset = 0) => ({
-      ...paint.rail(side, pinned, inset, state),
-      ...edgeRowPin,
-    });
+    const dropLine = rowDropLine(rowDomProps["data-drop"]);
+    const rail = (side: "start" | "end", pinned: boolean, inset = 0) => {
+      const own = paint.rail(side, pinned, inset, state);
+      return withDropLine(
+        state.rowPinned ? { ...own, ...edgeRowPin } : own,
+        dropLine
+      );
+    };
     const rowEdit = resolveRowEditTrigger(
       rowActions,
       editing?.rowEditing,
@@ -558,10 +572,13 @@ export function createDesktopTable<TExtra>(
               data-pinned={pinnedSide("start", hasStartPin)}
               style={rail("start", hasStartPin, railInsets.selection)}
             >
-              <Checkbox
-                aria-label={labels.selectRow}
-                checked={selected}
-                onCheckedChange={() => onToggleSelect(id)}
+              <FeatureSlot
+                slot={ROW_CHECKBOX}
+                props={{
+                  "aria-label": labels.selectRow,
+                  checked: selected,
+                  onCheckedChange: () => onToggleSelect(id),
+                }}
               />
             </Cell>
           )}
@@ -577,6 +594,7 @@ export function createDesktopTable<TExtra>(
             const def = column as ColumnDef<TRow>;
             const cellProps =
               cellPropsByColumn.get(def) ?? table.getCellProps(def);
+            const pinned = paint.cell(bodyPinStyle(column.key), state);
             const content = editable ? (
               <CellContent
                 editing={editing}
@@ -605,19 +623,26 @@ export function createDesktopTable<TExtra>(
                 data-flash={cellFlashAttr(isCellFlashing, id, column.key)}
                 data-cell-span={cellSpanMark(colSpan, rowSpan)}
                 {...focusProps}
-                style={cellStyle(
-                  paint,
-                  focusProps,
-                  {
-                    ...cellProps.style,
-                    ...paint.cell(bodyPinStyle(column.key), state),
-                    ...(summaryRow
-                      ? (paint.summaryCell ?? SEMIBOLD)
-                      : undefined),
-                  },
-                  colSpan,
-                  rowSpan,
-                  cellSpanAppearance
+                style={withDropLine(
+                  cellStyle(
+                    paint,
+                    focusProps,
+                    // A cell with neither paint keeps its column's object, so
+                    // every cell of a plain column holds the same one.
+                    pinned || summaryRow
+                      ? {
+                          ...cellProps.style,
+                          ...pinned,
+                          ...(summaryRow
+                            ? (paint.summaryCell ?? SEMIBOLD)
+                            : undefined),
+                        }
+                      : cellProps.style,
+                    colSpan,
+                    rowSpan,
+                    cellSpanAppearance
+                  ),
+                  dropLine
                 )}
               >
                 {hasTreeCell ? (
@@ -688,13 +713,16 @@ export function createDesktopTable<TExtra>(
                 />
               )}
               {rowEdit.actions.length > 0 && (
-                <RowActions
-                  row={row}
-                  actions={rowEdit.actions}
-                  confirm={confirm}
-                  labels={labels}
-                  layout={rowActionsLayout}
-                  render={renderRowActions}
+                <FeatureSlot
+                  slot={ROW_ACTIONS}
+                  props={{
+                    row,
+                    actions: rowEdit.actions,
+                    confirm,
+                    labels,
+                    layout: rowActionsLayout,
+                    render: renderRowActions,
+                  }}
                 />
               )}
             </Cell>
@@ -730,7 +758,6 @@ export function createDesktopTable<TExtra>(
     assembly: DesktopTableAssembly<TRow>;
     props: KitDesktopTableProps<TRow, TExtra>;
   }>): ReactElement {
-    "use no memo";
     const { column } = leaf;
     const { labels } = props.table;
     const classOf = usePartClass();
@@ -745,7 +772,7 @@ export function createDesktopTable<TExtra>(
         {leaf.caption}
       </SortLabel>
     ) : (
-      <span title={column.headerTooltip}>{leaf.caption}</span>
+      <Caption title={column.headerTooltip}>{leaf.caption}</Caption>
     );
     const control = (
       <span
@@ -839,8 +866,6 @@ export function createDesktopTable<TExtra>(
   return function DesktopTable<TRow>(
     props: Readonly<KitDesktopTableProps<TRow, TExtra>>
   ): ReactElement {
-    // The compiler's cache around these slots is larger than the slots.
-    "use no memo";
     const stickyHeader = props.stickyHeader ?? false;
     const assembly = useDesktopTableAssembly(props, { widths: kit.widths });
     const Row = useMemo(
@@ -918,11 +943,14 @@ export function createDesktopTable<TExtra>(
               pin
             )}
           >
-            <Checkbox
-              aria-label={labels.selectAll}
-              checked={selection.headerState === "all"}
-              indeterminate={selection.headerState === "some"}
-              onCheckedChange={() => selection.toggleAll()}
+            <FeatureSlot
+              slot={ROW_CHECKBOX}
+              props={{
+                "aria-label": labels.selectAll,
+                checked: selection.headerState === "all",
+                indeterminate: selection.headerState === "some",
+                onCheckedChange: () => selection.toggleAll(),
+              }}
             />
           </HeaderCell>
         )}
@@ -988,29 +1016,18 @@ export function createDesktopTable<TExtra>(
             );
           }
           return (
-            <HeaderCell
+            <FeatureSlot
               key={cell.key}
-              kind="group"
-              colSpan={cell.colSpan}
-              rowSpan={span(cell.rowSpan)}
-              data-adapttable-part="header-group-cell"
-              style={paint.group(cell)}
-            >
-              <span style={groupedHeaderLabelStyle()}>
-                {props.onToggleColumnGroup ? (
-                  <FeatureSlot
-                    slot={COLUMN_GROUP_TOGGLE}
-                    props={{
-                      cell: cell.cell,
-                      labels,
-                      onToggle: props.onToggleColumnGroup,
-                      className: classOf("column-group-toggle"),
-                    }}
-                  />
-                ) : null}
-                {columnGroupHeaderCaption(cell.cell)}
-              </span>
-            </HeaderCell>
+              slot={COLUMN_GROUP_HEADER}
+              props={{
+                cell,
+                HeaderCell,
+                paint: paint.group,
+                labels,
+                onToggle: props.onToggleColumnGroup,
+                toggleClassName: classOf("column-group-toggle"),
+              }}
+            />
           );
         }}
         renderLeaf={(leaf, column) => renderLeaf(leaf, column.key)}
@@ -1038,11 +1055,13 @@ export function createDesktopTable<TExtra>(
                 labels,
                 onToggleCollapse: callbacks.onToggleGroup,
                 onShowMore: props.grouping?.showMore ?? NO_MORE,
+                measured: measuredAt(props.measureElement, slot.windowIndex),
               } satisfies GroupHeaderRowSlotProps<TRow> as unknown as GroupHeaderRowSlotProps<unknown>
             }
           />
         )}
         renderExtra={(slot) => {
+          const measured = measuredAt(props.measureElement, slot.windowIndex);
           const parts = EXTRA_ROW_PARTS[slot.extraKind];
           const separator = slot.extraKind === "separator";
           return (
@@ -1051,6 +1070,8 @@ export function createDesktopTable<TExtra>(
               kind="extra"
               data-adapttable-part={parts.row}
               style={EXTRA_OVER_SPAN_ROW_STYLE}
+              elementRef={measured?.measure}
+              data-index={measured && String(measured.index)}
             >
               <Cell
                 kind="extra"
@@ -1079,6 +1100,7 @@ export function createDesktopTable<TExtra>(
             />
           </KitRow>
         )}
+        bodyEnd={props.loadingRows?.(KitRow, Cell, assembly)}
         renderSummary={() =>
           showColumnFooter ? (
             <kit.Foot data-adapttable-part="summary">
@@ -1118,35 +1140,64 @@ const SEMIBOLD: CSSProperties = { fontWeight: 600 };
 
 /**
  * A data cell's style: its own, its merged-cell look, and the selection or
- * match highlight unless the kit marks those by class.
+ * match highlight unless the kit marks those by class. A cell that merges
+ * nothing and is not highlighted keeps the object it was given.
  */
 function cellStyle(
   paint: KitDesktopPaint,
   focusProps: Readonly<Record<string, unknown>> | undefined,
-  own: CSSProperties,
+  own: CSSProperties | undefined,
   colSpan: number,
   rowSpan: number,
   appearance: DesktopRowWiring<unknown>["cellSpanAppearance"]
 ): CSSProperties | undefined {
-  if (paint.classHighlight !== true) {
-    return cellHighlightStyle(
-      focusProps,
-      { ...own, ...mergedCellStyle(colSpan, rowSpan, appearance) },
-      paint.selectedCell
-    );
+  const classed = paint.classHighlight === true;
+  const merged = mergedCellStyle(
+    colSpan,
+    rowSpan,
+    appearance,
+    classed &&
+      (isSelectedCell(focusProps) ||
+        isMatchedCell(focusProps) ||
+        isCurrentMatchCell(focusProps))
+      ? "off"
+      : "on"
+  );
+  const base = merged ? { ...own, ...merged } : own;
+  return classed
+    ? base
+    : cellHighlightStyle(focusProps, base, paint.selectedCell);
+}
+
+/** The line of the edge a dragged row would land on, or nothing. */
+function rowDropLine(edge: unknown): string | undefined {
+  if (edge !== "before" && edge !== "after" && edge !== "inside") {
+    return undefined;
   }
-  const highlighted =
-    isSelectedCell(focusProps) ||
-    isMatchedCell(focusProps) ||
-    isCurrentMatchCell(focusProps);
+  const line = rowReorderDropCellStyle(edge)?.boxShadow;
+  return line === undefined ? undefined : String(line);
+}
+
+/**
+ * Whether a cell hides what its row paints: it has a background, or it sticks
+ * and a class or the host gives it one.
+ */
+const coversRow = (style: CSSProperties | undefined): boolean =>
+  Boolean(style?.background ?? style?.backgroundColor) ||
+  style?.position === "sticky";
+
+/**
+ * A cell that covers its row draws the line itself, over any shadow it has.
+ * Every other cell keeps its style object.
+ */
+function withDropLine(
+  style: CSSProperties | undefined,
+  line: string | undefined
+): CSSProperties | undefined {
+  if (line === undefined || !coversRow(style)) return style;
   return {
-    ...own,
-    ...mergedCellStyle(
-      colSpan,
-      rowSpan,
-      appearance,
-      highlighted ? "off" : "on"
-    ),
+    ...style,
+    boxShadow: style?.boxShadow ? `${line}, ${style.boxShadow}` : line,
   };
 }
 

@@ -13,32 +13,38 @@ The base `@adapttable/vue-unstyled` entry exports `DataTable` and its types.
 Pass a `readonly ComposedFeature<TRow>[]` through `features`. Import each
 factory from its own entry, which is what states which behaviors a table needs.
 
-| Native import suffix   | Exports and purpose                                                                                                                                          |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/filters`             | `filters`, `filterTypes`: filter definitions, fields, checklist choices and the optional AND/OR filter tree.                                                 |
-| `/header-filters`      | `headerFilters`: desktop column-filter controls over the same filter state.                                                                                  |
-| `/editing`             | `editing`, `rowEditing`, `editHistory`, `undoRedoButtons`, `dirtyIndicators`: cell/row editing and its history/status controls. Also exports `batchEditing`. |
-| `/batch-editing`       | `batchEditing`: stage edits across rows and save them together.                                                                                              |
-| `/grouping`            | `grouping`: grouped rows, aggregates, collapse, selection and group paging controls.                                                                         |
-| `/tree`                | `tree`: nested or parent-ID rows, expansion and host-owned lazy loading.                                                                                     |
-| `/row-detail`          | `rowDetail`: a host-rendered expandable panel. Also exports `nestedTable`.                                                                                   |
-| `/nested-table`        | `nestedTable`: a host-rendered child table with its own row type.                                                                                            |
-| `/resizable-columns`   | `resizableColumns`: pointer and keyboard resize handles.                                                                                                     |
-| `/column-groups`       | `columnGroups`: spanning headings over grouped columns; `collapsibleColumnGroups`: the same headings with collapse controls.                                 |
-| `/multi-sort`          | `multiSort`: Shift-click sorting by multiple columns.                                                                                                        |
-| `/fit-columns`         | `fitColumns`: let columns share the available width.                                                                                                         |
-| `/row-pinning`         | `rowPinning`: move data rows to the top or bottom.                                                                                                           |
-| `/pinned-summary-rows` | `pinnedSummaryRows`: independent summary objects above or below the data.                                                                                    |
-| `/cell-span`           | `cellSpan`: host-computed row and column spans.                                                                                                              |
-| `/extra-rows`          | `extraRows`: separator or full-width content between data rows.                                                                                              |
-| `/row-appearance`      | `rowAppearance`: row class, style and height callbacks.                                                                                                      |
-| `/row-actions`         | `rowActions`: host actions and optional add, duplicate and delete requests.                                                                                  |
-| `/density`             | `densityChooser`: comfortable/compact toolbar control.                                                                                                       |
-| `/fullscreen`          | `fullscreen`: browser fullscreen for the table's actual root.                                                                                                |
-| `/saved-views`         | `savedViews`, `SavedViewsPanel`: named state captures and an optional management surface.                                                                    |
-| `/export`              | `exportCsv`: export the current scope as CSV with native progress controls.                                                                                  |
-| `/export-pdf`          | `exportPdf`: export with the optional PDF writer and the same native lifecycle. Also exports PDF and print utilities.                                        |
-| `/export-xlsx`         | `exportXlsx`: export with the optional XLSX writer and the same native lifecycle. Also exports XLSX utilities.                                               |
+| Native import suffix   | Exports and purpose                                                                                                                                                     |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/url-state`           | `urlState`: the table's page, sort, search and filters in the address bar.                                                                                              |
+| `/search`              | `search`: the search box and its delay.                                                                                                                                 |
+| `/cards`               | `cards`: one card per row on a phone, and the Sort by select.                                                                                                           |
+| `/filters`             | `filters`, `filterTypes`: filter definitions, fields, checklist choices and the optional AND/OR filter tree.                                                            |
+| `/header-filters`      | `headerFilters`: desktop column-filter controls over the same filter state.                                                                                             |
+| `/filtering`           | `filteringFamily`: the filter panel and header filters as one entry.                                                                                                    |
+| `/selection`           | `selection`: row checkboxes and the selected ids, held by the table or the host.                                                                                        |
+| `/editing`             | `editing`, `rowEditing`, `editHistory`, `undoRedoButtons`, `dirtyIndicators`: cell/row editing and its history/status controls. Also exports `batchEditing`.            |
+| `/batch-editing`       | `batchEditing`: stage edits across rows and save them together.                                                                                                         |
+| `/grouping`            | `grouping`: grouped rows, aggregates, collapse, selection and group paging controls.                                                                                    |
+| `/tree`                | `tree`: nested or parent-ID rows, expansion and host-owned lazy loading.                                                                                                |
+| `/row-detail`          | `rowDetail`: a host-rendered expandable panel. Also exports `nestedTable`.                                                                                              |
+| `/nested-table`        | `nestedTable`: a host-rendered child table with its own row type.                                                                                                       |
+| `/column-layout`       | `columnLayout`: applies a passed layout's hidden columns, order, pins, widths and names, with no control; `columnLayoutFamily`: the columns menu, resizing and fitting. |
+| `/resizable-columns`   | `resizableColumns`: pointer and keyboard resize handles.                                                                                                                |
+| `/column-groups`       | `columnGroups`: spanning headings over grouped columns; `collapsibleColumnGroups`: the same headings with collapse controls.                                            |
+| `/multi-sort`          | `multiSort`: Shift-click sorting by multiple columns.                                                                                                                   |
+| `/fit-columns`         | `fitColumns`: let columns share the available width.                                                                                                                    |
+| `/row-pinning`         | `rowPinning`: move data rows to the top or bottom.                                                                                                                      |
+| `/pinned-summary-rows` | `pinnedSummaryRows`: independent summary objects above or below the data.                                                                                               |
+| `/cell-span`           | `cellSpan`: host-computed row and column spans.                                                                                                                         |
+| `/extra-rows`          | `extraRows`: separator or full-width content between data rows.                                                                                                         |
+| `/row-appearance`      | `rowAppearance`: row class, style and height callbacks.                                                                                                                 |
+| `/row-actions`         | `rowActions`: host actions and optional add, duplicate and delete requests.                                                                                             |
+| `/density`             | `densityChooser`: comfortable/compact toolbar control.                                                                                                                  |
+| `/fullscreen`          | `fullscreen`: browser fullscreen for the table's actual root.                                                                                                           |
+| `/saved-views`         | `savedViews`, `SavedViewsPanel`: named state captures and an optional management surface.                                                                               |
+| `/export`              | `exportCsv`: export the current scope as CSV with native progress controls.                                                                                             |
+| `/export-pdf`          | `exportPdf`: export with the optional PDF writer and the same native lifecycle. Also exports PDF and print utilities.                                                   |
+| `/export-xlsx`         | `exportXlsx`: export with the optional XLSX writer and the same native lifecycle. Also exports XLSX utilities.                                                          |
 
 Use the individual native column and row entries in the table above. Import
 grouping from native `/grouping` so its group renderer is included.
@@ -59,32 +65,67 @@ and `@adapttable/vue/adapter` for control contracts.
 A binding factory does not supply visible controls. Use its native counterpart
 with the Unstyled kit. A React or Angular import does not define a Vue feature.
 
+### Row types
+
+A callback written in the template's `features` takes its row from the table
+around it, so it needs no type argument:
+
+```vue
+<script setup lang="ts">
+import { type ColumnDef, DataTable } from "@adapttable/vue-unstyled";
+import { editing } from "@adapttable/vue-unstyled/editing";
+
+interface Person {
+  id: string;
+  name: string;
+}
+const people: Person[] = [{ id: "ada", name: "Ada Lovelace" }];
+const columns: ColumnDef<Person>[] = [{ key: "name", editable: true }];
+declare function save(id: string, key: string, value: unknown): Promise<void>;
+</script>
+
+<template>
+  <DataTable
+    :data="people"
+    :columns="columns"
+    :row-key="(row: Person) => row.id"
+    :features="[editing((row, key, value) => save(row.id, key, value))]"
+  />
+</template>
+```
+
+A feature kept in a constant of the script has no table to read. Name the row
+there: `editing<Person>((row, key, value) => save(row.id, key, value))`.
+
 ## Styled adapter feature entries
 
 Ant Design Vue, Element Plus, Vuetify, Naive UI, Reka UI, Headless UI, Ark UI, BootstrapVue Next,
-Vuestic UI, shadcn-vue, Nuxt UI and Quasar each export the same 41 canonical feature factories. This describes their callable
+Vuestic UI, shadcn-vue, Nuxt UI and Quasar each export the same feature factories. This describes their callable
 feature surface, not identical optional helper exports or a completed browser
 validation run. Import a factory from the selected adapter's focused path; every
 visible field, button, menu and dialog belongs to that adapter's kit.
 
-The common entries include the native import map above through `/export`, plus:
+The common entries are the native import map above, plus:
 
-| Import suffix       | Canonical factories       |
-| ------------------- | ------------------------- |
-| `/column-menu`      | `columnMenu`              |
-| `/cell-navigation`  | `cellNavigation`          |
-| `/column-selection` | `columnSelectionCheckbox` |
-| `/find-in-table`    | `findInTable`             |
-| `/status-bar`       | `statusBar`               |
-| `/selection-stats`  | `selectionStats`          |
-| `/grouping-panel`   | `groupingPanel`           |
-| `/row-reorder`      | `rowReorder`              |
-| `/virtualize`       | `virtualize`              |
-| `/bulk-actions`     | `bulkActions`             |
-| `/command-palette`  | `commandPalette`          |
-| `/context-menu`     | `contextMenu`             |
-| `/side-panel`       | `sidePanel`               |
-| `/print`            | `print`                   |
+| Import suffix       | Canonical factories               |
+| ------------------- | --------------------------------- |
+| `/column-menu`      | `columnMenu`                      |
+| `/cell-navigation`  | `cellNavigation`                  |
+| `/column-selection` | `columnSelectionCheckbox`         |
+| `/find-in-table`    | `findInTable`                     |
+| `/status-bar`       | `statusBar`                       |
+| `/selection-stats`  | `selectionStats`                  |
+| `/grouping-panel`   | `groupingPanel`                   |
+| `/row-reorder`      | `rowReorder`                      |
+| `/virtualize`       | `virtualize`                      |
+| `/bulk-actions`     | `bulkActions`                     |
+| `/command-palette`  | `commandPalette`                  |
+| `/context-menu`     | `contextMenu`                     |
+| `/side-panel`       | `sidePanel`                       |
+| `/print`            | `print`                           |
+| `/preset`           | `standardFeatures`                |
+| `/assistant`        | `tableAssistant`, `agentApproval` |
+| `/pivot`            | a controlled `PivotPanel`         |
 
 `SavedViewsPanel` is also available from each adapter's `/saved-views` entry.
 `/column-selection` is the canonical path even where `/cell-navigation` also
@@ -92,28 +133,14 @@ exports `columnSelectionCheckbox`. Use `/nested-table` for `nestedTable`; older
 exports from `/row-detail` remain available. These aliases do not install a
 second feature or require a migration of saved state.
 
-### Optional helpers differ by adapter
+### Optional entries
 
-Every Vue kit offers a `/preset` entry (`standardFeatures()`) plus individual feature entries; kits do not export a `/features` barrel (that entry belongs to the `@adapttable/vue` binding).
-For example, `import { editing } from "@adapttable/element-plus/editing";
-import { filters } from "@adapttable/element-plus/filters";`
-uses the same Element Plus controls and factory signatures as the individual
-entries. The barrel is optional and is never imported by the base table.
-
-| Adapter                          | Feature barrel and preset | Kit-specific optional surfaces and writers                                                                  |
-| -------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `@adapttable/ant-design-vue`     | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/element-plus`       | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/vuetify`            | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/naive-ui`           | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/reka-ui`            | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
-| `@adapttable/vue-headless-ui`    | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
-| `@adapttable/vue-ark-ui`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/bootstrap-vue-next` | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/vuestic-ui`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/shadcn-vue`         | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
-| `@adapttable/nuxt-ui`            | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`; CSV controls accept optional binding PDF/XLSX writers. |
-| `@adapttable/quasar`             | `/preset`                 | `/assistant`, controlled `PivotPanel` from `/pivot`, `/export-pdf`, `/export-xlsx`.                         |
+Every Vue kit offers `/preset` (`standardFeatures()`), `/assistant`, a
+controlled `PivotPanel` from `/pivot`, and `/export-pdf` and `/export-xlsx`.
+Naive UI adds `/renderers`. Reka UI, shadcn-vue, Ark UI and Headless UI also
+export `/formula`, `/sparkline` and `/stream`; with any other kit import those
+from the binding's `/formula`, `/sparkline` and `/stream`. The `/features`
+entry belongs to the `@adapttable/vue` binding; kits have none.
 
 All adapters can render data prepared by binding `/pivot`, `/formula`, `/sparkline`
 and `/stream` helpers, and every adapter's own `/pivot` entry adds a controlled
@@ -133,7 +160,7 @@ The binding's Chrome provides structure, typed slots, localized labels and
 lifecycle ownership. Adapters fill those slots and forward semantic attributes,
 class hooks and real element refs. The Unstyled kit uses native HTML controls;
 styled adapters use their own kit components. Importing a base table does not
-install a feature barrel, optional writers or an AI runtime.
+install optional features, writers or an AI runtime.
 
 Desktop headers own header filters and resize handles. Mobile cards retain
 applicable toolbar controls, row actions and move buttons; side panels stack
@@ -153,7 +180,7 @@ application's SSR or browser gate is complete.
 ## Headless UI feature entries
 
 `@adapttable/vue-headless-ui` renders the Vue table with Headless UI components
-and its own stylesheet. Its 41 canonical feature factories use the same table
+and its own stylesheet. Its feature factories use the same table
 model and host-owned callbacks as the binding. Import factories from their
 focused kit entries; the root `DataTable` entry does not import optional writer
 integrations or assistant controls.
@@ -168,10 +195,10 @@ does not provide.
 ## Reka UI feature entries
 
 `@adapttable/reka-ui` renders the Vue table with Reka primitives and its own
-stylesheet. Its 41 canonical feature factories use the same table model and
+stylesheet. Its feature factories use the same table model and
 host-owned callbacks as the binding. Import factories from their focused kit
 entries, or the kit `/preset`. The root `DataTable` entry does not
-import that barrel, optional writer integrations or assistant controls.
+import the preset, optional writer integrations or assistant controls.
 
 The kit includes filtering and header filters; cell, row and batch editing;
 column management, grouping, tree data and nested tables; keyboard navigation,
@@ -191,9 +218,10 @@ applicable toolbar controls.
   `agentApproval()`; the host supplies transport and approval decisions.
 - `/preset`: `standardFeatures()` and `StandardFeatureOptions<TRow>`.
 
-Every Vue kit's preset installs the same ten zero-argument features described
+Every Vue kit's preset installs the same zero-argument features described
 below, each using its own kit's controls. Their `filters`, `savedViews`,
-`grouping` and `bulkActions` options add configured features; `findButton` controls
+`grouping` and `bulkActions` options add configured features; `urlState` takes the
+options of [`urlState()`](./url-state.md) or `false`; `findButton` controls
 the optional Find button. Import from the chosen kit's `/preset` and load that
 kit's `/styles.css` once in the application. Fullscreen depends on
 browser support. Keep PDF and XLSX writers on their separate optional entries
@@ -239,7 +267,8 @@ side panels, Saved Views, keyboard actions and mobile moves.
 ## Standard native features
 
 `standardFeatures()` from `@adapttable/vue-unstyled/preset` returns an ordinary
-array of working native features: columns menu, density chooser, CSV export,
+array of working native features: the view in the address bar, the search box, phone
+cards, columns menu, density chooser, CSV export,
 keyboard Find, fit columns, fullscreen, header filters, multi-sort, resizable
 columns and status bar. Each member is also available from its own public entry.
 On mobile, toolbar controls remain available; header filters and resize handles
@@ -337,7 +366,7 @@ Explicit defined table options override feature patches.
 
 Required control slots have no native fallback in the binding. A custom kit
 must fill filter/editor/view-control slots and conditional table controls such
-as ResizeHandle, ColumnGroupToggle, GroupRow, TreeToggle, RowDetailToggle and
+as ResizeHandle, GroupRow, TreeToggle, RowDetailToggle and
 RowActions. Missing required controls throw. Native factories fill these
 contracts for the unstyled kit.
 

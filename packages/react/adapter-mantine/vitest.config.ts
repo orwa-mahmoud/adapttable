@@ -9,10 +9,10 @@ export default mergeConfig(sharedConfig, {
       // CSS, the barrel, and the test harness carry no testable logic.
       exclude: ["src/**/*.css", "src/test-utils.tsx"],
       thresholds: {
-        statements: 97,
-        branches: 89,
-        functions: 97,
-        lines: 98,
+        statements: 100,
+        branches: 94,
+        functions: 100,
+        lines: 100,
       },
     },
   },

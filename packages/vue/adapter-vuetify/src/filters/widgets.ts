@@ -2,6 +2,7 @@ import {
   booleanFieldPart,
   type FilterFieldOptions,
   type FilterFieldPart,
+  type FilterFieldSlots,
   type FilterWidget,
   multiSelectFieldPart,
   rangeFieldPart,
@@ -10,13 +11,18 @@ import {
 } from "@adapttable/vue/adapter";
 import { type FunctionalComponent, h } from "vue";
 
+import type { DataTableClassNames } from "../types";
+import { dateFilterControls } from "./dateFilterControls";
 import VuetifyBasicFilterField from "./VuetifyBasicFilterField.vue";
 import VuetifyChecklistField from "./VuetifyChecklistField.vue";
 
-/** A field drawn by one shared field part. */
-function basicWidget(part: FilterFieldPart): FilterWidget {
+/** A field drawn by one shared field part, with the controls it names. */
+function basicWidget(
+  part: FilterFieldPart,
+  draw?: (names: () => DataTableClassNames) => FilterFieldSlots
+): FilterWidget {
   const render: FunctionalComponent<FilterFieldOptions<unknown>> = (props) =>
-    h(VuetifyBasicFilterField<unknown>, { ...props, parts: [part] });
+    h(VuetifyBasicFilterField<unknown>, { ...props, parts: [part], draw });
   return { kinds: part.kinds, render };
 }
 
@@ -40,7 +46,10 @@ export const checklistFilterWidget: FilterWidget = {
   render: ChecklistField,
 };
 /** The Vuetify operator-first number and date range filter. @public */
-export const rangeFilterWidget = /* @__PURE__ */ basicWidget(rangeFieldPart);
+export const rangeFilterWidget = /* @__PURE__ */ basicWidget(
+  rangeFieldPart,
+  dateFilterControls
+);
 
 /** Every built-in widget: what the automatic filters form draws. */
 export const FILTER_WIDGETS: readonly FilterWidget[] = [

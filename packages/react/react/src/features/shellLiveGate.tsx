@@ -4,11 +4,7 @@ import {
   type LiveStage,
   type LiveStageDependencies,
   orderLiveStages,
-  publishShellOverlay,
-  type ShellOperationInput,
   sourceWindowStart,
-  type TableRuntimeView,
-  withShellOperations,
 } from "@adapttable/core/binding";
 /**
  * Mount shell interaction hooks in-tree: the live stages the composed
@@ -21,13 +17,11 @@ import {
  */
 import { type ReactNode, useMemo } from "react";
 
+import { drawnColumns } from "../chrome/drawnColumns";
 import type { DataTableShellResult } from "../useDataTableShell";
+import { useDrawnSource } from "./drawnRows";
 import type { LiveStageProps, ShellLive } from "./liveStage";
-import {
-  useCurrentTableRuntimeReader,
-  useLiveStages,
-  usePublishTableRuntime,
-} from "./providers";
+import { useFeatureState, useLiveStages } from "./providers";
 import {
   DISABLED_EXPORT,
   DISABLED_FIND,
@@ -35,6 +29,7 @@ import {
   disabledGridFocus,
   windowedTableAria,
 } from "./shellLiveStubs";
+import { LIVE_RUNTIME_STATE } from "./tableRuntimeSlot";
 
 type StageProps<TRow> = LiveStageProps<TRow>;
 
@@ -78,7 +73,6 @@ function LiveChain<TRow>({
   readonly stages: readonly LiveStage<ReactNode>[];
   readonly index: number;
 }): ReactNode {
-  "use no memo";
   const stage = stages[index];
   if (stage === undefined) return children(live);
   const run = stage.render as (props: StageProps<TRow>) => ReactNode;
@@ -102,16 +96,16 @@ function PlainGridFocus<TRow>({
   live,
   children,
 }: StageProps<TRow>): ReactNode {
-  "use no memo";
   const chrome = shell.chrome;
   const pinned = chrome.pinnedRows;
   const firstRowIndex = windowStartOf(shell);
-  const rowCount = gridRowCount(chrome.source, pinned);
+  const source = useDrawnSource(shell);
+  const rowCount = gridRowCount(source, pinned);
   const rowsLength =
     (pinned?.top?.length ?? 0) +
-    chrome.source.rows.length +
+    source.rows.length +
     (pinned?.bottom?.length ?? 0);
-  const columnsLength = chrome.columnLayout.visibleColumns.length;
+  const columnsLength = drawnColumns(chrome).length;
   const columnsWindowed = shell.tableProps.columnWindow.enabled;
   const { rowWindowed } = shell.tableProps;
   const windowedAria = useMemo(
@@ -156,10 +150,8 @@ export function ShellLiveGate<TRow>({
   readonly shell: DataTableShellResult<TRow>;
   readonly children: (view: DataTableShellResult<TRow>) => ReactNode;
 }): ReactNode {
-  // Every stage rebuilds its props from the shell each render, so its
-  // stages and this gate are left uncompiled: a cache here would never hit.
-  "use no memo";
   const composed = useLiveStages();
+  const PublishLive = useFeatureState(LIVE_RUNTIME_STATE);
   const stages = useMemo(() => liveStageWalk(composed), [composed]);
   const idle: ShellLive<TRow> = {
     find: DISABLED_FIND,
@@ -170,72 +162,16 @@ export function ShellLiveGate<TRow>({
   };
   return (
     <LiveChain stages={stages} index={0} shell={shell} live={idle}>
-      {(live) => (
-        <PublishLiveOperations shell={shell} live={live}>
-          {children}
-        </PublishLiveOperations>
-      )}
+      {(live) => {
+        const table = children(finishShellLive(shell, live));
+        return PublishLive ? (
+          <PublishLive shell={shell} live={live}>
+            {table}
+          </PublishLive>
+        ) : (
+          table
+        );
+      }}
     </LiveChain>
   );
-}
-
-/**
- * Project the live controllers onto the runtime after the stages that own
- * them have run. The chrome publisher has already built the view.
- */
-function PublishLiveOperations<TRow>({
-  shell,
-  live,
-  children,
-}: {
-  readonly shell: DataTableShellResult<TRow>;
-  readonly live: ShellLive<TRow>;
-  readonly children: (view: DataTableShellResult<TRow>) => ReactNode;
-}): ReactNode {
-  "use no memo";
-  const input = liveShellOperations(shell, live);
-  publishShellOverlay(shell.chrome, input);
-  const prior = useCurrentTableRuntimeReader<TRow>();
-  // Layered over the chrome's view on first read, never during render.
-  let projected: TableRuntimeView<TRow> | undefined | null = null;
-  const view = (): TableRuntimeView<TRow> | undefined => {
-    if (projected === null) {
-      const current = prior.view?.();
-      projected = current ? withShellOperations(current, input) : undefined;
-    }
-    return projected;
-  };
-  usePublishTableRuntime<TRow>({
-    rows: () => prior.rows(),
-    labels: () => prior.labels(),
-    view,
-  });
-  return children(finishShellLive(shell, live));
-}
-
-/** Armed shell operations from the controllers this gate just ran. */
-function liveShellOperations<TRow>(
-  shell: DataTableShellResult<TRow>,
-  live: ShellLive<TRow>
-): ShellOperationInput<TRow> {
-  const props = shell.chromeProps;
-  const host = shell.featureHost;
-  const commands = host?.commands ?? [];
-  const palette = props.commandPalette;
-  const paletteArmed =
-    palette !== false && (palette !== undefined || commands.length > 0);
-  const onPrint = props.onPrint;
-  return {
-    find: live.find,
-    fullscreen: live.fullscreen,
-    density:
-      props.densityChooser === true
-        ? { density: props.density, onDensityChange: props.onDensityChange }
-        : undefined,
-    contextMenu: props.contextMenu
-      ? { items: host?.contextMenuItems ?? [] }
-      : undefined,
-    commandPalette: paletteArmed ? { commands } : undefined,
-    print: props.printButton === true && onPrint ? { onPrint } : undefined,
-  };
 }

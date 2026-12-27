@@ -17,7 +17,6 @@ function app(mode: "popover" | "drawer") {
       data: [{ id: "a", name: "Ada" }],
       columns: [{ key: "name" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
       features: [filters<Row>([{ key: "name", type: "text" }], { mode })],
     })

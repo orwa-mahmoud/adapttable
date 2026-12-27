@@ -11,6 +11,12 @@ import {
 
 import { FilterHeaderTrigger } from "./components/FilterHeaderTrigger";
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(FILTER_HEADER, (props) => (
+    <FilterHeaderTrigger {...props} />
+  )),
+];
+
 /**
  * Per-column header filter trigger, drawn with MUI's own funnel and form.
  *
@@ -19,7 +25,5 @@ import { FilterHeaderTrigger } from "./components/FilterHeaderTrigger";
 export function headerFilters(
   options?: HeaderFilterOptions
 ): StaticTableFeature {
-  return extendFeature(core(options), [
-    slotRender(FILTER_HEADER, (props) => <FilterHeaderTrigger {...props} />),
-  ]);
+  return extendFeature(core(options), DRAWS);
 }

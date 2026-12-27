@@ -16,11 +16,13 @@
     [class]="classNames().rowActionsMenu"
     (pointerdown)="$event.stopPropagation()"
     ><button
+      #trigger
       tuiButton
       size="s"
       appearance="secondary"
       type="button"
       [tuiDropdown]="menuContent"
+      tuiDropdownAlign="end"
       tuiDropdownRole="dialog"
       [adaptTaigaDropdownLabel]="labels().rowActionsMenu"
       [tuiDropdownOpen]="menuOpen()"
@@ -35,34 +37,51 @@
     >
       ⋮</button
     ><ng-template #menuContent>
-      @for (item of items(); track item.action.key) {
-        <button
-          tuiButton
-          size="s"
-          appearance="secondary"
-          type="button"
-          data-adapttable-part="action-button"
-          [style.min-width.px]="minTargetSize()"
-          [style.min-height.px]="minTargetSize()"
-          [style.color]="item.action.color ? null : 'var(--tui-text-primary)'"
-          [class]="classNames().actionButton"
-          [attr.aria-label]="item.action.label"
-          [attr.title]="item.reason ?? null"
-          [attr.data-color]="item.action.color ?? null"
-          [disabled]="item.disabled"
-          (click)="run($event, item.action)"
-        >
-          {{ item.action.label }}
-        </button>
-      }
+      <div
+        adaptPanelFocus
+        style="display: grid; padding: 0.25rem"
+        [class]="classNames().rowActionsList"
+      >
+        @for (item of items(); track item.action.key) {
+          <button
+            tuiButton
+            size="s"
+            [appearance]="item.danger ? 'flat-destructive' : 'flat'"
+            style="justify-content: start"
+            type="button"
+            data-adapttable-part="action-button"
+            [style.min-width.px]="minTargetSize()"
+            [style.min-height.px]="minTargetSize()"
+            [style.color]="item.action.color ? null : 'var(--tui-text-primary)'"
+            [class]="classNames().actionButton"
+            [attr.aria-label]="item.action.label"
+            [attr.title]="item.reason ?? null"
+            [attr.data-color]="item.action.color ?? null"
+            [disabled]="item.disabled"
+            (click)="run($event, item.action)"
+          >
+            <span style="text-align: start">
+              @if (item.icon; as icon) {
+                <adapt-action-icon [icon]="icon" />
+              }
+              {{ item.action.label }}
+              @if (item.reason) {
+                <small style="display: block; white-space: normal">{{
+                  item.reason
+                }}</small>
+              }
+            </span>
+          </button>
+        }
+      </div>
     </ng-template></span
   >
 } @else {
-  @for (item of items(); track item.action.key) {
+  <ng-template #button let-item>
     <button
       tuiButton
       size="s"
-      appearance="secondary"
+      [appearance]="item.danger ? 'secondary-destructive' : 'secondary'"
       type="button"
       data-adapttable-part="action-button"
       [style.min-width.px]="minTargetSize()"
@@ -72,18 +91,32 @@
       [attr.aria-label]="item.action.label"
       [attr.title]="item.reason ?? null"
       [attr.data-color]="item.action.color ?? null"
+      [style.pointer-events]="item.reason && hint() ? 'none' : null"
       [disabled]="item.disabled"
       (click)="run($event, item.action)"
     >
-      @if (actionIcon(item.action); as icon) {
-        @if (icon.template; as template) {
-          <ng-container [ngTemplateOutlet]="template" />
-        } @else if (icon.component; as component) {
-          <ng-container [ngComponentOutlet]="component" />
-        }
+      @if (item.icon; as icon) {
+        <adapt-action-icon [icon]="icon" />
       } @else {
         {{ item.action.label }}
       }
     </button>
+  </ng-template>
+  @for (item of items(); track item.action.key) {
+    @if (item.reason && hint(); as component) {
+      <ng-container
+        [ngComponentOutlet]="component"
+        [ngComponentOutletInputs]="{
+          reason: item.reason,
+          button: button,
+          item: item,
+        }"
+      />
+    } @else {
+      <ng-container
+        [ngTemplateOutlet]="button"
+        [ngTemplateOutletContext]="{ $implicit: item }"
+      />
+    }
   }
 }

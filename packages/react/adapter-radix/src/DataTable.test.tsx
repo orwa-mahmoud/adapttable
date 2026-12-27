@@ -187,7 +187,11 @@ describe("<DataTable> (Radix)", () => {
     const destructive = await screen.findByRole("menuitem", { name: "Delete" });
     expect(destructive).toHaveAttribute("data-accent-color", "red");
 
-    const locked = screen.getByRole("menuitem", { name: "Locked" });
+    const locked = screen
+      .getByText("Locked")
+      .closest<HTMLElement>('[role="menuitem"]')!;
+    // The reason stands under the caption, where touch reaches it too.
+    expect(within(locked).getByText("No access")).toBeVisible();
     expect(locked).toHaveAttribute("data-disabled");
     expect(locked).toHaveAttribute("title", "No access");
     fireEvent.click(locked);
@@ -413,9 +417,9 @@ describe("<DataTable> (Radix)", () => {
   it("cycles sort on a header", () => {
     renderHarness();
     fireEvent.click(screen.getByRole("button", { name: /sort by: name/i }));
-    expect(adapter.getSearch()).toContain("sortDir=asc");
+    expect(adapter.getSearch()).toContain("%3Aasc");
     fireEvent.click(screen.getByRole("button", { name: /sort by: name/i }));
-    expect(adapter.getSearch()).toContain("sortDir=desc");
+    expect(adapter.getSearch()).toContain("%3Adesc");
   });
 
   it("paginates via prev/next", () => {
@@ -612,7 +616,7 @@ describe("<DataTable> (Radix)", () => {
     selectOption("Rows per page", "50");
     expect(adapter.getSearch()).toContain("limit=50");
     selectOption("Sort by", "Name");
-    expect(adapter.getSearch()).toContain("sortBy=name");
+    expect(adapter.getSearch()).toContain("sort=name%3A");
   });
 
   it("renders a slots.empty override", () => {
@@ -849,14 +853,15 @@ describe("select-all-matching banner (Radix)", () => {
   it("offers all matching for a full page, flips to active, and clears", () => {
     renderHarness({ rows: MANY, override: { bulkActions: bulkX } }, "limit=2");
     selectPage();
-    // Offer state: the page count replaces the plain "n selected" text.
+    // Offer state: the page's text stands beside the count.
     expect(screen.getByText("All 2 on this page selected")).toBeInTheDocument();
-    expect(screen.queryByText("2 selected")).toBeNull();
+    expect(screen.getByText("2 selected")).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole("button", { name: "Select all 5 matching" })
     );
     // Active state.
     expect(screen.getByText("All 5 matching selected")).toBeInTheDocument();
+    expect(screen.getByText("5 selected")).toBeInTheDocument();
     expect(screen.queryByText("All 2 on this page selected")).toBeNull();
     // The banner's own Clear all empties the selection and hides the bar.
     const clears = screen.getAllByRole("button", { name: "Clear all" });

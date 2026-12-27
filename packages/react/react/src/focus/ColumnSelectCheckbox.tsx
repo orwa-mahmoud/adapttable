@@ -88,6 +88,7 @@ export function ColumnSelectCheckboxChrome({
       style={{
         display: "inline-flex",
         alignItems: "center",
+        verticalAlign: "middle",
         opacity: shown ? 1 : 0,
         transition: "opacity 120ms ease",
       }}

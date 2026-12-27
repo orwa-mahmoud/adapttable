@@ -12,10 +12,13 @@
  * for both, it becomes the kit's own modal sheet instead of a panel squeezed
  * to nothing.
  */
+
 import { type ApprovalReview, type TableLabels } from "@adapttable/core";
 import {
   approvalReview,
   ASSISTANT_LABELS,
+  ASSISTANT_LAUNCHER_MARK_STYLE,
+  ASSISTANT_LAUNCHER_WAITING_STYLE,
   assistantBadgeTone,
   assistantComposerState,
   assistantLauncherName,
@@ -42,6 +45,8 @@ import {
   ApprovalReviewChrome,
   type ApprovalReviewSlots,
 } from "../editing/ApprovalReviewChrome";
+import { useLatest } from "../hooks/useLatest";
+import { useFieldEscape } from "../overlays/useFieldEscape";
 import { AssistantComposer } from "./AssistantComposer";
 import { CloseIcon, SettingsIcon, SuggestionIcon } from "./assistantIcons";
 import {
@@ -99,7 +104,6 @@ export interface TableAssistantChromeProps extends TableAssistantProps {
  */
 function useFloatingFits(): boolean {
   const subscribe = useCallback((notify: () => void) => {
-    if (typeof window === "undefined") return () => undefined;
     // `matchMedia` is absent in jsdom, and the minimal stubs test setups and
     // embedded webviews install often return nothing usable. Resize is the
     // coarser signal but it is always there, so the window still becomes a
@@ -121,8 +125,7 @@ function useFloatingFits(): boolean {
   }, []);
   return useSyncExternalStore(
     subscribe,
-    () =>
-      typeof window === "undefined" ? true : floatingFits(window.innerWidth),
+    () => floatingFits(window.innerWidth),
     () => true
   );
 }
@@ -289,18 +292,16 @@ function Launcher({
       icon={
         <span
           data-adapttable-part="assistant-launcher-mark"
-          // 56px, which is the size a corner launcher has settled on: big
-          // enough to hit without aiming, small enough not to sit on the
-          // page like a second window.
-          style={{ display: "flex", fontSize: "1.85em" }}
+          style={ASSISTANT_LAUNCHER_MARK_STYLE}
         >
           <SpeakerMark mine={false} hidden={false} {...face} />
           {waiting ? (
             <span
               data-adapttable-part="assistant-launcher-waiting"
               aria-hidden="true"
+              style={ASSISTANT_LAUNCHER_WAITING_STYLE}
             >
-              {" •"}
+              •
             </span>
           ) : null}
         </span>
@@ -538,9 +539,16 @@ function PanelNotice({
     const said =
       assistant.errorCode === undefined
         ? undefined
-        : labels?.assistantUnresolved?.(assistant.errorCode);
+        : resolveFeatureLabels(labels, ASSISTANT_GROUPS).assistantUnresolved(
+            assistant.errorCode
+          );
     return (
-      <p data-adapttable-part="assistant-error" role="alert">
+      <p
+        data-adapttable-part="assistant-error"
+        role="alert"
+        // An address in a backend's own words has nowhere to break.
+        style={{ overflowWrap: "anywhere" }}
+      >
         {said ?? assistant.error}
       </p>
     );
@@ -603,7 +611,12 @@ function Body({
   readonly approval?: AgentApprovalPending | null;
   readonly receipts?: boolean;
 }): ReactElement {
-  const scroll = useConversationScroll(assistant.messages.length);
+  const {
+    ref: conversationRef,
+    onScroll,
+    hasUnseen,
+    jumpToLatest,
+  } = useConversationScroll(assistant.messages.length);
   const [expanded, setExpanded] = useState(false);
   // Omitted leaves the built-in greeting; an empty string is a host asking
   // for silence, which is a value and has to travel as one.
@@ -613,9 +626,7 @@ function Body({
   // modal is named here, never given a second set of controls.
   const mine = approval?.presentation === "widget" ? approval : null;
   const review = approvalReview(mine, labels);
-  useEffect(() => {
-    if (!review) setExpanded(false);
-  }, [review]);
+  if (!review && expanded) setExpanded(false);
   const Button = slots.Button;
   // A write waiting on the reader parks the transcript's own indicators; the
   // approval is what is happening, and two things claiming to be are one too
@@ -646,14 +657,21 @@ function Body({
         />
       ) : null}
       <div
-        ref={scroll.ref}
-        onScroll={scroll.onScroll}
+        ref={conversationRef}
+        onScroll={onScroll}
         data-adapttable-part="assistant-conversation"
         hidden={showingFullList}
         // Never sideways. A bubble's tail sits outside the bubble, and a
         // panel that scrolls to reveal half an em of it is a panel the reader
         // has to drag straight before they can read the conversation.
-        style={{ height: "100%", overflowY: "auto", overflowX: "hidden" }}
+        // Positioned, so the hidden speaker names scroll with their messages
+        // and give nothing around the conversation a scroll of its own.
+        style={{
+          position: "relative",
+          height: "100%",
+          overflowY: "auto",
+          overflowX: "hidden",
+        }}
       >
         {/* One list, one renderer. The opening line is the assistant's first
             message, not a screen shown instead of the conversation — held
@@ -695,8 +713,13 @@ function Body({
       {review && !expanded && mine ? (
         <div
           data-adapttable-part="assistant-approval"
+          // Whole beside the conversation; where the window is lower than
+          // that, it scrolls, so its buttons stay clear of the composer.
           style={{
             flex: "0 0 auto",
+            boxSizing: "border-box",
+            maxHeight: "100%",
+            overflowY: "auto",
             borderBlockStart: "1px solid",
             borderColor: "inherit",
             padding: "0.5em 0",
@@ -723,12 +746,14 @@ function Body({
           }
         </p>
       ) : null}
-      {scroll.hasUnseen ? (
+      {hasUnseen ? (
         <span
           style={{
             position: "absolute",
             insetBlockEnd: "0.5em",
-            insetInlineStart: "50%",
+            insetInline: 0,
+            width: "fit-content",
+            marginInline: "auto",
           }}
         >
           <Button
@@ -738,7 +763,7 @@ function Body({
             }
             part="assistant-jump-latest"
             variant="secondary"
-            onClick={scroll.jumpToLatest}
+            onClick={jumpToLatest}
           />
         </span>
       ) : null}
@@ -806,6 +831,35 @@ function openSurface({
 }
 
 /**
+ * Close the panel. Dictation stops with it, however it was closed, and with
+ * the table.
+ */
+function useClosing(
+  open: boolean,
+  onOpenChange: TableAssistantChromeProps["onOpenChange"],
+  speech: TableAssistantChromeProps["speech"]
+): () => void {
+  const speechRef = useLatest(speech);
+  const voiceWasOpen = useRef(open);
+  const close = useCallback(() => {
+    speechRef.current?.stop();
+    voiceWasOpen.current = false;
+    onOpenChange(false);
+  }, [onOpenChange, speechRef]);
+  useEffect(() => {
+    if (voiceWasOpen.current && !open) speechRef.current?.stop();
+    voiceWasOpen.current = open;
+  }, [open, speechRef]);
+  useEffect(
+    () => () => {
+      speechRef.current?.stop();
+    },
+    [speechRef]
+  );
+  return close;
+}
+
+/**
  * The assistant panel.
  *
  * @param props - See {@link TableAssistantChromeProps}.
@@ -858,24 +912,7 @@ export function TableAssistantChrome({
     : {};
   const Button = slots.Button;
 
-  const speechRef = useRef(speech);
-  speechRef.current = speech;
-  const voiceWasOpen = useRef(open);
-  const close = useCallback(() => {
-    speechRef.current?.stop();
-    voiceWasOpen.current = false;
-    onOpenChange(false);
-  }, [onOpenChange]);
-  useEffect(() => {
-    if (voiceWasOpen.current && !open) speechRef.current?.stop();
-    voiceWasOpen.current = open;
-  }, [open]);
-  useEffect(
-    () => () => {
-      speechRef.current?.stop();
-    },
-    []
-  );
+  const close = useClosing(open, onOpenChange, speech);
 
   // Opening puts the reader where they were going. The launcher leaves the
   // document when the panel takes its place, so without this a keyboard
@@ -931,6 +968,10 @@ export function TableAssistantChrome({
     const frame = requestAnimationFrame(() => trigger?.focus());
     return () => cancelAnimationFrame(frame);
   }, [open]);
+
+  // An input method's Escape ends a word, not the conversation: neither the
+  // pane nor the kit's sheet around it hears the key.
+  useFieldEscape(open, surfaceRef, undefined);
 
   useEffect(() => {
     if (!open || !mountedSurface) return;
@@ -1044,12 +1085,7 @@ export function TableAssistantChrome({
         onSend={composer.send}
         onStop={assistant.stop}
         sticky={resolved !== "panel"}
-        {...(composer.answering
-          ? {
-              placeholder: resolveFeatureLabels(labels, ASSISTANT_GROUPS)
-                .assistantAnswerPlaceholder,
-            }
-          : {})}
+        answering={composer.answering}
         {...(speech ? { speech } : {})}
         {...(examples.items.length > 0 ? { examples } : {})}
       />

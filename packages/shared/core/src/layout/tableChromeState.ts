@@ -16,6 +16,7 @@ import {
   type FeatureNotice,
   type FeatureNoticeLabels,
 } from "../state/featureNotices";
+import { stableKey } from "../utils/stableKey";
 
 /**
  * Which body region a table renders.
@@ -60,6 +61,32 @@ export function chromeEmptyVariant(input: {
 }
 
 /**
+ * Whether an empty view stands under a header that stays, in the place of the
+ * rows, instead of replacing the table: only while the columns' filters live
+ * in the header and a search or filter matched nothing. The reader is typing
+ * in that header, so the field, its popover and the focus have to outlive the
+ * rows. A card list has no header, so a phone's empty view stands alone.
+ *
+ * @param input - The body region, why it is empty, and where the filters are.
+ * @returns Whether to draw the table without rows above the empty view.
+ *
+ * @public
+ */
+export function chromeEmptyUnderHeader(input: {
+  readonly body: ChromeBodyRegion;
+  readonly emptyVariant: "noData" | "noResults";
+  readonly headerFilters: boolean;
+  readonly isMobile: boolean;
+}): boolean {
+  return (
+    input.headerFilters &&
+    input.body === "empty" &&
+    input.emptyVariant === "noResults" &&
+    !input.isMobile
+  );
+}
+
+/**
  * Whether a background refresh is in flight: fetching, but neither the
  * first load nor a load-more, so the rows on screen may be stale.
  *
@@ -78,7 +105,8 @@ export function chromeIsRefreshing(
 
 /**
  * Whether the paged footer renders: the table draws its own pager, it is
- * paged, there is no error, and something to count or something loading.
+ * paged, there is no error, and there are rows to count, pages to reach
+ * without a count, or something loading.
  *
  * @param source - The table's source.
  * @param pager - The table's `pager` option; `false` leaves the pager out.
@@ -89,7 +117,12 @@ export function chromeIsRefreshing(
 export function chromeShowFooter(
   source: Pick<
     TableSource<unknown>,
-    "paginationMode" | "error" | "total" | "isLoading" | "isFetching"
+    | "paginationMode"
+    | "error"
+    | "total"
+    | "pageCount"
+    | "isLoading"
+    | "isFetching"
   >,
   pager: boolean | undefined = true
 ): boolean {
@@ -97,7 +130,10 @@ export function chromeShowFooter(
     pager !== false &&
     source.paginationMode === "paged" &&
     !source.error &&
-    (source.total > 0 || source.isLoading || source.isFetching)
+    (source.total > 0 ||
+      source.pageCount !== undefined ||
+      source.isLoading ||
+      source.isFetching)
   );
 }
 
@@ -321,14 +357,13 @@ export class FilterTriggerToggleState {
 export function scrollResetKeys(
   source: Pick<
     TableSource<unknown>,
-    "search" | "sortBy" | "sortDir" | "paginationMode" | "page"
+    "search" | "sortLevels" | "paginationMode" | "page"
   >,
   activeFilterCount: number
 ): readonly (string | number)[] {
   return [
     source.search,
-    source.sortBy ?? "",
-    source.sortDir ?? "",
+    stableKey(source.sortLevels),
     source.paginationMode === "paged" ? source.page : 1,
     activeFilterCount,
   ];
@@ -389,8 +424,8 @@ export function cardPositionAttributes(
  */
 export function sortedColumnName(
   columns: readonly { readonly key: string; readonly header?: unknown }[],
-  sortBy: string | undefined
+  key: string | undefined
 ): string | undefined {
-  const column = columns.find((candidate) => candidate.key === sortBy);
+  const column = columns.find((candidate) => candidate.key === key);
   return typeof column?.header === "string" ? column.header : column?.key;
 }

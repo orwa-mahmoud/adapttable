@@ -17,6 +17,7 @@ import {
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
+import { CHEVRON_PRESS_AREA } from "../layout/pressArea";
 
 const TREE_GROUPS = [] as const;
 
@@ -43,6 +44,7 @@ export interface TreeToggleSlots {
  */
 @Component({
   selector: "adapt-tree-toggle-chrome",
+  styles: CHEVRON_PRESS_AREA,
   imports: [AdaptControl],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },

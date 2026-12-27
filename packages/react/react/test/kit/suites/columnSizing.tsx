@@ -63,6 +63,34 @@ export function columnSizingTests(
         expect(head("note").style.width).toBe("100%");
       });
 
+      it("gives a column the width the user dragged, in its header and its cells", () => {
+        render(
+          <DataTable
+            data={ROWS}
+            columns={[
+              { ...COLS[0]!, minWidth: undefined, width: 240 },
+              { ...COLS[1]!, flex: undefined, width: 200 },
+            ]}
+            rowKey={(r) => r.id}
+            urlSync={false}
+            resizableColumns
+            defaultColumnLayout={{ widths: { name: 160 } }}
+          />
+        );
+        expect(head("name").style.width).toBe("160px");
+        expect(head("note").style.width).toBe("200px");
+        const cell = document.querySelector<HTMLElement>(
+          'tbody td[data-column-key="name"]'
+        );
+        // Ant Design sizes its cells through the table's own columns.
+        if (cell?.style.width) expect(cell.style.width).toBe("160px");
+      });
+
+      it("shares the container among the columns still shown", () => {
+        table({ fitColumns: true, defaultColumnLayout: { hidden: ["name"] } });
+        expect(head("note").style.width).toBe("100%");
+      });
+
       it("shares the container between the columns when asked to fit", () => {
         table({ fitColumns: true });
         // Two parts to one: the flex column takes two thirds.

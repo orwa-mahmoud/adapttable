@@ -9,36 +9,45 @@ labels; this kit owns buttons, fields, checkboxes, chips, cards, menus and overl
 `@adapttable/angular-material` is available on npm. Keep the kit and
 binding releases compatible with the dependencies declared by the kit.
 
-The initial integration targets Angular **22**, Angular Material **22.2.1**
-and CDK **22.2.1**. Material requires the same CDK version. Keep Material and
-CDK together; AdaptTable packages have independent versions. Node.js must meet
-Angular 22's supported floor: 22.22.3+, 24.15.0+, or Node 26+.
+The kit targets Angular **22**, Angular Material `^22.2.1` and CDK `^22.2.1`.
+Each Material release requires the CDK release of the same version, so install
+the two in one command and update them together; AdaptTable packages have
+independent versions. Node.js must meet Angular 22's supported floor: 22.22.3+,
+24.15.0+, or Node 26+.
 
-Use Angular **22.1 or newer** with Material 22.2.1. In the 2026-10-15
-packed-consumer audit, Angular 22.0.0 failed because Material imports
-`isFieldTree` from `@angular/forms/signals`, which that Forms version does not
-export. The same application built successfully with Angular 22.1.0 and
-22.2.0. Keep the application's Angular framework packages on matching versions;
-the declared peer ranges alone do not exclude this incompatible combination.
+Use Angular **22.1 or newer**. Material 22.2 and newer import `isFieldTree`
+from `@angular/forms/signals`, which Angular Forms 22.0 does not export, and
+the declared peer ranges alone do not exclude that combination. On Angular
+22.0, update the framework first with `ng update @angular/core @angular/cli`.
 
 Install in an existing Angular 22 application:
 
 ```sh
-npm install @adapttable/angular-material @adapttable/angular @angular/material@22.2.1 @angular/cdk@22.2.1 @angular/forms@^22 rxjs@^7.8.0
+npm install @adapttable/angular-material @adapttable/angular @angular/material@^22.2.1 @angular/cdk@^22.2.1
 ```
 
-The host must also provide compatible `@angular/common`, `@angular/core`,
-`@angular/forms`, `@angular/platform-browser` and `rxjs` peers. Use the host's
-existing Angular application setup; this adapter does not install a second
-Angular runtime or import another adapter. No adapter-specific application
-provider is required.
+With pnpm, write `pnpm add` in place of `npm install`. The kit also uses
+`@angular/common`, `@angular/core`, `@angular/forms`,
+`@angular/platform-browser` and `rxjs`, which `ng new` installs. This adapter
+does not install a second Angular runtime or import another adapter. No
+adapter-specific application provider is required.
+
+A Material table with a few features passes the 1 MB that `ng new` allows a
+production build; set the [bundle budget](./getting-started.md#bundle-budgets)
+with it.
 
 ## Styling
 
-Load the host's Angular Material theme and the kit's structural styles once:
+`mat.theme` is Sass, and `ng new` writes `src/styles.css`. Rename that file to
+`src/styles.scss` and change `"styles": ["src/styles.css"]` to
+`["src/styles.scss"]` in `angular.json`, or create the application with
+`ng new --style=scss`. The theme and the kit's structural styles then go in
+that one file, the imports first:
 
 ```scss
 @use "@angular/material" as mat;
+@import "@angular/cdk/overlay-prebuilt.css";
+@import "@adapttable/angular-material/styles.css";
 
 html {
   @include mat.theme(
@@ -70,12 +79,7 @@ html.dark {
 }
 ```
 
-```css
-@import "@angular/cdk/overlay-prebuilt.css";
-@import "@adapttable/angular-material/styles.css";
-```
-
-Import CSS after the theme in the application's global style entry. The kit
+The kit
 styles are scoped to `.adapt-material` and `.adapt-material-overlay`; they do
 not reset the page or choose a global theme. For locally scoped themes, include
 `.adapt-material-overlay` in the same theme because Material/CDK portals mount
@@ -170,7 +174,10 @@ silently replaced with a React kit or native-HTML fallback.
   `MatFormField`; native choice controls: Material's `matNativeControl` in
   `MatFormField`; multi-choice header controls: `MatSelect`
 - Selection and boolean controls: `MatCheckbox`, with binding refs and semantic
-  part names attached to the real input; tree disclosure: `MatExpansionPanel`
+  part names attached to the real input; the AND/OR filter
+  builder: `MatExpansionPanel`
+- Progress, hints and marks: `MatProgressBar`, `MatProgressSpinner`, `MatTooltip`,
+  `MatBadge` and `MatDivider`
 - Active-filter tokens: `MatChip`; mobile rows and assistant panels: `MatCard`
 - Row-action and assistant-example menus: `MatMenu`; filter cards, column/view
   controls, header filters, context and row-move menus: CDK connected overlays
@@ -189,12 +196,11 @@ Material backdrop. RTL reaches the overlay content and positioning. Mobile
 cards preserve the editing, selection, detail, tree and action shell when a
 custom body renderer is supplied.
 
-## Verification
-
-The package carries the Angular conformance driver and feature regression
-suites, plus Material-specific control and overlay tests. Full package gates,
-coverage and browser acceptance must pass on the final integrated commit;
-source-level checks alone are not a release-readiness claim.
-
 [Angular binding guide](https://adapttable.orwamahmoud.com/angular/getting-started/)
 · [Tracked implementation](https://github.com/orwa-mahmoud/adapttable/issues/467)
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/material/).
+
+<!-- kit-clips: angular/material -->

@@ -15,6 +15,7 @@ import {
   type BulkActionsModel,
 } from "./actions/contracts";
 import { featureActivity } from "./actions/lifecycle";
+import { selectingFeature } from "./selection/selectionFeature";
 import { useExternalStore } from "./store";
 function useBulkActionsMount<TRow>(context: FeatureMountContext<TRow>): void {
   const active = featureActivity(context);
@@ -54,7 +55,10 @@ function useBulkActionsMount<TRow>(context: FeatureMountContext<TRow>): void {
     if (!selection) return undefined;
     const labels = context.table.labels.value;
     return {
-      count: selection.selectedCount.value,
+      // Everything that matches, once the selection reaches past the page.
+      count: selection.allMatching.value
+        ? context.source.value.total
+        : selection.selectedCount.value,
       pending: snapshot.value.pending,
       error: bulkActionErrorMessage(snapshot.value.error),
       banner: bulkBarModel(
@@ -110,7 +114,7 @@ export function bulkActions(
   actions: readonly BulkAction[]
 ): StaticTableFeature {
   return {
-    ...coreBulkActions(actions),
+    ...selectingFeature(coreBulkActions(actions)),
     mount: useBulkActionsMount,
     requiredSlots: [BULK_ACTIONS_CONTROL],
   };

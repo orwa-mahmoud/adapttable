@@ -143,6 +143,7 @@ function fixture() {
   const tempParent = join(root, "scratch");
   mkdirSync(packageDir);
   mkdirSync(join(packageDir, "src"));
+  writeFileSync(join(packageDir, "package.json"), '{ "name": "built" }');
   writeFileSync(
     join(packageDir, "src/model.ts"),
     "// Original implementation\nexport const spare = 0;\n\nexport interface Model { value: string }\n"
@@ -504,6 +505,62 @@ it("ships one copy of a source and debuggers still read that copy", async () => 
     assert.equal(transformed.map.sourcesContent[0], source);
   } finally {
     await server.close();
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+it("names the original source of a dependency a package bundles, and refuses any other", () => {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "bundled-map-")));
+  try {
+    const dependencyDir = join(root, "dependency");
+    const packageDir = join(root, "package");
+    const outDir = join(packageDir, "dist");
+    const source = "export const size: number = 1;\n";
+    mkdirSync(join(dependencyDir, "dist/sources"), { recursive: true });
+    mkdirSync(join(packageDir, "src"), { recursive: true });
+    mkdirSync(join(packageDir, "node_modules/@scope"), { recursive: true });
+    mkdirSync(outDir, { recursive: true });
+    symlinkSync(
+      dependencyDir,
+      join(packageDir, "node_modules/@scope/dependency")
+    );
+    writeFileSync(
+      join(packageDir, "package.json"),
+      JSON.stringify({ dependencies: { "@scope/dependency": "1.0.0" } })
+    );
+    writeFileSync(join(dependencyDir, "dist/sources/size.ts"), source);
+    writeFileSync(
+      join(dependencyDir, "dist/index.js"),
+      "// built\nconst size = 1;\n"
+    );
+    const map = (sources) =>
+      JSON.stringify({ version: 3, sources, names: [], mappings: ";AAAA" });
+    writeFileSync(
+      join(dependencyDir, "dist/index.js.map"),
+      map(["sources/size.ts"])
+    );
+    const bundled = join(outDir, "part.js.map");
+    writeFileSync(
+      bundled,
+      JSON.stringify({
+        version: 3,
+        sources: ["../../dependency/dist/index.js"],
+        names: [],
+        mappings: "AACA",
+      })
+    );
+    shareMapSources(outDir, packageDir);
+    const shared = JSON.parse(readFileSync(bundled, "utf8"));
+    assert.deepEqual(shared.sources, ["sources/@scope/dependency/size.ts"]);
+    assert.equal(readFileSync(join(outDir, shared.sources[0]), "utf8"), source);
+
+    writeFileSync(join(root, "stray.js"), "const size = 1;\n");
+    writeFileSync(bundled, map(["../../stray.js"]));
+    assert.throws(
+      () => shareMapSources(outDir, packageDir),
+      /points outside the package source/
+    );
+  } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });

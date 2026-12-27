@@ -2,7 +2,13 @@ import {
   defaultFilterRegistry,
   type QueryFilterGroup,
 } from "@adapttable/react/adapter";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
@@ -106,7 +112,7 @@ describe("kit header filters (unstyled)", () => {
     });
     expect(screen.getByLabelText("Team")).toHaveValue("Web");
     const tagsTrigger = screen
-      .getAllByLabelText("Tags")
+      .getAllByLabelText(`Tags: ${defaultLabels.boolAny}`)
       .find((element) => element.tagName === "SUMMARY");
     if (!tagsTrigger) throw new Error("Tags filter trigger was not rendered");
     fireEvent.click(tagsTrigger);
@@ -128,14 +134,43 @@ describe("kit header filters (unstyled)", () => {
     expect(screen.getByLabelText("Hired")).toHaveValue("2024-01-01");
   });
 
+  it("floats an open checklist beside its field and closes it on Escape", async () => {
+    render(<HeaderHarness />);
+    const list = document.querySelector<HTMLElement>(
+      '[data-adapttable-part="filter-header-menu"]'
+    )!;
+    const menu = list.closest("details")!;
+    const field = menu.querySelector("summary")!;
+    fireEvent.click(field);
+    await waitFor(() => expect(list.style.top).not.toBe(""));
+    expect(list).toHaveStyle({ position: "fixed" });
+    fireEvent.keyDown(screen.getByRole("checkbox", { name: "A" }), {
+      key: "Escape",
+    });
+    expect(menu.open).toBe(false);
+    expect(field).toHaveFocus();
+  });
+
+  it("closes an open checklist on a press outside", async () => {
+    render(<HeaderHarness />);
+    const list = document.querySelector<HTMLElement>(
+      '[data-adapttable-part="filter-header-menu"]'
+    )!;
+    const menu = list.closest("details")!;
+    fireEvent.click(menu.querySelector("summary")!);
+    await waitFor(() => expect(list.style.top).not.toBe(""));
+    fireEvent.pointerDown(document.body);
+    expect(menu.open).toBe(false);
+  });
+
   it("writes the upper bound of a between pair", () => {
     render(
       <HeaderHarness extra={{ ageOp: "between", ageMin: "10", ageMax: "40" }} />
     );
-    const bounds = screen.getAllByLabelText("Age");
-    expect(bounds).toHaveLength(2);
-    fireEvent.change(bounds[1]!, { target: { value: "50" } });
-    expect(bounds[1]).toHaveValue(50);
+    expect(screen.getByLabelText("Age From")).toHaveValue(10);
+    const upper = screen.getByLabelText("Age To");
+    fireEvent.change(upper, { target: { value: "50" } });
+    expect(upper).toHaveValue(50);
   });
 
   it("renders a lone header control", () => {
@@ -299,7 +334,9 @@ describe("kit filter tree (unstyled)", () => {
     fireEvent.change(screen.getByLabelText("Relative"), {
       target: { value: "last" },
     });
-    fireEvent.change(screen.getByLabelText("N"), { target: { value: "14" } });
-    expect(screen.getByLabelText("N")).toHaveValue(14);
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Value" }), {
+      target: { value: "14" },
+    });
+    expect(screen.getByRole("spinbutton", { name: "Value" })).toHaveValue(14);
   });
 });

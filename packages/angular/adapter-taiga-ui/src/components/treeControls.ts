@@ -59,6 +59,7 @@ import { TAIGA_CONTROLS } from "../taigaControls";
       [attr.data-loading]="p.loading ? '' : null"
       [attr.aria-busy]="p.loading ? true : null"
       style="
+        overflow: visible;
         display: inline-flex;
         align-items: center;
         justify-content: center;

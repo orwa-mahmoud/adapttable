@@ -6,6 +6,7 @@ import {
   conditionToExtra,
   DATE_OP_LABEL_KEYS,
   defaultFilterRegistry,
+  type ExtraFilters,
   FILTER_AI_OPTIONS_LIMIT,
   type FilterAiOptions,
   type FilterDef,
@@ -16,11 +17,12 @@ import {
   filterTypeOps,
   type FilterTypeRegistry,
   NUMBER_OP_LABEL_KEYS,
-  type TableLabels,
+  type QueryCondition,
   TEXT_OP_LABEL_KEYS,
 } from "@adapttable/core";
-import { defaultLabels } from "@adapttable/core/binding";
+import { FILTER_LABELS } from "@adapttable/core/binding";
 
+import { fold } from "./fold";
 import type { AgentFilter, AgentFilterOption } from "./types";
 
 /** Per-column readability the filter catalog consults. @public */
@@ -184,11 +186,6 @@ function namedCondition(
   return { key: filter.key, op, value: conditionValue(record) };
 }
 
-/** A value stripped of what never distinguishes two choices. */
-function fold(value: string): string {
-  return value.trim().toLocaleLowerCase();
-}
-
 /** What a filter will take, named in the spellings it published. */
 function optionNames(filter: AgentFilter): string {
   return (filter.options ?? []).map((option) => option.value).join(", ");
@@ -301,7 +298,7 @@ function asNamedCondition(
 function extrasFromConditionList(
   filters: readonly unknown[],
   catalog: readonly AgentFilter[],
-  registry: FilterTypeRegistry
+  stored: StoredCondition | undefined
 ): Record<string, unknown> {
   const extras: Record<string, unknown> = {};
   for (const entry of filters) {
@@ -311,7 +308,7 @@ function extrasFromConditionList(
       extrasFromCondition(
         requireFilter(catalog, condition.key),
         condition,
-        registry
+        stored
       )
     );
   }
@@ -323,7 +320,7 @@ const CONDITION_FIELDS = new Set(["key", "column", "op", "value", "values"]);
 function extrasFromConditionObject(
   filters: Record<string, unknown>,
   catalog: readonly AgentFilter[],
-  registry: FilterTypeRegistry
+  stored: StoredCondition | undefined
 ): Record<string, unknown> | undefined {
   const keys = Object.keys(filters);
   if (keys.length === 0 || keys.some((key) => !CONDITION_FIELDS.has(key))) {
@@ -336,11 +333,11 @@ function extrasFromConditionObject(
   return extrasFromCondition(
     requireFilter(catalog, single.key),
     single,
-    registry
+    stored
   );
 }
 
-const OP_LABEL_KEYS: Readonly<Record<string, keyof TableLabels>> = {
+const OP_LABEL_KEYS: Readonly<Record<string, keyof typeof FILTER_LABELS>> = {
   ...TEXT_OP_LABEL_KEYS,
   ...NUMBER_OP_LABEL_KEYS,
   ...DATE_OP_LABEL_KEYS,
@@ -353,7 +350,7 @@ const OP_LABEL_KEYS: Readonly<Record<string, keyof TableLabels>> = {
 export function operatorCaption(op: string): string | undefined {
   const key = OP_LABEL_KEYS[op];
   if (!key) return undefined;
-  const label = defaultLabels[key];
+  const label = FILTER_LABELS[key];
   return typeof label === "string" ? label : undefined;
 }
 
@@ -416,10 +413,16 @@ function resolveOperator(filter: AgentFilter, op: string): string {
   return only && rest.length === 0 ? only : op;
 }
 
+/**
+ * The filter values a condition stands for in the live table, or `undefined`
+ * when the table does not say and the built-in types answer.
+ */
+type StoredCondition = (condition: QueryCondition) => ExtraFilters | undefined;
+
 function extrasFromCondition(
   filter: AgentFilter,
   condition: { key: string; op: string; value?: unknown },
-  registry: FilterTypeRegistry
+  stored: StoredCondition | undefined
 ): Record<string, unknown> {
   const op = requireOperator(filter, condition.op);
   condition = {
@@ -427,10 +430,13 @@ function extrasFromCondition(
     op,
     value: resolveOptionValue(filter, condition.value),
   };
-  return conditionToExtra(
-    { key: filter.key, type: filter.type },
-    condition,
-    registry
+  return (
+    stored?.(condition) ??
+    conditionToExtra(
+      { key: filter.key, type: filter.type },
+      condition,
+      defaultFilterRegistry
+    )
   );
 }
 
@@ -518,7 +524,7 @@ function resolvedExtras(
 export function extrasFromAgentFilters(
   filters: unknown,
   catalog: readonly AgentFilter[] | undefined,
-  registry: FilterTypeRegistry = defaultFilterRegistry
+  stored?: StoredCondition
 ): Record<string, unknown> {
   if (filters == null) return {};
   if (catalog === undefined) {
@@ -528,7 +534,7 @@ export function extrasFromAgentFilters(
     return filters as Record<string, unknown>;
   }
   if (Array.isArray(filters)) {
-    return extrasFromConditionList(filters, catalog, registry);
+    return extrasFromConditionList(filters, catalog, stored);
   }
   if (typeof filters !== "object") {
     throw new TypeError("setFilters requires a filter object");
@@ -536,7 +542,7 @@ export function extrasFromAgentFilters(
   const asCondition = extrasFromConditionObject(
     filters as Record<string, unknown>,
     catalog,
-    registry
+    stored
   );
   if (asCondition) return asCondition;
   return resolvedExtras(filters as Record<string, unknown>, catalog);

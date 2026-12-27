@@ -6,7 +6,7 @@
  * `onCellCut` are both wired, and asks the host only after the clipboard took
  * the text.
  */
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { contextMenuPinCutTests } from "../../react/test/kit/suites/contextMenuPinCut";
@@ -68,7 +68,7 @@ describe("context menu pin and cut (chakra)", () => {
   it.each([
     ["the menu key", { key: "ContextMenu" }],
     ["Shift+F10", { key: "F10", shiftKey: true }],
-  ])("opens from %s and runs an entry reached by keyboard", (_, open) => {
+  ])("opens from %s and runs an entry reached by keyboard", async (_, open) => {
     const onPinnedRowIdsChange = vi.fn();
     renderKit(
       <DataTable
@@ -87,13 +87,23 @@ describe("context menu pin and cut (chakra)", () => {
       '[data-adapttable-part="context-menu"]'
     )!;
     expect(menu).toHaveAttribute("role", "menu");
-    // The entries are native buttons in the Popover's tab order: Tab reaches
-    // them and Enter or Space activates one as a click, neither of which
-    // jsdom synthesizes from a key.
+    // Chakra's menu keeps the focus and points at the entry the arrows reach.
+    await waitFor(() => {
+      expect(menu).toHaveFocus();
+    });
+    const entries = screen.getAllByRole("menuitem");
     const entry = screen.getByRole("menuitem", { name: "Pin to top" });
     expect(menu).toContainElement(entry);
-    expect(entry.tagName).toBe("BUTTON");
-    fireEvent.click(entry);
+    for (const reached of entries.slice(0, entries.indexOf(entry) + 1)) {
+      fireEvent.keyDown(menu, { key: "ArrowDown" });
+      await waitFor(() => {
+        expect(menu).toHaveAttribute("aria-activedescendant", reached.id);
+      });
+    }
+    fireEvent.keyDown(menu, { key: "Enter" });
+    await waitFor(() => {
+      expect(onPinnedRowIdsChange).toHaveBeenCalled();
+    });
 
     expect(onPinnedRowIdsChange).toHaveBeenLastCalledWith({
       top: ["2"],

@@ -10,6 +10,7 @@ import { buildTablePdf } from '@adapttable/core/pdf';
 import { ContrastRules } from '@adapttable/core/binding';
 import { ExportCsvOptions } from '@adapttable/core';
 import { FeatureApplyInput } from '@adapttable/core/binding';
+import { FeatureLocaleLabels } from '@adapttable/core/binding';
 import { FeaturePatch } from '@adapttable/core/binding';
 import { FeatureRender } from '@adapttable/core/binding';
 import { FeatureSetup } from '@adapttable/core/binding';
@@ -37,6 +38,7 @@ export interface AdaptTableFeature extends FeatureSetup<unknown, SidePanelEntry>
     readonly id?: string;
     readonly implementations?: Readonly<Record<string, unknown>>;
     readonly labels?: Partial<TableLabels>;
+    readonly localeLabels?: FeatureLocaleLabels;
     mount?(context: FeatureMountContext): void | (() => void);
     readonly rank?: number;
     readonly renders?: readonly FeatureRender<never, SlotComponent>[];

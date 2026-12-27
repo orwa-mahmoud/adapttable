@@ -1,4 +1,9 @@
-import type { StaticTableFeature, TableFeature } from "@adapttable/vue";
+import type {
+  NoCall,
+  RowTypedFeature,
+  StaticTableFeature,
+  TableFeature,
+} from "@adapttable/vue";
 import {
   exportXlsx as bindingExport,
   type ExportXlsxOptions,
@@ -7,6 +12,8 @@ import {
 import { withElementExport } from "./export/withElementExport";
 
 export function exportXlsx(options?: boolean): StaticTableFeature;
+/** The row is the table's own when the feature is written inside it. @public */
+export function exportXlsx<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 export function exportXlsx<TRow>(
   options?: boolean | ExportXlsxOptions<TRow>
 ): TableFeature<TRow>;

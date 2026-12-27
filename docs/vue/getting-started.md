@@ -17,16 +17,20 @@ pnpm add @adapttable/vue-unstyled vue@^3.5.0
 
 The adapter installs the matching binding and core automatically. Add
 `@adapttable/vue` directly if your application imports its composables or types.
-No repository checkout or workspace build is needed.
+No repository checkout or workspace build is needed. Upgrading a table from
+before 0.13? Read [Migrate Vue tables to 0.13](./migrating-to-0-13.md). Moving
+from core v4 to v5?
+[Upgrading from v4](../migrate-from-v4.md) lists the Vue names that moved, and
+its codemod rewrites the imports.
 
 Use Node.js `>=22.12.0`. The binding requires Vue `^3.5.0`; adapters can require
 a newer Vue patch through their UI-kit peers. Choose a styled kit below for its
 installation command, required styles and application providers.
 
-The native table includes search, sorting and multi-sort, paged or infinite
-loading, row selection, responsive mobile cards, grouped column headings,
-controlled column layout and loading/error states. Optional native features add
-filters and header filters, cell/row/batch editing, grouping, tree data, row
+The native table includes sorting, paged or infinite loading and
+loading/error states. Optional native features add the search field, phone
+cards, the view in the address, a column layout, row selection, multi-sort,
+grouped column headings, filters and header filters, cell/row/batch editing, grouping, tree data, row
 details and nested tables, resizing, row presentation and actions, density,
 fullscreen and Saved Views. The [Vue feature guide](./features.md) lists their
 imports, signatures and composition boundaries.
@@ -36,7 +40,7 @@ for adapter authors. Every interactive control belongs to its kit. Use native
 factories from `@adapttable/vue-unstyled` feature subpaths with the native table;
 binding-only factories require the corresponding adapter slots.
 
-The twelve styled adapters expose the same 41 canonical feature factories, with
+The twelve styled adapters expose the same feature factories, with
 kit-specific controls, and every one exports `standardFeatures()` from its
 `/preset` entry, an assistant surface from `/assistant` and a controlled
 `PivotPanel` from `/pivot`. Every Vue kit exports a `/preset` entry and individual native feature entries (no kit `/features` barrel; that entry belongs to the binding). See the [adapter entry map](./features.md#styled-adapter-feature-entries)
@@ -67,9 +71,19 @@ these vendor versions with Vue 3.5.44, TypeScript 6.0.3 and vue-tsc 3.3.12:
 Each case reproduces with vendor-only imports, without importing AdaptTable.
 Every public AdaptTable entry in these three kits passes a separate strict
 declaration check. TypeScript 5.9.3 did not resolve the vendor failures either.
-These results do not establish a fully passing dependency-type gate for the
-three host applications; projects requiring that gate should wait for a
-verified compatible vendor release.
+
+A 2026-12-23 check of three more vendors, with Vue 3.5.43 and the same
+TypeScript and vue-tsc, also used vendor-only imports:
+
+| Vendor                  | Remaining errors with dependency checking enabled                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Ant Design Vue 4.2.6    | Vue `GlobalComponents` constraints.                                                                           |
+| BootstrapVue Next 1.5.0 | Vue `GlobalComponents` constraints, unresolved `@floating-ui/core` declaration paths and Web Bluetooth names. |
+| Vuestic UI 1.10.3       | An undeclared generic (`T_2`) and slot-map constraints in its own declarations.                               |
+
+These results do not establish a fully passing dependency-type gate for a host
+application on any of the six kits; projects requiring that gate should wait
+for a verified compatible vendor release.
 
 Before diagnosing an upstream error, complete the host configuration:
 
@@ -117,7 +131,7 @@ create a second query, selection or editing engine.
 
 | Adapter package                  | Application setup                                                                                                                                                                             |
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@adapttable/vue-unstyled`       | Native HTML controls; no stylesheet or UI-kit provider.                                                                                                                                       |
+| `@adapttable/vue-unstyled`       | Native HTML controls; no UI-kit provider. Style the parts with your own CSS.                                                                                                                  |
 | `@adapttable/ant-design-vue`     | Load the adapter's `/styles.css`; Ant Design Vue draws its own styles, so configure its theme and locale through `ConfigProvider`. Collect its CSS-in-JS styles when rendering on the server. |
 | `@adapttable/element-plus`       | Element Plus theme CSS and the adapter's `/styles.css`; use Element Plus configuration for locale and SSR providers.                                                                          |
 | `@adapttable/vuetify`            | Register Vuetify, provide its application context, and load `vuetify/styles` plus the adapter's `/styles.css`.                                                                                |
@@ -139,17 +153,26 @@ Install your chosen adapter and its UI-kit peers, then follow its setup guide:
 | Element Plus      | `pnpm add @adapttable/element-plus element-plus@^2.14.7 vue@^3.5.0`                              | [Element Plus](./element-plus.md)            |
 | Vuetify           | `pnpm add @adapttable/vuetify vuetify@^4.2.4 vue@^3.5.0`                                         | [Vuetify](./vuetify.md)                      |
 | Naive UI          | `pnpm add @adapttable/naive-ui naive-ui@^2.45.3 vue@^3.5.0`                                      | [Naive UI](./naive-ui.md)                    |
-| Reka UI           | `pnpm add @adapttable/reka-ui reka-ui@^2.11.0 vue@^3.5.0`                                        | [Reka UI](./reka-ui.md)                      |
+| Reka UI           | `pnpm add @adapttable/reka-ui reka-ui@^2.11.0 vue@^3.5.22`                                       | [Reka UI](./reka-ui.md)                      |
 | Headless UI       | `pnpm add @adapttable/vue-headless-ui @headlessui/vue@^1.7.23 vue@^3.5.0`                        | [Headless UI](./headless-ui.md)              |
 | Ark UI            | `pnpm add @adapttable/vue-ark-ui @ark-ui/vue@^5.40.3 vue@^3.5.0`                                 | [Ark UI](./ark-ui.md)                        |
 | BootstrapVue Next | `pnpm add @adapttable/bootstrap-vue-next bootstrap-vue-next@^1.5.0 bootstrap@^5.3.9 vue@^3.5.13` | [BootstrapVue Next](./bootstrap-vue-next.md) |
 | Vuestic UI        | `pnpm add @adapttable/vuestic-ui vuestic-ui@^1.10.3 vue@^3.5.0`                                  | [Vuestic UI](./vuestic-ui.md)                |
-| shadcn-vue        | `pnpm add @adapttable/shadcn-vue reka-ui@^2.11.0 vue@^3.5.0`                                     | [shadcn-vue](./shadcn-vue.md)                |
-| Nuxt UI           | `pnpm add @adapttable/nuxt-ui @nuxt/ui@^4.11.3 vue@^3.5.18`                                      | [Nuxt UI](./nuxt-ui.md)                      |
+| shadcn-vue        | `pnpm add @adapttable/shadcn-vue reka-ui@^2.11.0 vue@^3.5.22`                                    | [shadcn-vue](./shadcn-vue.md)                |
+| Nuxt UI           | `pnpm add @adapttable/nuxt-ui @nuxt/ui@^4.11.3 tailwindcss@^4 @iconify-json/lucide vue@^3.5.18`  | [Nuxt UI](./nuxt-ui.md)                      |
 | Quasar            | `pnpm add @adapttable/quasar quasar@^2.34.0 vue@^3.5.0`                                          | [Quasar](./quasar.md)                        |
 
-Each package README also contains its peer versions and complete host setup.
-Use a Vue version compatible with every UI kit in your application.
+Quasar also needs its Vite plugin as a development dependency:
+`pnpm add -D @quasar/vite-plugin@^2.0.2`. With npm, write `npm install` in
+place of `pnpm add`. Use a Vue version compatible with every UI kit in your
+application.
+
+Current pnpm ends an install with `ERR_PNPM_IGNORED_BUILDS` when a dependency
+has an install script the application has not decided on. Three kits bring one,
+and the decision goes on the same command. Ant Design Vue brings `core-js`,
+whose script only prints a message: add `--allow-build='!core-js'`, which
+declines it. Vuestic UI and Nuxt UI bring `vue-demi`, whose script selects its
+Vue 3 build: add `--allow-build=vue-demi`. npm needs neither.
 
 A component's SSR support does not replace the UI kit's application pipeline.
 Ant Design Vue needs its CSS-in-JS styles collected per request. Element Plus
@@ -192,7 +215,6 @@ const rowKey = (person: Person) => person.id;
     :data="rows"
     :columns="columns"
     :row-key="rowKey"
-    :url-sync="false"
     table-label="People"
     :class-names="{ table: 'people-table', th: 'people-heading' }"
     :features="[selection({ selectedIds, onSelectionChange: changeSelection })]"
@@ -205,6 +227,20 @@ when the value does not come from that property path. Supply stable, unique row
 IDs through `rowKey`. Replace the host's row array to publish changes; the table
 never owns or mutates the data.
 
+A row is drawn again when its object changes. To change a row, put a new object
+in its place, or hand the table reactive row objects:
+
+```ts
+function setScore(id: string, score: number) {
+  rows.value = rows.value.map((row) =>
+    row.id === id ? { ...row, score } : row
+  );
+}
+```
+
+Writing to a plain row object and handing over a new array that holds the same
+object leaves that row as it was drawn.
+
 `selection({ selectedIds, onSelectionChange })` keeps the selected ids in the
 host. To reject a request, leave `selectedIds` unchanged. The same request
 pattern applies to `columnLayout`/`onColumnLayoutChange` and
@@ -212,10 +248,85 @@ pattern applies to `columnLayout`/`onColumnLayoutChange` and
 when the table should keep its own selection. Initial defaults do not reset
 later user changes.
 
-The kit supplies native controls and no stylesheet. Its `classNames` target
+The kit supplies native controls and no table theme. Its `classNames` target
 semantic table, card and control elements; ordinary class/style/listener
 attributes fall through to the root. See the [Vue API](./api.md#native-table)
 for the complete prop, slot and class-name contracts.
+
+Every element also carries a `data-adapttable-part` name. A few rules on those
+names, in the application's stylesheet, give the table its lines and spacing:
+
+```css
+[data-adapttable-part="root"],
+[data-adapttable-part="filters-popover"] {
+  font-family: system-ui, sans-serif;
+  color: #1f2328;
+}
+
+[data-adapttable-part="toolbar"],
+[data-adapttable-part="footer"],
+[data-adapttable-part="pager"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+[data-adapttable-part="toolbar"],
+[data-adapttable-part="footer"] {
+  margin: 0.75rem 0;
+}
+
+[data-adapttable-part="search-field"] {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+[data-adapttable-part="table"] {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+[data-adapttable-part="header-cell"],
+[data-adapttable-part="selection-cell"],
+[data-adapttable-part="cell"] {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: start;
+}
+
+[data-adapttable-part="search"],
+[data-adapttable-part="rows-per-page"],
+[data-adapttable-part="filter-select"],
+[data-adapttable-part="filter-operator"],
+[data-adapttable-part="filters-button"],
+[data-adapttable-part="pager"] button {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+}
+
+[data-adapttable-part="sort-button"] {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-adapttable-part="filters-popover"] {
+  padding: 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+```
 
 ## Add filters, editing and view controls
 
@@ -265,8 +376,8 @@ See [editing and persistence](./features.md#editing-and-host-persistence) for
 validation, conflict handling and undo/redo requirements.
 
 Saved Views capture the state connected to the table's URL backend, including
-filters and density. With `urlSync: false`, the fallback table source and
-installed view features share an in-memory backend. Column layout participates when explicitly wired through
+filters and density. Without `urlState()`, the table and its view features share
+a backend in memory. Column layout participates when explicitly wired through
 `useColumnLayoutUrlState` and its flush callback; selection, tree/detail
 expansion and edit drafts are not captured. See
 [what a view restores](./saved-views.md#what-a-view-restores).
@@ -349,14 +460,14 @@ slots retain the row type but use `unknown` for the column value.
 
 ## Responsive layout, URL state and SSR
 
-The default mobile breakpoint is 768px. Source `paginationMode: "auto"` resolves
+With [`cards()`](./mobile-cards.md), the table shows cards at 768px and below. Source `paginationMode: "auto"` resolves
 to paged on desktop and infinite on mobile. Set `forceMobile` explicitly when
 you need a fixed surface. Supply the same responsive options to a separately
 created source and table to keep their layout and paging behavior aligned.
 
-URL synchronization defaults to enabled where a browser adapter is available.
-Use `urlSync: false` for local-only state or distinct `urlKey` values for separate
-tables. URL actions and namespace changes retain request-local state; no
+A table keeps its view in the address with [`urlState()`](./url-state.md). The
+source composables do so by default: use `urlSync: false` for local-only state, or
+distinct `urlKey` values for separate tables. URL actions and namespace changes retain request-local state; no
 app-global mutable table registry is used.
 
 Call resource-owning composables during component setup or in an active

@@ -302,9 +302,10 @@ for (const adapter of ADAPTERS) {
       await expect(treeTrigger).toBeVisible();
       await treeTrigger.focus();
       await treeTrigger.press("Enter");
-      const cycleTarget = page.locator(
-        '[data-adapttable-part="row-move-menu-item"][title*="cannot move inside"]:visible'
-      );
+      // The reason is text in the entry, so a touch screen shows it too.
+      const cycleTarget = page
+        .locator('[data-adapttable-part="row-move-menu-item"]:visible')
+        .filter({ hasText: "cannot move inside" });
       await expect(cycleTarget.first()).toBeVisible();
       await page.keyboard.press("Escape");
 

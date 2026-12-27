@@ -115,6 +115,7 @@ export function fillGridDown<TRow>(
         columns: session.options.columns,
         firstRowIndex: session.firstRow(),
       });
+      if (edits.length === 0) return undefined;
       return writeAdmittedEdits(session, edits, (admitted) => {
         count = admitted.length;
         return session.options.onFill?.(admitted);

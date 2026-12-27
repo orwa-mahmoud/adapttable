@@ -6,48 +6,58 @@ import {
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
 } from "@adapttable/react/adapter";
-import { Input, Typography } from "antd";
+import { ConfigProvider, Input, Modal, theme, Typography } from "antd";
+import { type CSSProperties, useContext } from "react";
+
+import { SR_ONLY } from "./srOnly";
+
+/** Below the top edge, where a palette is expected, not centred like a form. */
+const PANEL: CSSProperties = { top: "12vh" };
+
+/** The hidden title names the dialog and takes no room above the search box. */
+const HEADER: CSSProperties = { margin: 0 };
 
 /**
- * The kit's own dialog, holding core's combobox.
+ * antd's own modal, holding core's combobox.
  *
- * The dialog is the kit's — its backdrop, its portal, its entrance — while
- * the input, the list and the highlight belong to core, because a palette
- * is a combobox over a listbox and no kit ships that shape. Splitting it
- * this way means the palette looks like the rest of the app and behaves the
- * same in all nine kits.
+ * The dialog is the kit's — its mask, its portal, its entrance, its surface —
+ * while the input, the list and the highlight belong to core, because a
+ * palette is a combobox over a listbox and no kit ships that shape. Splitting
+ * it this way means the palette looks like the rest of the app and behaves
+ * the same in every kit.
+ *
+ * Core closes the palette on Escape and on a press outside it, so the modal
+ * is given neither a close button nor its own Escape.
  */
 function Surface({ label, children, className }: CommandPaletteSurfaceProps) {
+  const { token } = theme.useToken();
+  const { getPopupContainer } = useContext(ConfigProvider.ConfigContext);
   return (
-    <div
-      // No part name: four kits paint this with their own Dialog's
-      // backdrop and could not tag it, so it is not contract.
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(0,0,0,0.35)",
-        display: "flex",
-        alignItems: "flex-start",
-        justifyContent: "center",
-        paddingTop: "12vh",
-        zIndex: 1000,
+    <Modal
+      open
+      // The name sits on the modal's root: antd keeps its dialog element to
+      // itself, and names it from the title.
+      data-adapttable-part="command-palette"
+      rootClassName={className}
+      title={<span style={SR_ONLY}>{label}</span>}
+      footer={null}
+      closable={false}
+      keyboard={false}
+      // The shortcut opens it over an open popover and its lists too, which
+      // antd layers above a modal.
+      zIndex={token.zIndexPopupBase + 200}
+      width={520}
+      style={PANEL}
+      styles={{
+        header: HEADER,
+        container: { padding: token.paddingXS },
       }}
-      // A scrim, not a control: the dialog inside owns every interaction and
-      // Escape closes from there. It carries no role at all — `presentation`
-      // is ignored on an element with focusable descendants, so declaring it
-      // over a dialog says something ARIA will not honour.
+      // An element already in the document: core focuses the search box as it
+      // arrives, and antd's default container joins the document a step later.
+      getContainer={() => getPopupContainer?.() ?? document.body}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={label}
-        className={className}
-        data-adapttable-part="command-palette"
-        style={{ minWidth: 360, maxWidth: 520, width: "100%%" }}
-      >
-        {children}
-      </div>
-    </div>
+      {children}
+    </Modal>
   );
 }
 
@@ -69,14 +79,15 @@ function Input_({ inputProps }: CommandPaletteInputProps) {
 }
 
 function Item({ command, active, itemProps }: CommandPaletteItemProps) {
+  const { token } = theme.useToken();
   return (
     <div
       {...itemProps}
       style={{
-        padding: "6px 8px",
-        borderRadius: 6,
+        padding: `${token.paddingXXS}px ${token.paddingXS}px`,
+        borderRadius: token.borderRadiusSM,
         cursor: "pointer",
-        background: active ? "rgba(0,0,0,0.06)" : undefined,
+        background: active ? token.controlItemBgHover : undefined,
         opacity: command.disabled === true ? 0.5 : undefined,
       }}
     >

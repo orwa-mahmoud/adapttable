@@ -101,6 +101,20 @@ describe("vue script migration", () => {
       issues: [],
     });
   });
+
+  it("reads a script whose generic attribute holds a bracket", () => {
+    const source = [
+      '<script setup lang="ts" generic="TRow extends Record<string, unknown>">',
+      'import { selection } from "@adapttable/mui/features";',
+      "</script>",
+      "",
+    ].join("\n");
+    const result = migrateV4File(source, "Table.vue");
+    expect(result.movedImports).toBe(1);
+    expect(result.code).toBe(
+      source.replace("@adapttable/mui/features", "@adapttable/react/features")
+    );
+  });
 });
 
 describe("text the migrator must not treat as code", () => {

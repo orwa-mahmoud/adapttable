@@ -6,7 +6,7 @@
       @if (v.rowDetail) {
         <th
           data-adapttable-part="expand-header"
-          adaptRail="expand"
+          adaptRail
           [style]="railStyle(false, railOffset('expand'), true)"
           [attr.data-pinned]="railPin()"
           scope="col"
@@ -17,7 +17,7 @@
       @if (v.reorder) {
         <th
           data-adapttable-part="reorder-header"
-          adaptRail="reorder"
+          adaptRail
           [style]="railStyle(false, railOffset('reorder'), true)"
           [attr.data-pinned]="railPin()"
           scope="col"
@@ -28,20 +28,16 @@
       @if (v.selection; as selection) {
         <th
           data-adapttable-part="selection-header"
-          adaptRail="selection"
+          adaptRail
           [style]="railStyle(true, railOffset('selection'), true)"
           [attr.data-pinned]="railPin()"
           scope="col"
           [attr.rowspan]="band > 1 ? band : null"
         >
           <ng-container
-            [ngTemplateOutletInjector]="slotInjector()"
-            [ngTemplateOutlet]="kit.checkbox"
-            [ngTemplateOutletContext]="{
+            [ngComponentOutlet]="v.selectionCheckbox ?? null"
+            [ngComponentOutletInputs]="{
               attrs: selection.headerCheckboxAttrs(),
-              label: v.table.labels().selectAll,
-              header: true,
-              rowId: null,
             }"
           />
         </th>
@@ -51,7 +47,7 @@
       @if (v.showActions()) {
         <th
           data-adapttable-part="actions-header"
-          adaptRail="actions"
+          adaptRail
           scope="col"
           [attr.rowspan]="band > 1 ? band : null"
         >
@@ -61,17 +57,21 @@
     </ng-template>
     <ng-template #leafHeader let-column let-rowSpan="rowSpan">
       <ng-template #leafBody>
-        @if (v.table.canRenameColumns && column.renameable) {
+        @if (
+          v.table.canRenameColumns &&
+          column.renameable &&
+          v.table.hasSlot(headerRenameSlot)
+        ) {
           <ng-container
-            [ngTemplateOutletInjector]="slotInjector()"
-            [ngTemplateOutlet]="kit.headerRename"
-            [ngTemplateOutletContext]="{
-              column: column,
+            [adaptSlot]="headerRenameSlot"
+            [adaptSlotProps]="{
+              columnKey: column.key,
               name: columnName(column),
-              onRename: renameColumn,
+              onRenameColumn: renameColumn,
               labels: v.table.labels(),
-              content: caption,
+              children: caption,
             }"
+            [adaptSlotTable]="v.table"
           />
         } @else {
           <ng-container *ngTemplateOutlet="caption" />
@@ -88,14 +88,15 @@
         </ng-template>
         <ng-template #captionBody>
           @if (column.sortable) {
+            @let direction = sortDirection(column);
             <ng-template #sortCaption>
               <span [adaptHeader]="column"></span>
               @if (sortIndex(column); as index) {
                 <span data-adapttable-part="sort-index">{{ index }}</span>
               }
-              @if (v.table.sortBy() === column.key) {
+              @if (direction) {
                 <span aria-hidden="true">{{
-                  v.table.sortDir() === "desc" ? "▼" : "▲"
+                  direction === "desc" ? "▼" : "▲"
                 }}</span>
               }
             </ng-template>
@@ -107,8 +108,8 @@
                 attrs: v.table.sortButtonAttrs(column),
                 content: sortCaption,
                 sortIndex: sortIndex(column),
-                active: v.table.sortBy() === column.key,
-                descending: v.table.sortDir() === 'desc',
+                active: direction !== undefined,
+                descending: direction === 'desc',
               }"
             />
           } @else {
@@ -158,98 +159,77 @@
         }"
       />
     </ng-template>
-    @if (headerPlan(); as plan) {
-      @for (row of plan; track $index; let first = $first, last = $last) {
-        <ng-template #headerBand>
-          @if (first) {
-            <ng-container
-              [ngTemplateOutlet]="leadingHeaders"
-              [ngTemplateOutletContext]="{ $implicit: plan.length }"
-            />
-          }
-          @for (cell of row; track cell.key) {
-            @if (cell.kind === "leaf") {
-              <ng-container
-                [ngTemplateOutlet]="leafHeader"
-                [ngTemplateOutletContext]="{
-                  $implicit: v.columns()[cell.columnIndex],
-                  rowSpan: cell.rowSpan,
-                }"
-              />
-            } @else {
-              <ng-template #groupBody>
-                <span [adaptAttrs]="groupLabelAttrs">
-                  @if (groupCells().get(cell.key)!.toggle; as toggle) {
-                    <ng-container
-                      [adaptSlot]="columnGroupToggleSlot"
-                      [adaptSlotProps]="toggle"
-                      [adaptSlotTable]="v.table"
-                    />
-                  }
-                  {{ groupCells().get(cell.key)!.caption }}
-                </span>
-              </ng-template>
-              <ng-container
-                [ngTemplateOutletInjector]="slotInjector()"
-                [ngTemplateOutlet]="kit.headerCell"
-                [ngTemplateOutletContext]="{
-                  content: groupBody,
-                  attrs: shiftedPin(groupCells().get(cell.key)!.attrs),
-                  rowSpan: cell.rowSpan,
-                  colSpan: cell.colSpan,
-                  part: 'header-group-cell',
-                  scope: 'colgroup',
-                }"
-              />
-            }
-          }
-          @if (first) {
-            <ng-container
-              [ngTemplateOutlet]="trailingHeaders"
-              [ngTemplateOutletContext]="{ $implicit: plan.length }"
-            />
-          }
-        </ng-template>
-        <ng-container
-          [ngTemplateOutletInjector]="slotInjector()"
-          [ngTemplateOutlet]="kit.row"
-          [ngTemplateOutletContext]="
-            rowBox(
-              headerBand,
-              last ? rowParts.header : rowParts.headerGroup,
-              last ? v.table.headerRowAttrs() : noAttrs
-            )
-          "
-        />
-      }
-    } @else {
-      <ng-template #plainHead>
-        <ng-container
-          [ngTemplateOutlet]="leadingHeaders"
-          [ngTemplateOutletContext]="{ $implicit: 1 }"
-        />
-        @if (v.columnSpacers(); as spacers) {
-          <adapt-column-spacer [width]="spacers.start" side="start" as="th" />
-        }
-        @for (column of v.columns(); track column.key) {
+    @let rows = headerRows();
+    @for (row of rows; track $index; let first = $first, last = $last) {
+      <ng-template #headerBand>
+        @if (first) {
           <ng-container
-            [ngTemplateOutlet]="leafHeader"
-            [ngTemplateOutletContext]="{ $implicit: column, rowSpan: 1 }"
+            [ngTemplateOutlet]="leadingHeaders"
+            [ngTemplateOutletContext]="{ $implicit: rows.length }"
           />
         }
         @if (v.columnSpacers(); as spacers) {
-          <adapt-column-spacer [width]="spacers.end" side="end" as="th" />
+          @if (rows.length === 1) {
+            <adapt-column-spacer [width]="spacers.start" side="start" as="th" />
+          }
         }
-        <ng-container
-          [ngTemplateOutlet]="trailingHeaders"
-          [ngTemplateOutletContext]="{ $implicit: 1 }"
-        />
+        @for (cell of row; track cell.key) {
+          @if (cell.column) {
+            <ng-container
+              [ngTemplateOutlet]="leafHeader"
+              [ngTemplateOutletContext]="{
+                $implicit: cell.column,
+                rowSpan: cell.rowSpan,
+              }"
+            />
+          } @else {
+            <ng-template #groupBody>
+              <span [adaptAttrs]="cell.labelAttrs">
+                @if (cell.toggle; as toggle) {
+                  <ng-container
+                    [adaptSlot]="columnGroupToggleSlot"
+                    [adaptSlotProps]="toggle"
+                    [adaptSlotTable]="v.table"
+                  />
+                }
+                {{ cell.caption }}
+              </span>
+            </ng-template>
+            <ng-container
+              [ngTemplateOutletInjector]="slotInjector()"
+              [ngTemplateOutlet]="kit.headerCell"
+              [ngTemplateOutletContext]="{
+                content: groupBody,
+                attrs: shiftedPin(cell.attrs),
+                rowSpan: cell.rowSpan,
+                colSpan: cell.colSpan,
+                part: 'header-group-cell',
+                scope: 'colgroup',
+              }"
+            />
+          }
+        }
+        @if (v.columnSpacers(); as spacers) {
+          @if (rows.length === 1) {
+            <adapt-column-spacer [width]="spacers.end" side="end" as="th" />
+          }
+        }
+        @if (first) {
+          <ng-container
+            [ngTemplateOutlet]="trailingHeaders"
+            [ngTemplateOutletContext]="{ $implicit: rows.length }"
+          />
+        }
       </ng-template>
       <ng-container
         [ngTemplateOutletInjector]="slotInjector()"
         [ngTemplateOutlet]="kit.row"
         [ngTemplateOutletContext]="
-          rowBox(plainHead, rowParts.header, v.table.headerRowAttrs())
+          rowBox(
+            headerBand,
+            last ? rowParts.header : rowParts.headerGroup,
+            last ? v.table.headerRowAttrs() : noAttrs
+          )
         "
       />
     }
@@ -320,11 +300,14 @@
         @case ("row") {
           @let entry = slot.wiring;
           @let summary = entry.summary === true;
+          @let drag = dragMarkers(entry, summary);
+          @let paint = drag?.cells;
           <ng-template #bodyRow>
             @if (v.rowDetail) {
               <td
                 data-adapttable-part="expand-cell"
                 [style]="railStyle(false, railOffset('expand'), false)"
+                [style.box-shadow]="paint?.boxShadow"
                 [attr.data-pinned]="railPin()"
               >
                 @if (!summary) {
@@ -340,6 +323,7 @@
               <td
                 data-adapttable-part="reorder-cell"
                 [style]="railStyle(false, railOffset('reorder'), false)"
+                [style.box-shadow]="paint?.boxShadow"
                 [attr.data-pinned]="railPin()"
               >
                 @if (!summary) {
@@ -357,19 +341,16 @@
               <td
                 data-adapttable-part="selection-cell"
                 [style]="railStyle(true, railOffset('selection'), false)"
+                [style.box-shadow]="paint?.boxShadow"
                 [attr.data-pinned]="railPin()"
               >
                 @if (!summary) {
                   <ng-container
-                    [ngTemplateOutletInjector]="slotInjector()"
-                    [ngTemplateOutlet]="kit.checkbox"
-                    [ngTemplateOutletContext]="{
+                    [ngComponentOutlet]="v.selectionCheckbox ?? null"
+                    [ngComponentOutletInputs]="{
                       attrs: selection.rowCheckboxAttrs(
                         selectionRowId(entry.row)
                       ),
-                      label: v.table.labels().selectRow,
-                      header: false,
-                      rowId: rowId(entry.row),
                     }"
                   />
                 }
@@ -414,7 +395,7 @@
                     [adaptSlot]="fillHandleSlot"
                     [adaptSlotProps]="{
                       focus: v.grid,
-                      windowIndex: entry.index,
+                      windowIndex: v.drawnIndex(entry.index, entry.id),
                       col: v.columnIndex().get(column.key)!,
                       firstRowIndex: v.table.windowStart(),
                     }"
@@ -427,16 +408,21 @@
                 [ngTemplateOutlet]="kit.cell"
                 [ngTemplateOutletContext]="{
                   content: dataCellBody,
-                  attrs: shiftedPin(
-                    spanned(
-                      v.markedCellAttrs(
-                        column,
-                        entry.index,
-                        v.columnIndex().get(column.key)!,
-                        summary ? undefined : entry.id
-                      ),
-                      cell
-                    )
+                  attrs: painted(
+                    shiftedPin(
+                      spanned(
+                        summary
+                          ? v.table.cellAttrs(column)
+                          : v.markedCellAttrs(
+                              column,
+                              entry.index,
+                              v.columnIndex().get(column.key)!,
+                              entry.id
+                            ),
+                        cell
+                      )
+                    ),
+                    paint
                   ),
                 }"
               />
@@ -445,7 +431,10 @@
               <adapt-column-spacer [width]="spacers.end" side="end" />
             }
             @if (v.showActions() && !summary) {
-              <td data-adapttable-part="actions-cell">
+              <td
+                data-adapttable-part="actions-cell"
+                [style.box-shadow]="paint?.boxShadow"
+              >
                 @let actionsCell = v.actionsCells().get(rowId(entry.row))!;
                 @if (actionsCell.rowEdit; as rowEdit) {
                   <ng-container
@@ -456,16 +445,11 @@
                 }
                 @if (actionsCell.actions.length > 0) {
                   <ng-container
-                    [ngTemplateOutletInjector]="slotInjector()"
-                    [ngTemplateOutlet]="kit.rowActions"
-                    [ngTemplateOutletContext]="{
+                    [ngComponentOutlet]="v.rowActionButtons ?? null"
+                    [ngComponentOutletInputs]="{
+                      view: v,
                       row: entry.row,
                       actions: actionsCell.actions,
-                      confirm: v.confirm,
-                      labels: v.table.labels(),
-                      layout: v.rowActionsLayout,
-                      render: v.renderRowActions(),
-                      classNames: v.classNames(),
                     }"
                   />
                 }
@@ -476,12 +460,7 @@
             [ngTemplateOutletInjector]="slotInjector()"
             [ngTemplateOutlet]="kit.row"
             [ngTemplateOutletContext]="
-              rowBox(
-                bodyRow,
-                null,
-                entry.rowAttrs,
-                dragHandlers(entry, summary)
-              )
+              rowBox(bodyRow, null, bodyRowAttrs(entry, summary), drag)
             "
           />
           @if (v.rowDetail; as detail) {
@@ -491,11 +470,14 @@
                   data-adapttable-part="detail-cell"
                   [attr.colspan]="v.bodyColSpan()"
                 >
-                  <adapt-row-detail
-                    [row]="entry.row"
-                    [render]="detail().render"
-                    [nested]="detail().nested"
-                    [parent]="v.detailParent()"
+                  <ng-container
+                    [ngComponentOutlet]="detail().panel"
+                    [ngComponentOutletInputs]="{
+                      row: entry.row,
+                      render: detail().render,
+                      nested: detail().nested,
+                      parent: v.detailParent(),
+                    }"
                   />
                 </td>
               </ng-template>
@@ -535,6 +517,7 @@
         @for (column of v.columns(); track column.key) {
           <td
             data-adapttable-part="summary-cell"
+            [adaptAttrs]="v.table.cellAttrs(column)"
             [adaptFooter]="column"
             [adaptFooterValue]="v.summary()?.[column.key]"
           ></td>
@@ -555,7 +538,11 @@
   }
 </ng-template>
 @if (!embedded()) {
-  <div #scrollBox data-adapttable-part="scroll-box" [style]="boxStyle()">
+  <div
+    data-adapttable-part="scroll-box"
+    [adaptAttrs]="boxAttrs"
+    [style]="boxStyle()"
+  >
     <ng-container *ngTemplateOutlet="tableHost" />
   </div>
 }

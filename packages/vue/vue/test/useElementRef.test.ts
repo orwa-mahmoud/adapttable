@@ -202,3 +202,39 @@ it("accepts an absent SSR target without publishing a native node", async () => 
   expect(await renderToString(app)).toBe("<article>Server</article>");
   expect(callback).not.toHaveBeenCalled();
 });
+
+it("gives the element to an owner that arrives after mount, then follows it", async () => {
+  const Target = defineComponent(
+    (props: { readonly owner?: ElementRef; readonly tag: string }) => {
+      const element = shallowRef<HTMLElement | null>(null);
+      useElementRef(
+        () => element.value,
+        () => props.owner
+      );
+      return () => h(props.tag, { ref: element });
+    },
+    { props: ["owner", "tag"] }
+  );
+  const owner = shallowRef<ElementRef>();
+  const tag = shallowRef("section");
+  const root = document.createElement("div");
+  const app = createApp({
+    render: () => h(Target, { owner: owner.value, tag: tag.value }),
+  });
+  app.mount(root);
+  await nextTick();
+  const callback = vi.fn<ElementRef>();
+  owner.value = callback;
+  await nextTick();
+  const section = root.querySelector("section");
+  expect(callback.mock.calls).toEqual([[section]]);
+
+  tag.value = "article";
+  await nextTick();
+  await nextTick();
+  const article = root.querySelector("article");
+  expect(callback.mock.calls).toEqual([[section], [null], [article]]);
+
+  app.unmount();
+  expect(callback).toHaveBeenLastCalledWith(null);
+});

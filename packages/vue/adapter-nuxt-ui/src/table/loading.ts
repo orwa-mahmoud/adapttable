@@ -2,13 +2,14 @@ import type { DataTableSurfaceSlots } from "@adapttable/vue/adapter";
 import USkeleton from "@nuxt/ui/components/Skeleton.vue";
 import { h } from "vue";
 
-import NuxtTableRoot from "../controls/NuxtTableRoot.vue";
+import NuxtTableRoot from "../controls/NuxtTableRoot";
 import { nuxtCard, tablePart } from "../controls/tablePart";
 
 export const nuxtLoading: DataTableSurfaceSlots<unknown>["Loading"] = ({
   rows: rowCount,
   columns: columnCount,
   mobile,
+  underHeader,
   classNames: names,
 }) => {
   const rows = Array.from(
@@ -58,26 +59,28 @@ export const nuxtLoading: DataTableSurfaceSlots<unknown>["Loading"] = ({
       },
     },
     () => [
-      tablePart("thead", {}, [
-        tablePart(
-          "tr",
-          {
-            class: names.loadingHeaderRow,
-            "data-adapttable-part": "loading-header-row",
-          },
-          columns.map((key) =>
+      underHeader
+        ? null
+        : tablePart("thead", {}, [
             tablePart(
-              "th",
+              "tr",
               {
-                key,
-                class: names.loadingHeaderCell,
-                "data-adapttable-part": "loading-header-cell",
+                class: names.loadingHeaderRow,
+                "data-adapttable-part": "loading-header-row",
               },
-              line(key)
-            )
-          )
-        ),
-      ]),
+              columns.map((key) =>
+                tablePart(
+                  "th",
+                  {
+                    key,
+                    class: names.loadingHeaderCell,
+                    "data-adapttable-part": "loading-header-cell",
+                  },
+                  line(key)
+                )
+              )
+            ),
+          ]),
       tablePart(
         "tbody",
         {},

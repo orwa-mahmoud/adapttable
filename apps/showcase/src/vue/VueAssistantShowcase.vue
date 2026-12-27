@@ -16,6 +16,8 @@ import {
   agentApproval,
   TableAssistant,
 } from "@adapttable/vue-unstyled/assistant";
+import { cards } from "@adapttable/vue-unstyled/cards";
+import { search as searchField } from "@adapttable/vue-unstyled/search";
 import { selection as selectionFeature } from "@adapttable/vue-unstyled/selection";
 import { computed, shallowRef } from "vue";
 
@@ -159,8 +161,8 @@ const transport: AssistantTransport = {
     }
     if (text.toLowerCase().includes("sort")) {
       const result = await current.execute(
-        "view.setSort",
-        { key: "name", dir: "desc" },
+        "view.setSortLevels",
+        { levels: [{ key: "name", dir: "desc" }] },
         current.manifest().viewRevision,
         `showcase-${turn}`,
         signal
@@ -176,9 +178,13 @@ const transport: AssistantTransport = {
         return {
           text: "The table returned the sort and search results.",
           results: [result, search],
-          keys: ["view.setSort", "view.setSearch"],
+          keys: ["view.setSortLevels", "view.setSearch"],
           subjects: [
-            subjectFor("view.setSort", { key: "name", dir: "desc" }, result),
+            subjectFor(
+              "view.setSortLevels",
+              { levels: [{ key: "name", dir: "desc" }] },
+              result
+            ),
             subjectFor("view.setSearch", { query: "Alan" }, search),
           ],
         };
@@ -194,7 +200,7 @@ const transport: AssistantTransport = {
         return {
           text: "The table returned the sort and selection results.",
           results: [result, selection],
-          keys: ["view.setSort", "view.setSelection"],
+          keys: ["view.setSortLevels", "view.setSelection"],
         };
       }
       return {
@@ -202,7 +208,7 @@ const transport: AssistantTransport = {
           ? "The table accepted the sort."
           : "The table did not confirm this sort.",
         results: [result],
-        keys: ["view.setSort"],
+        keys: ["view.setSortLevels"],
       };
     }
     const { key, args } = selectionRequest(
@@ -272,6 +278,8 @@ const acceptSelection = (ids: string[]) => {
   if (accept.value) selected.value = ids;
 };
 const features = [
+  searchField(),
+  cards(),
   selectionFeature({
     selectedIds: selected,
     onSelectionChange: acceptSelection,
@@ -319,7 +327,6 @@ const features = [
         :columns="columns"
         :row-key="rowKey"
         :features="features"
-        :url-sync="false"
       />
       <div class="native-assistant-panel">
         <TableAssistant v-bind="view" presentation="panel" />

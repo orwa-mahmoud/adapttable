@@ -36,7 +36,7 @@ describe("grouping with a tree (unstyled)", () => {
         data={ROWS}
         columns={COLS}
         rowKey={(r) => r.id}
-        urlSync={false}
+
         forceMobile={false}
         features={[
           grouping("team"),

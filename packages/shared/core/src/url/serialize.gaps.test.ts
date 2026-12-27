@@ -11,28 +11,65 @@ import {
   isEmptyFilterValue,
   readExtra,
   readRowPins,
-  readSortDir,
+  readSortLevels,
   writeExtra,
+  writeSortLevels,
 } from "./serialize";
 
 const params = (query: string) => new URLSearchParams(query);
 
-describe("readSortDir", () => {
-  it("reads the two directions a table can honour", () => {
-    expect(readSortDir(params("sortDir=asc"))).toBe("asc");
-    expect(readSortDir(params("sortDir=desc"))).toBe("desc");
+describe("readSortLevels", () => {
+  it("reads one level or several, first level first", () => {
+    expect(readSortLevels(params("sort=name:desc"))).toEqual([
+      { key: "name", dir: "desc" },
+    ]);
+    expect(readSortLevels(params("sort=name:asc,age:desc"))).toEqual([
+      { key: "name", dir: "asc" },
+      { key: "age", dir: "desc" },
+    ]);
   });
 
-  it("reads anything else as no direction at all", () => {
-    expect(readSortDir(params(""))).toBeUndefined();
-    expect(readSortDir(params("sortDir=sideways"))).toBeUndefined();
-    expect(readSortDir(params("sortDir="))).toBeUndefined();
+  it("tells a cleared sort from a URL that says nothing", () => {
+    expect(readSortLevels(params("sort="))).toEqual([]);
+    expect(readSortLevels(params("sortBy="))).toEqual([]);
+    expect(readSortLevels(params("q=ada"))).toBeUndefined();
+    expect(readSortLevels(params("sortDir=desc"))).toBeUndefined();
   });
 
-  it("reads a namespaced table's own parameter", () => {
-    expect(readSortDir(params("a.sortDir=desc&sortDir=asc"), "a.")).toBe(
-      "desc"
-    );
+  it("drops a level with a direction no table can honour", () => {
+    expect(readSortLevels(params("sort=name:sideways,age:desc"))).toEqual([
+      { key: "age", dir: "desc" },
+    ]);
+    expect(readSortLevels(params("sort=name:sideways"))).toBeUndefined();
+  });
+
+  it("reads a link that holds one sorted column as one level", () => {
+    expect(readSortLevels(params("sortBy=name&sortDir=desc"))).toEqual([
+      { key: "name", dir: "desc" },
+    ]);
+    for (const query of ["sortBy=name", "sortBy=name&sortDir=sideways"]) {
+      expect(readSortLevels(params(query))).toEqual([
+        { key: "name", dir: "asc" },
+      ]);
+    }
+    expect(
+      readSortLevels(params("sort=age:asc&sortBy=name&sortDir=desc"))
+    ).toEqual([{ key: "age", dir: "asc" }]);
+  });
+
+  it("reads a namespaced table's own parameters", () => {
+    expect(
+      readSortLevels(params("a.sortBy=age&a.sortDir=desc&sort=name:asc"), "a.")
+    ).toEqual([{ key: "age", dir: "desc" }]);
+  });
+
+  it("writes over a pair the URL holds", () => {
+    const url = params("sortBy=name&sortDir=desc&other.sortBy=id");
+    writeSortLevels(url, [{ key: "a:b", dir: "asc" }]);
+    expect(url.has("sortBy")).toBe(false);
+    expect(url.has("sortDir")).toBe(false);
+    expect(url.get("other.sortBy")).toBe("id");
+    expect(readSortLevels(url)).toEqual([{ key: "a:b", dir: "asc" }]);
   });
 });
 

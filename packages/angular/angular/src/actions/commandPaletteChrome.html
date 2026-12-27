@@ -1,5 +1,5 @@
 <ng-template #body>
-  <div #surface (keydown)="onSurfaceKeyDown($event)">
+  <div #surface adaptComposingKeys (keydown)="onSurfaceKeyDown($event)">
     <ng-container
       [adaptControl]="slots().Input"
       [adaptControlProps]="inputProps()"
@@ -9,12 +9,14 @@
         <ng-container [adaptControl]="slots().Item" [adaptControlProps]="row" />
       }
     </div>
-    @if (view().matches.length === 0) {
-      <ng-container
-        [adaptControl]="slots().Empty"
-        [adaptControlProps]="emptyProps()"
-      />
-    }
+    <output style="display: block">
+      @if (rows().length === 0) {
+        <ng-container
+          [adaptControl]="slots().Empty"
+          [adaptControlProps]="emptyProps()"
+        />
+      }
+    </output>
   </div>
 </ng-template>
 @if (open()) {

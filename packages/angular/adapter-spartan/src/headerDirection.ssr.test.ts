@@ -76,7 +76,7 @@ it("renders a closed header filter on the server without browser direction reads
     }
   );
   expect(html).toContain('data-adapttable-part="filter-header-trigger"');
-  expect(html).toContain('aria-label="Team"');
+  expect(html).toContain('aria-label="Filters: Team"');
   expect(html).not.toContain('data-adapttable-part="filter-header-cell"');
   expect(readDirection).not.toHaveBeenCalled();
   expect(setExtra).not.toHaveBeenCalled();

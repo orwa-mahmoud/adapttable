@@ -308,9 +308,9 @@ describe("<DataTable> (Ant Design)", () => {
     renderHarness();
     const header = () => screen.getByRole("columnheader", { name: /name/i });
     fireEvent.click(header());
-    expect(adapter.getSearch()).toContain("sortDir=asc");
+    expect(adapter.getSearch()).toContain("%3Aasc");
     fireEvent.click(header());
-    expect(adapter.getSearch()).toContain("sortDir=desc");
+    expect(adapter.getSearch()).toContain("%3Adesc");
   });
 
   it("paginates via the antd pager", () => {
@@ -344,7 +344,7 @@ describe("<DataTable> (Ant Design)", () => {
 
     fireEvent.mouseDown(screen.getByRole("combobox", { name: "Sort by" }));
     fireEvent.click(screen.getAllByTitle("Name").at(-1)!);
-    expect(adapter.getSearch()).toContain("sortBy=name");
+    expect(adapter.getSearch()).toContain("sort=name%3A");
   });
 
   it("exposes aria-sort on sortable headers", () => {
@@ -363,7 +363,7 @@ describe("<DataTable> (Ant Design)", () => {
     renderHarness({}, "sortBy=name&sortDir=desc");
     // Already descending; antd's next click cycles to unsorted.
     fireEvent.click(screen.getByRole("columnheader", { name: /name/i }));
-    expect(adapter.getSearch()).not.toContain("sortBy=name");
+    expect(adapter.getSearch()).not.toMatch(/sort(By)?=name/);
   });
 
   it("selects all rows and shows the bulk bar, then runs an action", async () => {
@@ -1547,7 +1547,7 @@ describe("<DataTable> (Ant Design)", () => {
     const header = () => screen.getByRole("columnheader", { name: /name/i });
     fireEvent.click(header());
     fireEvent.click(header());
-    expect(adapter.getSearch()).toContain("sortDir=desc");
+    expect(adapter.getSearch()).toContain("%3Adesc");
     expect(screen.getByText("detail-Alice")).toBeVisible();
     expect(
       screen.getByRole("button", { name: "Collapse row" })

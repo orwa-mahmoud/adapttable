@@ -38,10 +38,13 @@ import {
 } from "../features/grouping";
 import {
   type FeatureMountContext,
+  type NoCall,
+  type RowTypedFeature,
   type StaticTableFeature,
   type TableFeature,
 } from "../features/tableFeature";
 import { groupingModelKey } from "../hierarchy/models";
+import { keepFocusNear } from "../keepFocusNear";
 import { projectHeadlessRows } from "../rows/headlessRowsModel";
 import { scheduleTick } from "../scheduleTick";
 import { withFrontendRowModel } from "../source/rowModel";
@@ -174,7 +177,10 @@ const GroupingPanelSurface = /*#__PURE__*/ defineComponent(
                   level: index + 1,
                   dragProps: state.chipDragProps(key),
                   keyboardProps: state.chipKeyboardProps(key, name(key)),
-                  onRemove: () => state.remove(key),
+                  onRemove: () => {
+                    keepFocusNear("grouping-item", "grouping-panel");
+                    state.remove(key);
+                  },
                   removeLabel: labels.removeGroupingColumn(name(key)),
                   "data-adapttable-part": "grouping-chip",
                 }),
@@ -329,6 +335,8 @@ export function groupingPanel(
   initialGroupBy?: string | readonly string[],
   extras?: StaticGroupingExtras
 ): StaticTableFeature;
+/** The row is the table's own when the feature is written inside it. @public */
+export function groupingPanel<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 export function groupingPanel<TRow>(
   initialGroupBy?: string | readonly string[],
   extras?: GroupingExtras<TRow>
@@ -424,6 +432,7 @@ export function groupingPanel<TRow>(
     {
       id: base.id,
       labels: base.labels,
+      contrast: base.contrast,
       requiredSlots: [groupingPanelControlKey<never>()],
       apply: (input) => ({
         ...base.apply?.(input),

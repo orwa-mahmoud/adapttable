@@ -19,8 +19,8 @@ export class AngularBrowserAgentExample {
       session,
       {
         function: {
-          name: "view_setSort",
-          arguments: '{"key":"total","dir":"desc"}',
+          name: "view_setSortLevels",
+          arguments: '{"levels":[{"key":"total","dir":"desc"}]}',
         },
       },
       session.manifest().viewRevision,

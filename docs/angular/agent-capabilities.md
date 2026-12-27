@@ -74,7 +74,7 @@ export class AgentProducts {
     this.busy.set(true);
     try {
       const result = await session.execute(
-        "view.setSort",
+        "view.setSortLevels",
         { key: "stock", dir: "desc" },
         session.manifest().viewRevision,
         `sort-stock-${++this.request}`

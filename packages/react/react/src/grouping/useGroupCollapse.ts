@@ -5,17 +5,22 @@ import {
 } from "@adapttable/core/binding";
 import { useCallback, useMemo, useState } from "react";
 
-import { useControllableStore } from "../hooks/useControllableStore";
+import {
+  OBSERVED_STORE,
+  useControllableStore,
+} from "../hooks/useControllableStore";
 export type { GroupCollapseState } from "@adapttable/core/binding";
 
 /**
  * Headless collapse state for row groups, at any depth. Ephemeral — not
- * URL-synced. Groups default to expanded (empty set).
+ * URL-synced. Groups default to expanded, but for the ones
+ * `defaultCollapsedGroupIds` names.
  *
  * @public
  */
 export function useGroupCollapse(controlled?: {
   collapsedGroupIds?: readonly string[];
+  defaultCollapsedGroupIds?: readonly string[];
   onCollapsedGroupIdsChange?: (ids: string[]) => void;
 }): GroupCollapseState {
   const [readIds] = useState(idSetReader);
@@ -24,13 +29,14 @@ export function useGroupCollapse(controlled?: {
   // options object the caller passes fresh every render — which would rebuild
   // the whole grouped model on a keystroke unrelated to grouping.
   const [collapsedGroupIds, store] = useControllableStore<ReadonlySet<string>>(
-    () => new Set(),
+    () => new Set(controlled?.defaultCollapsedGroupIds),
     {
       value: readIds(controlled?.collapsedGroupIds),
       onChange:
         onCollapsedGroupIdsChange &&
         ((next) => onCollapsedGroupIdsChange([...next])),
-    }
+    },
+    OBSERVED_STORE
   );
 
   const isCollapsed = useCallback(

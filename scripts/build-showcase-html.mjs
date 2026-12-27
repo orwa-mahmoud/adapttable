@@ -199,12 +199,16 @@ const head = ({
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -233,6 +237,9 @@ const head = ({
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -279,22 +286,7 @@ const head = ({
       [data-theme="dark"] .at-fallback a {
         color: #a5b4fc;
       }
-${
-  route.startsWith("/angular/") || route.startsWith("/vue/")
-    ? `      .at-fallback {
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-        overflow-wrap: anywhere;
-      }
-      .at-fallback pre {
-        box-sizing: border-box;
-        max-width: 100%;
-        min-width: 0;
-      }
-`
-    : ""
-}    </style>`;
+    </style>`;
 
 /** A document, assembled from its head and its body. */
 const htmlDocument = (headHtml, bodyHtml) => `<!doctype html>

@@ -6,6 +6,7 @@ import {
   type FilterTreeInputProps,
   type FilterTreeSelectProps,
   type FilterTreeSlots,
+  OVERLAY_LAYER,
 } from "@adapttable/react/adapter";
 import { Button, Select, TextInput } from "@mantine/core";
 
@@ -22,7 +23,7 @@ function TreeSelect({
   return (
     <Select
       size="xs"
-      comboboxProps={{ withinPortal: true, zIndex: 10051 }}
+      comboboxProps={{ withinPortal: true, zIndex: OVERLAY_LAYER.list }}
       aria-label={label}
       data-adapttable-part={part}
       className={className}
@@ -110,6 +111,9 @@ function TreeDisclosure({
         fullWidth
         justify="space-between"
         px={0}
+        // The arrow sits at the far end of the line, as the button's own
+        // `justify` asks; the label must fill the line for it to get there.
+        styles={{ label: { flex: 1, justifyContent: "space-between" } }}
         className={summaryClassName}
         aria-expanded={expanded}
         data-adapttable-part="filter-tree-summary"

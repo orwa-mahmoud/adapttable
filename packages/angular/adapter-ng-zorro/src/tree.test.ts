@@ -60,7 +60,6 @@ let features: readonly AdaptTableFeature[] | undefined;
       [data]="rows()"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile"
       [dir]="direction()"
       [labels]="labels()"

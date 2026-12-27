@@ -7,10 +7,9 @@ import type {
   TableRowModel,
 } from "@adapttable/vue";
 import {
-  columnGroupHeaderCaption,
+  desktopRowContext,
   EXTRA_ROW_PARTS,
   extraUncoveredColSpans,
-  groupedHeaderAlign,
   mergeVueAttrs,
   NO_CLASS_NAMES,
   railCellAttrs,
@@ -18,7 +17,9 @@ import {
   renderFooter,
   renderHeader,
   selectionCheckboxControl,
+  tableCellProps,
   type TableChromeSlots,
+  tableHeaderRows,
   tableRowView,
   withProps,
 } from "@adapttable/vue/adapter";
@@ -29,10 +30,32 @@ import type { DataTableClassNames } from "../types";
 import { naiveCellContent, requireControl } from "./content";
 import { naiveElement } from "./nativeElement";
 
-/** NTable's automatic layout may shrink a preferred width; a user override is a floor. */
+/** A cell's attributes with a user's width as a floor, by the attributes they come from. */
+const USER_SIZED = new WeakMap<Attrs, Attrs>();
+
+/**
+ * NTable's automatic layout may shrink a preferred width; a user override is
+ * a floor. The cells of a column share their attributes, so the answer for
+ * one is the answer for all of them.
+ */
 function userSizedAttrs<TRow>(attrs: Attrs, column: ColumnDef<TRow>): Attrs {
+  let sized = USER_SIZED.get(attrs);
+  if (!sized) {
+    const floor = userSizedFloor(attrs, column);
+    sized = floor ? mergeVueAttrs(attrs, { style: floor }) : attrs;
+    USER_SIZED.set(attrs, sized);
+  }
+  return sized;
+}
+
+/** The least width a user's own column width asks for, when there is one. */
+function userSizedFloor<TRow>(
+  attrs: Attrs,
+  column: ColumnDef<TRow>
+): { readonly minWidth: number } | undefined {
   const style = normalizeStyle(attrs.style);
-  if (!style || typeof style !== "object" || !("width" in style)) return attrs;
+  if (!style || typeof style !== "object" || !("width" in style))
+    return undefined;
   const raw = style.width;
   let width: number | undefined;
   if (typeof raw === "number") width = raw;
@@ -43,10 +66,8 @@ function userSizedAttrs<TRow>(attrs: Attrs, column: ColumnDef<TRow>): Attrs {
     raw === column.width ||
     raw === `${String(column.width)}px`
   )
-    return attrs;
-  return mergeVueAttrs(attrs, {
-    style: { minWidth: Math.max(width, column.minWidth ?? 0) },
-  });
+    return undefined;
+  return { minWidth: Math.max(width, column.minWidth ?? 0) };
 }
 
 /** A kit-owned semantic renderer over the binding's already-prepared table model. */
@@ -58,10 +79,20 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
     readonly density?: TableDensity;
   }): VNodeChild {
     const { model, controls, classNames: names = NO_CLASS_NAMES } = props;
+    // A cell nobody asked the element of is the kit's cell itself; the
+    // wrapper that follows an element ref is for the cells that carry one.
+    const drawn = (
+      component: typeof NTd,
+      attrs: Attrs,
+      content: () => VNodeChild
+    ) =>
+      typeof attrs.ref === "function"
+        ? naiveElement(component, attrs, content)
+        : h(component, attrs, { default: content });
     const cell = (attrs: Attrs, content: () => VNodeChild = () => null) =>
-      naiveElement(NTd, attrs, content);
+      drawn(NTd, attrs, content);
     const head = (attrs: Attrs, content: () => VNodeChild = () => null) =>
-      naiveElement(NTh, attrs, content);
+      drawn(NTh, attrs, content);
     const selection = (
       attrs: NonNullable<DesktopTableModel<TRow>["headerCheckboxAttrs"]>,
       header: boolean
@@ -109,8 +140,7 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
               rowspan,
               "data-adapttable-part": "reorder-header",
               class: [names.th, names.reorderHeader],
-            }),
-            () => model.reorderLabel
+            })
           )
         : null,
       model.headerCheckboxAttrs
@@ -172,9 +202,10 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
         ? renderContent(item.column.headerActions, item.context)
         : controls.headerActions?.(item.context);
       return head(
-        mergeVueAttrs(userSizedAttrs(item.attrs, item.column), {
+        mergeVueAttrs(item.attrs, {
           ...extra,
           key,
+          style: userSizedFloor(item.attrs, item.column),
           class: [names.th, names.headerCell],
           "data-adapttable-part": "header-cell",
         }),
@@ -206,74 +237,26 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
         ]
       );
     };
-    const groupHeader = (
-      item: NonNullable<DesktopTableModel<TRow>["headerPlan"]>[number][number]
-    ) => {
-      if (item.kind === "leaf")
-        return header(item.key, { rowspan: item.rowSpan });
-      const toggle = model.groupToggleProps(item.cell);
-      return head(
-        {
-          key: item.key,
-          scope: "colgroup",
-          role: "columnheader",
-          colspan: item.colSpan,
-          rowspan: item.rowSpan,
-          class: names.columnGroup,
-          "data-adapttable-part": "header-group-cell",
-          style: { textAlign: groupedHeaderAlign(item.cell.align) },
-        },
-        () => [
-          columnGroupHeaderCaption(item.cell),
-          toggle
-            ? requireControl(
-                controls.ColumnGroupToggle,
-                "ColumnGroupToggle"
-              )({ ...toggle, className: names.columnGroupToggle })
-            : null,
-        ]
-      );
-    };
-    const plan = model.headerPlan;
-    const headerRows = plan?.length
-      ? plan.map((items, index) =>
-          naiveElement(
-            NTr,
-            mergeVueAttrs(model.headerRowAttrs, {
-              key: index,
-              class: names.tr,
-              "data-adapttable-part":
-                index === plan.length - 1 ? "header-row" : "header-group-row",
-            }),
-            () => [
-              ...(index === 0 ? leading(plan.length) : []),
-              ...items.map(groupHeader),
-              ...(index === 0 ? trailing(plan.length) : []),
-            ]
-          )
-        )
-      : [
-          naiveElement(
-            NTr,
-            mergeVueAttrs(model.headerRowAttrs, {
-              class: names.tr,
-              "data-adapttable-part": "header-row",
-            }),
-            () => [
-              ...leading(),
-              ...model.headers.map((item) => header(item.key)),
-              ...trailing(),
-            ]
-          ),
-        ];
+    const headerRows = tableHeaderRows({
+      model,
+      classNames: names,
+      leading,
+      trailing,
+      column: header,
+      draw: (tag, attrs, content) =>
+        tag === "tr" ? naiveElement(NTr, attrs, content) : head(attrs, content),
+    });
     const row = (item: TableRowModel<TRow>): VNode => {
       const rowCells = item.cells.map((entry) =>
         cell(
-          mergeVueAttrs(userSizedAttrs(entry.attrs, entry.context.column), {
-            key: entry.key,
-            class: names.td,
-            "data-adapttable-part": "cell",
-          }),
+          tableCellProps(
+            {
+              key: entry.key,
+              attrs: userSizedAttrs(entry.attrs, entry.context.column),
+            },
+            names.td,
+            item
+          ),
           () =>
             naiveCellContent(entry, item, controls, names, !model.expandLabel)
         )
@@ -292,7 +275,8 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
                     mergeVueAttrs(item.expandCellAttrs ?? {}, {
                       class: [names.td, names.expandCell],
                       "data-adapttable-part": "expand-cell",
-                    })
+                    }),
+                    item
                   ),
                   () =>
                     item.detail
@@ -310,19 +294,31 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
               : null,
             model.reorderLabel
               ? cell(
-                  railCellAttrs(model, "reorder", false, {
-                    class: [names.td, names.reorderCell],
-                    "data-adapttable-part": "reorder-cell",
-                  }),
+                  railCellAttrs(
+                    model,
+                    "reorder",
+                    false,
+                    {
+                      class: [names.td, names.reorderCell],
+                      "data-adapttable-part": "reorder-cell",
+                    },
+                    item
+                  ),
                   () => item.reorder?.(false)
                 )
               : null,
             model.headerCheckboxAttrs
               ? cell(
-                  railCellAttrs(model, "selection", false, {
-                    class: names.selectionCell,
-                    "data-adapttable-part": "selection-cell",
-                  }),
+                  railCellAttrs(
+                    model,
+                    "selection",
+                    false,
+                    {
+                      class: names.selectionCell,
+                      "data-adapttable-part": "selection-cell",
+                    },
+                    item
+                  ),
                   () =>
                     item.checkboxAttrs
                       ? selection(item.checkboxAttrs, false)
@@ -334,10 +330,16 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
             spacer(false, "end"),
             model.actionsLabel
               ? cell(
-                  railCellAttrs(model, "actions", false, {
-                    class: names.actionsCell,
-                    "data-adapttable-part": "actions-cell",
-                  }),
+                  railCellAttrs(
+                    model,
+                    "actions",
+                    false,
+                    {
+                      class: names.actionsCell,
+                      "data-adapttable-part": "actions-cell",
+                    },
+                    item
+                  ),
                   () => [
                     item.editActions?.(),
                     item.actionControls?.length
@@ -377,9 +379,12 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
       ]);
     };
     // Each row in a component of its own: it redraws for its own changes.
+    const rowContext = desktopRowContext(controls, model);
     const rowView = (item: TableRowModel<TRow>): VNode =>
-      tableRowView(item, { model, controls: controls, classNames: names }, () =>
-        row(item)
+      tableRowView(
+        item,
+        { model: rowContext, controls, classNames: names },
+        () => row(item)
       );
     const body = (slot: TableBodySlot<TRow>): VNode => {
       if (slot.kind === "row") return rowView(slot.wiring);
@@ -454,6 +459,10 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
       NTable,
       mergeVueAttrs(model.attrs, {
         size: props.density === "compact" ? "small" : "medium",
+        // The scroll box draws the one frame, so it stays in place while a
+        // wide table scrolls sideways inside it.
+        bordered: false,
+        bottomBordered: false,
         class: names.table,
         "data-adapttable-part": "table",
       }),

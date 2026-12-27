@@ -27,7 +27,6 @@ const summaryRow: SummaryRowFn<Row> = (current) => ({
     :columns="columns"
     :row-key="(row) => row.id"
     :summary-row="summaryRow"
-    :url-sync="false"
   >
     <template #footer="{ column, value }"
       >{{ column.key }}: {{ value }}</template

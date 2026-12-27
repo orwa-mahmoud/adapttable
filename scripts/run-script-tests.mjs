@@ -3,6 +3,7 @@
 import { spawnSync } from "node:child_process";
 
 import { checkConcurrency } from "./check-concurrency.mjs";
+import { outsideGitHook } from "./git-binary.mjs";
 
 let concurrency;
 try {
@@ -16,6 +17,9 @@ const args = ["--test"];
 if (concurrency !== undefined) args.push(`--test-concurrency=${concurrency}`);
 args.push("scripts/*.test.mjs", ...process.argv.slice(2));
 
-const result = spawnSync(process.execPath, args, { stdio: "inherit" });
+const result = spawnSync(process.execPath, args, {
+  env: outsideGitHook(),
+  stdio: "inherit",
+});
 if (result.error) console.error(`run-script-tests: ${result.error.message}`);
 process.exit(result.status ?? 1);

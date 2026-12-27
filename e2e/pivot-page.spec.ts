@@ -176,7 +176,7 @@ test("changing a measure's aggregation changes the numbers", async ({
     .getByRole("group", { name: "Measures" })
     .getByRole("combobox", { name: "Aggregation" });
   await agg.click();
-  await page.getByRole("option", { name: "avg", exact: true }).click();
+  await page.getByRole("option", { name: "Average", exact: true }).click();
 
   await expect(grandCell).not.toHaveText(before ?? "");
 });

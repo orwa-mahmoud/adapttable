@@ -52,7 +52,6 @@ export function familiesTests(
         [columns]="columns"
         [rowKey]="rowKey"
         [features]="features()"
-        [urlSync]="false"
         [forceMobile]="false"
       />`,
     })

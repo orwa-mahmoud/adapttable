@@ -9,6 +9,7 @@
  */
 import { BASE_LABELS } from "../labelGroups/baseLabels";
 import type { TableLabels } from "../types";
+import { isRtlElement } from "./writingDirection";
 
 /**
  * The id root a side panel uses when the host gives none.
@@ -24,6 +25,7 @@ export const DEFAULT_SIDE_PANEL_ID_PREFIX = "adapttable-side-panel";
  * @param key - The key's value, as `KeyboardEvent.key`.
  * @param at - The selected tab's index.
  * @param count - How many tabs there are.
+ * @param rtl - Whether the tabs run right to left, where Left is onwards.
  * @returns The index to move to, or `undefined` for a key the tabs ignore.
  *
  * @public
@@ -31,10 +33,14 @@ export const DEFAULT_SIDE_PANEL_ID_PREFIX = "adapttable-side-panel";
 export function sidePanelTabIndex(
   key: string,
   at: number,
-  count: number
+  count: number,
+  rtl = false
 ): number | undefined {
-  if (key === "ArrowRight" || key === "ArrowDown") return (at + 1) % count;
-  if (key === "ArrowLeft" || key === "ArrowUp") return (at - 1 + count) % count;
+  const [onwards, back] = rtl
+    ? ["ArrowLeft", "ArrowRight"]
+    : ["ArrowRight", "ArrowLeft"];
+  if (key === onwards || key === "ArrowDown") return (at + 1) % count;
+  if (key === back || key === "ArrowUp") return (at - 1 + count) % count;
   if (key === "Home") return 0;
   if (key === "End") return count - 1;
   return undefined;
@@ -177,6 +183,8 @@ export function sidePanelModel<TPanel extends SidePanelModelPanel>(input: {
 export interface SidePanelKeyEvent {
   /** The key's value, as `KeyboardEvent.key`. */
   readonly key: string;
+  /** The tab, read for its writing direction. */
+  readonly currentTarget?: EventTarget | null;
   /** Stops the browser's own handling. */
   preventDefault(): void;
   /** Keeps the key from reaching an overlay around the panel. */
@@ -212,7 +220,9 @@ export function handleSidePanelTabKey(
   const to = sidePanelTabIndex(
     event.key,
     input.selectedIndex,
-    input.panels.length
+    input.panels.length,
+    event.currentTarget instanceof HTMLElement &&
+      isRtlElement(event.currentTarget)
   );
   if (to === undefined) return undefined;
   const panel = input.panels[to];

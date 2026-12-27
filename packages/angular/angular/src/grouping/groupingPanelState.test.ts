@@ -1,14 +1,20 @@
 import { createMemoryAdapter } from "@adapttable/core";
 import type * as binding from "@adapttable/core/binding";
+import {
+  createGroupingPanelController,
+  groupingPanelAggregations,
+} from "@adapttable/core/binding";
 import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
 import { injectDataTable } from "../dataTable";
+import { FEATURE_IMPLEMENTATIONS } from "../featureImplementations";
 import { groupingPanel } from "../features/groupingPanel";
 import { injectFrontendData } from "../source/frontendData";
 import { ADAPTTABLE_URL_ADAPTER } from "../url/tableUrlState";
+import { withFeatureImplementation } from "../withFeatureImplementation";
 import { injectGroupingPanelState } from "./groupingPanelState";
 
 const reconcile = vi.fn();
@@ -123,6 +129,38 @@ describe("injectGroupingPanelState", () => {
     element.querySelector<HTMLButtonElement>(".remove")!.click();
     await fixture.whenStable();
     expect(element.querySelector(".keys")?.textContent).toBe("budget");
+  });
+
+  it("names itself when the panel's code gives no interactions", () => {
+    TestBed.runInInjectionContext(() => {
+      const source = injectFrontendData<Person>({
+        data: PEOPLE,
+        columns: COLUMNS,
+        getRowId: (row) => row.id,
+      });
+      const features = [
+        withFeatureImplementation(
+          { id: "grouping-panel" },
+          FEATURE_IMPLEMENTATIONS.groupingPanel,
+          {
+            controller: createGroupingPanelController,
+            state: () => undefined,
+            aggregations: groupingPanelAggregations,
+          }
+        ),
+      ];
+      const panel = injectGroupingPanelState({
+        table: injectDataTable<Person>({
+          source,
+          columns: COLUMNS,
+          rowKey: (row) => row.id,
+          features,
+        }),
+        source,
+        features,
+      })!;
+      expect(() => panel()).toThrow(/grouping panel/);
+    });
   });
 
   it("returns nothing without the panel feature", () => {

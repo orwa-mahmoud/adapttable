@@ -37,6 +37,8 @@ import { NzTypographyModule } from "ng-zorro-antd/typography";
           nzSize="small"
           nzDanger
           type="button"
+          [disabled]="retrying()"
+          data-adapttable-part="retry-button"
           (click)="retry()"
         >
           <span>{{ labels().retry }} </span>
@@ -55,4 +57,6 @@ export class AdaptErrorState {
    * list has nothing to re-fetch.
    */
   readonly retry = input<(() => void) | undefined>();
+  /** Whether a retry is on its way. */
+  readonly retrying = input(false);
 }

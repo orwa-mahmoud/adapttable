@@ -5,7 +5,6 @@
 import { errorMessage } from "./errorMessage";
 import {
   AgentHttpError,
-  jsonBytes,
   MAX_CONTEXT_BYTES,
   MAX_REQUEST_BYTES,
   MAX_RESPONSE_BYTES,
@@ -22,7 +21,9 @@ import {
   type AgentHttpRequest,
   type AgentHttpResponse,
 } from "./httpWire";
+import { jsonBytes } from "./jsonBytes";
 import { AGENT_SCHEMA_VERSION } from "./keys";
+import { technical } from "./technicalError";
 import type { CapabilityGuide, RowWindow } from "./types";
 
 async function resolveHeaders(
@@ -75,7 +76,9 @@ function cancellation(
     timeoutMs !== undefined && timeoutMs > 0
       ? setTimeout(() => {
           controller.abort(
-            new Error(`agent HTTP request timed out after ${timeoutMs}ms`)
+            technical(
+              new Error(`agent HTTP request timed out after ${timeoutMs}ms`)
+            )
           );
         }, timeoutMs)
       : undefined;
@@ -196,10 +199,19 @@ function httpError(status: number, body: string): Error {
   return new Error(
     snippet
       ? `agent HTTP ${status}: ${snippet}`
-      : `agent HTTP request failed with status ${status}`
+      : `agent HTTP request failed with status ${status}`,
+    { cause: { status, body } }
   );
 }
 
+/** Where a request goes, and what it carries besides its body. */
+interface Endpoint {
+  readonly endpoint: string;
+  readonly fetchImpl: typeof fetch;
+  readonly headers: Headers;
+}
+
+/** What the endpoint, or the host's own `request`, answered. */
 async function postJson(
   options: AgentHttpClientOptions,
   body: AgentHttpRequest,
@@ -218,14 +230,34 @@ async function postJson(
     return value;
   }
   const endpoint = options.endpoint.trim();
-  if (!endpoint) throw new Error("agent HTTP endpoint is required");
+  if (!endpoint) throw technical(new Error("agent HTTP endpoint is required"));
   const fetchImpl = options.fetch ?? globalThis.fetch;
   if (typeof fetchImpl !== "function") {
-    throw new TypeError("agent HTTP requires fetch");
+    throw technical(new TypeError("agent HTTP requires fetch"));
   }
+  // The host's own callback, so what it throws is in the host's words.
   const headers = new Headers(
     await owner.race(resolveHeaders(options.headers))
   );
+  try {
+    return await postToEndpoint(
+      { endpoint, fetchImpl, headers },
+      options,
+      body,
+      owner
+    );
+  } catch (error) {
+    throw technical(error);
+  }
+}
+
+async function postToEndpoint(
+  { endpoint, fetchImpl, headers }: Endpoint,
+  options: AgentHttpClientOptions,
+  body: AgentHttpRequest,
+  owner: Cancellation
+): Promise<unknown> {
+  const { signal } = owner;
   if (!headers.has("content-type")) {
     headers.set("content-type", "application/json");
   }
@@ -249,7 +281,9 @@ async function postJson(
     if (signal.aborted) {
       throw abortReason(signal);
     }
-    throw new Error(`agent HTTP connection failed: ${errorMessage(error)}`);
+    throw new Error(`agent HTTP connection failed: ${errorMessage(error)}`, {
+      cause: error,
+    });
   }
   if (
     options.stream &&
@@ -276,6 +310,14 @@ async function postJson(
   }
 }
 
+function readReply(value: unknown): AgentHttpResponse {
+  try {
+    return parseAgentHttpResponse(value);
+  } catch (error) {
+    throw technical(error);
+  }
+}
+
 export async function exchange(
   options: AgentHttpClientOptions,
   body: AgentHttpRequest,
@@ -289,7 +331,7 @@ export async function exchange(
   }
   const owner = cancellation(options.timeoutMs, signal);
   try {
-    return parseAgentHttpResponse(await postJson(options, body, owner));
+    return readReply(await postJson(options, body, owner));
   } finally {
     owner.cleanup();
   }

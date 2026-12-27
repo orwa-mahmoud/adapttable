@@ -1,14 +1,17 @@
 /**
  * The column-layout family — `@adapttable/angular-cdk/column-layout`.
  *
- * Its own entry, so a table that imports one member alone loads that member
- * alone.
+ * `columnLayout()` applies the layout a table is given and draws no control;
+ * `columnLayoutFamily()` is the controls that change one. Its own entry, so
+ * a table that imports one member alone loads that member alone.
  */
 import type { AdaptTableFeature } from "@adapttable/angular";
 import { columnLayoutFamilyList } from "@adapttable/angular/adapter";
 import { columnMenu } from "@adapttable/angular-cdk/column-menu";
 import { fitColumns } from "@adapttable/angular-cdk/fit-columns";
 import { resizableColumns } from "@adapttable/angular-cdk/resizable-columns";
+
+export { columnLayout } from "@adapttable/angular/features";
 
 /**
  * All of column layout — the columns menu, resizing and fitting — with this

@@ -182,8 +182,6 @@ describe("<DataTable> declarative tiers (Base UI)", () => {
       page: 2,
       limit: 25,
       search: "",
-      sortBy: undefined,
-      sortDir: undefined,
       sortLevels: [],
       filters: { status: "archived" },
     });

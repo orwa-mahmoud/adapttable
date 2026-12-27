@@ -16,9 +16,9 @@
  */
 
 import type { ColumnMetadata } from "../contracts/columns";
+import { humanizeKey } from "../utils/humanizeKey";
 import {
   evaluateFormula,
-  FORMULA_BLANK,
   FORMULA_ERRORS,
   formulaDisplay,
   formulaError,
@@ -39,7 +39,7 @@ export type { FormulaValue };
 export interface FormulaColumnSpec {
   /** Column key — also the name other formulas reference it by. */
   key: string;
-  /** Header caption. Defaults to the key. */
+  /** Header caption. Defaults to the key as words, as on any column. */
   header?: string;
   /** The formula text, as the user typed it. A leading `=` is fine. */
   formula: string;
@@ -61,31 +61,16 @@ export interface FormulaColumnsResult<TRow> {
   cycles: readonly string[];
 }
 
-/** The keys involved in any cycle among the formula columns. */
+/** The keys whose formula reads its own column, directly or through others. */
 function findCycles(deps: ReadonlyMap<string, readonly string[]>): string[] {
-  const inCycle = new Set<string>();
-  const state = new Map<string, "visiting" | "done">();
-  const stack: string[] = [];
-
-  const visit = (key: string): void => {
-    const seen = state.get(key);
-    if (seen === "done") return;
-    if (seen === "visiting") {
-      // Everything from where this key first appeared to here is the loop.
-      for (const member of stack.slice(stack.lastIndexOf(key))) {
-        inCycle.add(member);
-      }
-      return;
+  return [...deps.keys()].filter((key) => {
+    // A set visits what is added to it while it is being read.
+    const reached = new Set(deps.get(key));
+    for (const ref of reached) {
+      for (const next of deps.get(ref) ?? []) reached.add(next);
     }
-    state.set(key, "visiting");
-    stack.push(key);
-    for (const dep of deps.get(key) ?? []) visit(dep);
-    stack.pop();
-    state.set(key, "done");
-  };
-
-  for (const key of deps.keys()) visit(key);
-  return [...inCycle];
+    return reached.has(key);
+  });
 }
 
 /** What {@link parseAll} hands back. */
@@ -119,6 +104,16 @@ function formatValue(
   if (isFormulaError(value)) return formulaDisplay(value);
   const text: string = format ? format(value) : formulaDisplay(value);
   return text;
+}
+
+/** What a file gets: a number stays one unless the host formats it. */
+function fileValue(
+  value: FormulaValue,
+  format: FormulaColumnSpec["format"]
+): string | number {
+  return !format && value.kind === "number"
+    ? value.value
+    : formatValue(value, format);
 }
 
 /**
@@ -160,26 +155,17 @@ export function buildFormulaColumns<TRow extends object>(
    * One formula column's value. Reading another formula column from here is
    * safe precisely because the cycles are already known and short-circuited.
    */
-  const valueOf = (row: TRow, key: string, seen: Set<string>): FormulaValue => {
-    if (cyclic.has(key) || seen.has(key)) {
-      return formulaError(FORMULA_ERRORS.cycle);
-    }
+  const valueOf = (row: TRow, key: string): FormulaValue => {
+    if (cyclic.has(key)) return formulaError(FORMULA_ERRORS.cycle);
     const result = parsed.get(key);
-    if (!result) return stored(row, key) ?? FORMULA_BLANK;
-    const node = result.node;
-    if (!result.ok || !node) return formulaError(FORMULA_ERRORS.syntax);
-    const next = new Set(seen).add(key);
-    return evaluateFormula(node, (ref) => readRef(row, ref, next));
+    if (!result?.ok || !result.node) return formulaError(FORMULA_ERRORS.syntax);
+    return evaluateFormula(result.node, (ref) => readRef(row, ref));
   };
 
   /** One reference: another formula column, or a field on the row. */
-  const readRef = (
-    row: TRow,
-    ref: string,
-    seen: Set<string>
-  ): FormulaValue | undefined => {
+  const readRef = (row: TRow, ref: string): FormulaValue | undefined => {
     const value: FormulaValue | undefined = formulaKeys.has(ref)
-      ? valueOf(row, ref, seen)
+      ? valueOf(row, ref)
       : stored(row, ref);
     return value;
   };
@@ -189,7 +175,7 @@ export function buildFormulaColumns<TRow extends object>(
    *
    * This is `computed()`'s cache rule, applied here rather than through it:
    * a formula column needs its display text, its sort key and its export
-   * value to differ — "30", 30, "30" — and `computed` derives all three from
+   * value to differ — "$30", 30, "$30" — and `computed` derives all three from
    * one value by design. The dependency graph above is still the shared one;
    * only this memo is local.
    *
@@ -213,25 +199,26 @@ export function buildFormulaColumns<TRow extends object>(
     memos.set(row, forRow);
     const hit = forRow.get(key);
     if (hit?.deps === signature) return hit.value;
-    const value = valueOf(row, key, new Set());
+    const value = valueOf(row, key);
     forRow.set(key, { deps: signature, value });
     return value;
   };
 
   const columns: ColumnMetadata<TRow>[] = specs.map((spec) => ({
     key: spec.key,
-    header: spec.header ?? spec.key,
+    header: spec.header ?? humanizeKey(spec.key),
     // The cell shows text; the comparator gets the value underneath it, so
-    // "$1,240.00" never sorts before "$90.00"; the export gets the text a
-    // spreadsheet cell should hold. `accessor` and `formatValue` are the same
-    // text: a formula column has no data path to read, so without the
-    // accessor a binding would render the row key and find nothing there.
+    // "$1,240.00" never sorts before "$90.00"; the export gets the number a
+    // spreadsheet can sum, or the host's own text. `accessor` and
+    // `formatValue` are the same text: a formula column has no data path to
+    // read, so without the accessor a binding would render the row key and
+    // find nothing there.
     accessor: (row: TRow) => formatValue(cached(row, spec.key), spec.format),
     formatValue: (row: TRow) => formatValue(cached(row, spec.key), spec.format),
     // Sorts on the VALUE, never on the cell text: a number orders numerically
     // however it is formatted, and text orders as text.
     sortValue: (row: TRow) => formulaSortValue(cached(row, spec.key)),
-    exportValue: (row: TRow) => formatValue(cached(row, spec.key), spec.format),
+    exportValue: (row: TRow) => fileValue(cached(row, spec.key), spec.format),
     sortable: true,
   }));
 

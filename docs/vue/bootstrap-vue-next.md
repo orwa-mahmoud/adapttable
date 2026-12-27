@@ -87,3 +87,9 @@ the page. Bootstrap reads direction from the page; pass `dir`, `locale` and
 
 The [Vue feature guide](./features.md#styled-adapter-feature-entries) lists the
 feature entries and preset composition.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/bootstrap-vue-next/).
+
+<!-- kit-clips: vue/bootstrap-vue-next -->

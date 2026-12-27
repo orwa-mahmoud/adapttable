@@ -173,6 +173,18 @@ describe("useFormulaUrlState", () => {
     expect(renderToString(<Probe />)).toContain("total");
   });
 
+  it("reads the page's own address when it is given no adapter", () => {
+    window.history.replaceState(null, "", "/?formula=total:%3D1");
+    try {
+      const { result } = renderHook(() => useFormulaUrlState());
+      expect(result.current.formulas.map((spec) => spec.key)).toEqual([
+        "total",
+      ]);
+    } finally {
+      window.history.replaceState(null, "", "/");
+    }
+  });
+
   it("keeps every other parameter it finds", () => {
     const { adapter, result } = renderWith("q=ada&page=2");
     act(() => {

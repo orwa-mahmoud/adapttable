@@ -172,7 +172,6 @@ describe("native assistant controls", () => {
         data: [{ id: "one", name: "Ada" }],
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         features: [tableAssistant(), agentApproval(), publish],
         assistant: options(),
         classNames: {

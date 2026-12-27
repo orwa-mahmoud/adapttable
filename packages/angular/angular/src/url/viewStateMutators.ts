@@ -2,8 +2,6 @@
  * The mutators a view-state signal exposes, each forwarded to the store a
  * table is reading at the moment of the call.
  */
-import type { TableViewStore } from "@adapttable/core";
-
 import type { TableUrlState } from "./tableUrlState";
 
 /**
@@ -13,12 +11,12 @@ import type { TableUrlState } from "./tableUrlState";
  * @returns The mutators.
  */
 export function viewStateMutators(
-  current: () => TableViewStore
+  current: () => Omit<TableUrlState, "state">
 ): Omit<TableUrlState, "state"> {
   return {
     setPage: (...args) => current().setPage(...args),
     setLimit: (...args) => current().setLimit(...args),
-    setSort: (...args) => current().setSort(...args),
+    setSortLevels: (...args) => current().setSortLevels(...args),
     setGroupBy: (...args) => current().setGroupBy(...args),
     initializeGroupBy: (...args) => current().initializeGroupBy(...args),
     setGroupAggregateOverrides: (...args) =>

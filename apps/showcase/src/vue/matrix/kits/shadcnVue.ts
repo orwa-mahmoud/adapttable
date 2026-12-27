@@ -8,6 +8,7 @@ import {
 } from "@adapttable/shadcn-vue/assistant";
 import { batchEditing } from "@adapttable/shadcn-vue/batch-editing";
 import { bulkActions } from "@adapttable/shadcn-vue/bulk-actions";
+import { cards } from "@adapttable/shadcn-vue/cards";
 import { cellNavigation } from "@adapttable/shadcn-vue/cell-navigation";
 import { cellSpan } from "@adapttable/shadcn-vue/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/shadcn-vue/column-groups";
@@ -42,10 +43,12 @@ import {
   savedViews,
   SavedViewsPanel,
 } from "@adapttable/shadcn-vue/saved-views";
+import { search } from "@adapttable/shadcn-vue/search";
 import { selection } from "@adapttable/shadcn-vue/selection";
 import { selectionStats } from "@adapttable/shadcn-vue/selection-stats";
 import { statusBar } from "@adapttable/shadcn-vue/status-bar";
 import { tree } from "@adapttable/shadcn-vue/tree";
+import { urlState } from "@adapttable/shadcn-vue/url-state";
 import { virtualize } from "@adapttable/shadcn-vue/virtualize";
 import {
   AvatarFallback,
@@ -156,6 +159,9 @@ export const kit: ShowcaseKit = {
         )
     ),
   DataTable,
+  cards,
+  search,
+  urlState,
   PivotPanel,
   SavedViewsPanel,
   TableAssistant,

@@ -3,11 +3,14 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import {
+  aggregate,
   type ColumnDef,
   createMemoryAdapter,
+  type UrlStateAdapter,
   useFrontendData,
+  useGroupCollapseUrlState,
 } from "@adapttable/react";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { useMemo } from "react";
 import { expect } from "vitest";
 
@@ -29,6 +32,9 @@ const COLUMNS: ColumnDef<Row>[] = [
   { key: "status", header: "Status", accessor: (row) => row.status },
 ];
 
+const NO_EXTRAS = {};
+const COUNTED = { groupAggregates: aggregate<Row>({ status: "count" }) };
+
 /**
  * The shared grouping-panel suite: every kit's panel reorders its chips from
  * the keyboard, removes one from its own control, and leaves drag-only
@@ -41,12 +47,17 @@ export function groupingPanelControlsTests(
   kit: ReactKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table, render } = kit;
-  const { groupingPanel } = kit.features;
+  const { cards, groupingPanel } = kit.features;
   return collectConformanceTests(({ describe, it }) => {
     function Harness({
       initial,
       mobile,
-    }: Readonly<{ initial: readonly string[]; mobile?: boolean }>) {
+      extras = NO_EXTRAS,
+    }: Readonly<{
+      initial: readonly string[];
+      mobile?: boolean;
+      extras?: Partial<typeof COUNTED>;
+    }>) {
       const urlAdapter = useMemo(() => createMemoryAdapter(""), []);
       const source = useFrontendData({
         data: ROWS,
@@ -54,8 +65,8 @@ export function groupingPanelControlsTests(
         urlAdapter,
       });
       const features = useMemo(
-        () => [groupingPanel<Row>(initial, {})],
-        [initial]
+        () => [cards(), groupingPanel<Row>(initial, extras)],
+        [initial, extras]
       );
       return (
         <Table
@@ -96,6 +107,18 @@ export function groupingPanelControlsTests(
         expect(grouped()).toEqual([]);
       });
 
+      it("spaces an aggregation by the reading direction, not by left and right", () => {
+        render(<Harness initial={["team"]} extras={COUNTED} />);
+        const items = document.querySelectorAll<HTMLElement>(
+          '[data-adapttable-part="grouping-aggregation-item"]'
+        );
+        expect(items).toHaveLength(1);
+        for (const item of items) {
+          const space = getComputedStyle(item);
+          expect(space.paddingLeft).toBe(space.paddingRight);
+        }
+      });
+
       it("leaves the drag-only targets out of the phone layout", () => {
         render(<Harness initial={["team"]} mobile />);
         expect(grouped()).toEqual(["team"]);
@@ -105,6 +128,46 @@ export function groupingPanelControlsTests(
         expect(
           screen.getByRole("button", { name: "Remove Team from grouping" })
         ).toBeInTheDocument();
+      });
+    });
+
+    function LinkedGroups({
+      urlAdapter,
+    }: Readonly<{ urlAdapter: UrlStateAdapter }>) {
+      const groups = useGroupCollapseUrlState({ urlAdapter, urlKey: "people" });
+      return (
+        <Table<Row>
+          data={ROWS}
+          columns={COLUMNS}
+          rowKey={(row) => row.id}
+
+          forceMobile={false}
+          features={[groupingPanel<Row>("team", groups)]}
+        />
+      );
+    }
+
+    const folded = (urlAdapter: UrlStateAdapter) =>
+      new URLSearchParams(urlAdapter.getSearch()).get("people.groupClosed");
+
+    describe(`folded groups in the ${kit.name} link`, () => {
+      it("writes a folded group to the URL and opens it folded again", async () => {
+        const urlAdapter = createMemoryAdapter("");
+        const first = render(<LinkedGroups urlAdapter={urlAdapter} />);
+        expect(screen.queryByText("Open")).not.toBeNull();
+
+        fireEvent.click(
+          document.querySelector('[data-adapttable-part="group-toggle"]')!
+        );
+        await waitFor(() => {
+          expect(folded(urlAdapter)).not.toBeNull();
+        });
+        expect(screen.queryByText("Open")).toBeNull();
+        first.unmount();
+
+        render(<LinkedGroups urlAdapter={urlAdapter} />);
+        expect(screen.queryByText("Open")).toBeNull();
+        expect(screen.queryByText("Done")).not.toBeNull();
       });
     });
   });

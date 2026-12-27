@@ -14,6 +14,7 @@
  * hideable and end-pinnable with the actions column, and confirmable through
  * the same dialog a host's own destructive action uses.
  */
+
 import { type RowAction, type TableLabels } from "@adapttable/core";
 import {
   rowMutationActions,
@@ -54,7 +55,7 @@ export interface RowMutationHandlers<TRow> {
   onDuplicateRow?: (row: TRow) => unknown;
   /**
    * Remove a row. Setting this puts a Delete action on every row, behind a
-   * confirmation dialog unless {@link RowMutationHandlers.confirmDeleteRow} is
+   * confirmation dialog unless `RowMutationHandlers.confirmDeleteRow` is
    * `false`.
    */
   onDeleteRow?: (row: TRow) => unknown;

@@ -99,6 +99,30 @@ describe("fillRangeEdits", () => {
     expect(edits.map((edit) => edit.value)).toEqual([3, 4]);
   });
 
+  it("fills a column with the values its editor commits", () => {
+    const score = {
+      key: "score",
+      header: "Score",
+      editable: true,
+      editor: "number",
+    } as const;
+    const run = fillRangeEdits({
+      source: rect(0, 0, 1, 0),
+      to: { row: 3, col: 0 },
+      rows: ROWS,
+      columns: [score],
+    });
+    expect(run.map((edit) => edit.value)).toEqual([3, 4]);
+    // A name carried across onto the score is no number: the score stays.
+    const across = fillRangeEdits({
+      source: rect(0, 0, 0, 0),
+      to: { row: 0, col: 1 },
+      rows: ROWS,
+      columns: [COLUMNS[0]!, score],
+    });
+    expect(across).toEqual([]);
+  });
+
   it("extends a large source series across a large destination", () => {
     const rows = Array.from({ length: 20_000 }, (_, score) => ({
       id: String(score),

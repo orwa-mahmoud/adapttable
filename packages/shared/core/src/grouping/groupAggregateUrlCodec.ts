@@ -50,11 +50,7 @@ export function serializeGroupAggregateOverrides(
       (entry): entry is [string, GroupAggregateOverride] =>
         entry[0] !== "" && entry[1] !== undefined && entry[1] !== ""
     )
-    .sort(([left], [right]) => {
-      if (left < right) return -1;
-      if (left > right) return 1;
-      return 0;
-    });
+    .sort(([left], [right]) => (left < right ? -1 : 1));
   if (entries.length === 0) return undefined;
   return entries
     .map(([key, fn]) => `${encodeURIComponent(key)}:${encodeURIComponent(fn)}`)

@@ -295,7 +295,7 @@ does with the value:
 
 - **URL state.** The values write the same parameters as the built-in
   controls: `f_status` for a filter, `f_<key>From` / `f_<key>To` and
-  `f_<key>Min` / `f_<key>Max` for ranges, `sortBy` and `sortDir`, and `q`.
+  `f_<key>Min` / `f_<key>Max` for ranges, `sort`, and `q`.
   A shared link reopens with your controls showing the same values. See
   [URL state](./url-state.md).
 - **Chips.** An active external filter still shows its chip, and the chip's
@@ -303,7 +303,7 @@ does with the value:
 - **Saved views** capture and restore external filters, the sort and the
   search with everything else ([saved views](./saved-views.md)).
 - **The assistant.** An external filter keeps its entry in the agent's
-  catalog. When the agent calls `view.setFilters`, `view.setSort` or
+  catalog. When the agent calls `view.setFilters`, `view.setSortLevels` or
   `view.setSearch`, your controls show the new values
   ([agent capabilities](./agent-capabilities.md)).
 - **Server data.** On a server or query source the values reach your

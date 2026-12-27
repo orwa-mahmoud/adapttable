@@ -13,7 +13,6 @@ import {
   createVNode,
   defineComponent,
   mergeProps,
-  type PropType,
   type SetupContext,
   type VNodeChild,
 } from "vue";
@@ -30,28 +29,21 @@ function editingButton(control: EditingActionButtonProps, className?: string) {
     ]
   );
 }
-const rowProps = {
-  rowEditing: {
-    type: Object as PropType<RowEditActionsProps<unknown>["rowEditing"]>,
-  },
-  row: { type: null },
-  rowId: { type: String as PropType<RowEditActionsProps<unknown>["rowId"]> },
-  labels: { type: Object as PropType<RowEditActionsProps<unknown>["labels"]> },
-  className: {
-    type: String as PropType<RowEditActionsProps<unknown>["className"]>,
-  },
-  buttonClassName: {
-    type: String as PropType<RowEditActionsProps<unknown>["buttonClassName"]>,
-  },
-  icons: { type: Object as PropType<RowEditActionsProps<unknown>["icons"]> },
-  conflict: {
-    type: Object as PropType<RowEditActionsProps<unknown>["conflict"]>,
-  },
-  showBegin: {
-    type: Boolean as PropType<RowEditActionsProps<unknown>["showBegin"]>,
-    default: undefined,
-  },
-};
+/** Written bare in a template, a boolean prop is true. */
+const rowDeclaredProps = {
+  rowEditing: null,
+  row: null,
+  rowId: null,
+  labels: null,
+  className: null,
+  buttonClassName: null,
+  icons: null,
+  conflict: null,
+  showBegin: { type: Boolean, default: undefined },
+} satisfies Record<keyof RowEditActionsProps<unknown>, unknown>;
+const rowProps = Object.keys(
+  rowDeclaredProps
+) as (keyof RowEditActionsProps<unknown>)[];
 const RowActionsPresentation = defineComponent(
   (props: RowEditActionsProps<unknown>) => {
     const names = useDataTableClassNames();
@@ -67,42 +59,25 @@ const RowActionsPresentation = defineComponent(
         },
       });
   },
-  { name: "ShadcnRowEditActionsPresentation", props: rowProps }
+  { name: "ShadcnRowEditActionsPresentation", props: rowDeclaredProps }
 );
-export const RowEditActions = /* @__PURE__ */ withProps(
-  function RowEditActions<TRow>(
-    props: RowEditActionsProps<TRow>,
-    context: Pick<SetupContext, "attrs">
-  ) {
-    return createVNode(RowActionsPresentation, { ...context.attrs, ...props });
-  },
-  Object.keys(rowProps) as [
-    "rowEditing",
-    "row",
-    "rowId",
-    "labels",
-    "className",
-    "buttonClassName",
-    "icons",
-    "conflict",
-    "showBegin",
-  ]
-);
+export const RowEditActions = /* @__PURE__ */ withProps(function RowEditActions<
+  TRow,
+>(props: RowEditActionsProps<TRow>, context: Pick<SetupContext, "attrs">) {
+  return createVNode(RowActionsPresentation, { ...context.attrs, ...props });
+}, rowProps);
 
-const batchProps = {
-  batch: { type: Object as PropType<BatchEditBarProps<unknown>["batch"]> },
-  contested: {
-    type: Boolean as PropType<BatchEditBarProps<unknown>["contested"]>,
-    default: undefined,
-  },
-  labels: { type: Object as PropType<BatchEditBarProps<unknown>["labels"]> },
-  className: {
-    type: String as PropType<BatchEditBarProps<unknown>["className"]>,
-  },
-  buttonClassName: {
-    type: String as PropType<BatchEditBarProps<unknown>["buttonClassName"]>,
-  },
-};
+/** Written bare in a template, a boolean prop is true. */
+const batchDeclaredProps = {
+  batch: null,
+  contested: { type: Boolean, default: undefined },
+  labels: null,
+  className: null,
+  buttonClassName: null,
+} satisfies Record<keyof BatchEditBarProps<unknown>, unknown>;
+const batchProps = Object.keys(
+  batchDeclaredProps
+) as (keyof BatchEditBarProps<unknown>)[];
 const BatchBarPresentation = defineComponent(
   (props: BatchEditBarProps<unknown>) => {
     const names = useDataTableClassNames();
@@ -118,17 +93,13 @@ const BatchBarPresentation = defineComponent(
         },
       });
   },
-  { name: "ShadcnBatchEditBarPresentation", props: batchProps }
+  { name: "ShadcnBatchEditBarPresentation", props: batchDeclaredProps }
 );
-export const BatchEditBar = /* @__PURE__ */ withProps(
-  function BatchEditBar<TRow>(
-    props: BatchEditBarProps<TRow>,
-    context: Pick<SetupContext, "attrs">
-  ) {
-    return createVNode(BatchBarPresentation, { ...context.attrs, ...props });
-  },
-  Object.keys(batchProps) as (keyof typeof batchProps)[]
-);
+export const BatchEditBar = /* @__PURE__ */ withProps(function BatchEditBar<
+  TRow,
+>(props: BatchEditBarProps<TRow>, context: Pick<SetupContext, "attrs">) {
+  return createVNode(BatchBarPresentation, { ...context.attrs, ...props });
+}, batchProps);
 
 export const HistoryButtons = defineComponent(
   (props: UndoRedoControlProps) => {
@@ -142,27 +113,15 @@ export const HistoryButtons = defineComponent(
   },
   {
     name: "ShadcnHistoryButtons",
-    props: {
-      onUndo: { type: Function as PropType<UndoRedoControlProps["onUndo"]> },
-      onRedo: { type: Function as PropType<UndoRedoControlProps["onRedo"]> },
-      canUndo: {
-        type: Boolean as PropType<UndoRedoControlProps["canUndo"]>,
-        default: undefined,
-      },
-      canRedo: {
-        type: Boolean as PropType<UndoRedoControlProps["canRedo"]>,
-        default: undefined,
-      },
-      undoLabel: {
-        type: String as PropType<UndoRedoControlProps["undoLabel"]>,
-      },
-      redoLabel: {
-        type: String as PropType<UndoRedoControlProps["redoLabel"]>,
-      },
-      labels: { type: Object as PropType<UndoRedoControlProps["labels"]> },
-      classNames: {
-        type: Object as PropType<UndoRedoControlProps["classNames"]>,
-      },
-    },
+    props: [
+      "onUndo",
+      "onRedo",
+      "canUndo",
+      "canRedo",
+      "undoLabel",
+      "redoLabel",
+      "labels",
+      "classNames",
+    ],
   }
 );

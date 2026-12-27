@@ -7,6 +7,7 @@ import {
 } from "@adapttable/vue-unstyled/assistant";
 import { batchEditing } from "@adapttable/vue-unstyled/batch-editing";
 import { bulkActions } from "@adapttable/vue-unstyled/bulk-actions";
+import { cards } from "@adapttable/vue-unstyled/cards";
 import { cellNavigation } from "@adapttable/vue-unstyled/cell-navigation";
 import { cellSpan } from "@adapttable/vue-unstyled/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/vue-unstyled/column-groups";
@@ -41,10 +42,12 @@ import {
   savedViews,
   SavedViewsPanel,
 } from "@adapttable/vue-unstyled/saved-views";
+import { search } from "@adapttable/vue-unstyled/search";
 import { selection } from "@adapttable/vue-unstyled/selection";
 import { selectionStats } from "@adapttable/vue-unstyled/selection-stats";
 import { statusBar } from "@adapttable/vue-unstyled/status-bar";
 import { tree } from "@adapttable/vue-unstyled/tree";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { virtualize } from "@adapttable/vue-unstyled/virtualize";
 import { h } from "vue";
 
@@ -102,6 +105,9 @@ export const kit: ShowcaseKit = {
       )
     ),
   DataTable,
+  cards,
+  search,
+  urlState,
   PivotPanel,
   SavedViewsPanel,
   TableAssistant,

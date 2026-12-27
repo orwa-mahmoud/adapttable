@@ -27,7 +27,7 @@ const ROWS: Row[] = [
 ];
 
 function runtimeView(
-  extras: Pick<TableRuntimeView<Row>, "grouping" | "tree" | "sortBy">
+  extras: Pick<TableRuntimeView<Row>, "grouping" | "tree" | "sortLevels">
 ): TableRuntimeView<Row> {
   return {
     rows: ROWS,
@@ -451,7 +451,10 @@ describe("rowReorder", () => {
       (next) => {
         state = next;
       },
-      runtimeView({ grouping: { entries }, sortBy: "name" })
+      runtimeView({
+        grouping: { entries },
+        sortLevels: [{ key: "name", dir: "asc" }],
+      })
     );
 
     act(() => {
@@ -484,7 +487,7 @@ describe("rowReorder", () => {
       },
       runtimeView({
         tree: { entries, allEntries: entries },
-        sortBy: "name",
+        sortLevels: [{ key: "name", dir: "asc" }],
       })
     );
     const data = new Map<string, string>();

@@ -9,6 +9,8 @@ import { Theme } from "@radix-ui/themes";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { cardsInWindow } from "../../react/test/kit/cardsInWindow";
+import { cards } from "./cards";
 import { DataTable } from "./data-table.test-utils";
 import type { ColumnDef } from "./index";
 
@@ -158,8 +160,17 @@ describe("Radix gaps", () => {
   });
 
   it("virtualizes mobile cards when enabled", () => {
-    mockBodyData([{ row: { id: "b", name: "Bob" }, index: 1, key: "b" }], 132);
-    mount({ forceMobile: true, virtualize: true, estimateCardSize: 132 });
+    const windowed = cardsInWindow(cards(), {
+      rows: [{ row: { id: "b", name: "Bob" }, index: 1, key: "b" }],
+      paddingTop: 132,
+      paddingBottom: 132,
+    });
+    mount({
+      forceMobile: true,
+      virtualize: true,
+      estimateCardSize: 132,
+      features: [windowed],
+    });
     expect(screen.queryByText("Alice")).toBeNull();
     expect(screen.getByText("Bob")).toBeInTheDocument();
   });

@@ -4,6 +4,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { collapsibleColumnGroups } from "../src/column-groups";
 import { virtualize } from "../src/virtualize";
 interface Row {
@@ -28,9 +29,12 @@ describe("Ark UI canonical feature entry SSR", () => {
           ],
           rowKey: (row) => row.id,
           forceMobile: mobile,
-          urlSync: false,
           searchable: false,
-          features: [collapsibleColumnGroups(), virtualize({ maxHeight: 240 })],
+          features: [
+            cards(),
+            collapsibleColumnGroups(),
+            virtualize({ maxHeight: 240 }),
+          ],
         })
       );
       const html = await renderToString(app);

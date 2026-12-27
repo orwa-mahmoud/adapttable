@@ -4,7 +4,7 @@
 import type { ActiveFilterChipsSlotProps } from "@adapttable/angular/adapter";
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
-import { HlmButton } from "../helm/controls";
+import { HlmBadge, HlmButton } from "../helm/controls";
 
 /**
  * The chips for every active filter, each removable, and a clear-all.
@@ -12,7 +12,7 @@ import { HlmButton } from "../helm/controls";
  * @internal
  */
 @Component({
-  imports: [HlmButton],
+  imports: [HlmBadge, HlmButton],
   selector: "adapt-filter-chips",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -20,7 +20,7 @@ import { HlmButton } from "../helm/controls";
     @if (p.chips.length > 0) {
       <ul data-adapttable-part="chips" [attr.aria-label]="p.labels.filters">
         @for (chip of p.chips; track chip.key) {
-          <li data-adapttable-part="chip">
+          <li adaptHlmBadge data-adapttable-part="chip">
             {{ chip.label }}
             <button
               adaptHlmButton

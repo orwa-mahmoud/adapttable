@@ -1,8 +1,8 @@
 /** The pivot configuration panel, in Mantine. */
 import {
+  createPivotField,
   type PivotAddProps,
   type PivotAggProps,
-  type PivotFieldProps,
   PivotPanelChrome,
   type PivotPanelChromeProps,
   type PivotPanelSlots,
@@ -44,49 +44,16 @@ const slots: PivotPanelSlots = {
       {children}
     </Stack>
   ),
-  Field: ({
-    label,
-    onMoveUp,
-    onMoveDown,
-    onRemove,
-    moveUpLabel,
-    moveDownLabel,
-    removeLabel,
-    aggregation,
-    ...rest
-  }: PivotFieldProps) => (
-    <Group gap={4} wrap="nowrap" {...rest}>
-      <Text fz="sm" style={{ flex: 1 }}>
-        {label}
-      </Text>
-      {aggregation}
-      <Button
-        size="compact-xs"
-        variant="default"
-        aria-label={`${moveUpLabel}: ${label}`}
-        disabled={!onMoveUp}
-        onClick={onMoveUp}
-      >
-        {"↑"}
-      </Button>
-      <Button
-        size="compact-xs"
-        variant="default"
-        aria-label={`${moveDownLabel}: ${label}`}
-        disabled={!onMoveDown}
-        onClick={onMoveDown}
-      >
-        {"↓"}
-      </Button>
-      <Button
-        size="compact-xs"
-        variant="default"
-        aria-label={`${removeLabel}: ${label}`}
-        onClick={onRemove}
-      >
-        {"✕"}
-      </Button>
-    </Group>
+  Field: /* @__PURE__ */ createPivotField(
+    ({ label, children, ...rest }) => (
+      <Group gap={4} wrap="nowrap" {...rest}>
+        <Text fz="sm" style={{ flex: 1 }}>
+          {label}
+        </Text>
+        {children}
+      </Group>
+    ),
+    (props) => <Button size="compact-xs" variant="default" {...props} />
   ),
   Add: ({ label, options, onAdd }: PivotAddProps) => (
     <Select
@@ -105,14 +72,17 @@ const slots: PivotPanelSlots = {
       }}
     />
   ),
-  Agg: ({ label, value, options, onChange }: PivotAggProps) => (
+  Agg: ({ label, value, options, optionLabels, onChange }: PivotAggProps) => (
     <Select
       aria-label={label}
       size="xs"
       w={90}
       value={value}
       allowDeselect={false}
-      data={options.map((option) => ({ value: option, label: option }))}
+      data={options.map((option) => ({
+        value: option,
+        label: optionLabels?.[option] ?? option,
+      }))}
       comboboxProps={{ withinPortal: false }}
       onChange={(next) => {
         if (next) onChange(next);

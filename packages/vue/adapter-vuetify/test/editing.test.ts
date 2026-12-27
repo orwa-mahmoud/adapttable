@@ -5,6 +5,7 @@ import { createVuetify } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import VuetifyInput from "../src/controls/VuetifyInput.vue";
 import {
   batchEditing,
@@ -51,7 +52,6 @@ function fixture(
       { key: "score", editable: true, editor: "number" },
     ],
     rowKey: (row) => row.id,
-    urlSync: false,
     forceMobile: false,
     searchable: false,
     features,
@@ -103,6 +103,11 @@ async function activate(
     ? editor
     : node<HTMLInputElement>(editor, "input:not([type=hidden])");
 }
+/** Long enough for Vuetify's overlay stack, which settles on a timer. */
+async function pause(): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, 25));
+  await settle();
+}
 async function write(input: HTMLInputElement, value: string): Promise<void> {
   input.value = value;
   input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -113,7 +118,9 @@ it.each([false, true])(
   "activates real text fields, preserves draft focus and cancels without a host write, mobile=%s",
   async (forceMobile) => {
     const commit = vi.fn();
-    const { host, rows } = fixture([editing<Person>(commit)], { forceMobile });
+    const { host, rows } = fixture([cards(), editing<Person>(commit)], {
+      forceMobile,
+    });
     const input = await activate(host);
     expect(input.closest(".v-text-field")).not.toBeNull();
     expect(document.activeElement).toBe(input);
@@ -198,7 +205,6 @@ it("keeps host data unchanged while number and boolean drafts use binding parsin
 });
 
 it.each([
-  { editor: "date" as const, type: "date", value: "2026-10-07" },
   {
     editor: "datetime" as const,
     type: "datetime-local",
@@ -225,6 +231,89 @@ it.each([
     );
   }
 );
+
+/** Puts a day in the date field the way its own placeholder spells it. */
+function dayText(input: HTMLInputElement, day: string): string {
+  return input.placeholder
+    .replace(/y+/, day.slice(0, 4))
+    .replace(/m+/, day.slice(5, 7))
+    .replace(/d+/, day.slice(8, 10));
+}
+function dateFixture(commit: (...args: unknown[]) => unknown) {
+  const state = fixture([editing<Person>(commit)], {
+    columns: [{ key: "name", editable: true, editor: "date" }],
+  });
+  state.rows.value = [{ ...original, name: "2026-10-06T09:00" }];
+  return state;
+}
+/** Opens a date editor and waits for Vuetify's date field in it. */
+async function activateDate(host: ParentNode): Promise<HTMLInputElement> {
+  // The cell loads the field on demand; how long that takes is not the test's.
+  await import("../src/controls/VuetifyDateInput.vue");
+  await activate(host);
+  return vi.waitFor(() => node<HTMLInputElement>(host, ".v-date-input input"));
+}
+/** The date field's calendar, while Vuetify shows it. */
+const calendar = () =>
+  document.querySelector(".v-overlay--active [data-adapttable-date-menu]");
+
+it("edits a date in Vuetify's date field and commits YYYY-MM-DD on Enter", async () => {
+  const commit = vi.fn();
+  const { host, rows } = dateFixture(commit);
+  const input = await activateDate(host);
+  expect(input.closest(".v-date-input")).not.toBeNull();
+  expect(document.activeElement).toBe(input);
+  // The stored day shows in the reader's format.
+  expect(input.value).toBe(dayText(input, "2026-10-06"));
+  input.value = dayText(input, "2026-10-07");
+  await key(input, "Enter");
+  expect(commit).toHaveBeenCalledExactlyOnceWith(
+    rows.value[0],
+    "name",
+    "2026-10-07"
+  );
+});
+
+it("closes an open calendar on the first Escape and cancels the date edit on the second", async () => {
+  const commit = vi.fn();
+  const { host } = dateFixture(commit);
+  const input = await activateDate(host);
+  input.click();
+  await vi.waitFor(() => expect(calendar()).not.toBeNull());
+  await key(input, "Escape");
+  await vi.waitFor(() => expect(calendar()).toBeNull());
+  expect(host.querySelector(part("edit-cell-editor"))).not.toBeNull();
+  await key(input, "Escape");
+  expect(host.querySelector(part("edit-cell-editor"))).toBeNull();
+  expect(commit).not.toHaveBeenCalled();
+});
+
+it("keeps a date edit open while focus is in its calendar and ends it when focus leaves both", async () => {
+  const commit = vi.fn();
+  const { host, rows } = dateFixture(commit);
+  const input = await activateDate(host);
+  input.click();
+  await pause();
+  const inside = node<HTMLElement>(
+    document,
+    "[data-adapttable-date-menu] button"
+  );
+  input.dispatchEvent(new FocusEvent("blur", { relatedTarget: inside }));
+  await settle();
+  expect(host.querySelector(part("edit-cell-editor"))).not.toBeNull();
+  expect(commit).not.toHaveBeenCalled();
+  const elsewhere = document.createElement("button");
+  document.body.append(elsewhere);
+  cleanups.push(() => elsewhere.remove());
+  input.value = dayText(input, "2026-10-08");
+  input.dispatchEvent(new FocusEvent("blur", { relatedTarget: elsewhere }));
+  await settle();
+  expect(commit).toHaveBeenCalledExactlyOnceWith(
+    rows.value[0],
+    "name",
+    "2026-10-08"
+  );
+});
 
 it("uses a genuine VSelect and commits its keyboard-selected draft only after widget blur", async () => {
   const commit = vi.fn();
@@ -519,7 +608,6 @@ it("hydrates batch editors without host writes or mismatches", async () => {
         columns: [{ key: "name", editable: true }],
         rowKey: (row) => row.id,
         forceMobile: false,
-        urlSync: false,
         searchable: false,
         features: [batchEditing<Person>(commit)],
       }),

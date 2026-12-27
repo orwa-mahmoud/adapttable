@@ -14,7 +14,9 @@
     #menu
     data-adapttable-part="row-actions-menu"
     [class]="classNames().rowActionsMenu"
-    (pointerdown)="$event.stopPropagation()"
+    (focusin)="menuDrawn.set(true)"
+    (pointerdown)="menuDrawn.set(true); $event.stopPropagation()"
+    (toggle)="toggled(menu)"
   >
     <summary
       data-adapttable-part="row-actions-trigger"
@@ -27,26 +29,39 @@
       ⋮
     </summary>
     <div
+      #list
       ngMenu
+      data-adapttable-part="row-actions-list"
+      class="adapt-aria-menu"
+      [class]="classNames().rowActionsList"
+      [style]="listStyle"
       [softDisabled]="false"
       [attr.aria-label]="labels().rowActionsMenu"
+      (click)="$event.stopPropagation()"
+      (itemSelected)="choose($event)"
     >
-      @for (item of items(); track item.action.key) {
-        <button
-          ngMenuItem
-          type="button"
-          data-adapttable-part="action-button"
-          [style.min-width.px]="minTargetSize()"
-          [style.min-height.px]="minTargetSize()"
-          [class]="classNames().actionButton"
-          [attr.aria-label]="item.action.label"
-          [attr.title]="item.reason ?? null"
-          [attr.data-color]="item.action.color ?? null"
-          [disabled]="item.disabled"
-          (click)="run($event, item.action)"
-        >
-          {{ item.action.label }}
-        </button>
+      @if (menuDrawn()) {
+        @for (item of items(); track item.action.key) {
+          <button
+            ngMenuItem
+            type="button"
+            [value]="item.action"
+            data-adapttable-part="action-button"
+            [style.min-width.px]="minTargetSize()"
+            [style.min-height.px]="minTargetSize()"
+            [class]="classNames().actionButton"
+            [attr.aria-label]="item.action.label"
+            [attr.title]="item.reason ?? null"
+            [attr.data-color]="item.action.color ?? null"
+            [attr.data-danger]="item.danger ? '' : null"
+            [disabled]="item.disabled"
+          >
+            @if (item.icon; as icon) {
+              <adapt-action-icon [icon]="icon" />
+            }
+            {{ item.action.label }}
+          </button>
+        }
       }
     </div>
   </details>
@@ -61,15 +76,12 @@
       [attr.aria-label]="item.action.label"
       [attr.title]="item.reason ?? null"
       [attr.data-color]="item.action.color ?? null"
+      [attr.data-danger]="item.danger ? '' : null"
       [disabled]="item.disabled"
       (click)="run($event, item.action)"
     >
-      @if (actionIcon(item.action); as icon) {
-        @if (icon.template; as template) {
-          <ng-container [ngTemplateOutlet]="template" />
-        } @else if (icon.component; as component) {
-          <ng-container [ngComponentOutlet]="component" />
-        }
+      @if (item.icon; as icon) {
+        <adapt-action-icon [icon]="icon" />
       } @else {
         {{ item.action.label }}
       }

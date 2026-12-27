@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { h, KeepAlive, nextTick, ref, shallowRef } from "vue";
 
 import { type BulkAction, bulkActions } from "../src/bulk-actions";
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { print } from "../src/print";
 import { selection } from "../src/selection";
@@ -39,7 +40,6 @@ function options(
     columns: [{ key: "name" }],
     rowKey: (row) => row.id,
     searchable: false,
-    urlSync: false,
     forceMobile: false,
     ...rest,
     features: [
@@ -67,6 +67,7 @@ for (const mobile of [false, true])
             forceMobile: mobile,
             onSelectionChange: changed,
             features: [
+              cards(),
               bulkActions([
                 { key: "archive", label: "Archive", icon: "★", onClick: run },
               ]),
@@ -103,6 +104,7 @@ for (const mobile of [false, true])
           ...options({
             forceMobile: mobile,
             features: [
+              cards(),
               selection({
                 selectedIds: selected.value,
                 onSelectionChange: changed,
@@ -135,6 +137,7 @@ for (const mobile of [false, true])
           options({
             forceMobile: mobile,
             features: [
+              cards(),
               bulkActions([
                 {
                   key: "locked",
@@ -184,6 +187,7 @@ for (const mobile of [false, true])
               request.value = value;
             },
             features: [
+              cards(),
               bulkActions([
                 {
                   key: "archive",
@@ -224,7 +228,7 @@ for (const mobile of [false, true])
                   options({
                     forceMobile: mobile,
                     tableLabel: title.value,
-                    features,
+                    features: [cards(), features],
                   })
                 )
               : h("span"),
@@ -265,6 +269,7 @@ for (const mobile of [false, true])
             forceMobile: mobile,
             defaults: { limit: 2 },
             features: [
+              cards(),
               selection({ defaultSelectedIds: ["row-0", "row-1"] }),
               bulkActions([{ key: "archive", label: "Archive", onClick: run }]),
             ],
@@ -294,7 +299,7 @@ for (const mobile of [false, true])
       const view = mount(() =>
         h(
           DataTable<Row>,
-          options({ forceMobile: mobile, features: [print(printed)] })
+          options({ forceMobile: mobile, features: [cards(), print(printed)] })
         )
       );
       await tick();

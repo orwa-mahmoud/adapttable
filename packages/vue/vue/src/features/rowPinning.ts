@@ -19,6 +19,7 @@ import {
   useRowPinningUrlState,
   type UseRowPinningUrlStateOptions,
 } from "../url/useRowPinningUrlState";
+import { useFeatureNotice } from "./featureNotices";
 export type { RowPinningOptions } from "../rows/rowPinning";
 export { useRowPinning } from "../rows/rowPinning";
 export type {
@@ -57,12 +58,18 @@ function usePinnedRows<TRow>(context: FeatureMountContext<TRow>): void {
     const warning = rowPinningBlockedWarning(true, blocked.value);
     if (warning) devWarn(warning);
   });
+  useFeatureNotice(
+    context,
+    "pin-nested",
+    "off",
+    () => blocked.value && context.table.labels.value.noticePinNested
+  );
   const url = useRowPinningUrlState(() => ({
     ...options.value,
     enabled: context.active,
+    urlAdapter: context.urlAdapter,
     urlSync: rowPinningUrlSync({
       requested: true,
-      urlSync: toValue(options.value.urlSync),
       pinnedRowIds: controlled.value,
     }),
   }));

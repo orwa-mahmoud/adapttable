@@ -27,10 +27,14 @@
     {
       "text": "sort by name descending",
       "expected": {
-        "key": "view.setSort",
+        "key": "view.setSortLevels",
         "args": {
-          "key": "name",
-          "dir": "desc"
+          "levels": [
+            {
+              "key": "name",
+              "dir": "desc"
+            }
+          ]
         }
       }
     },

@@ -1,18 +1,26 @@
 import { FILTER_ENGINE, FILTER_ENGINE_IMPL } from "@adapttable/core/binding";
 
 import { injectExportCsv } from "./export/exportHandler";
+import { withFeatureCode } from "./featureCode";
+import { featureImplementation } from "./featureHost";
 import {
-  featureImplementation,
-  withFeatureImplementation,
-} from "./featureHost";
-import { FEATURE_IMPLEMENTATIONS } from "./featureImplementations";
+  FEATURE_IMPLEMENTATIONS,
+  type GroupingImplementation,
+  type RowPinningImplementation,
+  type RowReorderImplementation,
+} from "./featureImplementations";
 import { FIND_IN_TABLE_IMPLEMENTATION } from "./find/findInTableImplementation";
+import { groupHeaders } from "./grouping/groupHeaders";
+import { groupingModel } from "./grouping/groupingModel";
 import {
   coreExportCsv,
   coreFilters,
   coreFindInTable,
   coreHeaderFilters,
 } from "./kitFeatures";
+import { rowPinningModel } from "./rows/rowPinningModel";
+import { rowReorderModel } from "./rows/rowReorderModel";
+import { withFeatureImplementation } from "./withFeatureImplementation";
 
 describe("the code a feature brings", () => {
   it("files the complete built-in registry", () => {
@@ -51,6 +59,53 @@ describe("the code a feature brings", () => {
     expect(
       featureImplementation([feature], FEATURE_IMPLEMENTATIONS.exportCsv)
     ).toBe(injectExportCsv);
+  });
+});
+
+describe("a host's own implementation of a built-in feature", () => {
+  const KEYS = FEATURE_IMPLEMENTATIONS;
+
+  it("comes with what runs it over the table and draws it", () => {
+    const grouping = withFeatureImplementation(
+      { id: "my-grouping" },
+      KEYS.grouping,
+      {} as GroupingImplementation
+    );
+    expect(featureImplementation([grouping], KEYS.groupingModel)).toBe(
+      groupingModel
+    );
+    expect(featureImplementation([grouping], KEYS.groupHeaders)).toBe(
+      groupHeaders
+    );
+    const reorder = withFeatureImplementation(
+      { id: "my-reorder" },
+      KEYS.rowReorder,
+      {} as RowReorderImplementation
+    );
+    expect(featureImplementation([reorder], KEYS.rowReorderModel)).toBe(
+      rowReorderModel
+    );
+    const pinning = withFeatureImplementation(
+      { id: "my-pinning" },
+      KEYS.rowPinning,
+      {} as RowPinningImplementation
+    );
+    expect(featureImplementation([pinning], KEYS.rowPinningModel)).toBe(
+      rowPinningModel
+    );
+  });
+
+  it("keeps a model the host files with it", () => {
+    const own: typeof groupingModel = () => undefined;
+    const feature = withFeatureImplementation(
+      withFeatureCode({ id: "my-grouping" }, KEYS.groupingModel, own),
+      KEYS.grouping,
+      {} as GroupingImplementation
+    );
+    expect(featureImplementation([feature], KEYS.groupingModel)).toBe(own);
+    expect(featureImplementation([feature], KEYS.groupHeaders)).toBe(
+      groupHeaders
+    );
   });
 });
 

@@ -278,6 +278,11 @@ describe("keys", () => {
     expect(form.save).toHaveBeenCalledOnce();
     handleRowEditorKey(event("Escape"), form, true);
     expect(form.cancel).toHaveBeenCalledOnce();
+    // Enter picks an input method's word; it does not save the row.
+    const composing = { ...event("Enter"), isComposing: true };
+    handleRowEditorKey(composing, form, false);
+    expect(form.save).toHaveBeenCalledOnce();
+    expect(composing.preventDefault).not.toHaveBeenCalled();
     const other = event("a");
     handleRowEditorKey(other, form, false);
     expect(other.preventDefault).not.toHaveBeenCalled();

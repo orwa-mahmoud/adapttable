@@ -1,5 +1,8 @@
 import { type ColumnDef, DataTable } from "@adapttable/antd";
+import { cards } from "@adapttable/antd/cards";
 import { rowActions } from "@adapttable/antd/row-actions";
+import { search } from "@adapttable/antd/search";
+import { urlState } from "@adapttable/antd/url-state";
 import { ConfigProvider, theme } from "antd";
 
 interface Product {
@@ -42,6 +45,9 @@ export function AntdBasicExample() {
         columns={columns}
         rowKey={(r) => r.id}
         features={[
+          urlState(),
+          search(),
+          cards(),
           rowActions<Product>([
             {
               key: "edit",

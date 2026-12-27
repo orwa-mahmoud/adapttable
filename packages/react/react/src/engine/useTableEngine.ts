@@ -2,6 +2,7 @@
  * React subscription adapter for {@link createTableEngine}.
  * The engine owns state; this hook re-renders on revision bumps.
  */
+
 import {
   type CreateTableEngineOptions,
   type TableEngine,
@@ -129,6 +130,9 @@ function syncEngine<TRow>(
  * `getSearchText` stay live — a change is staged while the render runs and
  * published when React commits it, which is the same moment the screen
  * changes. `tableId` and `defaults` are read once.
+ *
+ * The React Compiler leaves this hook as it is: staging a change is a write
+ * the render makes to the engine, so it has to run on every render.
  *
  * @public
  */

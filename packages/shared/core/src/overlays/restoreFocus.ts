@@ -24,7 +24,7 @@
  *
  * @public
  */
-export function focusWasDropped(trigger: HTMLElement): boolean {
+export function focusWasDropped(trigger: Element): boolean {
   const active = document.activeElement;
   if (active === null || active === document.body) return true;
   // An ancestor of the trigger is a container holding it, not a peer chosen

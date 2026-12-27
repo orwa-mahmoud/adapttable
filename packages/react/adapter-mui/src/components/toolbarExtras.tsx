@@ -41,11 +41,11 @@ function ExportProgressSurface({
       elevation={8}
       sx={{
         position: "fixed",
-        zIndex: 1400,
-        insetInlineEnd: 16,
-        bottom: 16,
-        width: 320,
-        maxWidth: "calc(100vw - 32px)",
+        zIndex: "snackbar",
+        insetInlineEnd: (theme) => theme.spacing(2),
+        bottom: (theme) => theme.spacing(2),
+        width: (theme) => theme.spacing(40),
+        maxWidth: (theme) => `calc(100vw - ${theme.spacing(4)})`,
         p: 2,
       }}
     >

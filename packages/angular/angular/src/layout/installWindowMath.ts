@@ -1,21 +1,18 @@
 /**
- * Install the row-window arithmetic from the window chunk.
+ * Install what a windowed body runs, from the window chunk.
  *
  * The shell imports only the slot. This module is the one that names the
- * arithmetic, so a table that never windows does not download it.
+ * code, so a table that never windows does not download it.
  */
-import { windowGroupedEntries } from "@adapttable/core";
 import {
-  bodyWindowKind,
+  cardLineMark,
   columnWindowPlan,
-  estimateBodyItemSize,
   measureWindowScrollMargin,
   readColumnViewport,
-  resolveBodyVirtualization,
   virtualizeIgnoredOnPage,
-  withSourceIndices,
-} from "@adapttable/core/binding";
+} from "@adapttable/core/window";
 
+import { windowedBody } from "./windowedBody";
 import { installWindowMath } from "./windowMathSlot";
 
 let angularWindowMathInstalled = false;
@@ -34,13 +31,10 @@ export function ensureAngularWindowMath(): void {
 export function installAngularWindowMath(): void {
   installWindowMath({
     virtualizeIgnoredOnPage,
-    estimateBodyItemSize,
-    bodyWindowKind,
-    resolveBodyVirtualization,
-    windowGroupedEntries,
-    withSourceIndices,
+    windowedBody,
     measureWindowScrollMargin,
     readColumnViewport,
     columnWindowPlan,
+    cardLineMark,
   });
 }

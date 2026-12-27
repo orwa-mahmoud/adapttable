@@ -27,7 +27,6 @@ describe("Element Plus filter Node SSR", () => {
           data: rows,
           columns: [{ key: "name" }],
           rowKey: (row) => row.id,
-          urlSync: false,
           features: [filters<Row>([{ key: "name", type: "text" }])],
         })
       )

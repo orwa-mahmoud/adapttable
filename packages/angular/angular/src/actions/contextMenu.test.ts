@@ -262,8 +262,7 @@ describe("injectTableContextMenu", () => {
           { key: "audit", label: "Audit", onSelect: () => undefined },
         ],
       },
-      sortBy: "name",
-      sortDir: "asc",
+      sortLevels: [{ key: "name", dir: "asc" }],
       isPinned: () => true,
     }));
     fixture.detectChanges();

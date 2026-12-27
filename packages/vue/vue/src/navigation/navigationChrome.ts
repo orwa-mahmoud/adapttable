@@ -171,6 +171,7 @@ const ColumnSelectStructure = /*#__PURE__*/ defineComponent(
           style: {
             display: "inline-flex",
             alignItems: "center",
+            verticalAlign: "middle",
             opacity: shown ? 1 : 0,
             transition: "opacity 120ms ease",
           },
@@ -265,7 +266,7 @@ export function SelectionStatsChrome(
 export type StatusBarChromeProps = NeutralStatusBarChromeProps<VNodeChild>;
 export function StatusBarChrome(props: StatusBarChromeProps): VNodeChild {
   const stats = SelectionStatsChrome({ ...props, slots: props.slots.stats });
-  // An empty figure is one the footer already prints, so the strip leaves it out.
+  // A host that blanks a label leaves its figure out of the strip.
   const items = statusBarItems(props).filter((item) => item.text !== "");
   if (items.length === 0 && !stats) return null;
   if (!props.enabled && items.length === 0) return stats;

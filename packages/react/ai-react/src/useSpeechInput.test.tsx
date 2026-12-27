@@ -1,4 +1,4 @@
-import { act, cleanup, renderHook } from "@testing-library/react";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { type ReactNode, StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -150,5 +150,93 @@ describe("dictation controller lifetime", () => {
       result.current.stop();
     });
     expect(Recognizer.instances).toHaveLength(0);
+  });
+});
+
+/** The browser's recorder, driven by hand: one chunk, delivered on stop. */
+class Recorder {
+  static readonly instances: Recorder[] = [];
+  state = "inactive";
+  mimeType = "audio/webm;codecs=opus";
+  ondataavailable: ((event: { data: Blob }) => void) | null = null;
+  onstop: (() => void) | null = null;
+  constructor() {
+    Recorder.instances.push(this);
+  }
+  start() {
+    this.state = "recording";
+  }
+  stop() {
+    this.state = "inactive";
+    this.ondataavailable?.({ data: new Blob(["sound"]) });
+    this.onstop?.();
+  }
+}
+
+describe("recording for a backend", () => {
+  const backend = { mode: "backend" as const, languages: ["en"] };
+  beforeEach(() => {
+    Recorder.instances.splice(0);
+    vi.stubGlobal("MediaRecorder", Recorder);
+  });
+
+  it("says the microphone was refused and sends no clip", async () => {
+    vi.stubGlobal("navigator", {
+      mediaDevices: {
+        getUserMedia: () => Promise.reject(new Error("NotAllowedError")),
+      },
+    });
+    const onClip = vi.fn();
+    const { result } = renderHook(() =>
+      useSpeechInput({ voice: backend, setDraft: vi.fn(), onClip })
+    );
+    act(() => result.current.start());
+    await waitFor(() => expect(result.current.state.status).toBe("denied"));
+    expect(result.current.state.error).toContain("refused");
+    act(() => result.current.stop());
+    expect(onClip).not.toHaveBeenCalled();
+  });
+
+  it("offers no recording when the browser has no microphone", () => {
+    vi.stubGlobal("navigator", {});
+    const { result } = renderHook(() =>
+      useSpeechInput({ voice: backend, setDraft: vi.fn() })
+    );
+    expect(result.current.available).toBe(false);
+    act(() => result.current.start());
+    expect(result.current.state.status).toBe("unsupported");
+    expect(Recorder.instances).toHaveLength(0);
+  });
+
+  it("hands the clip to the callback of the latest render", async () => {
+    const stopTrack = vi.fn();
+    vi.stubGlobal("navigator", {
+      mediaDevices: {
+        getUserMedia: () =>
+          Promise.resolve({ getTracks: () => [{ stop: stopTrack }] }),
+      },
+    });
+    const firstClip = vi.fn(),
+      nextClip = vi.fn(),
+      setDraft = vi.fn();
+    const { result, rerender } = renderHook(
+      ({ onClip }) => useSpeechInput({ voice: backend, setDraft, onClip }),
+      { initialProps: { onClip: firstClip } }
+    );
+    act(() => result.current.start());
+    await waitFor(() => expect(Recorder.instances[0]?.state).toBe("recording"));
+    rerender({ onClip: nextClip });
+    act(() => result.current.stop());
+    expect(result.current.state.status).toBe("processing");
+    await waitFor(() => expect(result.current.state.status).toBe("idle"));
+    expect(nextClip).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        mimeType: "audio/webm",
+        base64: btoa("sound"),
+      })
+    );
+    expect(firstClip).not.toHaveBeenCalled();
+    expect(setDraft).not.toHaveBeenCalled();
+    expect(stopTrack).toHaveBeenCalledOnce();
   });
 });

@@ -5,6 +5,7 @@
  * Each factory is a {@link TableFeature}: host plugins are the same type
  * in the same `features` array.
  */
+
 import {
   type BulkAction,
   type CellSpanOptions,
@@ -19,18 +20,29 @@ import {
 
 import type { CommandPaletteOptions } from "../actions/useCommandPalette";
 import type { ContextMenuOptions } from "../actions/useTableContextMenu";
+import { COLUMN_GROUP_HEADER_RENDER } from "../kit/columnGroupHeader";
 import type { SidePanelOptions } from "../props";
 import type { UseSavedViewsOptions } from "../url/useSavedViews";
 import { BULK_ACTIONS_BAR_RENDER } from "./barRegions";
 import { COLUMN_LAYOUT_LIVE_RENDER } from "./column-layout-live";
-import { CONTEXT_MENU_REGION_RENDER } from "./contextMenuRegion";
+import { KEPT_HEADER_RENDER } from "./keptHeader";
+import {
+  collapsibleColumnGroupsOver,
+  columnLayoutOver,
+  columnMenuOver,
+  contextMenuOver,
+  fitColumnsOver,
+  resizableColumnsOver,
+  savedViewsOver,
+} from "./layoutFeatures";
 import { SELECTION_LIVE_RENDER } from "./selection-live";
 import type {
   FeaturePatch,
+  NoCall,
+  RowTypedFeature,
   StaticTableFeature,
   TableFeature,
 } from "./tableFeature";
-import { COLUMN_MENU_ENTRY, SAVED_VIEWS_ENTRY } from "./toolbarRegions";
 
 export type { CellSpanAppearance } from "@adapttable/core";
 export type {
@@ -55,24 +67,18 @@ import {
   type ColumnMenuOptions,
   coreBulkActions,
   coreCellSpan,
-  coreCollapsibleColumnGroups,
   coreColumnGroups,
-  coreColumnMenu,
   coreColumnSelectionCheckbox,
   coreCommandPalette,
-  coreContextMenu,
   coreExtraRows,
   type CoreFeature,
   coreFeature,
   coreFilterTypes,
-  coreFitColumns,
   coreHeaderFilters,
   coreMultiSort,
   corePinnedSummaryRows,
   corePrint,
-  coreResizableColumns,
   coreRowAppearance,
-  coreSavedViews,
   coreSelection,
   coreSidePanel,
   coreStatusBar,
@@ -101,6 +107,8 @@ function rowFree(feature: CoreFeature): StaticTableFeature {
   return feature;
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function feature<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * A host plugin or an ad-hoc patch, on the same surface as the built-ins.
  *
@@ -112,6 +120,11 @@ function rowFree(feature: CoreFeature): StaticTableFeature {
  */
 export function feature<TRow>(
   id: string,
+  patch?: FeaturePatch<TRow>,
+  setup?: TableFeature<TRow>["setup"]
+): TableFeature<TRow>;
+export function feature<TRow>(
+  id: string,
   patch: FeaturePatch<TRow> = {},
   setup?: TableFeature<TRow>["setup"]
 ): TableFeature<TRow> {
@@ -119,11 +132,17 @@ export function feature<TRow>(
   return setup ? { ...base, setup } : base;
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function cellSpan<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Merge cells that share a value across rows or columns.
  *
  * @public
  */
+export function cellSpan<TRow>(
+  getCellSpan: GetCellSpan<TRow>,
+  options?: CellSpanOptions
+): TableFeature<TRow>;
 export function cellSpan<TRow>(
   getCellSpan: GetCellSpan<TRow>,
   options?: CellSpanOptions
@@ -140,6 +159,8 @@ export function extraRows(rows: readonly ExtraRow[]): StaticTableFeature {
   return rowFree(coreExtraRows(rows));
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function pinnedSummaryRows<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Stick host-owned summary objects above and below the scroll body.
  *
@@ -151,10 +172,15 @@ export function extraRows(rows: readonly ExtraRow[]): StaticTableFeature {
  */
 export function pinnedSummaryRows<TRow>(
   pinnedRows: PinnedRows<TRow>
+): TableFeature<TRow>;
+export function pinnedSummaryRows<TRow>(
+  pinnedRows: PinnedRows<TRow>
 ): TableFeature<TRow> {
   return rowAware(corePinnedSummaryRows(pinnedRows));
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function rowAppearance<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Class, style and height per row.
  *
@@ -164,8 +190,33 @@ export function rowAppearance<TRow>(options: {
   rowClassName?: (row: TRow, index: number) => string | undefined;
   rowStyle?: RowStyle<TRow>;
   rowHeight?: RowHeight<TRow>;
+}): TableFeature<TRow>;
+export function rowAppearance<TRow>(options: {
+  rowClassName?: (row: TRow, index: number) => string | undefined;
+  rowStyle?: RowStyle<TRow>;
+  rowHeight?: RowHeight<TRow>;
 }): TableFeature<TRow> {
   return rowAware(coreRowAppearance(options));
+}
+
+/**
+ * Apply the column layout a table is given: the hidden columns, order, pins
+ * and widths of `columnLayout` or `defaultColumnLayout`. It draws no control.
+ *
+ * ```tsx
+ * import { columnLayout } from "@adapttable/mantine/column-layout";
+ *
+ * <DataTable
+ *   features={[columnLayout()]}
+ *   defaultColumnLayout={{ hidden: ["notes"], pinned: { name: "start" } }}
+ *   …
+ * />
+ * ```
+ *
+ * @public
+ */
+export function columnLayout(): StaticTableFeature {
+  return columnLayoutOver(COLUMN_LAYOUT_LIVE_RENDER);
 }
 
 /**
@@ -174,10 +225,7 @@ export function rowAppearance<TRow>(options: {
  * @public
  */
 export function columnMenu(options?: ColumnMenuOptions): StaticTableFeature {
-  return {
-    ...rowFree(coreColumnMenu(options)),
-    renders: [COLUMN_LAYOUT_LIVE_RENDER, COLUMN_MENU_ENTRY],
-  };
+  return columnMenuOver(COLUMN_LAYOUT_LIVE_RENDER, options);
 }
 
 /**
@@ -186,10 +234,7 @@ export function columnMenu(options?: ColumnMenuOptions): StaticTableFeature {
  * @public
  */
 export function resizableColumns(): StaticTableFeature {
-  return {
-    ...rowFree(coreResizableColumns()),
-    renders: [COLUMN_LAYOUT_LIVE_RENDER],
-  };
+  return resizableColumnsOver(COLUMN_LAYOUT_LIVE_RENDER);
 }
 
 /**
@@ -200,7 +245,10 @@ export function resizableColumns(): StaticTableFeature {
  * @public
  */
 export function columnGroups(): StaticTableFeature {
-  return rowFree(coreColumnGroups());
+  return {
+    ...rowFree(coreColumnGroups()),
+    renders: [COLUMN_GROUP_HEADER_RENDER],
+  };
 }
 
 /**
@@ -210,10 +258,7 @@ export function columnGroups(): StaticTableFeature {
  * @public
  */
 export function collapsibleColumnGroups(): StaticTableFeature {
-  return {
-    ...rowFree(coreCollapsibleColumnGroups()),
-    renders: [COLUMN_LAYOUT_LIVE_RENDER],
-  };
+  return collapsibleColumnGroupsOver(COLUMN_LAYOUT_LIVE_RENDER);
 }
 
 /**
@@ -230,18 +275,20 @@ export function commandPalette(
   };
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function contextMenu<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Add right-click menus on rows, cells and headers.
  *
  * @public
  */
 export function contextMenu<TRow>(
+  options?: boolean | ContextMenuOptions<TRow>
+): TableFeature<TRow>;
+export function contextMenu<TRow>(
   options: boolean | ContextMenuOptions<TRow> = true
 ): TableFeature<TRow> {
-  return {
-    ...rowAware(coreContextMenu(options)),
-    renders: [COLUMN_LAYOUT_LIVE_RENDER, CONTEXT_MENU_REGION_RENDER],
-  };
+  return contextMenuOver(COLUMN_LAYOUT_LIVE_RENDER, options);
 }
 
 /**
@@ -255,8 +302,7 @@ export function sidePanel(options: SidePanelOptions): StaticTableFeature {
 
 /**
  * Let rows be selected, with the selection the host holds or the table's
- * own. Bulk actions, column selection and selection stats each select rows
- * too; this carries the selection's options to all of them.
+ * own. Bulk actions select rows too, and read the options given here.
  *
  * ```tsx
  * import { selection } from "@adapttable/mantine/selection";
@@ -269,6 +315,8 @@ export function sidePanel(options: SidePanelOptions): StaticTableFeature {
 export function selection(
   options?: Omit<SelectionFeatureOptions, "getId">
 ): StaticTableFeature;
+/** The row is the table's own when the feature is written inside it. @public */
+export function selection<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Let rows be selected by an id other than the row key.
  *
@@ -326,7 +374,10 @@ export function filterTypes(
 export function headerFilters(
   options?: HeaderFilterOptions
 ): StaticTableFeature {
-  return rowFree(coreHeaderFilters(options));
+  return {
+    ...rowFree(coreHeaderFilters(options)),
+    renders: [KEPT_HEADER_RENDER],
+  };
 }
 
 /**
@@ -335,13 +386,7 @@ export function headerFilters(
  * @public
  */
 export function savedViews(options: UseSavedViewsOptions): StaticTableFeature {
-  return {
-    ...rowFree(coreSavedViews(options)),
-    // A view is the whole table state, columns included: restoring one writes
-    // the layout params back, so this feature has to own the layout they land
-    // in. Without it a restored view changes everything except its columns.
-    renders: [COLUMN_LAYOUT_LIVE_RENDER, SAVED_VIEWS_ENTRY],
-  };
+  return savedViewsOver(COLUMN_LAYOUT_LIVE_RENDER, options);
 }
 
 /**
@@ -389,20 +434,15 @@ export function multiSort(): StaticTableFeature {
  * @public
  */
 export function fitColumns(): StaticTableFeature {
-  return {
-    ...rowFree(coreFitColumns()),
-    renders: [COLUMN_LAYOUT_LIVE_RENDER],
-  };
+  return fitColumnsOver(COLUMN_LAYOUT_LIVE_RENDER);
 }
 
 /**
- * Add a checkbox per column header for column selection.
+ * Add a checkbox to each column header that selects the column's cells. It
+ * selects no rows: `selection()` and `bulkActions()` do.
  *
  * @public
  */
 export function columnSelectionCheckbox(): StaticTableFeature {
-  return {
-    ...rowFree(coreColumnSelectionCheckbox()),
-    renders: [SELECTION_LIVE_RENDER],
-  };
+  return rowFree(coreColumnSelectionCheckbox());
 }

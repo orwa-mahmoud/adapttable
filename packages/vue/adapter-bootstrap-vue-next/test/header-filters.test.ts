@@ -35,7 +35,6 @@ const base = {
   data,
   columns: [{ key: "name", header: "Name" }],
   rowKey: (row: Row) => row.name,
-  urlSync: false,
   forceMobile: false,
 };
 const part = (name: string) => `[data-adapttable-part="${name}"]`;

@@ -28,8 +28,6 @@ function viewOf(
     page: 1,
     limit: 2,
     search: "",
-    sortBy: undefined,
-    sortDir: undefined,
     sortLevels: [],
     groupBy: [],
     groupAggregateOverrides: {},
@@ -99,6 +97,11 @@ afterEach(() => {
 });
 
 describe("pendingServerFrame", () => {
+  const uncounted = {
+    paginationMode: "paged",
+    supports: { cursor: true },
+    total: 0,
+  } as const;
   const cases: [string, Partial<ServerSourceConfig<Row>>, number][] = [
     ["paged offset", {}, 1],
     ["infinite offset with more", { paginationMode: "infinite" }, 1],
@@ -111,6 +114,42 @@ describe("pendingServerFrame", () => {
     ["first load in flight", { rows: [], loading: true }, 1],
     ["loading with rows", { loading: true }, 1],
     ["empty and settled", { rows: [], total: 0 }, 1],
+    [
+      "infinite cursor with a token",
+      {
+        paginationMode: "infinite",
+        supports: { cursor: true },
+        nextCursor: "t2",
+      },
+      1,
+    ],
+    [
+      "infinite cursor still loading",
+      {
+        paginationMode: "infinite",
+        supports: { cursor: true },
+        nextCursor: "t2",
+        loading: true,
+      },
+      1,
+    ],
+    ["paged cursor with no count", uncounted, 1],
+    [
+      "paged cursor with no count and a token",
+      { ...uncounted, nextCursor: "t2" },
+      1,
+    ],
+    ["paged cursor with no rows yet", { ...uncounted, rows: [] }, 1],
+    [
+      "paged cursor on a page it has no token for",
+      { ...uncounted, nextCursor: "t2" },
+      3,
+    ],
+    [
+      "paged cursor with a count",
+      { supports: { cursor: true }, nextCursor: "t2" },
+      1,
+    ],
   ];
 
   it.each(cases)(
@@ -121,6 +160,7 @@ describe("pendingServerFrame", () => {
       const engineFrame = createServerSource<Row>().update(config, view);
       expect(pendingServerFrame(config, view)).toEqual({
         rows: engineFrame.rows,
+        pageCount: engineFrame.pageCount,
         isLoading: engineFrame.isLoading,
         isFetchingNextPage: engineFrame.isFetchingNextPage,
         hasNextPage: engineFrame.hasNextPage,
@@ -140,7 +180,10 @@ describe("createLazyServerSourceWith", () => {
       supports: { facets: true },
       facetKeys: ["status"],
     });
-    const view = viewOf({ search: "ada", sortBy: "id", sortDir: "asc" });
+    const view = viewOf({
+      search: "ada",
+      sortLevels: [{ key: "id", dir: "asc" }],
+    });
 
     source.load();
     const pending = render(source, config, view);
@@ -246,6 +289,39 @@ describe("createLazyServerSourceWith", () => {
     expect(listener.mock.calls[2]?.[0]).toMatchObject({ page: 3 });
   });
 
+  it.each(["paged", "infinite"] as const)(
+    "opens the next page for a click made before the engine landed: %s cursor",
+    async (paginationMode) => {
+      const { loader, imports } = manualLoader();
+      const source = createLazyServerSourceWith<Row>(loader);
+      const config = configOf({
+        paginationMode,
+        total: 0,
+        supports: { cursor: true },
+        nextCursor: "t2",
+      });
+      const setPage = vi.fn();
+      source.load();
+      render(source, config, viewOf({ setPage }));
+      if (paginationMode === "paged") source.setPage(2);
+      else source.fetchNextPage();
+
+      imports[0]?.resolve();
+      await settle();
+      expect(setPage).toHaveBeenCalledExactlyOnceWith(2);
+      const listener = vi.fn<TableQueryListener>();
+      render(
+        source,
+        { ...config, onQueryChange: listener },
+        viewOf({ page: 2, setPage })
+      );
+      expect(listener.mock.calls[0]?.[0]).toMatchObject({
+        page: 2,
+        cursor: "t2",
+      });
+    }
+  );
+
   it("keeps a refetch for the engine when the query waits for it", async () => {
     const { loader, imports } = manualLoader();
     const listener = vi.fn<TableQueryListener>();
@@ -350,6 +426,22 @@ describe("createLazyServerSourceWith", () => {
     expect(signals).toHaveLength(2);
     source.dispose();
     expect(signals[1]?.aborted).toBe(true);
+  });
+});
+
+describe("a table that goes away before the engine lands", () => {
+  it("does not turn to the page it was asked for", async () => {
+    const { loader, imports } = manualLoader();
+    const setPage = vi.fn();
+    const source = createLazyServerSourceWith<Row>(loader);
+    source.load();
+    render(source, configOf(), viewOf({ setPage }));
+    source.setPage(2);
+    source.dispose();
+    imports[0]?.resolve();
+    await settle();
+    expect(source.phase()).toBe("ready");
+    expect(setPage).not.toHaveBeenCalled();
   });
 });
 

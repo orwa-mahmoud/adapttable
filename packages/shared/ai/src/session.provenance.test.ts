@@ -102,7 +102,7 @@ function apply(patch: Partial<AgentApply> = {}): AgentApply {
         : { rowKey: "r1", scope: ref.scope, position: ref.position },
     editCells: vi.fn(),
     setSearch: vi.fn(),
-    setSort: vi.fn(),
+    setSortLevels: vi.fn(),
     ...patch,
   };
 }
@@ -226,8 +226,8 @@ describe("a result reports the effect its own action had", () => {
 
     // And the turn continues on it, rather than stalling on a stale baseline.
     const sort = await session.execute(
-      "view.setSort",
-      { key: "name", dir: "asc" },
+      "view.setSortLevels",
+      { levels: [{ key: "name", dir: "asc" }] },
       search.revision,
       "s-2"
     );
@@ -245,7 +245,7 @@ describe("the ordering the executor depends on", () => {
         setSearch: () => {
           calls.push("search");
         },
-        setSort: () => {
+        setSortLevels: () => {
           calls.push("sort");
         },
       }),
@@ -253,8 +253,8 @@ describe("the ordering the executor depends on", () => {
 
     await session.execute("view.setSearch", { query: "ada" }, 1, "o-1");
     await session.execute(
-      "view.setSort",
-      { key: "name", dir: "asc" },
+      "view.setSortLevels",
+      { levels: [{ key: "name", dir: "asc" }] },
       1,
       "o-2"
     );
@@ -345,8 +345,8 @@ describe("a change that lands after this action's own call", () => {
       "slow-2"
     );
     const next = await session.execute(
-      "view.setSort",
-      { key: "name", dir: "asc" },
+      "view.setSortLevels",
+      { levels: [{ key: "name", dir: "asc" }] },
       first.revision,
       "slow-3"
     );

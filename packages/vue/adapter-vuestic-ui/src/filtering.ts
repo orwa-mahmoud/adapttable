@@ -1,11 +1,15 @@
+import { type FilterDef } from "@adapttable/vue";
 /**
  * The filtering family — `@adapttable/vuestic-ui/filtering`.
  *
  * Its own entry, so a table that imports `filters` or `headerFilters` alone
  * loads that member alone.
  */
-import type { FilterDef, TableFeature } from "@adapttable/vue";
-import { filteringFamilyList } from "@adapttable/vue/adapter";
+import {
+  type FilteringFamilyFactory,
+  kitFilteringFamily,
+  type RowTypedListFactory,
+} from "@adapttable/vue/adapter";
 
 import { filters } from "./filters";
 import { headerFilters } from "./header-filters";
@@ -17,11 +21,8 @@ import { headerFilters } from "./header-filters";
  *
  * @public
  */
-export function filteringFamily<TRow>(
-  defs: readonly FilterDef<TRow>[]
-): readonly TableFeature<TRow>[] {
-  return filteringFamilyList<TableFeature<TRow>, FilterDef<TRow>>(
+export const filteringFamily = (<TRow>(defs: readonly FilterDef<TRow>[]) =>
+  kitFilteringFamily<TRow>(
     { filters: (given) => filters(given), headerFilters },
     defs
-  );
-}
+  )) satisfies FilteringFamilyFactory as RowTypedListFactory<FilteringFamilyFactory>;

@@ -1,7 +1,11 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
   type DataTableClassNames,
+  eventHandlers,
+  isDangerColor,
+  rowActionAttrs,
   rowActionContent,
+  rowActionIconOnly,
   type RowActionsLayout,
   scheduleTick,
   withProps,
@@ -12,7 +16,6 @@ import {
   defineComponent,
   Fragment,
   h,
-  mergeProps,
   onScopeDispose,
   shallowRef,
   useId,
@@ -20,7 +23,6 @@ import {
 } from "vue";
 
 import { bvnButton } from "./controls/button";
-import { eventHandlers } from "./controls/handlers";
 import { focusFirstItem, menuElement, menuKeys } from "./controls/menuKeyboard";
 import { type ShowRequest, useKitRelease } from "./overlays/kitRelease";
 
@@ -57,7 +59,10 @@ const BvnRowActionsPresentation = defineComponent(
     };
     const ownKeys = (): HTMLElement | null => {
       const menu = menuElement(host.value?.ownerDocument, id);
-      if (!menu || !open.value) return null;
+      if (!menu) return null;
+      // The kit's list takes a class but no attributes.
+      menu.dataset.adapttablePart = "row-actions-list";
+      if (!open.value) return null;
       keys.take(menu, () => {
         close();
         returnToTrigger();
@@ -65,14 +70,7 @@ const BvnRowActionsPresentation = defineComponent(
       return menu;
     };
     const attrs = (action: RowActionControl<unknown>) =>
-      mergeProps(
-        {
-          key: action.key,
-          class: props.classNames.actionButton,
-          onClick: (event: MouseEvent) => event.stopPropagation(),
-        },
-        action.attrs
-      );
+      rowActionAttrs(action, props.classNames.actionButton);
     const menuItem = (action: RowActionControl<unknown>) => {
       const { onClick, class: className, ...rest } = attrs(action);
       const handlers = eventHandlers<MouseEvent>(onClick);
@@ -81,6 +79,7 @@ const BvnRowActionsPresentation = defineComponent(
         {
           ...rest,
           type: undefined,
+          variant: isDangerColor(action.action.color) ? "danger" : null,
           // The kit names its item button a menu; an item of a menu is a
           // menuitem.
           role: "menuitem",
@@ -98,7 +97,16 @@ const BvnRowActionsPresentation = defineComponent(
             for (const handler of handlers) handler(event);
           },
         },
-        { default: () => action.label }
+        {
+          default: () => [
+            rowActionIconOnly(action)
+              ? h("span", { class: "me-2", "aria-hidden": "true" }, [
+                  rowActionContent(action),
+                ])
+              : null,
+            action.label,
+          ],
+        }
       );
     };
     return () => {
@@ -138,6 +146,7 @@ const BvnRowActionsPresentation = defineComponent(
               // Fixed, so the scroll box that holds the row never clips the menu.
               strategy: "fixed",
               boundary: "viewport",
+              menuClass: props.classNames.rowActionsList,
               toggleClass: props.classNames.rowActionsTrigger,
               toggleAttrs: {
                 "data-adapttable-part": "row-actions-trigger",

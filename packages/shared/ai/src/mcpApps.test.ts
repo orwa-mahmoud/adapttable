@@ -58,7 +58,7 @@ function tableSession(): AgentSession {
   });
   return createAgentSession({
     observe: observation,
-    apply: { setPage: () => undefined, setSort: () => undefined },
+    apply: { setPage: () => undefined, setSortLevels: () => undefined },
   });
 }
 
@@ -210,16 +210,20 @@ describe("the view's side of the handshake", () => {
       channel: host.channel,
     });
 
-    const result = await bridge.callTool("view.setSort", {
-      key: "total",
-      dir: "desc",
+    const result = await bridge.callTool("view.setSortLevels", {
+      levels: [
+        {
+          key: "total",
+          dir: "desc",
+        },
+      ],
     });
 
     expect(host.sent[0]).toMatchObject({
       method: "tools/call",
       params: {
-        name: "view.setSort",
-        arguments: { key: "total", dir: "desc" },
+        name: "view.setSortLevels",
+        arguments: { levels: [{ key: "total", dir: "desc" }] },
       },
     });
     expect(result.content[0]?.text).toBe('{"ok":true}');
@@ -680,6 +684,88 @@ describe("what the reader answered in the host's own chrome", () => {
     await expect(
       bridge.elicit({ message: "Which?", options: [] })
     ).resolves.toBeUndefined();
+  });
+});
+
+describe("a host that says little", () => {
+  /** A bridge whose host accepts every question with this content. */
+  function accepting(content?: Record<string, unknown>) {
+    const host = fakeHost((message) =>
+      message.method === "ui/initialize"
+        ? { capabilities: { elicitation: true } }
+        : { action: "accept", ...(content ? { content } : {}) }
+    );
+    return {
+      host,
+      bridge: createMcpAppBridge({ hostOrigin: HOST, channel: host.channel }),
+    };
+  }
+
+  it("returns typed words as the answer", async () => {
+    const { bridge } = accepting({ text: "the last one" });
+    await bridge.initialize();
+    await expect(
+      askThroughHost(bridge, {
+        id: "q",
+        question: "Which quarter?",
+        allowFreeText: true,
+      })
+    ).resolves.toEqual({ text: "the last one" });
+  });
+
+  it("takes an acceptance with nothing in it as no answer", async () => {
+    const { bridge } = accepting({});
+    await bridge.initialize();
+    await expect(
+      askThroughHost(bridge, {
+        id: "q",
+        question: "Which quarter?",
+        allowFreeText: true,
+      })
+    ).resolves.toBeUndefined();
+  });
+
+  it("asks about one change in the singular", async () => {
+    const { bridge, host } = accepting({ optionId: "approve" });
+    await bridge.initialize();
+    await approveThroughHost(bridge, {
+      kind: "rows",
+      proposals: [{ rowKey: "r1", column: "total", before: 1, after: 2 }],
+      perItem: false,
+      presentation: "widget",
+    });
+    expect(host.sent[1]).toMatchObject({
+      params: { message: "Apply this change to the table?" },
+    });
+  });
+
+  it("tells the view nothing about a tool the host did not describe", () => {
+    const { host } = accepting();
+    const onToolInput = vi.fn();
+    const onToolResult = vi.fn();
+    const onWarning = vi.fn();
+    createMcpAppBridge({
+      hostOrigin: HOST,
+      channel: host.channel,
+      onToolInput,
+      onToolResult,
+      onWarning,
+    });
+    host.push({ jsonrpc: "2.0", method: "ui/notifications/tool-input" });
+    host.push({ jsonrpc: "2.0", method: "ui/notifications/tool-result" });
+    host.push({ jsonrpc: "2.0", id: "not-ours", result: {} });
+    expect(onToolInput).not.toHaveBeenCalled();
+    expect(onToolResult).not.toHaveBeenCalled();
+    expect(onWarning).not.toHaveBeenCalled();
+  });
+
+  it("points a tool at the view without asking for a size", () => {
+    const session = tableSession();
+    const [tool] = withMcpAppMeta(toMcpTools(session), session);
+    expect(tool?._meta).toMatchObject({
+      ui: { resourceUri: "ui://adapttable/table/orders" },
+    });
+    expect(tool?._meta?.ui).not.toHaveProperty("preferredSize");
   });
 });
 

@@ -39,7 +39,6 @@ const COLUMNS: ColumnDef<Person>[] = [
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile()"
       [defaults]="{ limit: 5 }"
       [features]="features()"
@@ -109,6 +108,12 @@ describe("the unstyled Angular bulk actions", () => {
     const [archive, locked] = parts<HTMLButtonElement>("bulk-button");
     expect(locked?.disabled).toBe(true);
     expect(locked?.title).toBe("Not now");
+    // A disabled button takes no pointer, so the hint opens from around it.
+    locked!.parentElement!.dispatchEvent(new MouseEvent("mouseenter"));
+    await settle();
+    expect(
+      part("bulk-bar")?.querySelector(".tooltip-inner")?.textContent?.trim()
+    ).toBe("Not now");
     archive!.click();
     await settle();
     expect(archived).toEqual([["1"]]);

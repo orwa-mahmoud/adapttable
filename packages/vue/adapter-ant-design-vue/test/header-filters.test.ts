@@ -36,7 +36,6 @@ const base = {
   data,
   columns: [{ key: "name", header: "Name" }],
   rowKey: (row: Row) => row.name,
-  urlSync: false,
   forceMobile: false,
 };
 const part = (name: string) => `[data-adapttable-part="${name}"]`;
@@ -91,9 +90,11 @@ async function choose(root: ParentNode, label: string) {
   );
   await tick();
   const option = [
-    ...root.querySelectorAll<HTMLElement>(".ant-select-item-option"),
+    ...document.querySelectorAll<HTMLElement>(".ant-select-item-option"),
   ].find((item) => item.textContent?.trim() === label);
   if (!option) throw new Error(`Missing option ${label}`);
+  // Outside the table, so a short table does not clip the list.
+  expect(root.contains(option)).toBe(false);
   option.click();
   await tick();
 }

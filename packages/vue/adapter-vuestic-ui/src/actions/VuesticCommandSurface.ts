@@ -2,7 +2,7 @@ import {
   type ManagedCommandPaletteSurfaceProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
-import { defineComponent, h, type PropType, shallowRef } from "vue";
+import { defineComponent, h, shallowRef } from "vue";
 
 import { VuesticDialog } from "../overlays/VuesticDialog";
 
@@ -43,10 +43,6 @@ export const VuesticCommandSurface = defineComponent(
   },
   {
     name: "VuesticCommandSurface",
-    props: {
-      control: { type: Object as PropType<ManagedCommandPaletteSurfaceProps> },
-      container: { type: Object as PropType<HTMLElement | undefined> },
-      dir: { type: String as PropType<("ltr" | "rtl") | undefined> },
-    },
+    props: ["control", "container", "dir"],
   }
 );

@@ -46,28 +46,21 @@ describe("createNeutralTable binding", () => {
       columns: [{ key: "label", header: "Label" }],
       rowKey: (row) => row.id,
     });
-    const table = createNeutralTable(engine, "t");
-    const pageOnly = {
-      ...table,
-      get capabilities() {
+    // What an engine over one server page answers.
+    const paged: typeof engine = {
+      ...engine,
+      snapshot: () => {
+        const snapshot = engine.snapshot();
         return {
-          fullDataset: false,
-          grouping: false as const,
-          selectAcrossPages: false,
-          exportScope: "page" as const,
-          totalCount: "loaded" as const,
+          ...snapshot,
+          capabilities: { ...snapshot.capabilities, fullDataset: false },
         };
       },
-      rows(scope: "visible" | "page" | "full") {
-        if (scope === "full") {
-          throw new Error(
-            'row scope "full" is not available — this source provides one page at a time'
-          );
-        }
-        return table.rows(scope);
-      },
     };
-    expect(() => pageOnly.rows("full")).toThrow(/not available/);
+    const table = createNeutralTable(paged, "t");
+    expect(() => table.rows("full")).toThrow(/not available/);
+    expect(table.rows("page").map((row) => row.id)).toEqual(["1"]);
+    expect(table.rows("visible").map((row) => row.id)).toEqual(["1"]);
   });
 
   it("maps revision axes to a token", () => {

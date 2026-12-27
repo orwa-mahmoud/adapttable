@@ -10,6 +10,35 @@ import {
   shallowRef,
   triggerRef,
 } from "vue";
+/**
+ * A key that publishes a second value with its own: state a reader needs
+ * whenever the first is there, and nothing loads until someone publishes the
+ * first. Clearing the first clears the second.
+ */
+export interface PairedStateKey<T, TWith> extends FeatureStateKey<T> {
+  readonly paired: readonly [FeatureStateKey<TWith>, TWith];
+}
+/**
+ * Declare a key for what `read` reads that brings `value` under `key`
+ * whenever it is published.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function pairedStateKey<T, TWith>(
+  read: FeatureStateKey<T>,
+  key: FeatureStateKey<TWith>,
+  value: NoInfer<TWith>
+): PairedStateKey<T, TWith> {
+  return { id: read.id, paired: [key, value] };
+}
+type Publish = <T>(key: FeatureStateKey<T>, value: T | undefined) => void;
+/** `set`, publishing a paired key's second value with its first. */
+function withPaired(set: Publish): Publish {
+  return (key, value) => {
+    set(key, value);
+    const pair = (key as Partial<PairedStateKey<unknown, unknown>>).paired;
+    if (pair) set(pair[0], value === undefined ? value : pair[1]);
+  };
+}
 export interface FeatureState {
   get<T>(key: FeatureStateKey<T>): Readonly<ShallowRef<T | undefined>>;
   set<T>(key: FeatureStateKey<T>, value: T | undefined): void;
@@ -43,22 +72,22 @@ export function createFeatureState(): TableFeatureState {
     shallowReadonly(getRef(key.id)) as Readonly<ShallowRef<T | undefined>>;
   return {
     get,
-    set: (key, value) => {
+    set: withPaired((key, value) => {
       owners.delete(key.id);
       publish(key.id, value);
-    },
+    }),
     owner: () => {
       const token = {};
       const keys = new Set<string>();
       let disposed = false;
       return {
         get,
-        set: (key, value) => {
+        set: withPaired((key, value) => {
           if (disposed) return;
           keys.add(key.id);
           owners.set(key.id, token);
           publish(key.id, value);
-        },
+        }),
         dispose: () => {
           if (disposed) return;
           disposed = true;

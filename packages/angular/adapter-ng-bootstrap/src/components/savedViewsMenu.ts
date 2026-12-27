@@ -8,11 +8,19 @@ import {
   type SavedViewsControllerOptions,
   type SavedViewsState,
 } from "@adapttable/angular";
-import type { SavedViewsSlotProps } from "@adapttable/angular/adapter";
+import {
+  AdaptComposingKeys,
+  AdaptFieldEscape,
+  isComposingKey,
+  keepFocusNear,
+  savedViewsErrorText,
+  type SavedViewsSlotProps,
+} from "@adapttable/angular/adapter";
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  type ElementRef,
   inject,
   Injector,
   input,
@@ -35,14 +43,29 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
  */
 @Component({
   selector: "adapt-saved-views-menu",
-  imports: [NgbDropdown, NgbDropdownMenu, NgbDropdownToggle],
+  imports: [
+    AdaptComposingKeys,
+    AdaptFieldEscape,
+    NgbDropdown,
+    NgbDropdownMenu,
+    NgbDropdownToggle,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: `
+    @media (max-width: 767px) {
+      button[data-adapttable-part="views-delete"] {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `
     @let l = props().labels;
     <div
       #root
       ngbDropdown
       [popperOptions]="popperOptions"
+      [placement]="['bottom-end', 'bottom-start', 'top-end', 'top-start']"
       autoClose="outside"
       (openChange)="menuOpen.set($event)"
       data-ng-bootstrap-part="views-menu"
@@ -53,7 +76,8 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
         #trigger
         ngbDropdownToggle
         type="button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
+        data-adapttable-part="views-button"
         data-ng-bootstrap-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
@@ -63,12 +87,26 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
       </button>
       <div ngbDropdownMenu>
         @if (popover.open()) {
-          <div #panel data-ng-bootstrap-part="views-panel" [style]="panelStyle">
+          <div
+            adaptComposingKeys
+            #panel
+            role="dialog"
+            [attr.aria-label]="l.savedViews"
+            data-adapttable-part="views-panel"
+            data-ng-bootstrap-part="views-panel"
+            [style]="panelStyle"
+          >
             @for (view of views()?.views() ?? []; track view.name) {
-              <div data-ng-bootstrap-part="views-row" [style]="rowStyle">
+              <div
+                data-adapttable-part="views-row"
+                data-ng-bootstrap-part="views-row"
+                [style]="rowStyle"
+              >
                 <button
                   class="btn btn-outline-secondary btn-sm"
                   type="button"
+                  data-adapttable-part="views-item"
+                  style="flex: 1 1 auto; min-width: 0; justify-content: flex-start; text-align: start"
                   data-ng-bootstrap-part="views-item"
                   (click)="apply(view.name)"
                 >
@@ -77,28 +115,53 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
                 <button
                   class="btn btn-outline-secondary btn-sm"
                   type="button"
+                  data-adapttable-part="views-delete"
                   data-ng-bootstrap-part="views-delete"
                   [attr.aria-label]="l.deleteView + ': ' + view.name"
-                  (click)="views()?.remove(view.name)"
+                  [disabled]="view.readOnly === true"
+                  (click)="remove(view.name)"
                 >
                   ×
                 </button>
               </div>
             }
-            <hr data-ng-bootstrap-part="views-divider" />
-            <div data-ng-bootstrap-part="views-save-row" [style]="rowStyle">
+            <hr
+              class="dropdown-divider"
+              data-adapttable-part="views-divider"
+              data-ng-bootstrap-part="views-divider"
+            />
+            @if (errorText(); as text) {
+              <p
+                role="alert"
+                data-adapttable-part="views-error"
+                style="margin: 0; color: var(--bs-danger, #dc3545)"
+              >
+                {{ text }}
+              </p>
+            }
+            <div
+              data-adapttable-part="views-save-row"
+              data-ng-bootstrap-part="views-save-row"
+              [style]="rowStyle"
+            >
               <input
                 class="form-control form-control-sm"
+                data-adapttable-part="views-input"
                 data-ng-bootstrap-part="views-input"
                 [attr.aria-label]="l.viewName"
                 [attr.placeholder]="l.viewName"
                 [value]="name()"
                 (input)="name.set($any($event.target).value)"
+                [adaptFieldEscape]="name() !== ''"
+                (fieldEscape)="name.set('')"
+                (keydown.enter)="saveOnEnter($event)"
               />
               <button
                 class="btn btn-outline-secondary btn-sm"
                 type="button"
+                data-adapttable-part="views-save"
                 data-ng-bootstrap-part="views-save"
+                style="flex: none; white-space: nowrap"
                 [disabled]="trimmed() === ''"
                 (click)="save()"
               >
@@ -132,10 +195,15 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected readonly trimmed = computed(() => this.name().trim());
   /** The views, once the props say where they are kept. */
   protected readonly views = signal<SavedViewsState | undefined>(undefined);
+  /** Said in the menu while the last change to the views was not kept. */
+  protected readonly errorText = computed(() =>
+    savedViewsErrorText(this.views()?.error(), this.props().labels)
+  );
 
   private readonly injector = inject(Injector);
   protected readonly menuOpen = signal(false);
   private readonly dropdown = viewChild(NgbDropdown);
+  private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
   protected readonly popover = {
     open: this.menuOpen.asReadonly(),
     toggle: (): void => this.dropdown()?.toggle(),
@@ -154,6 +222,20 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected apply(name: string): void {
     this.views()?.apply(name);
     this.popover.close();
+    // The pressed view goes away with the panel.
+    this.trigger()?.nativeElement.focus();
+  }
+
+  protected remove(name: string): void {
+    keepFocusNear("views-panel", this.injector);
+    this.views()?.remove(name);
+  }
+
+  /** Enter saves, except where it picks a word in an input method. */
+  protected saveOnEnter(event: Event): void {
+    if (isComposingKey(event)) return;
+    event.preventDefault();
+    if (this.trimmed() !== "") this.save();
   }
 
   protected save(): void {

@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /** Native controls preserve the binding's parts, semantics and callbacks. */
 import type {
   AgentApprovalButtonProps,

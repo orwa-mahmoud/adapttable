@@ -9,13 +9,11 @@
  *
  * `initialKB` and `totalKB` hold AdaptTable's own share — the Angular
  * framework and each kit's UI library stay external, the same peer policy the
- * React and Vue budgets use. `appKB` holds the complete application, framework
- * included, and is reported beside the own share, never mixed into it.
+ * React and Vue budgets use. `appKB` holds the first load of the complete
+ * application, framework and UI library included, beside the own share.
  *
- * The ceilings come from the first linked measurement of this toolchain
- * (2026-11-05, Angular 22.2.3) with about 15% of headroom. They are this
- * toolchain's ceilings: a CLI build uses a different minifier, so its bytes
- * are not comparable and are not the baseline.
+ * The ceilings in `bundle-ceilings.json` are this toolchain's: a CLI build
+ * uses a different minifier, so its bytes are not comparable.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -134,9 +132,6 @@ function rendered(name, kit, features, options) {
       ...(summary ? ["aggregate"] : []),
     ],
     absent: options.absent,
-    initialKB: options.initialKB,
-    totalKB: options.totalKB,
-    appKB: options.appKB,
     code: source,
   };
 }
@@ -182,7 +177,7 @@ const FEATURES = {
     factory: "virtualize",
     entry: "virtualize",
     call: "virtualize()",
-    present: ["coreVirtualize", "injectVirtualizer"],
+    present: ["coreVirtualize", "injectVirtualizer", "planCardLines"],
   },
   exportCsv: {
     factory: "exportCsv",
@@ -206,6 +201,12 @@ const FEATURES = {
       "injectGridFocus",
     ],
   },
+  agent: {
+    factory: "tableAgent",
+    from: "@adapttable/ai-angular",
+    call: 'tableAgent({ tableId: "people" })',
+    present: ["tableAgent"],
+  },
   preset: {
     factory: "standardFeatures",
     entry: "preset",
@@ -224,6 +225,8 @@ const BASE_ABSENT = [
   "coreGrouping",
   "coreVirtualize",
   "injectVirtualizer",
+  // The windowed card list, part of the on-demand window.
+  "planCardLines",
   "coreExportCsv",
   "pdfWriter",
   "xlsxWriter",
@@ -348,75 +351,63 @@ export class ConsumerApp {
 }
 `;
 
+const PIVOT = `import { Component, computed } from "@angular/core";
+import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import {
+  AdaptPivotPanel,
+  injectPivotUrlState,
+  pivot,
+  pivotTableModel,
+} from "@adapttable/angular-unstyled/pivot";
+
+type Person = ${PERSON};
+
+@Component({
+  selector: "consumer-app",
+  standalone: true,
+  imports: [AdaptDataTable, AdaptPivotPanel],
+  template: \`
+    <adapt-pivot-panel
+      [fields]="fields"
+      [config]="state.config()"
+      [onChange]="state.onConfigChange"
+    />
+    <adapt-data-table
+      [data]="model().rows"
+      [columns]="model().columns"
+      [rowKey]="model().rowKey"
+      [summaryRow]="model().summaryRow"
+      tableLabel="People by team"
+    />
+  \`,
+})
+export class ConsumerApp {
+  readonly rows: Person[] = ${JSON.stringify(ROWS)};
+  readonly fields = [
+    { key: "team", label: "Team" },
+    { key: "points", label: "Points" },
+  ];
+  readonly state = injectPivotUrlState({
+    defaultConfig: {
+      rows: ["team"],
+      columns: [],
+      measures: [{ key: "points", agg: "sum" }],
+    },
+  });
+  readonly model = computed(() =>
+    pivotTableModel(pivot(this.rows, this.state.config()), {
+      fields: this.fields,
+    })
+  );
+}
+`;
+
 const LOCAL_HEADLESS = HEADLESS.replaceAll(
   "injectFrontendData",
   "injectLocalFrontendData"
 );
 
-/**
- * Ceilings in KiB, taken from the first linked measurement on 2026-11-05
- * (Angular 22.2.3) and rounded up by about 15%. `own` is AdaptTable's share;
- * `app` is the complete application with Angular and the kit's UI library
- * bundled, held to its own ceiling so a change that pulls more of either in
- * shows up. NG-ZORRO's complete app was first measured on 2026-11-08 at
- * 348.8 KiB; the library itself is most of it.
- */
-const CEILINGS = {
-  "angular · headless table": { own: 37, app: 120 },
-  "angular · local headless table": { own: 28, app: 71 },
-  "angular · angular-unstyled table": { own: 99, app: 158 },
-  "angular · angular-material table": { own: 100, app: 230 },
-  "angular · ng-bootstrap table": { own: 100, app: 184 },
-  "angular · spartan table": { own: 101, app: 200 },
-  "angular · taiga-ui table": { own: 111, app: 237 },
-  "angular · angular-aria table": { own: 99, app: 167 },
-  "angular · ngx-bootstrap table": { own: 101, app: 188 },
-  "angular · angular-cdk table": { own: 99, app: 188 },
-  "angular · ng-zorro table": { own: 105, app: 350 },
-  "angular · unstyled + grouping": { own: 143, app: 254 },
-  "angular · unstyled grouping + aggregation": { own: 143, app: 254 },
-  "angular · unstyled + editing": { own: 148, app: 260 },
-  "angular · unstyled + filters": { own: 154, app: 266 },
-  "angular · unstyled + text filters": { own: 154, app: 266 },
-  "angular · unstyled + declared text filters": { own: 154, app: 266 },
-  "angular · angular-material + text filters": { own: 155, app: 268 },
-  "angular · ng-bootstrap + text filters": { own: 155, app: 268 },
-  "angular · spartan + text filters": { own: 155, app: 268 },
-  "angular · taiga-ui + text filters": { own: 165, app: 278 },
-  "angular · angular-aria + text filters": { own: 154, app: 266 },
-  "angular · ngx-bootstrap + text filters": { own: 155, app: 268 },
-  "angular · angular-cdk + text filters": { own: 154, app: 266 },
-  "angular · ng-zorro + text filters": { own: 159, app: 417 },
-  "angular · unstyled + virtualize": { own: 140, app: 250 },
-  "angular · unstyled + exportCsv": { own: 142, app: 252 },
-  "angular · unstyled + palette": { own: 145, app: 256 },
-  "angular · unstyled + cellNavigation": { own: 108, app: 159 },
-  "angular · angular-material + cell navigation": { own: 109, app: 232 },
-  "angular · unstyled combination": { own: 156, app: 268 },
-  "angular · unstyled + preset": { own: 156, app: 214 },
-  "angular · angular-material + preset": { own: 167, app: 311 },
-  "angular · ng-bootstrap + preset": { own: 164, app: 246 },
-  "angular · spartan + preset": { own: 165, app: 262 },
-  "angular · taiga-ui + preset": { own: 176, app: 295 },
-  "angular · angular-aria + preset": { own: 164, app: 250 },
-  "angular · ngx-bootstrap + preset": { own: 167, app: 251 },
-  "angular · angular-cdk + preset": { own: 165, app: 250 },
-  "angular · ng-zorro + preset": { own: 174, app: 425 },
-  "angular · lean table": { own: 56, app: 96 },
-  "angular · lean grouping navigation editing": { own: 82, app: 121 },
-};
-
-/** The measured own share and complete app, in KiB, for one fixture. */
-function ceilings(name) {
-  const ceiling = CEILINGS[name];
-  if (!ceiling) throw new Error(`No Angular ceiling for ${name}`);
-  return { initialKB: ceiling.own, totalKB: ceiling.own, appKB: ceiling.app };
-}
-
-/**
- * The Angular matrix. Every ceiling is own-share KiB from the linked
- * measurement of 2026-11-05; the complete application is recorded as `appKB`.
- */
+/** The Angular matrix. */
 export function angularConsumerFixtures(kits = angularKits()) {
   const native = kits.find((kit) => kit.folder === "adapter-angular-unstyled");
   if (!native) {
@@ -430,7 +421,6 @@ export function angularConsumerFixtures(kits = angularKits()) {
       {
         functionality: `${kit.name} base table, no optional feature`,
         absent: [...BASE_ABSENT, ...DEV_WARNINGS],
-        ...ceilings(`angular · ${kit.name.replace("@adapttable/", "")} table`),
       }
     )
   );
@@ -440,7 +430,6 @@ export function angularConsumerFixtures(kits = angularKits()) {
       absent: absent.filter(
         (marker) => !FEATURES[key].present.includes(marker)
       ),
-      ...ceilings(`angular · unstyled + ${key}`),
     });
   return [
     {
@@ -459,7 +448,6 @@ export function angularConsumerFixtures(kits = angularKits()) {
         "defaultLabels",
         ...DEV_WARNINGS,
       ],
-      ...ceilings("angular · headless table"),
       code: HEADLESS,
     },
     {
@@ -485,7 +473,6 @@ export function angularConsumerFixtures(kits = angularKits()) {
         "updateTableUrlState",
         "createHistoryAdapter",
       ],
-      ...ceilings("angular · local headless table"),
       code: LOCAL_HEADLESS,
     },
     {
@@ -505,10 +492,10 @@ export function angularConsumerFixtures(kits = angularKits()) {
         "injectGridFocus",
         "injectCellEditing",
         "injectVirtualizer",
+        "planCardLines",
         "pdfWriter",
         "xlsxWriter",
       ],
-      ...ceilings("angular · lean table"),
       code: LEAN,
     },
     {
@@ -534,7 +521,6 @@ export function angularConsumerFixtures(kits = angularKits()) {
         "pdfWriter",
         "xlsxWriter",
       ],
-      ...ceilings("angular · lean grouping navigation editing"),
       code: LEAN_COMPOSED,
     },
     ...bases,
@@ -547,7 +533,6 @@ export function angularConsumerFixtures(kits = angularKits()) {
         functionality: "Native table, row grouping and a summary aggregate",
         summary: 'aggregate({ points: "sum" })',
         absent: BASE_ABSENT.filter((marker) => marker !== "coreGrouping"),
-        ...ceilings("angular · unstyled grouping + aggregation"),
       }
     ),
     feature("editing", "Native table with cell editing"),
@@ -576,9 +561,6 @@ export function angularConsumerFixtures(kits = angularKits()) {
               "AdaptRangeFilterField",
               "AdaptBooleanFilterField",
             ],
-            ...ceilings(
-              `angular · ${kit.name.replace("@adapttable/", "")} + text filters`
-            ),
           }
         )
       ),
@@ -586,6 +568,19 @@ export function angularConsumerFixtures(kits = angularKits()) {
     feature("exportCsv", "Native table with CSV export"),
     feature("palette", "Native table with the command palette"),
     feature("cellNavigation", "Native table with keyboard cell navigation"),
+    feature("agent", "Native table an agent can drive"),
+    {
+      name: "angular · unstyled pivot",
+      kind: "angular-consumer",
+      framework: "angular",
+      pkg: native.folder,
+      rendered: true,
+      peerPolicy: "own-share",
+      functionality: "Native pivot panel and a table drawn from its model",
+      present: ["AdaptDataTable", "pivotTableModel", "AdaptPivotPanel"],
+      absent: ["coreGrouping", "xlsxWriter", "pdfWriter"],
+      code: PIVOT,
+    },
     rendered(
       "angular · angular-material + cell navigation",
       kits.find((kit) => kit.folder === "adapter-material"),
@@ -595,7 +590,6 @@ export function angularConsumerFixtures(kits = angularKits()) {
         absent: BASE_ABSENT.filter(
           (marker) => !FEATURES.cellNavigation.present.includes(marker)
         ),
-        ...ceilings("angular · angular-material + cell navigation"),
       }
     ),
     rendered(
@@ -605,7 +599,6 @@ export function angularConsumerFixtures(kits = angularKits()) {
       {
         functionality: "Native table with filters, virtualization and export",
         absent: ["coreGrouping"],
-        ...ceilings("angular · unstyled combination"),
       }
     ),
     feature(
@@ -630,9 +623,6 @@ export function angularConsumerFixtures(kits = angularKits()) {
               "pdfWriter",
               "xlsxWriter",
             ],
-            ...ceilings(
-              `angular · ${kit.name.replace("@adapttable/", "")} + preset`
-            ),
           }
         )
       ),

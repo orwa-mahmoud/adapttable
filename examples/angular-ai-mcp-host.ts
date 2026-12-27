@@ -20,7 +20,7 @@ export class AngularMcpHostExample {
     const resources = toMcpResources(session);
     const result = await executeMcpTool(
       session,
-      "view.setSort",
+      "view.setSortLevels",
       { key: "total", dir: "desc" },
       session.manifest().viewRevision,
       crypto.randomUUID()

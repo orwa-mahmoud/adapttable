@@ -19,6 +19,7 @@ import {
   assistantUndoTurnLabel,
   assistantVoicePlaceholder,
   assistantWorkingText,
+  isRtlElement,
   resolveFeatureLabels,
   type TableAssistantAllowanceView,
   type TableAssistantMessageView,
@@ -95,7 +96,10 @@ const ASSISTANT_MARK_PARTS = {
       } @else if (custom()) {
         <adapt-assistant-content [content]="avatar()" />
       } @else {
-        <svg [adaptIcon]="defaultIcon()"></svg>
+        <svg
+          [adaptIcon]="defaultIcon()"
+          style="inline-size:100%;block-size:100%"
+        ></svg>
       }
     </span>
   `,
@@ -141,6 +145,14 @@ export class AdaptSpeakerMark {
   templateUrl: "./assistantReceipt.html",
 })
 export class AdaptAssistantReceipt {
+  constructor() {
+    // The arrow points along the line, from the old value to the new one.
+    afterRenderEffect(() => {
+      const arrow = this.arrow()?.nativeElement;
+      if (arrow)
+        arrow.style.transform = isRtlElement(arrow) ? "scaleX(-1)" : "";
+    });
+  }
   protected readonly nativeListItem =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.localName ===
     "li";
@@ -171,13 +183,15 @@ export class AdaptAssistantReceipt {
     const receipt = this.receipt();
     const before = receipt.subject?.before;
     const after = receipt.subject?.after;
-    if (!before || !after) return null;
+    // An empty text is a value: a cell filled in or cleared shows its change.
+    if (before === undefined || after === undefined) return null;
     const phrase =
       receipt.status === "executed"
         ? this.copy().assistantReceiptChange
         : this.copy().assistantReceiptProposed;
     return { before, after, spoken: phrase({ before, after }) };
   });
+  private readonly arrow = viewChild<ElementRef<HTMLElement>>("arrow");
   protected readonly undoButton = computed((): TableAssistantButtonProps => ({
     label: this.copy().assistantUndo,
     part: "assistant-receipt-undo-button",

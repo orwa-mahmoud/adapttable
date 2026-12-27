@@ -60,7 +60,7 @@ function context(patch: Partial<AgentObservation> = {}): AgentContext {
     observe: () => observation(patch),
     apply: {
       setPage: vi.fn(),
-      setSort: vi.fn(),
+      setSortLevels: vi.fn(),
       setSearch: vi.fn(),
       setFilters: vi.fn(),
     },
@@ -80,7 +80,12 @@ function context(patch: Partial<AgentObservation> = {}): AgentContext {
           options: [{ value: "Active", label: "Active" }],
         },
       ],
-      view: { page: 2, limit: 25, search: "ada", sortBy: "status" },
+      view: {
+        page: 2,
+        limit: 25,
+        search: "ada",
+        sortLevels: [{ key: "status", dir: "asc" }],
+      },
     }
   );
 }
@@ -152,6 +157,34 @@ describe("rendering this table", () => {
     expect(rendered).toContain("- view mode board");
     expect(rendered).toContain('- active row "r2"');
     expect(renderAgentContext(context())).not.toContain("view mode");
+  });
+
+  it("names the filters, hidden columns and column order in force", () => {
+    const base = context();
+    const text = renderAgentContext({
+      ...base,
+      view: {
+        ...base.view,
+        filters: { status: ["Active"] },
+        hiddenColumns: ["ssn"],
+        columnOrder: ["ssn", "status"],
+      },
+    });
+
+    expect(text).toContain('filters {"status":["Active"]}');
+    expect(text).toContain("hidden columns ssn");
+    expect(text).toContain("column order ssn, status");
+  });
+
+  it("says nothing about a layout nobody changed", () => {
+    const base = context();
+    const text = renderAgentContext({
+      ...base,
+      view: { ...base.view, hiddenColumns: [], columnOrder: [] },
+    });
+
+    expect(text).not.toContain("hidden columns");
+    expect(text).not.toContain("column order");
   });
 
   it("says a column is not readable rather than calling it hidden", () => {
@@ -244,7 +277,7 @@ describe("rendering this table", () => {
       observe: () => observation(),
       apply: {
         setPage: vi.fn(),
-        setSort: vi.fn(),
+        setSortLevels: vi.fn(),
         setSearch: vi.fn(),
         setFilters: vi.fn(),
       },
@@ -490,7 +523,7 @@ describe("a capability whose guide was deferred", () => {
       observe: () => observation(),
       apply: {
         setPage: vi.fn(),
-        setSort: vi.fn(),
+        setSortLevels: vi.fn(),
         setSearch: vi.fn(),
         setFilters: vi.fn(),
       },

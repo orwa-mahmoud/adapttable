@@ -6,6 +6,7 @@ import {
   SAVED_VIEW_LABELS,
   type SavedViewGlyph,
   savedViewRowControls,
+  savedViewsErrorText,
   type SavedViewsPanelChromeProps as NeutralPanelProps,
   type SavedViewsPanelSlots as NeutralPanelSlots,
 } from "@adapttable/core/binding";
@@ -18,16 +19,30 @@ import {
   watch,
 } from "vue";
 
+import { keepFocusNear } from "../keepFocusNear";
 import { useExternalStore, useScopeActivity } from "../store";
+import { useViewControlTarget } from "./viewControlTarget";
 
+/** Keep focus on the row a control redraws, or on the one after it. */
+const keepRowFocus = (): void => {
+  keepFocusNear("saved-view-row", "saved-views-panel");
+};
 const SAVED_VIEW_GROUPS = [SAVED_VIEW_LABELS] as const;
 export type SavedViewsPanelSlots = NeutralPanelSlots<VNodeChild>;
-export type SavedViewsPanelChromeProps = NeutralPanelProps<VNodeChild>;
+export type SavedViewsPanelChromeProps = NeutralPanelProps<VNodeChild> & {
+  /**
+   * The `error` of `useSavedViews`. While there is one, a line under the views
+   * says they could not be updated; the reason itself is never shown.
+   */
+  readonly error?: unknown;
+};
 export type {
   SavedViewControlKey,
   SavedViewsPanelEmptyProps,
   SavedViewsPanelInputProps,
 } from "@adapttable/core/binding";
+/** Never the key of a row, which is the name the reader gave the view. */
+const ERROR_KEY = Symbol("views-error");
 const layout = {
   row: {
     display: "flex",
@@ -41,7 +56,7 @@ const layout = {
     flexWrap: "nowrap",
     alignItems: "center",
     gap: "6px",
-    flex: "1 1 9rem",
+    flex: "1 1 12rem",
     minWidth: 0,
   },
   controls: {
@@ -51,7 +66,6 @@ const layout = {
     flex: "0 0 auto",
     minWidth: 0,
   },
-  control: { flex: "0 0 auto" },
 } as const;
 function glyph({ paths, filled }: SavedViewGlyph): VNodeChild {
   return h(
@@ -74,6 +88,7 @@ function glyph({ paths, filled }: SavedViewGlyph): VNodeChild {
 export const SavedViewsPanelChrome = /*#__PURE__*/ defineComponent(
   (props: SavedViewsPanelChromeProps) => {
     const active = useScopeActivity();
+    const target = useViewControlTarget();
     const rename = createSavedViewRenameController();
     const state = useExternalStore(rename);
     watch(
@@ -147,7 +162,7 @@ export const SavedViewsPanelChrome = /*#__PURE__*/ defineComponent(
       };
       return controls.Row({
         "data-adapttable-part": "saved-view-row",
-        layout,
+        layout: { ...layout, control: target.value },
         viewName: view.name,
         isEditing,
         isDefault: view.isDefault === true,
@@ -160,8 +175,16 @@ export const SavedViewsPanelChrome = /*#__PURE__*/ defineComponent(
               ref: focus,
               value: state.value.draft,
               onChange: (next) => run(() => rename.setDraft(next)),
-              onCommit: () => run(() => rename.commit(props.onRename)),
-              onCancel: () => run(rename.cancel),
+              onCommit: () =>
+                run(() => {
+                  keepRowFocus();
+                  rename.commit(props.onRename);
+                }),
+              onCancel: () =>
+                run(() => {
+                  keepRowFocus();
+                  rename.cancel();
+                }),
             })
           : view.name,
         onApply: () => run(() => props.onApply(view.name)),
@@ -175,7 +198,11 @@ export const SavedViewsPanelChrome = /*#__PURE__*/ defineComponent(
           onStartRename: () => run(() => rename.begin(view.name)),
           onMove: (delta) => run(() => props.onMove(view.name, delta)),
           onSetDefault: () => run(() => props.onSetDefault(view.name)),
-          onRemove: () => run(() => props.onRemove(view.name)),
+          onRemove: () =>
+            run(() => {
+              keepRowFocus();
+              props.onRemove(view.name);
+            }),
         }).map(({ glyph: shape, ...control }) => ({
           ...control,
           icon: glyph(shape),
@@ -193,6 +220,19 @@ export const SavedViewsPanelChrome = /*#__PURE__*/ defineComponent(
       const children: VNodeChild[] = props.views.length
         ? props.views.map((view, index) => rowFor(view, index))
         : [controls.Empty({ message: labels.savedViews })];
+      const errorText = savedViewsErrorText(props.error, labels);
+      if (errorText !== undefined)
+        children.push(
+          h(
+            "div",
+            {
+              key: ERROR_KEY,
+              role: "alert",
+              "data-adapttable-part": "views-error",
+            },
+            [controls.Empty({ message: errorText })]
+          )
+        );
       return controls.Surface({
         "data-adapttable-part": "saved-views-panel",
         className: props.className,
@@ -230,6 +270,8 @@ export const SavedViewsPanelChrome = /*#__PURE__*/ defineComponent(
         >,
         default: undefined,
       },
+      // Whatever the store failed with, so of any type.
+      error: null,
       slots: { type: Object as PropType<SavedViewsPanelChromeProps["slots"]> },
       className: {
         type: String as PropType<SavedViewsPanelChromeProps["className"]>,

@@ -25,7 +25,6 @@ function app() {
       ],
       rowKey: (row) => row.id,
       forceMobile: false,
-      urlSync: false,
       searchable: false,
       defaultColumnLayout: { collapsedGroups: ["Person"] },
       features: [collapsibleColumnGroups(), resizableColumns()],

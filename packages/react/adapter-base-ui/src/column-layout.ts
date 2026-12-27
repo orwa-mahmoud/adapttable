@@ -1,10 +1,13 @@
 /**
- * The column-layout family — `@adapttable/base-ui/column-layout`.
+ * Column layout — `@adapttable/base-ui/column-layout`.
  *
- * Its own entry, so a table that imports one member alone loads that member
- * alone.
+ * `columnLayout()` applies the layout a table is given and draws no control;
+ * `columnLayoutFamily()` is the controls that change one. Its own entry, so a
+ * table that imports one member alone loads that member alone.
  */
 import { createAdapterColumnLayoutFamily } from "@adapttable/react/adapter";
+
+export { columnLayout } from "@adapttable/react/features";
 
 import { columnMenu } from "./column-menu";
 import { fitColumns } from "./fit-columns";

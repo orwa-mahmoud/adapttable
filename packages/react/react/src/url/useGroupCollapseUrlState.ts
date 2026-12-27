@@ -7,8 +7,8 @@
  * opt-in for the same reason column layout is, because a table with twenty
  * collapsed groups would otherwise write a long URL nobody asked for.
  *
- * Pair it with `<DataTable collapsedGroupIds onCollapsedGroupIdsChange>` and
- * grouping's state travels with the link.
+ * Pass the result to `grouping(by, …)` or `groupingPanel(by, …)` and the folded
+ * groups travel with the link.
  */
 
 import {
@@ -16,6 +16,7 @@ import {
   type UseGroupCollapseUrlStateResult,
 } from "@adapttable/core/binding";
 
+import { useKept } from "../hooks/useKept";
 import type { UrlStateAdapter } from "./adapter";
 import { useUrlSlice } from "./useUrlSlice";
 export type { UseGroupCollapseUrlStateResult } from "@adapttable/core/binding";
@@ -40,7 +41,8 @@ export interface UseGroupCollapseUrlStateOptions {
  * Keep collapsed groups in the URL.
  *
  * @param options - See {@link UseGroupCollapseUrlStateOptions}.
- * @returns The controlled pair to spread onto the table.
+ * @returns The controlled pair, for the options of `grouping()` or
+ *   `groupingPanel()`.
  *
  * @public
  */
@@ -52,5 +54,5 @@ export function useGroupCollapseUrlState(
     groupCollapseSlice,
     { defaultCollapsedGroupIds: options.defaultCollapsedGroupIds }
   );
-  return { collapsedGroupIds, onCollapsedGroupIdsChange };
+  return useKept({ collapsedGroupIds, onCollapsedGroupIdsChange });
 }

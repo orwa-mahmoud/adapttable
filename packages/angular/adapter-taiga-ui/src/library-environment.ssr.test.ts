@@ -33,12 +33,7 @@ const COLUMNS: ColumnDef<City>[] = [
   selector: "app-root",
   imports: [AdaptDataTable],
   template: `
-    <adapt-data-table
-      [data]="cities"
-      [columns]="columns"
-      [rowKey]="rowKey"
-      [urlSync]="false"
-    />
+    <adapt-data-table [data]="cities" [columns]="columns" [rowKey]="rowKey" />
   `,
 })
 class App {

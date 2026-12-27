@@ -61,7 +61,6 @@ interface Row {
     [features]="features()"
     [labels]="labels()"
     [forceMobile]="mobile()"
-    [urlSync]="false"
   />`,
 })
 class TableHost {

@@ -4,11 +4,11 @@
 
 ```ts
 
-import { FilterDef } from '@adapttable/vue';
-import { TableFeature } from '@adapttable/vue';
+import { FilteringFamilyFactory } from '@adapttable/vue/adapter';
+import { RowTypedListFactory } from '@adapttable/vue/adapter';
 
 // @public
-export function filteringFamily<TRow>(defs: readonly FilterDef<TRow>[]): readonly TableFeature<TRow>[];
+export const filteringFamily: RowTypedListFactory<FilteringFamilyFactory>;
 
 // (No @packageDocumentation comment for this package)
 

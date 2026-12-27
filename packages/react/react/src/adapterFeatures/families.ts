@@ -2,6 +2,7 @@
  * Feature families drawn with a kit's controls: every member of an area,
  * built by one call and passed to `features` as one entry.
  */
+
 import { type FilterDef } from "@adapttable/core";
 import {
   columnLayoutFamilyList,
@@ -11,6 +12,7 @@ import {
 
 import type { EditingOptions } from "../features/editing";
 import type {
+  RowTypedFactory,
   StaticTableFeature,
   TableFeature,
 } from "../features/tableFeature";
@@ -51,8 +53,8 @@ export type EditingFamilyFactory = <TRow>(
 /* @__NO_SIDE_EFFECTS__ */
 export function createAdapterEditingFamily(
   factories: AdapterEditingFamilyFactories
-): EditingFamilyFactory {
-  return <TRow>(
+): RowTypedFactory<EditingFamilyFactory> {
+  const editingFamily: EditingFamilyFactory = <TRow>(
     onCellEdit: (row: TRow, key: string, nextValue: unknown) => unknown,
     extras?: EditingOptions<TRow>
   ): readonly TableFeature<TRow>[] =>
@@ -70,6 +72,7 @@ export function createAdapterEditingFamily(
       onCellEdit,
       extras
     );
+  return editingFamily as RowTypedFactory<EditingFamilyFactory>;
 }
 
 /**
@@ -103,8 +106,8 @@ export type FilteringFamilyFactory = <TRow>(
 /* @__NO_SIDE_EFFECTS__ */
 export function createAdapterFilteringFamily(
   factories: AdapterFilteringFamilyFactories
-): FilteringFamilyFactory {
-  return <TRow>(
+): RowTypedFactory<FilteringFamilyFactory> {
+  const filteringFamily: FilteringFamilyFactory = <TRow>(
     defs: readonly FilterDef<TRow>[]
   ): readonly TableFeature<TRow>[] =>
     filteringFamilyList<TableFeature<TRow>, FilterDef<TRow>>(
@@ -114,6 +117,7 @@ export function createAdapterFilteringFamily(
       },
       defs
     );
+  return filteringFamily as RowTypedFactory<FilteringFamilyFactory>;
 }
 
 /**

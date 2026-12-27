@@ -43,8 +43,12 @@ import { ContextMenuItem } from '@adapttable/core';
 import { ContextMenuItemsFactory } from '@adapttable/core';
 import { ContextMenuTarget } from '@adapttable/core';
 import { ContrastRules } from '@adapttable/core/binding';
+import { CoreCustomLayoutItemProps } from '@adapttable/core/binding';
+import { CoreCustomLayoutView } from '@adapttable/core/binding';
+import { CoreCustomLayoutVirtual } from '@adapttable/core/binding';
 import { CustomCellEditorCtrl } from '@adapttable/core';
 import { CustomCellEditorRender } from '@adapttable/core';
+import { CustomLayoutLine } from '@adapttable/core/binding';
 import { DisplayValue } from '@adapttable/core';
 import { EditingOptions as EditingOptions_2 } from '@adapttable/core';
 import { ExportAllControls } from '@adapttable/core';
@@ -70,6 +74,7 @@ import { FacetCounts } from '@adapttable/core';
 import { FacetMap } from '@adapttable/core';
 import { FeatureApplyInput } from '@adapttable/core/binding';
 import { FeatureHostState } from '@adapttable/core';
+import { FeatureLocaleLabels } from '@adapttable/core/binding';
 import { FeatureOwnedOptionKey } from '@adapttable/core/binding';
 import { FeaturePatch } from '@adapttable/core/binding';
 import { FeatureRender as FeatureRender_2 } from '@adapttable/core/binding';
@@ -108,6 +113,7 @@ import { LayoutStorage } from '@adapttable/core';
 import { MouseEvent as MouseEvent_2 } from 'react';
 import { NestedTableDefaults } from '@adapttable/core';
 import { NeutralFeatureHost } from '@adapttable/core';
+import { NoCall } from '@adapttable/core/binding';
 import { PaginationControl } from '@adapttable/core/binding';
 import { PatchFeature } from '@adapttable/core/binding';
 import { PinnedRows } from '@adapttable/core';
@@ -152,6 +158,7 @@ import { SortControl } from '@adapttable/core/binding';
 import { SortDirection } from '@adapttable/core';
 import { SortLevel } from '@adapttable/core';
 import { TableDensity } from '@adapttable/core';
+import { TableDensity as TableDensity_2 } from '@adapttable/core/binding';
 import { TableLabels } from '@adapttable/core';
 import { TableLink } from '@adapttable/core/binding';
 import { TableOptions } from '@adapttable/core';
@@ -160,6 +167,7 @@ import { TableSourceCapabilities } from '@adapttable/core';
 import { TableStateMutators } from '@adapttable/core';
 import { TotalCountCapability } from '@adapttable/core';
 import { UrlStateAdapter } from '@adapttable/core';
+import { UrlStateOptions } from '@adapttable/core/binding';
 import { UseColumnLayoutResult } from '@adapttable/core';
 import { ViewModeDef } from '@adapttable/core/binding';
 import { ViewsControl } from '@adapttable/core/binding';
@@ -172,6 +180,9 @@ export { AggregateName }
 export { Aggregator }
 
 export { applyTableFeatures }
+
+// @public
+export function batchEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 
 // @public
 export function batchEditing<TRow>(onBatchEdit: (edits: readonly BatchRowEdit<TRow>[]) => unknown, extras?: EditingOptions<TRow>): TableFeature<TRow>;
@@ -208,6 +219,9 @@ interface CellProps_2<TRow> {
     readonly row: TRow;
     readonly rowIndex: number;
 }
+
+// @public
+export function cellSpan<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 
 // @public
 export function cellSpan<TRow>(getCellSpan: GetCellSpan<TRow>, options?: CellSpanOptions): TableFeature<TRow>;
@@ -271,6 +285,9 @@ interface ColumnHeaderController_2 {
     }) => void;
 }
 
+// @public
+export function columnLayout(): StaticTableFeature;
+
 export { ColumnLayoutState }
 
 // @public
@@ -312,6 +329,9 @@ export interface CommandPaletteOptions {
 }
 
 // @public
+export function contextMenu<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+
+// @public
 export function contextMenu<TRow>(options?: boolean | ContextMenuOptions<TRow>): TableFeature<TRow>;
 
 export { ContextMenuItem }
@@ -341,70 +361,27 @@ export interface CustomLayoutContainerProps {
 }
 
 // @public
-export interface CustomLayoutItemProps {
-    readonly "aria-current": "true" | undefined;
-    // (undocumented)
-    readonly "data-adapttable-item-index": number;
-    // (undocumented)
-    readonly "data-adapttable-part": "view-item";
-    readonly "data-selected": "" | undefined;
+export interface CustomLayoutItemProps extends CoreCustomLayoutItemProps {
     // (undocumented)
     readonly onClick: (event: MouseEvent_2<HTMLElement>) => void;
     // (undocumented)
-    readonly onFocus: () => void;
-    // (undocumented)
     readonly onKeyDown: (event: KeyboardEvent_2<HTMLElement>) => void;
-    // (undocumented)
-    readonly role: "listitem";
     readonly tabIndex: 0 | -1;
 }
 
-// @public
-export interface CustomLayoutLine<TRow> {
-    readonly index: number;
-    readonly items: readonly {
-        readonly row: TRow;
-        readonly index: number;
-    }[];
-    readonly key: string;
-}
+export { CustomLayoutLine }
 
 // @public
 export type CustomLayoutRender<TRow> = RowCallback<[view: CustomLayoutView<TRow>], ReactNode>;
 
 // @public
-export interface CustomLayoutView<TRow> {
-    // (undocumented)
-    readonly activeRowId: string | undefined;
+export interface CustomLayoutView<TRow> extends CoreCustomLayoutView<TRow, CustomLayoutContainerProps, CustomLayoutItemProps> {
     readonly cell: RowCallback<[row: TRow, key: string], ReactNode>;
-    // (undocumented)
-    readonly clearSearchAndFilters: () => void;
-    // (undocumented)
-    readonly containerProps: CustomLayoutContainerProps;
-    readonly empty: boolean;
-    // (undocumented)
-    readonly itemProps: RowCallback<[row: TRow, index: number], CustomLayoutItemProps>;
-    // (undocumented)
-    readonly labels: Required<TableLabels>;
-    readonly loading: boolean;
-    readonly noResults: boolean;
-    readonly phone: boolean;
-    // (undocumented)
-    readonly rowId: RowCallback<[row: TRow], string>;
-    readonly rows: readonly TRow[];
-    readonly selection: {
-        readonly isSelected: RowCallback<[row: TRow], boolean>;
-        readonly toggle: RowCallback<[row: TRow], void>;
-    } | undefined;
-    // (undocumented)
-    readonly setActiveRow: (id: string | undefined) => void;
     readonly virtual: CustomLayoutVirtual<TRow> | undefined;
 }
 
 // @public
-export interface CustomLayoutVirtual<TRow> {
-    readonly after: number;
-    readonly before: number;
+export interface CustomLayoutVirtual<TRow> extends CoreCustomLayoutVirtual<TRow> {
     readonly lineProps: (line: {
         readonly index: number;
     }) => {
@@ -412,9 +389,6 @@ export interface CustomLayoutVirtual<TRow> {
         readonly "data-index": number;
         readonly "data-adapttable-part": "view-line";
     };
-    readonly lines: readonly CustomLayoutLine<TRow>[];
-    readonly perLine: number;
-    readonly scrollToIndex: (index: number) => void;
 }
 
 // @public
@@ -450,6 +424,9 @@ export interface EditHistoryOptions {
 }
 
 // @public
+export function editing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+
+// @public
 export function editing<TRow>(onCellEdit: (row: TRow, key: string, nextValue: unknown) => unknown, extras?: EditingOptions<TRow>): TableFeature<TRow>;
 
 // @public
@@ -466,6 +443,12 @@ export { ExportAllQuery }
 export { ExportAllResult }
 
 export { ExportColumnScope }
+
+// @public
+export function exportCsv<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+
+// @public
+export function exportCsv(options?: boolean | StaticExportCsvOptions): StaticTableFeature;
 
 // @public
 export function exportCsv<TRow>(options?: boolean | ExportCsvOptions<TRow>): TableFeature<TRow>;
@@ -508,6 +491,9 @@ export { FacetCounts }
 export { FacetMap }
 
 // @public
+export function feature<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+
+// @public
 export function feature<TRow>(id: string, patch?: FeaturePatch<TRow>, setup?: TableFeature<TRow>["setup"]): TableFeature<TRow>;
 
 export { FeatureApplyInput }
@@ -532,12 +518,16 @@ export interface FeatureProps<TRow> extends Pick<TableOptions<TRow, ReactNode>, 
     commandPalette?: boolean | CommandPaletteOptions;
     confirmDeleteRow?: boolean;
     contextMenu?: boolean | ContextMenuOptions<TRow>;
+    defaultCollapsedGroupIds?: readonly string[];
+    defaultDensity?: TableDensity;
+    defaultExpandedIds?: readonly string[];
     defaultExpandedRowIds?: readonly string[];
     defaultSelectedIds?: readonly string[];
     densityChooser?: boolean;
     dirtyIndicators?: boolean;
     editHistory?: boolean | EditHistoryOptions;
     enableColumnMenu?: boolean;
+    expandedRowIds?: readonly string[];
     exportCsv?: boolean | ExportCsvOptions<TRow>;
     extraRows?: readonly ExtraRow[];
     featureLabels?: readonly Partial<TableLabels>[];
@@ -548,7 +538,7 @@ export interface FeatureProps<TRow> extends Pick<TableOptions<TRow, ReactNode>, 
     fullscreen?: boolean;
     getCellSpan?: GetCellSpan<TRow>;
     getChildren?: (row: TRow) => readonly TRow[] | undefined;
-    getParentId?: (row: TRow) => string | undefined;
+    getParentId?: (row: TRow) => string | null | undefined;
     groupBy?: string | readonly string[] | null;
     headerFilters?: boolean;
     multiSort?: boolean;
@@ -560,6 +550,7 @@ export interface FeatureProps<TRow> extends Pick<TableOptions<TRow, ReactNode>, 
     onDeleteRow?: (row: TRow) => unknown;
     onDirtyChange?: (dirty: DirtyEdits) => void;
     onDuplicateRow?: (row: TRow) => unknown;
+    onExpandedRowIdsChange?: (ids: string[]) => void;
     onLoadChildren?: (row: TRow) => void | Promise<void>;
     onPinnedRowIdsChange?: (next: RowPinState) => void;
     onPrint?: () => void;
@@ -602,6 +593,7 @@ export interface FeatureProviderProps<TRow = unknown> {
         readonly urlAdapter?: UrlStateAdapter;
         readonly urlSync?: boolean;
         readonly urlKey?: string;
+        readonly defaultDensity?: TableDensity_2;
     };
 }
 
@@ -626,6 +618,9 @@ export { FilterRangeControl }
 
 // @public
 export function filters(form: ReactNode, options?: FilterPanelOptions): StaticTableFeature;
+
+// @public
+export function filters<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 
 // @public
 export function filters<TRow>(defs: readonly FilterDef<TRow>[], options?: FilterPanelOptions): TableFeature<TRow>;
@@ -669,6 +664,9 @@ export { GroupAggregateOverrides }
 export function grouping(groupBy: string | readonly string[]): StaticTableFeature;
 
 // @public
+export function grouping<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+
+// @public
 export function grouping<TRow>(groupBy: string | readonly string[], extras: GroupingExtras<TRow>): TableFeature<TRow>;
 
 export { GroupingCapability }
@@ -689,6 +687,9 @@ export interface GroupingExtras<TRow> extends Omit<StaticGroupingExtras, "groupF
     groupFilter?: (group: GroupNode<TRow>) => boolean;
     groupSort?: GroupSort<TRow>;
 }
+
+// @public
+export function groupingPanel<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 
 // @public
 export function groupingPanel<TRow = unknown>(groupBy?: string | readonly string[], extras?: GroupingExtras<TRow>): TableFeature<TRow>;
@@ -718,18 +719,26 @@ export interface NestedTable {
 }
 
 // @public
-export function nestedTable<TRow>(nested: NestedTableFor<TRow>, options?: RowDetailOptions): TableFeature<TRow>;
+export function nestedTable<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+
+// @public
+export function nestedTable<TRow>(nested: NestedTableFor<TRow>, options?: RowDetailFeatureOptions): TableFeature<TRow>;
 
 export { NestedTableDefaults }
 
 // @public
 export type NestedTableFor<TRow> = (row: TRow) => NestedTable | undefined;
 
+export { NoCall }
+
 export { PaginationControl }
 
 export { PinnedRows }
 
 export { PinnedSide }
+
+// @public
+export function pinnedSummaryRows<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 
 // @public
 export function pinnedSummaryRows<TRow>(pinnedRows: PinnedRows<TRow>): TableFeature<TRow>;
@@ -756,7 +765,13 @@ export { ResolvedPaginationMode }
 export { RowAction }
 
 // @public
+export function rowActions<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+
+// @public
 export function rowActions<TRow>(actions?: readonly RowAction<TRow>[], handlers?: RowMutationHandlers<TRow>): TableFeature<TRow>;
+
+// @public
+export function rowAppearance<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 
 // @public
 export function rowAppearance<TRow>(options: {
@@ -766,9 +781,21 @@ export function rowAppearance<TRow>(options: {
 }): TableFeature<TRow>;
 
 // @public
-export function rowDetail<TRow>(renderRowDetail: (row: TRow) => unknown, options?: RowDetailOptions): TableFeature<TRow>;
+export function rowDetail<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+
+// @public
+export function rowDetail<TRow>(renderRowDetail: (row: TRow) => unknown, options?: RowDetailFeatureOptions): TableFeature<TRow>;
+
+// @public
+export interface RowDetailFeatureOptions extends RowDetailOptions {
+    readonly expandedRowIds?: readonly string[];
+    readonly onExpandedRowIdsChange?: (ids: string[]) => void;
+}
 
 export { RowEditIcons }
+
+// @public
+export function rowEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 
 // @public
 export function rowEditing<TRow>(onRowEdit: (row: TRow, patch: Readonly<Record<string, unknown>>) => unknown, extras?: EditingOptions<TRow>): TableFeature<TRow>;
@@ -813,6 +840,9 @@ export function rowPinning(options?: {
 export { RowPinState }
 
 // @public
+export function rowReorder<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+
+// @public
 export function rowReorder<TRow>(onRowReorder: RowReorderHandler<TRow>, options?: RowReorderOptions<TRow>): TableFeature<TRow>;
 
 export { RowReorderHandler }
@@ -824,6 +854,16 @@ export { RowStyle }
 export { RowTreeMoveHandler }
 
 export { RowTreeParentRef }
+
+// @public
+export type RowTypedFactory<TFactory> =
+/** The row is the table's own when the feature is written inside it. */
+(<TRow>(...form: NoCall) => RowTypedFeature<TRow>) & TFactory;
+
+// @public
+export interface RowTypedFeature<TRow> extends TableFeature<TRow> {
+    (row: TRow): never;
+}
 
 export { SavedView }
 
@@ -840,6 +880,9 @@ export { SearchControl }
 
 // @public
 export function selection(options?: Omit<SelectionFeatureOptions, "getId">): StaticTableFeature;
+
+// @public
+export function selection<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 
 // @public
 export function selection<TRow>(options: SelectionFeatureOptions<TRow> & {
@@ -878,6 +921,14 @@ export { SortDirection }
 export { SortLevel }
 
 // @public
+export interface StaticExportCsvOptions extends Omit<ExportCsvOptions, "onBeforeExport" | "onAfterExport" | "request" | "fetchAll"> {
+    readonly fetchAll?: never;
+    readonly onAfterExport?: never;
+    readonly onBeforeExport?: never;
+    readonly request?: never;
+}
+
+// @public
 export type StaticFeatureHost = Omit<TableFeatureHost<never>, "registerColumnMenuAction" | "registerContextMenuItems" | "__row">;
 
 // @public
@@ -888,6 +939,7 @@ export interface StaticFeatureMountContext {
 // @public
 export interface StaticGroupingExtras {
     collapsedGroupIds?: readonly string[];
+    defaultCollapsedGroupIds?: readonly string[];
     groupFilter?: (group: GroupNode<unknown>) => boolean;
     groupFooters?: boolean;
     groupPageSize?: number;
@@ -903,11 +955,13 @@ export interface StaticTableFeature {
     readonly contrast?: ContrastRules;
     readonly dependencies?: readonly unknown[];
     readonly id: string;
+    readonly localeLabels?: FeatureLocaleLabels;
     mount?(context: StaticFeatureMountContext): void | (() => void);
     readonly provider?: FeatureProviderContribution;
     readonly rank?: number;
     readonly renders?: readonly FeatureRender<never>[];
     setup?(host: StaticFeatureHost): void;
+    readonly viewProvider?: FeatureProviderContribution;
 }
 
 // @public
@@ -924,6 +978,7 @@ export interface TableFeature<TRow = unknown> extends PatchFeature<TRow> {
     readonly provider?: FeatureProviderContribution;
     readonly renders?: readonly FeatureRender<never>[];
     setup?(host: TableFeatureHost<TRow>): void;
+    readonly viewProvider?: FeatureProviderContribution;
 }
 
 // @public
@@ -953,20 +1008,32 @@ export { TableStateMutators }
 export { TotalCountCapability }
 
 // @public
-export function tree<TRow>(options?: {
-    getChildren?: (row: TRow) => readonly TRow[] | undefined;
-    getParentId?: (row: TRow) => string | undefined;
-    hasChildren?: (row: TRow) => boolean;
-    treeColumn?: string;
-    onLoadChildren?: (row: TRow) => void | Promise<void>;
+export function tree<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+
+// @public
+export function tree<TRow>(options?: TreeFeatureOptions<TRow>): TableFeature<TRow>;
+
+// @public
+export interface TreeFeatureOptions<TRow> {
+    defaultExpandedIds?: readonly string[];
     expandedIds?: readonly string[];
+    getChildren?: (row: TRow) => readonly TRow[] | undefined;
+    getParentId?: (row: TRow) => string | null | undefined;
+    hasChildren?: (row: TRow) => boolean;
     onExpandedIdsChange?: (ids: string[]) => void;
-}): TableFeature<TRow>;
+    onLoadChildren?: (row: TRow) => void | Promise<void>;
+    treeColumn?: string;
+}
 
 // @public
 export function undoRedoButtons(): StaticTableFeature;
 
+// @public
+export function urlState(options?: UrlStateOptions): StaticTableFeature;
+
 export { UrlStateAdapter }
+
+export { UrlStateOptions }
 
 export { UseColumnLayoutResult }
 
@@ -1001,6 +1068,9 @@ export function useTableLink<TRow>(): TableLink<TRow> & {
 export function useViews<TRow>(link: TableLink<TRow>): ViewsControl;
 
 export { ViewModeDef }
+
+// @public
+export function views<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 
 // @public
 export function views<TRow>(options?: ViewsOptions<CustomLayoutRender<TRow>>): TableFeature<TRow>;

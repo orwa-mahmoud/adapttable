@@ -40,7 +40,6 @@ for (const name of process.argv.slice(2)) {
             data: [{ id: "proof", name: "Packed Node consumer" }],
             columns: [{ key: "name", header: "Person" }],
             rowKey: (row) => row.id,
-            urlSync: false,
             forceMobile,
           }),
       });

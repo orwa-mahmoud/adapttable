@@ -3,7 +3,6 @@ import {
   type CSSProperties,
   defineComponent,
   h,
-  type PropType,
   shallowRef,
   type VNodeChild,
   watchEffect,
@@ -87,18 +86,15 @@ export const BvnAnchoredPopover = defineComponent(
   },
   {
     name: "BvnAnchoredPopover",
-    props: {
-      open: { type: Boolean, default: false },
-      anchor: { type: Object as PropType<HTMLElement | null | undefined> },
-      container: { type: Object as PropType<HTMLElement | undefined> },
-      placement: {
-        type: String as PropType<"bottom-start" | "bottom-end">,
-        required: true,
-      },
-      overlayClass: { type: String },
-      overlayStyle: { type: Object as PropType<CSSProperties> },
-      afterOpen: { type: Function as PropType<() => void> },
-    },
+    props: [
+      "open",
+      "anchor",
+      "container",
+      "placement",
+      "overlayClass",
+      "overlayStyle",
+      "afterOpen",
+    ],
   }
 );
 

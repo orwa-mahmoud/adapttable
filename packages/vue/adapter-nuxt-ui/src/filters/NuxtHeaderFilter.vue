@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="TRow">
 import {
+  funnelGlyph,
   HeaderFilterChrome,
   type HeaderFilterChromeSlots,
   type HeaderFilterOptions,
@@ -34,18 +35,7 @@ const controls: HeaderFilterChromeSlots<TRow> = {
           onClick: control.onClick,
         }),
       },
-      () =>
-        h(
-          "svg",
-          { viewBox: "0 0 24 24", width: 16, height: 16, "aria-hidden": true },
-          [
-            h("path", {
-              d: "M3 4h18l-7 8v7l-4 2v-9z",
-              fill: "none",
-              stroke: "currentColor",
-            }),
-          ]
-        )
+      () => funnelGlyph({ width: 16, height: 16, "aria-hidden": true }, {})
     ),
   Field: (control) => h(NuxtFilterField<TRow>, { ...control }),
   Popover: (surface) =>

@@ -19,14 +19,15 @@ import { renderToString } from "vue/server-renderer";
 
 import { composeElementRefs, mergeVueAttrs, toVueAttrs } from "../src/attrs";
 import { type ColumnDef, renderCell } from "../src/columnDef";
+import { cards } from "../src/features/cards";
 import { selection } from "../src/features/headlessFactories";
 import { rowPinning } from "../src/features/rowPinning";
 import type { ComposedFeature } from "../src/features/tableFeature";
 import { createFeatureState } from "../src/featureState";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
 import { rowPinningModelKey } from "../src/layout/modelChannels";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
 import {
@@ -100,9 +101,8 @@ describe("shared Vue shell", () => {
           data,
           columns,
           rowKey: (row) => row.id,
-          urlSync: false,
           forceMobile: mobile,
-          features: [selection()],
+          features: [cards(), selection()],
           defaults: { limit: 1 },
           paginationMode: "paged",
           searchDebounceMs: 0,
@@ -158,7 +158,6 @@ describe("shared Vue shell", () => {
         data,
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         features: pinsFirst.value ? [pins, chosen] : [chosen, pins],
       };
     });
@@ -193,7 +192,6 @@ describe("shared Vue shell", () => {
       data,
       columns,
       rowKey: (row) => row.id,
-      urlSync: false,
       features: [selection({ selectedIds, onSelectionChange })],
     }));
     fixture.shell.selection.value?.toggle("a");
@@ -202,6 +200,49 @@ describe("shared Vue shell", () => {
     selectedIds.value = ["g"];
     await nextTick();
     expect(fixture.element.querySelector("input:checked")).not.toBeNull();
+    fixture.unmount();
+  });
+  it("selects rows from the moment a selecting feature is composed", async () => {
+    const onSelectionChange = vi.fn();
+    const features = shallowRef<readonly ComposedFeature<Row>[]>([]);
+    const fixture = mount(() => ({
+      data,
+      columns,
+      rowKey: (row) => row.id,
+      features: features.value,
+    }));
+    const { shell, element } = fixture;
+    expect(shell.selection.value).toBeUndefined();
+    expect(element.querySelector("input")).toBeNull();
+    features.value = [
+      selection({ defaultSelectedIds: ["g"], onSelectionChange }),
+    ];
+    await nextTick();
+    expect(element.querySelectorAll("tbody input:checked")).toHaveLength(1);
+    element.querySelector<HTMLInputElement>("tbody input")?.click();
+    expect(onSelectionChange).toHaveBeenCalledExactlyOnceWith(["g", "a"]);
+    fixture.unmount();
+    shell.selection.value?.toggle("a");
+    expect(onSelectionChange).toHaveBeenCalledOnce();
+  });
+  it("finds what was selected when the feature is taken out and put back", async () => {
+    const features = shallowRef<readonly ComposedFeature<Row>[]>([selection()]);
+    const fixture = mount(() => ({
+      data,
+      columns,
+      rowKey: (row) => row.id,
+      features: features.value,
+    }));
+    const { shell } = fixture;
+    shell.selection.value?.toggle("g");
+    features.value = [];
+    await nextTick();
+    expect(shell.selection.value).toBeUndefined();
+    features.value = [selection()];
+    await nextTick();
+    expect([...(shell.selection.value?.selectedIds.value ?? [])]).toEqual([
+      "g",
+    ]);
     fixture.unmount();
   });
   it("keeps unchanged feature scopes on new arrays, reordered declarations and slot changes", async () => {
@@ -228,7 +269,6 @@ describe("shared Vue shell", () => {
       data,
       columns,
       rowKey: (row) => row.id,
-      urlSync: false,
       features,
     }));
     features.value = [
@@ -269,7 +309,6 @@ describe("shared Vue shell", () => {
       data,
       columns,
       rowKey: (row) => row.id,
-      urlSync: false,
       features,
     }));
     // A changed dependency is the explicit replacement.
@@ -300,7 +339,6 @@ describe("shared Vue shell", () => {
                 data: [{ id: name, name, score: 1 }],
                 columns,
                 rowKey: (row) => row.id,
-                urlSync: false,
                 features: [
                   {
                     id: "observe",

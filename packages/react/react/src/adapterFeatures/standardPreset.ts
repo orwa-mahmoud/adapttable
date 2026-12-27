@@ -1,7 +1,11 @@
 import { type BulkAction, type FilterDef } from "@adapttable/core";
-import { standardFeatureList } from "@adapttable/core/binding";
+import {
+  standardFeatureList,
+  type UrlStateOptions,
+} from "@adapttable/core/binding";
 
 import type {
+  RowTypedFactory,
   StaticTableFeature,
   TableFeature,
 } from "../features/tableFeature";
@@ -31,6 +35,11 @@ export interface StandardFeatureOptions<TRow> {
    * Ctrl/Cmd+F inside the table and from a `?find=` link.
    */
   readonly findButton?: boolean;
+  /**
+   * The key and the adapter of the view in the address. `false` keeps the view
+   * in memory.
+   */
+  readonly urlState?: UrlStateOptions | false;
 }
 
 /**
@@ -42,6 +51,12 @@ export interface StandardFeatureOptions<TRow> {
  * @public
  */
 export interface AdapterStandardFeatureFactories {
+  /** Rows as cards on a phone. */
+  readonly cards: () => StaticTableFeature;
+  /** The search field. */
+  readonly search: () => StaticTableFeature;
+  /** The view kept in the address. */
+  readonly urlState: (options?: UrlStateOptions) => StaticTableFeature;
   /** Columns menu. */
   readonly columnMenu: () => StaticTableFeature;
   /** Controlled density chooser. */
@@ -97,8 +112,8 @@ export interface StandardFeaturesFactory {
  */
 export function createAdapterStandardFeatures(
   factories: AdapterStandardFeatureFactories
-): StandardFeaturesFactory {
-  return <TRow>(
+): RowTypedFactory<StandardFeaturesFactory> {
+  const standardFeatures: StandardFeaturesFactory = <TRow>(
     options: StandardFeatureOptions<TRow> = {}
   ): TableFeature<TRow>[] =>
     standardFeatureList<
@@ -107,4 +122,5 @@ export function createAdapterStandardFeatures(
       FilterDef<TRow>,
       UseSavedViewsOptions
     >(factories, options);
+  return standardFeatures as RowTypedFactory<StandardFeaturesFactory>;
 }

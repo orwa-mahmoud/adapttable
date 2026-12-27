@@ -53,7 +53,7 @@ describe("enabledKeys", () => {
       "columns.describe",
       "view.describe",
       "view.setPage",
-      "view.setSort",
+      "view.setSortLevels",
       "view.setSearch",
       "rows.read",
       "rows.resolve",
@@ -248,7 +248,7 @@ describe("createAgentSession", () => {
       setPage: vi.fn(),
       setLimit: vi.fn(),
       setSearch: vi.fn(),
-      setSort: vi.fn(),
+      setSortLevels: vi.fn(),
     };
     let revision = 1;
     const session = createAgentSession({
@@ -274,24 +274,28 @@ describe("createAgentSession", () => {
     expect(search.ok).toBe(true);
     expect(apply.setSearch).toHaveBeenCalledWith("hopper");
     const sort = await session.execute(
-      "view.setSort",
-      { key: "name", dir: "desc" },
+      "view.setSortLevels",
+      { levels: [{ key: "name", dir: "desc" }] },
       2,
       "o1"
     );
-    expect(apply.setSort).toHaveBeenCalledWith("name", "desc");
+    expect(apply.setSortLevels).toHaveBeenCalledWith([
+      { key: "name", dir: "desc" },
+    ]);
     expect(sort.ok).toBe(true);
     // `column` is read as `key`. Named against a column this table actually
     // has: the alias is the subject, and a sort by a column nobody published
     // is refused on its own terms.
     const aliased = await session.execute(
-      "view.setSort",
+      "view.setSortLevels",
       { column: "name", dir: "asc" },
       2,
       "o-column"
     );
     expect(aliased.ok).toBe(true);
-    expect(apply.setSort).toHaveBeenCalledWith("name", "asc");
+    expect(apply.setSortLevels).toHaveBeenCalledWith([
+      { key: "name", dir: "asc" },
+    ]);
     const columns = await session.execute("columns.describe", {}, 2, "c1");
     expect(columns.result).toEqual({
       columns: observation().columns,
@@ -746,14 +750,14 @@ describe("createAgentSession", () => {
     expect(apply.setAggregations).not.toHaveBeenCalled();
   });
 
-  it("clears sort when the key is null", async () => {
-    const apply = { setSort: vi.fn() };
+  it("clears the sort for an empty list", async () => {
+    const apply = { setSortLevels: vi.fn() };
     const session = createAgentSession({
       observe: () => observation(),
       apply,
     });
-    await session.execute("view.setSort", { key: null }, 1, "clear");
-    expect(apply.setSort).toHaveBeenCalledWith(undefined, undefined);
+    await session.execute("view.setSortLevels", { levels: [] }, 1, "clear");
+    expect(apply.setSortLevels).toHaveBeenCalledWith([]);
   });
 
   it("records apply-failed when the host hook throws", async () => {

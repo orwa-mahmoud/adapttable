@@ -1,57 +1,129 @@
-/* The kit keeps its card and controls; the field body responds to its own width. */
-.adapt-material-mobile .adapt-card-fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-  gap: 0.75rem;
-  margin-block: 0.75rem;
+/* A row card is Material's outlined card: the controls and the title on one
+   line, then one field to a line, then the actions behind a divider. */
+.adapt-material-mobile .adapt-material-card {
   min-inline-size: 0;
 }
-.adapt-material-mobile .adapt-card-fields > [data-adapttable-part="card-row"] {
+.adapt-material-mobile .adapt-material-card-selected {
+  --mat-card-outlined-outline-color: var(--mat-sys-primary, #6750a4);
+  --mat-card-outlined-outline-width: 2px;
+}
+.adapt-material-mobile .adapt-material-card-header {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.25rem;
+  align-items: center;
+  gap: 8px;
   min-inline-size: 0;
-  padding: 0.625rem;
-  border: 0;
-  border-radius: 0.375rem;
-  background: var(
-    --mat-sys-surface-container-low,
-    color-mix(in srgb, currentColor 4%, transparent)
-  );
-  overflow-wrap: anywhere;
+  padding: 8px 16px 0;
 }
-.adapt-material-mobile .adapt-card-fields > [data-card-identity] {
-  padding: 0;
-  background: transparent;
-  font-size: 1rem;
-  font-weight: 600;
+.adapt-material-mobile .adapt-material-card-header:empty {
+  display: none;
 }
-.adapt-material-mobile .adapt-card-fields [data-adapttable-part="card-label"] {
-  flex: none;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  font-weight: 500;
-}
-.adapt-material-mobile .adapt-card-fields [data-adapttable-part="card-value"] {
-  display: block;
-  flex: none;
+.adapt-material-mobile .adapt-material-card-title {
+  flex: 1 1 auto;
   min-inline-size: 0;
   margin: 0;
+  --mat-card-title-text-size: var(--mat-sys-title-medium-size, 16px);
+  --mat-card-title-text-line-height: var(
+    --mat-sys-title-medium-line-height,
+    24px
+  );
+  --mat-card-title-text-weight: var(--mat-sys-title-medium-weight, 500);
+}
+/* The detail toggle closes the header line. */
+.adapt-material-mobile
+  .adapt-material-card-header
+  adapt-expand-toggle
+  > button {
+  order: 1;
+  margin-inline-start: auto;
+}
+.adapt-material-mobile .adapt-material-card-body {
+  flex: 1 1 auto;
+  padding-block: 12px;
+}
+.adapt-material-mobile .adapt-material-card-footer {
+  flex-wrap: wrap;
+  gap: 8px;
+  min-block-size: 0;
+  padding: 8px 16px;
+  border-block-start: 1px solid var(--adapt-material-line);
+}
+.adapt-material-mobile .adapt-material-card-footer:empty {
+  display: none;
+}
+.adapt-material-mobile
+  .adapt-material-card
+  [data-adapttable-part="card-detail"] {
+  padding: 0 16px 16px;
+}
+
+/* Fields, in a card and in the summary: the label beside its value. */
+.adapt-material-mobile .adapt-card-fields {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.adapt-material-mobile [data-adapttable-part="card-row"] {
+  display: grid;
+  grid-template-columns: minmax(6rem, 2fr) minmax(0, 3fr);
+  column-gap: 12px;
+  align-items: baseline;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.adapt-material-mobile [data-adapttable-part="summary-card"] {
+  padding: 16px;
+}
+.adapt-material-mobile
+  [data-adapttable-part="summary-card"]
+  > [data-adapttable-part="card-row"]
+  + [data-adapttable-part="card-row"] {
+  margin-block-start: 8px;
+}
+.adapt-material-mobile [data-adapttable-part="card-row"][data-card-identity] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.adapt-material-mobile [data-adapttable-part="card-label"] {
+  color: var(--mat-sys-on-surface-variant, #49454f);
+  font-size: var(--mat-sys-body-small-size, 12px);
+  line-height: var(--mat-sys-body-small-line-height, 16px);
+}
+.adapt-material-mobile [data-adapttable-part="card-value"] {
+  display: block;
+  min-inline-size: 0;
+  margin: 0;
+  font-size: var(--mat-sys-body-medium-size, 14px);
+  line-height: var(--mat-sys-body-medium-line-height, 20px);
   text-align: start;
   white-space: normal;
   overflow-wrap: anywhere;
 }
+.adapt-material-mobile
+  .adapt-material-card-title
+  [data-adapttable-part="card-value"] {
+  font: inherit;
+}
 .adapt-material-mobile [data-adapttable-part="card-actions"] {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-block-start: 0.75rem;
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid
-    color-mix(in srgb, currentColor 15%, transparent);
+  gap: 8px;
+  margin-inline-start: auto;
 }
-.adapt-material-mobile [data-adapttable-part="card"][data-selected] {
-  outline: 2px solid var(--mat-sys-primary, currentColor);
-  outline-offset: -2px;
+/* Compact density halves the gaps between fields. */
+[data-density="compact"] .adapt-material-mobile .adapt-card-fields {
+  gap: 4px;
+}
+[data-density="compact"]
+  .adapt-material-mobile
+  [data-adapttable-part="card-row"] {
+  column-gap: 6px;
+}
+/* In a card the tree's chevron takes a whole fingertip, unless a class of the
+   host's sizes it. */
+:where(
+  .adapt-material-mobile
+    [data-adapttable-part="card"]
+    [data-adapttable-part="tree-toggle"]
+) {
+  min-width: 44px;
+  min-height: 44px;
 }

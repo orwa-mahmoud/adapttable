@@ -35,6 +35,7 @@ describe("@adapttable/core/conformance", () => {
         "CONFORMANCE_COLUMNS",
         "CONFORMANCE_ROWS",
         "featureLifecycleConformanceTests",
+        "savedViewConformanceTests",
         "tableConformanceTests",
       ]
     );

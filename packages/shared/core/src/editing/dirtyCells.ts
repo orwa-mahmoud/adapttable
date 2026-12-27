@@ -15,7 +15,12 @@
  */
 import type { RowRekeyMoves } from "../state/rowRekeys";
 import type { TableStore } from "../state/tableStore";
-import { cellIdentity, cellKeysByRow, rekeyCellSet } from "./cellIdentity";
+import {
+  cellIdentity,
+  cellKeysByRow,
+  cellKeysOfRows,
+  rekeyCellSet,
+} from "./cellIdentity";
 import { stateCell } from "./storePlumbing";
 
 /**
@@ -87,7 +92,7 @@ export interface DirtyCellStore {
   readonly confirmRow: (rowId: string) => void;
   /** Clear everything. */
   readonly confirmAll: () => void;
-  /** Move each rekeyed row's marks to its new id. */
+  /** Move each rekeyed row's marks to its new id, and drop a removed row's. */
   readonly rekey: (moves: RowRekeyMoves) => void;
 }
 
@@ -131,7 +136,14 @@ export function createDirtyCellStore(
     },
     rekey(moves) {
       const { cells } = state.get();
-      const next = rekeyCellSet(cells, moves.ids);
+      const gone = cellKeysOfRows(cells, moves.removed);
+      let kept = cells;
+      if (gone.length > 0) {
+        const left = new Set(cells);
+        for (const key of gone) left.delete(key);
+        kept = left;
+      }
+      const next = rekeyCellSet(kept, moves.ids);
       if (next !== cells) write(next);
     },
     mark(rowId, columnKey) {

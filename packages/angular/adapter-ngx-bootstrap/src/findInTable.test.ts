@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Find in table for the unstyled Angular kit: the bar, the marks, and the
  * toolbar button.
@@ -39,7 +40,6 @@ const COLUMNS: ColumnDef<Row>[] = [
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="features"
     />

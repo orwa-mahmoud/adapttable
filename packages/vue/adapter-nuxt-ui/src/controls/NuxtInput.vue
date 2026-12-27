@@ -63,6 +63,8 @@ function update(value: unknown): void {
     :ui="{ base: className }"
     @update:model-value="update"
   >
-    <template v-if="$slots.leading" #leading><slot name="leading" /></template>
+    <template v-if="$slots.leading" #leading="leading"
+      ><slot name="leading" v-bind="leading"
+    /></template>
   </UInput>
 </template>

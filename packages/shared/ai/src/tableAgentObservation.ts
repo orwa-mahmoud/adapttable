@@ -2,9 +2,15 @@
  * What a binding's table runtime looks like to an agent: options, columns, the
  * observation, its pagination and its aggregation inputs.
  */
-import { type ActionAiOptions, pageSizeOptions } from "@adapttable/core";
+import {
+  type ActionAiOptions,
+  getPath,
+  pageSizeOptions,
+} from "@adapttable/core";
 import {
   deriveRuntimeOperations,
+  isRecord,
+  showsNothing,
   type TableRuntime,
   type TableRuntimeView,
 } from "@adapttable/core/binding";
@@ -112,20 +118,86 @@ function mergeColumn(
   return { ...base, ...extra };
 }
 
+/**
+ * A row's cells as the agent reads them when no engine answers: the row's
+ * values, `null` for a cell that the column leaves empty.
+ */
 export function cellRecord(
   row: unknown,
   columns: readonly AgentColumn[],
-  wanted?: readonly string[]
+  wanted?: readonly string[],
+  hidden: (id: string, row: unknown) => boolean = () => false
 ): Record<string, unknown> {
-  const record =
-    row && typeof row === "object" ? (row as Record<string, unknown>) : {};
   const cells: Record<string, unknown> = {};
   for (const column of columns) {
     if (!column.readable) continue;
     if (wanted && !wanted.includes(column.id)) continue;
-    cells[column.id] = record[column.id];
+    cells[column.id] = hidden(column.id, row)
+      ? null
+      : heldValue(row, column.id);
   }
   return cells;
+}
+
+/** What a row holds for a column: at the key itself, else at its path. */
+export function heldValue(row: unknown, column: string): unknown {
+  if (!isRecord(row)) return undefined;
+  return Object.hasOwn(row, column) ? row[column] : getPath(row, column);
+}
+
+/** Whether the table's own column leaves this row's cell empty. */
+export function cellHides(
+  runtime: TableRuntime
+): (id: string, row: unknown) => boolean {
+  const columns = runtime.view()?.groupingState?.columns ?? [];
+  const byKey = new Map(columns.map((column) => [column.key, column]));
+  return (id, row) => {
+    const column = byKey.get(id);
+    return column !== undefined && showsNothing(column, row);
+  };
+}
+
+/** What the mapping from row keys to selection ids reads of a table. */
+type SelectedView = Pick<
+  TableRuntimeView,
+  "rows" | "getRowId" | "selection" | "neutralTable"
+>;
+
+/** Finds a row by key: any row of a table's engine, else a row on the page. */
+function rowReader(view: SelectedView): (rowKey: string) => unknown {
+  const page = new Map(view.rows.map((row) => [view.getRowId(row), row]));
+  return (rowKey) => view.neutralTable?.rowByKey(rowKey) ?? page.get(rowKey);
+}
+
+/**
+ * The ids the table's selection knows these rows by. An agent names a row by
+ * its key; a table with `selection({ getId })` selects by an id of the host's
+ * own. A key with no row at hand passes as it is.
+ */
+export function selectionIdsOf(
+  view: SelectedView | undefined,
+  rowKeys: readonly string[]
+): readonly string[] {
+  const selection = view?.selection;
+  if (!view || !selection?.getId) return rowKeys;
+  const rowOf = rowReader(view);
+  return rowKeys.map((key) => {
+    const row = rowOf(key);
+    return row === undefined ? key : (selection.getId?.(row) ?? key);
+  });
+}
+
+/**
+ * The first of these keys that cannot be selected: the table selects by an id
+ * of the host's own, and the row that would tell it is not at hand.
+ */
+export function unselectableRowKey(
+  view: SelectedView | undefined,
+  rowKeys: readonly string[]
+): string | undefined {
+  if (!view?.selection?.getId) return undefined;
+  const rowOf = rowReader(view);
+  return rowKeys.find((key) => rowOf(key) === undefined);
 }
 
 export function findRow(runtime: TableRuntime, rowKey: string): unknown {
@@ -217,8 +289,7 @@ export function observationFromRuntime(
             page: query.page,
             limit: query.limit,
             search: query.search,
-            sortBy: query.sortBy,
-            sortDir: query.sortDir,
+            sortLevels: query.sortLevels,
             pinnedColumns: view?.pinning?.columns,
             pinnedRows: view?.pinning?.rows,
             hiddenColumns: view?.columnLayout?.hidden,
@@ -269,8 +340,7 @@ export function observationFromRuntime(
     policy: observationPolicy(options),
     view: {
       search: query?.search ?? "",
-      ...(query?.sortBy === undefined ? {} : { sortBy: query.sortBy }),
-      ...(query?.sortDir === undefined ? {} : { sortDir: query.sortDir }),
+      ...(query?.sortLevels?.length ? { sortLevels: query.sortLevels } : {}),
       ...(view?.groupingState?.groupBy.length
         ? { groupBy: view.groupingState.groupBy }
         : {}),

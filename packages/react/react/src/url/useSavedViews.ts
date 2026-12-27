@@ -6,11 +6,12 @@
  * to the controller, and connects it after mount — so the list hydrates in an
  * effect and the server's first render matches the client's.
  */
+
 import { type SavedViewsControllerOptions } from "@adapttable/core";
 import {
   createSavedViewsController,
   safeLocalStorage,
-  type UseSavedViewsResult,
+  type UseSavedViewsResult as NeutralSavedViewsResult,
 } from "@adapttable/core/binding";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
@@ -22,7 +23,20 @@ export {
   type SavedViewsStore,
   type SavedViewVisibility,
 } from "@adapttable/core";
-export type { UseSavedViewsResult } from "@adapttable/core/binding";
+
+/**
+ * What `useSavedViews` returns.
+ *
+ * @public
+ */
+export interface UseSavedViewsResult extends NeutralSavedViewsResult {
+  /**
+   * Why the last change was not kept, or the list did not load: what the store
+   * rejected with, or what the browser's storage threw. Absent after the next
+   * change or load that succeeds.
+   */
+  readonly error?: unknown;
+}
 
 /**
  * Options for `useSavedViews`.
@@ -84,6 +98,7 @@ export function useSavedViews(
       move: controller.move,
       setDefault: controller.setDefault,
       defaultView: snapshot.defaultView,
+      error: snapshot.error,
       reload: controller.reload,
     }),
     [controller, snapshot]

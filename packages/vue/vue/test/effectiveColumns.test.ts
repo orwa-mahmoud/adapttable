@@ -8,13 +8,13 @@ import { createApp, effectScope, h, nextTick, shallowRef, toValue } from "vue";
 
 import type { ColumnDef } from "../src/columnDef";
 import { useColumnLayout } from "../src/columns/columnLayout";
-import {
-  DesktopTableChrome,
-  MobileCardsChrome,
-} from "../src/layout/tableChrome";
+import { cards } from "../src/features/cards";
+import { columnLayout } from "../src/features/headlessFactories";
+import { useDataTable } from "../src/headlessDataTable";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
+import { DesktopTableChrome } from "../src/layout/tableChrome";
 import { useDesktopTableModel } from "../src/layout/tableModels";
 import { useFrontendData } from "../src/source/useFrontendData";
-import { useDataTable } from "../src/useDataTable";
 import { useDataTableShell } from "../src/useDataTableShell";
 
 interface Row {
@@ -126,7 +126,7 @@ it.each<Direction>(["ltr", "rtl"])(
     expect(table.headerCellAttrs(table.columns.value[0]!)).toMatchObject({
       style: {
         width: "250px",
-        minWidth: "80px",
+        minWidth: "250px",
         maxWidth: "400px",
         insetInlineStart: 0,
       },
@@ -242,10 +242,10 @@ it("renders live shared geometry and accessible names when switching desktop and
         tableLabel: label,
         columnWidths: widths,
         dir: "rtl",
-        urlSync: false,
         paginationMode: "paged",
         defaults: { limit: 1 },
         defaultColumnLayout: { pinned: { a: "start", b: "start" } },
+        features: [cards(), columnLayout()],
       });
       const slots = { SortButton: () => null, SelectionCheckbox: () => null };
       return () =>
@@ -275,11 +275,11 @@ it("renders live shared geometry and accessible names when switching desktop and
   expect(element.querySelector("table")!.style.minWidth).toBe("100px");
   forceMobile.value = true;
   await nextTick();
-  const cards = element.querySelector('[role="list"]')!;
-  expect(cards.getAttribute("aria-label")).toBe("People table");
-  expect(cards.getAttribute("dir")).toBe("rtl");
-  expect(cards.hasAttribute("aria-rowcount")).toBe(false);
-  expect(cards.hasAttribute("aria-colcount")).toBe(false);
+  const list = element.querySelector('[role="list"]')!;
+  expect(list.getAttribute("aria-label")).toBe("People table");
+  expect(list.getAttribute("dir")).toBe("rtl");
+  expect(list.hasAttribute("aria-rowcount")).toBe(false);
+  expect(list.hasAttribute("aria-colcount")).toBe(false);
   expect(element.querySelectorAll("dd")).toHaveLength(2);
   for (const cell of element.querySelectorAll("dd")) {
     expect(cell.hasAttribute("role")).toBe(false);
@@ -287,7 +287,7 @@ it("renders live shared geometry and accessible names when switching desktop and
   }
   label.value = "Updated people";
   await nextTick();
-  expect(cards.getAttribute("aria-label")).toBe("Updated people");
+  expect(list.getAttribute("aria-label")).toBe("Updated people");
   forceMobile.value = false;
   await nextTick();
   expect(element.querySelector("table")!.getAttribute("aria-label")).toBe(

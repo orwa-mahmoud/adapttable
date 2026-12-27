@@ -29,9 +29,19 @@ function loadingLineWidth(column: number, total: number): string {
   selector: "adapt-table-skeleton",
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
+    [data-adapttable-part="loading-table"] {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+    }
+    :where([data-adapttable-part="loading-header-cell"]),
+    :where([data-adapttable-part="loading-cell"]) {
+      padding: 12px 16px;
+    }
     [data-adapttable-part="loading-cards"] {
       display: grid;
       gap: 12px;
+      padding: 12px;
     }
     [data-adapttable-part="loading-card"] {
       display: grid;
@@ -51,18 +61,20 @@ function loadingLineWidth(column: number, total: number): string {
     <div aria-busy="true" aria-live="polite" data-adapttable-part="loading">
       @if (variant() === "table") {
         <table data-adapttable-part="loading-table">
-          <thead>
-            <tr data-adapttable-part="loading-header-row">
-              @for (column of columnKeys(); track column) {
-                <th data-adapttable-part="loading-header-cell">
-                  <span
-                    data-adapttable-part="loading-line"
-                    [style.width]="lineWidth(column)"
-                  ></span>
-                </th>
-              }
-            </tr>
-          </thead>
+          @if (hasHeader()) {
+            <thead>
+              <tr data-adapttable-part="loading-header-row">
+                @for (column of columnKeys(); track column) {
+                  <th data-adapttable-part="loading-header-cell">
+                    <span
+                      data-adapttable-part="loading-line"
+                      [style.width]="lineWidth(column)"
+                    ></span>
+                  </th>
+                }
+              </tr>
+            </thead>
+          }
           <tbody>
             @for (row of rowKeys(); track row) {
               <tr data-adapttable-part="loading-row">
@@ -108,6 +120,8 @@ export class AdaptTableSkeleton {
   readonly variant = input.required<"table" | "cards">();
   /** Labels, for the visually hidden loading sentence. */
   readonly labels = input.required<Required<TableLabels>>();
+  /** Whether the skeleton draws a header row; not under the table's own. */
+  readonly hasHeader = input(true);
   /** Whether the actions column is drawn, so the skeleton matches it. */
   readonly hasActions = input(false);
 

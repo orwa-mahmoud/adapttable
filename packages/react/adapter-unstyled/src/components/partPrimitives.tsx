@@ -1,7 +1,8 @@
 /**
  * Native controls whose whole look is the host's classes: each element
  * carries its part and the class of that part's `classNames` key, and adds
- * no inline style of its own. The binding's menus and pager draw with them.
+ * no look of its own, only the least size of a saved view's delete button.
+ * The binding's menus and pager draw with them.
  */
 import {
   type KitButtonProps,
@@ -23,34 +24,34 @@ import { usePortalContainer } from "./portalContainer";
 const NO_WRAP: CSSProperties = { flexShrink: 0, whiteSpace: "nowrap" };
 
 /** A native button with its part's class; the trigger keeps one line. */
-export const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function Button(
-    {
-      elementRef,
-      variant: _variant,
-      tone: _tone,
-      fullWidth: _fullWidth,
-      justify: _justify,
-      busy: _busy,
-      style: _style,
-      type = "button",
-      ...rest
-    },
-    ref
-  ) {
-    "use no memo";
-    const part = rest["data-adapttable-part"];
-    return (
-      <button
-        ref={mergeRefs(ref, elementRef)}
-        type={type}
-        className={useClassOfPart(part)}
-        style={part === "column-menu-button" ? NO_WRAP : undefined}
-        {...rest}
-      />
-    );
-  }
-);
+export const Button = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function Button(
+  {
+    elementRef,
+    variant: _variant,
+    tone: _tone,
+    fullWidth: _fullWidth,
+    justify: _justify,
+    busy: _busy,
+    style: _style,
+    type = "button",
+    ...rest
+  },
+  ref
+) {
+  const part = rest["data-adapttable-part"];
+  return (
+    <button
+      ref={mergeRefs(ref, elementRef)}
+      type={type}
+      className={useClassOfPart(part)}
+      style={part === "column-menu-button" ? NO_WRAP : undefined}
+      {...rest}
+    />
+  );
+});
 
 /** A native glyph button; the grip is a handle, not a button. */
 export function IconButton({
@@ -60,12 +61,11 @@ export function IconButton({
   fullWidth: _fullWidth,
   justify: _justify,
   busy: _busy,
-  style: _style,
+  style,
   disabled,
   type = "button",
   ...rest
 }: Readonly<KitIconButtonProps>) {
-  "use no memo";
   const part = rest["data-adapttable-part"];
   const className = useClassOfPart(part);
   if (part === "column-menu-grip") {
@@ -82,6 +82,7 @@ export function IconButton({
       ref={elementRef}
       type={type}
       className={className}
+      style={part === "views-delete" ? style : undefined}
       disabled={disabled}
       {...rest}
     />
@@ -96,7 +97,6 @@ export function Text({
   style: _style,
   ...rest
 }: Readonly<KitTextProps>) {
-  "use no memo";
   const part = rest["data-adapttable-part"];
   const className = useClassOfPart(part);
   const header = useClassOfPart("column-menu-header");
@@ -120,7 +120,6 @@ export function TextInput({
   style: _style,
   ...rest
 }: Readonly<KitTextInputProps>) {
-  "use no memo";
   return (
     <input
       ref={elementRef}
@@ -138,7 +137,6 @@ export interface PartAttribute {
 }
 
 export function Divider({ style: _style, ...data }: Readonly<KitDividerProps>) {
-  "use no memo";
   return (
     <hr className={useClassOfPart(data["data-adapttable-part"])} {...data} />
   );
@@ -157,7 +155,6 @@ export function RenameField({
   onBlur,
   onKeyDown,
 }: Readonly<KitRenameFieldProps>): ReactElement {
-  "use no memo";
   const classOf = usePartClass();
   return (
     <>
@@ -215,7 +212,6 @@ export function anchoredPopover(
     dir,
     "aria-label": label,
   }) {
-    "use no memo";
     const classOf = usePartClass();
     const portalContainer = usePortalContainer();
     const { rootRef, triggerRef, panelRef } = useAnchoredPanel(open, () =>
@@ -239,6 +235,8 @@ export function anchoredPopover(
           createPortal(
             <Panel
               ref={panelRef}
+              tabIndex={-1}
+              role={part === undefined ? "dialog" : undefined}
               dir={dir}
               aria-label={label}
               data-adapttable-part={part}

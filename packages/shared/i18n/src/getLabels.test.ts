@@ -151,6 +151,25 @@ const INTERPOLATION_CASES: Record<
   string,
   { call: (fn: AnyLabelFn) => string; expects: readonly string[] }
 > = {
+  columnMoved: {
+    call: (fn) =>
+      (
+        fn as (move: {
+          column: string;
+          position: number;
+          total: number;
+        }) => string
+      )({ column: "COLUMN_X", position: 42, total: 77 }),
+    expects: ["COLUMN_X", "42", "77"],
+  },
+  columnResized: {
+    call: (fn) =>
+      (fn as (change: { column: string; width: number }) => string)({
+        column: "COLUMN_X",
+        width: 42,
+      }),
+    expects: ["COLUMN_X", "42"],
+  },
   /**
    * The badge turns a status token into the reader's language, so the token
    * must NOT survive into the output — the opposite of every other case here.
@@ -436,6 +455,47 @@ it("every function label in every locale interpolates ALL its arguments", () => 
 });
 
 /**
+ * A language that inflects the noun after a number says "1 cell" and "5 cells"
+ * apart. One with more than two such forms puts the number after a noun that
+ * stays the same, so 2, 5 and 21 all read right.
+ */
+describe("counted labels", () => {
+  type Labels = (typeof locales)[keyof typeof locales];
+  const COUNTED = [
+    "gridRangeCopied",
+    "gridRangePasted",
+    "gridRangeFilled",
+    "editUndone",
+    "editRedone",
+    "moreGroups",
+  ] as const satisfies readonly (keyof Labels)[];
+  const words = (text: string, count: number) =>
+    text.replace(String(count), "#");
+
+  it.each(["en", "de", "es", "fr", "he", "it", "pt"] as const)(
+    "%s words one apart from many",
+    (tag) => {
+      for (const key of COUNTED) {
+        const label = locales[tag][key];
+        expect(words(label(1), 1), key).not.toBe(words(label(5), 5));
+        expect(words(label(2), 2), key).toBe(words(label(5), 5));
+      }
+    }
+  );
+
+  it.each(["ar", "cs", "pl", "ru"] as const)(
+    "%s keeps one wording for every number",
+    (tag) => {
+      for (const key of COUNTED) {
+        const label = locales[tag][key];
+        for (const count of [1, 2, 21])
+          expect(words(label(count), count), key).toBe(words(label(5), 5));
+      }
+    }
+  );
+});
+
+/**
  * The sort announcement is the one label whose meaning lives in a branch, so a
  * translation that drops the ternary still compiles, still interpolates the
  * column, and quietly tells every user the order is ascending.
@@ -705,6 +765,8 @@ it("every locale says why a turn stopped, without naming the machinery", () => {
       "interrupt-unsupported",
       "output-denied",
       "not-run",
+      "request-failed",
+      "undo-failed",
     ]) {
       const said = labels.assistantUnresolved(code);
       expect(said, `${tag}.${code}`).toBeTypeOf("string");

@@ -5,6 +5,7 @@
   --adapt-aria-ink: #202333;
   --adapt-aria-line: #d8dbe6;
   --adapt-aria-accent: #6540cb;
+  --adapt-aria-danger: #b3261e;
   --adapt-aria-space: 0.65rem 0.85rem;
   font:
     400 0.875rem/1.5 system-ui,
@@ -21,6 +22,7 @@
   --adapt-aria-ink: #f0edf8;
   --adapt-aria-line: #494b60;
   --adapt-aria-accent: #bca4ff;
+  --adapt-aria-danger: #ffb4ab;
 }
 .adapt-aria [data-density="compact"],
 .adapt-aria [data-density="compact"] .adapt-aria {
@@ -41,6 +43,9 @@
   min-inline-size: 0;
   max-inline-size: 100%;
 }
+.adapt-aria button[data-danger] {
+  color: var(--adapt-aria-danger);
+}
 .adapt-aria :is(button, summary, [role="combobox"], [role="option"]) {
   cursor: pointer;
 }
@@ -60,7 +65,8 @@
   outline-offset: 2px;
 }
 .adapt-aria
-  :is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"]) {
+  :is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"]),
+.adapt-aria [data-adapttable-part="column-menu-visibility"][data-active] {
   background: color-mix(
     in srgb,
     var(--adapt-aria-accent) 14%,
@@ -84,6 +90,7 @@
     [data-adapttable-part="footer"],
     [data-adapttable-part="toolbar-extras"],
     [data-adapttable-part="bulk-bar"],
+    [data-adapttable-part="select-all-banner"],
     [data-adapttable-part="search-field"],
     [data-adapttable-part="pager"]
   ) {
@@ -96,9 +103,12 @@
   padding: 0.75rem;
   border-block-end: 1px solid var(--adapt-aria-line);
 }
+.adapt-aria [data-adapttable-part="bulk-bar"] {
+  padding: 0.5rem 0.75rem;
+}
 .adapt-aria [data-adapttable-part="footer"] {
   justify-content: space-between;
-  margin-block-start: 0.8rem;
+  padding: 0.75rem;
 }
 .adapt-aria [data-adapttable-part="search-field"] {
   position: relative;
@@ -135,6 +145,10 @@
   overflow-wrap: anywhere;
   box-sizing: border-box;
 }
+/* The cells of a selected row show the row's own tint. */
+.adapt-aria tr[aria-selected="true"] > td {
+  background: inherit;
+}
 /* Comfortable cell padding plus the bordered icon button is 74px.
    React's expand column is about 65px, and the check stays at 72. */
 .adapt-aria
@@ -162,24 +176,42 @@
   vertical-align: middle;
   margin-inline-start: 0.3rem;
 }
-.adapt-aria [data-adapttable-part="cards"] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+/* A table with no rows says so in the middle, its clear button below. */
+.adapt-aria [data-adapttable-part="empty"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 0.75rem;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+.adapt-aria [data-adapttable-part="error"] {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+.adapt-aria [data-adapttable-part="error"] > p {
+  margin: 0;
+}
+.adapt-aria [data-adapttable-part="toolbar"]:empty {
+  display: none;
+}
+.adapt-aria [data-adapttable-part="cards"] {
+  gap: 0.75rem;
+  padding: 0.75rem;
 }
 .adapt-aria
-  :is([data-adapttable-part="card"], [data-adapttable-part="summary-card"]) {
+  :is(
+    [data-adapttable-part="card"],
+    [data-adapttable-part="summary-card"],
+    [data-adapttable-part="cards"] > [data-adapttable-part^="pinned-summary-"]
+  ) {
   min-inline-size: 0;
   background: var(--adapt-aria-surface);
   border: 1px solid var(--adapt-aria-line);
   border-radius: 0.6rem;
   padding: 0.8rem;
-}
-.adapt-aria [data-adapttable-part="card-row"] {
-  display: grid;
-  grid-template-columns: minmax(6rem, 1fr) minmax(0, 2fr);
-  gap: 0.5rem;
-  padding-block: 0.3rem;
 }
 .adapt-aria [data-adapttable-part="card-label"] {
   font-weight: 600;
@@ -203,6 +235,28 @@
   border-radius: 0.65rem;
   box-shadow: 0 10px 36px #0003;
   padding: 0.85rem;
+}
+/* The row menu: a column of quiet entries beside its trigger. */
+.adapt-aria .adapt-aria-menu {
+  min-inline-size: 10rem;
+  padding: 0.25rem;
+  background: var(--adapt-aria-surface);
+  color: var(--adapt-aria-ink);
+  border: 1px solid var(--adapt-aria-line);
+  border-radius: 0.65rem;
+  box-shadow: 0 10px 36px #0003;
+}
+.adapt-aria .adapt-aria-menu > button {
+  border-color: transparent;
+  text-align: start;
+}
+.adapt-aria summary[data-adapttable-part="row-actions-trigger"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  border-radius: 0.4rem;
 }
 .adapt-aria-popup {
   max-block-size: min(70vh, 32rem);
@@ -363,8 +417,50 @@
 }
 
 /* A pinned column's pin button fills with the accent colour. */
-.adapt-aria [data-adapttable-part="column-menu-pin"][aria-pressed="true"] {
+.adapt-aria [data-adapttable-part="column-menu-pin"][data-active] {
   border-color: var(--adapt-aria-accent);
   background: var(--adapt-aria-accent);
   color: var(--adapt-aria-surface);
+}
+
+/* The active filters: one line of chips that wraps, each with its own way out. */
+.adapt-aria [data-adapttable-part="chips"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  list-style: none;
+}
+.adapt-aria [data-adapttable-part="chip"]:not(:last-child) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  border: 1px solid var(--adapt-aria-line);
+  border-radius: 9999px;
+  padding-inline: 0.75rem 0.25rem;
+  background: var(--adapt-aria-muted);
+  overflow-wrap: anywhere;
+}
+.adapt-aria [data-adapttable-part="chip-remove"] {
+  flex: none;
+  min-inline-size: 1.75rem;
+  min-block-size: 1.75rem;
+}
+.adapt-aria
+  [data-adapttable-part="chip"]:not(:last-child)
+  > [data-adapttable-part="chip-remove"] {
+  border-color: transparent;
+  border-radius: 9999px;
+  padding: 0;
+  background: transparent;
+}
+@media (max-width: 767px) {
+  .adapt-aria [data-adapttable-part="chip-remove"] {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
 }

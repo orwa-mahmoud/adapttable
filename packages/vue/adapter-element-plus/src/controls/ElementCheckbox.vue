@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import {
-  scheduleTick,
-  useElementRef,
-  useScopeActivity,
+  type KitCheckboxProps,
+  useControlledCheckbox,
 } from "@adapttable/vue/adapter";
 import { type CheckboxInstance, ElCheckbox } from "element-plus";
-import { computed, shallowRef, watch } from "vue";
+import { computed, shallowRef } from "vue";
 
 defineOptions({ inheritAttrs: false });
 const {
@@ -15,18 +14,8 @@ const {
   labelVisible = false,
   inputRef = undefined,
   ...props
-} = defineProps<{
-  checked: boolean;
-  indeterminate?: boolean;
-  disabled?: boolean;
-  readonly?: boolean;
-  label: string;
-  labelVisible?: boolean;
-  inputRef?: (element: HTMLInputElement | null) => void;
-}>();
+} = defineProps<KitCheckboxProps>();
 const emit = defineEmits<{ change: [checked: boolean] }>();
-const active = useScopeActivity();
-let ownerGeneration = 0;
 const control = shallowRef<CheckboxInstance>();
 const input = computed((): HTMLInputElement | null => {
   const host: unknown = control.value?.$el;
@@ -42,48 +31,17 @@ const input = computed((): HTMLInputElement | null => {
     );
   return field;
 });
-useElementRef(
-  () => input.value,
-  () => inputRef
+const { requestChange } = useControlledCheckbox(
+  input,
+  () => ({
+    checked: props.checked,
+    indeterminate,
+    disabled,
+    readonly,
+    inputRef,
+  }),
+  (checked) => emit("change", checked)
 );
-function reconcile(
-  field = input.value,
-  owner = inputRef,
-  generation = ownerGeneration
-): void {
-  // A replacement control or activity session owns its own reconciliation.
-  scheduleTick(() => {
-    if (
-      !field ||
-      !active.value ||
-      generation !== ownerGeneration ||
-      input.value !== field ||
-      inputRef !== owner ||
-      !field.isConnected
-    )
-      return;
-    field.checked = props.checked;
-    field.indeterminate = indeterminate;
-  });
-}
-watch(
-  [active, input, () => inputRef],
-  () => {
-    ownerGeneration += 1;
-    if (active.value) reconcile();
-  },
-  { flush: "sync" }
-);
-function requestChange(value: unknown): void {
-  if (!active.value || disabled || readonly || typeof value !== "boolean")
-    return;
-  const field = input.value;
-  const owner = inputRef;
-  const generation = ownerGeneration;
-  emit("change", value);
-  // Let native activation finish before reconciling the controlled state.
-  reconcile(field, owner, generation);
-}
 defineExpose({ input, focus: () => input.value?.focus() });
 </script>
 

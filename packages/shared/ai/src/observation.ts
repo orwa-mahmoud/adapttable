@@ -15,6 +15,7 @@
  */
 import type {
   ApprovalPresentation,
+  SortLevel,
   TableSourceCapabilities,
 } from "@adapttable/core";
 
@@ -48,8 +49,8 @@ export type RuntimeOperations = Readonly<Record<string, boolean>>;
 /** The view state a binding reads off its own runtime. @public */
 export interface ObservedView {
   readonly search?: string;
-  readonly sortBy?: string;
-  readonly sortDir?: "asc" | "desc";
+  /** The columns the rows are sorted by, first level first; absent when unsorted. */
+  readonly sortLevels?: readonly SortLevel[];
   readonly groupBy?: readonly string[];
   readonly filters?: unknown;
   readonly pinnedColumns?: Readonly<Record<string, "start" | "end">>;
@@ -129,7 +130,7 @@ export function agentObservation(inputs: ObservationInputs): AgentObservation {
     commit: inputs.policy.commit ?? "stage",
     hasPagination: wired(inputs, "setPage"),
     hasSearch: wired(inputs, "setSearch"),
-    hasSort: wired(inputs, "setSort"),
+    hasSort: wired(inputs, "setSortLevels"),
     hasFilters: wired(inputs, "setFilters"),
     hasExport: wired(inputs, "runExport"),
     // Either way of changing a cell counts: a table that stages an edit is a
@@ -150,10 +151,9 @@ export function agentObservation(inputs: ObservationInputs): AgentObservation {
     page: pages.page,
     limit: pages.pageSize,
     search: inputs.view.search ?? "",
-    ...(inputs.view.sortBy === undefined ? {} : { sortBy: inputs.view.sortBy }),
-    ...(inputs.view.sortDir === undefined
-      ? {}
-      : { sortDir: inputs.view.sortDir }),
+    ...(inputs.view.sortLevels?.length
+      ? { sortLevels: inputs.view.sortLevels }
+      : {}),
     ...(inputs.view.groupBy?.length ? { groupBy: inputs.view.groupBy } : {}),
     ...(inputs.view.pinnedColumns
       ? { pinnedColumns: inputs.view.pinnedColumns }

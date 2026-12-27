@@ -12,6 +12,7 @@ import {
   type TableSource,
 } from "@adapttable/core";
 import { act, render, waitFor } from "@testing-library/react";
+import { Activity } from "react";
 import { describe, expect, it } from "vitest";
 
 import { createMemoryAdapter } from "../url/adapter";
@@ -285,5 +286,65 @@ describe("server-tier request guarantees", () => {
     // never treated as a duplicate.
     await waitFor(() => expect(t.queries).toHaveLength(2));
     expect(t.queries[1]?.search).toBe("");
+  });
+
+  it("starts the list again when a later page turns into load-more", async () => {
+    const queries: TableQuery[] = [];
+    const adapter = createMemoryAdapter("page=3");
+    const rows: Row[] = [];
+    const onQueryChange = (query: TableQuery) => {
+      queries.push(query);
+    };
+    function Harness({ phone }: { readonly phone: boolean }) {
+      useServerData<Row>({
+        rows,
+        total: 90,
+        urlAdapter: adapter,
+        forceMobile: phone,
+        onQueryChange,
+      });
+      return null;
+    }
+    const { rerender } = render(<Harness phone={false} />);
+    await waitFor(() => expect(queries).toHaveLength(1));
+    expect(queries[0]?.page).toBe(3);
+
+    // A list that loads more has no way back to the pages before this one.
+    rerender(<Harness phone />);
+    await waitFor(() => expect(queries.at(-1)?.page).toBe(1));
+    expect(queries).toHaveLength(2);
+  });
+
+  it("asks again for what was in flight when a hidden table is shown", async () => {
+    const signals: AbortSignal[] = [];
+    const adapter = createMemoryAdapter("");
+    const rows: Row[] = [];
+    const onQueryChange = (_: TableQuery, info: { signal: AbortSignal }) => {
+      signals.push(info.signal);
+    };
+    function Harness() {
+      useServerData<Row>({
+        rows,
+        total: 0,
+        loading: true,
+        urlAdapter: adapter,
+        forceMobile: false,
+        onQueryChange,
+      });
+      return null;
+    }
+    const page = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <Harness />
+      </Activity>
+    );
+    const { rerender } = render(page("visible"));
+    await waitFor(() => expect(signals).toHaveLength(1));
+
+    rerender(page("hidden"));
+    expect(signals[0]!.aborted).toBe(true);
+    rerender(page("visible"));
+    await waitFor(() => expect(signals).toHaveLength(2));
+    expect(signals[1]!.aborted).toBe(false);
   });
 });

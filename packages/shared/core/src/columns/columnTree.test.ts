@@ -21,6 +21,8 @@ interface Row {
   email?: string;
 }
 
+type Render = ColumnGroupDef<Row>["collapsedRender"];
+
 const leaf = (
   key: string,
   group?: string | readonly string[]
@@ -68,6 +70,19 @@ describe("flattenColumnTree", () => {
       "budget",
     ]);
     expect(groups.get(columnGroupId(["Delivery"]))?.marryChildren).toBe(true);
+  });
+
+  it("stamps the whole path onto a leaf under nested groups", () => {
+    const { leaves, groups } = flattenColumnTree<Row>([
+      {
+        header: "Delivery",
+        children: [{ header: "Dates", children: [leaf("start")] }],
+      },
+    ]);
+    expect(leaves[0]?.group).toEqual(["Delivery", "Dates"]);
+    expect(groups.get(columnGroupId(["Delivery", "Dates"]))?.childKeys).toEqual(
+      ["start"]
+    );
   });
 
   it("records collapse options on the group", () => {
@@ -158,6 +173,45 @@ describe("applyCollapsedColumnGroups", () => {
     expect(next[0]!.formatValue?.({ id: "1", email: "a@b.c" })).toBe("a@b.c");
     // The cell itself reads the accessor: without it the summary is blank.
     expect(next[0]!.accessor?.({ id: "1", email: "a@b.c" })).toBe("a@b.c");
+  });
+
+  it("draws what collapsedRender returns, and names it in plain text", () => {
+    const element = { type: "strong", props: { children: "Ada" } };
+    const summary = (value: ReturnType<NonNullable<Render>>) => {
+      const { leaves, groups } = flattenColumnTree<Row>([
+        {
+          header: "Contact",
+          collapsedRender: () => value,
+          children: [leaf("email")],
+        },
+      ]);
+      const [column] = applyCollapsedColumnGroups(
+        leaves,
+        [columnGroupId(["Contact"])],
+        groups
+      );
+      const row = { id: "1" };
+      return {
+        cell: column?.accessor?.(row),
+        text: column?.formatValue?.(row),
+      };
+    };
+    expect(summary(25300)).toEqual({ cell: "25300", text: "25300" });
+    expect(summary(false)).toEqual({ cell: "false", text: "false" });
+    expect(summary(12n)).toEqual({ cell: "12", text: "12" });
+    expect(summary(undefined)).toEqual({ cell: "", text: "" });
+    expect(summary(null)).toEqual({ cell: "", text: "" });
+    expect(summary(element).cell).toBe(element);
+    expect(summary(element).text).toBe("");
+  });
+
+  it("keeps one stub when a collapsed list is collapsed again", () => {
+    const columns = [leaf("a", "G"), leaf("b", "G"), leaf("c")];
+    const ids = [columnGroupId(["G"])];
+    const once = applyCollapsedColumnGroups(columns, ids);
+    expect(
+      applyCollapsedColumnGroups(once, ids).map((column) => column.key)
+    ).toEqual(once.map((column) => column.key));
   });
 
   it("honours groupShow always and closed", () => {

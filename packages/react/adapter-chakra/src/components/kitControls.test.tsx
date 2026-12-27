@@ -125,11 +125,17 @@ describe("kit header filters (chakra)", () => {
       target: { value: "Web" },
     });
     expect(screen.getByLabelText("Team")).toHaveValue("Web");
-    fireEvent.click(screen.getByLabelText("Tags"));
+    fireEvent.click(
+      screen.getByRole("button", { name: `Tags: ${defaultLabels.boolAny}` })
+    );
     fireEvent.click(await screen.findByRole("checkbox", { name: "A" }));
     expect(screen.getByRole("checkbox", { name: "A" })).toBeChecked();
     fireEvent.click(screen.getByRole("checkbox", { name: "B" }));
-    expect(screen.getByLabelText("Tags")).toHaveTextContent("2");
+    expect(
+      screen.getByRole("button", {
+        name: `Tags: ${defaultLabels.groupCount(2)}`,
+      })
+    ).toHaveTextContent("2");
     fireEvent.change(screen.getByLabelText("Core"), {
       target: { value: "true" },
     });
@@ -148,10 +154,10 @@ describe("kit header filters (chakra)", () => {
     renderChakra(
       <HeaderHarness extra={{ ageOp: "between", ageMin: "10", ageMax: "40" }} />
     );
-    const bounds = screen.getAllByLabelText("Age");
-    expect(bounds).toHaveLength(2);
-    fireEvent.change(bounds[1]!, { target: { value: "50" } });
-    expect(bounds[1]).toHaveValue(50);
+    expect(screen.getByLabelText("Age From")).toHaveValue(10);
+    const upper = screen.getByLabelText("Age To");
+    fireEvent.change(upper, { target: { value: "50" } });
+    expect(upper).toHaveValue(50);
   });
 
   it("renders a lone header control", () => {
@@ -211,8 +217,10 @@ describe("kit filter tree (chakra)", () => {
     fireEvent.change(screen.getByLabelText("Relative"), {
       target: { value: "last" },
     });
-    fireEvent.change(screen.getByLabelText("N"), { target: { value: "14" } });
-    expect(screen.getByLabelText("N")).toHaveValue(14);
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Value" }), {
+      target: { value: "14" },
+    });
+    expect(screen.getByRole("spinbutton", { name: "Value" })).toHaveValue(14);
   });
 });
 

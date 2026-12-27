@@ -1,19 +1,12 @@
 import {
+  finishOverlayFocus,
   type ManagedCommandPaletteSurfaceProps,
   scheduleTick,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
-import {
-  defineComponent,
-  h,
-  onBeforeUnmount,
-  type PropType,
-  shallowRef,
-} from "vue";
+import { defineComponent, h, onBeforeUnmount, shallowRef } from "vue";
 import { VCard, VCardText } from "vuetify/components/VCard";
 import { VDialog } from "vuetify/components/VDialog";
-
-import { finishOverlayFocus } from "./focusHandoff";
 
 /** Vuetify owns modal trapping and dismissal; Chrome owns command admission. */
 export const VuetifyCommandSurface = defineComponent(
@@ -89,10 +82,6 @@ export const VuetifyCommandSurface = defineComponent(
   },
   {
     name: "VuetifyCommandSurface",
-    props: {
-      control: { type: Object as PropType<ManagedCommandPaletteSurfaceProps> },
-      dir: { type: String as PropType<"ltr" | "rtl"> },
-      container: { type: Object as PropType<HTMLElement | undefined> },
-    },
+    props: ["control", "dir", "container"],
   }
 );

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { columnSelectionCheckbox } from "../src/column-selection";
 import { editing } from "../src/editing";
@@ -21,15 +22,19 @@ const stops: (() => void)[] = [];
 afterEach(() => {
   for (const stop of stops.splice(0).reverse()) stop();
 });
+/** The columns of a table whose scores take a fill. */
+const FILLED: DataTableProps<Row>["columns"] = [
+  { key: "name", header: "Name", sortable: true },
+  { key: "score", header: "Score", editable: true, editor: "number" },
+];
 function mount(overrides: Partial<DataTableProps<Row>> = {}) {
   const props = shallowRef<DataTableProps<Row>>({
     data: rows,
     columns: [
       { key: "name", header: "Name", sortable: true },
-      { key: "score", header: "Score", editable: true, editor: "number" },
+      { key: "score", header: "Score" },
     ],
     rowKey: (row) => row.id,
-    urlSync: false,
     searchable: false,
     forceMobile: false,
     features: [
@@ -148,7 +153,10 @@ describe("genuine Nuxt grid controls", () => {
     expect(root.querySelector(part("status-bar"))).toBeNull();
   });
   it("scopes Ctrl+F independently of grid navigation and marks mobile cells", async () => {
-    const { root } = mount({ forceMobile: true, features: [findInTable()] });
+    const { root } = mount({
+      forceMobile: true,
+      features: [cards(), findInTable()],
+    });
     await nextTick();
     await nextTick();
     const cell = element(root, part("card-value"));
@@ -166,6 +174,7 @@ describe("genuine Nuxt grid controls", () => {
   it("opens inline editing on F2 and leaves editor arrows and clipboard keys alone", async () => {
     const commit = vi.fn();
     const { root } = mount({
+      columns: FILLED,
       features: [cellNavigation(), editing<Row>(commit)],
     });
     await nextTick();
@@ -183,6 +192,7 @@ describe("genuine Nuxt grid controls", () => {
     const fill = vi.fn();
     const { root } = mount({
       dir: "rtl",
+      columns: FILLED,
       features: [cellNavigation({ onFill: fill })],
     });
     await nextTick();
@@ -196,7 +206,7 @@ describe("genuine Nuxt grid controls", () => {
     expect(root.querySelector(part("fill-handle"))).not.toBeNull();
     await key(element(root, '[data-grid-cell="1:1"]'), "d", { ctrlKey: true });
     expect(fill).toHaveBeenCalledWith([
-      { row: rows[1], columnKey: "score", value: "10" },
+      { row: rows[1], columnKey: "score", value: 10 },
     ]);
   });
 });
@@ -229,6 +239,7 @@ it("keeps typing in the find input and restores focus when its bar closes", asyn
 it("keeps host fill writes as requests and exposes all status markers and classes", async () => {
   const fill = vi.fn();
   const { root } = mount({
+    columns: FILLED,
     features: [
       cellNavigation({ onFill: fill }),
       columnSelectionCheckbox(),
@@ -251,13 +262,13 @@ it("keeps host fill writes as requests and exposes all status markers and classe
   await key(first, "ArrowDown", { shiftKey: true });
   await key(element(root, '[data-grid-cell="1:1"]'), "d", { ctrlKey: true });
   expect(fill).toHaveBeenCalledExactlyOnceWith([
-    { row: rows[1], columnKey: "score", value: "10" },
+    { row: rows[1], columnKey: "score", value: 10 },
   ]);
   expect(element(root, '[data-grid-cell="1:1"]').textContent).toContain("30");
   expect(
     element(root, part("status-bar")).classList.contains("status-paint")
   ).toBe(true);
-  expect(root.querySelector('[data-status="rows"]')).toBeNull();
+  expect(element(root, '[data-status="rows"]').textContent).toMatch(/\d/);
   const stats = element(root, part("selection-stats"));
   expect(stats.classList.contains("stats-paint")).toBe(true);
   expect(stats.getAttribute("aria-live")).toBe("polite");
@@ -281,7 +292,7 @@ it("keeps host fill writes as requests and exposes all status markers and classe
 it("renders status without navigation and retires an open Find feature live", async () => {
   const { root, props } = mount({
     forceMobile: true,
-    features: [statusBar(), findInTable({ button: true })],
+    features: [cards(), statusBar(), findInTable({ button: true })],
   });
   await nextTick();
   await nextTick();
@@ -294,7 +305,7 @@ it("renders status without navigation and retires an open Find feature live", as
   await nextTick();
   await nextTick();
   const input = element<HTMLInputElement>(root, part("find-input"));
-  props.value = { ...props.value, features: [] };
+  props.value = { ...props.value, features: [cards()] };
   await nextTick();
   await nextTick();
   input.value = "Ada";

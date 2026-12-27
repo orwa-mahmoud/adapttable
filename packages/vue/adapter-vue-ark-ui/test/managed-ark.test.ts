@@ -40,6 +40,7 @@ it("keeps a real nested Select portal inside managed ownership and closes layers
   const state: UseSavedViewsResult = {
     views: computed(() => []),
     defaultView: computed(() => undefined),
+    error: computed(() => undefined),
     save: vi.fn(),
     apply: vi.fn(),
     remove: vi.fn(),

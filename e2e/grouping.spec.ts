@@ -128,22 +128,7 @@ for (const kit of KITS) {
     const firstDropZone = panel
       .locator('[data-adapttable-part="grouping-drop-zone"]')
       .first();
-    if (kit === "base-ui") {
-      const transfer = await page.evaluateHandle(() => new DataTransfer());
-      await personHeader.dispatchEvent("dragstart", {
-        dataTransfer: transfer,
-      });
-      await firstDropZone.dispatchEvent("dragenter", {
-        dataTransfer: transfer,
-      });
-      await firstDropZone.dispatchEvent("dragover", {
-        dataTransfer: transfer,
-      });
-      await firstDropZone.dispatchEvent("drop", { dataTransfer: transfer });
-      await personHeader.dispatchEvent("dragend", { dataTransfer: transfer });
-    } else {
-      await personHeader.dragTo(firstDropZone);
-    }
+    await personHeader.dragTo(firstDropZone);
     await expect
       .poll(() => new URL(page.url()).searchParams.get("grp.groupBy"))
       .toBe("person,status,team");

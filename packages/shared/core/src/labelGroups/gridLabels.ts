@@ -21,6 +21,8 @@ export const GRID_LABELS: Pick<
   | "editUndone"
   | "editRedone"
   | "editNothingToUndo"
+  | "editUndoFailed"
+  | "editRedoFailed"
   | "gridCellPosition"
   | "gridRangeSelection"
 > = {
@@ -38,6 +40,8 @@ export const GRID_LABELS: Pick<
   editUndone: (cells) => `${cells} ${cells === 1 ? "cell" : "cells"} restored`,
   editRedone: (cells) => `${cells} ${cells === 1 ? "cell" : "cells"} redone`,
   editNothingToUndo: "Nothing to undo",
+  editUndoFailed: "Undo failed",
+  editRedoFailed: "Redo failed",
   gridCellPosition: (row, total) => `row ${row} of ${total}`,
   gridRangeSelection: ({ fromRow, toRow, fromColumn, toColumn, cells }) =>
     `selected rows ${fromRow} to ${toRow}, columns ${fromColumn} to ${toColumn}, ${cells} cells`,

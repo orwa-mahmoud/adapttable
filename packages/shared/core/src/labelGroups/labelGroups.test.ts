@@ -100,3 +100,10 @@ describe("label groups", () => {
     ).toBe("Search rows");
   });
 });
+
+describe("the grouping labels", () => {
+  it("count one more group and several in their own words", () => {
+    expect(GROUPING_LABELS.moreGroups(1)).toBe("Show 1 more group");
+    expect(GROUPING_LABELS.moreGroups(12)).toBe("Show 12 more groups");
+  });
+});

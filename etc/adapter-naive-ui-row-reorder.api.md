@@ -4,14 +4,14 @@
 
 ```ts
 
-import { MaybeRefOrGetter } from 'vue';
+import { RowReorderFactory } from '@adapttable/vue/adapter';
 import { RowReorderHandler } from '@adapttable/vue';
 import { RowReorderOptions } from '@adapttable/vue';
-import { TableFeature } from '@adapttable/vue';
+import { RowTypedFactory } from '@adapttable/vue/adapter';
 import { useRowReorder } from '@adapttable/vue';
 
-// @public (undocumented)
-export function rowReorder<TRow>(onRowReorder: RowReorderHandler<TRow>, options?: MaybeRefOrGetter<RowReorderOptions<TRow> | undefined>): TableFeature<TRow>;
+// @public
+export const rowReorder: RowTypedFactory<RowReorderFactory>;
 
 export { RowReorderHandler }
 

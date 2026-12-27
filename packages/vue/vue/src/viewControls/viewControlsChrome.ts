@@ -73,7 +73,7 @@ export function FullscreenButtonChrome(
     attrs: {
       type: "button",
       "aria-label": label,
-      "aria-pressed": props.fullscreen.active,
+      "data-active": props.fullscreen.active || undefined,
       "data-adapttable-part": "fullscreen-toggle",
       class:
         [props.classNames?.fullscreenButton, props.classNames?.fullscreenToggle]

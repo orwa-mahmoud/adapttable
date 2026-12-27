@@ -8,6 +8,7 @@ import {
 } from "@adapttable/ant-design-vue/assistant";
 import { batchEditing } from "@adapttable/ant-design-vue/batch-editing";
 import { bulkActions } from "@adapttable/ant-design-vue/bulk-actions";
+import { cards } from "@adapttable/ant-design-vue/cards";
 import { cellNavigation } from "@adapttable/ant-design-vue/cell-navigation";
 import { cellSpan } from "@adapttable/ant-design-vue/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/ant-design-vue/column-groups";
@@ -42,10 +43,12 @@ import {
   savedViews,
   SavedViewsPanel,
 } from "@adapttable/ant-design-vue/saved-views";
+import { search } from "@adapttable/ant-design-vue/search";
 import { selection } from "@adapttable/ant-design-vue/selection";
 import { selectionStats } from "@adapttable/ant-design-vue/selection-stats";
 import { statusBar } from "@adapttable/ant-design-vue/status-bar";
 import { tree } from "@adapttable/ant-design-vue/tree";
+import { urlState } from "@adapttable/ant-design-vue/url-state";
 import { virtualize } from "@adapttable/ant-design-vue/virtualize";
 import {
   Avatar,
@@ -173,6 +176,9 @@ export const kit: ShowcaseKit = {
     h(Button, { "data-adapttable-part": part, disabled, onClick }, () => label),
   select: (props) => h(NamedSelect, props),
   DataTable,
+  cards,
+  search,
+  urlState,
   PivotPanel,
   SavedViewsPanel,
   TableAssistant,

@@ -5,6 +5,7 @@ import {
   assistantIsBusy,
   assistantIsUsable,
   type AssistantStrings,
+  isComposingKey,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
 import {
@@ -53,6 +54,8 @@ export interface AssistantComposerProps {
     "label" | "items" | "onSelect"
   >;
   readonly placeholder?: string;
+  /** The draft answers a question the assistant asked. */
+  readonly answering?: boolean;
   /**
    * Hold the composer at the bottom while the conversation scrolls. Right for
    * a window or sheet, which scroll inside themselves; an inline panel scrolls
@@ -90,7 +93,9 @@ export class AdaptAssistantComposer {
     () => this.props().speech?.state.error
   );
   protected readonly composer = computed((): TableAssistantComposerProps => ({
-    label: this.copy().assistantPlaceholder,
+    label: this.props().answering
+      ? this.copy().assistantAnswerLabel
+      : this.copy().assistantPlaceholder,
     placeholder: this.props().placeholder ?? this.copy().assistantPlaceholder,
     part: "assistant-input",
     value: this.props().draft,
@@ -147,7 +152,10 @@ export class AdaptAssistantComposer {
   protected readonly action = computed((): TableAssistantButtonProps => {
     const props = this.props();
     const busy = this.busy();
-    const label = busy ? this.copy().assistantStop : this.copy().assistantSend;
+    const send = props.answering
+      ? this.copy().assistantAnswerSend
+      : this.copy().assistantSend;
+    const label = busy ? this.copy().assistantStop : send;
     return {
       label,
       tooltip: label,
@@ -176,7 +184,8 @@ export class AdaptAssistantComposer {
     })
   );
   private onKeyDown(event: KeyboardEvent): void {
-    if (event.key !== "Enter" || event.isComposing || event.shiftKey) return;
+    if (event.key !== "Enter" || isComposingKey(event) || event.shiftKey)
+      return;
     event.preventDefault();
     if (!this.busy() && this.usable()) this.props().onSend();
   }

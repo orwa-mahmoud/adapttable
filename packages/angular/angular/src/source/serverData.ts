@@ -19,11 +19,9 @@ import {
   assertInInjectionContext,
   computed,
   DestroyRef,
-  effect,
   inject,
   Injector,
   type Signal,
-  untracked,
 } from "@angular/core";
 
 import {
@@ -36,7 +34,8 @@ import {
   injectTableUrlStateFor,
   type TableUrlStateOptions,
 } from "../url/tableUrlState";
-import { injectSourceMode } from "./sourceMode";
+import { withSourceData } from "./sourceData";
+import { injectServerSourceMode } from "./sourceMode";
 
 /**
  * What the server tier calls with each new query: run the request, and abort
@@ -73,7 +72,7 @@ export interface ServerDataOptions<TRow> extends Omit<
   /** The failure from the last request, to display. */
   readonly error?: MaybeSignalOptional<Error | null>;
   /** Pagination mode. Defaults to `"auto"` (mobile → infinite). */
-  readonly paginationMode?: MaybeSignal<PaginationMode>;
+  readonly paginationMode?: MaybeSignalOptional<PaginationMode>;
   /** Force the mobile state instead of reading the viewport. */
   readonly forceMobile?: MaybeSignalOptional<boolean>;
   /** The width, in pixels, at or below which `"auto"` means infinite. */
@@ -122,7 +121,9 @@ export function injectServerData<TRow>(
 ): Signal<TableSource<TRow>> {
   if (!options.injector) assertInInjectionContext(injectServerData);
   const injector = options.injector ?? inject(Injector);
-  const mode = injectSourceMode(options, { injector: injector });
+  const { mode, request, commitFrames } = injectServerSourceMode(options, {
+    injector,
+  });
   const url = injectTableUrlStateFor({ ...options, injector }, mode);
   const source = createLazyServerSource<TRow>();
   // The source's own state — an append, the cursor trail, a refetch, the
@@ -160,30 +161,22 @@ export function injectServerData<TRow>(
   });
   // Once the frame is on screen: send a changed query, latch the first load,
   // clamp, record the cursor, and settle the aggregate operations.
-  effect(
-    () => {
-      frame();
-      untracked(() => {
-        source.commit();
-      });
-    },
-    { injector }
-  );
+  commitFrames(frame, url, source.commit);
   injector.get(DestroyRef).onDestroy(source.dispose);
 
+  const { state: viewState, ...changes } = url;
   return computed(() => {
     const current = frame();
-    const state = url.state();
+    const state = viewState();
     const support = supports();
-    return {
+    const table = {
       rows: current.rows,
       total: readMaybe(options.total),
+      pageCount: current.pageCount,
       page: state.page,
       limit: state.limit,
       defaultLimit: state.defaultLimit,
       search: state.search,
-      sortBy: state.sortBy,
-      sortDir: state.sortDir,
       sortLevels: state.sortLevels,
       groupBy: state.groupBy,
       groupAggregateOverrides: state.groupAggregateOverrides,
@@ -201,21 +194,14 @@ export function injectServerData<TRow>(
       hasNextPage: current.hasNextPage,
       error: error(),
       paginationMode: mode(),
+      requestPaginationMode: request(),
+      ...changes,
       setPage: source.setPage,
-      setLimit: url.setLimit,
-      setSort: url.setSort,
-      setGroupBy: url.setGroupBy,
-      initializeGroupBy: url.initializeGroupBy,
-      setGroupAggregateOverrides: url.setGroupAggregateOverrides,
-      toggleSortLevel: url.toggleSortLevel,
-      setSearch: url.setSearch,
-      setExtra: url.setExtra,
-      setExtras: url.setExtras,
-      setFilterTree: url.setFilterTree,
-      clearExtras: url.clearExtras,
-      clearAll: url.clearAll,
       fetchNextPage: source.fetchNextPage,
       refetch: source.refetch,
     };
+    // Pages already loaded are joined to these rows in an array of their own,
+    // which carries no patches.
+    return withSourceData(table, readMaybe(options.rows));
   });
 }

@@ -23,6 +23,12 @@ const labels = defaultLabels;
  */
 const settleRun = () => act(() => Promise.resolve());
 
+/** The offer to widen the selection; the selected count is a status too. */
+const scopeBanner = () =>
+  document.querySelector<HTMLElement>(
+    '[data-adapttable-part="select-all-banner"]'
+  );
+
 describe("EmptyState", () => {
   it("renders title, description and a custom icon", () => {
     renderMantine(
@@ -243,6 +249,11 @@ describe("PaginationFooter", () => {
 });
 
 describe("TableSkeleton", () => {
+  it("holds the place of five rows unless told how many", () => {
+    const { container } = renderMantine(<TableSkeleton columns={2} />);
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(5);
+  });
+
   it("renders without an optional loading label", () => {
     renderMantine(<TableSkeleton columns={0} rows={1} />);
     expect(screen.getByRole("status")).toBeInTheDocument();
@@ -388,7 +399,7 @@ describe("BulkActionBar", () => {
         labels={labels}
       />
     );
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(scopeBanner()).toBeNull();
     expect(screen.queryByText("All 2 on this page selected")).toBeNull();
   });
 
@@ -402,7 +413,7 @@ describe("BulkActionBar", () => {
         labels={labels}
       />
     );
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(scopeBanner()).toBeNull();
   });
 
   it("offers to select all matching rows and forwards the click", () => {
@@ -416,7 +427,7 @@ describe("BulkActionBar", () => {
         labels={labels}
       />
     );
-    const banner = screen.getByRole("status");
+    const banner = scopeBanner()!;
     expect(
       within(banner).getByText("All 2 on this page selected")
     ).toBeInTheDocument();
@@ -437,7 +448,7 @@ describe("BulkActionBar", () => {
         labels={labels}
       />
     );
-    const banner = screen.getByRole("status");
+    const banner = scopeBanner()!;
     expect(
       within(banner).getByText("All 9 matching selected")
     ).toBeInTheDocument();

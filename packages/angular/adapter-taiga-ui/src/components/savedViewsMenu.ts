@@ -3,7 +3,15 @@ import {
   type SavedViewsControllerOptions,
   type SavedViewsState,
 } from "@adapttable/angular";
-import type { SavedViewsSlotProps } from "@adapttable/angular/adapter";
+import {
+  AdaptComposingKeys,
+  AdaptFieldEscape,
+  AdaptPanelFocus,
+  isComposingKey,
+  keepFocusNear,
+  savedViewsErrorText,
+  type SavedViewsSlotProps,
+} from "@adapttable/angular/adapter";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -32,9 +40,22 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
  * @internal
  */
 @Component({
-  imports: [...TAIGA_CONTROLS],
+  imports: [
+    AdaptComposingKeys,
+    AdaptFieldEscape,
+    AdaptPanelFocus,
+    ...TAIGA_CONTROLS,
+  ],
   selector: "adapt-saved-views-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: `
+    @media (max-width: 767px) {
+      button[data-adapttable-part="views-delete"] {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `
     @let l = props().labels;
     <div
@@ -55,7 +76,8 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         #trigger
         #tuiDropdownHost
         type="button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
+        data-adapttable-part="views-button"
         data-taiga-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
@@ -65,14 +87,27 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
       </button>
       <ng-template #menuContent>
         @if (popover.open()) {
-          <div #panel data-taiga-part="views-panel" [style]="panelStyle">
+          <div
+            #panel
+            adaptComposingKeys
+            adaptPanelFocus
+            data-adapttable-part="views-panel"
+            data-taiga-part="views-panel"
+            [style]="panelStyle"
+          >
             @for (view of views()?.views() ?? []; track view.name) {
-              <div data-taiga-part="views-row" [style]="rowStyle">
+              <div
+                data-adapttable-part="views-row"
+                data-taiga-part="views-row"
+                [style]="rowStyle"
+              >
                 <button
                   tuiButton
                   size="s"
                   appearance="secondary"
                   type="button"
+                  data-adapttable-part="views-item"
+                  style="flex: 1 1 auto; min-width: 0; justify-content: flex-start; text-align: start"
                   data-taiga-part="views-item"
                   (click)="apply(view.name)"
                 >
@@ -83,31 +118,54 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                   size="s"
                   appearance="secondary"
                   type="button"
+                  data-adapttable-part="views-delete"
                   data-taiga-part="views-delete"
                   [attr.aria-label]="l.deleteView + ': ' + view.name"
-                  (click)="views()?.remove(view.name)"
+                  [disabled]="view.readOnly === true"
+                  (click)="remove(view.name)"
                 >
                   ×
                 </button>
               </div>
             }
-            <hr data-taiga-part="views-divider" />
-            <div data-taiga-part="views-save-row" [style]="rowStyle">
+            <hr
+              data-adapttable-part="views-divider"
+              data-taiga-part="views-divider"
+            />
+            @if (errorText(); as text) {
+              <p
+                role="alert"
+                data-adapttable-part="views-error"
+                style="margin: 0; color: var(--tui-text-negative, #d32f2f)"
+              >
+                {{ text }}
+              </p>
+            }
+            <div
+              data-adapttable-part="views-save-row"
+              data-taiga-part="views-save-row"
+              [style]="rowStyle"
+            >
               <tui-textfield style="flex: 1 1 0; min-inline-size: 0"
                 ><input
                   #nameInput
                   tuiInput
+                  data-adapttable-part="views-input"
                   data-taiga-part="views-input"
                   [attr.aria-label]="l.viewName"
                   [attr.placeholder]="l.viewName"
                   [value]="name()"
                   (input)="name.set($any($event.target).value)"
+                  [adaptFieldEscape]="name() !== ''"
+                  (fieldEscape)="name.set('')"
+                  (keydown.enter)="saveOnEnter($event)"
               /></tui-textfield>
               <button
                 tuiButton
                 size="s"
                 appearance="secondary"
                 type="button"
+                data-adapttable-part="views-save"
                 data-taiga-part="views-save"
                 [disabled]="trimmed() === ''"
                 (click)="save()"
@@ -139,6 +197,10 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected readonly trimmed = computed(() => this.name().trim());
   /** The views, once the props say where they are kept. */
   protected readonly views = signal<SavedViewsState | undefined>(undefined);
+  /** Said in the menu while the last change to the views was not kept. */
+  protected readonly errorText = computed(() =>
+    savedViewsErrorText(this.views()?.error(), this.props().labels)
+  );
 
   private readonly injector = inject(Injector);
   private readonly nameInput =
@@ -167,6 +229,20 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected apply(name: string): void {
     this.views()?.apply(name);
     this.popover.close();
+    // The pressed view goes away with the panel.
+    this.trigger()?.nativeElement.focus();
+  }
+
+  protected remove(name: string): void {
+    keepFocusNear("views-panel", this.injector);
+    this.views()?.remove(name);
+  }
+
+  /** Enter saves, except where it picks a word in an input method. */
+  protected saveOnEnter(event: Event): void {
+    if (isComposingKey(event)) return;
+    event.preventDefault();
+    if (this.trimmed() !== "") this.save();
   }
 
   protected save(): void {

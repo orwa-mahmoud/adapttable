@@ -108,7 +108,7 @@ describe("SavedViewsPanel", () => {
   it("reorders with a button, not a drag", () => {
     const handlers = renderPanel();
 
-    const down = screen.getAllByRole("button", { name: "Move view down" })[0]!;
+    const down = screen.getByRole("button", { name: "Move view down: Mine" });
     act(() => down.focus());
     expect(down).toHaveFocus();
     fireEvent.click(down);
@@ -121,18 +121,17 @@ describe("SavedViewsPanel", () => {
     // disabled one keeps the layout still and stays discoverable.
     renderPanel();
 
-    const ups = screen.getAllByRole("button", { name: "Move view up" });
-    const downs = screen.getAllByRole("button", { name: "Move view down" });
-    expect(ups[0]).toBeDisabled();
-    expect(ups[1]).toBeEnabled();
-    expect(downs[0]).toBeEnabled();
-    expect(downs[1]).toBeDisabled();
+    const move = (name: string) => screen.getByRole("button", { name });
+    expect(move("Move view up: Mine")).toBeDisabled();
+    expect(move("Move view up: Team")).toBeEnabled();
+    expect(move("Move view down: Mine")).toBeEnabled();
+    expect(move("Move view down: Team")).toBeDisabled();
   });
 
   it("renames in place and abandons on Escape", () => {
     const handlers = renderPanel();
 
-    fireEvent.click(screen.getAllByRole("button", { name: "Rename view" })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Rename view: Mine" }));
     const input = screen.getByRole("textbox", { name: "View name" });
     fireEvent.change(input, { target: { value: "Nope" } });
     fireEvent.keyDown(input, { key: "Escape" });
@@ -146,7 +145,7 @@ describe("SavedViewsPanel", () => {
     // at mount whether or not the element was the point of the interaction.
     renderPanel();
 
-    fireEvent.click(screen.getAllByRole("button", { name: "Rename view" })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Rename view: Mine" }));
 
     expect(screen.getByRole("textbox", { name: "View name" })).toHaveFocus();
   });
@@ -154,7 +153,7 @@ describe("SavedViewsPanel", () => {
   it("commits a rename on Enter", () => {
     const handlers = renderPanel();
 
-    fireEvent.click(screen.getAllByRole("button", { name: "Rename view" })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Rename view: Mine" }));
     const input = screen.getByRole("textbox", { name: "View name" });
     fireEvent.change(input, { target: { value: "Renamed" } });
     fireEvent.keyDown(input, { key: "Enter" });
@@ -171,10 +170,14 @@ describe("SavedViewsPanel", () => {
     ]);
 
     expect(screen.getByText("Read-only")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Rename view" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Delete view" })).toBeDisabled();
     expect(
-      screen.getByRole("button", { name: "Set as default" })
+      screen.getByRole("button", { name: "Rename view: Theirs" })
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Delete view: Theirs" })
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Set as default: Theirs" })
     ).toBeDisabled();
     // Applying someone else's view is still fine — that is the point of it.
     expect(screen.getByRole("button", { name: "Theirs" })).toBeEnabled();
@@ -195,6 +198,30 @@ describe("SavedViewsPanel", () => {
     expect(
       document.querySelector('[data-adapttable-part="saved-view-default"]')
     ).toHaveTextContent("Default");
+  });
+
+  it("explains a control in antd's own tooltip, and leaves the control its name", async () => {
+    renderPanel();
+
+    const rename = screen.getByRole("button", { name: "Rename view: Mine" });
+    fireEvent.mouseEnter(rename);
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Rename view: Mine"
+    );
+    expect(rename).toHaveAccessibleName("Rename view: Mine");
+    expect(rename).not.toHaveAttribute("title");
+  });
+
+  it("says what pressing a view's name does, in antd's own tooltip", async () => {
+    renderPanel();
+
+    const apply = screen.getByRole("button", { name: "Mine" });
+    fireEvent.mouseEnter(apply);
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Apply view");
+    // Described by the tooltip, still named by the view.
+    expect(apply).toHaveAccessibleName("Mine");
   });
 
   it("says so when nothing has been saved", () => {

@@ -3,7 +3,7 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import { type ColumnDef } from "@adapttable/react";
-import { fireEvent, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, vi } from "vitest";
 
 import type { ReactKitUnderTest } from "../kit";
@@ -18,7 +18,7 @@ export function findWithoutNavTests(
   kit: ReactKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: DataTable, render } = kit;
-  const { findInTable } = kit.features;
+  const { findInTable, search } = kit.features;
   return collectConformanceTests(({ describe, it, beforeEach, afterEach }) => {
     /**
      * Find without cell navigation: a toolbar control and Ctrl/Cmd+F open it, and
@@ -52,9 +52,9 @@ export function findWithoutNavTests(
           data={ROWS}
           columns={COLS}
           rowKey={(r) => r.id}
-          urlSync={false}
+
           forceMobile={false}
-          features={[findInTable({ button })]}
+          features={[search(), findInTable({ button })]}
         />
       );
     }
@@ -86,6 +86,22 @@ export function findWithoutNavTests(
         fireEvent.click(button);
 
         expect(part("find-bar")).not.toBeNull();
+      });
+
+      it("leaves the focus in the search box while the bar is open", async () => {
+        table();
+        fireEvent.click(part("find-button")!);
+        await waitFor(() => {
+          expect(findInput()).toHaveFocus();
+        });
+        const search = screen.getByLabelText<HTMLInputElement>("Search");
+        act(() => search.focus());
+
+        fireEvent.change(search, { target: { value: "ad" } });
+
+        expect(search).toHaveValue("ad");
+        expect(part("find-bar")).not.toBeNull();
+        expect(search).toHaveFocus();
       });
 
       it("draws no control without button: true", () => {

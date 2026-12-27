@@ -30,6 +30,5 @@ const nestedFeature = nestedTable<Row>((row) => ({ table: () => row.name }));
     :columns="columns"
     :row-key="rowKey"
     :features="[groupFeature, treeFeature, detailFeature, nestedFeature]"
-    :url-sync="false"
   />
 </template>

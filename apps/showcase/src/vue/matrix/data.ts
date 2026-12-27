@@ -2,10 +2,9 @@
  * The Vue pages' table data: the shared people table
  * (`../../shared/peopleTable`) as Vue columns, with the kit's own cells.
  */
-import { aggregate } from "@adapttable/core/grouping";
 import type { Direction } from "@adapttable/i18n";
 import type { getLabels } from "@adapttable/i18n/catalog";
-import type { ColumnDef, ColumnInput } from "@adapttable/vue";
+import { aggregate, type ColumnDef, type ColumnInput } from "@adapttable/vue";
 import { h, type VNodeChild } from "vue";
 
 import {

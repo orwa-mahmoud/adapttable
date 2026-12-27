@@ -22,7 +22,7 @@ export { SavedView }
 export function savedViews(options: MaybeRefOrGetter<UseSavedViewsOptions>): StaticTableFeature;
 
 // @public
-export const SavedViewsPanel: DefineSetupFnComponent<SavedViewsPanelProps, {}, {}, SavedViewsPanelProps & {}, PublicProps>;
+export const SavedViewsPanel: DefineSetupFnComponent<SavedViewsPanelProps, {}, {}, SavedViewsPanelProps, PublicProps>;
 
 // @public (undocumented)
 export interface SavedViewsPanelProps extends Omit<SavedViewsPanelChromeProps, "slots"> {

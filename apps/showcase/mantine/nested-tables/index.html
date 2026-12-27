@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -166,7 +173,7 @@
         <p class="at-fallback__kicker">AdaptTable for Mantine</p>
         <h1>Nested tables in Mantine</h1>
         <p>Open a row and the panel holds another Mantine table — the same component, not a hand-built list. Each person has recent orders; the inner table has its own columns and row keys.</p>
-        <p><code>nestedTable()</code> mounts the kit's DataTable with defaults that keep the two tables from fighting over the URL. Rows with no nested table can still use <code>rowDetail()</code>.</p>
+        <p><code>nestedTable()</code> mounts the kit's DataTable with defaults that label it and match its density to the parent. Rows with no nested table can still use <code>rowDetail()</code>.</p>
         <p>The expand chevron and both tables are Mantine.</p>
         <h2>The code</h2>
         <pre><code>import { DataTable } from &quot;@adapttable/mantine&quot;;
@@ -222,7 +229,7 @@ export function People({ rows, columns, orderColumns }) {
           <li><a href="/react/demo/mantine/export/">Export and print in Mantine</a> — Browser files or cancellable server jobs — CSV, XLSX and PDF.</li>
           <li><a href="/react/demo/mantine/scale/">Row and column virtualization in Mantine</a> — 100k rows, 40 columns, virtualized rows and columns, sticky chrome.</li>
           <li><a href="/react/demo/mantine/tree/">Tree data in Mantine</a> — Nesting, chevrons, URL expansion, and host-owned tree moves.</li>
-          <li><a href="/react/demo/mantine/mobile-cards/">Mobile cards in Mantine</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/react/demo/mantine/mobile-cards/">Mobile cards in Mantine</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/react/demo/mantine/pivot/">Pivot tables in Mantine</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/react/demo/mantine/saved-views/">Saved views in Mantine</a> — Name an arrangement, share it as a link, manage the list in place.</li>
           <li><a href="/react/demo/mantine/formulas/">Spreadsheet formulas in Mantine</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

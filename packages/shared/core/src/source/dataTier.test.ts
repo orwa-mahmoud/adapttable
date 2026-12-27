@@ -16,8 +16,6 @@ const baseQuery = {
   page: 1,
   limit: 25,
   search: "",
-  sortBy: undefined,
-  sortDir: undefined,
   sortLevels: [],
   filters: {},
 };

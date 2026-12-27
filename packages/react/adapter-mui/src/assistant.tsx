@@ -2,6 +2,7 @@
  * The assistant panel in MUI — `@adapttable/mui/assistant`.
  */
 import {
+  assistantButtonStyle,
   createAdapterTableAssistantFeature,
   type TableAssistantBadgeProps,
   type TableAssistantButtonProps,
@@ -28,6 +29,8 @@ import {
   Typography,
 } from "@mui/material";
 import { useState } from "react";
+
+import { START_ICON } from "./components/startIcon";
 
 const CHIP_COLOR = {
   neutral: "default",
@@ -62,7 +65,7 @@ function AssistantButton({
       <IconButton
         type="button"
         size={launcher ? "large" : "small"}
-        {...(launcher ? { sx: { width: 56, height: 56 } } : {})}
+        style={assistantButtonStyle(part)}
         aria-label={label}
         aria-expanded={expanded}
         data-adapttable-part={part}
@@ -83,6 +86,7 @@ function AssistantButton({
     <Button
       type="button"
       startIcon={icon}
+      sx={START_ICON}
       size="small"
       variant={KIT_VARIANT[variant]}
       color={variant === "primary" ? "primary" : "inherit"}
@@ -239,11 +243,6 @@ function AssistantWindow({
 }
 
 /**
- * Ask this table a question, in MUI.
- *
- * @public
- */
-/**
  * The dictation language chooser, in MUI.
  *
  * Drawn only beside a mic that is already there, and only when more than one
@@ -358,6 +357,11 @@ function AssistantMenu({
   );
 }
 
+/**
+ * Ask this table a question, in MUI.
+ *
+ * @public
+ */
 export function TableAssistant(props: Readonly<TableAssistantProps>) {
   return (
     <TableAssistantChrome

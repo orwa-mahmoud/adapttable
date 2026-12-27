@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="TRow">
 import {
+  funnelGlyph,
   HeaderFilterChrome,
   type HeaderFilterChromeSlots,
   type HeaderFilterOptions,
@@ -32,17 +33,12 @@ const controls: HeaderFilterChromeSlots<TRow> = {
         onPointerdown: control.onPointerDown,
         onClick: control.onClick,
       }),
-      h(
-        "svg",
-        {
-          width: 16,
-          height: 16,
-          viewBox: "0 0 24 24",
-          fill: "currentColor",
-          "aria-hidden": true,
-        },
-        [h("path", { d: "M3 4h18l-7 8v7l-4 2v-9z" })]
-      )
+      funnelGlyph({
+        width: 16,
+        height: 16,
+        fill: "currentColor",
+        "aria-hidden": true,
+      })
     ),
   Field: (field) =>
     h(BvnFilterField<TRow>, { ...field, classNames: names.value }),

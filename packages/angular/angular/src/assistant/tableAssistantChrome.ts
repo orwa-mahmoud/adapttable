@@ -1,10 +1,15 @@
 /** The assistant's structure, keyboard behavior and announcements; controls belong to the kit. */
-import type { TableAssistantProps } from "@adapttable/angular";
+import {
+  ADAPTTABLE_SLOT_TABLE,
+  type TableAssistantProps,
+} from "@adapttable/angular";
 import { type AgentApprovalPending } from "@adapttable/core";
 import {
   type AgentApprovalButtonProps,
   approvalReview,
   ASSISTANT_LABELS,
+  ASSISTANT_LAUNCHER_MARK_STYLE,
+  ASSISTANT_LAUNCHER_WAITING_STYLE,
   assistantBadgeTone,
   assistantComposerState,
   assistantLauncherName,
@@ -39,6 +44,7 @@ import {
   type AgentApprovalListProps,
   type ApprovalReviewSlots,
 } from "../editing/approvalReviewChrome";
+import { AdaptComposingKeys } from "../focus/composingKeys";
 import {
   AdaptAssistantComposer,
   type AssistantComposerProps,
@@ -77,9 +83,9 @@ const ASSISTANT_SURFACE_PARTS = {
   panel: "assistant-panel",
 };
 
-const ASSISTANT_CONTROLS = new InjectionToken<Signal<TableAssistantSlots>>(
-  "ASSISTANT_CONTROLS"
-);
+const ASSISTANT_CONTROLS = /* @__PURE__ */ new InjectionToken<
+  Signal<TableAssistantSlots>
+>("ASSISTANT_CONTROLS");
 
 /** Adapts the review's decision roles to the assistant kit's button vocabulary. */
 @Component({
@@ -139,6 +145,7 @@ export interface TableAssistantChromeProps extends TableAssistantProps {
     },
   ],
   imports: [
+    AdaptComposingKeys,
     AdaptControl,
     AdaptLiveRegion,
     AdaptAssistantComposer,
@@ -253,6 +260,8 @@ export class AdaptTableAssistantChrome {
         }
       : null;
   });
+  protected readonly launcherMark = ASSISTANT_LAUNCHER_MARK_STYLE;
+  protected readonly launcherWaiting = ASSISTANT_LAUNCHER_WAITING_STYLE;
   protected readonly launcherPlacement = computed(() =>
     this.resolved() === "panel"
       ? { display: "contents" }
@@ -279,6 +288,8 @@ export class AdaptTableAssistantChrome {
     if (this.resolved() === "sheet") return this.slots().Sheet;
     return this.slots().Panel;
   });
+  /** The table this assistant is composed in; none when mounted by itself. */
+  private readonly table = inject(ADAPTTABLE_SLOT_TABLE, { optional: true });
   protected readonly surfaceProps = computed(() => {
     const children = this.contents();
     if (!children) return null;
@@ -293,13 +304,16 @@ export class AdaptTableAssistantChrome {
         ...common,
         style: floatingStyle(this.props().boundary ?? "viewport"),
       };
-    if (this.resolved() === "sheet")
+    if (this.resolved() === "sheet") {
+      // A kit may draw its sheet outside the table, where it inherits none.
+      const dir = this.props().dir ?? this.table?.dir?.();
       return {
         ...common,
         open: true,
         onClose: this.close,
-        ...(this.props().dir ? { dir: this.props().dir } : {}),
+        ...(dir ? { dir } : {}),
       };
+    }
     return common;
   });
   private voiceWasOpen = false;
@@ -389,6 +403,7 @@ export class AdaptTableAssistantChrome {
       sticky: this.resolved() !== "panel",
       ...(state.answering
         ? {
+            answering: true,
             placeholder: this.copy().assistantAnswerPlaceholder,
           }
         : {}),
@@ -420,11 +435,13 @@ export class AdaptTableAssistantChrome {
     effect(() => {
       if (!this.review()) this.expanded.set(false);
     });
+    // Read alone: a turn's other changes must not cancel the pending focus.
+    const isOpen = computed(() => this.props().open);
     let wasOpen: boolean | undefined;
     let previousSurface: HTMLElement | undefined;
     let restorePending = false;
     afterRenderEffect((onCleanup) => {
-      const open = this.props().open;
+      const open = isOpen();
       const surface = this.surface()?.nativeElement;
       const anchor = this.launcherAnchor()?.nativeElement;
       if (open) restorePending = false;

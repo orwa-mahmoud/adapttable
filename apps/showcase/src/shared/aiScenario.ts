@@ -195,9 +195,9 @@ export const DEMO_SCENARIOS: readonly DemoScenario[] = [
     title: "Sort salaries",
     kind: "sort",
     reply: "Sorted by salary, descending.",
-    capabilityKey: "view.setSort",
-    args: () => ({ key: "salary", dir: "desc" }),
-    requires: ["view.setSort"],
+    capabilityKey: "view.setSortLevels",
+    args: () => ({ levels: [{ key: "salary", dir: "desc" }] }),
+    requires: ["view.setSortLevels"],
   },
   {
     prompt: "Group the rows by team.",

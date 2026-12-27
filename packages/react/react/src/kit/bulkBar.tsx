@@ -7,12 +7,14 @@
  * and the error after a failed run. A kit hands over its text, its buttons,
  * and a frame that lays the regions out.
  */
+
 import { type BulkAction } from "@adapttable/core";
 import { resolveDisabledReason } from "@adapttable/core/binding";
 import type { ComponentType, ReactElement, ReactNode } from "react";
 
 import { useBulkBarState } from "../actions/useBulkBarState";
 import type { BulkBarChromeProps } from "../chrome/bulkBarChrome";
+import { keepFocusNear } from "../overlays/keepFocusNear";
 import type { KitDataAttributes } from "./primitives";
 
 /**
@@ -192,7 +194,10 @@ export function createBulkBar(
             kind="clear"
             busy={false}
             disabled={running}
-            onClick={state.clear}
+            onClick={() => {
+              keepFocusNear("bulk-bar");
+              state.clear();
+            }}
           >
             {labels.clearAll}
           </Button>

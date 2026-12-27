@@ -24,6 +24,7 @@ import {
 } from "@adapttable/react/adapter";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { type ReactNode, StrictMode, useRef } from "react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { useTableAssistant } from "./assistant";
@@ -73,9 +74,8 @@ const newSession = (patch: Partial<AgentObservation> = {}): AgentSession =>
 /**
  * One session per test, held across renders.
  *
- * A session is stable identity in a real table — it comes from feature state
- * — and the controller treats a NEW one as a new table, so building one
- * inside the render callback would reset the conversation on every render.
+ * The controller treats a NEW session as a new table, so building one inside
+ * the render callback would reset the conversation on every render.
  */
 function useHeldSession(patch: Partial<AgentObservation> = {}): AgentSession {
   const held = useRef<AgentSession | undefined>(undefined);
@@ -245,6 +245,26 @@ describe("connection", () => {
     unmount();
     await Promise.resolve();
     await retainedSend("must not run");
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("renders on the server closed and without connecting", () => {
+    const connect = vi.fn(() => Promise.resolve());
+    const send = vi.fn(() => Promise.resolve({ text: "" }));
+    function Panel() {
+      const assistant = useTableAssistant({
+        session: useHeldSession(),
+        transport: { connect, send },
+        messages: [{ id: "saved", role: "assistant", text: "Welcome", at: 1 }],
+      });
+      return (
+        <output>
+          {`${assistant.open ? "open" : "closed"}: ${assistant.messages[0]?.text}`}
+        </output>
+      );
+    }
+    expect(renderToString(<Panel />)).toContain("closed: Welcome");
+    expect(connect).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
   });
 });
@@ -863,7 +883,7 @@ describe("suggestions", () => {
       id: "s3",
       title: "Sort",
       prompt: "sort by name",
-      requires: ["view.setSort"],
+      requires: ["view.setSortLevels"],
     },
     {
       id: "s4",
@@ -1132,6 +1152,26 @@ describe("panel state", () => {
     expect(onOpenChange).toHaveBeenCalledWith(true);
   });
 
+  it("follows the owner's open when it changes", () => {
+    const onOpenChange = vi.fn();
+    const { result, rerender } = renderHook(
+      ({ open }: { open?: boolean }) =>
+        useTableAssistant({ session: useHeldSession(), open, onOpenChange }),
+      { initialProps: {} }
+    );
+
+    expect(result.current.open).toBe(false);
+    rerender({ open: true });
+    expect(result.current.open).toBe(true);
+    act(() => {
+      result.current.setOpen(false);
+    });
+    expect(result.current.open).toBe(true);
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+    rerender({ open: false });
+    expect(result.current.open).toBe(false);
+  });
+
   it("keeps the draft and the transcript across a close", async () => {
     const { result } = renderHook(() =>
       useTableAssistant({
@@ -1256,6 +1296,134 @@ describe("what the reader waved through", () => {
         conversation: 0,
         resumeHandle,
       })
+    );
+    expect(result.current.messages).toEqual([]);
+  });
+});
+
+describe("what the reader is told when a turn cannot finish", () => {
+  it("says no transport is connected when they send without one, and keeps the draft", async () => {
+    const { result } = renderHook(() =>
+      useTableAssistant({ session: useHeldSession() })
+    );
+
+    act(() => {
+      result.current.setDraft("group by city");
+    });
+    await act(async () => {
+      await result.current.send();
+    });
+
+    expect(result.current.status).toBe("disconnected");
+    expect(result.current.error).toBe("no transport is connected");
+    expect(result.current.messages).toEqual([]);
+    expect(result.current.draft).toBe("group by city");
+  });
+
+  it("reports a reply with nothing in it as a failed turn and puts the draft back", async () => {
+    const transport: AssistantTransport = {
+      send: () => Promise.resolve({ text: "  " }),
+    };
+    const { result } = renderHook(() =>
+      useTableAssistant({ session: useHeldSession(), transport })
+    );
+
+    act(() => {
+      result.current.setDraft("group by city");
+    });
+    await act(async () => {
+      await result.current.send();
+    });
+
+    // An empty bubble under a "ready" badge would say the turn worked.
+    expect(result.current.status).toBe("error");
+    expect(result.current.error).toContain("no text and nothing to apply");
+    expect(result.current.draft).toBe("group by city");
+    expect(result.current.messages.map((message) => message.role)).toEqual([
+      "user",
+    ]);
+  });
+
+  it("says why a turn ended with work still pending", async () => {
+    const transport: AssistantTransport = {
+      send: () =>
+        Promise.resolve({
+          text: "I sorted the table but could not filter it.",
+          unresolved: {
+            code: "round-limit",
+            message: "the turn ran out of rounds",
+            pending: ["view.setFilters"],
+          },
+        }),
+    };
+    const { result } = renderHook(() =>
+      useTableAssistant({ session: useHeldSession(), transport })
+    );
+
+    await act(async () => {
+      await result.current.send("sort and filter");
+    });
+
+    expect(result.current.status).toBe("ready");
+    expect(result.current.error).toBe("the turn ran out of rounds");
+    expect(result.current.errorCode).toBe("round-limit");
+    expect(result.current.messages[1]?.text).toBe(
+      "I sorted the table but could not filter it."
+    );
+  });
+});
+
+describe("work a previous page left running", () => {
+  const resumeHandle = { text: "count everything", token: "job-1" };
+
+  it("rejoins it from the handle the host kept, without repeating the reader's message", async () => {
+    const resume = vi.fn<NonNullable<AssistantTransport["resume"]>>(() =>
+      Promise.resolve({ text: "Counted 40 rows." })
+    );
+    const transport: AssistantTransport = {
+      send: () => Promise.resolve({ text: "ok" }),
+      resume,
+    };
+    const { result } = renderHook(() =>
+      useTableAssistant({
+        session: useHeldSession(),
+        transport,
+        resumeHandle,
+      })
+    );
+
+    expect(result.current.resumable).toEqual(resumeHandle);
+    await act(async () => {
+      await result.current.resume();
+    });
+
+    expect(resume).toHaveBeenCalledOnce();
+    expect(resume.mock.calls[0]?.[0].handle).toEqual(resumeHandle);
+    expect(result.current.messages.map((message) => message.text)).toEqual([
+      "Counted 40 rows.",
+    ]);
+  });
+
+  it("says so when the transport cannot rejoin it", async () => {
+    const transport: AssistantTransport = {
+      send: () => Promise.resolve({ text: "ok" }),
+    };
+    const { result } = renderHook(() =>
+      useTableAssistant({
+        session: useHeldSession(),
+        transport,
+        resumeHandle,
+      })
+    );
+
+    await act(async () => {
+      await result.current.resume();
+    });
+
+    expect(result.current.status).toBe("error");
+    expect(result.current.errorCode).toBe("resume-unsupported");
+    expect(result.current.error).toBe(
+      "this transport cannot rejoin work it started"
     );
     expect(result.current.messages).toEqual([]);
   });

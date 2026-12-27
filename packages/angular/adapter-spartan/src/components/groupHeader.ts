@@ -98,9 +98,7 @@ export class AdaptGroupMore {
             type="button"
             data-adapttable-part="group-toggle"
             [attr.aria-expanded]="view.expanded()"
-            [attr.aria-label]="
-              view.expanded() ? p.labels.collapseGroup : p.labels.expandGroup
-            "
+            [attr.aria-label]="toggleName()"
             (click)="p.onToggleCollapse(group.key)"
           >
             <span aria-hidden="true" class="group-chevron">
@@ -109,9 +107,9 @@ export class AdaptGroupMore {
           </button>
           @if (p.selection; as selection) {
             <brn-checkbox
-              adaptHlmCheckbox
+              [adaptHlmCheckbox]="selectionAttrs()"
               data-adapttable-part="group-select"
-              [aria-label]="p.labels.selectAll"
+              [aria-label]="selectionAttrs()['aria-label']"
               [checked]="view.selectState() === 'all'"
               [indeterminate]="view.selectState() === 'some'"
               (checkedChange)="selection.toggleGroupLeaves(group.leafIds)"
@@ -205,9 +203,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
             type="button"
             data-adapttable-part="group-toggle"
             [attr.aria-expanded]="view.expanded()"
-            [attr.aria-label]="
-              view.expanded() ? p.labels.collapseGroup : p.labels.expandGroup
-            "
+            [attr.aria-label]="toggleName()"
             (click)="p.onToggleCollapse(group.key)"
           >
             <span aria-hidden="true" class="group-chevron">
@@ -215,17 +211,21 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
             </span>
           </button>
           @if (p.selection; as selection) {
-            <brn-checkbox
-              adaptHlmCheckbox
-              data-adapttable-part="group-select"
-              [aria-label]="p.labels.selectAll"
-              [checked]="view.selectState() === 'all'"
-              [indeterminate]="view.selectState() === 'some'"
-              (checkedChange)="selection.toggleGroupLeaves(group.leafIds)"
-            />
+            <label class="adapt-fingertip"
+              ><brn-checkbox
+                [adaptHlmCheckbox]="selectionAttrs()"
+                data-adapttable-part="group-select"
+                [aria-label]="selectionAttrs()['aria-label']"
+                [checked]="view.selectState() === 'all'"
+                [indeterminate]="view.selectState() === 'some'"
+                (checkedChange)="selection.toggleGroupLeaves(group.leafIds)"
+            /></label>
           }
         }
-        <span [attr.data-adapttable-part]="view.parts().label">
+        <span
+          [attr.data-adapttable-part]="view.parts().label"
+          style="min-width: 0; overflow-wrap: anywhere"
+        >
           @if (view.more(); as more) {
             <adapt-group-more-button-chrome
               [scope]="more.scope"

@@ -99,7 +99,7 @@ function tableSession(
     apply: {
       setPage: vi.fn(),
       setSearch: vi.fn(),
-      setSort: vi.fn(),
+      setSortLevels: vi.fn(),
       setFilters: vi.fn(),
       editCells: vi.fn(),
       runExport: vi.fn(),

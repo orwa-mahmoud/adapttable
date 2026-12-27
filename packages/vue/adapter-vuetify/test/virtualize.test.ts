@@ -4,6 +4,7 @@ import { nextTick } from "vue";
 import { createVuetify } from "vuetify/framework";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { pinnedSummaryRows } from "../src/pinned-summary-rows";
 import { virtualize } from "../src/virtualize";
 interface HierarchyRow {
@@ -19,7 +20,6 @@ const native = {
 const common = {
   columns: [{ key: "name" }, { key: "score" }],
   rowKey: (row: HierarchyRow) => row.id,
-  urlSync: false,
   searchable: false,
 };
 const part = (name: string) => `[data-adapttable-part="${name}"]`;
@@ -70,6 +70,7 @@ it.each([false, true])(
           paginationMode: "infinite",
           defaults: { limit: 100 },
           features: [
+            cards(),
             virtualize({
               maxHeight: 300,
               estimateRowSize: 48,
@@ -84,7 +85,10 @@ it.each([false, true])(
       });
       wrappers.push(wrapper);
       await settle();
-      expect(wrapper.findAll(part("virtual-spacer"))).toHaveLength(2);
+      // A card list at its start has nothing above its window to stand in for.
+      expect(wrapper.findAll(part("virtual-spacer"))).toHaveLength(
+        mobile ? 1 : 2
+      );
       expect(
         wrapper.findAll(part(mobile ? "card" : "row")).length
       ).toBeLessThan(80);

@@ -1,3 +1,4 @@
+import { type Direction, type TableLabels } from "@adapttable/core";
 import { type FeatureHostState, type SlotFill } from "@adapttable/core/binding";
 import { InjectionToken } from "@angular/core";
 
@@ -23,6 +24,12 @@ export interface SlotTable {
   readonly featureHost: FeatureHostState;
   /** Reactive values published by the table's mounted features. */
   readonly featureState?: FeatureState;
+  /** Resolved labels. */
+  readonly labels?: () => TableLabels;
+  /** The table's reading direction, for what is drawn outside its element. */
+  readonly dir?: () => Direction;
+  /** Say a message through the table's live region. */
+  readonly announce?: (message: string) => void;
 }
 
 /**

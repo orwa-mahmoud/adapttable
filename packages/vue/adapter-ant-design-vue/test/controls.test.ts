@@ -100,6 +100,28 @@ describe("Ant Design Vue control bridge", () => {
     expect(change).toHaveBeenCalledExactlyOnceWith("12.5");
   });
 
+  it("draws a prefix inside the field and keeps the host's class on the native input", async () => {
+    const { root } = mount(() =>
+      h(
+        AntdInput,
+        {
+          value: "North",
+          "data-adapttable-part": "search",
+          class: "search-hook",
+          inputClass: "search-hook",
+        },
+        { prefix: () => h("span", { class: "glyph" }) }
+      )
+    );
+    await nextTick();
+    expect(
+      root.querySelector(".ant-input-affix-wrapper .ant-input-prefix .glyph")
+    ).not.toBeNull();
+    const field = node<HTMLInputElement>(root, "input");
+    expect(field.dataset.adapttablePart).toBe("search");
+    expect(field.classList.contains("search-hook")).toBe(true);
+  });
+
   it("renders a semantic field during server rendering", async () => {
     const app = createSSRApp(() =>
       h(AntdInput, {

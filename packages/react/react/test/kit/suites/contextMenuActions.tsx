@@ -79,10 +79,18 @@ export function contextMenuActionsTests(
       );
     }
 
-    /** Open the menu over the first header cell and choose one entry. */
-    function chooseOnHeader(label: string): void {
+    /** Open the menu over a column's header cell. */
+    function openOnHeader(columnKey: string): void {
+      const header = headerCells().find(
+        (cell) => cell.dataset.columnKey === columnKey
+      );
+      fireEvent.contextMenu(header!, { clientX: 5, clientY: 5 });
+    }
+
+    /** Open the menu over a header cell, the first by default, and choose. */
+    function chooseOnHeader(label: string, columnKey = COLS[0]!.key): void {
       table();
-      fireEvent.contextMenu(headerCells()[0]!, { clientX: 5, clientY: 5 });
+      openOnHeader(columnKey);
       fireEvent.click(screen.getByText(label));
     }
 
@@ -105,6 +113,21 @@ export function contextMenuActionsTests(
           expect(headerCells()).toHaveLength(1);
         });
         expect(headerCells()[0]?.textContent).toContain("Team");
+      });
+
+      it("pins the column the menu was opened over, and offers to unpin it", async () => {
+        const { key } = COLS[1]!;
+        const header = () =>
+          headerCells().find((cell) => cell.dataset.columnKey === key);
+        chooseOnHeader("Pin to start", key);
+        await waitFor(() => {
+          expect(header()).toHaveStyle({ position: "sticky" });
+        });
+        openOnHeader(key);
+        fireEvent.click(await screen.findByText("Unpin"));
+        await waitFor(() => {
+          expect(header()).not.toHaveStyle({ position: "sticky" });
+        });
       });
 
       it("opens the filter surface for that column", async () => {

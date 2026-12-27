@@ -1,8 +1,13 @@
 import { usePointerDismiss } from "@adapttable/react";
-import type { Direction, TableLabels } from "@adapttable/react/adapter";
+import {
+  type Direction,
+  OVERLAY_LAYER,
+  type TableLabels,
+} from "@adapttable/react/adapter";
 import { Box, Button, Paper, Popper, Stack, Typography } from "@mui/material";
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, useCallback, useRef } from "react";
 
+import { focusPanel } from "./focusPanel";
 import { spaceBelow } from "./spaceBelow";
 
 /** The panel's height limit, kept current by {@link FIT_BELOW_TRIGGER}. */
@@ -81,6 +86,10 @@ export function FilterPopover({
   dir = "ltr",
 }: Readonly<FilterPopoverProps>) {
   const paperRef = useRef<HTMLDivElement>(null);
+  const takePaper = useCallback((paper: HTMLDivElement | null) => {
+    paperRef.current = paper;
+    focusPanel(paper);
+  }, []);
   // Escape must close the popover wherever focus sits (e.g. still on the
   // Filters trigger) — a keydown on the card alone misses that case.
   usePointerDismiss(open, onClose, NESTED, {
@@ -107,12 +116,13 @@ export function FilterPopover({
         { name: "computeStyles", options: { adaptive: false } },
         FIT_BELOW_TRIGGER,
       ]}
-      style={{ zIndex: 10050 }}
+      style={{ zIndex: OVERLAY_LAYER.panel }}
     >
       <Paper
         role="dialog"
         aria-label={labels.filters}
-        ref={paperRef}
+        ref={takePaper}
+        tabIndex={-1}
         elevation={8}
         dir={dir}
         sx={{
@@ -125,6 +135,7 @@ export function FilterPopover({
           maxHeight: `var(${PANEL_HEIGHT_VAR}, min(calc(50dvh - 16px), 560px))`,
           overflowY: "auto",
           borderRadius: 2,
+          outline: 0,
         }}
       >
         <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2 }}>

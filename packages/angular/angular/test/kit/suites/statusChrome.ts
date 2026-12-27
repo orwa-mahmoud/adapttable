@@ -11,7 +11,7 @@ import {
 } from "@adapttable/core/conformance";
 import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 
 import { type AngularKitUnderTest, kitComponent } from "../kit";
 
@@ -62,7 +62,6 @@ export function statusChromeTests(
           [source]="source"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="mobile()"
           [defaults]="{ limit: 2 }"
           [skeletonRows]="skeletonRows()"
@@ -117,6 +116,29 @@ export function statusChromeTests(
     });
 
     describe("loading, error and status chrome", () => {
+      it("pads a loading table's body cells like its header cells", async () => {
+        await mount();
+        // jsdom ranks its own cell padding above a rule with no specificity,
+        // so the test asks which of the kit's loading rules pad the cell.
+        const padding = (cell: HTMLElement) =>
+          [...document.styleSheets]
+            .flatMap((sheet) => [...sheet.cssRules])
+            .filter(
+              (rule): rule is CSSStyleRule =>
+                rule instanceof CSSStyleRule &&
+                rule.style.padding !== "" &&
+                rule.selectorText.includes("loading-") &&
+                cell.matches(rule.selectorText)
+            )
+            .map((rule) => rule.style.padding);
+        const [header] = all("loading-header-cell");
+        const body = all("loading-cell");
+        expect(body.length).toBeGreaterThan(0);
+        for (const cell of body) {
+          expect(padding(cell)).toEqual(padding(header!));
+        }
+      });
+
       it("omits the retry when the rows cannot be fetched again", async () => {
         @Component({
           imports: [AdaptDataTable],
@@ -126,7 +148,6 @@ export function statusChromeTests(
               [error]="error"
               [columns]="columns"
               [rowKey]="rowKey"
-              [urlSync]="false"
               [forceMobile]="false"
             />
           `,
@@ -146,6 +167,93 @@ export function statusChromeTests(
         expect(part("retry-button")).toBeNull();
       });
 
+      it("holds the retry back while one is on its way", async () => {
+        const fixture = await mount();
+        const host = fixture.componentInstance;
+        const retry = () =>
+          document.querySelector<HTMLButtonElement>(
+            '[data-adapttable-part="retry-button"]'
+          );
+        host.loading.set(false);
+        host.error.set(new Error("offline"));
+        await fixture.whenStable();
+        expect(retry()?.disabled).toBe(false);
+        host.loading.set(true);
+        await fixture.whenStable();
+        expect(retry()?.disabled).toBe(true);
+      });
+
+      it("draws the host's loading, error and empty views in place of its own", async () => {
+        @Component({
+          imports: [AdaptDataTable],
+          template: `
+            <adapt-data-table
+              [source]="source"
+              [columns]="columns"
+              [rowKey]="rowKey"
+              [forceMobile]="false"
+            >
+              <ng-template #loading><p>Fetching cities</p></ng-template>
+              <ng-template
+                #error
+                let-error
+                let-retry="retry"
+                let-retrying="retrying"
+              >
+                <button
+                  type="button"
+                  id="again"
+                  [disabled]="retrying"
+                  (click)="retry()"
+                >
+                  {{ error.message }}
+                </button>
+              </ng-template>
+              <ng-template #empty let-noResults let-clear="clear">
+                <button type="button" id="start-over" (click)="clear()">
+                  {{ noResults ? "No match" : "No cities" }}
+                </button>
+              </ng-template>
+            </adapt-data-table>
+          `,
+        })
+        class ViewsHost extends Host {}
+
+        const fixture = TestBed.createComponent(ViewsHost);
+        document.body.append(fixture.nativeElement as HTMLElement);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        const host = fixture.componentInstance;
+        const text = () => document.body.textContent;
+        expect(text()).toContain("Fetching cities");
+        expect(part("loading-table")).toBeNull();
+
+        host.loading.set(false);
+        host.error.set(new Error("offline"));
+        await fixture.whenStable();
+        expect(part("error")).toBeNull();
+        const again = document.querySelector<HTMLButtonElement>("#again")!;
+        expect(again.textContent.trim()).toBe("offline");
+        const asked = host.asked.length;
+        again.click();
+        await fixture.whenStable();
+        expect(host.asked.length).toBeGreaterThan(asked);
+
+        host.error.set(null);
+        await fixture.whenStable();
+        expect(part("empty")).toBeNull();
+        expect(text()).toContain("No cities");
+        host.source().setSearch("zz");
+        await fixture.whenStable();
+        await vi.waitFor(() => {
+          expect(text()).toContain("No match");
+        });
+        document.querySelector<HTMLButtonElement>("#start-over")!.click();
+        await vi.waitFor(() => {
+          expect(text()).toContain("No cities");
+        });
+      });
+
       it("marks a background refresh without replacing the rows", async () => {
         const fixture = await mount();
         const host = fixture.componentInstance;
@@ -163,7 +271,7 @@ export function statusChromeTests(
         expect(part("root")?.getAttribute("data-refreshing")).toBe("");
       });
 
-      it("renders a footer under the pager and a panel beside the body", async () => {
+      it("renders a footer between the rows and the pager, and a panel beside the body", async () => {
         const fixture = await mount();
         const host = fixture.componentInstance;
         host.rows.set(CITIES);
@@ -175,6 +283,10 @@ export function statusChromeTests(
         await fixture.whenStable();
 
         expect(part("table-footer")?.textContent).toContain("Under the table");
+        expect(
+          part("table-footer")!.compareDocumentPosition(part("footer")!) &
+            Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBeTruthy();
         expect(part("table-region")).not.toBeNull();
         expect(part("table-region")?.style.flexDirection).toBe("row-reverse");
         expect(part("table-region-main")?.textContent).toContain("Amman");

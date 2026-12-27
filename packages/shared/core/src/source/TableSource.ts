@@ -1,4 +1,4 @@
-import type { ExtraFilters, SortDirection } from "../contracts/columns";
+import type { ExtraFilters } from "../contracts/columns";
 import type {
   FacetMap,
   QueryAggregate,
@@ -9,7 +9,7 @@ import type { TableEngine } from "../engine/createTableEngine";
 import type { GroupAggregateOverrides } from "../grouping/groupAggregateOverrides";
 import type { GroupAggregateOps } from "../grouping/groupRowLayout";
 import type { TableStateMutators } from "../tableStateMutators";
-import type { ResolvedPaginationMode } from "../types";
+import type { PaginationMode, ResolvedPaginationMode } from "../types";
 import type { QueryGroupRow } from "./queryGroups";
 
 /**
@@ -49,6 +49,12 @@ export interface TableSource<TRow> extends TableStateMutators {
   /** Total row count across all pages (server total or full array length). */
   readonly total: number;
   /**
+   * Pages the reader can reach, when the source pages without counting its
+   * rows: a cursor source with no total. It takes the place of the count
+   * `total` would give; leave it out when `total` is known.
+   */
+  readonly pageCount?: number;
+  /**
    * True during the FIRST load only (no load has completed yet). A
    * background refresh never re-raises it — not even one that empties
    * `rows`; watch `isFetching` for those.
@@ -83,6 +89,15 @@ export interface TableSource<TRow> extends TableStateMutators {
   readonly tableEngine?: TableEngine<TRow>;
   /** The resolved pagination mode (after `"auto"` → device resolution). */
   readonly paginationMode: ResolvedPaginationMode;
+  /**
+   * Take the mode the table drawing this source was given, or `undefined`
+   * when it was given none. A table calls it when it mounts and when its
+   * `paginationMode` changes. A source that decides its own mode leaves the
+   * method out.
+   *
+   * @param mode - The table's `paginationMode`.
+   */
+  requestPaginationMode?: (mode: PaginationMode | undefined) => void;
 
   /* ── State (read) ────────────────────────────────────────────────── */
   /** Current 1-based page. */
@@ -97,10 +112,6 @@ export interface TableSource<TRow> extends TableStateMutators {
   readonly defaultLimit: number;
   /** Current committed search term. */
   readonly search: string;
-  /** Active sort column key, if any. */
-  readonly sortBy: string | undefined;
-  /** Active sort direction, if any. */
-  readonly sortDir: SortDirection | undefined;
   /** The extra-filter bag. */
   readonly extra: ExtraFilters;
   /** Nested AND/OR filter tree, when one is active. */

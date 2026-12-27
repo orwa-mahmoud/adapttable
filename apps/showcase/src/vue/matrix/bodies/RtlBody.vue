@@ -8,6 +8,7 @@ import {
   SHOWCASE_PRESENTATION,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 
@@ -24,8 +25,7 @@ const features = [...pageFeatures, ...chrome];
 <template>
   <div class="mx-demo">
     <div class="mx-demo__body">
-      <component
-        :is="kit.DataTable"
+      <KitTable
         v-bind="TABLE_PRESENTATION"
         :table-label="
           SHOWCASE_PRESENTATION.locale === 'ar' ? 'الأشخاص' : 'People'

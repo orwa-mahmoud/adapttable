@@ -1,0 +1,68 @@
+@let v = props().view;
+@if (v.filters; as f) {
+  <ng-template #filtersTrigger>
+    <button
+      mat-button
+      type="button"
+      class="adapt-material-filters-button"
+      style="flex-shrink: 0; white-space: nowrap"
+      [attr.aria-expanded]="f.mode === 'popover' ? f.open() : null"
+      aria-haspopup="dialog"
+      [attr.data-active]="f.open() ? '' : null"
+      (pointerdown)="f.pointerDown()"
+      data-adapttable-part="filters-button"
+      (click)="f.click()"
+    >
+      <span
+        class="adapt-material-filters-icon"
+        data-adapttable-part="filters-icon"
+        style="display: inline-flex; position: relative"
+        ><svg [adaptIcon]="filtersIcon"></svg>
+        @if (f.count() > 0) {
+          <span class="adapt-material-filters-badge" aria-hidden="true">{{
+            f.count()
+          }}</span>
+        }
+      </span>
+      {{ v.table.labels().filters }}
+      @if (f.count() > 0) {
+        <!-- The badge sits before the name, so the count is said after
+             it instead. -->
+        <span
+          class="adapt-material-filters-count"
+          data-adapttable-part="filters-count"
+          style="
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+          "
+          >{{ f.count() }}</span
+        >
+      }
+    </button>
+  </ng-template>
+  <ng-template #filtersForm>
+    <ng-container
+      [adaptSlot]="filterSlots.form"
+      [adaptSlotProps]="f.form()"
+      [adaptSlotTable]="v.table"
+    />
+  </ng-template>
+  @if (f.button) {
+    @if (f.mode === "popover") {
+      <ng-container
+        [adaptSlot]="filterSlots.popover"
+        [adaptSlotProps]="f.overlay()"
+        [adaptSlotTable]="v.table"
+      />
+    } @else {
+      <ng-container [ngTemplateOutlet]="filtersTrigger" />
+    }
+  }
+}

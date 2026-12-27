@@ -270,6 +270,36 @@ describe("usePointerDismiss", () => {
   });
 });
 
+describe("usePointerDismiss around an open list", () => {
+  it("leaves Escape to a list that is gone by the time the document hears it", () => {
+    const dismiss = vi.fn();
+    function Probe() {
+      const [open, setOpen] = useState(true);
+      usePointerDismiss(true, dismiss, "[data-session]");
+      return (
+        <div data-session="1">
+          <input
+            aria-label="field"
+            role="combobox"
+            aria-controls="choices"
+            aria-expanded={open}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setOpen(false);
+            }}
+          />
+        </div>
+      );
+    }
+    render(<Probe />);
+    const field = screen.getByRole("combobox", { name: "field" });
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(field).toHaveAttribute("aria-expanded", "false");
+    expect(dismiss).not.toHaveBeenCalled();
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(dismiss).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("useHeaderFilterOverlay", () => {
   const extra: ExtraFilters = {};
   const source: FilterFormSource<{ id: string }> = {
@@ -344,6 +374,143 @@ describe("useHeaderFilterOverlay", () => {
     });
     expect(result.current.open).toBe(false);
     expect(result.current.resetKey).toBeGreaterThan(0);
+  });
+
+  function Funnel({ name }: Readonly<{ name: string }>) {
+    const trigger = useRef<HTMLButtonElement>(null);
+    const { open, setOpen, sessionProps, resetKey } = useHeaderFilterOverlay(
+      { source, def: { key: "name", type: "text" } },
+      { afterEscape: () => trigger.current?.focus() }
+    );
+    // Keyed as a kit is that draws its overlay anew on closing.
+    return (
+      <div key={resetKey} {...sessionProps}>
+        <button ref={trigger} onClick={() => setOpen(!open)}>
+          {name}
+        </button>
+        {open ? <input aria-label={`${name} field`} /> : null}
+      </div>
+    );
+  }
+
+  it("hands focus to the button once Escape has closed the overlay", () => {
+    render(<Funnel name="funnel" />);
+    fireEvent.click(screen.getByRole("button", { name: "funnel" }));
+    const field = screen.getByRole("textbox", { name: "funnel field" });
+    act(() => field.focus());
+    fireEvent.keyDown(field, { key: "Escape", isComposing: true });
+    expect(field).toHaveFocus();
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.getByRole("button", { name: "funnel" })).toHaveFocus();
+  });
+
+  it("hands focus to the header it was in when the header is drawn twice", () => {
+    render(
+      <HeaderFilterOpenProvider>
+        <Funnel name="first" />
+        <Funnel name="second" />
+      </HeaderFilterOpenProvider>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "first" }));
+    const field = screen.getByRole("textbox", { name: "first field" });
+    act(() => field.focus());
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(screen.getByRole("button", { name: "first" })).toHaveFocus();
+  });
+
+  it("tells an Escape to the table whose overlay it closed, not to the next one", async () => {
+    render(
+      <>
+        <HeaderFilterOpenProvider>
+          <Funnel name="here" />
+        </HeaderFilterOpenProvider>
+        <HeaderFilterOpenProvider>
+          <Funnel name="there" />
+        </HeaderFilterOpenProvider>
+        <input aria-label="elsewhere" />
+      </>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "here" }));
+    fireEvent.click(screen.getByRole("button", { name: "there" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(screen.queryByRole("textbox", { name: "there field" })).toBeNull();
+    expect(screen.getByRole("textbox", { name: "here field" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "there" })).toHaveFocus();
+
+    // A press on the page closes the other one and keeps the focus it took.
+    const elsewhere = screen.getByRole("textbox", { name: "elsewhere" });
+    act(() => elsewhere.focus());
+    fireEvent.mouseDown(elsewhere);
+    expect(screen.queryByRole("textbox", { name: "here field" })).toBeNull();
+    expect(elsewhere).toHaveFocus();
+  });
+
+  it("closes on a press on another table's button, and on no copy of its own", async () => {
+    /** Keeps its press from the page, as a button in a sorting header does. */
+    function Header({ name }: Readonly<{ name: string }>) {
+      const { open, setOpen, sessionProps } = useHeaderFilterOverlay({
+        source,
+        def: { key: "name", type: "text" },
+      });
+      return (
+        <div {...sessionProps}>
+          <button
+            onMouseDown={(event) => event.stopPropagation()}
+            onClick={() => setOpen(!open)}
+          >
+            {name}
+          </button>
+          {open ? <input aria-label={`${name} field`} /> : null}
+        </div>
+      );
+    }
+    render(
+      <>
+        <HeaderFilterOpenProvider>
+          <Header name="here" />
+          <Header name="copy" />
+        </HeaderFilterOpenProvider>
+        <HeaderFilterOpenProvider>
+          <Header name="there" />
+        </HeaderFilterOpenProvider>
+      </>
+    );
+    const field = (name: string) =>
+      screen.queryByRole("textbox", { name: `${name} field` });
+    fireEvent.click(screen.getByRole("button", { name: "here" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    fireEvent.mouseDown(field("copy")!);
+    fireEvent.mouseDown(field("here")!);
+    expect(field("here")).toBeVisible();
+    expect(field("copy")).toBeVisible();
+
+    const there = screen.getByRole("button", { name: "there" });
+    fireEvent.mouseDown(there);
+    fireEvent.click(there);
+    expect(field("here")).toBeNull();
+    expect(field("copy")).toBeNull();
+    expect(field("there")).toBeVisible();
+  });
+
+  it("leaves focus in a field of the page outside the overlay", () => {
+    render(
+      <>
+        <Funnel name="funnel" />
+        <input aria-label="elsewhere" />
+      </>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "funnel" }));
+    const elsewhere = screen.getByRole("textbox", { name: "elsewhere" });
+    act(() => elsewhere.focus());
+    fireEvent.keyDown(elsewhere, { key: "Escape" });
+    expect(screen.queryByRole("textbox", { name: "funnel field" })).toBeNull();
+    expect(elsewhere).toHaveFocus();
   });
 
   it("keeps the overlay open across a remount when a host is present", () => {

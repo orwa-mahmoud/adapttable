@@ -6,19 +6,18 @@
  * scroll positions drift. Both halves are observed and their combined height
  * is handed to the virtualizer through `resizeItem`.
  */
-import {
-  RowPairMeasureController,
-  type RowPairMeasurer,
-} from "@adapttable/core/binding";
+import { type RowPairMeasurer } from "@adapttable/core/binding";
+import { RowPairMeasureController } from "@adapttable/core/window";
 import {
   assertInInjectionContext,
   effect,
   inject,
   Injector,
+  type Signal,
   untracked,
 } from "@angular/core";
 
-import { type MaybeSignal, readMaybe } from "../maybeSignal";
+import { readMaybe } from "../maybeSignal";
 
 export type { RowPairMeasurer } from "@adapttable/core/binding";
 
@@ -41,7 +40,7 @@ export interface RowPairMeasurerOptions {
   /** The virtualizer to report sizes to, read when a size arrives. */
   readonly virtualizer: () => ResizableVirtualizer | undefined;
   /** Off when nothing is virtualized or nothing can expand. */
-  readonly enabled: MaybeSignal<boolean>;
+  readonly enabled: boolean | Signal<boolean>;
   /** The injector whose lifetime the observer follows. */
   readonly injector?: Injector;
 }

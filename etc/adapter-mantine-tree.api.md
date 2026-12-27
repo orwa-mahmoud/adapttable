@@ -4,11 +4,10 @@
 
 ```ts
 
-import { TableFeature } from '@adapttable/react/adapter';
-import { tree as tree_2 } from '@adapttable/react/features';
+import { AdapterTreeFeature } from '@adapttable/react/adapter';
 
 // @public
-export function tree<TRow>(options: Parameters<typeof tree_2<TRow>>[0]): TableFeature<TRow>;
+export const tree: AdapterTreeFeature;
 
 // (No @packageDocumentation comment for this package)
 

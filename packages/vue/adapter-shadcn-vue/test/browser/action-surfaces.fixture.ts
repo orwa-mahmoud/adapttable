@@ -3,6 +3,7 @@ import { computed, defineComponent, h, ref } from "vue";
 import { ar } from "../../../../shared/i18n/src/locales/ar";
 import { DataTable } from "../../src";
 import { tableAssistant, type TableAssistantProps } from "../../src/assistant";
+import { cards } from "../../src/cards";
 import { cellNavigation } from "../../src/cell-navigation";
 import { commandPalette } from "../../src/command-palette";
 import { contextMenu } from "../../src/context-menu";
@@ -52,6 +53,7 @@ export default defineComponent({
           }
     );
     const features = computed(() => [
+      cards(),
       cellNavigation(),
       contextMenu<Row>({
         items: () => [
@@ -171,7 +173,6 @@ export default defineComponent({
           rowKey: (row) => row.id,
           dir: dir.value,
           labels: labels.value,
-          urlSync: false,
           searchable: false,
           features: features.value,
           assistant: {

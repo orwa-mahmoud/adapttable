@@ -21,6 +21,7 @@ describe("React's real runtime producer exposes overlay revisions", () => {
       expect(engine.snapshot().revisions).toEqual(engineRevision);
       expect(session.manifest().viewRevision).toBeGreaterThan(revision);
       revision = session.manifest().viewRevision;
+      expect(host.published.at(-1)?.viewRevision).toBe(revision);
     };
     await change(({ shell }) =>
       shell.chrome.columnLayout.setHidden("team", true)
@@ -41,6 +42,7 @@ describe("React's real runtime producer exposes overlay revisions", () => {
       name: "start",
     });
 
+    // The same layout set again is no change: nothing moves, nothing is sent.
     const count = host.published.length;
     await host.change(({ shell }) =>
       shell.chrome.columnLayout.setOrder(["secret", "team", "name"])
@@ -71,6 +73,7 @@ describe("React's real runtime producer exposes overlay revisions", () => {
     );
     const selected = session.manifest().viewRevision;
     expect(selected).toBeGreaterThan(initial);
+    expect(host.published.at(-1)?.viewRevision).toBe(selected);
     expect([...host.read().runtime.view()!.selection!.selectedIds]).toEqual([
       "2",
       "1",

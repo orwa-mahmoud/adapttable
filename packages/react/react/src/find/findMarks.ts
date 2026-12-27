@@ -7,9 +7,11 @@
  * view itself — the same `data-cell-match` attributes, so a kit's styling and
  * a host's tests read one contract either way.
  */
+
 import { type GridCell, sameGridCell } from "@adapttable/core";
 import {
   createFindShortcutScope,
+  listenForFindShortcut,
   scrollCurrentMatchIntoView,
 } from "@adapttable/core/binding";
 import { createContext, type RefObject, useContext, useEffect } from "react";
@@ -55,7 +57,8 @@ export function withFindMarks(
 }
 
 /** The live find state, for a control drawn somewhere else in the table. */
-export const FindStateContext = createContext<FindInTableState | null>(null);
+export const FindStateContext =
+  /* @__PURE__ */ createContext<FindInTableState | null>(null);
 
 /**
  * The find state a toolbar control reads, or `null` outside a table that
@@ -81,29 +84,13 @@ export function useFindShortcut(
   openBar: (() => void) | undefined
 ): void {
   useEffect(() => {
-    if (!root || !openBar || typeof document === "undefined") return;
+    if (!root || !openBar) return;
     const scope = createFindShortcutScope({
       contains: (target) =>
         target instanceof Node && root.current?.contains(target) === true,
       openBar,
     });
-    const onPointerDown = (event: Event) => {
-      scope.pointerDown(event.target);
-    };
-    const onFocusIn = (event: FocusEvent) => {
-      scope.focusIn(event.target);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      scope.keyDown(event);
-    };
-    document.addEventListener("pointerdown", onPointerDown, true);
-    document.addEventListener("focusin", onFocusIn, true);
-    document.addEventListener("keydown", onKeyDown, true);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown, true);
-      document.removeEventListener("focusin", onFocusIn, true);
-      document.removeEventListener("keydown", onKeyDown, true);
-    };
+    return listenForFindShortcut(document, scope);
   }, [root, openBar]);
 }
 

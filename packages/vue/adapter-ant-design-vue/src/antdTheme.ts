@@ -33,6 +33,10 @@ export function useAntdTokenStyle(): ComputedRef<CSSProperties> {
     "--adapttable-ant-design-vue-font-size": `${token.value.fontSize}px`,
     "--adapttable-ant-design-vue-font-size-sm": `${token.value.fontSizeSM}px`,
     "--adapttable-ant-design-vue-control-height": `${token.value.controlHeight}px`,
+    "--adapttable-ant-design-vue-padding": `${token.value.padding}px`,
+    "--adapttable-ant-design-vue-padding-sm": `${token.value.paddingSM}px`,
+    "--adapttable-ant-design-vue-padding-xs": `${token.value.paddingXS}px`,
+    "--adapttable-ant-design-vue-padding-xxs": `${token.value.paddingXXS}px`,
     "--adapttable-ant-design-vue-shadow": token.value.boxShadowTertiary,
   }));
 }

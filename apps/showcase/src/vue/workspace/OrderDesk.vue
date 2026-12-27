@@ -16,6 +16,7 @@ import {
   tableAssistant,
 } from "@adapttable/vue-unstyled/assistant";
 import { bulkActions } from "@adapttable/vue-unstyled/bulk-actions";
+import { cards } from "@adapttable/vue-unstyled/cards";
 import {
   cellNavigation,
   type CellRange,
@@ -34,9 +35,11 @@ import {
   savedViews,
   SavedViewsPanel,
 } from "@adapttable/vue-unstyled/saved-views";
+import { search } from "@adapttable/vue-unstyled/search";
 import { selection } from "@adapttable/vue-unstyled/selection";
 import { sidePanel } from "@adapttable/vue-unstyled/side-panel";
 import { statusBar } from "@adapttable/vue-unstyled/status-bar";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { computed, h, shallowRef, watch } from "vue";
 
 import { workspaceCopy } from "./copy";
@@ -159,8 +162,8 @@ const presentation: TableFeature<Order> = {
       () =>
         JSON.stringify([
           source.value.search,
-          source.value.sortBy,
-          source.value.sortDir,
+          source.value.sortLevels[0]?.key,
+          source.value.sortLevels[0]?.dir,
           source.value.page,
           source.value.limit,
           source.value.groupBy,
@@ -294,6 +297,9 @@ const edit = editing<Order>((original, key, value) => {
   message.value = `${text.value.saved} ${original.id}.`;
 });
 const features = computed(() => [
+  urlState({ key: orderUrlKey }),
+  search(),
+  cards(),
   selection({
     selectedIds: selected,
     onSelectionChange: (ids) => {
@@ -584,8 +590,6 @@ function restore(): void {
         :force-mobile="mobile"
         :defaults="{ limit: 6 }"
         :default-column-layout="{ pinned: { id: 'start', amount: 'end' } }"
-        :url-key="orderUrlKey"
-        :url-sync="true"
         :search-debounce-ms="0"
         :table-label="text.orders"
       >

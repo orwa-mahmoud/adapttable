@@ -1,14 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  FIXTURES,
-  LAZY_LOCALE_PRESET_KB,
-  PLAIN_ADAPTER_CEILING_KB,
-} from "./consumer-fixtures.mjs";
+import { FIXTURES, PLAIN_ADAPTER_CEILING_KB } from "./consumer-fixtures.mjs";
 import { KITS } from "./kits.mjs";
 import {
-  ON_DEMAND_WINDOW_KB,
   PDF_WRITER_MARKER,
   SERVER_TIER_MARKERS,
   VUE_CONSUMER_SPECS,
@@ -18,12 +13,12 @@ import {
   VUE_RUNTIME_EXTERNALS,
   vueConsumerCoverageProblems,
   vueConsumerExternals,
-  vueConsumerFixtures,
   vueEmittedCss,
   vueForeignImport,
   vueGraphProblems,
   XLSX_WRITER_MARKER,
 } from "./vue-consumer-fixtures.mjs";
+import { firstLoadChunks } from "./vue-consumer-graphs.mjs";
 
 const vue = FIXTURES.filter((fixture) => fixture.framework === "vue");
 const fixture = (name) => {
@@ -33,8 +28,8 @@ const fixture = (name) => {
 };
 
 describe("packed Vue consumers", () => {
-  it("registers every distinct real entry and matches existing comparable ceilings", () => {
-    assert.equal(VUE_CONSUMER_SPECS.length, 65);
+  it("registers every distinct real entry and holds plain tables to the cap", () => {
+    assert.equal(VUE_CONSUMER_SPECS.length, 66);
     assert.deepEqual(
       vue.map((entry) => entry.name),
       VUE_CONSUMER_SPECS.map((entry) => entry.name)
@@ -43,30 +38,11 @@ describe("packed Vue consumers", () => {
     for (const entry of vue) {
       assert.equal(entry.kind, "vue-consumer");
       assert.ok(entry.functionality);
-      assert.equal(
-        entry.totalKB,
-        entry.initialKB +
-          (entry.followsLibraryLocale ? LAZY_LOCALE_PRESET_KB : 0) +
-          (entry.hardBaseCeiling ? ON_DEMAND_WINDOW_KB : 0)
-      );
       if (entry.hardBaseCeiling) {
-        const cap = entry.name.startsWith("shadcn-vue")
-          ? 85
-          : PLAIN_ADAPTER_CEILING_KB;
-        assert.ok(entry.initialKB <= cap, entry.name);
+        assert.ok(entry.initialKB <= PLAIN_ADAPTER_CEILING_KB, entry.name);
         assert.equal("item1BaselineKB" in entry, false);
-      } else if (entry.ceilingKB === undefined) {
-        const comparable = FIXTURES.find(
-          (candidate) => candidate.name === entry.comparable
-        );
-        assert.ok(comparable);
-        assert.equal(entry.initialKB, comparable.initialKB);
       }
     }
-    assert.throws(
-      () => vueConsumerFixtures([], PLAIN_ADAPTER_CEILING_KB),
-      /Missing comparable/
-    );
   });
 
   it("measures all twelve native kit roots with real adapter CSS", () => {
@@ -80,14 +56,6 @@ describe("packed Vue consumers", () => {
     for (const spec of VUE_NATIVE_BASE_SPECS) {
       const entry = fixture(spec.name);
       assert.equal(entry.kit, spec.pkg.replace(/^adapter-/, ""));
-      const cap = entry.name.startsWith("shadcn-vue")
-        ? 85
-        : PLAIN_ADAPTER_CEILING_KB;
-      assert.ok(entry.initialKB <= cap);
-      assert.equal(
-        entry.totalKB,
-        entry.initialKB + LAZY_LOCALE_PRESET_KB + ON_DEMAND_WINDOW_KB
-      );
       assert.equal(entry.styleEntryFile, "styles.css");
       assert.equal(
         entry.code,
@@ -430,6 +398,30 @@ describe("optional Vue layout graphs", () => {
         imports: new Set(),
       }),
       []
+    );
+  });
+
+  it("lets a plain table hold the long-list window on demand, never in its first load", () => {
+    const base = fixture("vue-unstyled · table");
+    const graph = {
+      code: "DataTable planCardLines",
+      firstLoad: "DataTable",
+      imports: new Set(),
+    };
+    assert.deepEqual(vueGraphProblems(base, graph), []);
+    assert.deepEqual(
+      vueGraphProblems(base, { ...graph, firstLoad: graph.code }),
+      [`${base.name}: leaked planCardLines`]
+    );
+    const chunks = [
+      { fileName: "a.js", isEntry: true, imports: ["b.js", "vue"] },
+      { fileName: "b.js", isEntry: false, imports: ["c.js"] },
+      { fileName: "c.js", isEntry: false, imports: ["b.js"] },
+      { fileName: "window.js", isEntry: false, imports: ["c.js"] },
+    ];
+    assert.deepEqual(
+      firstLoadChunks(chunks).map((chunk) => chunk.fileName),
+      ["a.js", "b.js", "c.js"]
     );
   });
 

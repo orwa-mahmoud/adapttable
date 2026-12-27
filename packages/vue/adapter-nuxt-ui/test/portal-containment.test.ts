@@ -50,7 +50,6 @@ const props = {
   data: [{ id: "a", name: "Ada" }],
   columns: [{ key: "name" }],
   rowKey: (row: { id: string; name: string }) => row.id,
-  urlSync: false,
   forceMobile: false,
 };
 it.each([false, true])(

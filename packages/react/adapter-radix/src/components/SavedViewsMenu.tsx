@@ -5,7 +5,7 @@ import {
   type KitButtonProps,
   type KitSavedViewsLook,
   mergeRefs,
-  type TableLabels,
+  type SavedViewsSlotProps,
 } from "@adapttable/react/adapter";
 import { Button as UiButton } from "@radix-ui/themes";
 import { forwardRef, type ReactElement } from "react";
@@ -13,7 +13,7 @@ import { forwardRef, type ReactElement } from "react";
 import type { RadixAccentColor } from "../types";
 import { AccentColor, useAccentColor } from "./accent";
 import { IconButton, panelPopover } from "./ColumnMenu";
-import { Divider, TextInput } from "./kitPrimitives";
+import { Divider, Text, TextInput } from "./kitPrimitives";
 
 /** Small × glyph for the per-view delete button. */
 function CrossIcon() {
@@ -40,10 +40,7 @@ function CrossIcon() {
  *
  * @public
  */
-export type SavedViewsLabels = Pick<
-  Required<TableLabels>,
-  "savedViews" | "saveView" | "viewName" | "deleteView"
->;
+export type SavedViewsLabels = SavedViewsSlotProps["labels"];
 
 /**
  * Props for the saved-views menu: the views, and what may be done to them.
@@ -64,44 +61,45 @@ export interface SavedViewsMenuProps {
  * quiet compact button filling its row, the save button solid in the accent
  * given to the menu.
  */
-const Button = forwardRef<HTMLButtonElement, KitButtonProps>(function Button(
-  {
-    elementRef,
-    variant,
-    tone: _tone,
-    fullWidth,
-    justify,
-    busy,
-    style,
-    ...rest
-  },
-  ref
-) {
-  "use no memo";
-  const accent = useAccentColor();
-  const trigger = variant === "outlined";
-  const quiet = variant === "text";
-  let look: "outline" | "ghost" | "solid" = "solid";
-  if (trigger) look = "outline";
-  else if (quiet) look = "ghost";
-  return (
-    <UiButton
-      ref={mergeRefs(ref, elementRef)}
-      type="button"
-      size={trigger ? "2" : "1"}
-      variant={look}
-      color={look === "solid" ? accent : undefined}
-      loading={busy}
-      style={{
-        ...(fullWidth ? { flex: 1 } : undefined),
-        ...(justify ? { justifyContent: "flex-start" } : undefined),
-        ...(look === "solid" ? { flexShrink: 0 } : undefined),
-        ...style,
-      }}
-      {...rest}
-    />
-  );
-});
+const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, KitButtonProps>(
+  function Button(
+    {
+      elementRef,
+      variant,
+      tone: _tone,
+      fullWidth,
+      justify,
+      busy,
+      style,
+      ...rest
+    },
+    ref
+  ) {
+    const accent = useAccentColor();
+    const trigger = variant === "outlined";
+    const quiet = variant === "text";
+    let look: "outline" | "ghost" | "solid" = "solid";
+    if (trigger) look = "outline";
+    else if (quiet) look = "ghost";
+    return (
+      <UiButton
+        ref={mergeRefs(ref, elementRef)}
+        type="button"
+        size={trigger ? "2" : "1"}
+        variant={look}
+        color={look === "solid" ? accent : undefined}
+        loading={busy}
+        style={{
+          ...(fullWidth ? { flex: 1 } : undefined),
+          ...(justify ? { justifyContent: "flex-start" } : undefined),
+          ...(look === "solid" ? { flexShrink: 0 } : undefined),
+          ...style,
+        }}
+        {...rest}
+      />
+    );
+  }
+);
 
 const ROW = {
   display: "flex",
@@ -131,6 +129,7 @@ const Menu = /* @__PURE__ */ createSavedViewsMenu(
     Button,
     IconButton,
     TextInput,
+    Text,
     Popover: /* @__PURE__ */ panelPopover({
       minWidth: "240px",
       maxHeight: "min(70vh, 360px)",
@@ -152,7 +151,6 @@ export function SavedViewsMenu({
   accentColor,
   ...props
 }: Readonly<SavedViewsMenuProps>): ReactElement {
-  "use no memo";
   // The save button takes the accent given here, not the table's.
   return (
     <AccentColor.Provider value={accentColor}>

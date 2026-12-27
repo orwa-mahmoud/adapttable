@@ -142,7 +142,16 @@ describe("pivotTableModel", () => {
     ]);
     expect(model.columns[1]?.group).toEqual(["EU", "Q1"]);
     const flat = modelFor({ ...base, columns: [], grandTotals: false });
-    expect(flat.columns[1]?.mobileLabel).toBe("sum Amount");
+    expect(flat.columns[1]?.mobileLabel).toBe("Sum Amount");
+  });
+
+  it("names the aggregation in a header as the panel does", () => {
+    const model = pivotTableModel(pivot(SALES, base), {
+      fields: FIELDS,
+      labels: { selectionSum: "Summe" },
+    });
+
+    expect(model.columns[1]?.header).toBe("Summe Amount");
   });
 
   it("puts the grand total in the footer and not the body", () => {

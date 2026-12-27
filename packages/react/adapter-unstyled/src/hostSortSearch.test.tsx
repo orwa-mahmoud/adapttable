@@ -11,6 +11,7 @@ import {
 import { afterEach, describe, expect, it } from "vitest";
 
 import { DataTable } from "./DataTable";
+import { urlState } from "./url-state";
 
 interface Invoice {
   id: string;
@@ -73,8 +74,8 @@ function SortPage({
         data={ROWS}
         columns={COLUMNS}
         rowKey={(row) => row.id}
-        urlAdapter={adapter}
-        features={[link.feature]}
+
+        features={[urlState({ adapter }), link.feature]}
       />
     </>
   );
@@ -93,8 +94,7 @@ describe("a host-drawn sort control", () => {
     ]);
     fireEvent.click(screen.getByRole("button", { name: "newest" }));
     await waitFor(() => expect(rowIds()).toEqual(["2", "3", "1"]));
-    expect(adapter.getSearch()).toContain("sortBy=date");
-    expect(adapter.getSearch()).toContain("sortDir=desc");
+    expect(adapter.getSearch()).toContain("sort=date%3Adesc");
     expect(select.value).toBe("date");
     expect(screen.getByTestId("direction").textContent).toBe("desc");
     fireEvent.click(screen.getByRole("button", { name: "flip" }));
@@ -140,9 +140,9 @@ describe("a host-drawn search box", () => {
           data={ROWS}
           columns={COLUMNS}
           rowKey={(row) => row.id}
-          urlAdapter={adapter}
+
           searchable={false}
-          features={[link.feature]}
+          features={[urlState({ adapter }), link.feature]}
         />
       </>
     );

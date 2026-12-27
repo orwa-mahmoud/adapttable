@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
+import { readsRuntime } from "../internal/testRuntime";
 import { useFrontendData } from "../source/useFrontendData";
 import { createMemoryAdapter } from "../url/adapter";
 import { useTableChrome } from "../useTableChrome";
@@ -40,12 +41,14 @@ function Probe({
   columns: ColumnDef<Row>[];
   extraProps?: {
     groupBy?: string;
-    urlSync?: boolean;
     filterDefs?: readonly FilterDef<Row>[];
   };
   onView: (view: TableRuntimeView<Row> | undefined) => void;
 }) {
-  const applied = applyTableFeatures({ features, columns });
+  const applied = applyTableFeatures({
+    features: [readsRuntime, ...features],
+    columns,
+  });
   function Table() {
     const source = useFrontendData<Row>({
       data: ROWS,
@@ -169,7 +172,6 @@ describe("ChromeExtrasGate runtime publish", () => {
       <Probe
         features={[rowPinning({ onPinnedRowIdsChange })]}
         columns={[{ key: "name", accessor: (row) => row.name }]}
-        extraProps={{ urlSync: false }}
         onView={(view) => views.push(view)}
       />
     );

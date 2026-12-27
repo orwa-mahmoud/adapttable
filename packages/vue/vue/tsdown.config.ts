@@ -78,7 +78,13 @@ const library = (flavor: Flavor) =>
           },
           {
             name: "headless-rows-model",
-            test: /[\\/]rows[\\/]headlessRowsModel\.[cm]?[jt]sx?$/,
+            // With the tree and detail controls only its rows draw.
+            test: /[\\/](rows[\\/]headlessRowsModel|hierarchy[\\/]rowControls)\.[cm]?[jt]sx?$/,
+            includeDependenciesRecursively: false,
+          },
+          {
+            name: "feature-notice",
+            test: /[\\/]features[\\/]featureNotices\.[cm]?[jt]sx?$/,
             includeDependenciesRecursively: false,
           },
           {

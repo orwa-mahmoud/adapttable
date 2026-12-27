@@ -152,6 +152,10 @@ export function columnSelectionTests(
         });
 
         expect(boxes(container)).toHaveLength(COLS.length);
+        // No column of row checkboxes: only selection() and bulkActions() add it.
+        expect(container.querySelectorAll("thead th")).toHaveLength(
+          COLS.length
+        );
         expect(box(container, 0).getAttribute("aria-label")).toBe(
           "Select column: N"
         );

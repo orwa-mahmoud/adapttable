@@ -37,7 +37,7 @@ import { PaginationComponent } from "ngx-bootstrap/pagination";
 @Directive({ selector: "[adaptPaginationLink]" })
 export class AdaptPaginationLink {
   readonly state = input.required<{
-    readonly part: string;
+    readonly "data-adapttable-part": string;
     readonly label: string;
     readonly page: number;
     readonly disabled?: boolean;
@@ -85,7 +85,9 @@ export class AdaptPaginationLink {
     const link = this.element.nativeElement.parentElement;
     if (!link) return;
     this.renderer.setAttribute(link, "role", "button");
-    this.renderer.setAttribute(link, "data-ngx-bootstrap-part", state.part);
+    const part = state["data-adapttable-part"];
+    this.renderer.setAttribute(link, "data-adapttable-part", part);
+    this.renderer.setAttribute(link, "data-ngx-bootstrap-part", part);
     this.renderer.setAttribute(link, "aria-label", state.label);
     this.renderer.setAttribute(link, "aria-disabled", String(!!state.disabled));
     this.renderer.setAttribute(link, "tabindex", state.disabled ? "-1" : "0");
@@ -119,6 +121,7 @@ export class AdaptPaginationLink {
         <select
           class="form-select form-select-sm"
           data-ngx-bootstrap-part="rows-per-page"
+          data-adapttable-part="rows-per-page"
           [attr.aria-label]="l.rowsPerPage"
           [adaptAttrs]="{ value: p.limit }"
           (change)="p.onLimitChange(+$any($event.target).value)"
@@ -142,7 +145,7 @@ export class AdaptPaginationLink {
           })
         }}</span>
       }
-      <div data-ngx-bootstrap-part="pager">
+      <div data-ngx-bootstrap-part="pager" data-adapttable-part="pager">
         <span>{{
           l.pageOf({
             page: p.page,
@@ -151,8 +154,8 @@ export class AdaptPaginationLink {
         }}</span>
         <pagination
           class="pagination-sm"
-          [totalItems]="p.total ?? 0"
-          [itemsPerPage]="p.limit"
+          [totalItems]="p.totalPages"
+          [itemsPerPage]="1"
           [ngModel]="p.page"
           [maxSize]="5"
           [rotate]="false"
@@ -168,7 +171,7 @@ export class AdaptPaginationLink {
           <span
             (adaptPageSelect)="selectPage($event)"
             [adaptPaginationLink]="{
-              part: 'page-prev',
+              'data-adapttable-part': 'page-prev',
               page: p.page - 1,
               label: l.previousPage,
               disabled,
@@ -181,7 +184,7 @@ export class AdaptPaginationLink {
           <span
             (adaptPageSelect)="selectPage($event)"
             [adaptPaginationLink]="{
-              part: 'page-next',
+              'data-adapttable-part': 'page-next',
               page: p.page + 1,
               label: l.nextPage,
               disabled,
@@ -191,16 +194,28 @@ export class AdaptPaginationLink {
           </span>
         </ng-template>
         <ng-template #page let-page let-currentPage="currentPage">
-          <span
-            (adaptPageSelect)="selectPage($event)"
-            [adaptPaginationLink]="{
-              part: page.text === '...' ? 'page-ellipsis' : 'page-number',
-              page: page.number,
-              label: l.goToPage(page.number),
-              current: page.number === currentPage,
-            }"
-            >{{ page.text }}</span
-          >
+          @if (page.text === "...") {
+            <span
+              (adaptPageSelect)="selectPage($event)"
+              [adaptPaginationLink]="{
+                'data-adapttable-part': 'page-ellipsis',
+                page: page.number,
+                label: l.goToPage(page.number),
+              }"
+              >{{ page.text }}</span
+            >
+          } @else {
+            <span
+              (adaptPageSelect)="selectPage($event)"
+              [adaptPaginationLink]="{
+                'data-adapttable-part': 'page-number',
+                page: page.number,
+                label: l.goToPage(page.number),
+                current: page.number === currentPage,
+              }"
+              >{{ page.text }}</span
+            >
+          }
         </ng-template>
       </div>
     </div>

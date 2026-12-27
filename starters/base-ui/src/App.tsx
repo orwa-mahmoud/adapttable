@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { type ColumnDef, DataTable } from "@adapttable/base-ui";
+import { cards } from "@adapttable/base-ui/cards";
 import { cellNavigation } from "@adapttable/base-ui/cell-navigation";
 import { columnMenu } from "@adapttable/base-ui/column-menu";
 import {
@@ -13,6 +14,8 @@ import { filters } from "@adapttable/base-ui/filters";
 import { groupingPanel } from "@adapttable/base-ui/grouping-panel";
 import { multiSort } from "@adapttable/base-ui/multi-sort";
 import { resizableColumns } from "@adapttable/base-ui/resizable-columns";
+import { search } from "@adapttable/base-ui/search";
+import { urlState } from "@adapttable/base-ui/url-state";
 
 import { type Person, people } from "./data";
 
@@ -64,6 +67,9 @@ export function App() {
       // Each import is the switch: a feature the table never names is a
       // feature it never downloads.
       features={[
+        urlState(),
+        search(),
+        cards(),
         // Arms every column `filter` above: the Filters control, chips and URL.
         filters([]),
         // Drag a header onto the panel to group; starts grouped by role.

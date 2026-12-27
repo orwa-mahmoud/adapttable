@@ -4,10 +4,11 @@
 
 ```ts
 
-import { rowPinning } from '@adapttable/angular/features';
+import { AdaptTableFeature } from '@adapttable/angular';
 import { RowPinningFeatureOptions } from '@adapttable/angular/features';
 
-export { rowPinning }
+// @public
+export function rowPinning(options?: RowPinningFeatureOptions): AdaptTableFeature;
 
 export { RowPinningFeatureOptions }
 

@@ -2,6 +2,7 @@
  * Row-reorder layout. The live region stays here. Adapters pass the grip
  * and the mobile up/down buttons the end user clicks.
  */
+
 import {
   rowMoveMenuProps,
   type RowMoveMenuSlotProps,
@@ -97,7 +98,6 @@ function RowMoveMenu<TRow>({
   moveLocked: boolean;
   Menu: (props: RowMoveMenuSlotProps) => ReactNode;
 }>): ReactNode {
-  "use no memo";
   // Drawn during render, so it reads the table this render publishes, not
   // the last one committed.
   const view = useCurrentTableRuntimeReader<TRow>().view?.();

@@ -23,9 +23,9 @@ nz-table .adapt-header-controls {
   gap: 0.375rem;
   min-inline-size: 0;
 }
+/* A block, so the caption follows the column's own text alignment. */
 nz-table [data-adapttable-part="header-caption-control"] {
-  display: inline-flex;
-  align-items: center;
+  display: block;
   min-inline-size: 0;
   flex: 1 1 auto;
 }
@@ -35,7 +35,8 @@ nz-table [data-adapttable-part="header-caption-control"] > button {
   gap: 0.25rem;
   max-inline-size: 100%;
   padding-inline: 0;
-  font-weight: 600;
+  color: inherit;
+  font: inherit;
 }
 /* Sticky cells must paint an opaque surface over the cells scrolling beneath
  * them: a pinned column's cells, the rails pinned with it, and every cell
@@ -52,11 +53,11 @@ nz-table td[data-pinned],
 nz-table tr[data-row-pin] > td {
   background-color: var(--adapttable-ng-zorro-surface, inherit);
 }
-nz-table tr[data-selected] > td[data-pinned] {
-  background: var(--adapttable-ng-zorro-selected, #e6f7ff);
-}
 nz-table [data-adapttable-part="cell"][data-pinned][data-cell-selected] {
-  background: var(--adapttable-ng-zorro-selected, #e6f7ff);
+  background-image: linear-gradient(
+    var(--adapttable-ng-zorro-selected, rgb(24 144 255 / 12%)),
+    var(--adapttable-ng-zorro-selected, rgb(24 144 255 / 12%))
+  );
 }
 nz-table
   [data-adapttable-part="header-caption-control"]
@@ -69,6 +70,7 @@ nz-table
 nz-table adapt-header-filter-trigger {
   display: inline-flex;
   flex: 0 0 auto;
+  margin-inline-start: 4px;
 }
 
 /* Keep the resize target at the inline edge of its own column header. The
@@ -104,16 +106,18 @@ nz-table .ant-btn[data-adapttable-part="resize-handle"]::after {
   inset-inline-end: 3px;
   inset-block: 25%;
   inline-size: 2px;
-  background: var(--ant-color-border, #d9d9d9);
+  background: currentColor;
+  opacity: 0.2;
 }
 nz-table
   .ant-btn[data-adapttable-part="resize-handle"]:is(
     :hover,
     :focus-visible
   )::after {
-  background: var(--ant-color-primary, #1677ff);
+  background: var(--ant-primary-color, #1677ff);
+  opacity: 1;
 }
 nz-table .ant-btn[data-adapttable-part="resize-handle"]:focus-visible {
-  outline: 2px solid var(--ant-color-primary, #1677ff);
+  outline: 2px solid var(--ant-primary-color, #1677ff);
   outline-offset: -2px;
 }

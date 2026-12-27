@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { aggregate, type ColumnInput } from "@adapttable/vue";
 import { DataTable } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
 import { columnGroups } from "@adapttable/vue-unstyled/column-groups";
+import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
 import { exportCsv } from "@adapttable/vue-unstyled/export";
 import { filters } from "@adapttable/vue-unstyled/filters";
+import { multiSort } from "@adapttable/vue-unstyled/multi-sort";
 import { rowActions } from "@adapttable/vue-unstyled/row-actions";
 import { rowDetail } from "@adapttable/vue-unstyled/row-detail";
+import { search } from "@adapttable/vue-unstyled/search";
 import { selection } from "@adapttable/vue-unstyled/selection";
 import { h, shallowRef } from "vue";
 
@@ -52,7 +56,11 @@ const expansionRequests = shallowRef<readonly string[]>([]);
 const lastAction = shallowRef("");
 const completeExport = shallowRef<(() => void) | null>(null);
 const features = [
+  search(),
+  cards(),
+  columnLayout(),
   columnGroups(),
+  multiSort(),
   selection(),
   filters<Row>([
     {
@@ -146,10 +154,8 @@ const summaryRow = aggregate<Row>({ amount: "sum" });
       :is-loading="loading"
       :skeleton-rows="3"
       :row-actions-layout="menu ? 'menu' : 'buttons'"
-      :url-sync="false"
       :search-debounce-ms="0"
       table-label="People"
-      multi-sort
     >
       <template #headerActions="{ column }"
         ><span v-if="column.key === 'amount'">USD</span></template

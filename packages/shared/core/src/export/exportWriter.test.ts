@@ -54,15 +54,13 @@ function makeSource(): TableSource<Row> {
     limit: 25,
     defaultLimit: 25,
     search: "",
-    sortBy: undefined,
-    sortDir: undefined,
+    sortLevels: [],
     groupBy: [],
     extra: {},
     setPage: () => undefined,
     setLimit: () => undefined,
-    setSort: () => undefined,
+    setSortLevels: () => undefined,
     setGroupBy: () => undefined,
-    sortLevels: [],
     toggleSortLevel: () => undefined,
     setSearch: () => undefined,
     setExtra: () => undefined,
@@ -130,6 +128,28 @@ describe("csvWriter", () => {
     });
     expect(table.rows[0]).toEqual(["Ada", ""]);
     expect(table.rows[1]).toEqual(["Linus", "Linus"]);
+  });
+
+  it("keeps a cell empty that its column shows empty", () => {
+    const row = { tags: ["secret"], due: new Date(2026, 0, 2) };
+    const hidden: ColumnModel<typeof row>[] = [
+      { key: "tags", accessor: () => "" },
+      { key: "due", accessor: () => null },
+      { key: "tags", accessor: () => undefined, sortValue: () => "secret" },
+    ];
+    expect(buildExportTable([row], hidden).rows).toEqual([["", "", ""]]);
+    // An accessor that only stands beside the column's own renderer hides
+    // nothing: the file has what it had without one.
+    const drawnByCell = [
+      { key: "due", accessor: () => "", cell: () => "drawn" },
+      { key: "tags", accessor: () => null, sortValue: () => 7, Cell: () => "" },
+    ];
+    expect(buildExportTable([row], drawnByCell).rows).toEqual([[row.due, 7]]);
+    // A cell drawn as something else than text still writes its choices.
+    const drawn: ColumnModel<typeof row>[] = [
+      { key: "tags", accessor: () => ({ drawn: true }) },
+    ];
+    expect(buildExportTable([row], drawn).rows).toEqual([["secret"]]);
   });
 
   it("keeps a Date from the row when nothing else answers", () => {

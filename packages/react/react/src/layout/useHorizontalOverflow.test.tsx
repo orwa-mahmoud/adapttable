@@ -95,6 +95,48 @@ describe("useHorizontalOverflow", () => {
     expect(ssr.result.current.overflowing).toBe(false);
   });
 
+  it("follows the table's own width when a stylesheet is drawn before it", () => {
+    const ro = installResizeObserver();
+    const { result } = renderHook(() => useHorizontalOverflow());
+    const node = fakeWrapper(600, 600);
+    const table = node.querySelector("table");
+    const sheet = document.createElement("style");
+    node.prepend(sheet);
+    act(() => result.current.ref(node));
+    expect(result.current.overflowing).toBe(false);
+    // A column grew: the table resizes, the wrapper does not.
+    expect(ro.observed).toContain(table);
+    expect(ro.observed).not.toContain(sheet);
+    Object.defineProperty(node, "scrollWidth", {
+      value: 900,
+      configurable: true,
+    });
+    act(() => {
+      ro.fire();
+    });
+    expect(result.current.overflowing).toBe(true);
+  });
+
+  it("follows a table that a kit wraps in an element of its own", () => {
+    const ro = installResizeObserver();
+    const { result } = renderHook(() => useHorizontalOverflow());
+    const node = document.createElement("div");
+    const table = node
+      .appendChild(document.createElement("div"))
+      .appendChild(document.createElement("table"));
+    act(() => result.current.ref(node));
+    expect(ro.observed).toEqual([node, table]);
+  });
+
+  it("keeps its observer when the same box is handed over again", () => {
+    const ro = installResizeObserver();
+    const { result } = renderHook(() => useHorizontalOverflow());
+    const node = fakeWrapper(900, 600);
+    act(() => result.current.ref(node));
+    act(() => result.current.ref(node));
+    expect(ro.observed).toHaveLength(2);
+  });
+
   it("a wrapper with no child observes just the wrapper", () => {
     const ro = installResizeObserver();
     const { result } = renderHook(() => useHorizontalOverflow());

@@ -3,7 +3,9 @@
  * dialog when the move policy asks for one.
  */
 import {
-  restoreFocusSoon,
+  AdaptMenuKeys,
+  AdaptPanelFocus,
+  injectRowMoveMenuSession,
   type RowMoveMenuSlotProps,
 } from "@adapttable/angular/adapter";
 import { AdaptMaterialPopover } from "@adapttable/angular-material";
@@ -38,7 +40,12 @@ const REORDER_BUTTON = {
  * @public
  */
 @Component({
-  imports: [MatButtonModule, AdaptMaterialPopover],
+  imports: [
+    AdaptMenuKeys,
+    AdaptPanelFocus,
+    MatButtonModule,
+    AdaptMaterialPopover,
+  ],
   selector: "adapt-row-move-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
@@ -52,7 +59,7 @@ const REORDER_BUTTON = {
         mat-icon-button
         type="button"
         [attr.aria-expanded]="open()"
-        (click)="open.set(!open())"
+        (click)="toggle()"
         #trigger
         [attr.aria-label]="p.label"
         data-adapttable-part="row-move-menu-trigger"
@@ -66,52 +73,57 @@ const REORDER_BUTTON = {
           [open]="open()"
           (dismiss)="dismiss()"
         >
-          <div
-            role="menu"
-            [attr.aria-label]="p.label"
-            data-adapttable-part="row-move-menu-content"
-            style="min-width: 12rem"
-          >
-            @if (p.confirmation; as confirmation) {
-              <div
-                role="alertdialog"
-                [attr.aria-label]="confirmation.title"
-                data-adapttable-part="row-move-confirmation"
-              >
-                <strong>{{ confirmation.title }}</strong>
-                <p>{{ confirmation.description }}</p>
-                <button
-                  mat-button
-                  type="button"
-                  (click)="finish(confirmation.onConfirm)"
+          @if (open()) {
+            <div
+              [attr.role]="p.confirmation ? null : 'menu'"
+              [attr.aria-label]="p.confirmation ? null : p.label"
+              data-adapttable-part="row-move-menu-content"
+              adaptMenuKeys
+              adaptPanelFocus
+              style="min-width: 12rem"
+            >
+              @if (p.confirmation; as confirmation) {
+                <div
+                  role="alertdialog"
+                  [attr.aria-label]="confirmation.title"
+                  data-adapttable-part="row-move-confirmation"
                 >
-                  {{ confirmation.confirmLabel }}
-                </button>
-                <button
-                  mat-button
-                  type="button"
-                  (click)="finish(confirmation.onCancel)"
-                >
-                  {{ confirmation.cancelLabel }}
-                </button>
-              </div>
-            } @else {
-              @for (item of p.items; track item.id) {
-                <button
-                  mat-button
-                  type="button"
-                  role="menuitem"
-                  [disabled]="item.disabled"
-                  [attr.title]="item.disabledReason ?? null"
-                  data-adapttable-part="row-move-menu-item"
-                  style="display: block; width: 100%; min-height: 2.75rem; text-align: start"
-                  (click)="item.onSelect()"
-                >
-                  {{ item.label }}
-                </button>
+                  <strong>{{ confirmation.title }}</strong>
+                  <p>{{ confirmation.description }}</p>
+                  <button
+                    mat-button
+                    type="button"
+                    (click)="session.finish(confirmation.onConfirm)"
+                  >
+                    {{ confirmation.confirmLabel }}
+                  </button>
+                  <button
+                    adaptPanelFocus
+                    mat-button
+                    type="button"
+                    (click)="session.finish(confirmation.onCancel)"
+                  >
+                    {{ confirmation.cancelLabel }}
+                  </button>
+                </div>
+              } @else {
+                @for (item of p.items; track item.id) {
+                  <button
+                    mat-button
+                    type="button"
+                    role="menuitem"
+                    [disabled]="item.disabled"
+                    [attr.title]="item.disabledReason ?? null"
+                    data-adapttable-part="row-move-menu-item"
+                    style="display: block; width: 100%; min-height: 2.75rem; text-align: start"
+                    (click)="session.select(item.onSelect)"
+                  >
+                    {{ item.label }}
+                  </button>
+                }
               }
-            }
-          </div>
+            </div>
+          }
         </adapt-material-popover>
       }
     </span>
@@ -133,38 +145,31 @@ export class AdaptRowMoveMenu {
     ElementRef<HTMLElement>
   >("trigger", { read: ElementRef });
 
+  /** One answer to a question, however the menu closes. */
+  protected readonly session = injectRowMoveMenuSession({
+    props: this.props,
+    close: () => {
+      this.open.set(false);
+    },
+    trigger: () => this.triggerElement()?.nativeElement,
+  });
+
   constructor() {
     effect(() => {
       const confirmation = this.props().confirmation;
       if (confirmation) this.open.set(true);
     });
-    effect((onCleanup) => {
-      const confirmation = this.props().confirmation;
-      if (!confirmation) return;
-      const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key !== "Escape") return;
-        event.preventDefault();
-        this.finish(confirmation.onCancel);
-      };
-      document.addEventListener("keydown", onKeyDown);
-      onCleanup(() => {
-        document.removeEventListener("keydown", onKeyDown);
-      });
-    });
+  }
+
+  protected toggle(): void {
+    const next = !this.open();
+    this.open.set(next);
+    this.session.openChanged(next);
   }
 
   protected dismiss(): void {
     const confirmation = this.props().confirmation;
-    if (confirmation) this.finish(confirmation.onCancel);
+    if (confirmation) this.session.finish(confirmation.onCancel);
     else this.open.set(false);
-  }
-
-  protected finish(action: () => void): void {
-    action();
-    this.open.set(false);
-    const trigger = this.triggerElement()?.nativeElement ?? null;
-    queueMicrotask(() => {
-      restoreFocusSoon(trigger);
-    });
   }
 }

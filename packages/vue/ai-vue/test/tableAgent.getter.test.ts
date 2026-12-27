@@ -17,7 +17,6 @@ function mount(input: Parameters<typeof tableAgent>[0]) {
       data: [{ id: "one" }],
       columns: [{ key: "id" }],
       rowKey: (row: { id: string }) => row.id,
-      urlSync: false,
       features: [tableAgent(input)],
     })
   );
@@ -176,6 +175,38 @@ describe("tableAgent reactive getter snapshots", () => {
     expect(JSON.stringify(after.result)).toContain('"readable":false');
     expect(JSON.stringify(after.result)).not.toContain('"readable":true');
   });
+  it("follows an agent the host declares again with other options", async () => {
+    const write = vi.fn();
+    const first = options(write);
+    const props = shallowRef({
+      data: [{ id: "one" }],
+      columns: [{ key: "id" }],
+      rowKey: (row: { id: string }) => row.id,
+      urlSync: false as const,
+      features: [tableAgent(first)],
+    });
+    const scope = effectScope();
+    stops.push(() => scope.stop());
+    const shell = scope.run(() => useDataTableShell(props));
+    await nextTick();
+    await nextTick();
+    const session = shell?.state.get(TABLE_AGENT_STATE).value;
+    if (!session) throw new Error("missing session");
+
+    props.value = {
+      ...props.value,
+      features: [tableAgent({ ...first, writePolicy: "deny" })],
+    };
+    await nextTick();
+    const result = await session.execute(
+      "test.write",
+      {},
+      session.manifest().viewRevision,
+      "declared-again"
+    );
+    expect(result.error?.code).toBe("write-denied");
+    expect(write).not.toHaveBeenCalled();
+  });
   it.each(["table", "capability"] as const)(
     "never revives a retired session after delivered %s A to B to A changes",
     async (kind) => {
@@ -203,4 +234,53 @@ describe("tableAgent reactive getter snapshots", () => {
       expect(write).not.toHaveBeenCalled();
     }
   );
+});
+
+describe("several changes in one turn", () => {
+  it("runs each against the view the one before it left", async () => {
+    const scope = effectScope();
+    stops.push(() => scope.stop());
+    const data = shallowRef([
+      { id: "a", name: "Ada", salary: 1 },
+      { id: "b", name: "Bea", salary: 3 },
+      { id: "c", name: "Cleo", salary: 2 },
+    ]);
+    const readable = { readable: true, sortable: true } as const;
+    const shell = scope.run(() =>
+      useDataTableShell({
+        data,
+        columns: [{ key: "name" }, { key: "salary", sortable: true }],
+        rowKey: (row: { id: string }) => row.id,
+        features: [
+          tableAgent({
+            tableId: "staff",
+            approval: "never",
+            columns: {
+              name: { type: "string", ...readable },
+              salary: { type: "number", ...readable },
+            },
+          }),
+        ],
+      })
+    )!;
+    await nextTick();
+    const session = shell.state.get(TABLE_AGENT_STATE).value!;
+    const search = await session.execute(
+      "view.setSearch",
+      { search: "e" },
+      session.manifest().viewRevision,
+      "search"
+    );
+    expect(search.ok).toBe(true);
+    // The revision the first change reports is the one the second needs.
+    expect(search.revision).toBe(session.manifest().viewRevision);
+    const sort = await session.execute(
+      "view.setSortLevels",
+      { levels: [{ key: "salary", dir: "desc" }] },
+      search.revision,
+      "sort"
+    );
+    expect(sort).toMatchObject({ ok: true });
+    expect(shell.source.value.rows.map((row) => row.id)).toEqual(["b", "c"]);
+  });
 });

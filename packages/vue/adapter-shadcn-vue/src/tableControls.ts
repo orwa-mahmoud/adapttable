@@ -1,9 +1,9 @@
 import type { Attrs } from "@adapttable/vue";
+import { type TableChromeSlots } from "@adapttable/vue/adapter";
 import {
-  ColumnGroupToggleChrome,
-  type TableChromeSlots,
-} from "@adapttable/vue/adapter";
-import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   ChevronDown,
   ChevronRight,
   GripVertical,
@@ -12,52 +12,51 @@ import {
 import { h, type VNodeChild } from "vue";
 
 import { Button } from "./components/button";
-import { shadcnControlAttrs, shadcnSelectionCheckbox } from "./controls";
+import { shadcnControlAttrs, shadcnDangerClass } from "./controls";
 
 export function shadcnAction(attrs: Attrs, content: VNodeChild): VNodeChild {
   return h(
     Button,
-    { variant: "outline", type: "button", ...shadcnControlAttrs(attrs) },
+    {
+      variant: "outline",
+      type: "button",
+      ...shadcnControlAttrs(attrs),
+      class: [attrs.class, shadcnDangerClass(attrs)],
+    },
     () => content
   );
 }
 
+/** The sign of a control that opens and closes. */
+export const chevron = (expanded: boolean) =>
+  h(expanded ? ChevronDown : ChevronRight, {
+    class: expanded ? "size-4" : "size-4 rtl:rotate-180",
+    "aria-hidden": true,
+  });
+
 /** Binding-prepared actions are rendered without introducing table state. */
-export function shadcnTableControls<TRow>(): TableChromeSlots<TRow> {
-  const chevron = (expanded: boolean) =>
-    h(expanded ? ChevronDown : ChevronRight, {
-      class: expanded ? "size-4" : "size-4 rtl:rotate-180",
+export function shadcnTableControls<TRow>(): Omit<
+  TableChromeSlots<TRow>,
+  "SelectionCheckbox"
+> {
+  const sortIcon = (direction: "asc" | "desc" | undefined) => {
+    const sorted = direction === "asc" ? ArrowUp : ArrowDown;
+    return h(direction ? sorted : ArrowUpDown, {
+      class: direction ? "ms-1 size-3.5" : "ms-1 size-3.5 opacity-50",
       "aria-hidden": true,
     });
+  };
   return {
-    SortButton: ({ attrs, content }) =>
-      shadcnAction({ variant: "ghost", ...attrs }, content),
-    SelectionCheckbox: shadcnSelectionCheckbox,
+    SortButton: ({ attrs, content, context }) =>
+      shadcnAction({ variant: "ghost", ...attrs }, [
+        content,
+        sortIcon(context.sortDir),
+      ]),
     ResizeHandle: ({ attrs }) =>
       shadcnAction(
-        attrs,
+        { variant: "ghost", ...attrs },
         h(GripVertical, { class: "size-3", "aria-hidden": true })
       ),
-    ColumnGroupToggle: (props) =>
-      ColumnGroupToggleChrome({
-        ...props,
-        slots: {
-          Button: ({ label, expanded, className, onClick }) =>
-            shadcnAction(
-              {
-                variant: "ghost",
-                size: "icon-sm",
-                class: className,
-                "data-adapttable-part": "column-group-toggle",
-                "aria-label": label,
-                "aria-expanded": expanded,
-                title: label,
-                onClick,
-              },
-              chevron(expanded)
-            ),
-        },
-      }),
     TreeToggle: ({ attrs, expanded, loading }) =>
       shadcnAction(
         { variant: "ghost", size: "icon-sm", ...attrs },

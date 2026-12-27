@@ -3,10 +3,11 @@ import { createApp, h, nextTick, shallowRef } from "vue";
 
 import { mergeVueAttrs } from "../src/attrs";
 import type { ColumnInput } from "../src/columnDef";
+import { cards } from "../src/features/cards";
 import { columnGroups, selection } from "../src/features/headlessFactories";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type TableChromeClassNames,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
@@ -93,9 +94,8 @@ it.each(["first", "second"])(
           data,
           columns,
           rowKey: (row) => row.id,
-          features: [selection()],
+          features: [cards(), selection()],
           forceMobile: mobile,
-          urlSync: false,
         });
         return () => {
           if (mobile.value)
@@ -219,7 +219,6 @@ it("distinguishes spanning group bands from the leaf header row", () => {
         data,
         columns: grouped,
         rowKey: (row) => row.id,
-        urlSync: false,
       });
       const slots: TableChromeSlots<Row> = {
         SortButton: (props) => h("button", props.attrs, [props.content]),
@@ -255,7 +254,6 @@ it("aligns a single numeric group with its leaf header and values", () => {
           { key: "score", header: "Score", group: "Results", align: "end" },
         ],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
       });
       return () =>
         DesktopTableChrome({

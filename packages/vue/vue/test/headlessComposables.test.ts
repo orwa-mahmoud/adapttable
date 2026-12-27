@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { effectScope, nextTick, shallowRef } from "vue";
+import {
+  createApp,
+  defineComponent,
+  effectScope,
+  h,
+  KeepAlive,
+  nextTick,
+  shallowRef,
+} from "vue";
 
 import { useBulkActionRunner } from "../src/actions/useBulkActionRunner";
 import { useEditConflict } from "../src/editing/useEditConflict";
@@ -208,6 +216,25 @@ describe("useTableData", () => {
     stop();
   });
 
+  it("filters its rows by the filters it is given", async () => {
+    const { value, stop } = inScope(() =>
+      useTableData<Invoice>({
+        data: rows,
+        columns: [{ key: "customer" }],
+        filters: [{ key: "customer", type: "text", label: "Customer" }],
+        getRowId: (row) => row.id,
+        urlSync: false,
+      })
+    );
+    value.source.value.setExtra("customer", "Grace");
+    await vi.waitFor(() =>
+      expect(value.source.value.rows.map((row) => row.customer)).toEqual([
+        "Grace",
+      ])
+    );
+    stop();
+  });
+
   it("hands the table a prebuilt source and keeps the frontend tier quiet", () => {
     const { value: frontend, stop: stopFrontend } = inScope(() =>
       useTableData<Invoice>({
@@ -294,6 +321,43 @@ describe("useTableVirtualization", () => {
     await vi.waitFor(() => expect(onEndReached).toHaveBeenCalledTimes(1));
     stop();
     value.value.measureElement?.(null);
+    box.remove();
+  });
+
+  it("asks for nothing while its component is put away", async () => {
+    const box = scrollBox();
+    const onEndReached = vi.fn();
+    const list = shallowRef(rows);
+    const shown = shallowRef(true);
+    const List = defineComponent({
+      setup() {
+        const virtual = useTableVirtualization({
+          rows: list,
+          rowKey: (row) => row.id,
+          enabled: true,
+          estimateSize: 20,
+          getScrollElement: () => box,
+          onEndReached,
+        });
+        return () => h("output", virtual.value.rows.length);
+      },
+    });
+    const root = document.createElement("div");
+    const app = createApp({
+      render: () =>
+        h(KeepAlive, null, { default: () => (shown.value ? h(List) : null) }),
+    });
+    app.mount(root);
+    await vi.waitFor(() => expect(Number(root.textContent)).toBeGreaterThan(0));
+    shown.value = false;
+    await nextTick();
+    list.value = rows.slice(0, 3);
+    await nextTick();
+    await nextTick();
+    expect(onEndReached).not.toHaveBeenCalled();
+    shown.value = true;
+    await vi.waitFor(() => expect(onEndReached).toHaveBeenCalledTimes(1));
+    app.unmount();
     box.remove();
   });
 });

@@ -9,8 +9,8 @@
   min-inline-size: 0;
   margin: 0;
   padding: 0.5rem 0.75rem 0.75rem;
-  border: 1px solid var(--adapttable-ant-design-vue-border);
-  border-radius: var(--adapttable-ant-design-vue-radius);
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 6px;
 }
 .adapttable-ant-design-vue-pivot [data-adapttable-part="pivot-field"] {
   display: flex;

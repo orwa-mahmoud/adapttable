@@ -1,6 +1,6 @@
 import { resolveLabels } from "@adapttable/core/locale";
 import { expect, it, vi } from "vitest";
-import { createSSRApp, effectScope, h } from "vue";
+import { createApp, createSSRApp, effectScope, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import {
@@ -131,3 +131,49 @@ it("names the filter type a panel has no widget for", () => {
     'filter "status" of type "select" draws the "select" widget, which this filters feature was not composed with'
   );
 });
+
+it.each(["select", "multiSelect"] as const)(
+  "says at a %s field that its choices did not load",
+  async (type) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const words = resolveLabels({ errorMessage: "Choices did not load." });
+    const scope = effectScope();
+    const model = scope.run(() =>
+      useFilterField({
+        id: "tags",
+        def: {
+          key: "tags",
+          type,
+          options: () => Promise.reject(new Error("offline")),
+        },
+        labels: words,
+        source: { extra: {}, setExtra: vi.fn(), setExtras: vi.fn() },
+      })
+    )!;
+    const line = () => {
+      const root = document.createElement("div");
+      const app = createApp({
+        render: () =>
+          FilterFieldChrome({
+            model: model.value,
+            controls: {
+              Input: () => null,
+              Select: () => h("select"),
+              Checkbox: () => null,
+            },
+          }),
+      });
+      app.mount(root);
+      const text = root.querySelector(
+        '[data-adapttable-part="filter-options-error"]'
+      )?.textContent;
+      app.unmount();
+      return text;
+    };
+    expect(line()).toBeUndefined();
+    await vi.waitFor(() => expect(model.value.error).toBeInstanceOf(Error));
+    expect(line()).toBe("Choices did not load.");
+    scope.stop();
+    warn.mockRestore();
+  }
+);

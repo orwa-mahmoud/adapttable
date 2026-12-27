@@ -271,17 +271,13 @@ export function featureEntryProblems(packageName, features, root = REPO_ROOT) {
 }
 
 /**
- * TypeScript `paths` for every advertised entry of the Angular binding and its
- * kits, each resolved through its authored ng-packagr source.
+ * TypeScript `paths` for every advertised entry of the packages `include`
+ * accepts, each resolved to its authored source.
  */
-export function angularSourcePaths(root = REPO_ROOT) {
+export function sourcePaths(include, root = REPO_ROOT) {
   const paths = {};
   for (const pkg of listPackages(root)) {
-    if (
-      pkg.group !== "angular" ||
-      !(pkg.name === "angular" || pkg.name.startsWith("adapter-"))
-    )
-      continue;
+    if (!include(pkg)) continue;
     const manifest = JSON.parse(
       readFileSync(join(pkg.dir, "package.json"), "utf8")
     );
@@ -299,4 +295,17 @@ export function angularSourcePaths(root = REPO_ROOT) {
     }
   }
   return paths;
+}
+
+/**
+ * TypeScript `paths` for every advertised entry of the Angular binding and its
+ * kits, each resolved through its authored ng-packagr source.
+ */
+export function angularSourcePaths(root = REPO_ROOT) {
+  return sourcePaths(
+    (pkg) =>
+      pkg.group === "angular" &&
+      (pkg.name === "angular" || pkg.name.startsWith("adapter-")),
+    root
+  );
 }

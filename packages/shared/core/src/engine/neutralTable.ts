@@ -73,7 +73,7 @@ function defaultOperations<TRow>(
 ): Readonly<Record<string, boolean>> {
   const grouping = engine.snapshot().capabilities.grouping !== false;
   return {
-    setSort: true,
+    setSortLevels: true,
     setSearch: true,
     setPage: true,
     setLimit: true,

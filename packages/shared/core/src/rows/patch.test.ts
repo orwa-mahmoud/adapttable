@@ -5,7 +5,7 @@
  * what the function refuses to disturb: untouched rows keep their identity,
  * and a patch that changes nothing hands back the array it was given.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 
 import {
   applyRowPatches,
@@ -187,6 +187,25 @@ describe("applyRowPatches", () => {
     expect(rowPatchLog(noOp.rows)).toBe(changed);
     expect(rowPatchLogStartsAt(changed, ROWS)).toBe(true);
     expect(rowPatchLogStartsAt(noOp, changed.rows)).toBe(false);
+  });
+});
+
+describe("the array applyRowPatches hands back", () => {
+  it("fits the ordinary array the rows are held in", () => {
+    const people: Person[] = [ADA, ALAN];
+    const next: Person[] = applyRowPatches(
+      people,
+      [updateRow("2", { team: "Core" })],
+      byId
+    );
+    expect(next.map((row) => row.team)).toEqual(["Core", "Core"]);
+    expect(people[1]?.team).toBe("Web");
+  });
+
+  it("stays read-only for rows held read-only", () => {
+    const next = applyRowPatches(ROWS, [removeRow("1")], byId);
+    expectTypeOf(next).toEqualTypeOf<readonly Person[]>();
+    expect(next).toEqual([ALAN, GRACE]);
   });
 });
 

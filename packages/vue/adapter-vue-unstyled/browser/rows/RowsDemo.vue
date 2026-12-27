@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { type ColumnDef, DataTable } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
 import { extraRows } from "@adapttable/vue-unstyled/extra-rows";
 import { pinnedSummaryRows } from "@adapttable/vue-unstyled/pinned-summary-rows";
 import { resizableColumns } from "@adapttable/vue-unstyled/resizable-columns";
 import { rowActions } from "@adapttable/vue-unstyled/row-actions";
 import { rowAppearance } from "@adapttable/vue-unstyled/row-appearance";
 import { rowPinning } from "@adapttable/vue-unstyled/row-pinning";
+import { search } from "@adapttable/vue-unstyled/search";
 import { selection } from "@adapttable/vue-unstyled/selection";
 import { h, shallowRef } from "vue";
 interface Person {
@@ -26,6 +28,8 @@ const columns: readonly ColumnDef<Person>[] = [
   { key: "score", header: "Score", sortable: true },
 ];
 const features = [
+  cards(),
+  search(),
   selection(),
   resizableColumns(),
   rowPinning({
@@ -85,7 +89,6 @@ const rowKey = (row: Person) => row.id;
       :row-key="rowKey"
       :features="features"
       :dir="rtl ? 'rtl' : 'ltr'"
-      :url-sync="false"
       table-label="Native row behaviors"
     />
   </main>

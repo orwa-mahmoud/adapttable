@@ -79,7 +79,7 @@ function observation(patch: Partial<AgentObservation> = {}): AgentObservation {
 
 function apply(patch: Partial<AgentApply> = {}): AgentApply {
   return {
-    setSort: vi.fn(),
+    setSortLevels: vi.fn(),
     setGroupBy: vi.fn(),
     setSearch: vi.fn(),
     pinColumn: vi.fn(),
@@ -106,27 +106,53 @@ describe("a column named in another case is that column", () => {
   it("sorts by the table's own id, and reports the one that landed", async () => {
     const applied = apply();
     const result = await session(applied).execute(
-      "view.setSort",
-      { key: "SALARY", dir: "DESC" },
+      "view.setSortLevels",
+      { levels: [{ key: "SALARY", dir: "DESC" }] },
       1,
       "s1"
     );
     expect(result.error).toBeUndefined();
-    expect(applied.setSort).toHaveBeenCalledWith("salary", "desc");
+    expect(applied.setSortLevels).toHaveBeenCalledWith([
+      { key: "salary", dir: "desc" },
+    ]);
     expect(result.result).toMatchObject({
-      sort: { key: "salary", dir: "desc" },
+      sortLevels: [{ key: "salary", dir: "desc" }],
     });
+  });
+
+  it("sorts by several columns, each once, first level first", async () => {
+    const applied = apply();
+    const result = await session(applied).execute(
+      "view.setSortLevels",
+      {
+        levels: [
+          { key: "SALARY", dir: "desc" },
+          { key: "person" },
+          { key: "salary", dir: "asc" },
+        ],
+      },
+      1,
+      "s-many"
+    );
+    const landed = [
+      { key: "salary", dir: "desc" },
+      { key: "person", dir: "asc" },
+    ];
+    expect(applied.setSortLevels).toHaveBeenCalledWith(landed);
+    expect(result.result).toMatchObject({ sortLevels: landed });
   });
 
   it("takes the label the caller was shown", async () => {
     const applied = apply();
     await session(applied).execute(
-      "view.setSort",
-      { key: "annual salary" },
+      "view.setSortLevels",
+      { levels: [{ key: "annual salary" }] },
       1,
       "s2"
     );
-    expect(applied.setSort).toHaveBeenCalledWith("salary", undefined);
+    expect(applied.setSortLevels).toHaveBeenCalledWith([
+      { key: "salary", dir: "asc" },
+    ]);
   });
 
   it("groups and pins by the table's own id", async () => {
@@ -157,8 +183,8 @@ describe("what it still refuses, and what it tells the caller", () => {
   it("names the columns a table has when none matches", async () => {
     const live = session(apply());
     const sorted = await live.execute(
-      "view.setSort",
-      { key: "ghost" },
+      "view.setSortLevels",
+      { levels: [{ key: "ghost" }] },
       1,
       "s3"
     );
@@ -187,8 +213,8 @@ describe("what it still refuses, and what it tells the caller", () => {
 
   it("refuses a direction that is neither, naming both", async () => {
     const result = await session(apply()).execute(
-      "view.setSort",
-      { key: "salary", dir: "sideways" },
+      "view.setSortLevels",
+      { levels: [{ key: "salary", dir: "sideways" }] },
       1,
       "s4"
     );
@@ -220,8 +246,8 @@ describe("what it still refuses, and what it tells the caller", () => {
       ],
     });
     const result = await live.execute(
-      "view.setSort",
-      { key: "ToTaL" },
+      "view.setSortLevels",
+      { levels: [{ key: "ToTaL" }] },
       1,
       "s5"
     );
@@ -229,17 +255,19 @@ describe("what it still refuses, and what it tells the caller", () => {
   });
 
   it("says nothing about sorting on a table that published no columns", async () => {
-    // An absence is not a restriction: the host wiring setSort is the
+    // An absence is not a restriction: the host wiring setSortLevels is the
     // permission, and there is no list to resolve a name against.
     const applied = apply();
     const result = await session(applied, { columns: [] }).execute(
-      "view.setSort",
-      { key: "whatever" },
+      "view.setSortLevels",
+      { levels: [{ key: "whatever" }] },
       1,
       "s6"
     );
     expect(result.ok).toBe(true);
-    expect(applied.setSort).toHaveBeenCalledWith("whatever", undefined);
+    expect(applied.setSortLevels).toHaveBeenCalledWith([
+      { key: "whatever", dir: "asc" },
+    ]);
   });
 
   it("groups by a key the contract never named, and says so", async () => {
@@ -265,5 +293,44 @@ describe("what it still refuses, and what it tells the caller", () => {
       "q1"
     );
     expect(applied.setSearch).toHaveBeenCalledWith("  Priya NAIR ");
+  });
+});
+
+describe("a row addressed by its position", () => {
+  it("refuses a position read before the table moved, without asking the host", async () => {
+    const applied = apply();
+    const result = await session(applied, { viewRevision: 4 }).execute(
+      "rows.resolve",
+      { position: 1, scope: "visible", expectedRevision: 3 },
+      4,
+      "r1"
+    );
+    expect(result.error?.code).toBe("revision-mismatch");
+    expect(result.error?.message).toBe("expected revision 3, table is at 4");
+    expect(applied.resolveRow).not.toHaveBeenCalled();
+  });
+
+  it("reads a position with no revision against the table it was sent to", async () => {
+    const applied = apply();
+    const result = await session(applied, { viewRevision: 4 }).execute(
+      "rows.resolve",
+      { position: 1 },
+      4,
+      "r2"
+    );
+    expect(result.result).toMatchObject({ rowKey: "r1" });
+    expect(applied.resolveRow).toHaveBeenCalledWith({
+      position: 1,
+      scope: "visible",
+      expectedRevision: 4,
+    });
+  });
+
+  it("refuses a call that names neither a key nor a position", async () => {
+    const applied = apply();
+    const result = await session(applied).execute("rows.resolve", {}, 1, "r3");
+    expect(result.error?.code).toBe("invalid-arguments");
+    expect(result.error?.message).toMatch(/rowKey or 1-based position/);
+    expect(applied.resolveRow).not.toHaveBeenCalled();
   });
 });

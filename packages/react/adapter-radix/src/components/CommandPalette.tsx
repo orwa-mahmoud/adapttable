@@ -5,10 +5,19 @@ import {
   type CommandPaletteItemProps,
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
+  OVERLAY_LAYER,
 } from "@adapttable/react/adapter";
-import { Dialog, Text, TextField } from "@radix-ui/themes";
+import { Dialog, Text } from "@radix-ui/themes";
 
+import { keepOnComposingEscape } from "./composingEscape";
 import { usePortalContainer } from "./portalContainer";
+import { SteadyTextField } from "./SteadyTextField";
+
+/**
+ * The shortcut opens the palette over the filters drawer too. Radix's overlay
+ * has no layer of its own and takes no style.
+ */
+const OVERLAY_CSS = `.rt-DialogOverlay:has([data-adapttable-part="command-palette"]){z-index:${String(OVERLAY_LAYER.modal)}}`;
 
 /**
  * The kit's own dialog, holding core's combobox.
@@ -34,12 +43,17 @@ function Surface({
       }}
     >
       <Dialog.Content
+        onEscapeKeyDown={keepOnComposingEscape}
+        // Core hands the focus back before a command runs; Radix would do it
+        // a moment after, over what the command focused.
+        onCloseAutoFocus={(event) => event.preventDefault()}
         container={portalContainer}
         aria-label={label}
         className={className}
         data-adapttable-part="command-palette"
         maxWidth="480px"
       >
+        <style>{OVERLAY_CSS}</style>
         <Dialog.Title>{label}</Dialog.Title>
         {children}
       </Dialog.Content>
@@ -50,7 +64,7 @@ function Surface({
 function Input_({ inputProps }: CommandPaletteInputProps) {
   const { onChange, ref, ...rest } = inputProps;
   return (
-    <TextField.Root
+    <SteadyTextField
       {...rest}
       ref={ref}
       mb="2"
@@ -68,8 +82,8 @@ function Item({ command, active, itemProps }: CommandPaletteItemProps) {
       {...itemProps}
       size="2"
       style={{
-        padding: "6px 8px",
-        borderRadius: 6,
+        padding: "var(--space-1) var(--space-2)",
+        borderRadius: "var(--radius-2)",
         cursor: "pointer",
         background: active ? "var(--gray-a3)" : undefined,
         opacity: command.disabled === true ? 0.5 : undefined,

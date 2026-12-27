@@ -63,6 +63,11 @@ describe("shouldEscapeClose", () => {
     );
   });
 
+  it("stays open on the Escape that drops a word being composed", () => {
+    const composing = { key: "Escape", target: null, isComposing: true };
+    expect(shouldEscapeClose(composing)).toBe(false);
+  });
+
   it("closes where there is no DOM", () => {
     vi.stubGlobal("Element", undefined);
     try {

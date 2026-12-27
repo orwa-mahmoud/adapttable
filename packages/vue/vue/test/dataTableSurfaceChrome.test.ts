@@ -1,3 +1,4 @@
+import { slotRender } from "@adapttable/core/binding";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createApp,
@@ -13,19 +14,25 @@ import {
 } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { SIDE_PANEL_CONTROL } from "../src/actions/contracts";
+import { SIDE_PANEL_MODEL } from "../src/actions/sidePanelChrome";
+import { cards, createAdapterCardsFeature } from "../src/features/cards";
 import { selection } from "../src/features/headlessFactories";
+import { createAdapterSearchFeature } from "../src/features/search";
+import { extendFeature } from "../src/features/tableFeature";
 import {
   DataTableSurfaceChrome,
   type DataTableSurfaceSlots,
 } from "../src/layout/dataTableSurfaceChrome";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
+import { sidePanel } from "../src/side-panel";
 import { useFrontendData } from "../src/source/useFrontendData";
 import type { DataTableProps } from "../src/tableAdapterContracts";
 import { useDataTableShell } from "../src/useDataTableShell";
+import { noControls } from "./fixtures/plainControls";
 
 interface Row {
   id: string;
@@ -40,18 +47,19 @@ const options: DataTableProps<Row> = {
   rowKey: (row) => row.id,
   defaults: { limit: 1 },
   paginationMode: "paged",
-  urlSync: false,
 };
 const cleanup: (() => void)[] = [];
 afterEach(() => cleanup.splice(0).forEach((run) => run()));
+const search = createAdapterSearchFeature(({ attrs, label }) =>
+  h("kit-search", attrs, label)
+);
 function paint(): DataTableSurfaceSlots<Row> {
   return {
-    Search: ({ attrs, label }) => h("kit-search", attrs, label),
     Select: ({ attrs, value }) => h("kit-select", attrs, value),
     Button: ({ attrs, content }) => h("kit-button", attrs, [content]),
     Loading: () => h("kit-loading"),
     Desktop: () => h("kit-desktop-body"),
-    Mobile: () => h("kit-mobile-body"),
+    controls: noControls(),
   };
 }
 
@@ -60,6 +68,7 @@ it.each([false, true])(
   async (forceMobile) => {
     const props = shallowRef<DataTableProps<Row>>({
       ...options,
+      features: [cards()],
       forceMobile,
       columns: [{ key: "name", sortable: true }],
     });
@@ -104,6 +113,14 @@ it.each([false, true])(
     const selects = [...root.querySelectorAll("select")];
     expect(selects).toHaveLength(forceMobile ? 2 : 1);
     expect(root.querySelector("label label")).toBeNull();
+    if (forceMobile) {
+      // Read and seen alike: the button says the direction a press gives.
+      const direction = root.querySelector(
+        '[data-adapttable-part="sort-direction"]'
+      );
+      expect(direction?.textContent).toBe("Sort descending");
+      expect(direction?.hasAttribute("aria-label")).toBe(false);
+    }
     for (const select of selects) {
       expect(select.labels).toHaveLength(1);
       expect(select.getAttribute("aria-label")).toBeTruthy();
@@ -131,38 +148,35 @@ it.each([false, true])(
 );
 
 describe("required table surface paint", () => {
-  it.each([
-    "Search",
-    "Select",
-    "Button",
-    "Loading",
-    "Desktop",
-    "Mobile",
-  ] as const)("fails explicitly when %s is absent", (name) => {
-    const scope = effectScope();
-    cleanup.push(() => scope.stop());
-    const model = scope.run(() => useDataTableShell(options));
-    if (!model) throw new Error("Missing shell");
-    const slots = paint();
-    Reflect.deleteProperty(slots, name);
-    expect(() =>
-      DataTableSurfaceChrome(
-        {
-          model,
-          options: { searchable: false },
-          slots,
-          content: {},
-          rootRef: () => undefined,
-          scrollRef: () => undefined,
-        },
-        { attrs: {} }
-      )
-    ).toThrow(`DataTableSurfaceChrome requires the ${name} slot`);
-  });
+  it.each(["Select", "Button", "Loading", "Desktop"] as const)(
+    "fails explicitly when %s is absent",
+    (name) => {
+      const scope = effectScope();
+      cleanup.push(() => scope.stop());
+      const model = scope.run(() => useDataTableShell(options));
+      if (!model) throw new Error("Missing shell");
+      const slots = paint();
+      Reflect.deleteProperty(slots, name);
+      expect(() =>
+        DataTableSurfaceChrome(
+          {
+            model,
+            options: { searchable: false },
+            slots,
+            content: {},
+            rootRef: () => undefined,
+            scrollRef: () => undefined,
+          },
+          { attrs: {} }
+        )
+      ).toThrow(`DataTableSurfaceChrome requires the ${name} slot`);
+    }
+  );
 
   it("keeps real refs and stateful content alive across updates and uses only supplied paint", async () => {
     const props = shallowRef<DataTableProps<Row>>({
       ...options,
+      features: [search()],
       maxHeight: 360,
     });
     const rootRef = vi.fn<(element: HTMLElement | null) => void>();
@@ -223,6 +237,11 @@ describe("required table surface paint", () => {
     const toolbar = root.querySelector("kit-toolbar");
     props.value = {
       ...props.value,
+      features: [
+        cards(),
+        search(),
+        createAdapterCardsFeature(() => h("kit-mobile-body"))(),
+      ],
       forceMobile: true,
       maxHeight: "60vh",
       classNames: { root: "kit-root" },
@@ -336,15 +355,8 @@ it.each([
           if (accepted) base.value.setSearch(value);
         });
         const setSearch = request;
-        const shell = useDataTableShell<Row>(() => ({
-          ...options,
-          source: { ...base.value, setSearch },
-          searchDebounceMs: 0,
-        }));
-        model = shell;
-        const controls: DataTableSurfaceSlots<Row> = {
-          ...paint(),
-          Search: ({ attrs, value, onChange }) => {
+        const features = [
+          createAdapterSearchFeature(({ attrs, value, onChange }) => {
             callbacks.push(onChange);
             if (kind === "native") return h("input", attrs);
             const { onInput: nativeInput, ...forwarded } = attrs;
@@ -354,7 +366,17 @@ it.each([
               modelValue: value,
               "onUpdate:modelValue": onChange,
             });
-          },
+          })(),
+        ];
+        const shell = useDataTableShell<Row>(() => ({
+          ...options,
+          features,
+          source: { ...base.value, setSearch },
+          searchDebounceMs: 0,
+        }));
+        model = shell;
+        const controls: DataTableSurfaceSlots<Row> = {
+          ...paint(),
         };
         return () =>
           h(DataTableSurfaceChrome<Row>, {
@@ -398,6 +420,98 @@ it.each([
 );
 
 describe("paged footer", () => {
+  it("sorts a phone's cards by the column chosen, either way, and by none again", async () => {
+    let model: ReturnType<typeof useDataTableShell<Row>> | undefined;
+    const props: DataTableProps<Row> = {
+      ...options,
+      columns: [{ key: "name", header: "Name", sortable: true }],
+      features: [cards()],
+      forceMobile: true,
+    };
+    const choose: ((value: string) => void)[] = [];
+    const root = document.createElement("div");
+    const app = createApp({
+      setup() {
+        model = useDataTableShell(() => props);
+        const shell = model;
+        return () =>
+          h(DataTableSurfaceChrome<Row>, {
+            model: shell,
+            options: props,
+            slots: {
+              ...paint(),
+              Button: ({ attrs, content }) => h("button", attrs, [content]),
+              Select: ({ attrs, onChange }) => {
+                if (attrs["data-adapttable-part"] === "sort-select")
+                  choose.push(onChange);
+                return h("kit-select", attrs);
+              },
+            },
+            content: {},
+            rootRef: () => undefined,
+            scrollRef: () => undefined,
+          });
+      },
+    });
+    app.mount(root);
+    cleanup.push(() => app.unmount());
+    const sorted = () => model?.source.value.sortLevels;
+    const turn = () =>
+      root.querySelector<HTMLButtonElement>(
+        '[data-adapttable-part="sort-direction"]'
+      );
+    // Nothing is sorted, so there is no direction to turn around.
+    expect(turn()?.disabled).toBe(true);
+    choose.at(-1)?.("name");
+    await nextTick();
+    expect(sorted()).toEqual([{ key: "name", dir: "asc" }]);
+    turn()?.click();
+    await nextTick();
+    expect(sorted()).toEqual([{ key: "name", dir: "desc" }]);
+    turn()?.click();
+    await nextTick();
+    expect(sorted()).toEqual([{ key: "name", dir: "asc" }]);
+    choose.at(-1)?.("");
+    await nextTick();
+    expect(sorted()).toEqual([]);
+    // Sorted by several columns, the list shows no one choice to turn around.
+    model?.source.value.setSortLevels([
+      { key: "name", dir: "asc" },
+      { key: "id", dir: "desc" },
+    ]);
+    await nextTick();
+    expect(turn()?.disabled).toBe(true);
+  });
+  it("draws what a host's toolbar slot returns: text, a list or nothing", async () => {
+    const shown = shallowRef(false);
+    const root = document.createElement("div");
+    const app = createApp({
+      setup() {
+        const model = useDataTableShell(() => options);
+        return () =>
+          h(DataTableSurfaceChrome<Row>, {
+            model,
+            options,
+            slots: paint(),
+            content: {
+              toolbarStart: () => ["Start ", h("b", "bold"), 7],
+              toolbar: () => (shown.value ? "Shown" : null),
+              toolbarEnd: () => shown.value && "End",
+            },
+            rootRef: () => undefined,
+            scrollRef: () => undefined,
+          });
+      },
+    });
+    app.mount(root);
+    cleanup.push(() => app.unmount());
+    const toolbar = root.querySelector('[data-adapttable-part="toolbar"]');
+    expect(toolbar?.textContent).toContain("Start bold7");
+    expect(toolbar?.textContent).not.toMatch(/Shown|End|null|false/);
+    shown.value = true;
+    await nextTick();
+    expect(toolbar?.textContent).toMatch(/Shown.*End/);
+  });
   it("moves between pages and page sizes through the kit's buttons and select", async () => {
     const data = Array.from({ length: 12 }, (_, index) => ({
       id: String(index),
@@ -505,15 +619,14 @@ it.each([false, true])(
       ...paint(),
       Desktop: ({ model, classNames }) =>
         DesktopTableChrome({ model, slots: rows, classNames }),
-      Mobile: ({ model, classNames }) =>
-        MobileCardsChrome({ model, slots: rows, classNames }),
+      controls: rows,
     };
     let shell: ReturnType<typeof useDataTableShell<Row>> | undefined;
     // No class names: the surface still hands the rows the same object.
     const props: DataTableProps<Row> = {
       ...options,
       defaults: { limit: 10 },
-      features: [selection()],
+      features: [cards(), selection()],
       forceMobile,
     };
     const Table = defineComponent({
@@ -547,3 +660,131 @@ it.each([false, true])(
     expect(drawn).toEqual(["true"]);
   }
 );
+
+describe("the table body's own component", () => {
+  function mountSurface(
+    features: DataTableProps<Row>["features"],
+    step = shallowRef(0)
+  ) {
+    const searches = vi.fn();
+    const counted = createAdapterSearchFeature(({ attrs, label }) => {
+      searches();
+      return h("kit-search", attrs, label);
+    });
+    const created: string[] = [];
+    const Table = defineComponent({
+      setup() {
+        const props: DataTableProps<Row> = {
+          ...options,
+          forceMobile: false,
+          features: [counted(), ...(features ?? [])],
+        };
+        const model = useDataTableShell(() => props);
+        const slots: DataTableSurfaceSlots<Row> = {
+          ...paint(),
+          Desktop: () => h("kit-desktop-body", `step ${String(step.value)}`),
+        };
+        return () =>
+          h(DataTableSurfaceChrome<Row>, {
+            model,
+            options: props,
+            slots,
+            content: {},
+            rootRef: () => undefined,
+            scrollRef: () => undefined,
+          });
+      },
+    });
+    const root = document.createElement("div");
+    document.body.append(root);
+    const app = createApp(Table);
+    app.mixin({
+      created(this: { $options: { name?: string } }) {
+        if (this.$options.name) created.push(this.$options.name);
+      },
+    });
+    app.mount(root);
+    cleanup.push(() => {
+      app.unmount();
+      root.remove();
+    });
+    return { root, searches, created, step };
+  }
+
+  it("draws only the body again when something the body reads changes", async () => {
+    const { root, searches, step } = mountSurface(undefined);
+    await nextTick();
+    searches.mockClear();
+    step.value = 1;
+    await nextTick();
+    expect(root.querySelector("kit-desktop-body")?.textContent).toBe("step 1");
+    expect(searches).not.toHaveBeenCalled();
+  });
+
+  it("mounts the side panel's layout only for a table that has a side panel", async () => {
+    const plain = mountSurface(undefined);
+    await nextTick();
+    expect(plain.created).not.toContain("SidePanelLayoutChrome");
+    expect(plain.root.querySelector("kit-desktop-body")).not.toBeNull();
+
+    const open = shallowRef<string | null>("notes");
+    const withPanel = mountSurface([
+      extendFeature(
+        sidePanel({
+          open,
+          onOpenChange: (key) => {
+            open.value = key;
+          },
+          panels: [{ key: "notes", label: "Notes", content: "Notes" }],
+        }),
+        [slotRender(SIDE_PANEL_CONTROL, () => h("kit-side-panel"))]
+      ),
+    ]);
+    await nextTick();
+    expect(withPanel.created).toContain("SidePanelLayoutChrome");
+    const region = withPanel.root.querySelector(
+      '[data-adapttable-part="table-region"]'
+    );
+    expect(region?.querySelector("kit-desktop-body")).not.toBeNull();
+    expect(region?.querySelector("kit-side-panel")).not.toBeNull();
+
+    // The table stays where it is while the panel closes and opens: the
+    // same element, with focus still inside it.
+    const body = withPanel.root.querySelector<HTMLElement>("kit-desktop-body");
+    if (!body) throw new Error("No body");
+    body.tabIndex = 0;
+    body.focus();
+    open.value = null;
+    await nextTick();
+    expect(withPanel.root.querySelector("kit-side-panel")).toBeNull();
+    expect(withPanel.root.querySelector("kit-desktop-body")).toBe(body);
+    expect(document.activeElement).toBe(body);
+    open.value = "notes";
+    await nextTick();
+    expect(withPanel.root.querySelector("kit-side-panel")).not.toBeNull();
+    expect(withPanel.root.querySelector("kit-desktop-body")).toBe(body);
+    expect(document.activeElement).toBe(body);
+  });
+  it("lays the table out beside a panel whose model a host's own feature publishes", async () => {
+    const host = mountSurface([
+      {
+        id: "host-side-panel",
+        mount: (context) => {
+          context.state.set(SIDE_PANEL_MODEL, {
+            open: "notes",
+            panels: [{ key: "notes", label: "Notes", content: "Notes" }],
+            onOpenChange: () => undefined,
+          });
+        },
+        renders: [slotRender(SIDE_PANEL_CONTROL, () => h("kit-side-panel"))],
+      },
+    ]);
+    await nextTick();
+    const region = host.root.querySelector(
+      '[data-adapttable-part="table-region"]'
+    );
+    if (!region) throw new Error("No region around the table");
+    expect(region.querySelector("kit-desktop-body")).toBeInstanceOf(Element);
+    expect(region.querySelector("kit-side-panel")).toBeInstanceOf(Element);
+  });
+});

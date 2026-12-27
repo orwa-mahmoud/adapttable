@@ -7,7 +7,10 @@
  * opened the columns page. One `import()` per feature means each page carries
  * its own demo and nothing else.
  */
-import { type ComponentType, lazy } from "react";
+import type { ComponentType } from "react";
+
+import { preloadKit } from "../kitProviders";
+import { type Preloadable, preloadable } from "../preloadable";
 
 /**
  * What a feature body is handed: the theme, and the kit it must render in.
@@ -24,15 +27,15 @@ export interface FeatureBodyProps {
 const load = <TModule extends Record<string, unknown>>(
   importer: () => Promise<TModule>,
   name: keyof TModule
-): ComponentType<FeatureBodyProps> =>
-  lazy(() =>
+): Preloadable<FeatureBodyProps> =>
+  preloadable(() =>
     importer().then((module) => ({
       default: module[name] as ComponentType<FeatureBodyProps>,
     }))
   );
 
 /** Feature slug to the demo that page shows. */
-export const FEATURE_BODIES: Record<string, ComponentType<FeatureBodyProps>> = {
+export const FEATURE_BODIES: Record<string, Preloadable<FeatureBodyProps>> = {
   accessibility: load(
     () => import("../AccessibilityDemo"),
     "AccessibilityDemo"
@@ -72,8 +75,35 @@ export const FEATURE_BODIES: Record<string, ComponentType<FeatureBodyProps>> = {
  * The table an adapter's landing page shows: the kit's own demo, with the
  * features a first look should carry and nothing that needs explaining.
  */
-export const LandingTable = lazy(() =>
+export const LandingTable = preloadable<FeatureBodyProps>(() =>
   import("./LandingTable").then((module) => ({
     default: module.LandingTable,
   }))
 );
+
+/**
+ * The bodies that mount a kit's provider and table themselves, through
+ * `kitProviders`, rather than through the kit's own demo.
+ */
+const MOUNTS_KIT_TABLE: ReadonlySet<string> = new Set(["scale"]);
+
+/**
+ * Fetch what a matrix page's demo renders with, before the page renders: the
+ * landing table or the feature's body, and the kit's provider and table where
+ * the body mounts them itself. The page then draws its demo in its first
+ * render instead of a placeholder.
+ *
+ * @param slug - The feature's slug, or `null` for an adapter's landing page.
+ * @param adapter - The page's kit.
+ */
+export async function preloadMatrixDemo(
+  slug: string | null,
+  adapter: string
+): Promise<void> {
+  const body = slug === null ? LandingTable : FEATURE_BODIES[slug];
+  const fetches = body ? [body.preload()] : [];
+  if (slug !== null && MOUNTS_KIT_TABLE.has(slug)) {
+    fetches.push(preloadKit(adapter));
+  }
+  await Promise.all(fetches);
+}

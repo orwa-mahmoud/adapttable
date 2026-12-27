@@ -3,6 +3,7 @@ import { createSSRApp, h, shallowRef } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { grouping } from "../src/grouping";
 import { nestedTable, rowDetail } from "../src/row-detail";
 import { selection } from "../src/selection";
@@ -29,6 +30,7 @@ describe("shadcn hierarchy feature fills", () => {
       const selectedIds = shallowRef<readonly string[]>(["a"]);
       const view = mountFeatures(
         [
+          cards(),
           selection({
             selectedIds,
             onSelectionChange: changed,
@@ -43,6 +45,7 @@ describe("shadcn hierarchy feature fills", () => {
         ],
         {
           data: rows,
+
           forceMobile,
           classNames: {
             groupCheckbox: "group-checkbox-hook",
@@ -87,6 +90,7 @@ describe("shadcn hierarchy feature fills", () => {
       const click = vi.fn();
       const view = mountFeatures(
         [
+          cards(),
           tree<Row>({ getParentId: (row) => row.parent }),
           rowDetail<Row>((row) => h("aside", row.name)),
         ],
@@ -167,7 +171,6 @@ describe("shadcn hierarchy feature fills", () => {
                 data: [{ id: `child-${row.id}`, name: `Child of ${row.name}` }],
                 columns: [{ key: "name" }],
                 rowKey: (child) => child.id,
-                urlSync: false,
                 searchable: false,
               }),
           }),
@@ -224,10 +227,9 @@ describe("shadcn hierarchy feature fills", () => {
               data: [{ ...original, team: name }],
               columns: [{ key: "name" }, { key: "team" }],
               rowKey: (row) => row.id,
-              urlSync: false,
               dir: "rtl",
               forceMobile: true,
-              features: [grouping<Row>("team")],
+              features: [cards(), grouping<Row>("team")],
             }),
         })
       );

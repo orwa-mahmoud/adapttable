@@ -19,6 +19,7 @@ interface TableSource<TRow> {
   // data
   rows: readonly TRow[];
   total: number;
+  pageCount?: number; // pages to reach, for a source with no total
   isLoading: boolean; // FIRST load only — refreshes never re-raise it
   isFetching: boolean; // any in-flight request
   isFetchingNextPage: boolean; // an append fetch (infinite mode)
@@ -31,20 +32,18 @@ interface TableSource<TRow> {
   limit: number;
   defaultLimit: number; // page size when the URL names none
   search: string;
-  sortBy: string | undefined;
-  sortDir: "asc" | "desc" | undefined;
-  sortLevels: readonly SortLevel[]; // multi-sort chain, empty when unused
+  sortLevels: readonly SortLevel[]; // the sort, first level first; empty when not sorted
   extra: ExtraFilters; // Record<string, string | string[] | number | undefined>
-  groupBy: string | undefined; // comma-separated grouping keys
+  groupBy: readonly string[]; // grouping keys, outermost first; empty when not grouped
   // setters
   setPage: (next: number) => void;
   setLimit: (next: number) => void;
-  setSort: (key: string | undefined, dir?: "asc" | "desc") => void;
+  setSortLevels: (levels: readonly SortLevel[]) => void;
   toggleSortLevel: (key: string) => void;
   setSearch: (next: string) => void;
   setExtra: (key: string, value: FilterValue) => void;
   setExtras: (updates: ExtraFilters) => void;
-  setGroupBy: (key: string | undefined) => void;
+  setGroupBy: (keys: readonly string[]) => void;
   clearExtras: () => void;
   clearAll: () => void;
 }
@@ -86,7 +85,7 @@ const source = useQuerySource({ usePaginatedQuery, selectPage, baseParams });
 
 ```ts
 interface ColumnDef<TRow> {
-  key: string; // unique; also the backend sortBy value
+  key: string; // unique; also the sort key a backend receives
   header?: ReactNode; // pre-translated; derived from `key` when omitted
   Cell?: ComponentType<{ row: TRow; rowIndex: number }>; // stable identity
   accessor?: (row: TRow) => ReactNode; // lightweight
@@ -131,10 +130,11 @@ const sentinelRef = useInfiniteScroll({
 It is SSR- and test-safe: where `IntersectionObserver` is unavailable it
 no-ops, leaving the Load more button as the path forward.
 
-## Optional virtualization
+## Virtualization
 
-Long infinite lists can opt into row/card windowing with the `virtualize()`
-feature. `@adapttable/react` exports the underlying `useTableVirtualization`,
+A long plain list [draws only the rows on screen](./virtualization.md#how-it-works).
+The `virtualize()` feature does the same for grouped rows, trees and server
+rows, and sets the row and card sizes. `@adapttable/react` exports the underlying `useTableVirtualization`,
 and the ready adapters wire it into their desktop rows and mobile cards. With
 no `maxHeight` the window tracks the page scroll; add `maxHeight` and the same
 feature virtualizes inside the scroll box instead — fifty thousand rows in a
@@ -163,12 +163,12 @@ export function People({ people }: { people: Person[] }) {
 }
 ```
 
-Virtualization is optional. Leave it off for small lists or paged tables; turn
-it on for long infinite lists.
+`virtualize(false)` draws every row. A paged table draws one page, so it has
+nothing to window.
 
 ## Responsive cards
 
-Adapters automatically switch from table rows to mobile cards at
+With [`cards()`](./mobile.md), a table turns its rows into cards below
 `mobileBreakpoint` (default 768px); `forceMobile` pins the card layout.
 A card shows every column without `hideOnMobile`, so `hideOnMobile` on the
 low-value columns is what shapes it; `hideOnDesktop` adds a field to cards
@@ -218,7 +218,7 @@ once, because an identity and a seed cannot be retroactively different.
 | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `snapshot()`                                                            | A `TableSnapshot`: the current query state, the page it is showing, `lastPage`, `selectedIds`, `capabilities`, and the four revision counters. |
 | `rows(scope)`                                                           | A `TableRowScope` — `"page"`, `"visible"` or `"full"`.                                                                                         |
-| `dispatch(operation)`                                                   | A `TableOperation` a person performed: `setSort`, `setSearch`, `setPage`, `setLimit`, `setFilters`, `setGroupBy`, `setSelection`.              |
+| `dispatch(operation)`                                                   | A `TableOperation` a person performed: `setSortLevels`, `setSearch`, `setPage`, `setLimit`, `setFilters`, `setGroupBy`, `setSelection`.        |
 | `configure(patch)`                                                      | A `TableEngineConfigPatch` — controlled state a binding replays. Pass `{ silent: true }` to move without waking subscribers.                   |
 | `invalidate(axes, next)`                                                | Tell it the data or columns changed. `invalidate(["data"])` with no new array re-derives from the rows it already holds.                       |
 | `subscribe(axes, listener)`                                             | Wake on a `TableRevisionAxis` — `data`, `view`, `schema` or `policy` — and nothing else.                                                       |
@@ -246,8 +246,8 @@ offered a capability the table can no longer perform.
 
 ## Features are imports
 
-A `<DataTable>` with `columns`, `rowKey` and a data tier searches, sorts and
-pages. Everything else — filters, grouping, editing, virtualization, bulk
+A `<DataTable>` with `columns`, `rowKey` and a data tier sorts and pages.
+Everything else — search, phone cards, state in the URL, filters, grouping, editing, virtualization, bulk
 actions, the column menu — is a factory imported from a kit subpath and
 passed in `features`:
 

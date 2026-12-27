@@ -26,7 +26,6 @@ function mount(features: ReturnType<typeof exportWith>[]) {
   fixture.componentRef.setInput("data", [{ id: "1", name: "Ada" }]);
   fixture.componentRef.setInput("columns", [{ key: "name" }]);
   fixture.componentRef.setInput("rowKey", (row: Row) => row.id);
-  fixture.componentRef.setInput("urlSync", false);
   fixture.componentRef.setInput("features", features);
   fixture.detectChanges();
   return fixture;

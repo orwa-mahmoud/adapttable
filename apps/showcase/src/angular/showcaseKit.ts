@@ -2,9 +2,11 @@
 import type { agentApproval } from "@adapttable/angular-unstyled/assistant";
 import type { batchEditing } from "@adapttable/angular-unstyled/batch-editing";
 import type { bulkActions } from "@adapttable/angular-unstyled/bulk-actions";
+import type { cards } from "@adapttable/angular-unstyled/cards";
 import type { cellNavigation } from "@adapttable/angular-unstyled/cell-navigation";
 import type { cellSpan } from "@adapttable/angular-unstyled/cell-span";
 import type { collapsibleColumnGroups } from "@adapttable/angular-unstyled/column-groups";
+import type { columnLayout } from "@adapttable/angular-unstyled/column-layout";
 import type { columnMenu } from "@adapttable/angular-unstyled/column-menu";
 import type { columnSelectionCheckbox } from "@adapttable/angular-unstyled/column-selection";
 import type { commandPalette } from "@adapttable/angular-unstyled/command-palette";
@@ -33,11 +35,13 @@ import type { rowAppearance } from "@adapttable/angular-unstyled/row-appearance"
 import type { rowPinning } from "@adapttable/angular-unstyled/row-pinning";
 import type { rowReorder } from "@adapttable/angular-unstyled/row-reorder";
 import type { savedViews } from "@adapttable/angular-unstyled/saved-views";
+import type { search } from "@adapttable/angular-unstyled/search";
 import type { selection } from "@adapttable/angular-unstyled/selection";
 import type { selectionStats } from "@adapttable/angular-unstyled/selection-stats";
 import type { sidePanel } from "@adapttable/angular-unstyled/side-panel";
 import type { statusBar } from "@adapttable/angular-unstyled/status-bar";
 import type { tree } from "@adapttable/angular-unstyled/tree";
+import type { urlState } from "@adapttable/angular-unstyled/url-state";
 import type { virtualize } from "@adapttable/angular-unstyled/virtualize";
 import {
   type EnvironmentProviders,
@@ -71,10 +75,14 @@ export interface ShowcaseKit {
   readonly connectionField: Type<unknown>;
   readonly assistantSelect: Type<unknown>;
   readonly savedViewsPanel: Type<unknown>;
+  readonly cards: typeof cards;
+  readonly search: typeof search;
+  readonly urlState: typeof urlState;
   readonly bulkActions: typeof bulkActions;
   readonly cellNavigation: typeof cellNavigation;
   readonly cellSpan: typeof cellSpan;
   readonly collapsibleColumnGroups: typeof collapsibleColumnGroups;
+  readonly columnLayout: typeof columnLayout;
   readonly columnMenu: typeof columnMenu;
   readonly columnSelectionCheckbox: typeof columnSelectionCheckbox;
   readonly densityChooser: typeof densityChooser;

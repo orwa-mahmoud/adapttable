@@ -30,7 +30,7 @@ function button({
   compact,
 }: ColumnMenuButtonProps) {
   const filled =
-    variant === "primary" || (icon === "pin" && attrs["aria-pressed"] === true);
+    variant === "primary" || (icon === "pin" && attrs["data-active"] === true);
   return h(VuetifyButton, {
     attrs: {
       ...attrs,
@@ -47,16 +47,7 @@ export const columnControls: ColumnMenuSlots = {
   Trigger: button,
   Button: button,
   Input: ({ attrs, value, onChange }) =>
-    h(VuetifyInput, {
-      attrs: {
-        ...attrs,
-        autofocus:
-          attrs.autofocus ??
-          attrs["data-adapttable-part"] === "column-menu-search",
-      },
-      value,
-      onChange,
-    }),
+    h(VuetifyInput, { attrs, value, onChange }),
   Choice: ({ attrs, value, options, onChange }) =>
     h(VuetifySelect, { attrs, value, options, onChange }),
   Panel: managedOverlayPanel((control) =>

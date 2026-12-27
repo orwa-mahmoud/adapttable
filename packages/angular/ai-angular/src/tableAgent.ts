@@ -20,7 +20,8 @@ import {
   AGENT_VIEW_STATE,
   type AgentApprovalPending,
 } from "@adapttable/angular/adapter";
-import { effect, PendingTasks, untracked } from "@angular/core";
+import { isPlatformBrowser } from "@angular/common";
+import { effect, PendingTasks, PLATFORM_ID, untracked } from "@angular/core";
 
 export type { SharedApproval, TableAgentColumnPatch } from "@adapttable/ai";
 export { TABLE_AGENT_STATE };
@@ -32,7 +33,8 @@ export type TableAgentOptions = TableAgentControllerOptions;
 
 /**
  * Mount a live agent with a table, leaving all agent logic in `@adapttable/ai`.
- * Pass a signal to update policy and host callbacks without remounting.
+ * Pass a signal to update policy and host callbacks without remounting. A
+ * server render has no reader to act for, so the agent starts in the browser.
  * @public
  */
 export function tableAgent(
@@ -42,7 +44,9 @@ export function tableAgent(
     id: "table-agent",
     agentOptions: options,
     mount: (context) =>
-      mountAgent(() => agentOptionsOf(context.feature(), options), context),
+      isPlatformBrowser(context.injector.get(PLATFORM_ID))
+        ? mountAgent(() => agentOptionsOf(context.feature(), options), context)
+        : undefined,
   };
   return feature;
 }
@@ -120,7 +124,6 @@ function mountAgent(
     });
   };
   const unsubscribe = controller.subscribe(() => {
-    if (stopped) return;
     untracked(publish);
     scheduleSync();
   });

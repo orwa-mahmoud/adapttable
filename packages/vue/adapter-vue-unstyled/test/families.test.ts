@@ -34,7 +34,6 @@ function table(features: unknown) {
         { key: "team", sortable: true },
       ],
       rowKey: (row: Row) => row.id,
-      urlSync: false,
       searchable: false,
       features: features as never,
     })

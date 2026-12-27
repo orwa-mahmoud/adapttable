@@ -102,8 +102,8 @@ feature call. `migrate-v4` reports each of these props on a table.
 
 A table takes `data` or a `source` and infers nothing from its other props.
 A server table builds its server source and hands it over, so a table over
-`data` ships no server code: 1.8 KiB less on first load and 5.9 KiB less in
-total for the Unstyled table in each framework.
+`data` ships no server code: 2.0 KiB less on first load and 6.2 KiB less in
+total for the React Unstyled table.
 
 | v3                                                                                  | v4                                                                                                                 |
 | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |

@@ -17,6 +17,7 @@ import { injectGrouping } from "../grouping/tableGrouping";
 import { injectFrontendData } from "../source/frontendData";
 import { ADAPTTABLE_URL_ADAPTER } from "../url/tableUrlState";
 import { injectRowReorder } from "./rowReorder";
+import type { rowReorderModel } from "./rowReorderModel";
 
 interface Person {
   id: string;
@@ -143,6 +144,8 @@ describe("injectRowReorder", () => {
     expect(host.reorder().lifted).toEqual({ rowId: "1", from: 0 });
     expect(host.reorder().announcement).toBe("Row 1 lifted");
     expect(host.reorder().rowAttrs("1", 0)["data-dragging"]).toBe("");
+    expect(host.reorder().rowAttrs("1", 0).style?.opacity).toBeLessThan(1);
+    expect(host.reorder().rowAttrs("2", 1).style).toBeUndefined();
 
     host.reorder().handleKeyDown(key("ArrowDown"), "1", 0, PEOPLE[0]!, 0, 3);
     expect(host.reorder().overIndex).toBe(1);
@@ -151,6 +154,26 @@ describe("injectRowReorder", () => {
     expect(onRowReorder).toHaveBeenCalledExactlyOnceWith(0, 1, PEOPLE[0]);
     expect(host.reorder().lifted).toBeNull();
     expect(host.reorder().announcement).toBe("Row moved from 1 to 2");
+  });
+
+  it("draws the drop line over the shadow a cell already has", async () => {
+    const host = await mount();
+    const transfer = new FakeTransfer();
+    host.reorder().dragProps("1", 0).onDragStart(drag("dragstart", transfer));
+    host
+      .reorder()
+      .dropProps(2, PEOPLE[2]!, 0)
+      .onDragOver(drag("dragover", transfer));
+    const reorder = host.reorder() as ReturnType<
+      NonNullable<ReturnType<typeof rowReorderModel<Person>>>
+    >;
+    const { cells } = reorder.desktop.marks("3", 2);
+    const cell = { style: { color: "red", boxShadow: "0 0 1px blue" } };
+    expect(reorder.desktop.painted(cell, cells!).style).toEqual({
+      color: "red",
+      boxShadow: "inset 0 -2px 0 0 currentColor, 0 0 1px blue",
+    });
+    expect(reorder.desktop.marks("2", 1).cells).toBeUndefined();
   });
 
   it("cancels a lift on Escape without writing", async () => {
@@ -174,6 +197,7 @@ describe("injectRowReorder", () => {
     expect(over.defaultPrevented).toBe(true);
     expect(host.reorder().overIndex).toBe(2);
     expect(host.reorder().rowAttrs("3", 2)["data-drop"]).toBe("after");
+    expect(host.reorder().rowAttrs("3", 2).style?.boxShadow).toContain("inset");
 
     host.reorder().dropProps(2, PEOPLE[2]!, 0).onDrop(drag("drop", transfer));
     expect(onRowReorder).toHaveBeenCalledExactlyOnceWith(0, 2, PEOPLE[0]);

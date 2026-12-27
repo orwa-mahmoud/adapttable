@@ -58,3 +58,10 @@ legacy-site/
 
 # Exact Vue SFC declarations generated before typed lint.
 **/.sfc-types/
+
+# Recorded clips (scripts/record-clips.mjs). Media stays out of the repository.
+/.clips/
+
+# Written by each kit's build from Bootstrap's own sources.
+packages/angular/adapter-ng-bootstrap/styles.css
+packages/angular/adapter-ngx-bootstrap/styles.css

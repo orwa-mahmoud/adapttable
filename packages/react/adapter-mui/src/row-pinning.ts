@@ -1,7 +1,12 @@
+import { createAdapterRowPinningFeature } from "@adapttable/react/adapter";
+
+import { RowActionButtons } from "./components/RowActionButtons";
+
 /**
- * Row pinning — `@adapttable/mui/row-pinning`.
+ * Let rows be pinned to the top or bottom, from actions drawn with MUI's
+ * buttons and menu.
  *
- * Headless: the pin state machine lives on the core factory. This
- * entry exists so the kit subpath matches the classification table.
+ * @public
  */
-export { rowPinning } from "@adapttable/react/features";
+export const rowPinning =
+  /* @__PURE__ */ createAdapterRowPinningFeature(RowActionButtons);

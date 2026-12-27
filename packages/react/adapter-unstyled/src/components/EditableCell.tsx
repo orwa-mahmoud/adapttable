@@ -7,9 +7,16 @@ import {
   type KitCellInputProps,
   multiDraftFromSelect,
   readMultiDraft,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 
 import { editableCellSlots } from "./kitControls";
+
+/** In a card a field is as tall as a finger's target, as wide as its place. */
+const useFieldStyle = (): { readonly minHeight: number } | undefined =>
+  useMobileTarget() && CARD_FIELD;
+
+const CARD_FIELD = { minHeight: 44 } as const;
 
 function Checkbox({
   ctrl,
@@ -20,10 +27,10 @@ function Checkbox({
   onCheckedChange,
   onKeyDown,
 }: Readonly<KitCellCheckboxProps>) {
-  "use no memo";
+  const { focusRef } = ctrl;
   return (
     <input
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       className={className}
@@ -44,13 +51,15 @@ function MultiSelect({
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
+  const { focusRef } = ctrl;
+  const fieldStyle = useFieldStyle();
   return (
     <select
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       className={className}
+      style={fieldStyle}
       aria-label={label}
       multiple
       value={readMultiDraft(ctrl.draft)}
@@ -75,13 +84,15 @@ function Select({
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  "use no memo";
+  const { focusRef } = ctrl;
+  const fieldStyle = useFieldStyle();
   return (
     <select
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       className={className}
+      style={fieldStyle}
       aria-label={label}
       value={ctrl.draft}
       onChange={(event) => ctrl.setDraft(event.target.value)}
@@ -105,13 +116,15 @@ function Input({
   type,
   onKeyDown,
 }: Readonly<KitCellInputProps>) {
-  "use no memo";
+  const { focusRef } = ctrl;
+  const fieldStyle = useFieldStyle();
   return (
     <input
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       className={className}
+      style={fieldStyle}
       aria-label={label}
       type={type}
       value={ctrl.draft}

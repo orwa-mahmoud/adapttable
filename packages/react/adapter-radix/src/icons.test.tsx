@@ -96,6 +96,28 @@ describe("icons", () => {
     }
   });
 
+  it("draws the more glyph's dots whole and centred in its box", () => {
+    const { container } = render(<MoreVerticalIcon />);
+    const svg = container.querySelector("svg");
+    const [, , width, height] = (svg?.getAttribute("viewBox") ?? "")
+      .split(" ")
+      .map(Number);
+    const halfStroke = Number(svg?.getAttribute("stroke-width")) / 2;
+    const dots = [...container.querySelectorAll("circle")].map((c) => ({
+      x: Number(c.getAttribute("cx")),
+      y: Number(c.getAttribute("cy")),
+      r: Number(c.getAttribute("r")),
+    }));
+
+    expect(dots).toHaveLength(3);
+    for (const dot of dots) {
+      expect(dot.x).toBe(width! / 2);
+      expect(dot.y - dot.r - halfStroke).toBeGreaterThanOrEqual(0);
+      expect(dot.y + dot.r + halfStroke).toBeLessThanOrEqual(height!);
+    }
+    expect(dots[1]!.y).toBe(height! / 2);
+  });
+
   it("keeps every glyph out of the accessibility tree", () => {
     for (const [name, Icon] of GLYPHS) {
       const { container } = render(<Icon />);

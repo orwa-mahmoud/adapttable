@@ -189,6 +189,36 @@
         "default": "./dist/column-menu.cjs"
       }
     },
+    "./cards": {
+      "import": {
+        "types": "./dist/cards.d.ts",
+        "default": "./dist/cards.js"
+      },
+      "require": {
+        "types": "./dist/cards.d.cts",
+        "default": "./dist/cards.cjs"
+      }
+    },
+    "./search": {
+      "import": {
+        "types": "./dist/search.d.ts",
+        "default": "./dist/search.js"
+      },
+      "require": {
+        "types": "./dist/search.d.cts",
+        "default": "./dist/search.cjs"
+      }
+    },
+    "./url-state": {
+      "import": {
+        "types": "./dist/url-state.d.ts",
+        "default": "./dist/url-state.js"
+      },
+      "require": {
+        "types": "./dist/url-state.d.cts",
+        "default": "./dist/url-state.cjs"
+      }
+    },
     "./column-layout": {
       "import": {
         "types": "./dist/column-layout.d.ts",
@@ -482,7 +512,6 @@
     "clean": "rimraf dist coverage .turbo"
   },
   "dependencies": {
-    "react-compiler-runtime": "^1.0.0",
     "@adapttable/react": "3.0.0"
   },
   "peerDependencies": {

@@ -72,12 +72,29 @@ export interface LazyChildrenController<TRow> {
    * Call before opening a node: fetches its children when they are missing.
    * Expansion is not blocked on the fetch, so the row opens immediately and
    * fills when the rows arrive. A node already asked for is not asked again
-   * until its fetch fails.
+   * until its fetch fails, or a refresh gives its row without the children.
    */
   readonly loadIfNeeded: (row: TRow) => void;
 }
 
 const EMPTY: ReadonlySet<string> = /* @__PURE__ */ new Set();
+
+/** The names of a row's fields that hold a list, or only an empty one. */
+function listFields(row: unknown, empty: boolean): string[] {
+  if (typeof row !== "object" || row === null) return [];
+  return Object.entries(row).flatMap(([key, value]: [string, unknown]) =>
+    Array.isArray(value) && (!empty || value.length === 0) ? [key] : []
+  );
+}
+
+/**
+ * Whether `row` holds an empty list the row asked for did not: a load that
+ * found no children, written into the row by the host.
+ */
+function gainedEmptyList(asked: unknown, row: unknown): boolean {
+  const before = new Set(listFields(asked, false));
+  return listFields(row, true).some((key) => !before.has(key));
+}
 
 /**
  * Create the lazy-children controller; inert while no `onLoadChildren` is
@@ -94,9 +111,10 @@ export function createLazyChildrenController<TRow>(
 ): LazyChildrenController<TRow> {
   let options = initial;
   let snapshot: LazyChildrenSnapshot = { loadingIds: EMPTY, failedIds: EMPTY };
-  // Ids already asked for, so a second click while a fetch is in flight — or
-  // after one that returned nothing — does not ask again.
-  const asked = new Set<string>();
+  // Each node asked for, with its row at that time, so a second click while a
+  // fetch is in flight — or after one that returned nothing — does not ask
+  // again, and one after the data was refreshed does.
+  const asked = new Map<string, TRow>();
   let alive = true;
   let generation = 0;
   const listeners = new Set<() => void>();
@@ -137,8 +155,19 @@ export function createLazyChildrenController<TRow>(
     if (!alive || !onLoadChildren) return;
     const owner = generation;
     const id = getRowId(row);
-    if (hasLoadedChildren(row) || asked.has(id)) return;
-    asked.add(id);
+    if (snapshot.loadingIds.has(id)) return;
+    if (hasLoadedChildren(row)) {
+      asked.delete(id);
+      return;
+    }
+    const before = asked.get(id);
+    if (
+      before !== undefined &&
+      (before === row || gainedEmptyList(before, row))
+    ) {
+      return;
+    }
+    asked.set(id, row);
     commit({
       loadingIds: new Set(snapshot.loadingIds).add(id),
       failedIds: snapshot.failedIds.has(id)

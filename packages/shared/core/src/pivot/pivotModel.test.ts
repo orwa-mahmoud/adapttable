@@ -5,7 +5,7 @@
  * up: a grand total that disagrees with its subtotals, or a row that falls
  * into no column and quietly vanishes, is a pivot table lying about the data.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { ColumnModel } from "../contracts/columns";
 import {
@@ -337,5 +337,70 @@ describe("pivot", () => {
     // East's teams sort among themselves, then West's.
     expect(result.rows.filter((r) => r.kind === "leaf").map((r) => r.label)) //
       .toEqual(["A", "C", "B"]);
+  });
+});
+
+describe("many totals over the same rows", () => {
+  it("reads each row's measure once, however many totals cover it", () => {
+    const amount = vi.fn((row: Sale) => row.amount);
+    const columns: ColumnModel<Sale>[] = [
+      { key: "amount", header: "Amount", sortValue: amount },
+    ];
+    const result = pivot(
+      SALES,
+      { ...base, rows: ["region", "team"] },
+      { columns }
+    );
+    expect(line(result, PIVOT_GRAND_TOTAL_KEY)?.cells).toEqual([40, 60, 100]);
+    expect(amount).toHaveBeenCalledTimes(SALES.length);
+  });
+
+  it("hands every custom aggregator its own values", () => {
+    const drained: number[] = [];
+    const result = pivot(SALES, {
+      ...base,
+      measures: [
+        {
+          key: "amount",
+          agg: (values) => {
+            const own = values as number[];
+            const total = own.reduce((sum, value) => sum + value, 0);
+            drained.push(own.splice(0).length);
+            return total;
+          },
+        },
+      ],
+    });
+    expect(line(result, "Alpha")?.cells).toEqual([10, 20, 30]);
+    expect(line(result, PIVOT_GRAND_TOTAL_KEY)?.cells).toEqual([40, 60, 100]);
+    expect(drained.every((count) => count > 0)).toBe(true);
+  });
+
+  it("keeps first-seen order for labels that compare as equal", () => {
+    const composed = "\u00e9";
+    const decomposed = "e\u0301";
+    const rows = [decomposed, composed, decomposed].map((team, amount) => ({
+      team,
+      quarter: "Q1",
+      amount,
+    }));
+    const result = pivot(rows, { ...base, columns: [] });
+    expect(
+      result.rows.filter((row) => row.kind === "leaf").map((row) => row.label)
+    ).toEqual([decomposed, composed]);
+  });
+
+  it("keeps a label that looks like part of a path in its own line", () => {
+    const rows = [
+      { team: "A / B", quarter: "Q1", region: "EU", amount: 1 },
+      { team: "B", quarter: "Q1", region: "EU / A", amount: 2 },
+    ];
+    const result = pivot(rows, { ...base, rows: ["region", "team"] });
+    expect(
+      result.rows.filter((row) => row.kind === "leaf").map((row) => row.path)
+    ).toEqual([
+      ["EU", "A / B"],
+      ["EU / A", "B"],
+    ]);
   });
 });

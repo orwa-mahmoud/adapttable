@@ -6,6 +6,7 @@
  * `@adapttable/core` and loads when an edit first opens
  * (`createDeferredEditConflictStore`); this hook subscribes to it.
  */
+
 import { type EditConflictState } from "@adapttable/core";
 import {
   createDeferredEditConflictStore,

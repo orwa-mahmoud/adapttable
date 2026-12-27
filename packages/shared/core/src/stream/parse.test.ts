@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseRowPatchFrame } from "./parse";
+import { parseRowPatchFrame, rowPatchUpdater } from "./parse";
 
 interface Row {
   id: string;
@@ -86,6 +86,41 @@ describe("parseRowPatchFrame", () => {
       )
     ).toEqual([
       { type: "insert", row: { id: "a", name: "Ada" }, at: undefined },
+    ]);
+  });
+});
+
+describe("rowPatchUpdater", () => {
+  const byId = (row: Row) => row.id;
+  const updaterFor = (...patches: object[]) =>
+    rowPatchUpdater<Row>(
+      parseRowPatchFrame<Row>(JSON.stringify(patches)),
+      byId
+    );
+
+  it("applies a frame to the rows it is given, and leaves them as they were", () => {
+    const rows: Row[] = [
+      { id: "a", name: "Ada" },
+      { id: "b", name: "Bo" },
+    ];
+    const update = updaterFor(
+      { type: "remove", id: "a" },
+      { type: "insert", row: { id: "c", name: "Cara" } }
+    );
+    expect(update(rows)).toEqual([
+      { id: "b", name: "Bo" },
+      { id: "c", name: "Cara" },
+    ]);
+    expect(rows.map(byId)).toEqual(["a", "b"]);
+  });
+
+  it("follows a row the server renamed for the rest of the frame", () => {
+    const update = updaterFor(
+      { type: "update", id: "draft", changes: { id: "7" } },
+      { type: "update", id: "7", changes: { name: "Ada" } }
+    );
+    expect(update([{ id: "draft", name: "" }])).toEqual([
+      { id: "7", name: "Ada" },
     ]);
   });
 });

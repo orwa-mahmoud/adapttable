@@ -1,9 +1,6 @@
 import {
-  DELETE_ROW_ACTION_KEY,
-  DUPLICATE_ROW_ACTION_KEY,
-  PIN_BOTTOM_ACTION_KEY,
-  PIN_TOP_ACTION_KEY,
-  UNPIN_ROW_ACTION_KEY,
+  createRowActionIcons,
+  createRowEditIcons,
 } from "@adapttable/react/adapter";
 import type { ReactNode } from "react";
 
@@ -151,39 +148,18 @@ export const CancelRowIcon = (p: Readonly<IconProps>) => (
   </Svg>
 );
 
-/**
- * Host `icon` wins. Built-in duplicate / delete / pin keys get this kit's
- * glyph so core can stay a key + label.
- */
-export function iconForRowAction(
-  action: Readonly<{ key: string; icon?: unknown }>
-): ReactNode | undefined {
-  return (
-    (action.icon as ReactNode | undefined) ??
-    {
-      [DUPLICATE_ROW_ACTION_KEY]: <DuplicateRowIcon />,
-      [DELETE_ROW_ACTION_KEY]: <DeleteRowIcon />,
-      [PIN_TOP_ACTION_KEY]: <PinTopIcon />,
-      [PIN_BOTTOM_ACTION_KEY]: <PinBottomIcon />,
-      [UNPIN_ROW_ACTION_KEY]: <UnpinRowIcon />,
-    }[action.key]
-  );
-}
+/** A row action's glyph: the host's `icon`, else this kit's for its key. */
+export const iconForRowAction = /* @__PURE__ */ createRowActionIcons({
+  Duplicate: DuplicateRowIcon,
+  Delete: DeleteRowIcon,
+  PinTop: PinTopIcon,
+  PinBottom: PinBottomIcon,
+  Unpin: UnpinRowIcon,
+});
 
-/**
- * The glyph this kit draws for a row-mode control.
- *
- * `icon` is the host's answer and wins: a node replaces the glyph, `false`
- * asks for the label as text. Only when the host said nothing does the kit
- * choose, by part.
- */
-export function iconForRowEditPart(part: string, icon?: unknown): ReactNode {
-  return icon === false
-    ? undefined
-    : ((icon as ReactNode | undefined) ??
-        {
-          "row-edit-begin": <EditRowIcon />,
-          "row-edit-save": <SaveRowIcon />,
-          "row-edit-cancel": <CancelRowIcon />,
-        }[part]);
-}
+/** The glyph of a row's edit, save or cancel control, by its part. */
+export const iconForRowEditPart = /* @__PURE__ */ createRowEditIcons({
+  Edit: EditRowIcon,
+  Save: SaveRowIcon,
+  Cancel: CancelRowIcon,
+});

@@ -166,7 +166,7 @@ async function mountTrigger(prepare?: (host: TriggerHost) => void) {
   fixture.autoDetectChanges();
   await fixture.whenStable();
   const element = fixture.nativeElement as HTMLElement;
-  const trigger = getByLabelText<HTMLButtonElement>(element, "Team");
+  const trigger = getByLabelText<HTMLButtonElement>(element, "Filters: Team");
   const panel = () =>
     document.querySelector<HTMLElement>(
       '[data-adapttable-part="filter-header-cell"]'
@@ -233,7 +233,7 @@ describe("AdaptFilterHeaderRow", () => {
     expect(team.closest("nz-select")?.textContent).toContain("Web");
     expect(fixture.componentInstance.extra().team).toEqual(["Web"]);
 
-    const tags = labeled("Tags").find((node) => node.tagName === "BUTTON");
+    const tags = labeled("Tags: Any").find((node) => node.tagName === "BUTTON");
     if (!tags) throw new Error("Tags filter trigger was not rendered");
     tags.click();
     await fixture.whenStable();

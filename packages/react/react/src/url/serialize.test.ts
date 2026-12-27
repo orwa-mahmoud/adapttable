@@ -7,7 +7,6 @@ import {
   readLimit,
   readPage,
   readRowPins,
-  readSortDir,
   writeColumnLayout,
   writeExtra,
   writeFilterTreeParam,
@@ -42,17 +41,6 @@ describe("readLimit", () => {
   });
   it("falls back when absent", () => {
     expect(readLimit(ps(""), 10)).toBe(10);
-  });
-});
-
-describe("readSortDir", () => {
-  it("reads asc / desc", () => {
-    expect(readSortDir(ps("sortDir=asc"))).toBe("asc");
-    expect(readSortDir(ps("sortDir=desc"))).toBe("desc");
-  });
-  it("returns undefined for invalid / missing", () => {
-    expect(readSortDir(ps("sortDir=sideways"))).toBeUndefined();
-    expect(readSortDir(ps(""))).toBeUndefined();
   });
 });
 

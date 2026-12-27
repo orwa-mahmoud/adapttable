@@ -1,3 +1,4 @@
+import { resetDevWarnings } from "@adapttable/core/binding";
 import {
   collectConformanceTests,
   type ConformanceTest,
@@ -13,6 +14,7 @@ import {
   renderFeatureSlot,
 } from "@adapttable/vue/adapter";
 import {
+  type cards,
   rowActions as bindingRowActions,
   rowPinning as bindingRowPinning,
 } from "@adapttable/vue/features";
@@ -29,10 +31,8 @@ interface RowActionsControlProps {
 
 /** A Vue kit as the shared row-action presentation suite drives it. */
 export interface VueRowActionsKit {
-  /** The kit's display name, as its errors name it. */
-  readonly name: string;
-  /** The kit's npm package. */
-  readonly packageName: string;
+  /** The kit's `cards`. */
+  readonly cards: typeof cards;
   /** The kit's `DataTable`. */
   readonly DataTable: Component;
   /** The kit's `rowActions` factory. */
@@ -53,7 +53,7 @@ interface Row {
 
 /**
  * The shared row-action presentation suite: a kit's native actions and
- * pinning share one control, and the binding-only factories fail loudly.
+ * pinning share one control, and the binding-only factories name the kit's.
  *
  * @param kit - The kit under test.
  * @returns The tests, for the kit's runner to register.
@@ -65,11 +65,15 @@ export function lazyRowActionsTests(
     const cleanup: (() => void)[] = [];
     afterEach(() => cleanup.splice(0).forEach((dispose) => dispose()));
 
-    async function missingPresentation(
+    async function drawn(
       features: readonly TableFeature<Row>[],
       forceMobile: boolean
     ) {
-      const errors: unknown[] = [];
+      resetDevWarnings();
+      const warn = vi
+        .spyOn(console, "warn")
+        .mockImplementation(() => undefined);
+      cleanup.push(() => warn.mockRestore());
       const host = document.createElement("div");
       document.body.append(host);
       const app = createApp({
@@ -78,16 +82,11 @@ export function lazyRowActionsTests(
             data: [{ id: "one" }],
             columns: [{ key: "id" }],
             rowKey: (row: Row) => row.id,
-            features,
+            features: [kit.cards(), features],
             forceMobile,
-            searchable: false,
-            urlSync: false,
           }),
       });
       kit.install?.(app);
-      app.config.errorHandler = (error) => {
-        errors.push(error);
-      };
       cleanup.push(() => {
         app.unmount();
         host.remove();
@@ -95,7 +94,13 @@ export function lazyRowActionsTests(
       app.mount(host);
       await nextTick();
       await nextTick();
-      return errors;
+      return {
+        row: host.querySelector('[data-row-id="one"]'),
+        buttons: host.querySelectorAll(
+          '[data-adapttable-part="action-button"]'
+        ),
+        said: warn.mock.calls.map((call) => call.join(" ")).join("\n"),
+      };
     }
 
     describe("optional native row-action presentation", () => {
@@ -133,7 +138,7 @@ export function lazyRowActionsTests(
 
       for (const forceMobile of [false, true]) {
         it.each(["actions", "pinning"])(
-          `rejects binding-only %s without native controls, mobile=${String(forceMobile)}`,
+          `names the kit's feature for binding-only %s and keeps the row, mobile=${String(forceMobile)}`,
           async (feature) => {
             const contribution =
               feature === "actions"
@@ -141,17 +146,18 @@ export function lazyRowActionsTests(
                     { key: "open", label: "Open", onClick: vi.fn() },
                   ])
                 : bindingRowPinning();
-            const errors = await missingPresentation(
+            const { row, buttons, said } = await drawn(
               [contribution],
               forceMobile
             );
-            expect(errors.length).toBeGreaterThan(0);
-            for (const error of errors) {
-              expect(error).toBeInstanceOf(Error);
-              expect(error instanceof Error ? error.message : error).toBe(
-                `AdaptTable: ${kit.name} row actions require rowActions() or rowPinning() from ${kit.packageName}.`
-              );
-            }
+            expect(row).not.toBeNull();
+            expect(buttons).toHaveLength(0);
+            const [name, entry] =
+              feature === "actions"
+                ? ["rowActions", "row-actions"]
+                : ["rowPinning", "row-pinning"];
+            expect(said).toContain(`\`${name}()\``);
+            expect(said).toContain(`\`/${entry}\``);
           }
         );
       }

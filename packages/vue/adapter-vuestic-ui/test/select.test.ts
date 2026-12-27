@@ -60,6 +60,14 @@ describe("Vuestic UI controlled select", () => {
     expect(document.activeElement).toBe(input);
   });
 
+  it("opens its list on the layer above the table's pinned cells", async () => {
+    const { root } = mount(() => h(VuesticSelect, { value: "a", options }));
+    await tick();
+    await open(root);
+    const list = option(root, "Beta").closest(".va-dropdown__content-wrapper");
+    expect(list?.classList.contains("adapttable-vuestic-ui-layer")).toBe(true);
+  });
+
   it("requests one change and retains the selected option when the host rejects it", async () => {
     const change = vi.fn();
     const { root } = mount(() =>

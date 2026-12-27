@@ -3,7 +3,7 @@
  * native thead/tbody, the footer summary row, and expansion/reorder/selection
  * leads against a start pin.
  */
-import { resolveLabels } from "@adapttable/react/adapter";
+import { resolveLabels, tintedSurface } from "@adapttable/react/adapter";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -121,11 +121,19 @@ describe("DesktopTable assembly paint (Base UI)", () => {
     const nameCell = container.querySelector<HTMLElement>(
       'td[data-column-key="name"]'
     )!;
-    expect(nameCell.style.background).toBe(PIN_BG);
+    expect(nameCell.style.background).toBe(tintedSurface(PIN_BG));
     expect(nameCell.style.position).toBe("sticky");
 
     expect(screen.getByTestId("name-actions")).toBeInTheDocument();
     expect(container.querySelector("em")?.textContent).toBe("lead");
+  });
+
+  it("holds the selection header in place with the rest of a sticking header", () => {
+    mount({ ...fullChrome, columnLayout: undefined });
+    const selectTh = screen.getByLabelText("Select all").closest("th")!;
+    expect(selectTh.style.position).toBe("sticky");
+    expect(selectTh.style.background).toBe(PIN_BG);
+    expect(selectTh.style.top).toBe("0px");
   });
 
   it("keeps the summary row inside tfoot and pads the leading chrome", () => {
@@ -149,8 +157,11 @@ describe("DesktopTable assembly paint (Base UI)", () => {
       expect.objectContaining({ name: "Alice" })
     );
     fireEvent.click(screen.getAllByLabelText("Select row")[0]!);
-    expect(screen.getByText("Alice").closest("tr")!.style.background).toBe(
-      "var(--gray-a3)"
+    const style = screen.getByText("Alice").closest("tr")!.style;
+    expect(style.background).toContain("var(--adapttable-accent");
+    // The pinned cells sit on their own surface, so the row hands them its tint.
+    expect(style.getPropertyValue("--adapttable-pin-tint")).toBe(
+      style.background
     );
   });
 });

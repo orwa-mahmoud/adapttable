@@ -200,13 +200,19 @@ export function writeRangeFilter(
   };
 }
 
+function rangeOpLabelKeys() {
+  return {
+    number: NUMBER_OP_LABEL_KEYS,
+    /** `eq` stays as the historical spelling of `on` for existing widgets. */
+    date: { ...DATE_OP_LABEL_KEYS, eq: "opOn" },
+  } as const;
+}
+
 /**
  * Label keys for each operator, per widget flavour (numbers vs dates).
  *
+ * A call a bundler may drop: a table without range filters names none.
+ *
  * @public
  */
-export const RANGE_OP_LABEL_KEYS = {
-  number: NUMBER_OP_LABEL_KEYS,
-  /** `eq` stays as the historical spelling of `on` for existing widgets. */
-  date: { ...DATE_OP_LABEL_KEYS, eq: "opOn" },
-} as const;
+export const RANGE_OP_LABEL_KEYS = /* @__PURE__ */ rangeOpLabelKeys();

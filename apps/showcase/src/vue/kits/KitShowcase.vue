@@ -130,7 +130,6 @@ const tableProps = computed(
       defaults,
       forceMobile:
         presentation.state.value.layout === "cards" ? true : undefined,
-      urlKey: `kit-${props.kit}-orders`,
       ...(props.columnsDemo ? { columnLayout: columnState.layout.value } : {}),
     }) satisfies DataTableProps<Order>
 );

@@ -385,9 +385,9 @@ describe("<DataTable> (MUI)", () => {
   it("cycles sort on a header label", () => {
     renderHarness();
     fireEvent.click(screen.getByText("Name"));
-    expect(adapter.getSearch()).toContain("sortDir=asc");
+    expect(adapter.getSearch()).toContain("%3Aasc");
     fireEvent.click(screen.getByText("Name"));
-    expect(adapter.getSearch()).toContain("sortDir=desc");
+    expect(adapter.getSearch()).toContain("%3Adesc");
   });
 
   it("paginates via the MUI pager", () => {

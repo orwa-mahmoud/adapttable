@@ -5,9 +5,9 @@ import { createContext, type ReactNode, useContext } from "react";
  * The host of the table whose tree this is. Hooks under
  * {@link FeatureHostProvider} read it; they never ask a module stack.
  */
-export const FeatureHostContext = createContext<FeatureHostState | undefined>(
-  undefined
-);
+export const FeatureHostContext = /* @__PURE__ */ createContext<
+  FeatureHostState | undefined
+>(undefined);
 
 /**
  * Provide the host this table owns to every hook under it.

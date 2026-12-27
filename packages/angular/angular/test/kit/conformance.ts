@@ -131,7 +131,6 @@ export function angularConformanceDriver(
       set("dir", scenario.dir ?? "ltr");
       set("forceMobile", scenario.mobile ?? false);
       set("labels", scenario.labels);
-      set("urlSync", false);
       set("features", featuresFor(kit, scenario));
       if (scenario.virtualize) {
         set("paginationMode", "infinite");

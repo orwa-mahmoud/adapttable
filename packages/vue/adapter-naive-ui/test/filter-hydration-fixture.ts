@@ -5,11 +5,13 @@ import {
 import { defineComponent, h, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { naiveButton } from "../src/controls/button";
 import { naiveSelect } from "../src/controls/select";
 import { filters } from "../src/filters";
 import { NaiveFilterSurface } from "../src/filters/NaiveFilterSurface";
 import { headerFilters } from "../src/header-filters";
+import { search } from "../src/search";
 
 interface Row {
   id: string;
@@ -25,6 +27,7 @@ export function filterHydrationTable(
   mobile: boolean
 ) {
   const features = [
+    search(),
     filters<Row>(
       [
         {
@@ -43,9 +46,8 @@ export function filterHydrationTable(
         data: rows,
         columns: [{ key: "name" }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         forceMobile: mobile,
-        features,
+        features: [cards(), features],
       }),
   });
 }

@@ -100,6 +100,23 @@ describe("createChangedCellFlashStore", () => {
     unsubscribe();
   });
 
+  it("fades the rows of one burst together, but for the ones changed since", () => {
+    const store = createChangedCellFlashStore({ live: true, durationMs: 100 });
+    const listener = vi.fn();
+    store.subscribe(listener);
+    const ids = Array.from({ length: 200 }, (_, index) => `r${String(index)}`);
+    store.mark(ids.map((id) => update(id, { a: 1 }, { a: 2 })));
+    vi.advanceTimersByTime(50);
+    store.mark([update("r0", { a: 2 }, { a: 3 })]);
+    listener.mockClear();
+    vi.advanceTimersByTime(50);
+    expect(listener).toHaveBeenCalledOnce();
+    expect(ids.filter(store.isRowFlashing)).toEqual(["r0"]);
+    vi.advanceTimersByTime(50);
+    expect(listener).toHaveBeenCalledTimes(2);
+    expect(store.isRowFlashing("r0")).toBe(false);
+  });
+
   it("marks an inserted row whole", () => {
     const store = createChangedCellFlashStore({ live: true, durationMs: 100 });
     store.mark([{ type: "insert", id: "n", row: {}, index: 0 }]);

@@ -1,6 +1,7 @@
 import { defineComponent, h, KeepAlive, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { commandPalette } from "../src/command-palette";
 import { contextMenu } from "../src/context-menu";
 import { click, find, mount, part, tick, write } from "./editing-helpers";
@@ -14,7 +15,6 @@ const base = {
   data: rows,
   columns: [{ key: "name", sortable: true }],
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   searchable: false,
 };
 async function key(
@@ -130,6 +130,7 @@ it.each([false, true])(
         ...base,
         forceMobile,
         features: [
+          cards(),
           contextMenu<Row>({
             items: () => [
               { key: "inspect", label: "Inspect row", onSelect: selected },

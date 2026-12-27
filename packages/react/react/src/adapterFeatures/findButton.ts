@@ -1,10 +1,18 @@
 import { createElement, type ReactNode } from "react";
 
-import { type FeatureRender, slotRender } from "../features/providers";
+import { findInTable as coreFindInTable } from "../features/find-in-table";
 import {
+  extendFeature,
+  type FeatureRender,
+  slotRender,
+} from "../features/providers";
+import {
+  FIND_BAR,
   TOOLBAR_EXTRAS,
   type ToolbarEntrySlotProps,
 } from "../features/slotKeys";
+import type { StaticTableFeature } from "../features/tableFeature";
+import type { FindBarProps } from "../find/FindBar";
 import { useFindState } from "../find/findMarks";
 import type { AdapterFeatureComponent } from "./component";
 
@@ -43,4 +51,28 @@ export function findButtonRender(
   return slotRender(TOOLBAR_EXTRAS, (props) =>
     createElement(LiveFindButton, props)
   );
+}
+
+/**
+ * Find in the table with a kit's own bar, and its toolbar control when the
+ * table asks for one with `button: true`.
+ *
+ * @param FindBar - The kit's bar: the field, the count and the steps.
+ * @param FindButton - The kit's toolbar control that opens the bar.
+ * @returns The kit's `findInTable`.
+ *
+ * @public
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function createAdapterFindInTableFeature(
+  FindBar: AdapterFeatureComponent<FindBarProps>,
+  FindButton: AdapterFeatureComponent<AdapterFindButtonProps>
+): (options?: { readonly button?: boolean }) => StaticTableFeature {
+  const bar = slotRender(FIND_BAR, (props) => createElement(FindBar, props));
+  const button = findButtonRender(FindButton);
+  return (options = {}) =>
+    extendFeature(
+      coreFindInTable(),
+      options.button === true ? [bar, button] : [bar]
+    );
 }

@@ -155,9 +155,11 @@ framework. It packs `dist/`, so run `pnpm build` first.
 
 Both failures mean the same thing — a feature is being paid for by people who
 did not ask for it. Move the weight behind a subpath entry. Raising a ceiling
-in `scripts/bundle-budget.mjs` is a legitimate outcome when the growth is
+in `scripts/bundle-ceilings.json` is a legitimate outcome when the growth is
 genuinely in the base path, but it is a decision that belongs in the pull
-request with a reason, never a quiet edit.
+request with a reason, never a quiet edit. A change that makes a table smaller
+lowers its ceiling: `node scripts/bundle-budget.mjs --update` writes the sizes it
+measured, each with 3% of headroom.
 
 ## Definition of done (per package)
 

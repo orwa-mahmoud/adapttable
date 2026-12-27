@@ -11,7 +11,9 @@ test("renders genuine Vuetify table with native semantics and keyboard sorting",
     "data-row-id",
     "beta"
   );
-  await table.getByRole("button", { name: "Name", exact: true }).press("Enter");
+  await table
+    .getByRole("button", { name: "Sort by: Name", exact: true })
+    .press("Enter");
   await expect(table.locator("tbody [data-row-id]").first()).toHaveAttribute(
     "data-row-id",
     "alpha"

@@ -35,6 +35,7 @@ function savedModel(): UseSavedViewsResult {
   return {
     views: computed(() => []),
     defaultView: computed(() => undefined),
+    error: computed(() => undefined),
     save: vi.fn(),
     apply: vi.fn(),
     remove: vi.fn(),

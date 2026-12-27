@@ -104,7 +104,7 @@ function session(patch: Partial<AgentObservation> = {}) {
     observe: () => observation(patch),
     apply: {
       setPage: vi.fn(),
-      setSort: vi.fn(),
+      setSortLevels: vi.fn(),
       setGroupBy: vi.fn(),
       setFilters: vi.fn(),
       setAggregations: vi.fn(),
@@ -162,7 +162,7 @@ describe("what it leaves alone", () => {
   });
 
   it("offers no null where the capability takes none", () => {
-    // Pinning names a column; only sort and grouping accept null to clear.
+    // Pinning names a column; only grouping accepts null to clear.
     expect(
       session().describe("view.pinColumn").input?.properties?.key?.enum
     ).not.toContain(null);
@@ -185,10 +185,10 @@ describe("what it leaves alone", () => {
 });
 
 describe("a column choice reaches the schema that names one", () => {
-  it("offers the sortable columns to sort, and null to clear", () => {
-    const input = session().describe("view.setSort").input;
+  it("offers the sortable columns to each level of the sort", () => {
+    const input = session().describe("view.setSortLevels").input;
     // `notes` is not sortable, so it is not on offer.
-    expect(prop(input, "key")?.enum).toEqual(["person", null]);
+    expect(prop(prop(input, "levels")?.items, "key")?.enum).toEqual(["person"]);
   });
 
   it("offers the pinnable columns to pin", () => {
@@ -244,8 +244,9 @@ describe("a column choice reaches the schema that names one", () => {
   it("leaves the schema alone on a table that published no columns", () => {
     // An empty enum would say no column is usable, which is the opposite of
     // what an absent column list means.
-    const input = session({ columns: [] }).describe("view.setSort").input;
-    expect(prop(input, "key")?.enum).toBeUndefined();
+    const input = session({ columns: [] }).describe("view.setSortLevels").input;
+    const level = prop(input, "levels")?.items;
+    expect(prop(level, "key")).toEqual({ type: "string" });
   });
 });
 

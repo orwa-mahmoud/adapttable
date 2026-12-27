@@ -16,7 +16,6 @@
  *
  * @packageDocumentation
  */
-import type { RowPinState } from "@adapttable/core/binding";
 
 import {
   type AgentContextOptions,
@@ -27,7 +26,6 @@ import {
   fitColumns,
   selectGuides,
   selectionVersion,
-  utf8Bytes,
 } from "./contextSelection";
 import {
   type AgentContextContract,
@@ -36,7 +34,7 @@ import {
   buildView,
   type ContextColumn,
 } from "./contextSnapshot";
-import type { AgentPagination } from "./pagination";
+import { jsonBytes } from "./jsonBytes";
 import type {
   AgentAggregations,
   AgentFilter,
@@ -116,25 +114,7 @@ export interface AgentContextInputs {
    */
   readonly samples?: Readonly<Record<string, readonly unknown[]>>;
   /** Live view state the session's manifest does not carry. */
-  readonly view?: {
-    readonly page?: number;
-    readonly limit?: number;
-    readonly search?: string;
-    readonly sortBy?: string;
-    readonly sortDir?: "asc" | "desc";
-    readonly groupBy?: readonly string[];
-    readonly filters?: Readonly<Record<string, unknown>>;
-    readonly pinnedColumns?: Readonly<Record<string, unknown>>;
-    readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
-    readonly hiddenColumns?: readonly string[];
-    readonly columnOrder?: readonly string[];
-    /** The view mode shown, when the table composes `views`. */
-    readonly viewMode?: string;
-    /** The active row's id in a custom layout, when one is set. */
-    readonly activeRowId?: string;
-    /** Overrides the session's own pagination, for a host that knows better. */
-    readonly pagination?: AgentPagination;
-  };
+  readonly view?: Partial<Omit<AgentContextView, "revision" | "unknown">>;
 }
 
 /**
@@ -258,8 +238,8 @@ export function buildAgentContext(
       ...(fitted.deferred.length > 0
         ? { deferredColumns: fitted.deferred }
         : {}),
-      contractBytes: utf8Bytes(selected),
-      viewBytes: utf8Bytes(view),
+      contractBytes: jsonBytes(selected),
+      viewBytes: jsonBytes(view),
       estimatedTokens: measured
         ? measured(serialized)
         : Math.ceil(serialized.length / 4),
@@ -317,64 +297,9 @@ export function rowProvenance(
 // Named by the signatures above: the session a context is built from, the row
 // window and envelope `rowProvenance` returns, and the catalog shapes a
 // rendered context quotes. A reader writing a helper of their own needs them.
-export type {
-  AssistantSuggestion,
-  CapabilityPresentation,
-} from "./assistantContracts";
+export type { AssistantSuggestion } from "./assistantContracts";
+export type * from "./catalogTypes";
 export type { DeferralKind, DeferralReason } from "./contextSelection";
-export type {
-  ApprovalPolicy,
-  CommitPolicy,
-  RowAddressScope,
-  WritePolicy,
-} from "./keys";
-export type {
-  AgentAggregateOperation,
-  AgentAggregationColumn,
-  AgentAggregations,
-  AgentAggregationsPatch,
-  AgentApply,
-  AgentCapabilityContext,
-  AgentCapabilityDefinition,
-  AgentCapabilityKind,
-  AgentCellEdit,
-  AgentColumn,
-  AgentColumnAuthoring,
-  AgentFilter,
-  AgentFilterOption,
-  AgentLimits,
-  AgentManifest,
-  AgentManifestAggregation,
-  AgentObservation,
-  AgentPagination,
-  AgentPolicy,
-  AgentRowAddressing,
-  AgentSession,
-  ApprovalOutcome,
-  ApprovalResult,
-  ApprovalSubject,
-  CapabilityFamily,
-  CapabilityGuide,
-  CapabilityPartial,
-  CapabilityPlan,
-  CapabilityProgress,
-  CapabilityStaging,
-  CatalogEntry,
-  ExecuteError,
-  ExecuteResult,
-  JsonSchema,
-  ResolvedRow,
-  RowKeyRef,
-  RowPositionRef,
-  RowProvenanceEnvelope,
-  RowReadQuery,
-  RowRef,
-  RowWindow,
-  RowWindowRow,
-  WriteExecuteResult,
-  WriteProposal,
-  WriteRowResult,
-} from "./types";
 
 /**
  * The token budget this build is held to, or nothing.

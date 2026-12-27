@@ -10,6 +10,23 @@
 import { isBrowser } from "../utils/env";
 import type { UrlStateAdapter } from "./urlStateAdapter";
 
+/** The key the Next.js App Router marks its own history entries with. */
+const NEXT_APP_MARK = "__NA";
+
+/**
+ * The state of the entry whose address is replaced: a router keeps its
+ * position, its key and the scroll there, and needs them on Back and Forward.
+ * Without its mark, the Next.js App Router reads the new address and puts its
+ * own part of the state back; with it, it takes the write for its own.
+ */
+function entryState(state: unknown): unknown {
+  if (typeof state !== "object" || state === null) return state;
+  if (!(NEXT_APP_MARK in state)) return state;
+  return Object.fromEntries(
+    Object.entries(state).filter(([key]) => key !== NEXT_APP_MARK)
+  );
+}
+
 /**
  * Browser History-API adapter. A single instance is shared per `window`
  * (the query string is global state), so this is safe to memoise as a
@@ -37,7 +54,7 @@ export function createHistoryAdapter(): UrlStateAdapter {
       if (options?.push) {
         history.pushState(null, "", url);
       } else {
-        history.replaceState(null, "", url);
+        history.replaceState(entryState(history.state), "", url);
       }
       notify();
     },
@@ -56,6 +73,8 @@ export function createHistoryAdapter(): UrlStateAdapter {
   };
 }
 
+const memoryAdapters = /* @__PURE__ */ new WeakSet<UrlStateAdapter>();
+
 /**
  * In-memory adapter. Holds the query string in a closure with its own
  * subscriber set — used for SSR, tests, and when URL sync is disabled
@@ -70,7 +89,7 @@ export function createMemoryAdapter(initialSearch = ""): UrlStateAdapter {
   let current = initialSearch.replace(/^\?/, "");
   const listeners = new Set<() => void>();
 
-  return {
+  const adapter: UrlStateAdapter = {
     getSearch() {
       return current;
     },
@@ -83,6 +102,19 @@ export function createMemoryAdapter(initialSearch = ""): UrlStateAdapter {
       return () => listeners.delete(onChange);
     },
   };
+  memoryAdapters.add(adapter);
+  return adapter;
+}
+
+/**
+ * The page an adapter writes to, so a late write can tell that the reader has
+ * left it. Memory belongs to no page.
+ *
+ * @internal
+ */
+export function adapterPage(adapter: UrlStateAdapter): string | undefined {
+  if (memoryAdapters.has(adapter) || !isBrowser()) return undefined;
+  return globalThis.location.pathname;
 }
 
 let historySingleton: UrlStateAdapter | undefined;

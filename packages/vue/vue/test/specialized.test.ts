@@ -1,4 +1,4 @@
-import { createMemoryAdapter } from "@adapttable/core";
+import { createMemoryAdapter, REORDER_COLUMN_KEY } from "@adapttable/core";
 import { slotRender } from "@adapttable/core/binding";
 import { resolveLabels } from "@adapttable/core/locale";
 import { describe, expect, it, vi } from "vitest";
@@ -14,6 +14,7 @@ import {
 } from "vue";
 
 import { PivotPanelChrome, type PivotPanelSlots } from "../src/adapter";
+import { columnLayout } from "../src/features/headlessFactories";
 import { extendFeature } from "../src/features/tableFeature";
 import {
   buildFormulaColumns,
@@ -21,7 +22,7 @@ import {
   serializeFormulaColumns,
   useFormulaUrlState,
 } from "../src/formula";
-import type { TableBodySlot } from "../src/layout/tableModels";
+import { railCellAttrs, type TableBodySlot } from "../src/layout/tableModels";
 import {
   pivot,
   type PivotConfig,
@@ -179,15 +180,18 @@ describe("specialized opt-in data entries", () => {
       "المجموع",
       "المجموع",
     ]);
-    const flat = pivotTableModel(
-      pivot([{ team: "A", score: 4 }], {
-        rows: ["team"],
-        columns: [],
-        measures: [{ key: "score", agg: "sum" }],
-        grandTotals: false,
-      })
-    );
-    expect(flat.columns[1]?.mobileLabel).toBe("sum score");
+    const single = pivot([{ team: "A", score: 4 }], {
+      rows: ["team"],
+      columns: [],
+      measures: [{ key: "score", agg: "sum" }],
+      grandTotals: false,
+    });
+    const flat = pivotTableModel(single);
+    expect(flat.columns[1]?.mobileLabel).toBe("Sum score");
+    const arabic = pivotTableModel(single, {
+      labels: { selectionSum: "المجموع" },
+    });
+    expect(arabic.columns[1]?.header).toBe("المجموع score");
   });
   it.each(["line", "bar", "area"] as const)(
     "draws accessible %s sparklines from finite numbers",
@@ -213,9 +217,24 @@ describe("specialized opt-in data entries", () => {
         kind,
       });
       expect(column.sortValue?.({ values: [2, 5] })).toBe(5);
+      const titled = { key: "trend", values: () => [1], kind };
+      const inner = { header: "Trend" };
+      expect(sparklineColumn({ ...titled, column: inner }).header).toBe(
+        "Trend"
+      );
+      expect(
+        sparklineColumn({ ...titled, header: "Sales", column: inner }).header
+      ).toBe("Sales");
       expect(column.exportValue?.({ values: [2, 5] })).toBe("2, 5");
     }
   );
+  it("draws a see-through area under a line of the documented weight", () => {
+    const dom = render(() => Sparkline({ values: [1, 3, 2], kind: "area" }));
+    const [area, line] = dom.root.querySelectorAll("path");
+    expect(area?.getAttribute("fill-opacity")).toBe("0.25");
+    expect(line?.getAttribute("stroke-width")).toBe("1.25");
+    dom.stop();
+  });
   it("shares Arabic aggregation captions with measure controls without translating configuration", () => {
     const fields: Parameters<PivotPanelSlots["Field"]>[0][] = [];
     const aggregations: Parameters<PivotPanelSlots["Agg"]>[0][] = [];
@@ -367,7 +386,7 @@ describe("stream ownership", () => {
     first.push("[]");
     expect(written).toHaveBeenCalledTimes(1);
   });
-  it("cancels reconnect on explicit close and stays closed through changed options", () => {
+  it("says an explicitly closed feed is closed, and opens the next address", () => {
     vi.useFakeTimers();
     const sockets: FakeSocket[] = [];
     const options = shallowRef({
@@ -386,11 +405,52 @@ describe("stream ownership", () => {
     sockets[0]?.drop();
     expect(state.status.value).toBe("reconnecting");
     state.close();
+    expect(state.status.value).toBe("closed");
     vi.advanceTimersByTime(100);
-    options.value = { ...options.value, websocket: "wss://other" };
+    options.value = { ...options.value, onPatch: vi.fn() };
     expect(sockets).toHaveLength(1);
+    options.value = { ...options.value, websocket: "wss://other" };
+    expect(sockets.map((socket) => socket.url)).toEqual([
+      "wss://rows",
+      "wss://other",
+    ]);
+    expect(state.status.value).toBe("connecting");
     scope.stop();
+    state.close();
     vi.useRealTimers();
+  });
+  it("keeps a closed feed closed when a kept-alive view comes back", async () => {
+    const sockets: FakeSocket[] = [];
+    const shown = shallowRef(true);
+    let state: ReturnType<typeof useRowPatchStream> | undefined;
+    const Feed = defineComponent({
+      setup() {
+        state = useRowPatchStream<{ id: string }>({
+          websocket: "wss://rows",
+          getRowId: (row) => row.id,
+          onPatch: vi.fn(),
+          createWebSocket: (url) => {
+            const socket = new FakeSocket(url);
+            sockets.push(socket);
+            return socket;
+          },
+        });
+        return () => h("i");
+      },
+    });
+    const dom = render(() =>
+      h(KeepAlive, null, { default: () => (shown.value ? h(Feed) : null) })
+    );
+    await nextTick();
+    expect(sockets).toHaveLength(1);
+    required(state).close();
+    shown.value = false;
+    await nextTick();
+    shown.value = true;
+    await nextTick();
+    expect(sockets).toHaveLength(1);
+    expect(required(state).status.value).toBe("closed");
+    dom.stop();
   });
   it("suspends and resumes stream resources in KeepAlive", async () => {
     const sockets: FakeSocket[] = [];
@@ -474,7 +534,6 @@ describe("reorder and final body windows", () => {
           rowKey: (row) => row.id,
           columns: [{ key: "score" }],
           features: [feature],
-          urlSync: false,
         })
       )
     );
@@ -487,6 +546,82 @@ describe("reorder and final body windows", () => {
     ).toEqual(["a", "b"]);
     scope.stop();
   });
+  it("gives the reorder column its grip's width, and a named header, in a fitted table too", () => {
+    const scope = effectScope();
+    const fitColumns = shallowRef(false);
+    const shell = required(
+      scope.run(() =>
+        useDataTableShell({
+          data: rows,
+          rowKey: (row) => row.id,
+          columns: [{ key: "score" }],
+          features: [
+            extendFeature(
+              rowReorder<(typeof rows)[number]>(() => undefined),
+              [
+                slotRender(
+                  rowReorderControlKey<(typeof rows)[number]>(),
+                  () => null
+                ),
+              ]
+            ),
+          ],
+          fitColumns,
+        })
+      )
+    );
+    const header = () =>
+      railCellAttrs(shell.desktop.value, "reorder", true, { scope: "col" });
+    expect(header()).toMatchObject({
+      "aria-label": shell.desktop.value.reorderLabel,
+      scope: "col",
+      style: { width: "1%", minWidth: "44px" },
+    });
+    fitColumns.value = true;
+    expect(header()).toMatchObject({ style: { width: "64px" } });
+    expect(
+      railCellAttrs(shell.desktop.value, "selection", true, {})
+    ).not.toHaveProperty("aria-label");
+    scope.stop();
+  });
+  it("draws no reorder column once the reader has hidden it", () => {
+    const hidden = shallowRef<string[]>([]);
+    const scope = effectScope();
+    const shell = required(
+      scope.run(() =>
+        useDataTableShell(() => ({
+          data: rows,
+          rowKey: (row: (typeof rows)[number]) => row.id,
+          columns: [{ key: "score" }],
+          columnLayout: {
+            hidden: hidden.value,
+            pinned: {},
+            order: [],
+            widths: {},
+          },
+          features: [
+            columnLayout(),
+            extendFeature(
+              rowReorder<(typeof rows)[number]>(() => undefined),
+              [
+                slotRender(
+                  rowReorderControlKey<(typeof rows)[number]>(),
+                  () => "grip"
+                ),
+              ]
+            ),
+          ],
+        }))
+      )
+    );
+    const model = () => shell.desktop.value;
+    expect(model().reorderLabel).toBeTruthy();
+    expect(model().rows[0]?.reorder?.(false)).toEqual(["grip"]);
+    hidden.value = [REORDER_COLUMN_KEY];
+    expect(model().reorderLabel).toBeUndefined();
+    expect(model().rows[0]?.reorder).toBeUndefined();
+    scope.stop();
+  });
   it("preserves structural boundaries and pinned rows around the window", () => {
     const scope = effectScope();
     const shell = required(
@@ -496,7 +631,6 @@ describe("reorder and final body windows", () => {
           rowKey: (row) => row.id,
           columns: [{ key: "score" }],
           features: [virtualize(false)],
-          urlSync: false,
         })
       )
     );

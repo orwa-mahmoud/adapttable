@@ -1,11 +1,13 @@
 import {
+  firstTabbable,
+  isComposingKey,
   type TableAssistantSheetProps,
+  trapTab,
+  useFullscreenContainer,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { Drawer } from "ant-design-vue";
-import { defineComponent, h, type PropType, shallowRef, watch } from "vue";
-
-import { firstTabbable, trapTab } from "../controls/focusTrap";
+import { defineComponent, h, shallowRef, watch } from "vue";
 
 /**
  * Chrome chooses initial and return focus; the Ant Design Vue drawer keeps focus inside and owns
@@ -15,13 +17,18 @@ import { firstTabbable, trapTab } from "../controls/focusTrap";
 export const AntdAssistantSheet = defineComponent(
   (props: TableAssistantSheetProps) => {
     const active = useScopeActivity();
+    const container = useFullscreenContainer();
     const requestClose = () => {
       if (active.value && props.open) props.onClose();
     };
     const panel = shallowRef<HTMLElement | null>(null);
     const keydown = (event: KeyboardEvent) => {
       if (panel.value && trapTab(event, panel.value)) return;
-      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing)
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        isComposingKey(event)
+      )
         return;
       event.preventDefault();
       event.stopPropagation();
@@ -63,8 +70,9 @@ export const AntdAssistantSheet = defineComponent(
           // Chrome chooses the initial focus, so the drawer must not.
           autofocus: false,
           maskClosable: true,
+          getContainer: () => container() ?? document.body,
           title: undefined,
-          bodyStyle: { padding: 0 },
+          bodyStyle: { padding: "16px" },
           rootClassName: "adapttable-ant-design-vue-assistant-sheet",
           // Chrome places the initial focus and returns it to the launcher;
           // the drawer only keeps the page behind it inert while open.
@@ -99,26 +107,6 @@ export const AntdAssistantSheet = defineComponent(
   },
   {
     name: "AntdAssistantSheet",
-    props: {
-      label: { type: String as PropType<TableAssistantSheetProps["label"]> },
-      part: { type: String as PropType<TableAssistantSheetProps["part"]> },
-      className: {
-        type: String as PropType<TableAssistantSheetProps["className"]>,
-      },
-      dir: { type: String as PropType<TableAssistantSheetProps["dir"]> },
-      open: {
-        type: Boolean as PropType<TableAssistantSheetProps["open"]>,
-        default: undefined,
-      },
-      onClose: {
-        type: Function as PropType<TableAssistantSheetProps["onClose"]>,
-      },
-      children: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          TableAssistantSheetProps["children"]
-        >,
-        default: undefined,
-      },
-    },
+    props: ["label", "part", "className", "dir", "open", "onClose", "children"],
   }
 );

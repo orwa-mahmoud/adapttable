@@ -17,6 +17,7 @@ because a column icon cannot express a group.
 
 ```tsx
 import { DataTable } from "@adapttable/mantine"; // or mui, chakra, antd, radix, shadcn, unstyled
+import { urlState } from "@adapttable/mantine/url-state";
 import { filters } from "@adapttable/mantine/filters";
 
 interface Person {
@@ -36,8 +37,7 @@ export function People({ rows }: { rows: Person[] }) {
         { key: "team", filter: { type: "select", options: "auto" } },
         { key: "budget", filter: "numberRange" },
       ]}
-      features={[filters([], { mode: "popover" })]}
-      urlKey="f"
+      features={[urlState({ key: "f" }), filters([], { mode: "popover" })]}
     />
   );
 }

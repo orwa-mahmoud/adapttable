@@ -8,6 +8,7 @@ import {
 } from "@adapttable/element-plus/assistant";
 import { batchEditing } from "@adapttable/element-plus/batch-editing";
 import { bulkActions } from "@adapttable/element-plus/bulk-actions";
+import { cards } from "@adapttable/element-plus/cards";
 import { cellNavigation } from "@adapttable/element-plus/cell-navigation";
 import { cellSpan } from "@adapttable/element-plus/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/element-plus/column-groups";
@@ -42,10 +43,12 @@ import {
   savedViews,
   SavedViewsPanel,
 } from "@adapttable/element-plus/saved-views";
+import { search } from "@adapttable/element-plus/search";
 import { selection } from "@adapttable/element-plus/selection";
 import { selectionStats } from "@adapttable/element-plus/selection-stats";
 import { statusBar } from "@adapttable/element-plus/status-bar";
 import { tree } from "@adapttable/element-plus/tree";
+import { urlState } from "@adapttable/element-plus/url-state";
 import { virtualize } from "@adapttable/element-plus/virtualize";
 import {
   ElAvatar,
@@ -157,6 +160,9 @@ export const kit: ShowcaseKit = {
         )
     ),
   DataTable,
+  cards,
+  search,
+  urlState,
   PivotPanel,
   SavedViewsPanel,
   TableAssistant,

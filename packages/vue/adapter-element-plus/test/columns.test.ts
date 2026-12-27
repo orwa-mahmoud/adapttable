@@ -3,6 +3,7 @@ import type { DataTableProps } from "@adapttable/vue/adapter";
 import { describe, expect, it, vi } from "vitest";
 import { h, nextTick, shallowRef } from "vue";
 
+import { cards } from "../src/cards";
 import {
   collapsibleColumnGroups,
   fitColumns,
@@ -44,7 +45,6 @@ function fixture(extra: Partial<DataTableProps<Row>>) {
     rowKey: (row) => row.id,
     searchable: false,
     forceMobile: false,
-    urlSync: false,
     ...extra,
   });
   const change = vi.fn<(value: ColumnLayoutState) => void>();
@@ -199,7 +199,7 @@ describe("Element Plus column controls", () => {
         },
       ],
       columnLayout: { ...layout, collapsedGroups: ["Person"] },
-      features: [collapsibleColumnGroups(), resizableColumns()],
+      features: [cards(), collapsibleColumnGroups(), resizableColumns()],
     });
     await tick();
     expect(view.root.querySelector("table")).toBeNull();

@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * First-load skeleton, a failed load, a background refresh, the footer slot
  * and a panel beside the body.
@@ -43,7 +44,6 @@ const all = (name: string) => [
       [source]="source"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile()"
       [defaults]="{ limit: 2 }"
       [skeletonRows]="skeletonRows()"

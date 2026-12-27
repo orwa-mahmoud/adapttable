@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /** A native pointer affordance for core's range-fill gesture. */
 import {
   AdaptAttrs,

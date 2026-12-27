@@ -1,14 +1,20 @@
 import {
   columnResizeHandleProps,
   defaultConfirm,
+  desktopBodySlots,
+  desktopEdgeHeadStyle,
+  desktopHeadCellStyle,
   insertExtraRows,
   insertExtrasBeforeRows,
 } from "@adapttable/core/binding";
 import { act, render, renderHook } from "@testing-library/react";
-import { createElement } from "react";
+import { createElement, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
+import { COLUMN_PINS } from "../columns/columnPins";
+import { FeatureStateScope } from "../features/featureState";
+import { COLUMN_PINS_STATE, GROUPED_BODY_STATE } from "../features/stateKeys";
 import { REORDER_COLUMN_WIDTH } from "../rows/rowReorder";
 import { useFrontendData } from "../source/useFrontendData";
 import { tableRenderModel } from "../tableRenderProps";
@@ -21,9 +27,7 @@ import {
   DESKTOP_SELECTION_WIDTH,
   desktopBodyPinStyle,
   desktopChromeMetrics,
-  desktopEdgeHeadStyle,
   desktopHasPinned,
-  desktopHeadCellStyle,
   desktopPinSignature,
   desktopRowMeasureRef,
   type DesktopRowWiring,
@@ -44,6 +48,17 @@ const ROWS: Row[] = [
 const cols: ColumnDef<Row>[] = [
   { key: "name", header: "Name", accessor: (r) => r.name, sortable: true },
 ];
+
+/** Mounts a hook under a table that pins columns and groups rows. */
+const UNDER_LAYOUT_AND_GROUPING = {
+  wrapper: ({ children }: { children: ReactNode }) => (
+    <FeatureStateScope stateKey={COLUMN_PINS_STATE} value={COLUMN_PINS}>
+      <FeatureStateScope stateKey={GROUPED_BODY_STATE} value={desktopBodySlots}>
+        {children}
+      </FeatureStateScope>
+    </FeatureStateScope>
+  ),
+};
 
 function useChrome() {
   const source = useFrontendData<Row>({
@@ -502,6 +517,25 @@ describe("createDesktopRow", () => {
     bare.unmount();
   });
 
+  it("runs nothing for an unchanged row, its drop follower included", () => {
+    const dropAt = vi.fn(() => undefined);
+    const hover = { subscribe: () => () => undefined, dropAt };
+    const Row = createDesktopRow<Row, DesktopRowWiring<Row>>(() =>
+      createElement("span")
+    );
+    const wiring = {
+      ...ROW_WIRING,
+      showReorder: true,
+      rowReorder: { hover },
+    } as unknown as DesktopRowWiring<Row>;
+    const view = render(createElement(Row, wiring));
+    const before = dropAt.mock.calls.length;
+    expect(before).toBeGreaterThan(0);
+    view.rerender(createElement(Row, { ...wiring }));
+    expect(dropAt).toHaveBeenCalledTimes(before);
+    view.unmount();
+  });
+
   it("repaints only the row a reorder drag hovers", () => {
     let paints = 0;
     const listeners = new Set<() => void>();
@@ -698,7 +732,7 @@ describe("useDesktopTableAssembly coverage paths", () => {
         { widths: { expansion: 40, selection: 44, actions: 100 } }
       );
       return assembly;
-    });
+    }, UNDER_LAYOUT_AND_GROUPING);
     const kinds = result.current.bodySlots.map((s) => `${s.kind}:${s.key}`);
     expect(kinds).toContain("row:a");
     expect(kinds).toContain("group:g1");
@@ -806,7 +840,7 @@ describe("useDesktopTableAssembly coverage paths", () => {
     // Rows that carry a level and an open state need a treegrid around them.
     expect(result.current.gridProps).toMatchObject({
       role: "treegrid",
-      "aria-rowcount": 2,
+      "aria-rowcount": 1,
     });
   });
 

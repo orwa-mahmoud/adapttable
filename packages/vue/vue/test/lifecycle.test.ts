@@ -18,14 +18,15 @@ import {
 } from "vue";
 
 import { useFeatureLifecycle } from "../src/featureLifecycle";
+import { columnLayout } from "../src/features/headlessFactories";
 import {
   featureOptionsOf,
   normalizeFeatures,
   type TableFeature,
 } from "../src/features/tableFeature";
 import { createFeatureState } from "../src/featureState";
+import { useDataTable } from "../src/headlessDataTable";
 import { useFrontendData } from "../src/source/useFrontendData";
-import { useDataTable } from "../src/useDataTable";
 import {
   type ResolvedTableOptions,
   useDataTableShell,
@@ -57,7 +58,6 @@ it("source replacement invalidates neutral identity even when revision axes matc
       source,
       columns,
       rowKey,
-      urlSync: false,
     });
     return { a, b, source, shell };
   });
@@ -100,9 +100,9 @@ it("controlled layout composes an event but resets rejected changes before the n
       data: rows,
       columns: [...columns, { key: "id" }],
       rowKey,
-      urlSync: false,
       columnLayout: controlled,
       onColumnLayoutChange: (next) => changes.push(next),
+      features: [columnLayout()],
     })
   );
   if (!shell) throw new Error("shell missing");
@@ -131,7 +131,6 @@ it("KeepAlive suspends external interaction while retaining one feature scope", 
         data: rows,
         columns,
         rowKey,
-        urlSync: false,
         features: [
           {
             id: "live",

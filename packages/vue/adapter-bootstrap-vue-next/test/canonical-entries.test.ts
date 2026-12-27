@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { h, nextTick, shallowRef } from "vue";
 
 import { DataTable, FilterHeaderControl, FilterHeaderRow } from "../src";
+import { cards } from "../src/cards";
 import { collapsibleColumnGroups } from "../src/column-groups";
 import { fitColumns } from "../src/fit-columns";
 import {
@@ -67,7 +68,9 @@ function measuredViewport() {
 }
 describe("BootstrapVue Next canonical public entries", () => {
   it("keeps binding factory and root header-control identities", () => {
-    expect(collapsibleColumnGroups).toBe(binding.collapsibleColumnGroups);
+    expect(collapsibleColumnGroups().id).toBe(
+      binding.collapsibleColumnGroups().id
+    );
     expect(fitColumns).toBe(binding.fitColumns);
     expect(multiSort).toBe(binding.multiSort);
     expect(resizableColumns).toBe(binding.resizableColumns);
@@ -95,11 +98,10 @@ describe("BootstrapVue Next canonical public entries", () => {
           columns: [{ key: "name" }],
           rowKey: (row) => row.id,
           forceMobile: mobile,
-          urlSync: false,
           searchable: false,
           defaults: { limit: 120 },
           paginationMode: "infinite",
-          features: active.value ? [feature] : [],
+          features: [cards(), active.value ? [feature] : []],
           classNames: { virtualSpacer: "host-spacer" },
         })
       );
@@ -119,13 +121,14 @@ describe("BootstrapVue Next canonical public entries", () => {
       const spacers = [
         ...view.root.querySelectorAll<HTMLElement>(part("virtual-spacer")),
       ];
-      expect(spacers).toHaveLength(2);
+      // A card list at its start has nothing above its window to stand in for.
+      expect(spacers).toHaveLength(mobile ? 1 : 2);
       for (const spacer of spacers) {
         expect(spacer.tagName).toBe(mobile ? "DIV" : "TR");
         expect(spacer.classList.contains("host-spacer")).toBe(true);
         expect(spacer.getAttribute("aria-hidden")).toBe("true");
       }
-      const bottom = spacers[1];
+      const bottom = spacers.at(-1);
       if (!bottom) throw new Error("Missing trailing spacer");
       expect(
         Number.parseFloat(

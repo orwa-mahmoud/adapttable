@@ -2,7 +2,11 @@
  * Grouping through the unstyled table — headers with counts and subtotals,
  * collapsing, dragging a column into the panel, and a windowed grouped body.
  */
-import type { AdaptTableFeature, ColumnDef } from "@adapttable/angular";
+import {
+  type AdaptTableFeature,
+  type ColumnDef,
+  injectFrontendData,
+} from "@adapttable/angular";
 import { grouping } from "@adapttable/angular-unstyled/grouping";
 import { selection } from "@adapttable/angular-unstyled/selection";
 import { Component, computed, input } from "@angular/core";
@@ -43,7 +47,6 @@ const COLS: ColumnDef<Task>[] = [
       [data]="data()"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile()"
       [dir]="direction()"
       [paginationMode]="paginationMode()"
@@ -101,10 +104,56 @@ afterEach(() => {
 });
 
 describe("grouping (unstyled Angular)", () => {
+  it("names the groups of a source of the host's own in the table's locale", async () => {
+    @Component({
+      imports: [AdaptDataTable],
+      template: `
+        <adapt-data-table
+          [source]="source"
+          [columns]="columns"
+          [rowKey]="rowKey"
+          [forceMobile]="false"
+          locale="ar"
+          [features]="features"
+        />
+      `,
+    })
+    class Localized {
+      readonly columns: ColumnDef<{ id: string }>[] = [
+        { key: "title", header: "Title" },
+        { key: "team", header: "Team", i18n: { ar: "teamAr" } },
+      ];
+      private readonly held = injectFrontendData({
+        data: [
+          { id: "1", title: "Ship", team: "Core", teamAr: "نواة" },
+          { id: "2", title: "Test", team: "Core", teamAr: "ويب" },
+        ],
+        urlSync: false,
+      });
+      // No engine: the table groups the rows itself.
+      readonly source = computed(() => ({
+        ...this.held(),
+        tableEngine: undefined,
+      }));
+      readonly rowKey = (row: { id: string }) => row.id;
+      readonly features = [grouping("team")];
+    }
+    const fixture = TestBed.createComponent(Localized);
+    document.body.append(fixture.nativeElement as HTMLElement);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const names = all("group-row").map((group) => group.textContent);
+    expect(names).toHaveLength(2);
+    expect(names[0]).toContain("نواة");
+    expect(names[1]).toContain("ويب");
+  });
+
   it("selects a group's rows from its header checkbox", async () => {
     const settle = await mount([grouping("team")], { selectable: true });
     const [core] = all("group-select") as HTMLInputElement[];
-    expect(core!.getAttribute("aria-label")).toBe("Select all");
+    expect(
+      all("group-select").map((box) => box.getAttribute("aria-label"))
+    ).toEqual(["Select all: Core", "Select all: Web"]);
     core!.click();
     await settle();
     const rowBoxes = all("checkbox").filter(

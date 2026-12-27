@@ -12,6 +12,7 @@ import {
   rowKey,
   TABLE_PRESENTATION,
 } from "../data";
+import { KitTable } from "../KitTable";
 import { pageChromeFeatures } from "../pageChrome";
 import { useShowcaseKit } from "../showcaseKit";
 
@@ -43,7 +44,7 @@ const pageFeatures = [
   kit.columnMenu({ onRename: renameColumn }),
   kit.densityChooser(),
   kit.cellNavigation(),
-  kit.exportCsv({
+  kit.exportCsv<Person>({
     scope: "range",
     writer: xlsxWriter({ sheetName: "People" }),
     filename: "people.xlsx",
@@ -55,13 +56,14 @@ const features = [...pageFeatures, ...chrome];
 
 <template>
   <div class="mx-demo">
-    <p class="hint">
-      Pin, resize, rename or hide a column from Columns. Shift+arrow selects a
-      range to export.
-    </p>
+    <div class="hint-row">
+      <span class="hint">Pin a column to the start</span>
+      <span class="hint">drag a column edge to resize</span>
+      <span class="hint">Columns menu reorders and hides</span>
+      <span class="hint">Shift+arrow selects a range to export</span>
+    </div>
     <div class="mx-demo__body">
-      <component
-        :is="kit.DataTable"
+      <KitTable
         v-bind="TABLE_PRESENTATION"
         :column-layout="layout"
         table-label="People"

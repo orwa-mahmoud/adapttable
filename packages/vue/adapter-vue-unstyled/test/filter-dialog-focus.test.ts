@@ -140,7 +140,6 @@ describe("native dialog close focus", () => {
           data: [{ id: "1", name: "Ada" }],
           columns: [{ key: "name" }],
           rowKey: (row) => row.id,
-          urlSync: false,
           features: [
             filters<{ id: string; name: string }>(
               [{ key: "name", type: "text" }],
@@ -204,7 +203,6 @@ describe("native dialog close focus", () => {
             data: [{ id: "1", name: "Ada" }],
             columns: [{ key: "name" }],
             rowKey: (row) => row.id,
-            urlSync: false,
             features: [
               filters<Row>([{ key: "name", type: "text" }], { mode: "drawer" }),
             ],

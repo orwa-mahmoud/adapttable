@@ -13,6 +13,7 @@ import {
   insertExtrasBeforeRows,
 } from "../rows/extraRows";
 import { extraHostFillStyle } from "../rows/rowPresentation";
+import { createMemoryAdapter } from "../url/historyAdapter";
 import { coreVirtualize } from "../virtual/windowMath";
 import {
   coreBatchEditing,
@@ -59,6 +60,7 @@ import {
   coreStatusBar,
   coreTree,
   coreUndoRedoButtons,
+  coreUrlState,
 } from "./coreFeatures";
 import { applyTableFeatures } from "./featurePatch";
 
@@ -106,17 +108,13 @@ describe("coreFeatures — flag features", () => {
     [
       "columnSelectionCheckbox",
       "column-selection-checkbox",
-      { selectable: true, columnSelectionCheckbox: true },
+      { columnSelectionCheckbox: true },
     ],
     ["densityChooser", "density-chooser", { densityChooser: true }],
     ["dirtyIndicators", "dirty-indicators", { dirtyIndicators: true }],
     ["findInTable", "find-in-table", { findInTable: true }],
     ["fullscreen", "fullscreen", { fullscreen: true }],
-    [
-      "selectionStats",
-      "selection-stats",
-      { selectable: true, selectionStats: true },
-    ],
+    ["selectionStats", "selection-stats", { selectionStats: true }],
   ] as const)("%s has id %s and writes its flag", (name, id, expected) => {
     const made = flagFactories[name]();
     expect(made.id).toBe(id);
@@ -531,5 +529,28 @@ describe("coreFeatures — registering features", () => {
     const host = mockHost();
     made.setup?.(host);
     expect(host.registerWriter).toHaveBeenCalledExactlyOnceWith(writer);
+  });
+
+  it("urlState hands on its namespace and adapter", () => {
+    const adapter = createMemoryAdapter();
+    expect(patch(coreUrlState({ key: "left", adapter }))).toEqual({
+      urlState: { key: "left", adapter },
+    });
+    expect(patch(coreUrlState())).toEqual({ urlState: {} });
+  });
+
+  it("makes rows selectable with selection or bulk actions, not with a feature of the cells", () => {
+    const table = (...features: CoreFeature<never, never>[]) =>
+      applyTableFeatures({ features });
+    const cells = [coreColumnSelectionCheckbox(), coreSelectionStats()];
+    for (const feature of cells) {
+      expect(table(feature)).not.toHaveProperty("selectable");
+    }
+    expect(table(...cells, coreSelection())).toMatchObject({
+      selectable: true,
+      columnSelectionCheckbox: true,
+      selectionStats: true,
+    });
+    expect(table(coreBulkActions([]))).toMatchObject({ selectable: true });
   });
 });

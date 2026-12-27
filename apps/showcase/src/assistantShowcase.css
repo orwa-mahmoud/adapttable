@@ -57,6 +57,15 @@
 }
 .mx-assistant-layout
   [data-adapttable-part="assistant-input-container"]
+  :is(textarea, .rt-TextAreaRoot, .va-input-wrapper__field):is(
+    :focus-visible,
+    :focus-within
+  ) {
+  outline: none;
+  border-color: transparent;
+}
+.mx-assistant-layout
+  [data-adapttable-part="assistant-input-container"]
   :is(
     .n-input__border,
     .n-input__state-border,

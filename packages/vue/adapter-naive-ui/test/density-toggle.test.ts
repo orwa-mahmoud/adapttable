@@ -11,6 +11,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { densityChooser } from "../src/density";
 
 interface Row {
@@ -21,7 +22,6 @@ const base = {
   data: [{ id: "a", name: "Ada" }],
   columns: [{ key: "name" as const }],
   rowKey: (row: { id: string }) => row.id,
-  urlSync: false,
   features: [densityChooser()],
 };
 const stops: (() => void)[] = [];
@@ -93,7 +93,12 @@ it.each(["ltr", "rtl"] as const)(
   "keeps both density options visible for mobile %s tables",
   async (dir) => {
     const { host } = mount(() =>
-      h(DataTable<Row>, { ...base, forceMobile: true, dir })
+      h(DataTable<Row>, {
+        ...base,
+        features: [cards(), base.features],
+        forceMobile: true,
+        dir,
+      })
     );
     await nextTick();
     const { group, compact } = density(host);

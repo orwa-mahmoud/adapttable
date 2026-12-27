@@ -1,5 +1,6 @@
 /** The saved-views management panel, in MUI. */
 import {
+  commitOrCancelKeys,
   SavedViewsPanelChrome,
   type SavedViewsPanelChromeProps,
   type SavedViewsPanelEmptyProps,
@@ -9,14 +10,19 @@ import {
   type SavedViewsPanelSurfaceProps,
 } from "@adapttable/react/adapter";
 import {
+  Box,
   Button,
   Chip,
   IconButton,
   Paper,
   Stack,
   TextField,
+  Tooltip,
   Typography,
 } from "@mui/material";
+
+/** Hugs its button, so the tooltip sits against the button's own edge. */
+const CONTROL_ANCHOR = { display: "inline-flex" } as const;
 
 const slots: SavedViewsPanelSlots = {
   Surface: ({
@@ -70,10 +76,7 @@ const slots: SavedViewsPanelSlots = {
       onChange={(event) => {
         onChange(event.target.value);
       }}
-      onKeyDown={(event) => {
-        if (event.key === "Enter") onCommit();
-        if (event.key === "Escape") onCancel();
-      }}
+      onKeyDown={commitOrCancelKeys(onCommit, onCancel)}
     />
   ),
   Row: ({
@@ -95,21 +98,23 @@ const slots: SavedViewsPanelSlots = {
         {isEditing ? (
           name
         ) : (
-          <Button
-            size="small"
-            color="inherit"
-            title={applyLabel}
-            onClick={onApply}
-            sx={{
-              flex: "1 1 auto",
-              justifyContent: "flex-start",
-              textTransform: "none",
-              fontWeight: isDefault ? 600 : 400,
-              minWidth: 0,
-            }}
-          >
-            {viewName}
-          </Button>
+          // The view's name stays the button's name; the tooltip describes it.
+          <Tooltip title={applyLabel} describeChild>
+            <Button
+              size="small"
+              color="inherit"
+              onClick={onApply}
+              sx={{
+                flex: "1 1 auto",
+                justifyContent: "flex-start",
+                textTransform: "none",
+                fontWeight: isDefault ? 600 : 400,
+                minWidth: 0,
+              }}
+            >
+              {viewName}
+            </Button>
+          </Tooltip>
         )}
         {readOnly && (
           <Chip
@@ -129,19 +134,23 @@ const slots: SavedViewsPanelSlots = {
       </div>
       <div style={layout.controls} data-adapttable-part="saved-view-controls">
         {controls.map((control) => (
-          <IconButton
-            key={control.key}
-            size="small"
-            color={control.danger ? "error" : "default"}
-            style={layout.control}
-            aria-label={control.label}
-            aria-pressed={control.pressed}
-            title={control.label}
-            disabled={!control.onPress}
-            onClick={control.onPress}
-          >
-            {control.icon}
-          </IconButton>
+          // A disabled button raises no pointer events, so the tooltip listens
+          // on a wrapper, and describes it: the button keeps its own name.
+          <Tooltip key={control.key} title={control.label} describeChild>
+            <Box component="span" sx={CONTROL_ANCHOR} style={layout.control}>
+              <IconButton
+                size="small"
+                color={control.danger ? "error" : "default"}
+                style={layout.control}
+                aria-label={control.label}
+                aria-pressed={control.pressed}
+                disabled={!control.onPress}
+                onClick={control.onPress}
+              >
+                {control.icon}
+              </IconButton>
+            </Box>
+          </Tooltip>
         ))}
       </div>
     </div>

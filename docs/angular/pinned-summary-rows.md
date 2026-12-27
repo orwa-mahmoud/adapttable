@@ -26,7 +26,6 @@ interface BudgetRow {
       [rowKey]="rowKey"
       [features]="features"
       [maxHeight]="320"
-      [urlSync]="false"
     />
   `,
 })

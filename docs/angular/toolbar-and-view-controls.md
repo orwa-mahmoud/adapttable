@@ -11,6 +11,7 @@ or status area, using native HTML in the unstyled kit and NG-ZORRO in that kit.
 import { Component } from "@angular/core";
 import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { densityChooser } from "@adapttable/angular-unstyled/density";
 import { fullscreen } from "@adapttable/angular-unstyled/fullscreen";
 import { statusBar } from "@adapttable/angular-unstyled/status-bar";
@@ -28,7 +29,6 @@ interface Order {
   template: `
     <adapt-data-table
       tableLabel="Orders"
-      urlKey="orders"
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
@@ -41,6 +41,7 @@ export class OrdersToolbar {
   readonly columns: readonly ColumnDef<Order>[] = [{ key: "customer" }];
   readonly rowKey = (row: Order) => row.id;
   readonly features = [
+    urlState({ key: "orders" }),
     densityChooser(),
     fullscreen(),
     statusBar(),
@@ -51,13 +52,12 @@ export class OrdersToolbar {
 ```
 
 The `window.print()` call runs on a user action, not during server rendering.
-The callback owns the print behavior; pass `true` as the second argument to
+The callback owns the print behavior; pass `{ button: true }` as the second argument to
 show its toolbar button. Without it, the print action can still be offered in
 the command palette.
 
 For NG-ZORRO, change all kit imports together to `@adapttable/ng-zorro`.
-See [getting started](./getting-started.md) for installation
-and first-release status.
+See [getting started](./getting-started.md) for installation.
 
 ## Toolbar templates
 
@@ -105,8 +105,7 @@ editing, virtualization, a command palette or every separately available
 feature.
 
 The result is an ordinary array. Import individual entries when a small import
-graph matters. Angular kits expose individual feature entries and a `/preset`; there is no kit `/preset` entry, and it is
-not React's headless feature aggregate.
+graph matters. Angular kits expose individual feature entries and a `/preset`.
 
 ## State, focus and browser support
 

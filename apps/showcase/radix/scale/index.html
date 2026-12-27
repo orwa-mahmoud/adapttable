@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -170,6 +177,7 @@
         <p>Nothing about the markup changes: it is the same Radix table, with the rows outside the window absent rather than hidden.</p>
         <h2>The code</h2>
         <pre><code>import { DataTable } from &quot;@adapttable/radix&quot;;
+import { columnLayout } from &quot;@adapttable/radix/column-layout&quot;;
 import { virtualize } from &quot;@adapttable/radix/virtualize&quot;;
 
 export function Ledger({ rows, columns }) {
@@ -178,7 +186,7 @@ export function Ledger({ rows, columns }) {
       data={rows}
       columns={columns}
       rowKey={(row) =&gt; row.id}
-      features={[virtualize({ virtualizeColumns: true })]}
+      features={[columnLayout(), virtualize({ virtualizeColumns: true })]}
       maxHeight={600}
       defaultColumnLayout={{ pinned: { name: &quot;start&quot; } }}
     /&gt;
@@ -212,7 +220,7 @@ export function Ledger({ rows, columns }) {
           <li><a href="/react/demo/radix/nested-tables/">Nested tables in Radix</a> — A real table under a row — same engine, own columns, own keys.</li>
           <li><a href="/react/demo/radix/export/">Export and print in Radix</a> — Browser files or cancellable server jobs — CSV, XLSX and PDF.</li>
           <li><a href="/react/demo/radix/tree/">Tree data in Radix</a> — Nesting, chevrons, URL expansion, and host-owned tree moves.</li>
-          <li><a href="/react/demo/radix/mobile-cards/">Mobile cards in Radix</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/react/demo/radix/mobile-cards/">Mobile cards in Radix</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/react/demo/radix/pivot/">Pivot tables in Radix</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/react/demo/radix/saved-views/">Saved views in Radix</a> — Name an arrangement, share it as a link, manage the list in place.</li>
           <li><a href="/react/demo/radix/formulas/">Spreadsheet formulas in Radix</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

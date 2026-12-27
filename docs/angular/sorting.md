@@ -29,7 +29,7 @@ interface Invoice {
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features"
-      [defaults]="{ sortBy: 'issuedAt', sortDir: 'desc' }"
+      [defaults]="{ sortLevels: [{ key: 'issuedAt', dir: 'desc' }] }"
       tableLabel="Invoices"
     />
   `,
@@ -68,11 +68,12 @@ for a stable comparable value. Use primitives accepted by `SortableValue`.
 
 `multiSort()` from your kit's `/multi-sort` entry makes Shift-click add a
 column to the existing chain. Each member cycles ascending, descending and
-removed. Headers show sort priority. A normal single-column sort replaces
+removed. Each header shows its place in the chain and the arrow of its own
+direction. A normal single-column sort replaces
 the chain.
 
-With a prebuilt source, `source().setSort("amount", "desc")` sets a single
-sort and `source().toggleSortLevel("customer")` changes one chain member.
+With a prebuilt source, `source().setSortLevels([{ key: "amount", dir: "desc" }])` sets
+the whole sort and `source().toggleSortLevel("customer")` changes one chain member.
 With `injectDataTable`, pass `multiSort: true` or the feature configuration
 when building your own header controls, and bind `sortButtonAttrs(column)`
 whole through `AdaptAttrs`.
@@ -81,20 +82,21 @@ whole through `AdaptAttrs`.
 
 A server must implement the advertised sort keys. The table does not sort one
 remote page and call that a correctly sorted dataset. `TableQuery.sortLevels`
-carries the complete chain; there is no `supports.multiSort` option. Compose
+carries the whole sort, one level for a single column; there is no `supports.multiSort` option. Compose
 multi-sort only when your endpoint honors it, and use the shared
 [server query contract](../server-queries.md) to parse and validate it.
 
-Sort state lives in the source and URL by default. Initial `defaults.sortBy`
-and `defaults.sortDir` apply only while the URL is silent. Sorting resets to
+Sort state lives in the source, and in the address when the table composes
+[`urlState()`](./url-state.md). Initial `defaults.sortLevels` apply only while
+the address is silent. Sorting resets to
 page 1; the built-in status announcer reports the resulting sort/range after
 the data settles.
 
-On cards, all supported kits offer a sort-column select instead of relying on a desktop
-header. Custom sortable headers must remain real keyboard-operable controls
+With `cards()`, all supported kits offer a sort-column select on cards instead of
+relying on a desktop header. Custom sortable headers must remain real keyboard-operable controls
 and preserve the header's sort semantics.
 
-The select lists every sortable column with a text header. Pass
+The select lists every sortable column with a text header. Compose `cards()` and pass
 `[sortByOptions]` to choose the entries and their captions yourself; the
 select then shows on desktop too, beside the clickable headers, while the
 sort-direction button stays on cards:

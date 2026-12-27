@@ -12,7 +12,10 @@ import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { readmeFeatureMentioned } from "./readme-feature-rules.mjs";
+import {
+  linksLeavingPackage,
+  readmeFeatureMentioned,
+} from "./readme-feature-rules.mjs";
 
 const scripts = dirname(fileURLToPath(import.meta.url));
 const roots = [];
@@ -63,7 +66,9 @@ function fixture(replacements = {}) {
       `packages/${group}/${name}/README.md`,
       replacements[name] ??
         readme(
-          name === "adapter-vue" ? "SSR and hydration" : "Server components"
+          group === "vue" || group === "angular"
+            ? "SSR and hydration"
+            : "Server components"
         )
     );
   }
@@ -100,8 +105,16 @@ describe("framework-specific README SSR terminology", () => {
     it(`does not infer Vue SSR from: ${text}`, () =>
       assert.equal(mentions(text), false));
 
-  it("preserves React, root and Angular server-component requirements", () => {
-    for (const framework of ["react", undefined, "shared", "angular"]) {
+  it("asks Angular for server rendering, as it asks Vue", () => {
+    assert.equal(mentions("Angular SSR and hydration.", "angular"), true);
+    assert.equal(
+      mentions("React Server Components are React-only.", "angular"),
+      false
+    );
+  });
+
+  it("preserves React, root and shared server-component requirements", () => {
+    for (const framework of ["react", undefined, "shared"]) {
       assert.equal(
         readmeFeatureMentioned(
           "ssr-rsc",
@@ -146,7 +159,7 @@ describe("framework-specific README SSR terminology", () => {
 });
 
 describe("README command uses package framework and existing feature scope", () => {
-  it("accepts truthful Vue SSR alongside unchanged React/core/Angular text", () => {
+  it("accepts Vue and Angular server rendering alongside React and core text", () => {
     const result = audit(fixture());
     assert.equal(result.status, 0, result.output);
     assert.match(result.output, /README feature parity: 5 READMEs/);
@@ -196,6 +209,37 @@ describe("README command uses package framework and existing feature scope", () 
     assert.match(
       result.output,
       /docs\/new-feature.md is a feature page with no entry/
+    );
+  });
+});
+
+describe("README links stay inside their package", () => {
+  it("finds markdown and HTML links that climb out", () => {
+    assert.deepEqual(
+      linksLeavingPackage(
+        [
+          "[MIT](../../../LICENSE)",
+          "[binding](../angular/README.md) and [docs](https://example.com/../x)",
+          '<img src="../../media/demo.gif" alt="" />',
+          "[own file](./LICENSE) and [section](#usage)",
+        ].join("\n")
+      ),
+      [
+        { line: 1, target: "../../../LICENSE" },
+        { line: 2, target: "../angular/README.md" },
+        { line: 3, target: "../../media/demo.gif" },
+      ]
+    );
+  });
+
+  it("fails the command on a package README that links outside itself", () => {
+    const result = audit(
+      fixture({ cli: `${readme()}\n[MIT](../../../LICENSE)\n` })
+    );
+    assert.equal(result.status, 1);
+    assert.match(
+      result.output,
+      /packages\/shared\/cli\/README.md:\d+ links to \.\.\/\.\.\/\.\.\/LICENSE/
     );
   });
 });

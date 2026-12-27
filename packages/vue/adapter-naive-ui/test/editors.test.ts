@@ -21,7 +21,6 @@ function fixture(column: ColumnDef<Row>, value: unknown = "a") {
       data: [current],
       columns: [column],
       rowKey: (item) => item.id,
-      urlSync: false,
       forceMobile: false,
       features: [editing<Row>(commit)],
     })
@@ -98,7 +97,7 @@ it("uses the real numeric input, preserving invalid raw drafts and their accessi
   );
 });
 
-it("uses NCheckbox's semantic focus target and commits exactly once", async () => {
+it("uses NCheckbox's semantic focus target and saves its tick at once", async () => {
   const view = fixture(
     { key: "value", editable: true, editor: "boolean" },
     true
@@ -109,8 +108,6 @@ it("uses NCheckbox's semantic focus target and commits exactly once", async () =
   expect(document.activeElement).toBe(checkbox);
   checkbox.click();
   await tick();
-  expect(checkbox.getAttribute("aria-checked")).toBe("false");
-  await key(checkbox, "Enter");
   expect(view.commit).toHaveBeenCalledExactlyOnceWith(
     view.current,
     "value",
@@ -229,7 +226,6 @@ it("rejects stale custom callbacks through KeepAlive deactivation, row replaceme
         data: rows.value,
         columns,
         rowKey: (item) => item.id,
-        urlSync: false,
         features: [editing<Row>(commit)],
       })
   );
@@ -265,7 +261,6 @@ it("does not commit a pending validation after the table unmounts", async () => 
       data: [row],
       columns,
       rowKey: (item) => item.id,
-      urlSync: false,
       features: [editing<Row>(commit, { validateRow: () => pending.promise })],
     })
   );
@@ -298,6 +293,9 @@ it.each([false, true])(
     input.click();
     await tick();
     expect(input.getAttribute("aria-expanded")).toBe("true");
+    // Outside the table, so neither its scroll box nor a pinned cell clips it.
+    expect(document.querySelector('[role="listbox"]')).not.toBeNull();
+    expect(view.host.querySelector('[role="listbox"]')).toBeNull();
     const outside = document.createElement("button");
     document.body.append(outside);
     outside.focus();

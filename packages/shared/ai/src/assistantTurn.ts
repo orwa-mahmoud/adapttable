@@ -10,7 +10,11 @@ import {
   type AssistantTransport,
   type AssistantTransportReply,
 } from "./assistantContracts";
-import { dropStreamingMessage, release } from "./assistantLifecycle";
+import {
+  dropStreamingMessage,
+  noteFailure,
+  release,
+} from "./assistantLifecycle";
 import {
   type AssistantReceipt,
   receiptsFromResults,
@@ -39,6 +43,7 @@ import {
 } from "./assistantState";
 import { recordUndo } from "./assistantUndoFlow";
 import { type AgentContextView } from "./contextSnapshot";
+import { doneWorkOf } from "./doneWork";
 import type { AgentSession } from "./types";
 
 /**
@@ -66,20 +71,93 @@ export function named(
   });
 }
 
-export function receive(
+/**
+ * A reply with each action once. A backend that sends one call twice is
+ * answered from the first, so nothing ran again and one receipt says it.
+ */
+function withoutRepeats(
+  reply: AssistantTransportReply
+): AssistantTransportReply {
+  const { results, keys, subjects } = reply;
+  const seen = new Set<string>();
+  const repeats = new Set<number>();
+  results?.forEach(({ ok, idempotencyKey, revision }, index) => {
+    if (!ok) return;
+    const action = JSON.stringify([keys?.[index], idempotencyKey, revision]);
+    if (seen.has(action)) repeats.add(index);
+    seen.add(action);
+  });
+  if (repeats.size === 0) return reply;
+  const once = (_: unknown, index: number): boolean => !repeats.has(index);
+  return {
+    ...reply,
+    results: results?.filter(once),
+    keys: keys?.filter(once),
+    subjects: subjects?.filter(once),
+  };
+}
+
+/** Whether any of these calls changed the table, or its data. */
+function changedAnything(
   s: AssistantStoreState,
-  reply: AssistantTransportReply,
-  before: AgentContextView | null,
-  was: string
-): void {
+  reply: AssistantTransportReply | undefined
+): reply is AssistantTransportReply {
+  const reads = new Set(
+    s.live.session
+      ?.catalog()
+      .filter((entry) => entry.kind === "read")
+      .map((entry) => entry.key)
+  );
+  return (
+    reply?.results?.some(
+      (result, index) => result.ok && !reads.has(reply.keys?.[index] ?? "")
+    ) ?? false
+  );
+}
+
+/** What a reply's calls did, as the receipts under its message. */
+function receiptsOf(
+  s: AssistantStoreState,
+  reply: AssistantTransportReply
+): readonly AssistantReceipt[] {
   // The table's own policy decides whether an applied write is saved or
   // staged; the result cannot say on its own.
-  const receipts = receiptsFromResults(
+  return receiptsFromResults(
     reply.results ?? [],
     reply.keys,
     s.live.session?.manifest().policy.commit,
     reply.subjects
   );
+}
+
+/** Add a reply to the conversation, with its receipts and its undo. */
+function pushReply(
+  s: AssistantStoreState,
+  reply: AssistantTransportReply,
+  receipts: readonly AssistantReceipt[],
+  before: AgentContextView | null
+): void {
+  s.seq += 1;
+  const id = messageId("assistant", s.seq);
+  recordUndo(s, before, reply, id);
+  push(s, {
+    id,
+    role: "assistant",
+    text: reply.text,
+    at: Date.now(),
+    receipts: receipts.length > 0 ? named(s, receipts, reply.keys) : undefined,
+    outcome: receipts.length > 0 ? turnStatus(receipts) : undefined,
+  });
+}
+
+export function receive(
+  s: AssistantStoreState,
+  given: AssistantTransportReply,
+  before: AgentContextView | null,
+  was: string
+): void {
+  const reply = withoutRepeats(given);
+  const receipts = receiptsOf(s, reply);
   // No words, nothing applied, and no reason given. Pushing that as a
   // message renders an empty bubble under a "ready" badge: the reader is
   // told the turn worked and handed nothing to read or act on. It is a
@@ -93,17 +171,7 @@ export function receive(
     publish(s);
     return;
   }
-  s.seq += 1;
-  const id = messageId("assistant", s.seq);
-  recordUndo(s, before, reply, id);
-  push(s, {
-    id,
-    role: "assistant",
-    text: reply.text,
-    at: Date.now(),
-    receipts: receipts.length > 0 ? named(s, receipts, reply.keys) : undefined,
-    outcome: receipts.length > 0 ? turnStatus(receipts) : undefined,
-  });
+  pushReply(s, reply, receipts, before);
   if (reply.unresolved) {
     s.error = reply.unresolved.message;
     s.errorCode = reply.unresolved.code;
@@ -131,11 +199,38 @@ export function recover(
   // A detached turn never reaches here at all: releasing the lane moves the
   // turn on, so the transport's eventual failure belongs to nobody.
   if (!aborted) {
-    s.error = cause instanceof Error ? cause.message : String(cause);
-    s.errorCode = undefined;
+    noteFailure(s, cause);
   }
   s.status = aborted ? "ready" : "error";
   publish(s);
+}
+
+/**
+ * Put what the reader sent into the conversation.
+ *
+ * @returns The message's id; a resumed turn has none.
+ */
+function pushSent(
+  s: AssistantStoreState,
+  start: TurnStart
+): string | undefined {
+  if (start.kind !== "send") {
+    // `push` publishes; a resumed turn has nothing new to say, so it says
+    // only that it is running again.
+    publish(s);
+    return undefined;
+  }
+  s.seq += 1;
+  if (!start.keepDraft) s.draft = "";
+  const id = messageId("user", s.seq);
+  push(s, {
+    id,
+    role: "user",
+    text: start.text,
+    at: Date.now(),
+    ...(start.audio ? { transcribing: true } : {}),
+  });
+  return id;
 }
 
 export async function runTurn(
@@ -161,23 +256,7 @@ export async function runTurn(
   s.error = undefined;
   s.errorCode = undefined;
   s.status = "sending";
-  let userMessageId: string | undefined;
-  if (start.kind === "send") {
-    s.seq += 1;
-    if (!start.keepDraft) s.draft = "";
-    userMessageId = messageId("user", s.seq);
-    // `push` publishes; a resumed turn has nothing new to say, so it says
-    // only that it is running again.
-    push(s, {
-      id: userMessageId,
-      role: "user",
-      text: start.text,
-      at: Date.now(),
-      ...(start.audio ? { transcribing: true } : {}),
-    });
-  } else {
-    publish(s);
-  }
+  const userMessageId = pushSent(s, start);
   // What the backend heard replaces the recording's placeholder in the
   // reader's own message, once, while the turn is still the current one.
   let heard: string | undefined;
@@ -253,6 +332,20 @@ export async function runTurn(
     publish(s);
   };
 
+  /**
+   * Keep what ran before the reader pressed Stop. The table has those changes,
+   * so the conversation says so and offers their undo; the words of an answer
+   * nobody waits for are left out. A turn begun since is not interrupted.
+   */
+  const keepWhatRan = (done: AssistantTransportReply | undefined): void => {
+    if (!current(s, mine) || s.interrupted !== "stopped") return;
+    if (s.sending || s.turn !== id + 1 || !changedAnything(s, done)) return;
+    const { results, keys, subjects } = withoutRepeats(done);
+    const ran = { text: "", results, keys, subjects };
+    pushReply(s, ran, receiptsOf(s, ran), before);
+    publish(s);
+  };
+
   const shared = {
     session,
     conversation: exchanges(carried(s)),
@@ -321,19 +414,33 @@ export async function runTurn(
       // Whatever was left to come back to has arrived.
       s.resumable = undefined;
       receive(s, reply, before, previousDraft);
-    }
+    } else keepWhatRan(reply);
   } catch (cause) {
-    // An abandoned stream leaves nothing behind: the partial message is
-    // dropped, and nothing ran, because calls execute only after the reply
-    // is complete.
+    // An abandoned stream leaves no words behind: the partial message is
+    // dropped. A call that ran before it broke did change the table.
     dropStreamingMessage(s, mine, id);
-    if (current(s, mine) && s.turn === id) {
-      recover(s, cause, controller.signal.aborted, previousDraft);
-    }
+    const done = doneWorkOf(cause);
+    if (!current(s, mine) || s.turn !== id) keepWhatRan(done);
+    else if (!controller.signal.aborted && changedAnything(s, done)) {
+      receive(s, done, before, previousDraft);
+      noteFailure(s, cause);
+      publish(s);
+    } else recover(s, cause, controller.signal.aborted, previousDraft);
   } finally {
     settleVoice();
     release(s, mine, id);
   }
+}
+
+/** What a turn runs over, or nothing once the panel says it is missing. */
+function connectionOf(s: AssistantStoreState) {
+  const { transport, session } = s.live;
+  if (transport && session) return { transport, session };
+  s.status = "disconnected";
+  s.error = "no transport is connected";
+  s.errorCode = undefined;
+  publish(s);
+  return undefined;
 }
 
 export async function send(
@@ -343,22 +450,16 @@ export async function send(
   if (s.disposed) return;
   const outgoing = (text ?? s.draft).trim();
   if (!outgoing || s.sending) return;
-  const transport = s.live.transport;
-  const session = s.live.session;
-  if (!session || !transport) {
-    s.status = "disconnected";
-    s.error = "no transport is connected";
-    publish(s);
-    return;
-  }
+  const live = connectionOf(s);
+  if (!live) return;
   // A new question is not the old one: whatever was left running belongs to
   // a turn the reader has moved on from.
   s.resumable = undefined;
   await runTurn(
     s,
     { kind: "send", text: outgoing, keepDraft: text !== undefined },
-    transport,
-    session
+    live.transport,
+    live.session
   );
 }
 
@@ -367,19 +468,13 @@ export async function sendClip(
   clip: AssistantAudio
 ): Promise<void> {
   if (s.disposed || s.sending) return;
-  const transport = s.live.transport;
-  const session = s.live.session;
-  if (!session || !transport) {
-    s.status = "disconnected";
-    s.error = "no transport is connected";
-    publish(s);
-    return;
-  }
+  const live = connectionOf(s);
+  if (!live) return;
   s.resumable = undefined;
   await runTurn(
     s,
     { kind: "send", text: "", keepDraft: true, audio: clip },
-    transport,
-    session
+    live.transport,
+    live.session
   );
 }

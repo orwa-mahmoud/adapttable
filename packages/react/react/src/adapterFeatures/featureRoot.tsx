@@ -28,7 +28,9 @@ export function ContextMenuLiveGate({
  * Place a composed side panel beside an adapter's table region.
  *
  * The helper owns only invariant flex structure. The panel itself, including
- * its portal, controls, focus behavior and pixels, remains kit-owned.
+ * its portal, controls, focus behavior and pixels, remains kit-owned. While
+ * the region is `reserved` it stands with no panel open, so a panel that opens
+ * or closes leaves the table, its scroll position and its focus alone.
  *
  * @public
  */
@@ -36,16 +38,17 @@ export function OptionalSidePanel({
   side,
   body,
   panel,
+  reserved = false,
 }: {
   readonly side?: "start" | "end";
   readonly body: ReactNode;
   readonly panel: ReactNode;
+  /** Keeps the region while no panel is open. */
+  readonly reserved?: boolean;
 }): ReactNode {
   const filled = useFeatureSlotFilled(SIDE_PANEL);
-  const alongside = filled && panel != null && panel !== false;
-  return !alongside ? (
-    body
-  ) : (
+  const alongside = filled && (reserved || (panel != null && panel !== false));
+  return alongside ? (
     <div
       data-adapttable-part="table-region"
       style={{
@@ -63,5 +66,7 @@ export function OptionalSidePanel({
       </div>
       {panel}
     </div>
+  ) : (
+    body
   );
 }

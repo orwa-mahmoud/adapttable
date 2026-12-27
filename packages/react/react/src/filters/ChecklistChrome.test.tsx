@@ -1,7 +1,7 @@
 import type { FilterDef } from "@adapttable/core";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { type ChangeEvent, useState } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { CHECKLIST_VIRTUALIZE_AT } from "./checklist";
 import { ChecklistChrome, type ChecklistSlots } from "./ChecklistChrome";
@@ -206,6 +206,30 @@ describe("ChecklistChrome", () => {
     expect(screen.getAllByRole("checkbox").length).toBeLessThan(
       CHECKLIST_VIRTUALIZE_AT
     );
+  });
+
+  it("fills the list again when it gets wider", () => {
+    let resized = (): void => undefined;
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          resized = callback;
+        }
+        observe = () => undefined;
+        disconnect = () => undefined;
+      }
+    );
+    try {
+      render(<Harness rows={teams(400)} />);
+      const narrow = screen.getAllByRole("checkbox").length;
+      Object.defineProperty(listElement(), "clientWidth", { value: 1600 });
+      act(() => resized());
+      // More values fit on a line, so more of them are in view.
+      expect(screen.getAllByRole("checkbox").length).toBeGreaterThan(narrow);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("keeps the whole list scrollable while windowed", () => {

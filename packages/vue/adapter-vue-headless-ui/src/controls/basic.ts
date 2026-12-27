@@ -1,4 +1,5 @@
 import type { Attrs } from "@adapttable/vue";
+import { isDangerColor } from "@adapttable/vue/adapter";
 import { mergeProps, type VNodeChild } from "vue";
 
 import { HeadlessPrimitive } from "./primitive";
@@ -9,7 +10,14 @@ export function headlessButton(attrs: Attrs, children: VNodeChild) {
   return headlessTarget(
     HeadlessPrimitive,
     mergeProps(
-      { as: "button", type: "button", class: "at-headless-button" },
+      {
+        as: "button",
+        type: "button",
+        class: "at-headless-button",
+        "data-danger": isDangerColor(String(attrs["data-color"]))
+          ? ""
+          : undefined,
+      },
       attrs
     ),
     { default: () => children }

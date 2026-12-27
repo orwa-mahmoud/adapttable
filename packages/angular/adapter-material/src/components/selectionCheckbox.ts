@@ -1,11 +1,17 @@
 /** Angular Material selection control with the binding's native-input contract. */
 import type { Attrs } from "@adapttable/angular";
-import { AdaptAttrs } from "@adapttable/angular/adapter";
 import {
+  AdaptAttrs,
+  AdaptSelectionCheckboxHost,
+} from "@adapttable/angular/adapter";
+import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
+  inject,
+  Injector,
   input,
   viewChild,
 } from "@angular/core";
@@ -18,7 +24,8 @@ import { MatCheckbox, MatCheckboxModule } from "@angular/material/checkbox";
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   styles: `
-    :host-context([data-adapttable-part="card"]) mat-checkbox {
+    :host-context([data-adapttable-part="card"]) mat-checkbox,
+    :host-context([data-adapttable-part="group-card"]) mat-checkbox {
       --mat-checkbox-state-layer-size: 44px;
     }
   `,
@@ -31,25 +38,26 @@ import { MatCheckbox, MatCheckboxModule } from "@angular/material/checkbox";
       [aria-labelledby]="textAttribute('aria-labelledby') || null"
       [aria-describedby]="textAttribute('aria-describedby')"
       [adaptAttrs]="inputAttrs()"
-      [adaptAttrsTarget]="inputElement"
-      (change)="change()"
+      [adaptAttrsTarget]="inputElement()"
+      (change)="change($event.source)"
       (click)="$event.stopPropagation()"
     ></mat-checkbox>
   `,
 })
-export class AdaptSelectionCheckbox {
-  readonly attrs = input.required<Attrs>();
+export class AdaptSelectionCheckbox extends AdaptSelectionCheckboxHost {
   readonly part = input<string>();
-  readonly className = input<string>();
 
+  private readonly injector = inject(Injector);
   private readonly checkboxElement = viewChild<
     MatCheckbox,
     ElementRef<HTMLElement>
   >(MatCheckbox, { read: ElementRef });
-  protected readonly inputElement = (): HTMLInputElement | null =>
-    this.checkboxElement()?.nativeElement.querySelector<HTMLInputElement>(
-      "input"
-    ) ?? null;
+  protected readonly inputElement = computed(
+    () =>
+      this.checkboxElement()?.nativeElement.querySelector<HTMLInputElement>(
+        "input"
+      ) ?? null
+  );
 
   /** Material owns these attributes on its native input in every render. */
   protected textAttribute(name: string): string {
@@ -82,10 +90,20 @@ export class AdaptSelectionCheckbox {
     };
   });
 
-  protected change(): void {
+  protected change(box: MatCheckbox): void {
     const change = this.attrs().onChange;
     if (this.attrs().disabled !== true && typeof change === "function") {
       (change as () => void)();
     }
+    // Material flips its box before the host has agreed.
+    afterNextRender(
+      () => {
+        const { checked, indeterminate } = this.attrs();
+        if (checked === undefined) return;
+        box.checked = checked === true;
+        box.indeterminate = indeterminate === true;
+      },
+      { injector: this.injector }
+    );
   }
 }

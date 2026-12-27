@@ -181,10 +181,6 @@ export function clipColSpanAtPin<TRow>(
   return span;
 }
 
-function keyOf(row: number, col: number): string {
-  return `${row}:${col}`;
-}
-
 interface Origin {
   row: number;
   col: number;
@@ -192,20 +188,18 @@ interface Origin {
   rowSpan: number;
 }
 
-function markCoverage(
-  origins: Map<string, Origin>,
-  covered: Map<string, Origin>,
-  origin: Origin
-): void {
-  origins.set(keyOf(origin.row, origin.col), origin);
-  for (let rowOffset = 0; rowOffset < origin.rowSpan; rowOffset += 1) {
-    for (let colOffset = 0; colOffset < origin.colSpan; colOffset += 1) {
-      if (rowOffset === 0 && colOffset === 0) continue;
-      covered.set(
-        keyOf(origin.row + rowOffset, origin.col + colOffset),
-        origin
-      );
-    }
+/**
+ * Which origin fills each cell, row by row: cell `col` of row `row` sits at
+ * `row * columns + col`. An origin fills its own cell too.
+ */
+type SpanGrid = (Origin | undefined)[];
+
+/** Put an origin in every cell of its rectangle. */
+function fill(grid: SpanGrid, origin: Origin, columnCount: number): void {
+  const { row, col, colSpan, rowSpan } = origin;
+  for (let rowOffset = 0; rowOffset < rowSpan; rowOffset += 1) {
+    const start = (row + rowOffset) * columnCount + col;
+    grid.fill(origin, start, start + colSpan);
   }
 }
 
@@ -236,82 +230,54 @@ function windowedColSpan(
   return Math.max(1, span);
 }
 
-function originSpan<TRow>(options: {
-  row: TRow;
-  column: ColumnMetadata<TRow>;
-  localRow: number;
-  col: number;
-  firstRowIndex: number;
-  remainingCols: number;
-  remainingRows: number;
-  sectionRows: readonly TRow[];
-  getCellSpan: GetCellSpan<TRow> | undefined;
-  armed: boolean;
-}): { colSpan: number; rowSpan: number } {
-  const {
-    row,
-    column,
-    localRow,
-    col,
-    firstRowIndex,
-    remainingCols,
-    remainingRows,
-    sectionRows,
-    getCellSpan,
-    armed,
-  } = options;
-  if (!armed) return { colSpan: 1, rowSpan: 1 };
-  return resolveCellSpan(
-    {
-      row,
-      column,
-      rowIndex: firstRowIndex + localRow,
-      columnIndex: col,
-      sectionRows,
-      sectionRowIndex: localRow,
-    },
-    getCellSpan,
-    remainingCols,
-    remainingRows
-  );
-}
-
-function collectOrigins<TRow>(options: {
+/** The rows and columns a span is measured on. */
+interface SpanGridOptions<TRow> {
   rows: readonly TRow[];
   columns: readonly ColumnMetadata<TRow>[];
   getCellSpan?: GetCellSpan<TRow>;
-  firstRowIndex: number;
+  firstRowIndex?: number;
   pinOffset?: (key: string) => PinOffset | undefined;
-}): { origins: Map<string, Origin>; covered: Map<string, Origin> } {
-  const { rows, columns, getCellSpan, firstRowIndex, pinOffset } = options;
-  const origins = new Map<string, Origin>();
-  const covered = new Map<string, Origin>();
+}
+
+function spanGrid<TRow>({
+  rows,
+  columns,
+  getCellSpan,
+  firstRowIndex = 0,
+  pinOffset,
+}: SpanGridOptions<TRow>): SpanGrid {
+  const grid: SpanGrid = [];
+  grid.length = rows.length * columns.length;
   const armed = spanningArmed(columns, getCellSpan);
   for (let localRow = 0; localRow < rows.length; localRow += 1) {
     const row = rows[localRow]!;
     for (let col = 0; col < columns.length; col += 1) {
-      if (covered.has(keyOf(localRow, col))) continue;
-      const span = originSpan({
-        row,
-        column: columns[col]!,
-        localRow,
-        col,
-        firstRowIndex,
-        remainingCols: columns.length - col,
-        remainingRows: rows.length - localRow,
-        sectionRows: rows,
-        getCellSpan,
-        armed,
-      });
-      markCoverage(origins, covered, {
+      if (grid[localRow * columns.length + col]) continue;
+      const span = armed
+        ? resolveCellSpan(
+            {
+              row,
+              column: columns[col]!,
+              rowIndex: firstRowIndex + localRow,
+              columnIndex: col,
+              sectionRows: rows,
+              sectionRowIndex: localRow,
+            },
+            getCellSpan,
+            columns.length - col,
+            rows.length - localRow
+          )
+        : { colSpan: 1, rowSpan: 1 };
+      const origin = {
         row: localRow,
         col,
         colSpan: clipColSpanAtPin(columns, col, span.colSpan, pinOffset),
         rowSpan: span.rowSpan,
-      });
+      };
+      fill(grid, origin, columns.length);
     }
   }
-  return { origins, covered };
+  return grid;
 }
 
 function windowedOriginCell<TRow>(
@@ -335,13 +301,13 @@ function windowedOriginCell<TRow>(
 
 /** Row-span whose origin sits outside this section (or off the window). */
 function rowSpanContinuation<TRow>(
-  cover: Origin | undefined,
+  cover: Origin,
   localRow: number,
   col: number,
   columns: readonly ColumnMetadata<TRow>[],
   windowKeys: ReadonlySet<string> | undefined
 ): BodyCell<TRow> | undefined {
-  if (!cover || !windowKeys || cover.row === localRow) return undefined;
+  if (!windowKeys || cover.row === localRow) return undefined;
   if (firstWindowedColumn(cover, columns, windowKeys) !== col) return undefined;
   if (windowKeys.has(columns[cover.col]?.key ?? "")) return undefined;
   return {
@@ -352,28 +318,23 @@ function rowSpanContinuation<TRow>(
   };
 }
 
+/** Whether `origin` starts at this cell rather than covering it. */
+function startsAt(origin: Origin, row: number, col: number): boolean {
+  return origin.row === row && origin.col === col;
+}
+
 function emitRowCells<TRow>(
   localRow: number,
   columns: readonly ColumnMetadata<TRow>[],
-  origins: Map<string, Origin>,
-  covered: Map<string, Origin>,
+  grid: SpanGrid,
   windowKeys: ReadonlySet<string> | undefined
 ): BodyCell<TRow>[] {
   const cells: BodyCell<TRow>[] = [];
   for (let col = 0; col < columns.length; col += 1) {
-    const origin = origins.get(keyOf(localRow, col));
-    if (origin) {
-      const cell = windowedOriginCell(origin, columns, windowKeys);
-      if (cell) cells.push(cell);
-      continue;
-    }
-    const cell = rowSpanContinuation(
-      covered.get(keyOf(localRow, col)),
-      localRow,
-      col,
-      columns,
-      windowKeys
-    );
+    const origin = grid[localRow * columns.length + col]!;
+    const cell = startsAt(origin, localRow, col)
+      ? windowedOriginCell(origin, columns, windowKeys)
+      : rowSpanContinuation(origin, localRow, col, columns, windowKeys);
     if (cell) cells.push(cell);
   }
   return cells;
@@ -403,7 +364,7 @@ export function buildBodyCells<TRow>(options: {
     for (const row of rows) result.set(getRowId(row), []);
     return result;
   }
-  const { origins, covered } = collectOrigins({
+  const grid = spanGrid({
     rows,
     columns,
     getCellSpan,
@@ -413,28 +374,10 @@ export function buildBodyCells<TRow>(options: {
   for (let localRow = 0; localRow < rows.length; localRow += 1) {
     result.set(
       getRowId(rows[localRow]!),
-      emitRowCells(localRow, columns, origins, covered, windowKeys)
+      emitRowCells(localRow, columns, grid, windowKeys)
     );
   }
   return result;
-}
-
-function markCoveredRectangle(
-  covered: Set<string>,
-  seen: Set<string>,
-  localRow: number,
-  col: number,
-  firstRowIndex: number,
-  colSpan: number,
-  rowSpan: number
-): void {
-  for (let rowOffset = 0; rowOffset < rowSpan; rowOffset += 1) {
-    for (let colOffset = 0; colOffset < colSpan; colOffset += 1) {
-      seen.add(keyOf(localRow + rowOffset, col + colOffset));
-      if (rowOffset === 0 && colOffset === 0) continue;
-      covered.add(keyOf(firstRowIndex + localRow + rowOffset, col + colOffset));
-    }
-  }
 }
 
 /**
@@ -449,38 +392,34 @@ export function coveredAddressSet<TRow>(options: {
   firstRowIndex?: number;
   pinOffset?: (key: string) => PinOffset | undefined;
 }): ReadonlySet<string> {
-  const { rows, columns, getCellSpan, pinOffset } = options;
-  const firstRowIndex = options.firstRowIndex ?? 0;
+  const { rows, columns, firstRowIndex = 0 } = options;
+  const covers = coveredCellTest(options);
   const covered = new Set<string>();
-  if (!spanningArmed(columns, getCellSpan)) return covered;
-  const seen = new Set<string>();
-  for (let localRow = 0; localRow < rows.length; localRow += 1) {
-    const row = rows[localRow]!;
-    for (let col = 0; col < columns.length; col += 1) {
-      if (seen.has(keyOf(localRow, col))) continue;
-      const span = resolveCellSpan(
-        {
-          row,
-          column: columns[col]!,
-          rowIndex: firstRowIndex + localRow,
-          columnIndex: col,
-          sectionRows: rows,
-          sectionRowIndex: localRow,
-        },
-        getCellSpan,
-        columns.length - col,
-        rows.length - localRow
-      );
-      markCoveredRectangle(
-        covered,
-        seen,
-        localRow,
-        col,
-        firstRowIndex,
-        clipColSpanAtPin(columns, col, span.colSpan, pinOffset),
-        span.rowSpan
-      );
-    }
-  }
+  rows.forEach((_, localRow) => {
+    const row = firstRowIndex + localRow;
+    columns.forEach((_column, col) => {
+      if (covers(row, col)) covered.add(`${row}:${col}`);
+    });
+  });
   return covered;
+}
+
+/**
+ * Whether a span covers the cell at a dataset-relative row and a column
+ * index. The spans are measured at the first question, so a grid nobody
+ * walks measures none.
+ */
+export function coveredCellTest<TRow>(
+  options: SpanGridOptions<TRow>
+): (row: number, col: number) => boolean {
+  const { columns, getCellSpan, firstRowIndex = 0 } = options;
+  if (!spanningArmed(columns, getCellSpan)) return () => false;
+  let grid: SpanGrid | undefined;
+  return (row, col) => {
+    if (col < 0 || col >= columns.length) return false;
+    grid ??= spanGrid(options);
+    const localRow = row - firstRowIndex;
+    const origin = grid[localRow * columns.length + col];
+    return origin !== undefined && !startsAt(origin, localRow, col);
+  };
 }

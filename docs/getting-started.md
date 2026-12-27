@@ -1,8 +1,9 @@
 # Get started with AdaptTable — React table for your UI kit
 
 AdaptTable is a headless, UI-agnostic React data table. Pick the adapter for
-your design system and you get a styled, sortable, searchable, paginated
-table with URL-synced state, RTL, and dark mode.
+your design system and you get a styled, sortable, paginated table with RTL
+and dark mode. Search, phone cards, URL-synced state and the rest are features
+you add with one import each.
 
 ## Install
 
@@ -18,8 +19,8 @@ and use it, or open a live starter in
 [StackBlitz (Mantine)](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/mantine)
 — or [any other kit](#try-it-in-stackblitz).
 
-A plain adapter `DataTable` is 64–72 KiB min+gzip (packed fixtures measured
-2026-12-08 with React and the kit external). See the method and the rest of
+A plain adapter `DataTable` is 44–50 KiB min+gzip (packed fixtures measured
+2026-12-26 with React and the kit external). See the method and the rest of
 the grid in the [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable).
 
 Or install manually: `@adapttable/core`, the adapter for your kit, and the
@@ -51,6 +52,9 @@ pnpm add @adapttable/core @adapttable/shadcn
 # Tailwind / unstyled — bring your own classes
 pnpm add @adapttable/core @adapttable/unstyled
 ```
+
+With npm, write `npm install` in place of `pnpm add`. Mantine 9 needs React
+19.2 or newer; on React 18 install `@mantine/core@^8 @mantine/hooks@^8`.
 
 Every kit depends on `@adapttable/react`, so it is always installed — but a
 package manager with a strict layout (pnpm by default) lets you import only
@@ -148,11 +152,22 @@ import { ConfigProvider } from "antd";
 </ConfigProvider>;
 ```
 
-**Radix Themes** — import the Themes stylesheet and wrap in `<Theme>` (see
-Radix Themes docs).
+**Radix Themes** — import the Themes stylesheet once and wrap the app in
+`<Theme>`:
 
-**Base UI** — no provider. Import `@adapttable/base-ui` (it side-effect-loads
-minimal chrome CSS) or `@adapttable/base-ui/styles.css` once at the app entry.
+```tsx
+import "@radix-ui/themes/styles.css";
+import { Theme } from "@radix-ui/themes";
+
+<Theme>
+  <App />
+</Theme>;
+```
+
+**Base UI** — no provider and no stylesheet to import: `@adapttable/base-ui`
+adds its minimal chrome CSS to the page when the table loads.
+`@adapttable/base-ui/styles.css` holds the same rules for an app that loads
+its CSS from files.
 
 **shadcn/ui** — no provider. `@adapttable/shadcn` is the unstyled adapter
 pre-wired with the shadcn class preset, so it inherits your app's existing
@@ -166,19 +181,140 @@ relative to that CSS file):
 
 Without it the table renders cramped and unstyled.
 
-**Unstyled** — no provider. It renders semantic HTML with `data-*` and
-`className` hooks for your own CSS or Tailwind.
+An app that has no shadcn/ui yet also needs Tailwind CSS 4 and the colours
+the preset names. Add Tailwind and its Vite plugin:
+
+```bash
+pnpm add -D tailwindcss @tailwindcss/vite
+```
+
+```ts
+// vite.config.ts
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+export default defineConfig({ plugins: [react(), tailwindcss()] });
+```
+
+Then define the shadcn/ui colours in the CSS file your entry imports:
+
+```css
+/* src/index.css */
+@import "tailwindcss";
+@source "../node_modules/@adapttable/shadcn/dist/**/*.js";
+
+@theme {
+  --color-background: hsl(0 0% 100%);
+  --color-foreground: hsl(0 0% 3.9%);
+  --color-card: hsl(0 0% 100%);
+  --color-card-foreground: hsl(0 0% 3.9%);
+  --color-popover: hsl(0 0% 100%);
+  --color-popover-foreground: hsl(0 0% 3.9%);
+  --color-muted: hsl(0 0% 96.1%);
+  --color-muted-foreground: hsl(0 0% 45.1%);
+  --color-border: hsl(0 0% 89.8%);
+  --color-input: hsl(0 0% 89.8%);
+  --color-primary: hsl(0 0% 9%);
+  --color-primary-foreground: hsl(0 0% 98%);
+  --color-accent: hsl(0 0% 96.1%);
+  --color-accent-foreground: hsl(0 0% 9%);
+  --color-destructive: hsl(0 72% 51%);
+  --color-ring: hsl(0 0% 63.9%);
+}
+```
+
+**Unstyled** — no provider and no stylesheet. It renders semantic HTML with
+`data-adapttable-part` and `className` hooks for your own CSS or Tailwind. A
+few rules give the table its lines and spacing; the
+[unstyled starter](https://github.com/orwa-mahmoud/adapttable/tree/main/starters/unstyled)
+has a longer stylesheet:
+
+```css
+[data-adapttable-part="root"],
+[data-adapttable-part="filters-popover"] {
+  font-family: system-ui, sans-serif;
+  color: #1f2328;
+}
+
+[data-adapttable-part="toolbar"],
+[data-adapttable-part="footer"],
+[data-adapttable-part="pager"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+[data-adapttable-part="toolbar"],
+[data-adapttable-part="footer"] {
+  margin: 0.75rem 0;
+}
+
+[data-adapttable-part="search-field"] {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+[data-adapttable-part="table"] {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+[data-adapttable-part="header-cell"],
+[data-adapttable-part="selection-cell"],
+[data-adapttable-part="cell"] {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: start;
+}
+
+[data-adapttable-part="search"],
+[data-adapttable-part="rows-per-page"],
+[data-adapttable-part="filter-select"],
+[data-adapttable-part="filter-operator"],
+[data-adapttable-part="filters-button"],
+[data-adapttable-part="pager"] button {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+}
+
+[data-adapttable-part="sort-button"] {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-adapttable-part="filters-popover"] {
+  padding: 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+```
 
 ## Your first table
 
-Pass `data` and declare columns — that's the whole thing:
+Pass `data`, declare columns, and compose what the table should do:
 
 ```tsx
 // or import from "@adapttable/mui", "@adapttable/chakra", "@adapttable/antd",
 // "@adapttable/radix", "@adapttable/base-ui", "@adapttable/shadcn",
 // "@adapttable/unstyled" — same props everywhere.
 import { DataTable } from "@adapttable/mantine";
+import { cards } from "@adapttable/mantine/cards";
 import { filters } from "@adapttable/mantine/filters";
+import { search } from "@adapttable/mantine/search";
+import { urlState } from "@adapttable/mantine/url-state";
 
 interface Person {
   id: string;
@@ -223,21 +359,21 @@ export function PeopleTable() {
         { key: "hiredAt", filter: "dateRange" },
       ]}
       rowKey={(r) => r.id}
-      features={[filters([])]}
+      features={[search(), filters([]), cards(), urlState()]}
     />
   );
 }
 ```
 
-Filters, selection with bulk actions, and every other feature are opt-in
-imports composed in `features={[...]}`. Column `filter` declarations need the
+Search, filters, phone cards, the view in the URL, selection with bulk actions, and
+every other feature are opt-in imports composed in `features={[...]}`. Column `filter` declarations need the
 filters feature — `filters([])` when
 every filter lives on a column, or pass standalone defs to the factory (below).
 See [feature composition](./features.md).
 
-What you just got without writing any of it: search, sorting, pagination
-(paged on desktop, infinite scroll on mobile), URL-synced state (reload-safe,
-shareable links), empty/loading states, a mobile card layout, and a filter
+What that gives you: search, sorting, pagination (paged on desktop, infinite
+scroll on mobile), state in the URL (reload-safe, shareable links), empty/loading
+states, a mobile card layout, and a filter
 form built from those `filter` declarations with kit-native widgets — each
 filter also drives its own removable chip, URL parsing, and row predicate.
 
@@ -291,7 +427,8 @@ your kit:
 - [Radix Themes](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/radix)
 - [Base UI](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/base-ui)
 - [shadcn/ui](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/shadcn)
-- [Unstyled / Tailwind](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/unstyled)
+- [Unstyled, with your own CSS](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/unstyled)
+- [Unstyled with Tailwind](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/unstyled-tailwind)
 
 The source for each lives in
 [`starters/`](https://github.com/orwa-mahmoud/adapttable/tree/main/starters).
@@ -306,7 +443,7 @@ The source for each lives in
   keyboard, dataset-relative indices.
 - [Row pinning](./row-pinning.md) — sticky top and bottom rows, `{ top, bottom }` ids
 - [Pinned summary rows](./pinned-summary-rows.md) — host-owned totals outside the row model
-- [Row and column spanning](./row-spanning.md) — `getCellSpan`, one cell list per row
+- [Row and column spanning](./row-spanning.md) — `cellSpan()`, one cell list per row
 - [Full-width and separator rows](./full-width-rows.md) — `extraRows`, host-injected slots
 - [Row styling and heights](./row-styling.md) — `rowStyle`, `rowHeight`, variable-height virtualizer
 - [Filtering](./filtering.md) — every filter type, options sources, chips,

@@ -1,3 +1,4 @@
+// Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 /**
  * Per-column header filters — `@adapttable/ngx-bootstrap/header-filters`.
  *

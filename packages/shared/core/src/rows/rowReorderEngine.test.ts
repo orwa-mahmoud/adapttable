@@ -208,7 +208,7 @@ describe("resolveRowMove", () => {
   it("rejects a flat drop while a sort owns the order", () => {
     expect(
       resolveRowMove(
-        { ...flat, sortBy: "name" },
+        { ...flat, sortLevels: [{ key: "name", dir: "asc" }] },
         { row: A, target: B, position: "after" },
         undefined,
         labels
@@ -273,7 +273,7 @@ describe("resolveRowMove", () => {
   it("rejects a sorted same-group reorder", () => {
     expect(
       resolveRowMove(
-        { ...grouped, sortBy: "name" },
+        { ...grouped, sortLevels: [{ key: "name", dir: "asc" }] },
         { row: A, target: B, position: "after" },
         undefined,
         labels
@@ -362,7 +362,7 @@ describe("resolveRowMove", () => {
     ).toEqual({ kind: "reorder", from: 0, to: 1, row: B });
     expect(
       resolveRowMove(
-        { ...tree, sortBy: "name" },
+        { ...tree, sortLevels: [{ key: "name", dir: "asc" }] },
         { row: B, target: C, position: "after" },
         undefined,
         labels
@@ -742,6 +742,22 @@ describe("keyboard grab", () => {
     });
   });
 
+  it("carries a lifted row through a live change of the rows above it", () => {
+    let rows = ROWS;
+    const { reorder, onRowReorder } = setup({ rowAt: (index) => rows[index] });
+    reorder.keyDown(keyEvent(" "), slot(1));
+    reorder.keyDown(keyEvent("ArrowDown"), slot(1));
+    rows = [{ id: "new", name: "New" }, ...ROWS];
+    const moved = { ...slot(1), localIndex: 2, rowCount: rows.length };
+    reorder.keyDown(keyEvent("ArrowDown"), moved);
+    expect(reorder.getSnapshot()).toMatchObject({
+      lifted: { rowId: "b", from: 2 },
+      overIndex: 4,
+    });
+    reorder.keyDown(keyEvent(" "), moved);
+    expect(onRowReorder).toHaveBeenCalledExactlyOnceWith(2, 4, B);
+  });
+
   it("clamps to the window and moves back up", () => {
     const { reorder } = setup();
     reorder.keyDown(keyEvent(" "), slot(1));
@@ -856,6 +872,19 @@ describe("drag and drop", () => {
     expect(reorder.getTableSnapshot().lifted).toBeNull();
   });
 
+  it("shows the side a flat list drops on over the middle of a row", () => {
+    const { reorder, onRowReorder } = setup({ dropsInside: () => false });
+    const middle = { clientY: 30, bounds: { top: 20, height: 20 } };
+    const transfer = dataTransfer();
+    reorder.dragStart(dragEvent(transfer), "b", 1);
+    reorder.dragOver(dragEvent(transfer, middle), 0);
+    expect(reorder.getSnapshot().overPosition).toBe("before");
+    reorder.dragOver(dragEvent(transfer, middle), 2);
+    expect(reorder.getSnapshot().overPosition).toBe("after");
+    reorder.drop(dragEvent(transfer, middle), 2, C, 0);
+    expect(onRowReorder).toHaveBeenCalledExactlyOnceWith(1, 2, B);
+  });
+
   it("drags, tracks the edge, and drops", () => {
     const { reorder, onRowReorder } = setup();
     const transfer = dataTransfer();
@@ -882,7 +911,67 @@ describe("drag and drop", () => {
     });
     reorder.drop(drop, 2, C, 0);
     expect(drop.preventDefault).toHaveBeenCalled();
-    expect(onRowReorder).toHaveBeenCalledWith(0, 2, A);
+    expect(onRowReorder).toHaveBeenCalledWith(0, 1, A);
+  });
+
+  it("lands on the side of the row its drop line shows", () => {
+    const { reorder, onRowReorder } = setup();
+    const dropAt = (from: number, to: number, edge: "top" | "bottom") => {
+      const transfer = dataTransfer();
+      reorder.dragStart(dragEvent(transfer), ROWS[from]!.id, from);
+      reorder.drop(
+        dragEvent(transfer, {
+          clientY: edge === "top" ? 1 : 39,
+          bounds: { top: 0, height: 40 },
+        }),
+        to,
+        ROWS[to]!,
+        10
+      );
+    };
+    dropAt(0, 2, "bottom");
+    expect(onRowReorder).toHaveBeenLastCalledWith(10, 12, A);
+    dropAt(3, 1, "bottom");
+    expect(onRowReorder).toHaveBeenLastCalledWith(13, 12, D);
+    dropAt(3, 1, "top");
+    expect(onRowReorder).toHaveBeenLastCalledWith(13, 11, D);
+    onRowReorder.mockClear();
+    // Between its neighbours is where the row already sits.
+    dropAt(1, 2, "top");
+    dropAt(1, 0, "bottom");
+    expect(onRowReorder).not.toHaveBeenCalled();
+    expect(reorder.getSnapshot().lifted).toBeNull();
+  });
+
+  it("carries a row through a live change of the rows above it", () => {
+    let rows = ROWS;
+    const { reorder, onRowReorder } = setup({ rowAt: (index) => rows[index] });
+    const transfer = dataTransfer();
+    const bottom = { clientY: 39, bounds: { top: 0, height: 40 } };
+    reorder.dragStart(dragEvent(transfer), "b", 1);
+    rows = [{ id: "new", name: "New" }, ...ROWS];
+    reorder.drop(dragEvent(transfer, bottom), 3, C, 0);
+    expect(onRowReorder).toHaveBeenLastCalledWith(2, 3, B);
+
+    // The other way round: rows above leave.
+    reorder.dragStart(dragEvent(transfer), "d", 4);
+    rows = [C, D];
+    reorder.drop(dragEvent(transfer, { ...bottom, clientY: 1 }), 0, C, 0);
+    expect(onRowReorder).toHaveBeenLastCalledWith(1, 0, D);
+  });
+
+  it("says so when the dragged row is gone", () => {
+    let rows = ROWS;
+    const { reorder, onRowReorder } = setup({ rowAt: (index) => rows[index] });
+    const transfer = dataTransfer();
+    reorder.dragStart(dragEvent(transfer), "b", 1);
+    rows = [A, C, D];
+    reorder.drop(dragEvent(transfer), 2, D, 0);
+    expect(onRowReorder).not.toHaveBeenCalled();
+    expect(reorder.getSnapshot()).toMatchObject({
+      lifted: null,
+      announcement: "Reorder cancelled",
+    });
   });
 
   it("ignores a drag over before anything is lifted", () => {

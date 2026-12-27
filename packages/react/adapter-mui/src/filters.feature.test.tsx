@@ -24,14 +24,7 @@ describe("filters feature (mui)", () => {
     // The shipped component, not the harness: the harness turns v2 props into
     // features, which is exactly what this test must not have happen. v3
     // removed those props, so there is no second way in to pass either.
-    render(
-      <BareDataTable
-        data={ROWS}
-        columns={COLS}
-        rowKey={(r) => r.id}
-        urlSync={false}
-      />
-    );
+    render(<BareDataTable data={ROWS} columns={COLS} rowKey={(r) => r.id} />);
     expect(screen.queryByText("Custom")).not.toBeInTheDocument();
   });
 
@@ -41,7 +34,7 @@ describe("filters feature (mui)", () => {
         data={ROWS}
         columns={COLS}
         rowKey={(r) => r.id}
-        urlSync={false}
+
         features={[
           filters<Row>(DEFS, {
             extraChips: [{ key: "x", label: "Custom", onRemove: vi.fn() }],
@@ -58,7 +51,7 @@ describe("filters feature (mui)", () => {
         data={ROWS}
         columns={COLS}
         rowKey={(r) => r.id}
-        urlSync={false}
+
         features={[filters<Row>(DEFS)]}
         filters={DEFS}
       />

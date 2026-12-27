@@ -7,6 +7,7 @@ import {
 } from "@adapttable/vue-headless-ui/assistant";
 import { batchEditing } from "@adapttable/vue-headless-ui/batch-editing";
 import { bulkActions } from "@adapttable/vue-headless-ui/bulk-actions";
+import { cards } from "@adapttable/vue-headless-ui/cards";
 import { cellNavigation } from "@adapttable/vue-headless-ui/cell-navigation";
 import { cellSpan } from "@adapttable/vue-headless-ui/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/vue-headless-ui/column-groups";
@@ -41,10 +42,12 @@ import {
   savedViews,
   SavedViewsPanel,
 } from "@adapttable/vue-headless-ui/saved-views";
+import { search } from "@adapttable/vue-headless-ui/search";
 import { selection } from "@adapttable/vue-headless-ui/selection";
 import { selectionStats } from "@adapttable/vue-headless-ui/selection-stats";
 import { statusBar } from "@adapttable/vue-headless-ui/status-bar";
 import { tree } from "@adapttable/vue-headless-ui/tree";
+import { urlState } from "@adapttable/vue-headless-ui/url-state";
 import { virtualize } from "@adapttable/vue-headless-ui/virtualize";
 import { RadioGroup, RadioGroupOption } from "@headlessui/vue";
 import { h } from "vue";
@@ -121,6 +124,9 @@ export const kit: ShowcaseKit = {
         )
     ),
   DataTable,
+  cards,
+  search,
+  urlState,
   PivotPanel,
   SavedViewsPanel,
   TableAssistant,

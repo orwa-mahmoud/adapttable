@@ -1,8 +1,8 @@
 /** The pivot configuration panel, in Chakra UI. */
 import {
+  createPivotField,
   type PivotAddProps,
   type PivotAggProps,
-  type PivotFieldProps,
   PivotPanelChrome,
   type PivotPanelChromeProps,
   type PivotPanelSlots,
@@ -49,49 +49,16 @@ const slots: PivotPanelSlots = {
       {children}
     </Stack>
   ),
-  Field: ({
-    label,
-    onMoveUp,
-    onMoveDown,
-    onRemove,
-    moveUpLabel,
-    moveDownLabel,
-    removeLabel,
-    aggregation,
-    ...rest
-  }: PivotFieldProps) => (
-    <HStack gap={1} {...rest}>
-      <Text fontSize="sm" flex="1">
-        {label}
-      </Text>
-      {aggregation}
-      <Button
-        size="xs"
-        variant="outline"
-        aria-label={`${moveUpLabel}: ${label}`}
-        disabled={!onMoveUp}
-        onClick={onMoveUp}
-      >
-        {"↑"}
-      </Button>
-      <Button
-        size="xs"
-        variant="outline"
-        aria-label={`${moveDownLabel}: ${label}`}
-        disabled={!onMoveDown}
-        onClick={onMoveDown}
-      >
-        {"↓"}
-      </Button>
-      <Button
-        size="xs"
-        variant="outline"
-        aria-label={`${removeLabel}: ${label}`}
-        onClick={onRemove}
-      >
-        {"✕"}
-      </Button>
-    </HStack>
+  Field: /* @__PURE__ */ createPivotField(
+    ({ label, children, ...rest }) => (
+      <HStack gap={1} {...rest}>
+        <Text fontSize="sm" flex="1">
+          {label}
+        </Text>
+        {children}
+      </HStack>
+    ),
+    (props) => <Button size="xs" variant="outline" {...props} />
   ),
   Add: ({ label, options, onAdd }: PivotAddProps) => (
     <NativeSelect
@@ -110,7 +77,7 @@ const slots: PivotPanelSlots = {
       ))}
     </NativeSelect>
   ),
-  Agg: ({ label, value, options, onChange }: PivotAggProps) => (
+  Agg: ({ label, value, options, optionLabels, onChange }: PivotAggProps) => (
     <NativeSelect
       size="xs"
       w="90px"
@@ -122,7 +89,7 @@ const slots: PivotPanelSlots = {
     >
       {options.map((option) => (
         <option key={option} value={option}>
-          {option}
+          {optionLabels?.[option] ?? option}
         </option>
       ))}
     </NativeSelect>

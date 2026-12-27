@@ -252,7 +252,6 @@ it("filters the actual table through header popovers, then clears the visible fi
       data: rows,
       columns: [{ key: "name" }, { key: "amount" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
       features: [
         filters<Row>([{ key: "name", type: "text" }], { tree: true }),
@@ -298,7 +297,6 @@ it("draws each field with the widget composed for its kind", async () => {
       data: rows,
       columns: [{ key: "name" }],
       rowKey: (row: Row) => row.id,
-      urlSync: false,
       features: [
         composed<Row>([
           { key: "name", type: "text" },

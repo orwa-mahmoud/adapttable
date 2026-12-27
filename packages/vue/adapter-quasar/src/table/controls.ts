@@ -1,53 +1,25 @@
-import {
-  ColumnGroupToggleChrome,
-  type TableChromeSlots,
-} from "@adapttable/vue/adapter";
+import { sortGlyph, type TableChromeSlots } from "@adapttable/vue/adapter";
 import { QSpinner } from "quasar";
 import { h } from "vue";
 
 import QuasarButton from "../controls/QuasarButton.vue";
-import QuasarCheckbox from "../controls/QuasarCheckbox.vue";
 import { part } from "./parts";
+
+/** The sign of a control that opens and closes. */
+export const disclosureGlyph = (expanded: boolean) =>
+  h("span", { "aria-hidden": "true" }, expanded ? "−" : "+");
 
 export function quasarTableControls<TRow>(): Pick<
   TableChromeSlots<TRow>,
-  | "SortButton"
-  | "SelectionCheckbox"
-  | "ColumnGroupToggle"
-  | "TreeToggle"
-  | "RowDetailToggle"
-  | "ResizeHandle"
+  "SortButton" | "TreeToggle" | "RowDetailToggle" | "ResizeHandle"
 > {
-  const glyph = (expanded: boolean) =>
-    h("span", { "aria-hidden": "true" }, expanded ? "−" : "+");
   return {
-    SortButton: ({ attrs, content }) =>
-      h(QuasarButton, { attrs }, { default: () => content }),
-    SelectionCheckbox: (control) =>
-      h(QuasarCheckbox, {
-        control: { ...control, onChange: control.onToggle },
-      }),
-    ColumnGroupToggle: (props) =>
-      ColumnGroupToggleChrome({
-        ...props,
-        slots: {
-          Button: ({ label, expanded, className, onClick }) =>
-            h(
-              QuasarButton,
-              {
-                attrs: {
-                  "data-adapttable-part": "column-group-toggle",
-                  "aria-label": label,
-                  "aria-expanded": expanded,
-                  title: label,
-                  class: className,
-                  onClick,
-                },
-              },
-              { default: () => glyph(expanded) }
-            ),
-        },
-      }),
+    SortButton: ({ attrs, content, context }) =>
+      h(
+        QuasarButton,
+        { attrs },
+        { default: () => [content, sortGlyph(context.sortDir)] }
+      ),
     TreeToggle: ({ attrs, expanded, loading }) =>
       h(
         QuasarButton,
@@ -56,11 +28,11 @@ export function quasarTableControls<TRow>(): Pick<
           default: () =>
             loading
               ? h(QSpinner, { size: "1em", "aria-hidden": "true" })
-              : glyph(expanded),
+              : disclosureGlyph(expanded),
         }
       ),
     RowDetailToggle: ({ attrs, expanded }) =>
-      h(QuasarButton, { attrs }, { default: () => glyph(expanded) }),
+      h(QuasarButton, { attrs }, { default: () => disclosureGlyph(expanded) }),
     ResizeHandle: ({ attrs }) =>
       part("separator", { ...attrs, vertical: true }),
   };

@@ -1,5 +1,6 @@
 /** The saved-views management panel, in Mantine. */
 import {
+  commitOrCancelKeys,
   SavedViewsPanelChrome,
   type SavedViewsPanelChromeProps,
   type SavedViewsPanelEmptyProps,
@@ -17,7 +18,10 @@ import {
   Stack,
   Text,
   TextInput,
+  Tooltip,
 } from "@mantine/core";
+
+import { unclipped } from "./primitives";
 
 const slots: SavedViewsPanelSlots = {
   Surface: ({
@@ -73,10 +77,10 @@ const slots: SavedViewsPanelSlots = {
       onChange={(event) => {
         onChange(event.currentTarget.value);
       }}
-      onKeyDown={(event) => {
-        if (event.key === "Enter") onCommit();
-        if (event.key === "Escape") onCancel();
-      }}
+      onKeyDown={commitOrCancelKeys(onCommit, onCancel)}
+      // Mantine's modal and drawer hear Escape first; this is how a field
+      // inside them keeps it.
+      data-mantine-stop-propagation="true"
     />
   ),
   Row: ({
@@ -98,19 +102,20 @@ const slots: SavedViewsPanelSlots = {
         {isEditing ? (
           name
         ) : (
-          <Button
-            variant="subtle"
-            color="gray"
-            size="compact-sm"
-            justify="start"
-            title={applyLabel}
-            style={{ flex: "1 1 auto", minWidth: 0 }}
-            onClick={onApply}
-          >
-            <Text fz="sm" fw={isDefault ? 650 : 400} truncate>
-              {viewName}
-            </Text>
-          </Button>
+          <Tooltip label={applyLabel} withArrow openDelay={200}>
+            <Button
+              variant="subtle"
+              color="gray"
+              size="compact-sm"
+              justify="start"
+              style={{ flex: "1 1 auto", minWidth: 0 }}
+              onClick={onApply}
+            >
+              <Text fz="sm" fw={isDefault ? 650 : 400} truncate>
+                {viewName}
+              </Text>
+            </Button>
+          </Tooltip>
         )}
         <Group gap={4} wrap="nowrap">
           {readOnly && (
@@ -132,19 +137,25 @@ const slots: SavedViewsPanelSlots = {
       </div>
       <div style={layout.controls} data-adapttable-part="saved-view-controls">
         {controls.map((control) => (
-          <ActionIcon
+          <Tooltip
             key={control.key}
-            size="sm"
-            variant={control.pressed ? "light" : "subtle"}
-            color={control.danger ? "red" : "gray"}
-            style={layout.control}
-            aria-label={control.label}
-            aria-pressed={control.pressed}
-            disabled={!control.onPress}
-            onClick={control.onPress}
+            label={control.label}
+            withArrow
+            openDelay={200}
           >
-            {control.icon}
-          </ActionIcon>
+            <ActionIcon
+              size="sm"
+              variant={control.pressed ? "light" : "subtle"}
+              color={control.danger ? "red" : "gray"}
+              style={unclipped(layout.control)}
+              aria-label={control.label}
+              aria-pressed={control.pressed}
+              disabled={!control.onPress}
+              onClick={control.onPress}
+            >
+              {control.icon}
+            </ActionIcon>
+          </Tooltip>
         ))}
       </div>
     </div>

@@ -26,7 +26,6 @@ it("hydrates workspace controls in place without changing controlled state", asy
           data: [{ id: "one" }],
           columns: [{ key: "id" }],
           rowKey: (row) => row.id,
-          urlSync: false,
           forceMobile: false,
           features,
         }),

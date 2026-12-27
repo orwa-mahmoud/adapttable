@@ -5,6 +5,9 @@
 ```ts
 
 import { AdaptTableFeature } from '@adapttable/angular';
+import { columnLayout } from '@adapttable/angular/features';
+
+export { columnLayout }
 
 // @public
 export function columnLayoutFamily(): readonly AdaptTableFeature[];

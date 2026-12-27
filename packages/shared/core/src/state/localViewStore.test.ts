@@ -13,12 +13,11 @@ describe("createLocalTableViewStore", () => {
     });
 
     view.setSearch("ada");
-    view.setSort("name", "desc");
+    view.setSortLevels([{ key: "name", dir: "desc" }]);
     view.setExtra("team", "core");
     expect(view.getSnapshot()).toMatchObject({
       search: "ada",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
       extra: { team: "core" },
     });
 

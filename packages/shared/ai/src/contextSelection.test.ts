@@ -7,9 +7,9 @@ import {
   selectGuides,
   selectionOrder,
   selectionVersion,
-  utf8Bytes,
 } from "./contextSelection";
 import type { ContextCapability, ContextColumn } from "./contextSnapshot";
+import { jsonBytes } from "./jsonBytes";
 import type { CapabilityGuide } from "./types";
 
 function capability(key: string): ContextCapability {
@@ -28,7 +28,7 @@ function guide(key: string, size = 20): CapabilityGuide {
 const ALL = [
   "columns.describe",
   "view.setPage",
-  "view.setSort",
+  "view.setSortLevels",
   "view.setFilters",
   "view.setSearch",
   "rows.read",
@@ -44,7 +44,7 @@ describe("the order guides are considered in", () => {
 
     expect(order.slice(0, 7)).toEqual([
       "view.setFilters",
-      "view.setSort",
+      "view.setSortLevels",
       "view.setSearch",
       "view.setPage",
       "rows.read",
@@ -173,7 +173,7 @@ describe("choosing what travels upfront", () => {
     // defers by name and is one `describe` away.
     expect(chosen.selected).toEqual([
       "view.setFilters",
-      "view.setSort",
+      "view.setSortLevels",
       "view.setSearch",
       "view.setPage",
       "rows.read",
@@ -234,7 +234,7 @@ describe("naming a selection", () => {
 
 describe("measuring", () => {
   it("counts UTF-8 bytes, not characters", () => {
-    expect(utf8Bytes("é")).toBeGreaterThan(utf8Bytes("e"));
+    expect(jsonBytes("é")).toBeGreaterThan(jsonBytes("e"));
   });
 });
 

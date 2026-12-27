@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { h } from "vue";
+import { h, ref } from "vue";
 
 import { naiveSelect } from "../src/controls/select";
 import { escape, find, mount, tick } from "./filter-helpers";
@@ -82,4 +82,21 @@ describe("Naive select keyboard focus", () => {
     expect(document.activeElement).toBe(view.outside);
     expect(view.input.getAttribute("aria-expanded")).toBe("false");
   });
+});
+
+it("shows what a select is for until something is chosen", async () => {
+  const value = ref("");
+  const { host } = mount(() =>
+    naiveSelect({
+      attrs: { placeholder: "Move under…", "aria-label": "Move" },
+      value: value.value,
+      options: [{ value: "a", label: "Ada" }],
+      onChange: () => undefined,
+    })
+  );
+  await tick();
+  expect(host.textContent).toContain("Move under…");
+  value.value = "a";
+  await tick();
+  expect(host.textContent).not.toContain("Move under…");
 });

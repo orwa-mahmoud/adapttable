@@ -11,6 +11,7 @@ import {
   type Provider,
   type Signal,
   signal,
+  ViewChild,
   viewChild,
 } from "@angular/core";
 
@@ -63,12 +64,19 @@ export function provideAdaptTableState(): Provider[] {
 export abstract class AdaptDesktopTableHost<
   TRow,
 > extends AdaptTableSurface<TRow> {
-  private readonly structure = viewChild(AdaptDesktopStructure);
+  /**
+   * The structure at the top of the kit's template. A signal query matches
+   * into every row and cell the window inserts and walks them on its next
+   * read, so it is asked only for a structure the kit draws later.
+   */
+  @ViewChild(AdaptDesktopStructure, { static: true })
+  private readonly placed: AdaptDesktopStructure<TRow> | undefined;
+  private readonly nested = viewChild(AdaptDesktopStructure);
   /** The header-cell template the table view registers. */
   protected readonly header = inject(AdaptHeaderTemplateSlot);
 
   override scrollElement(): HTMLElement | null {
-    return this.structure()?.scrollElement() ?? null;
+    return (this.placed ?? this.nested())?.scrollElement() ?? null;
   }
 }
 
@@ -82,9 +90,12 @@ export abstract class AdaptDesktopTableHost<
 export abstract class AdaptMobileCardsHost<
   TRow,
 > extends AdaptTableSurface<TRow> {
-  private readonly structure = viewChild(AdaptMobileStructure);
+  /** The structure at the top of the kit's template, found once. */
+  @ViewChild(AdaptMobileStructure, { static: true })
+  private readonly placed: AdaptMobileStructure<TRow> | undefined;
+  private readonly nested = viewChild(AdaptMobileStructure);
 
   override scrollElement(): HTMLElement | null {
-    return this.structure()?.scrollElement() ?? null;
+    return (this.placed ?? this.nested())?.scrollElement() ?? null;
   }
 }

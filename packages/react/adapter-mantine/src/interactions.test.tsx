@@ -104,7 +104,7 @@ describe("DataTable interactions + chip merge", () => {
       .find((el) => el.closest('[role="option"]'));
     if (option) {
       fireEvent.click(option);
-      expect(adapter.getSearch()).toContain("sortBy=name");
+      expect(adapter.getSearch()).toContain("sort=name%3A");
     }
   });
 

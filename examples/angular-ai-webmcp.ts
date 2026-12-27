@@ -14,7 +14,7 @@ export class AngularWebMcpExample {
   readonly run: AngularAgentRun = (session, destroy) => {
     this.dispose?.();
     const registration = registerWebMcpTools(session, {
-      exposedTo: ["view.setSort", "view.setSearch", "rows.read"],
+      exposedTo: ["view.setSortLevels", "view.setSearch", "rows.read"],
     });
     this.dispose = registration.dispose;
     destroy.onDestroy(registration.dispose);

@@ -5,6 +5,8 @@ import {
   DataTable,
   type DataTableHandle,
 } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
+import { search as searchField } from "@adapttable/vue-unstyled/search";
 import { selection } from "@adapttable/vue-unstyled/selection";
 import { computed, shallowRef } from "vue";
 
@@ -40,6 +42,7 @@ const examples = VUE_NATIVE_PAGES.filter(
     page.key !== VUE_NATIVE_BASELINE.key &&
     page.key !== "vue-unstyled-workspace"
 );
+const tableFeatures = [searchField(), cards()];
 </script>
 
 <template>
@@ -79,6 +82,8 @@ const examples = VUE_NATIVE_PAGES.filter(
       <DataTable
         ref="table"
         :features="[
+          searchField(),
+          cards(),
           selection({
             selectedIds,
             onSelectionChange: changeSelection,
@@ -87,7 +92,6 @@ const examples = VUE_NATIVE_PAGES.filter(
         :data="rows"
         :columns="columns"
         :row-key="rowKey"
-        :url-sync="false"
         :defaults="{ limit: 2 }"
         :search-debounce-ms="0"
         :dir="rtl ? 'rtl' : 'ltr'"
@@ -128,9 +132,9 @@ const examples = VUE_NATIVE_PAGES.filter(
         :data="independent"
         :columns="columns"
         :row-key="rowKey"
-        :url-sync="false"
         table-label="Independent"
         data-demo-table="independent"
+        :features="tableFeatures"
       />
     </section>
   </main>

@@ -5,36 +5,19 @@ import {
   type ContextMenuSlots,
   type ContextMenuSurfaceProps,
 } from "@adapttable/react/adapter";
-import {
-  Button,
-  Popover,
-  Separator as ChakraSeparator,
-} from "@chakra-ui/react";
+import { Menu } from "@chakra-ui/react";
 
 import { KitPortal } from "./kitPortal";
 
 /**
- * The kit's own overlay, opened at the point the pointer was.
+ * Chakra's own menu, opened at the point the pointer was.
  *
- * This kit builds its column menu on a Popover rather than a Menu
- * primitive, so the context menu follows it — same portalling, same
- * dismissal, same elevated surface its users already know. The trigger is a
- * zero-size element parked at the click point, because an overlay attaches
- * to an element and a right-click only has coordinates.
- *
- * `role="menu"` and the entries' `menuitem` roles are set here: a Popover
- * has no menu semantics of its own, and a list of actions that does not
- * announce itself as one is a menu only to people who can see it.
+ * A right-click has coordinates and no trigger element, so the menu is placed
+ * against a zero-size rectangle there. Focus, the arrows, Home, End,
+ * typeahead, Escape and an outside press are the menu's. The chrome closes
+ * the menu before an entry runs, so the menu does not close itself on a
+ * choice.
  */
-const anchorStyle = (at: { x: number; y: number }) =>
-  ({
-    position: "fixed",
-    left: at.x,
-    top: at.y,
-    width: 0,
-    height: 0,
-  }) as const;
-
 function Surface({
   at,
   label,
@@ -43,56 +26,52 @@ function Surface({
   className,
 }: Readonly<ContextMenuSurfaceProps>) {
   return (
-    <Popover.Root
+    <Menu.Root
       open
-      onOpenChange={(event) => {
-        if (!event.open) onClose();
+      aria-label={label}
+      closeOnSelect={false}
+      onOpenChange={(details) => {
+        if (!details.open) onClose();
       }}
-      positioning={{ placement: "bottom-start" }}
+      positioning={{
+        placement: "bottom-start",
+        gutter: 0,
+        getAnchorRect: () => ({ x: at.x, y: at.y, width: 0, height: 0 }),
+      }}
     >
-      <Popover.Trigger asChild>
-        <span aria-hidden="true" style={anchorStyle(at)} />
-      </Popover.Trigger>
       <KitPortal>
-        <Popover.Positioner>
-          <Popover.Content
-            role="menu"
-            aria-label={label}
+        <Menu.Positioner>
+          <Menu.Content
             className={className}
             data-adapttable-part="context-menu"
-            minW="10rem"
-            p={1}
           >
             {children}
-          </Popover.Content>
-        </Popover.Positioner>
+          </Menu.Content>
+        </Menu.Positioner>
       </KitPortal>
-    </Popover.Root>
+    </Menu.Root>
   );
 }
 
 function Item({ item, onSelect }: ContextMenuItemProps) {
   return (
-    <Button
-      role="menuitem"
-      variant="ghost"
-      size="sm"
-      width="100%"
-      justifyContent="flex-start"
+    <Menu.Item
+      value={item.key}
       disabled={item.disabled}
-      colorPalette={item.danger === true ? "red" : undefined}
+      color={item.danger === true ? "fg.error" : undefined}
+      _hover={
+        item.danger === true ? { bg: "bg.error", color: "fg.error" } : undefined
+      }
       data-adapttable-part="context-menu-item"
       onClick={onSelect}
     >
       {item.label}
-    </Button>
+    </Menu.Item>
   );
 }
 
 function Separator() {
-  return (
-    <ChakraSeparator my={1} data-adapttable-part="context-menu-separator" />
-  );
+  return <Menu.Separator data-adapttable-part="context-menu-separator" />;
 }
 
 const slots: ContextMenuSlots = { Surface, Item, Separator };

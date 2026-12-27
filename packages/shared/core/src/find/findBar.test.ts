@@ -12,6 +12,7 @@ import {
   findMatchRow,
   handleFindBarKey,
   isFindShortcut,
+  listenForFindShortcut,
   scrollCurrentMatchIntoView,
 } from "./findBar";
 
@@ -95,6 +96,54 @@ describe("isFindShortcut", () => {
     expect(isFindShortcut(chord("f", { ctrlKey: true, shiftKey: true }))).toBe(
       false
     );
+  });
+});
+
+describe("listenForFindShortcut", () => {
+  const press = (target: Element) => {
+    const event = new KeyboardEvent("keydown", {
+      key: "f",
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    target.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+
+  it("hears the page until it is told to stop", () => {
+    const table = document.createElement("div");
+    const cell = document.createElement("span");
+    const outside = document.createElement("button");
+    table.append(cell);
+    document.body.append(table, outside);
+    // A table's own key handler does not keep the shortcut from the page.
+    table.addEventListener("keydown", (event) => {
+      event.stopPropagation();
+    });
+    const openBar = vi.fn();
+    const stop = listenForFindShortcut(
+      document,
+      createFindShortcutScope({
+        contains: (target) => target instanceof Node && table.contains(target),
+        openBar,
+      })
+    );
+
+    expect(press(cell)).toBe(true);
+    expect(openBar).toHaveBeenCalledTimes(1);
+    expect(press(outside)).toBe(false);
+    cell.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect(press(document.body)).toBe(true);
+    outside.dispatchEvent(new Event("focusin", { bubbles: true }));
+    expect(press(document.body)).toBe(false);
+    expect(openBar).toHaveBeenCalledTimes(2);
+
+    stop();
+    expect(press(cell)).toBe(false);
+    expect(openBar).toHaveBeenCalledTimes(2);
+    table.remove();
+    outside.remove();
   });
 });
 

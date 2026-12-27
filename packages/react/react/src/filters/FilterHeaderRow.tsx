@@ -3,6 +3,7 @@
  * adapters pass the Search, Select, range inputs and multi menu the
  * end user clicks. Same defs and extra bag the panel uses (#282).
  */
+
 import {
   defaultFilterRegistry,
   type FilterDef,
@@ -32,6 +33,7 @@ import {
   useRangeFilterWidget,
   useTextFilterWidget,
 } from "./filterForm";
+import { OptionsFailureLine } from "./optionsFailure";
 import { useFilterOptions } from "./useFilterOptions";
 
 export type { FilterFormSource, FilterTypeRegistry };
@@ -45,7 +47,10 @@ export type {
   FilterHeaderSelectProps,
 } from "@adapttable/core/binding";
 export { filterDefForColumn } from "@adapttable/core/binding";
-export { hasActiveHeaderFilter } from "@adapttable/core/binding";
+export {
+  hasActiveHeaderFilter,
+  headerFilterLabel,
+} from "@adapttable/core/binding";
 
 /**
  * Overlay a sticky `top` on a cell or pad style.
@@ -166,17 +171,20 @@ function SelectCell<TRow>({
   className?: string;
   slots: FilterHeaderSlots;
 }>): ReactElement {
-  const { options } = useFilterOptions(def);
+  const { options, error } = useFilterOptions(def);
   const model = headerFilterSelectModel(def, source, options, labels);
   const Select = slots.Select;
   return (
-    <Select
-      label={model.label}
-      value={model.value}
-      className={className}
-      options={model.options}
-      onChange={model.write}
-    />
+    <>
+      <Select
+        label={model.label}
+        value={model.value}
+        className={className}
+        options={model.options}
+        onChange={model.write}
+      />
+      {error === undefined ? null : <OptionsFailureLine labels={labels} />}
+    </>
   );
 }
 
@@ -195,19 +203,22 @@ function CompactMultiCell<TRow>({
   menuClassName?: string;
   slots: FilterHeaderSlots;
 }>): ReactElement {
-  const { options } = useFilterOptions(def);
+  const { options, error } = useFilterOptions(def);
   const model = headerFilterMultiModel(def, source, options, labels);
   const Multi = slots.Multi;
   return (
-    <Multi
-      label={model.label}
-      summary={model.summary}
-      options={model.options}
-      selected={model.selected}
-      className={className}
-      menuClassName={menuClassName}
-      onToggle={model.toggle}
-    />
+    <>
+      <Multi
+        label={model.label}
+        summary={model.summary}
+        options={model.options}
+        selected={model.selected}
+        className={className}
+        menuClassName={menuClassName}
+        onToggle={model.toggle}
+      />
+      {error === undefined ? null : <OptionsFailureLine labels={labels} />}
+    </>
   );
 }
 
@@ -240,11 +251,13 @@ function BooleanCell<TRow>({
 function RangeCell<TRow>({
   def,
   source,
+  labels,
   className,
   slots,
 }: Readonly<{
   def: FilterDef<TRow>;
   source: FilterFormSource<TRow>;
+  labels: Required<TableLabels>;
   className?: string;
   slots: FilterHeaderSlots;
 }>): ReactElement {
@@ -254,14 +267,17 @@ function RangeCell<TRow>({
   return (
     <span data-adapttable-part="filter-header-input" className={className}>
       <Range
-        label={widget.label}
+        // Two bounds are two fields, so each says which one it is.
+        label={
+          model.showUpper ? `${widget.label} ${labels.from}` : widget.label
+        }
         type={widget.inputType}
         value={widget.a}
         onChange={model.writeLower}
       />
       {model.showUpper ? (
         <Range
-          label={widget.label}
+          label={`${widget.label} ${labels.to}`}
           type={widget.inputType}
           value={widget.b}
           onChange={model.writeUpper}
@@ -343,6 +359,7 @@ function FilterHeaderCell<TRow>({
         <RangeCell
           def={def}
           source={source}
+          labels={labels}
           className={className}
           slots={slots}
         />

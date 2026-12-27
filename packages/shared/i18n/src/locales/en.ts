@@ -1,5 +1,7 @@
 import { type TableLabels } from "@adapttable/core";
-import { defaultLabels, VIEW_MODE_LABELS } from "@adapttable/core/binding";
+
+import { enAssistant } from "../assistant/en";
+import { enTable } from "../table/en";
 
 /**
  * English (`en`) label preset.
@@ -7,6 +9,6 @@ import { defaultLabels, VIEW_MODE_LABELS } from "@adapttable/core/binding";
  * @public
  */
 export const en: Required<TableLabels> = {
-  ...defaultLabels,
-  ...VIEW_MODE_LABELS,
+  ...enTable,
+  ...enAssistant,
 };

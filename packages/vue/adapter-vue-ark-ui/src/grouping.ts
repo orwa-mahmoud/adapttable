@@ -1,4 +1,3 @@
-import type { StaticTableFeature, TableFeature } from "@adapttable/vue";
 import {
   extendFeature,
   GROUP_ROW,
@@ -8,31 +7,29 @@ import {
 import {
   grouping as bindingGrouping,
   type GroupingExtras,
-  type StaticGroupingExtras,
 } from "@adapttable/vue/features";
 import { h, type MaybeRefOrGetter } from "vue";
 
 import { arkButton } from "./controls/basic";
 import { arkSelectionCheckbox } from "./controls/checkbox";
 
-export function grouping(
-  groupBy: MaybeRefOrGetter<string | readonly string[]>,
-  extras?: StaticGroupingExtras
-): StaticTableFeature;
-export function grouping<TRow>(
+/** Grouped rows with this kit's group controls. @public */
+export const grouping = (<TRow>(
   groupBy: MaybeRefOrGetter<string | readonly string[]>,
   extras?: GroupingExtras<TRow>
-): TableFeature<TRow>;
-export function grouping<TRow>(
-  groupBy: MaybeRefOrGetter<string | readonly string[]>,
-  extras: GroupingExtras<TRow> = {}
-): TableFeature<TRow> {
-  return extendFeature(bindingGrouping<TRow>(groupBy, extras), [
+) =>
+  extendFeature(bindingGrouping<TRow>(groupBy, extras), [
     slotRender(GROUP_ROW, (props) =>
       GroupRowChrome({
         ...props,
         slots: {
-          Checkbox: arkSelectionCheckbox,
+          Checkbox: (control) =>
+            arkSelectionCheckbox(
+              control,
+              props.mobile
+                ? { class: "adapttable-ark-ui-checkbox-touch" }
+                : undefined
+            ),
           Button: ({ attrs, content, expanded }) => {
             let caption = content;
             if (expanded !== undefined)
@@ -46,8 +43,7 @@ export function grouping<TRow>(
         },
       })
     ),
-  ]);
-}
+  ])) as typeof bindingGrouping;
 
 export type {
   GroupCollapseOptions,

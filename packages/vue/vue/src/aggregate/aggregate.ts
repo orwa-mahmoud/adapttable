@@ -4,9 +4,13 @@ import {
   type AggregateOptions as NeutralAggregateOptions,
   type AggregateOrderedValue,
   type AggregateSpec as NeutralAggregateSpec,
+  type ColumnMetadata,
 } from "@adapttable/core";
 import { aggregate as neutralAggregate } from "@adapttable/core/grouping";
 import type { VNodeChild } from "vue";
+
+import type { ColumnDef } from "../columnDef";
+
 export type {
   AggregateFormatContext,
   AggregateName,
@@ -21,8 +25,14 @@ export type AggregateSpec = Partial<
 >;
 export interface AggregateOptions<TRow> extends Omit<
   NeutralAggregateOptions<TRow>,
-  "format"
+  "columns" | "format"
 > {
+  /**
+   * The table's columns, so values resolve through `sortValue` exactly as
+   * sorting and grouping do. They also tell the mapper its row type.
+   */
+  readonly columns?:
+    readonly ColumnDef<TRow>[] | readonly ColumnMetadata<TRow>[];
   readonly format?: (value: unknown, key: string) => VNodeChild;
 }
 export type SummaryRowFn<TRow> = (

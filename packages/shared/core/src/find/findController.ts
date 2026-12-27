@@ -79,6 +79,11 @@ export interface FindSnapshot {
   readonly index: number;
   /** The trimmed query waiting on the debounce, or `null` when none is. */
   readonly pending: string | null;
+  /**
+   * The deliberate move that set `index`: a new number for each step and each
+   * query the URL brought, `0` while the reader types.
+   */
+  readonly walk: number;
 }
 
 /**
@@ -132,13 +137,14 @@ export function createFindController(
     options.enabled
       ? readFindQuery(options.adapter.getSearch(), options.urlKey)
       : "";
+  let walks = 0;
+  /** The part of the state a query from the URL sets. */
+  const fromLink = (query: string) =>
+    query === ""
+      ? { open: false, query, index: -1, walk: 0 }
+      : { open: true, query, index: 0, walk: ++walks };
   const first = urlQuery();
-  let snapshot: FindSnapshot = {
-    open: first !== "",
-    query: first,
-    index: first === "" ? -1 : 0,
-    pending: null,
-  };
+  let snapshot: FindSnapshot = { ...fromLink(first), pending: null };
   // The last URL value already reacted to, so a query typed while the bar is
   // closed does not read as an external URL change.
   let seenUrlQuery: string | null = first;
@@ -146,6 +152,13 @@ export function createFindController(
     FindControllerOptions,
     "adapter" | "urlKey"
   > | null = null;
+  // Queries written to an adapter that has not shown them back yet, oldest
+  // first, and what it showed before them. A router's adapter holds the search
+  // it was built with, so a write shows only once the route has changed.
+  let unanswered: {
+    readonly before: string;
+    readonly written: readonly string[];
+  } | null = null;
   const sameDestination = (
     left: Pick<FindControllerOptions, "adapter" | "urlKey">,
     right: Pick<FindControllerOptions, "adapter" | "urlKey">
@@ -169,7 +182,8 @@ export function createFindController(
       next.open === snapshot.open &&
       next.query === snapshot.query &&
       next.index === snapshot.index &&
-      next.pending === snapshot.pending
+      next.pending === snapshot.pending &&
+      next.walk === snapshot.walk
     ) {
       return;
     }
@@ -193,8 +207,11 @@ export function createFindController(
     destination: Pick<FindControllerOptions, "adapter" | "urlKey">
   ): void => {
     const trimmed = next.trim();
-    if (sameDestination(destination, options)) seenUrlQuery = trimmed;
     const { adapter, urlKey } = destination;
+    const shown = (): string => readFindQuery(adapter.getSearch(), urlKey);
+    const before = shown();
+    const current = sameDestination(destination, options);
+    if (current) seenUrlQuery = trimmed;
     const namespace = urlKey ? `${urlKey}.` : "";
     const param = `${namespace}${PARAM_FIND}`;
     adapter.setSearch(
@@ -206,6 +223,35 @@ export function createFindController(
       // passing it keeps a custom adapter from treating silence as push.
       { push: false }
     );
+    if (current && shown() === before && before !== trimmed) {
+      unanswered = {
+        before: unanswered?.before ?? before,
+        written: [...(unanswered?.written ?? []), trimmed],
+      };
+    }
+  };
+
+  /**
+   * Whether the URL's query is the reader's own typing on its way through the
+   * router: one of their writes coming back, or the value before it.
+   */
+  const isOwnWrite = (fromUrl: string): boolean => {
+    if (!unanswered) return false;
+    const { before, written } = unanswered;
+    const answered = written.lastIndexOf(fromUrl);
+    if (answered === -1 && fromUrl !== before) {
+      unanswered = null;
+      return false;
+    }
+    const rest = written.slice(answered + 1);
+    unanswered = rest.length === 0 ? null : { before: fromUrl, written: rest };
+    if (answered !== -1) seenUrlQuery = fromUrl;
+    // The same URL under the adapter the router rebuilt; what still waits is
+    // written there.
+    if (pendingDestination) {
+      pendingDestination = { adapter: options.adapter, urlKey: options.urlKey };
+    }
+    return true;
   };
 
   const flushPending = (): void => {
@@ -236,7 +282,7 @@ export function createFindController(
         flushPending();
       // A new query starts the walk again: staying on hit 9 of the last
       // search would land the reader somewhere unrelated.
-      write({ query: next, index: next.trim() === "" ? -1 : 0 });
+      write({ query: next, index: next.trim() === "" ? -1 : 0, walk: 0 });
       if (!options.enabled) return;
       // Persist while the bar is open, or when clearing (closing drops the
       // param). A closed bar that receives keystrokes must not reopen itself
@@ -266,6 +312,7 @@ export function createFindController(
       // Bindings can configure during render; URL writes belong to an effect,
       // an explicit flush, or the debounce that already owns this destination.
       if (!sameDestination(next, options)) seenUrlQuery = null;
+      if ((next.urlKey ?? "") !== (options.urlKey ?? "")) unanswered = null;
       options = { ...next };
     },
     connect() {
@@ -278,9 +325,10 @@ export function createFindController(
     },
     setQuery,
     step(by, total) {
-      write({ index: stepMatch(snapshot.index, total, by) });
+      write({ index: stepMatch(snapshot.index, total, by), walk: ++walks });
     },
     syncFromUrl() {
+      if (options.enabled && isOwnWrite(urlQuery())) return;
       if (
         pendingDestination &&
         (!options.enabled || !sameDestination(pendingDestination, options))
@@ -295,11 +343,7 @@ export function createFindController(
         return;
       }
       seenUrlQuery = fromUrl;
-      write({
-        query: fromUrl,
-        open: fromUrl !== "",
-        index: fromUrl === "" ? -1 : 0,
-      });
+      write(fromLink(fromUrl));
     },
   };
 }

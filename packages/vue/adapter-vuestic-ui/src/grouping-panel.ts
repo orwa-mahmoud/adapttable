@@ -1,37 +1,12 @@
-import { type StaticTableFeature, type TableFeature } from "@adapttable/vue";
-import {
-  extendFeature,
-  groupingPanelControlKey,
-  slotRender,
-} from "@adapttable/vue/adapter";
-import {
-  type GroupingExtras,
-  groupingPanel as bindingGroupingPanel,
-  type StaticGroupingExtras,
-} from "@adapttable/vue/features";
-import { h } from "vue";
+import { createKitGroupingPanel } from "@adapttable/vue/adapter";
 
 import { grouping } from "./grouping";
 import VuesticGroupingPanel from "./grouping/VuesticGroupingPanel.vue";
+
+/** The grouping panel with this kit's controls, and the group rows it makes. @public */
+export const groupingPanel = /* @__PURE__ */ createKitGroupingPanel(
+  (extras) => grouping([], extras),
+  VuesticGroupingPanel
+);
 export type { GroupingPanelProps } from "@adapttable/vue";
 export type { GroupingExtras } from "@adapttable/vue/features";
-export function groupingPanel(
-  initialGroupBy?: string | readonly string[],
-  extras?: StaticGroupingExtras
-): StaticTableFeature;
-export function groupingPanel<TRow>(
-  initialGroupBy?: string | readonly string[],
-  extras?: GroupingExtras<TRow>
-): TableFeature<TRow>;
-export function groupingPanel<TRow>(
-  initialGroupBy?: string | readonly string[],
-  extras: GroupingExtras<TRow> = {}
-): TableFeature<TRow> {
-  const ordinary = grouping<TRow>([], extras);
-  return extendFeature(bindingGroupingPanel<TRow>(initialGroupBy, extras), [
-    ...(ordinary.renders ?? []),
-    slotRender(groupingPanelControlKey<TRow>(), (props) =>
-      h(VuesticGroupingPanel<TRow>, { ...props })
-    ),
-  ]);
-}

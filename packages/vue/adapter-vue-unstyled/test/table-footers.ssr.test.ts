@@ -5,6 +5,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { virtualize } from "../src/virtualize";
 
 interface Row {
@@ -22,7 +23,7 @@ describe("footer server rendering", () => {
               data: [{ id: "one", amount: 0 }],
               columns: [{ key: "id" }, { key: "amount" }],
               rowKey: (row) => row.id,
-              urlSync: false,
+              features: [cards()],
               forceMobile,
               summaryRow: () => ({ id: false, amount: [true, [false, 0, ""]] }),
             }),
@@ -60,12 +61,12 @@ describe("footer server rendering", () => {
                     },
                   ],
                   rowKey: (row) => row.id,
-                  urlSync: false,
                   forceMobile,
                   summaryRow: (rows) => ({
                     amount: rows.reduce((sum, row) => sum + row.amount, 0),
                   }),
                   features: [
+                    cards(),
                     virtualize({ maxHeight: 240, virtualizeColumns: true }),
                   ],
                 },

@@ -18,14 +18,16 @@
  * Arabic is the one on the right. Sizing them as leading/trailing rather than
  * left/right is what makes a wide RTL table scroll correctly.
  */
+
 import {
   type ColumnViewport,
   columnWindowPlan,
   readColumnViewport,
 } from "@adapttable/core/binding";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import type { ColumnDef } from "../columnDef";
+import { useChangedState } from "../hooks/useChangedState";
 
 /**
  * What {@link useColumnWindow} needs.
@@ -83,47 +85,42 @@ export function useColumnWindow<TRow>(
     getScrollElement,
     overscan = 3,
   } = options;
-  const [viewport, setViewport] = useState<ColumnViewport>({
+  const [viewport, setViewport, last] = useChangedState<ColumnViewport>({
     start: 0,
     width: 0,
   });
-  // The accessor arrives fresh from the caller every render; reading it
-  // through a ref keeps the scroll listener from being torn down and
-  // reattached on every keystroke elsewhere in the table.
-  const scrollElement = useRef(getScrollElement);
-  scrollElement.current = getScrollElement;
+  const watched = useRef<WatchedBox | undefined>(undefined);
 
-  const read = useCallback(() => {
-    const element = scrollElement.current?.();
-    if (!element) return;
-    const next = readColumnViewport(element);
-    // Same numbers, same object: a fresh one every scroll event would
-    // re-render the whole table at 60fps for nothing.
-    setViewport((current) =>
-      current.start === next.start && current.width === next.width
-        ? current
-        : next
-    );
-  }, []);
+  const read = useCallback(
+    (element: HTMLElement) => {
+      const next = readColumnViewport(element);
+      // Same numbers, same object: a fresh one every scroll event would
+      // re-render the whole table at 60fps for nothing.
+      const { start, width } = last.current;
+      if (start !== next.start || width !== next.width) setViewport(next);
+    },
+    [last, setViewport]
+  );
 
+  // Every render looks for the box and keeps the listeners it has while the
+  // box is the same one: the loading view and the empty message are drawn in
+  // its place, and the rows come back in a new box.
   useEffect(() => {
-    if (!enabled) return undefined;
-    const element = scrollElement.current?.();
-    if (!element) return undefined;
-    read();
-    element.addEventListener("scroll", read, { passive: true });
-    const observer =
-      typeof ResizeObserver === "undefined"
-        ? null
-        : new ResizeObserver(() => {
-            read();
-          });
-    observer?.observe(element);
-    return () => {
-      element.removeEventListener("scroll", read);
-      observer?.disconnect();
+    const element = (enabled ? getScrollElement?.() : undefined) ?? undefined;
+    if (element === watched.current?.element) return;
+    watched.current?.stop();
+    watched.current = element && {
+      element,
+      stop: watchBox(element, () => read(element)),
     };
-  }, [enabled, read]);
+  });
+  useEffect(
+    () => () => {
+      watched.current?.stop();
+      watched.current = undefined;
+    },
+    []
+  );
 
   return useMemo(
     () =>
@@ -137,4 +134,23 @@ export function useColumnWindow<TRow>(
       }),
     [enabled, columns, widths, pinnedKeys, viewport, overscan]
   );
+}
+
+/** The scroll box the window reads, and how to stop reading it. */
+interface WatchedBox {
+  readonly element: HTMLElement;
+  readonly stop: () => void;
+}
+
+/** Read `element` now, on every scroll and on every resize. */
+function watchBox(element: HTMLElement, read: () => void): () => void {
+  read();
+  element.addEventListener("scroll", read, { passive: true });
+  const observer =
+    typeof ResizeObserver === "undefined" ? null : new ResizeObserver(read);
+  observer?.observe(element);
+  return () => {
+    element.removeEventListener("scroll", read);
+    observer?.disconnect();
+  };
 }

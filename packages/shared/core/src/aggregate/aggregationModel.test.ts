@@ -121,6 +121,29 @@ describe("what a column offers", () => {
     ).toEqual(["count"]);
   });
 
+  it("leaves out an operation it does not know, and names it", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const resolved = resolveAggregatable({
+      key: "budget",
+      aggregatable: {
+        operations: [
+          "sum",
+          "medain" as never,
+          { id: "spread", label: "", calculate: () => 0 },
+        ],
+      },
+    });
+    expect(resolved?.operations.map((operation) => operation.id)).toEqual([
+      "sum",
+    ]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('"medain"'));
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("without an id and a label")
+    );
+    warn.mockRestore();
+    resetDevWarnings();
+  });
+
   it("refuses a default the column does not offer, and says so", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const resolved = resolveAggregatable({
@@ -692,6 +715,30 @@ describe("what the table refuses", () => {
         overrides: { budget: "none" },
       })
     ).toBe("|none:budget");
+  });
+
+  it("gives one configuration one fingerprint, whatever order it is written in", () => {
+    const column = (key: string): ColumnMetadata<Row> => ({
+      key,
+      aggregatable: { default: "sum", operations: ["sum", "avg"] },
+    });
+    const columns = ["cost", "budget", "seats", "load"].map(column);
+    const key = serializeAggregationDerivedKey<Row>({
+      columns,
+      overrides: { seats: "none", load: "none", cost: "avg" },
+    });
+    expect(key).toBe(
+      serializeAggregationDerivedKey<Row>({
+        columns: [...columns].reverse(),
+        overrides: { cost: "avg", load: "none", seats: "none" },
+      })
+    );
+    expect(key).not.toBe(
+      serializeAggregationDerivedKey<Row>({
+        columns,
+        overrides: { seats: "none", cost: "avg" },
+      })
+    );
   });
 
   it("does not keep a computed key from a different dataset", () => {

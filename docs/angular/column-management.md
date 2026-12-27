@@ -14,6 +14,7 @@ import {
   type ColumnDef,
 } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/ng-zorro";
+import { urlState } from "@adapttable/ng-zorro/url-state";
 import { columnMenu } from "@adapttable/ng-zorro/column-menu";
 import { fitColumns } from "@adapttable/ng-zorro/fit-columns";
 import { resizableColumns } from "@adapttable/ng-zorro/resizable-columns";
@@ -36,7 +37,6 @@ interface Person {
       [features]="features"
       [columnLayout]="layout.layout()"
       (columnLayoutChange)="layout.onLayoutChange($event)"
-      urlKey="people"
       tableLabel="People"
     />
   `,
@@ -54,7 +54,12 @@ export class ManagedPeopleTable {
     urlKey: "people",
     defaultColumnLayout: { pinned: { name: "start" } },
   });
-  readonly features = [columnMenu(), resizableColumns(), fitColumns()];
+  readonly features = [
+    urlState({ key: "people" }),
+    columnMenu(),
+    resizableColumns(),
+    fitColumns(),
+  ];
 }
 ```
 
@@ -68,8 +73,55 @@ a complete layout and handle the real `(columnLayoutChange)` output by
 updating your signal. A controlled input that never changes will keep rendering
 the old layout.
 
+A passed layout is applied by a layout feature: `columnLayout()` from
+`/column-layout`, or `columnMenu()`, `resizableColumns()`, `fitColumns()`,
+`collapsibleColumnGroups()`, `contextMenu()` or `savedViews()`. A table with
+none of them draws its columns as they are declared, and says so
+in development.
+
+```ts
+import { Component } from "@angular/core";
+import type { ColumnDef, ColumnLayoutState } from "@adapttable/angular";
+import { AdaptDataTable } from "@adapttable/ng-zorro";
+import { columnLayout } from "@adapttable/ng-zorro/column-layout";
+
+interface Person {
+  id: string;
+  name: string;
+  email: string;
+}
+
+@Component({
+  selector: "app-fixed-layout-table",
+  imports: [AdaptDataTable],
+  template: `
+    <adapt-data-table
+      [data]="people"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [features]="features"
+      [defaultColumnLayout]="layout"
+    />
+  `,
+})
+export class FixedLayoutTable {
+  readonly people: Person[] = [
+    { id: "ada", name: "Ada", email: "ada@example.com" },
+  ];
+  readonly columns: ColumnDef<Person>[] = [{ key: "name" }, { key: "email" }];
+  readonly rowKey = (person: Person) => person.id;
+  readonly features = [columnLayout()];
+  readonly layout: Partial<ColumnLayoutState> = {
+    hidden: ["email"],
+    pinned: { name: "start" },
+  };
+}
+```
+
 ## What each feature adds
 
+- `columnLayout()` applies the hidden columns, order, pins, widths and names of a
+  passed layout and draws no control
 - `columnMenu()` exposes visibility, ordering, pinning and auto-size controls
 - `resizableColumns()` adds pointer and keyboard resize handles
 - `fitColumns()` shares available container width using the columns' flex
@@ -78,10 +130,10 @@ the old layout.
 Use corresponding paths under `@adapttable/angular-unstyled` for native
 controls. The features are independent of sorting and row selection.
 
-The menu offers renaming when you provide `[onColumnRename]` and the column
-allows it with `renameable: true`. That callback receives the stable key and
-new display name. The layout keeps the name; the key used in server queries
-and row operations stays unchanged.
+The menu offers renaming when you pass `columnMenu({ onRename })` and the
+column allows it with `renameable: true`. `onRename(key, name)` receives the
+stable key and new display name. The layout keeps the name; the key used in
+server queries and row operations stays unchanged.
 
 `lockPosition`, `lockVisibility`, `lockWidth` and `lockPin` disable the
 corresponding user changes. Use `minWidth` and `maxWidth` for pixel bounds.

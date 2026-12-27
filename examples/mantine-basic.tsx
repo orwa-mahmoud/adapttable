@@ -1,7 +1,10 @@
 import "@mantine/core/styles.css";
 
 import { DataTable } from "@adapttable/mantine";
+import { cards } from "@adapttable/mantine/cards";
 import { rowActions } from "@adapttable/mantine/row-actions";
+import { search } from "@adapttable/mantine/search";
+import { urlState } from "@adapttable/mantine/url-state";
 import { MantineProvider } from "@mantine/core";
 
 interface Person {
@@ -39,6 +42,9 @@ export function MantineBasicExample() {
         ]}
         rowKey={(r) => r.id}
         features={[
+          urlState(),
+          search(),
+          cards(),
           rowActions<Person>([
             {
               key: "edit",

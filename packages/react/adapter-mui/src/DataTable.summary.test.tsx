@@ -246,7 +246,7 @@ describe("multi-sort", () => {
     expect(nameTh).toHaveAttribute("aria-sort", "ascending");
     expect(nameTh).not.toHaveAttribute("data-sort-index");
     expect(within(nameTh).queryByText("1")).toBeNull();
-    expect(adapter.getSearch()).toContain("sortBy=name");
+    expect(adapter.getSearch()).toContain("sort=name%3A");
   });
 });
 

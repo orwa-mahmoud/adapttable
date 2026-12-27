@@ -4,7 +4,13 @@ import type {
   AgentManifest,
   AgentSession,
 } from "@adapttable/ai";
-import { type ColumnDef, type TableRuntimeView } from "@adapttable/angular";
+import {
+  type ColumnDef,
+  type FeatureMountContext,
+  type TableRuntimeView,
+} from "@adapttable/angular";
+import { Injector, PLATFORM_ID } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -12,11 +18,27 @@ import {
   mountRuntime,
   testAgent as tableAgent,
   waitFor,
-} from "./tableAgent.fixture";
+} from "./tableAgent.test-utils";
 
 /** Whether a row object carries a `name` field worth declaring a column for. */
 
 describe("tableAgent", () => {
+  it("does not start while a server renders the page", () => {
+    const attach = vi.fn();
+    const feature = tableAgent({ tableId: "one", bridge: { attach } });
+    const injector = Injector.create({
+      providers: [{ provide: PLATFORM_ID, useValue: "server" }],
+      parent: TestBed.inject(Injector),
+    });
+    const release = feature.mount?.({
+      injector,
+      feature: () => feature,
+    } as unknown as FeatureMountContext);
+    TestBed.tick();
+    expect(release).toBeUndefined();
+    expect(attach).not.toHaveBeenCalled();
+  });
+
   it("publishes a live manifest and updates when features change", async () => {
     const manifests: AgentManifest[] = [];
     const attached: AgentSession[] = [];
@@ -42,7 +64,7 @@ describe("tableAgent", () => {
           setPage,
           setLimit: vi.fn(),
           setSearch: vi.fn(),
-          setSort: vi.fn(),
+          setSortLevels: vi.fn(),
         },
       },
       frontend: true,
@@ -76,7 +98,7 @@ describe("tableAgent", () => {
           setPage,
           setLimit: vi.fn(),
           setSearch: vi.fn(),
-          setSort: vi.fn(),
+          setSortLevels: vi.fn(),
         },
       },
       frontend: true,
@@ -84,6 +106,21 @@ describe("tableAgent", () => {
     await waitFor(() =>
       expect(getByTestId("keys").textContent).toContain("view.setFilters")
     );
+  });
+
+  it("never opens an agent for a table that left before it started", async () => {
+    const attach = vi.fn();
+    const publish = vi.fn();
+    const { unmount } = mountRuntime({
+      features: [tableAgent({ tableId: "gone", bridge: { attach, publish } })],
+      view: { rows: [], getRowId: () => "1", rowLabel: () => "1" },
+      frontend: true,
+    });
+    unmount();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(attach).not.toHaveBeenCalled();
+    expect(publish).not.toHaveBeenCalled();
   });
 
   it("omits view.setFilters until an apply path exists", async () => {
@@ -127,7 +164,7 @@ describe("tableAgent", () => {
           setPage: vi.fn(),
           setLimit: vi.fn(),
           setSearch: vi.fn(),
-          setSort: vi.fn(),
+          setSortLevels: vi.fn(),
           extra: {},
           setExtras,
           clearExtras: vi.fn(),
@@ -183,7 +220,7 @@ describe("tableAgent", () => {
           setPage: vi.fn(),
           setLimit: vi.fn(),
           setSearch: vi.fn(),
-          setSort: vi.fn(),
+          setSortLevels: vi.fn(),
           extra: { team: ["Core"] },
           setExtras,
           clearExtras: vi.fn(),
@@ -233,7 +270,7 @@ describe("tableAgent", () => {
           setPage: vi.fn(),
           setLimit: vi.fn(),
           setSearch: vi.fn(),
-          setSort: vi.fn(),
+          setSortLevels: vi.fn(),
         },
       },
       frontend: true,
@@ -254,7 +291,7 @@ describe("tableAgent", () => {
           setPage: vi.fn(),
           setLimit: vi.fn(),
           setSearch: vi.fn(),
-          setSort: vi.fn(),
+          setSortLevels: vi.fn(),
         },
       },
       frontend: true,
@@ -358,7 +395,7 @@ describe("tableAgent", () => {
     const setPage = vi.fn();
     const setLimit = vi.fn();
     const setSearch = vi.fn();
-    const setSort = vi.fn();
+    const setSortLevels = vi.fn();
     const setGroupBy = vi.fn();
     let session: AgentSession | undefined;
     mountRuntime({
@@ -393,7 +430,7 @@ describe("tableAgent", () => {
           setPage,
           setLimit,
           setSearch,
-          setSort,
+          setSortLevels,
         },
       },
       frontend: true,
@@ -406,8 +443,8 @@ describe("tableAgent", () => {
       "s"
     );
     const sort = await session!.execute(
-      "view.setSort",
-      { key: "name", dir: "asc" },
+      "view.setSortLevels",
+      { levels: [{ key: "name", dir: "asc" }] },
       session!.manifest().viewRevision,
       "o"
     );
@@ -419,7 +456,7 @@ describe("tableAgent", () => {
     );
     expect(search.ok && sort.ok && page.ok).toBe(true);
     expect(setSearch).toHaveBeenCalledWith("ada");
-    expect(setSort).toHaveBeenCalledWith("name", "asc");
+    expect(setSortLevels).toHaveBeenCalledWith([{ key: "name", dir: "asc" }]);
     expect(setPage).toHaveBeenCalledWith(1);
     expect(setLimit).toHaveBeenCalledWith(25);
     expect(setGroupBy).not.toHaveBeenCalled();
@@ -482,7 +519,7 @@ describe("tableAgent", () => {
         setPage,
         setLimit: vi.fn(),
         setSearch: vi.fn(),
-        setSort: vi.fn(),
+        setSortLevels: vi.fn(),
       },
     });
     const { rerender } = mountRuntime({
@@ -1092,7 +1129,7 @@ describe("what a host may do instead of the table", () => {
           setPage: vi.fn(),
           setLimit: vi.fn(),
           setSearch: vi.fn(),
-          setSort: vi.fn(),
+          setSortLevels: vi.fn(),
         },
       },
       frontend: true,
@@ -1212,13 +1249,12 @@ describe("the view a turn is told about", () => {
           page: 3,
           limit: 25,
           search: "ada",
-          sortBy: "name",
-          sortDir: "desc",
+          sortLevels: [{ key: "name", dir: "desc" }],
           extra: { team: ["Core"] },
           setPage: vi.fn(),
           setLimit: vi.fn(),
           setSearch: vi.fn(),
-          setSort: vi.fn(),
+          setSortLevels: vi.fn(),
         },
         pinning: {
           columns: { name: "start" },
@@ -1237,8 +1273,7 @@ describe("the view a turn is told about", () => {
       page: 3,
       limit: 25,
       search: "ada",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
       filters: { team: ["Core"] },
       pinnedColumns: { name: "start" },
       pinnedRows: { top: ["1"] },
@@ -1263,7 +1298,7 @@ describe("the view a turn is told about", () => {
           setPage: vi.fn(),
           setLimit: vi.fn(),
           setSearch: vi.fn(),
-          setSort: vi.fn(),
+          setSortLevels: vi.fn(),
         },
       },
       onRead: (value) => (seen = value as typeof seen),
@@ -1272,7 +1307,7 @@ describe("the view a turn is told about", () => {
     await waitFor(() => expect(seen?.view).toBeDefined());
 
     // Nothing invented: a sort nobody set is not reported as a sort.
-    expect(seen?.view).not.toHaveProperty("sortBy");
+    expect(seen?.view).not.toHaveProperty("sortLevels");
     expect(seen?.view).not.toHaveProperty("groupBy");
     expect(seen?.view).not.toHaveProperty("pinnedColumns");
   });
@@ -1329,7 +1364,7 @@ describe("publishing the table as in-page tools", () => {
             setPage: vi.fn(),
             setLimit: vi.fn(),
             setSearch: vi.fn(),
-            setSort: vi.fn(),
+            setSortLevels: vi.fn(),
           },
         },
         frontend: true,
@@ -1380,7 +1415,7 @@ describe("publishing the table as in-page tools", () => {
             setPage: vi.fn(),
             setLimit: vi.fn(),
             setSearch: vi.fn(),
-            setSort: vi.fn(),
+            setSortLevels: vi.fn(),
           },
         },
         frontend: true,
@@ -1412,7 +1447,7 @@ describe("publishing the table as in-page tools", () => {
             setPage: vi.fn(),
             setLimit: vi.fn(),
             setSearch: vi.fn(),
-            setSort: vi.fn(),
+            setSortLevels: vi.fn(),
           },
         },
         frontend: true,

@@ -2,6 +2,7 @@ import {
   AdaptFilterTreeChrome,
   type FilterOverlaySlotProps,
   type FiltersFormSlotProps,
+  isComposingKey,
   restoreFocusSoon,
   watchClickedOpener,
 } from "@adapttable/angular/adapter";
@@ -10,6 +11,7 @@ import {
   afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   ElementRef,
   inject,
@@ -78,7 +80,9 @@ const FOCUSABLE =
 
 /**
  * The slide-in filters drawer: a backdrop that dims and blocks the page, a
- * dialog that keeps focus inside it, and Escape or the backdrop to close.
+ * dialog that keeps focus inside it, and Escape or the backdrop to close. It
+ * sets no level of its own, so a list opened from a field in it, which Taiga
+ * draws beside it, stands above it.
  *
  * @internal
  */
@@ -102,10 +106,16 @@ const FOCUSABLE =
         [attr.aria-label]="p.labels.filters"
         [attr.dir]="p.dir ?? 'ltr'"
         [attr.data-dir]="p.dir ?? 'ltr'"
-        style="position: fixed; inset-block: 0; inset-inline-end: 0; inset-inline-start: auto; margin: 0; max-height: none; max-width: none; height: 100%; z-index: 200; display:flex; flex-direction:column; overflow:hidden"
+        style="position: fixed; inset-block: 0; inset-inline-end: 0; inset-inline-start: auto; margin: 0; max-height: none; max-width: none; height: 100%; display:flex; flex-direction:column; overflow:hidden"
       >
-        <header data-taiga-part="filters-header" style="flex:none">
-          <h3 data-taiga-part="filters-title">
+        <header
+          data-taiga-part="filters-header"
+          style="flex: none; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px"
+        >
+          <h3
+            data-taiga-part="filters-title"
+            style="margin: 0; font: var(--tui-typography-body-s)"
+          >
             {{ p.labels.filters
             }}{{
               p.activeFilterCount > 0 ? " (" + p.activeFilterCount + ")" : ""
@@ -129,8 +139,12 @@ const FOCUSABLE =
         >
           <ng-container [ngTemplateOutlet]="p.filters" />
         </div>
-        <footer data-taiga-part="filters-footer" style="flex:none">
+        <footer
+          data-taiga-part="filters-footer"
+          style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px"
+        >
           <button
+            data-adapttable-part="filters-clear"
             tuiButton
             size="s"
             appearance="secondary"
@@ -142,6 +156,7 @@ const FOCUSABLE =
             {{ p.labels.clearAll }}
           </button>
           <button
+            data-adapttable-part="filters-done"
             tuiButton
             size="s"
             appearance="secondary"
@@ -179,12 +194,14 @@ export class AdaptFilterDrawer {
     }
   }
 
+  /** On its own: the props also change with every filter the reader types. */
+  private readonly open = computed(() => this.props().open);
+
   constructor() {
     inject(DestroyRef).onDestroy(() => this.openers.stop());
     afterRenderEffect((onCleanup) => {
       const panel = this.panel()?.nativeElement;
-      const { open, onClose } = this.props();
-      if (!open || !panel) return;
+      if (!this.open() || !panel) return;
       const trigger = this.openers.current(panel);
       panel.focus();
       const onKey = (event: KeyboardEvent): void => {
@@ -194,8 +211,8 @@ export class AdaptFilterDrawer {
             event.target.closest("tui-dropdown"))
         )
           return;
-        if (event.key === "Escape") {
-          onClose();
+        if (event.key === "Escape" && !isComposingKey(event)) {
+          this.props().onClose();
           return;
         }
         if (event.key === "Tab") trapTab(event, panel);

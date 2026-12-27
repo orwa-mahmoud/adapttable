@@ -672,7 +672,6 @@ describe("shadcn compact and popover header filters", () => {
         columns: [{ key: "name", header: "Name", filter: { type: "text" } }],
         rowKey: (row) => row.id,
         features: [headerFilters()],
-        urlSync: false,
         forceMobile: false,
       })
     );

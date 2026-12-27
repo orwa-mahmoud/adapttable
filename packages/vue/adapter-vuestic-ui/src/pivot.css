@@ -3,18 +3,25 @@
   flex-wrap: wrap;
   gap: 0.75rem;
 }
-.adapttable-vuestic-ui-pivot > fieldset[data-zone] {
+.adapttable-vuestic-ui-pivot [data-adapttable-part="pivot-zone"] {
   display: grid;
   gap: 0.5rem;
   min-inline-size: 0;
   margin: 0;
   padding: 0.5rem 0.75rem 0.75rem;
-  border: 1px solid var(--adapttable-vuestic-ui-border);
-  border-radius: var(--adapttable-vuestic-ui-radius);
+  border: 1px solid var(--va-background-border, #dee5f2);
+  border-radius: var(--va-block-border-radius, 0.375rem);
 }
 .adapttable-vuestic-ui-pivot [data-adapttable-part="pivot-field"] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.375rem;
+}
+/* A measure's aggregation sits on the line with its name. */
+.adapttable-vuestic-ui-pivot
+  [data-adapttable-part="pivot-field"]
+  > :not(span, button) {
+  flex: 0 1 8rem;
+  inline-size: 8rem;
 }

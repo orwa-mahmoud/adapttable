@@ -54,7 +54,6 @@ const FEATURES = [
 const EXTERNAL = [
   /^react($|\/)/,
   /^react-dom($|\/)/,
-  /^react-compiler-runtime($|\/)/,
   /^@mantine\//,
   /^@mui\//,
   /^@emotion\//,

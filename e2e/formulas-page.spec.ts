@@ -133,7 +133,7 @@ test("a text formula column sorts alphabetically from its header", async ({
 
   // The sort control is a button inside the header cell, in every kit.
   const header = table(page).locator(
-    'thead [data-column-key="shout"] button:not([data-adapttable-part])'
+    'thead [data-column-key="shout"] [data-adapttable-part="sort-button"]'
   );
   // Sorting reorders all thirty rows and re-pages, so the page changes and
   // what it shows is in order. A column whose every sort key was equal — the

@@ -1,4 +1,5 @@
 /** Shared CDK disclosure primitive owned by this neutral adapter. */
+import { isComposingKey } from "@adapttable/angular/adapter";
 import { BidiModule } from "@angular/cdk/bidi";
 import {
   CdkConnectedOverlay,
@@ -106,6 +107,13 @@ export class AdaptCdkPopover {
   close(): void {
     this.open.set(false);
   }
+  /** Close from inside the content, which takes the focus away with it. */
+  closeOntoTrigger(): void {
+    this.close();
+    this.anchor()
+      .nativeElement.querySelector<HTMLElement>('button, [role="button"]')
+      ?.focus();
+  }
   protected outside(event: MouseEvent): void {
     if (
       event.target instanceof Node &&
@@ -115,12 +123,14 @@ export class AdaptCdkPopover {
     this.close();
   }
   protected keydown(event: KeyboardEvent): void {
-    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (
+      event.key !== "Escape" ||
+      event.defaultPrevented ||
+      isComposingKey(event)
+    )
+      return;
     event.preventDefault();
     event.stopPropagation();
-    this.close();
-    this.anchor()
-      .nativeElement.querySelector<HTMLElement>('button, [role="button"]')
-      ?.focus();
+    this.closeOntoTrigger();
   }
 }

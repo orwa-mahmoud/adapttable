@@ -8,6 +8,7 @@ import {
   cellNavigation,
   type CellRange,
 } from "@adapttable/vue-unstyled/cell-navigation";
+import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
 import { editing } from "@adapttable/vue-unstyled/editing";
 import { exportCsv } from "@adapttable/vue-unstyled/export";
 import { findInTable } from "@adapttable/vue-unstyled/find-in-table";
@@ -188,6 +189,7 @@ const reorder = rowReorder<UnionRow>(
   })
 );
 const features = computed(() => [
+  columnLayout(),
   selection({
     selectedIds,
     onSelectionChange: (ids) => {
@@ -318,7 +320,6 @@ function replaceRows(): void {
         pagination-mode="infinite"
         :force-mobile="false"
         :searchable="false"
-        :url-sync="false"
         :dir="rtl ? 'rtl' : 'ltr'"
         table-label="Combined feature records"
       />

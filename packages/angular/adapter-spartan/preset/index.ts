@@ -19,6 +19,7 @@ import type {
 } from "@adapttable/angular";
 import { standardFeatureList } from "@adapttable/angular/adapter";
 import { bulkActions } from "@adapttable/spartan/bulk-actions";
+import { cards } from "@adapttable/spartan/cards";
 import { columnMenu } from "@adapttable/spartan/column-menu";
 import { densityChooser } from "@adapttable/spartan/density";
 import { exportCsv } from "@adapttable/spartan/export";
@@ -31,7 +32,12 @@ import { headerFilters } from "@adapttable/spartan/header-filters";
 import { multiSort } from "@adapttable/spartan/multi-sort";
 import { resizableColumns } from "@adapttable/spartan/resizable-columns";
 import { savedViews } from "@adapttable/spartan/saved-views";
+import { search } from "@adapttable/spartan/search";
 import { statusBar } from "@adapttable/spartan/status-bar";
+import {
+  urlState,
+  type UrlStateFeatureOptions,
+} from "@adapttable/spartan/url-state";
 
 /**
  * Options for the standard preset's configured members.
@@ -47,6 +53,11 @@ export interface StandardFeatureOptions<TRow> {
   readonly filters?: readonly FilterDef<TRow>[];
   /** Saved-view persistence and naming. */
   readonly savedViews?: SavedViewsControllerOptions;
+  /**
+   * The namespace and adapter of the view kept in the address. `false` keeps
+   * the view in memory.
+   */
+  readonly urlState?: UrlStateFeatureOptions | false;
   /** Show Find in the toolbar; keyboard Find works without it. */
   readonly findButton?: boolean;
 }
@@ -69,6 +80,10 @@ export function standardFeatures<TRow>(
     SavedViewsControllerOptions
   >(
     {
+      cards,
+      search,
+      urlState: () =>
+        urlState(options.urlState === false ? undefined : options.urlState),
       columnMenu,
       densityChooser,
       exportCsv: () => exportCsv(),
@@ -84,6 +99,6 @@ export function standardFeatures<TRow>(
       filters: (defs) => filters(defs),
       savedViews,
     },
-    options
+    { ...options, urlState: options.urlState === false ? false : undefined }
   );
 }

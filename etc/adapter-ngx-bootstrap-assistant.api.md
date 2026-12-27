@@ -7,6 +7,9 @@
 import { AdaptBootstrapApprovalAction as AdaptApprovalAction } from '@adapttable/angular/adapter';
 import { AdaptBootstrapApprovalButton as AdaptApprovalButton } from '@adapttable/angular/adapter';
 import { AdaptBootstrapApprovalList as AdaptApprovalList } from '@adapttable/angular/adapter';
+import { AdaptBootstrapAssistantBadge as AdaptAssistantBadge } from '@adapttable/angular/adapter';
+import { AdaptBootstrapAssistantPanel as AdaptAssistantPanel } from '@adapttable/angular/adapter';
+import { AdaptBootstrapAssistantWindow as AdaptAssistantWindow } from '@adapttable/angular/adapter';
 import { AdaptTableFeature } from '@adapttable/angular';
 import { BOOTSTRAP_AGENT_APPROVAL_SLOTS as AGENT_APPROVAL_SLOTS } from '@adapttable/angular/adapter';
 import { AgentApprovalProps } from '@adapttable/angular/adapter';
@@ -14,16 +17,13 @@ import { ApprovalReviewSlots } from '@adapttable/angular/adapter';
 import * as i0 from '@angular/core';
 import { InputSignal } from '@angular/core';
 import { Signal } from '@angular/core';
-import { TableAssistantBadgeProps } from '@adapttable/angular/adapter';
 import { TableAssistantButtonProps } from '@adapttable/angular/adapter';
 import { TableAssistantComposerProps } from '@adapttable/angular/adapter';
 import { TableAssistantLanguageChipProps } from '@adapttable/angular/adapter';
 import { TableAssistantMenuProps } from '@adapttable/angular/adapter';
-import { TableAssistantPanelProps } from '@adapttable/angular/adapter';
 import { TableAssistantProps } from '@adapttable/angular';
 import { TableAssistantSheetProps } from '@adapttable/angular/adapter';
 import { TableAssistantSlots } from '@adapttable/angular/adapter';
-import { TableAssistantWindowProps } from '@adapttable/angular/adapter';
 
 // @public
 export class AdaptAgentApproval {
@@ -47,21 +47,7 @@ export { AdaptApprovalButton }
 
 export { AdaptApprovalList }
 
-// @public
-export class AdaptAssistantBadge {
-    // (undocumented)
-    readonly props: InputSignal<TableAssistantBadgeProps>;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptAssistantBadge, "adapt-assistant-badge", never, {
-        "props": {
-            "alias": "props";
-            "required": true;
-            "isSignal": true;
-        };
-    }, {}, never, never, true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptAssistantBadge, never>;
-}
+export { AdaptAssistantBadge }
 
 // @public
 export class AdaptAssistantButton {
@@ -137,21 +123,7 @@ export class AdaptAssistantMenu {
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptAssistantMenu, never>;
 }
 
-// @public
-export class AdaptAssistantPanel {
-    // (undocumented)
-    readonly props: InputSignal<TableAssistantPanelProps>;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptAssistantPanel, "adapt-assistant-panel", never, {
-        "props": {
-            "alias": "props";
-            "required": true;
-            "isSignal": true;
-        };
-    }, {}, never, never, true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptAssistantPanel, never>;
-}
+export { AdaptAssistantPanel }
 
 // @public
 export class AdaptAssistantSheet {
@@ -172,21 +144,7 @@ export class AdaptAssistantSheet {
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptAssistantSheet, never>;
 }
 
-// @public
-export class AdaptAssistantWindow {
-    // (undocumented)
-    readonly props: InputSignal<TableAssistantWindowProps>;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptAssistantWindow, "adapt-assistant-window", never, {
-        "props": {
-            "alias": "props";
-            "required": true;
-            "isSignal": true;
-        };
-    }, {}, never, never, true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptAssistantWindow, never>;
-}
+export { AdaptAssistantWindow }
 
 // @public
 export class AdaptTableAssistant {

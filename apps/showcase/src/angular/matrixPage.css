@@ -112,7 +112,9 @@ adapt-showcase-matrix-page *::after {
 }
 
 .mx-ng--unstyled
-  button:not([data-adapttable-part="filters-backdrop"]):hover:not(:disabled) {
+  button:not(.seg__btn, [data-adapttable-part="filters-backdrop"]):hover:not(
+    :disabled
+  ) {
   background: var(--ng-raised);
 }
 
@@ -142,6 +144,10 @@ adapt-showcase-matrix-page *::after {
   border-bottom: 1px solid var(--ng-line);
 }
 
+.mx-ng--unstyled [data-adapttable-part="toolbar"]:empty {
+  display: none;
+}
+
 .mx-ng--unstyled [data-adapttable-part="search-field"] {
   flex: 1 1 200px;
   max-inline-size: min(520px, 100%);
@@ -168,7 +174,9 @@ adapt-showcase-matrix-page *::after {
 .mx-ng--unstyled [data-adapttable-part="chips"] {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--sp-2);
+  margin: 0;
   padding: var(--sp-2) var(--sp-3);
 }
 
@@ -176,14 +184,17 @@ adapt-showcase-matrix-page *::after {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
-  padding: 2px var(--sp-1) 2px var(--sp-2);
+  max-inline-size: 100%;
+  padding: 0 var(--sp-1) 0 var(--sp-2);
   border-radius: 999px;
   background: var(--ng-wash);
   color: var(--kit-ink);
 }
 
 .mx-ng--unstyled [data-adapttable-part="chip-remove"] {
-  min-height: 0;
+  flex: none;
+  min-inline-size: 24px;
+  min-height: 24px;
   padding: 0 var(--sp-1);
   border: 0;
   background: transparent;
@@ -248,9 +259,18 @@ adapt-showcase-matrix-page *::after {
   color: var(--ink-3);
 }
 
-.mx-ng--unstyled [data-adapttable-part="cell"] {
+.mx-ng--unstyled :is([data-adapttable-part="cell"], td) {
   padding: var(--sp-2) var(--sp-3);
   border-bottom: 1px solid var(--ng-soft);
+}
+
+.mx-ng--unstyled [data-adapttable-part="virtual-spacer"] td {
+  padding: 0;
+  border: 0;
+}
+
+.mx-ng--unstyled [data-adapttable-part="summary-cell"] {
+  font-weight: 600;
 }
 
 .mx-ng--unstyled [data-density="compact"] [data-adapttable-part="cell"] {
@@ -261,7 +281,7 @@ adapt-showcase-matrix-page *::after {
   background: var(--ng-row-surface, var(--ng-surface));
 }
 
-.mx-ng--unstyled [data-adapttable-part="column-menu-pin"][aria-pressed="true"] {
+.mx-ng--unstyled [data-adapttable-part="column-menu-pin"][data-active] {
   border-color: var(--ng-accent);
   background: var(--ng-accent);
   color: var(--ng-surface);
@@ -275,18 +295,6 @@ adapt-showcase-matrix-page *::after {
 .mx-ng--unstyled [data-adapttable-part="row"][aria-selected="true"] {
   --ng-row-surface: var(--ng-wash);
   background: var(--ng-wash);
-}
-
-.mx-ng--unstyled [data-adapttable-part="row"][data-dragging] {
-  opacity: 0.55;
-}
-
-.mx-ng--unstyled [data-adapttable-part="row"][data-drop="before"] {
-  box-shadow: inset 0 2px 0 var(--ng-accent);
-}
-
-.mx-ng--unstyled [data-adapttable-part="row"][data-drop="after"] {
-  box-shadow: inset 0 -2px 0 var(--ng-accent);
 }
 
 .mx-ng--unstyled [data-adapttable-part="row-reorder-handle"] {
@@ -322,19 +330,58 @@ adapt-showcase-matrix-page *::after {
   color: var(--ink-2);
 }
 
+.mx-ng--unstyled [data-adapttable-part="error"] {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+}
+
+.mx-ng--unstyled [data-adapttable-part="error"] > p {
+  margin: 0;
+}
+
 /* Overlays: the filters popover and drawer, and the menus. */
 .mx-ng--unstyled
   :is(
     [data-adapttable-part="filters-popover"],
     [data-adapttable-part="filters-panel"],
     [data-adapttable-part="column-menu-panel"],
-    [data-adapttable-part="views-panel"]
+    [data-adapttable-part="views-panel"],
+    [data-adapttable-part="context-menu"],
+    [data-adapttable-part="filter-header-cell"][popover]
   ) {
   border: 1px solid var(--ng-line);
   border-radius: var(--r-md);
   background: var(--ng-surface);
   box-shadow: var(--shadow-lift);
   color: var(--ink);
+}
+
+/* The row menu: a column of quiet entries beside its trigger. */
+.mx-ng--unstyled [data-adapttable-part="row-actions-trigger"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.mx-ng--unstyled [data-adapttable-part="row-actions-list"] {
+  min-width: 160px;
+  padding: var(--sp-1);
+  border: 1px solid var(--ng-line);
+  border-radius: var(--r-md);
+  background: var(--ng-surface);
+  box-shadow: var(--shadow-lift);
+  color: var(--ink);
+}
+
+.mx-ng--unstyled [data-adapttable-part="row-actions-list"] > button {
+  border-color: transparent;
+  text-align: start;
 }
 
 .mx-ng--unstyled [data-adapttable-part="filters-backdrop"] {
@@ -443,7 +490,8 @@ adapt-showcase-matrix-page *::after {
 }
 
 /* Mobile cards. */
-.mx-ng--unstyled [data-adapttable-part="cards"] {
+.mx-ng--unstyled
+  :is([data-adapttable-part="cards"], [data-adapttable-part="loading-cards"]) {
   display: grid;
   gap: var(--sp-3);
   margin: 0;
@@ -476,18 +524,6 @@ adapt-showcase-matrix-page *::after {
   min-width: 0;
   font-weight: 500;
   text-align: start;
-}
-
-/* The phone-width frame the mobile-cards page renders into. */
-.mx-ng .mx-phone {
-  max-width: 390px;
-  margin-inline: auto;
-}
-
-/* The line under a table where the page says what the host received. */
-.mx-ng [data-demo-log] {
-  margin-top: var(--sp-3);
-  color: var(--ink-2);
 }
 
 /* The pivot uses the native kit's fieldsets and keeps each zone on a phone. */
@@ -536,30 +572,6 @@ adapt-showcase-matrix-page *::after {
 .mx-ng .hint-row {
   align-items: center;
   gap: var(--sp-2) var(--sp-3);
-}
-.mx-ng .hint-row > .seg__btn {
-  min-height: 32px;
-  border: 1px solid var(--page-border);
-  border-radius: var(--r-sm);
-  background: var(--page-surface);
-  color: var(--ink);
-  padding: 0.375rem 0.625rem;
-  font: inherit;
-  font-size: var(--fs-small);
-  cursor: pointer;
-}
-.mx-ng .hint-row > .seg__btn[aria-pressed="true"] {
-  border-color: var(--kit);
-  background: var(--kit-wash);
-  box-shadow: inset 0 0 0 1px var(--kit);
-}
-.mx-ng .hint-row > .seg__btn:focus-visible {
-  outline: 2px solid var(--kit);
-  outline-offset: 2px;
-}
-.mx-ng .hint-row > .seg__btn:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 /* Page presentation controls live outside each adapter's table and toolbar. */

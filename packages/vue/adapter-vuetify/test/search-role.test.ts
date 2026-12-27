@@ -5,6 +5,7 @@ import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
 import { DataTable } from "../src";
 import VuetifyInput from "../src/controls/VuetifyInput.vue";
+import { search } from "../src/search";
 
 const cleanups: (() => void)[] = [];
 function kit() {
@@ -95,9 +96,9 @@ it.each(["Search", "بحث"])(
           h(DataTable<{ id: string; name: string }>, {
             data: [{ id: "ada", name: "Ada" }],
             columns: [{ key: "name", header: "Name" }],
+            features: [search()],
             rowKey: (row) => row.id,
             labels: { search: label },
-            urlSync: false,
             forceMobile: false,
           }),
       }).use(kit())
@@ -108,3 +109,31 @@ it.each(["Search", "بحث"])(
     expect(input.getAttribute("aria-label")).toBe(label);
   }
 );
+it("draws the search icon in the text field's own prepend-inner slot", async () => {
+  const host = mount(() =>
+    h(DataTable<{ id: string; name: string }>, {
+      data: [{ id: "ada", name: "Ada" }],
+      columns: [{ key: "name", header: "Name" }],
+      features: [search()],
+      rowKey: (row) => row.id,
+      forceMobile: false,
+      classNames: { searchWrapper: "host-search", searchIcon: "host-icon" },
+    })
+  );
+  await nextTick();
+  const wrapper = host.querySelector('[data-adapttable-part="search-field"]');
+  const icon = host.querySelector('[data-adapttable-part="search-icon"]');
+  expect(wrapper?.classList.contains("host-search")).toBe(true);
+  expect(icon?.classList.contains("v-icon")).toBe(true);
+  expect(icon?.classList.contains("host-icon")).toBe(true);
+  expect(icon?.getAttribute("aria-hidden")).toBe("true");
+  expect(
+    icon?.parentElement?.classList.contains("v-field__prepend-inner")
+  ).toBe(true);
+  expect(wrapper?.contains(icon ?? null)).toBe(true);
+  expect(
+    searchbox(host)
+      .closest(".v-field")
+      ?.contains(icon ?? null)
+  ).toBe(true);
+});

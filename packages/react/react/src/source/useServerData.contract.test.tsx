@@ -65,8 +65,6 @@ describe("the query a server receives", () => {
       "limit",
       "page",
       "search",
-      "sortBy",
-      "sortDir",
       "sortLevels",
     ]);
   });

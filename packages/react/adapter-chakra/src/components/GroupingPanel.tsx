@@ -195,8 +195,8 @@ const slots: GroupingPanelSlots = {
   AggregationItem: ({ label, readOnly, readOnlyLabel, children, ...rest }) => (
     <HStack
       gap={1}
-      pl={3}
-      pr={1}
+      ps={3}
+      pe={1}
       minH="36px"
       borderRadius="full"
       bg="bg.muted"

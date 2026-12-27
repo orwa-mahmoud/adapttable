@@ -108,7 +108,7 @@ export function People() {
 ## How it works
 
 - `columnMenu()` renders the built-in Columns menu: a search box, bulk show/hide/unpin, a visibility toggle per column, drag- or arrow-key reorder on each row's grip, a pin control, a per-column submenu (sort, pin, hide, auto-size, filter, rename, reset one), auto-size-all, and reset-all. Hiding a column never reorders the rest. `lockPosition` / `lockVisibility` / `lockWidth` / `lockPin` on a `ColumnDef` gray out the matching controls.
-- Set `renameable: true` on a column and provide `onColumnRename(key, name)` to offer **Rename column**. The kit-native inline form keeps a visible label, trims on save, rejects a blank name, commits with Enter, cancels with Escape, restores focus, and announces the completed rename to screen readers. The key never changes.
+- Set `renameable: true` on a column and compose `columnMenu({ onRename })` to offer **Rename column**; `onRename(key, name)` receives the stable key and the new name. The kit-native inline form keeps a visible label, trims on save, rejects a blank name, commits with Enter, cancels with Escape, restores focus, and announces the completed rename to screen readers. The key never changes.
 - Semantic-table adapters also put a small, named rename control beside the
   header caption for a direct path. Ant Design keeps the menu path because its
   native sorted title and sticky header clone own that hit target; keyboard
@@ -118,6 +118,7 @@ export function People() {
 - `resizableColumns()` adds a handle to every header: drag it, or focus it and press ←/→ (16 px per step, 60 px minimum). Direction-aware, so it widens the right way in RTL.
 - The row-actions column is first-class under the reserved key `"actions"` (`ACTIONS_COLUMN_KEY`): the menu lists it with a visibility toggle and an end-pin toggle — `hidden: ["actions"]` hides it, `pinned: { actions: "end" }` pins it to the end on its own, no data-column pin required. It never reorders or resizes; it always trails.
 - The layout state is `{ hidden, order, pinned, widths, names?, collapsedGroups? }` (`ColumnLayoutState`), keyed by column key. Uncontrolled by default; seed it with `defaultColumnLayout`, or own it with `columnLayout` + `onColumnLayoutChange` — the same controlled/uncontrolled split as a form input. `names` and `collapsedGroups` are omitted when they carry no override.
+- A passed layout is applied by a layout feature. `columnLayout()` applies all of it — hidden columns, order, pins, widths, names and collapsed groups — and draws no control; `columnMenu()`, `resizableColumns()`, `fitColumns()`, `collapsibleColumnGroups()`, `contextMenu()` and `savedViews()` apply it too. A table with none of them draws its columns as they are declared, and says so in development.
 - Two ready-made persistence hooks feed the controlled mode: `useColumnLayoutUrlState({ urlKey })` keeps the layout in the query string (`colHide` / `colPin` / `colOrder` / `colW` / `colName` / `colGroupCollapse` — shareable links and Saved Views), and `useColumnLayoutStorageState({ storageKey })` keeps it in localStorage (user preference).
 
 ## Options
@@ -127,6 +128,7 @@ export function People() {
 | `columnMenu()`                                              | —                                     | off     | Factory from `@adapttable/<kit>/column-menu`; composes the Columns menu (show/hide, pin, reorder).                              |
 | `resizableColumns()`                                        | —                                     | off     | Factory from `@adapttable/<kit>/resizable-columns`; drag/keyboard column-resize handles.                                        |
 | `fitColumns()`                                              | —                                     | off     | Factory from `@adapttable/<kit>/fit-columns`; columns share the container width.                                                |
+| `columnLayout()`                                            | —                                     | off     | Factory from `@adapttable/<kit>/column-layout`; applies a passed layout and draws no control.                                   |
 | `columnGroups()`                                            | —                                     | off     | Factory from `@adapttable/<kit>/column-groups`; grouped columns draw spanning headers. See [column groups](./column-groups.md). |
 | `collapsibleColumnGroups()`                                 | —                                     | off     | Factory from `@adapttable/<kit>/column-groups`; spanning headers that collapse. See [column groups](./column-groups.md).        |
 | `columnSelectionCheckbox()`                                 | —                                     | off     | Factory from `@adapttable/<kit>/column-selection`; a checkbox in each header selects that column. Needs `cellNavigation()`.     |

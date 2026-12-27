@@ -32,13 +32,13 @@ import {
 import { TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 
-import { declareFeatureOptions } from "../../angular/test/kit/declareFeatureOptions";
-import { filtersTests } from "../../angular/test/kit/suites/filters";
-import { kit } from "../testing/kit";
 import {
   fixtureOverlayProviders,
   focusTrapAnchor,
-} from "../testing/overlayFixture";
+} from "../../adapter-angular-cdk/testing/overlayFixture";
+import { declareFeatureOptions } from "../../angular/test/kit/declareFeatureOptions";
+import { filtersTests } from "../../angular/test/kit/suites/filters";
+import { kit } from "../testing/kit";
 import { AdaptAutoFilterForm } from "./components/autoFilterForm";
 import { AdaptFilterPopover } from "./components/filterPopover";
 import { AdaptDataTable } from "./dataTable";
@@ -132,7 +132,6 @@ const DEFS: FilterDef<Person>[] = [
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [searchable]="searchable()"
       [dir]="dir()"
@@ -240,6 +239,8 @@ describe("the Angular Aria Angular filters", () => {
     expect(part("filters-popover")).toBeNull();
     expect(document.activeElement).toBe(button);
     await openFilters();
+    // A press outside takes the focus out of the panel before it clicks.
+    (document.activeElement as HTMLElement).blur();
     document.body.click();
     await settle();
     expect(part("filters-popover")).toBeNull();
@@ -390,7 +391,9 @@ describe("the Angular Aria Angular filters", () => {
     await openFilters();
     await type(part("filter-select", field("City")), "Amman");
     expect(ids()).toEqual(["2"]);
-    parts<HTMLButtonElement>("chip-remove")[0]!.click();
+    const remove = parts<HTMLButtonElement>("chip-remove")[0]!;
+    remove.focus();
+    remove.click();
     await settle();
     expect(ids()).toEqual(["1", "2", "3"]);
     // The chip sits outside the popover, so removing one closed it.

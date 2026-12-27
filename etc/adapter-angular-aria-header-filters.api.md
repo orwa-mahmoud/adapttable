@@ -4,166 +4,27 @@
 
 ```ts
 
+import { AdaptFilterHeaderControlModel } from '@adapttable/angular/adapter';
+import { AdaptFilterHeaderRowModel } from '@adapttable/angular/adapter';
 import { AdaptTableFeature } from '@adapttable/angular';
-import { FilterDef } from '@adapttable/angular';
-import { FilterFormSource } from '@adapttable/angular';
-import { FilterHeaderClassNames } from '@adapttable/angular/adapter';
 import { FilterHeaderSlots } from '@adapttable/angular/adapter';
-import { FilterTypeRegistry } from '@adapttable/angular';
 import { HeaderFilterOptions } from '@adapttable/angular/adapter';
 import * as i0 from '@angular/core';
-import { InputSignal } from '@angular/core';
-import { TableLabels } from '@adapttable/angular';
 
 // @public
-export class AdaptFilterHeaderControl<TRow> {
-    readonly className: InputSignal<string | undefined>;
-    readonly def: InputSignal<FilterDef<TRow>>;
-    readonly labels: InputSignal<Required<TableLabels>>;
-    readonly registry: InputSignal<FilterTypeRegistry | undefined>;
+export class AdaptFilterHeaderControl<TRow> extends AdaptFilterHeaderControlModel<TRow> {
     protected readonly slots: FilterHeaderSlots;
-    readonly source: InputSignal<FilterFormSource<TRow>>;
     // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptFilterHeaderControl<any>, "adapt-filter-header-control", never, {
-        "def": {
-            "alias": "def";
-            "required": true;
-            "isSignal": true;
-        };
-        "source": {
-            "alias": "source";
-            "required": true;
-            "isSignal": true;
-        };
-        "labels": {
-            "alias": "labels";
-            "required": true;
-            "isSignal": true;
-        };
-        "className": {
-            "alias": "className";
-            "required": false;
-            "isSignal": true;
-        };
-        "registry": {
-            "alias": "registry";
-            "required": false;
-            "isSignal": true;
-        };
-    }, {}, never, never, true, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptFilterHeaderControl<any>, "adapt-filter-header-control", never, {}, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptFilterHeaderControl<any>, never>;
 }
 
 // @public
-export class AdaptFilterHeaderRow<TRow> {
-    readonly cellStyle: InputSignal<((column: {
-    readonly key: string;
-    }) => Readonly<Record<string, string>> | undefined) | undefined>;
-    readonly classNames: InputSignal<FilterHeaderClassNames | undefined>;
-    readonly columns: InputSignal<readonly {
-    readonly key: string;
-    }[]>;
-    readonly columnSpacers: InputSignal<    {
-    readonly start: number;
-    readonly end: number;
-    } | undefined>;
-    readonly defs: InputSignal<readonly FilterDef<TRow>[]>;
-    readonly enabled: InputSignal<boolean>;
-    readonly expandable: InputSignal<boolean>;
-    readonly labels: InputSignal<Required<TableLabels>>;
-    readonly padStyle: InputSignal<Readonly<Record<string, string>> | undefined>;
-    readonly pinSide: InputSignal<((key: string) => "start" | "end" | undefined) | undefined>;
-    readonly registry: InputSignal<FilterTypeRegistry | undefined>;
-    readonly selection: InputSignal<boolean>;
-    readonly showActions: InputSignal<boolean>;
-    readonly showReorder: InputSignal<boolean>;
+export class AdaptFilterHeaderRow<TRow> extends AdaptFilterHeaderRowModel<TRow> {
     protected readonly slots: FilterHeaderSlots;
-    readonly source: InputSignal<FilterFormSource<TRow>>;
-    readonly stickyAttr: InputSignal<true | undefined>;
     // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptFilterHeaderRow<any>, "adapt-filter-header-row", never, {
-        "enabled": {
-            "alias": "enabled";
-            "required": false;
-            "isSignal": true;
-        };
-        "columns": {
-            "alias": "columns";
-            "required": true;
-            "isSignal": true;
-        };
-        "defs": {
-            "alias": "defs";
-            "required": true;
-            "isSignal": true;
-        };
-        "source": {
-            "alias": "source";
-            "required": true;
-            "isSignal": true;
-        };
-        "labels": {
-            "alias": "labels";
-            "required": true;
-            "isSignal": true;
-        };
-        "registry": {
-            "alias": "registry";
-            "required": false;
-            "isSignal": true;
-        };
-        "expandable": {
-            "alias": "expandable";
-            "required": false;
-            "isSignal": true;
-        };
-        "showReorder": {
-            "alias": "showReorder";
-            "required": false;
-            "isSignal": true;
-        };
-        "selection": {
-            "alias": "selection";
-            "required": false;
-            "isSignal": true;
-        };
-        "showActions": {
-            "alias": "showActions";
-            "required": false;
-            "isSignal": true;
-        };
-        "columnSpacers": {
-            "alias": "columnSpacers";
-            "required": false;
-            "isSignal": true;
-        };
-        "cellStyle": {
-            "alias": "cellStyle";
-            "required": false;
-            "isSignal": true;
-        };
-        "pinSide": {
-            "alias": "pinSide";
-            "required": false;
-            "isSignal": true;
-        };
-        "padStyle": {
-            "alias": "padStyle";
-            "required": false;
-            "isSignal": true;
-        };
-        "stickyAttr": {
-            "alias": "stickyAttr";
-            "required": false;
-            "isSignal": true;
-        };
-        "classNames": {
-            "alias": "classNames";
-            "required": false;
-            "isSignal": true;
-        };
-    }, {}, never, never, true, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptFilterHeaderRow<any>, "adapt-filter-header-row, thead[adaptFilterHeaderRow]", never, {}, {}, never, ["*"], true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptFilterHeaderRow<any>, never>;
 }

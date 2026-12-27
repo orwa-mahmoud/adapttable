@@ -95,7 +95,7 @@ export interface TableUrlState extends Pick<
   TableViewStore,
   | "setPage"
   | "setLimit"
-  | "setSort"
+  | "setSortLevels"
   | "setGroupBy"
   | "initializeGroupBy"
   | "setGroupAggregateOverrides"

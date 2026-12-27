@@ -8,6 +8,7 @@
  * {@link editing}, {@link rowEditing} and {@link batchEditing} all fill
  * the same slot; apply() sets the channel each one owns.
  */
+
 import {
   type EditableColumnLike,
   type EditConflictState,
@@ -18,12 +19,14 @@ import {
   coreDirtyIndicators,
   coreEditing,
   coreRowEditing,
+  openEditorFromCell,
+  renderedRowsOf,
 } from "@adapttable/core/binding";
 import {
   dirtyMarkerView,
   resolveEditingArming,
 } from "@adapttable/core/editing";
-import { type ReactNode, useEffect, useMemo, useRef } from "react";
+import { type ReactNode, useEffect, useMemo } from "react";
 
 import type { BatchEditingState, BatchRowEdit } from "../editing/batchEditing";
 import { useDirtyCells } from "../editing/dirtyCells";
@@ -34,6 +37,7 @@ import type { RowEditingState } from "../editing/rowEditing";
 import { useCellSaveState } from "../editing/saveState";
 import { useCellEditing } from "../editing/useCellEditing";
 import { useEditValidation } from "../editing/validation";
+import { useLatest } from "../hooks/useLatest";
 import type {
   ComposedTableProps,
   DirtyEdits,
@@ -43,6 +47,7 @@ import { BATCH_EDIT_BAR_RENDER } from "./barRegions";
 import { BATCH_EDITING_RENDERS } from "./batchEditingStage";
 import { BATCH_EDITING_STAGE, ROW_EDITING_STAGE } from "./editingStageKeys";
 import { featureHostOf } from "./featureHost";
+import { FEATURE_NOTICES_RENDER } from "./featureNotices";
 import { FeatureStateScope, useFeatureState } from "./featureState";
 import { FeatureSlot, slotRender, useFeatureSlotFilled } from "./providers";
 import { ROW_EDITING_RENDERS } from "./rowEditingStage";
@@ -51,8 +56,26 @@ import {
   type ChromeExtraSlotProps,
   EDITING_LIVE,
 } from "./slotKeys";
-import { EDITING_STATE, GROUPING_STATE, type GroupingState } from "./stateKeys";
-import type { StaticTableFeature, TableFeature } from "./tableFeature";
+import {
+  EDITING_STATE,
+  GROUPING_STATE,
+  type GroupingState,
+  TREE_STATE,
+  type TreeState,
+} from "./stateKeys";
+import type {
+  NoCall,
+  RowTypedFeature,
+  StaticTableFeature,
+  TableFeature,
+} from "./tableFeature";
+
+/** The dirty marks the cells draw, kept while neither input changes. */
+function useDirtyMarkers(
+  ...[tracked, markers]: Parameters<typeof dirtyMarkerView>
+): ReturnType<typeof dirtyMarkerView> {
+  return useMemo(() => dirtyMarkerView(tracked, markers), [tracked, markers]);
+}
 
 /**
  * Hand the host the unsaved-edit state on mount and whenever a mark moves.
@@ -68,14 +91,13 @@ function useReportDirty(
     readonly confirmAll: () => void;
   }
 ): void {
-  const report = useRef(onDirtyChange);
-  report.current = onDirtyChange;
+  const report = useLatest(onDirtyChange);
   const { count, signature, confirm, confirmRow, confirmAll } = dirty;
   const wired = onDirtyChange !== undefined;
   useEffect(() => {
     if (!wired) return;
     report.current?.({ count, confirm, confirmRow, confirmAll });
-  }, [wired, count, signature, confirm, confirmRow, confirmAll]);
+  }, [wired, count, signature, confirm, confirmRow, confirmAll, report]);
 }
 
 /** The shared editing pieces the units' state joins into one bundle. */
@@ -107,7 +129,10 @@ function EditingAssembly<TRow>({
   rowEditing,
   batch,
 }: Readonly<EditingAssemblyProps<TRow>>): ReactNode {
-  const onCellEdit = props.onCellEdit;
+  // The props are new whenever the table draws; what the cells read of them is
+  // not.
+  const { onCellEdit, rowEditIcons, editActivation } = props;
+  const featureHost = featureHostOf(props);
   const editing = useMemo(
     () =>
       armed
@@ -118,7 +143,7 @@ function EditingAssembly<TRow>({
             saving,
             dirty,
             rowEditing,
-            rowEditIcons: props.rowEditIcons,
+            rowEditIcons,
             batch,
             lifecycle,
             conflict,
@@ -128,8 +153,8 @@ function EditingAssembly<TRow>({
               takeTheirs: chrome.table.labels.takeTheirs,
               theirsValue: chrome.table.labels.theirsValue,
             },
-            featureHost: featureHostOf(props),
-            activation: props.editActivation,
+            featureHost,
+            activation: editActivation,
           }
         : undefined,
     [
@@ -147,9 +172,17 @@ function EditingAssembly<TRow>({
       chrome.table.labels.keepMine,
       chrome.table.labels.takeTheirs,
       chrome.table.labels.theirsValue,
-      props,
+      rowEditIcons,
+      featureHost,
+      editActivation,
     ]
   );
+
+  const { rootRef } = chrome;
+  useEffect(() => {
+    const root = rootRef.current;
+    return armed && root ? openEditorFromCell(root, editActivation) : undefined;
+  }, [armed, editActivation, rootRef]);
 
   const rowKey = props.rowKey;
   useEffect(() => {
@@ -226,21 +259,16 @@ function LiveEditing<TRow>({
   const tracked = useDirtyCells({ enabled: armed.trackDirty });
   useReportDirty(props.onDirtyChange, tracked);
   const markers = armed.dirtyMarkers;
-  const dirty = useMemo(
-    () => dirtyMarkerView(tracked, markers),
-    [tracked, markers]
-  );
+  const dirty = useDirtyMarkers(tracked, markers);
 
   const grouping = useFeatureState(GROUPING_STATE) as
     GroupingState<TRow> | undefined;
-  const editingRows = useMemo(() => {
-    if (!grouping) return chrome.source.rows;
-    const leaves: TRow[] = [];
-    for (const entry of grouping.entries) {
-      if (entry.kind === "row") leaves.push(entry.row);
-    }
-    return leaves;
-  }, [grouping, chrome.source.rows]);
+  const tree = useFeatureState(TREE_STATE) as TreeState<TRow> | undefined;
+  const { source } = chrome;
+  const editingRows = useMemo(
+    () => renderedRowsOf({ source, grouping, tree }),
+    [source, grouping, tree]
+  );
 
   // Row and batch editing run their own stages when composed; a table with
   // only cell editing renders neither.
@@ -251,6 +279,7 @@ function LiveEditing<TRow>({
     columns: chrome.allColumns as readonly EditableColumnLike<unknown>[],
     lifecycle: lifecycle as EditLifecycle<unknown>,
     conflict: conflict,
+    dirty: tracked,
     rows: editingRows,
   };
   const assemble = (
@@ -312,10 +341,16 @@ export type EditingOptions<TRow> = CoreEditingOptions<TRow> & {
   readonly editHistory?: boolean | EditHistoryOptions;
 };
 
-const editingRender = slotRender<ChromeExtraDraw>(EDITING_LIVE, (props) => (
-  <LiveEditing {...props} />
-));
+/** The editing stage, and the notice of columns no editor can write. */
+const EDITING_RENDERS = [
+  /* @__PURE__ */ slotRender<ChromeExtraDraw>(EDITING_LIVE, (props) => (
+    <LiveEditing {...props} />
+  )),
+  FEATURE_NOTICES_RENDER,
+];
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function editing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Edit a single cell in place.
  *
@@ -324,13 +359,19 @@ const editingRender = slotRender<ChromeExtraDraw>(EDITING_LIVE, (props) => (
 export function editing<TRow>(
   onCellEdit: (row: TRow, key: string, nextValue: unknown) => unknown,
   extras?: EditingOptions<TRow>
+): TableFeature<TRow>;
+export function editing<TRow>(
+  onCellEdit: (row: TRow, key: string, nextValue: unknown) => unknown,
+  extras?: EditingOptions<TRow>
 ): TableFeature<TRow> {
   return {
     ...coreEditing(onCellEdit, extras),
-    renders: [editingRender],
+    renders: EDITING_RENDERS,
   };
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function rowEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Edit a whole row at once, saved or cancelled together.
  *
@@ -339,13 +380,19 @@ export function editing<TRow>(
 export function rowEditing<TRow>(
   onRowEdit: (row: TRow, patch: Readonly<Record<string, unknown>>) => unknown,
   extras?: EditingOptions<TRow>
+): TableFeature<TRow>;
+export function rowEditing<TRow>(
+  onRowEdit: (row: TRow, patch: Readonly<Record<string, unknown>>) => unknown,
+  extras?: EditingOptions<TRow>
 ): TableFeature<TRow> {
   return {
     ...coreRowEditing(onRowEdit, extras),
-    renders: [editingRender, ...ROW_EDITING_RENDERS],
+    renders: [...EDITING_RENDERS, ...ROW_EDITING_RENDERS],
   };
 }
 
+/** The row is the table's own when the feature is written inside it. @public */
+export function batchEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /**
  * Collect edits and save them in one batch.
  *
@@ -354,10 +401,18 @@ export function rowEditing<TRow>(
 export function batchEditing<TRow>(
   onBatchEdit: (edits: readonly BatchRowEdit<TRow>[]) => unknown,
   extras?: EditingOptions<TRow>
+): TableFeature<TRow>;
+export function batchEditing<TRow>(
+  onBatchEdit: (edits: readonly BatchRowEdit<TRow>[]) => unknown,
+  extras?: EditingOptions<TRow>
 ): TableFeature<TRow> {
   return {
     ...coreBatchEditing(onBatchEdit, extras),
-    renders: [editingRender, ...BATCH_EDITING_RENDERS, BATCH_EDIT_BAR_RENDER],
+    renders: [
+      ...EDITING_RENDERS,
+      ...BATCH_EDITING_RENDERS,
+      BATCH_EDIT_BAR_RENDER,
+    ],
   };
 }
 

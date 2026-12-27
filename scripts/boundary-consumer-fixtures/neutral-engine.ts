@@ -25,10 +25,13 @@ const engine = createTableEngine<Row>({
 });
 
 engine.dispatch({ type: "setSearch", search: "Ada" });
-engine.dispatch({ type: "setSort", key: "name", dir: "asc" });
+engine.dispatch({
+  type: "setSortLevels",
+  levels: [{ key: "name", dir: "asc" }],
+});
 engine.dispatch({ type: "setPage", page: 1 });
 
 const snapshot = engine.snapshot();
 export const rowCount = engine.rows("page").length;
 export const search = snapshot.search;
-export const sortKey = snapshot.sortBy ?? null;
+export const sortKey = snapshot.sortLevels[0]?.key ?? null;

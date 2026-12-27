@@ -7,17 +7,17 @@ import {
   type MaybeSignalOptional,
   readMaybe,
 } from "@adapttable/angular";
-import {
-  applyRowPatches,
-  type RowPatch,
-  type RowPatchStreamReconnect,
-  type RowPatchStreamStatus,
-  type StreamSocket,
+import type {
+  RowPatch,
+  RowPatchStreamReconnect,
+  RowPatchStreamStatus,
+  StreamSocket,
 } from "@adapttable/core";
 import {
   openRowPatchStream,
   parseRowPatchFrame,
-  STREAMED_ROW_PATCHES,
+  type RowPatchUpdater,
+  rowPatchUpdater,
 } from "@adapttable/core/stream";
 import {
   assertInInjectionContext,
@@ -51,9 +51,7 @@ export interface RowPatchStreamOptions<TRow> {
    * Called with an updater for each frame that carries patches — hand it
    * straight to a signal: `onPatch: (update) => rows.update(update)`.
    */
-  readonly onPatch: (
-    update: (rows: readonly TRow[]) => readonly TRow[]
-  ) => void;
+  readonly onPatch: (update: RowPatchUpdater<TRow>) => void;
   /** Turn a frame into patches. Defaults to the JSON row-patch format. */
   readonly parse?: (frame: string) => readonly RowPatch<TRow>[];
   /** Whether the stream is open at all. Defaults to `true`. */
@@ -111,9 +109,7 @@ export function injectRowPatchStream<TRow>(
     const parse = options.parse ?? parseRowPatchFrame<TRow>;
     const patches = parse(frame);
     if (patches.length === 0) return;
-    options.onPatch((rows) =>
-      applyRowPatches(rows, patches, options.getRowId, STREAMED_ROW_PATCHES)
-    );
+    options.onPatch(rowPatchUpdater(patches, options.getRowId));
     options.onPatches?.(patches);
   };
 

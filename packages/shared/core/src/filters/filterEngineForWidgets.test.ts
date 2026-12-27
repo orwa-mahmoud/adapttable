@@ -11,6 +11,8 @@ import {
   FILTER_ENGINE_IMPL,
   filterEngineForDeclared,
   filterEngineForWidgets,
+  type FilterRules,
+  filterRulesForDeclared,
 } from "./filterEngine";
 import type { FilterTypeSpec } from "./filterRegistry";
 
@@ -25,7 +27,7 @@ const rows: Row[] = [
 const columns: ColumnMetadata<Row>[] = [{ key: "name" }, { key: "age" }];
 
 function runtime(
-  engine: typeof FILTER_ENGINE_IMPL,
+  engine: FilterRules,
   defs: FilterDef<Row>[],
   filterTypes?: FilterTypeSpec[]
 ) {
@@ -98,15 +100,15 @@ describe("filterEngineForWidgets", () => {
   });
 });
 
-describe("filterEngineForDeclared", () => {
+describe.each([
+  ["filterEngineForDeclared", filterEngineForDeclared],
+  ["filterRulesForDeclared", filterRulesForDeclared],
+])("%s", (_name, declared) => {
   const textWidget = { kinds: ["text" as const] };
 
   it("holds only the declared specs and ignores specs carried on the widget", () => {
     const widgetWithSpecs = { ...textWidget, specs: rangeFilterSpecs() };
-    const engine = filterEngineForDeclared(
-      [widgetWithSpecs],
-      textFilterSpecs()
-    );
+    const engine = declared([widgetWithSpecs], textFilterSpecs());
     const built = runtime(engine, [{ key: "name", type: "text" }]);
     expect(built.registry.types()).toEqual(["text"]);
     expect(rows.filter((row) => built.filterFn(row, { name: "gra" }))).toEqual([
@@ -115,9 +117,9 @@ describe("filterEngineForDeclared", () => {
   });
 
   it("throws when a declared spec has no widget and no render", () => {
-    expect(() =>
-      filterEngineForDeclared([textWidget], rangeFilterSpecs())
-    ).toThrow(/"numberRange" draws "numberRange"/);
+    expect(() => declared([textWidget], rangeFilterSpecs())).toThrow(
+      /"numberRange" draws "numberRange"/
+    );
   });
 
   it("accepts a spec that draws itself", () => {
@@ -127,17 +129,14 @@ describe("filterEngineForDeclared", () => {
       widget: "select",
       render: () => "sku",
     };
-    const engine = filterEngineForDeclared([textWidget], [spec]);
+    const engine = declared([textWidget], [spec]);
     expect(
       runtime(engine, [{ key: "name", type: "sku" }]).registry.types()
     ).toEqual(["sku"]);
   });
 
   it("ignores a widget entry with no specs and no kinds", () => {
-    const engine = filterEngineForDeclared(
-      [{ kinds: [] }, textWidget],
-      textFilterSpecs()
-    );
+    const engine = declared([{ kinds: [] }, textWidget], textFilterSpecs());
     const built = runtime(engine, [{ key: "name", type: "text" }]);
     expect(built.registry.types()).toEqual(["text"]);
     expect(rows.filter((row) => built.filterFn(row, { name: "gra" }))).toEqual([
@@ -148,7 +147,7 @@ describe("filterEngineForDeclared", () => {
   it("warns and matches every row when the filter type was not declared", () => {
     resetDevWarnings();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const engine = filterEngineForDeclared([textWidget], []);
+    const engine = declared([textWidget], []);
     const built = runtime(engine, [{ key: "name", type: "declared-missing" }]);
     expect(built.registry.has("text")).toBe(false);
     expect(built.filterFn(rows[0]!, { name: "nope" })).toBe(true);
@@ -163,7 +162,7 @@ describe("filterEngineForDeclared", () => {
       ...textFilterSpecs()[0]!,
       type: "initial",
     };
-    const engine = filterEngineForDeclared([textWidget], textFilterSpecs());
+    const engine = declared([textWidget], textFilterSpecs());
     const built = runtime(engine, [{ key: "name", type: "initial" }], [custom]);
     expect(built.registry.types()).toEqual(["text", "initial"]);
   });

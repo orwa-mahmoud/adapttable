@@ -1,34 +1,72 @@
 # Angular table URL state
 
-Angular tables keep view state in the URL by default. Give each table a
-distinct `urlKey` when several tables share a page; set `[urlSync]="false"`
-for an isolated in-memory view.
+Compose `urlState()` and an Angular table keeps its page, sort, search and filters
+in the address bar. A reload, a shared link and the back button land on the same
+rows. A table without the feature keeps its view in memory.
 
-```html
-<adapt-data-table
-  [data]="people"
-  [columns]="peopleColumns"
-  [rowKey]="personKey"
-  urlKey="people"
-/>
-<adapt-data-table
-  [data]="orders"
-  [columns]="orderColumns"
-  [rowKey]="orderKey"
-  urlKey="orders"
-/>
+```ts
+import { Component } from "@angular/core";
+import type { ColumnDef } from "@adapttable/angular";
+import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
+
+interface Person {
+  id: string;
+  name: string;
+}
+interface Order {
+  id: string;
+  total: number;
+}
+
+@Component({
+  selector: "people-and-orders",
+  imports: [AdaptDataTable],
+  template: `
+    <adapt-data-table
+      [data]="people"
+      [columns]="peopleColumns"
+      [rowKey]="personKey"
+      [features]="peopleFeatures"
+      tableLabel="People"
+    />
+    <adapt-data-table
+      [data]="orders"
+      [columns]="orderColumns"
+      [rowKey]="orderKey"
+      [features]="orderFeatures"
+      tableLabel="Orders"
+    />
+  `,
+})
+export class PeopleAndOrders {
+  readonly people: Person[] = [{ id: "ada", name: "Ada" }];
+  readonly orders: Order[] = [{ id: "o-1", total: 120 }];
+  readonly peopleColumns: ColumnDef<Person>[] = [
+    { key: "name", sortable: true },
+  ];
+  readonly orderColumns: ColumnDef<Order>[] = [
+    { key: "total", sortable: true },
+  ];
+  readonly personKey = (person: Person) => person.id;
+  readonly orderKey = (order: Order) => order.id;
+  readonly peopleFeatures = [urlState({ key: "people" })];
+  readonly orderFeatures = [urlState({ key: "orders" })];
+}
 ```
 
-Import `AdaptDataTable` from `@adapttable/angular-unstyled` or
-`@adapttable/ng-zorro` in the host component's `imports`. The first table writes
-keys such as `people.q` and `people.page`;
-the second writes `orders.q` and `orders.page`. Unrelated application
-parameters stay intact. Tables without distinct namespaces can overwrite
-each other's view and receive a development warning.
+`key` prefixes the table's parameters: the first table writes `people.sort` and
+`people.page`, the second `orders.sort` and `orders.page`. Unrelated application
+parameters stay intact. Tables without distinct keys overwrite each other's view
+and receive a development warning.
+
+`standardFeatures()` includes the feature, with the same options under
+`urlState`: `standardFeatures({ urlState: { key: "people" } })`, or
+`standardFeatures({ urlState: false })` for a table that stays in memory.
 
 ## History API or Angular Router
 
-Without a provider, tables use the browser History API. For a Router-based
+Without a provider, `urlState()` uses the browser History API. For a Router-based
 application, register the actual secondary-entry provider alongside your
 existing router providers:
 
@@ -47,25 +85,25 @@ push. It reads its own write immediately and observes settled
 subscription ends with the injection context.
 
 For another router or storage backend, provide a `UrlStateAdapter` through
-`ADAPTTABLE_URL_ADAPTER`. Binding injectors also accept an explicit
-`urlAdapter`; the kit shell itself has no `urlAdapter` input. A shell with
-URL sync disabled uses its private memory store even when a global adapter
-exists.
+`ADAPTTABLE_URL_ADAPTER`. `urlState({ adapter })` gives one table its
+own, and the binding injectors accept a `urlAdapter`. A table without `urlState()`
+uses its private memory store even when a global adapter exists.
 
 ## State and defaults
 
 The base store includes page, limit, search (`q`), sorting, grouping and
-simple filter keys (`f_*`). The AND/OR tree uses `ft`. Feature slices include
-column visibility/order/widths/pins/names, column-group collapse, collapsed
-row groups, row pins (`rowPin`), density, find, pivot and formulas.
-Only composed features consume their associated state.
+simple filter keys (`f_*`). The AND/OR tree uses `ft`. Row pins (`rowPin`),
+density, find, pivot and formulas join when their feature is composed. Column
+visibility, order, widths, pins, names and column-group collapse reach the URL
+only when you bind `injectColumnLayoutUrlState` to `[columnLayout]` and
+`(columnLayoutChange)`, as [column management](./column-management.md) shows.
+Collapsed row groups need `injectGroupCollapseUrlState`.
 
 `[defaults]` supplies values while the URL has no value for that key.
 Clearing a defaulted value records an explicit empty parameter so it does
-not reappear. Defaults, namespace and URL-sync changes follow the current host
-inputs. In a custom integration, `injectTableUrlState` accepts signal-backed
+not reappear. In a custom integration, `injectTableUrlState` accepts signal-backed
 defaults, `urlSync`, `urlAdapter` and `urlKey`, and exposes a `state()` signal with
-setters such as `setSearch`, `setSort`, `setPage`, `setExtra` and `setFilterTree`.
+setters such as `setSearch`, `setSortLevels`, `setPage`, `setExtra` and `setFilterTree`.
 Changing that controller's `urlSync` selects the real URL or its retained
 private backend; only the selected backend keeps a subscription and namespace
 claim. The table data controller similarly transfers URL ownership when its
@@ -80,9 +118,10 @@ keeps the view state in the table's store. `injectLocalTableViewState`
 `arrayExtraKeys`, `injector`) returns the same `state()` signal and setters as
 `injectTableUrlState` from memory alone.
 
-Use `injectColumnLayoutUrlState`, `injectDensityUrlState`,
-`injectGroupCollapseUrlState` and `injectRowPinningUrlState` from the binding
-when building a custom shell. Pivot and formula slices come from
+`injectColumnLayoutUrlState` and `injectGroupCollapseUrlState` serve a kit
+table and a custom shell alike. `injectDensityUrlState` and
+`injectRowPinningUrlState` are for a custom shell or for state your component
+holds. Pivot and formula slices come from
 `@adapttable/angular/pivot` and `@adapttable/angular/formula`. All slices for
 one table must share its adapter and namespace. Debounced slice writes flush
 when their injection context is destroyed.

@@ -38,7 +38,7 @@ export function filtersTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { filterTypes, filters, headerFilters } = kit.features;
+  const { filterTypes, filters, headerFilters, urlState } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     interface Person {
       id: string;
@@ -125,8 +125,7 @@ export function filtersTests(
           [data]="data"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
-          [forceMobile]="false"
+          [forceMobile]="cards()"
           [features]="shown()"
           [labels]="labels()"
           [defaults]="defaults()"
@@ -137,7 +136,8 @@ export function filtersTests(
     class Host {
       readonly features = input([filters(DEFS)]);
       readonly mode = input<FiltersMode>("popover");
-      readonly fields = input(true);
+      readonly cards = input(false);
+      readonly fields = input<boolean | undefined>(true);
       readonly shown = computed(() =>
         declareFeatureOptions(this.features(), {
           filters: { filtersMode: this.mode(), filterFields: this.fields() },
@@ -251,6 +251,104 @@ export function filtersTests(
         expect(ids()).toEqual(["1"]);
       });
 
+      it.each(["select", "multiSelect"] as const)(
+        "says at a %s field that its choices did not load",
+        async (type) => {
+          const warn = vi
+            .spyOn(console, "warn")
+            .mockImplementation(() => undefined);
+          const failing: FilterDef<Person> = {
+            key: "city",
+            type,
+            options: () => Promise.reject(new Error("offline")),
+          };
+          const { fixture, field, openFilters, settle } = await mount([
+            filters([failing]),
+          ]);
+          fixture.componentRef.setInput("labels", {
+            errorMessage: "The choices did not load.",
+          });
+          await openFilters();
+          await settle();
+          const line = () =>
+            field("City")?.querySelector(
+              '[data-adapttable-part="filter-options-error"]'
+            )?.textContent;
+          await vi.waitFor(() => {
+            expect(line()).toBe("The choices did not load.");
+          });
+          warn.mockRestore();
+        }
+      );
+
+      it("names the popover's Clear and Done buttons", async () => {
+        const { part, openFilters, settle } = await mount();
+        await openFilters();
+        const named = (name: string) =>
+          document.querySelector<HTMLButtonElement>(
+            `[data-adapttable-part="${name}"]`
+          );
+        expect(named("filters-clear")?.textContent).toContain("Clear all");
+        expect(named("filters-done")?.textContent).toContain("Done");
+        named("filters-done")!.click();
+        await settle();
+        expect(part("filter-field")).toBeNull();
+      });
+
+      it.each(["popover", "drawer"] as const)(
+        "keeps the focus in the %s's field while a filter is typed",
+        async (mode) => {
+          const { part, ids, field, type, openFilters, settle } = await mount(
+            [filters(DEFS)],
+            mode
+          );
+          await openFilters();
+          const name = part<HTMLInputElement>("filter-input", field("Name"))!;
+          await vi.waitFor(() => {
+            name.focus();
+            expect(document.activeElement).toBe(name);
+          });
+          await type(name, "a");
+          await type(name, "ad");
+          await settle();
+          expect(ids()).toEqual(["1"]);
+          expect(name.isConnected).toBe(true);
+          expect(document.activeElement).toBe(name);
+        }
+      );
+
+      it.each(["popover", "drawer"] as const)(
+        "keeps its %s open while Escape drops a word an input method is composing",
+        async (mode) => {
+          const { part, field, openFilters, settle } = await mount(
+            [filters(DEFS)],
+            mode
+          );
+          await openFilters();
+          const name = part<HTMLInputElement>("filter-input", field("Name"))!;
+          name.focus();
+          const escape = async (isComposing: boolean) => {
+            name.dispatchEvent(
+              new KeyboardEvent("keydown", {
+                key: "Escape",
+                // Some dialogs read the code alone.
+                keyCode: 27,
+                isComposing,
+                bubbles: true,
+                cancelable: true,
+              })
+            );
+            await settle();
+          };
+          await escape(true);
+          expect(part("filter-field")).not.toBeNull();
+          await escape(false);
+          await vi.waitFor(() => {
+            expect(part("filter-field")).toBeNull();
+          });
+        }
+      );
+
       it("holds the per-field form beside the AND/OR tree by default", async () => {
         const { part, field, openFilters } = await mount();
         await openFilters();
@@ -280,6 +378,35 @@ export function filtersTests(
         expect(chips.some((text) => text.includes("Based in Dubai"))).toBe(
           true
         );
+      });
+
+      it("draws the app's own chip beside the filters', and tells the app when it goes", async () => {
+        const onRemove = vi.fn();
+        const { parts, ids, settle } = await mount(
+          [
+            filters(DEFS, {
+              extraChips: [{ key: "mine", label: "Only mine", onRemove }],
+            }),
+          ],
+          "popover",
+          true,
+          { extra: { city: "Dubai" } }
+        );
+        const own = () =>
+          parts("chip").find((chip) => chip.textContent.includes("Only mine"));
+        expect(
+          parts("chip").some((chip) => chip.textContent.includes("Dubai"))
+        ).toBe(true);
+        document
+          .querySelector<HTMLElement>(
+            '[aria-label="Remove filter: Only mine"]'
+          )!
+          .click();
+        await settle();
+        expect(onRemove).toHaveBeenCalledOnce();
+        // The chip is the app's: the filters stay, and so does it.
+        expect(ids()).toEqual(["1", "3"]);
+        expect(own()).toBeDefined();
       });
 
       it("tells the host after Clear all empties the filters", async () => {
@@ -353,6 +480,38 @@ export function filtersTests(
         expect(part("filter-tree")?.textContent).not.toContain("Name");
       });
 
+      it("leaves the fields to the headers unless they are asked for", async () => {
+        const headed = await mount([filters(DEFS), headerFilters()]);
+        headed.fixture.componentRef.setInput("fields", undefined);
+        await headed.settle();
+        await headed.openFilters();
+        expect(headed.part("filter-tree")).not.toBeNull();
+        expect(headed.field("City")).toBeUndefined();
+        headed.fixture.destroy();
+        const both = await mount([filters(DEFS), headerFilters()]);
+        await both.openFilters();
+        expect(both.field("City")).toBeDefined();
+      });
+
+      it("draws the fields in the panel while the rows are cards", async () => {
+        const { fixture, part, field, openFilters, settle } = await mount([
+          filters(DEFS),
+          headerFilters(),
+        ]);
+        fixture.componentRef.setInput("fields", undefined);
+        fixture.componentRef.setInput("cards", true);
+        await settle();
+        await openFilters();
+        expect(part("filter-tree")).not.toBeNull();
+        expect(field("City")).toBeDefined();
+        fixture.componentRef.setInput("cards", false);
+        await settle();
+        expect(field("City")).toBeUndefined();
+        fixture.componentRef.setInput("cards", true);
+        await settle();
+        expect(field("City")).toBeDefined();
+      });
+
       it("leaves an external filter off the header funnel", async () => {
         const external: FilterDef<Person>[] = [
           { key: "name", type: "text", label: "Name", external: true },
@@ -369,6 +528,27 @@ export function filtersTests(
             '[data-column-key="city"] [data-adapttable-part="filter-header-trigger"]'
           )
         ).not.toBeNull();
+      });
+
+      it("announces a header funnel as a filter for its column", async () => {
+        const { element, fixture, settle } = await mount([
+          filters(DEFS),
+          headerFilters(),
+        ]);
+        const name = () => {
+          const funnel = element.querySelector(
+            `[data-column-key="name"] ${kitSelector("filter-header-trigger")}`
+          );
+          return (
+            funnel?.matches("[aria-label]")
+              ? funnel
+              : funnel?.querySelector("[aria-label]")
+          )?.getAttribute("aria-label");
+        };
+        expect(name()).toBe("Filters: Name");
+        fixture.componentRef.setInput("labels", { filters: "Filtres" });
+        await settle();
+        expect(name()).toBe("Filtres: Name");
       });
 
       it("draws no Filters button when every filter is external", async () => {
@@ -394,6 +574,7 @@ export function filtersTests(
         })
         class UrlHost {
           readonly features = [
+            urlState(),
             filters<Person>([
               {
                 key: "city",

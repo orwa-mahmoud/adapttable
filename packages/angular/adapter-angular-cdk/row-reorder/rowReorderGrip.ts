@@ -14,19 +14,6 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
 import { AdaptRowMoveMenu } from "./rowMoveMenu";
 
-const REORDER_BUTTON = {
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  width: "1.75em",
-  height: "1.75em",
-  flexShrink: "0",
-  padding: "0",
-  border: "none",
-  background: "transparent",
-  color: "inherit",
-} as const;
-
 @Component({
   selector: "adapt-row-reorder-grip-button",
   imports: [A11yModule, AdaptIcon],
@@ -46,7 +33,8 @@ const REORDER_BUTTON = {
       [disabled]="p.disabled"
       [class]="p.className"
       [attr.draggable]="p.dragProps.draggable ? 'true' : null"
-      [style]="buttonStyle(p.pressed)"
+      style="display: inline-flex; align-items: center; justify-content: center; width: 1.75em; height: 1.75em; flex-shrink: 0; padding: 0; border: none; background: transparent; color: inherit"
+      [style.cursor]="p.pressed ? 'grabbing' : 'grab'"
       (dragstart)="p.dragProps.onDragStart($event)"
       (dragend)="p.dragProps.onDragEnd()"
       (keydown)="p.onKeyDown($event)"
@@ -58,19 +46,7 @@ const REORDER_BUTTON = {
 class AdaptRowReorderGripButton {
   readonly props = input.required<RowReorderHandleSlotProps>();
   protected readonly gripIcon = GRIP_ICON;
-
-  protected buttonStyle(pressed: boolean): Record<string, string> {
-    return {
-      ...REORDER_BUTTON,
-      cursor: pressed ? "grabbing" : "grab",
-    };
-  }
 }
-
-const SLOTS: RowReorderHandleSlots = {
-  Handle: AdaptRowReorderGripButton,
-  Menu: AdaptRowMoveMenu,
-};
 
 /**
  * The drag handle for reordering a row — fills {@link ROW_REORDER_HANDLE}.
@@ -101,5 +77,8 @@ export class AdaptRowReorderGrip<TRow> {
   /** Handle props from the table's reorder slot. */
   readonly props = input.required<RowReorderHandleProps<TRow>>();
 
-  protected readonly slots = SLOTS;
+  protected readonly slots: RowReorderHandleSlots = {
+    Handle: AdaptRowReorderGripButton,
+    Menu: AdaptRowMoveMenu,
+  };
 }

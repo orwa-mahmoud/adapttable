@@ -24,7 +24,11 @@ import {
   imports: [AdaptSidePanelLayout],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <adapt-side-panel-layout [panel]="panel()" [side]="side()">
+    <adapt-side-panel-layout
+      [panel]="panel()"
+      [side]="side()"
+      [reserved]="reserved()"
+    >
       <ng-content />
     </adapt-side-panel-layout>
   `,
@@ -34,4 +38,6 @@ export class AdaptTableRegion {
   readonly panel = input<TemplateRef<unknown>>();
   /** Which edge the panel sits on. */
   readonly side: InputSignal<"start" | "end"> = input<"start" | "end">("end");
+  /** Keeps the region while no panel is open. */
+  readonly reserved = input(false);
 }

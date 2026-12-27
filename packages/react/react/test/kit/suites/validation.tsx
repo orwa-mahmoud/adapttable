@@ -60,17 +60,18 @@ export function validationTests(
     describe(`edit validation (${kit.name})`, () => {
       const table = (extra?: Record<string, unknown>) => {
         const onCellEdit = vi.fn();
-        render(
+        const drawn = () => (
           <DataTable
             data={TASKS}
-            columns={COLS}
+            columns={COLS.map((column) => ({ ...column }))}
             rowKey={(r) => r.id}
             urlSync={false}
             onCellEdit={onCellEdit}
             {...extra}
           />
         );
-        return { onCellEdit };
+        const { rerender } = render(drawn());
+        return { onCellEdit, redraw: () => rerender(drawn()) };
       };
       const openFirstEditor = () => {
         fireEvent.doubleClick(part("edit-cell-activate")!);
@@ -94,6 +95,23 @@ export function validationTests(
           "Ship it"
         );
         expect(part("edit-cell-error")).toBeNull();
+      });
+
+      it("leaves the focus where the reader moved it when a refused cell draws again", async () => {
+        const { redraw } = table();
+        openFirstEditor();
+        fireEvent.change(editor(), { target: { value: "" } });
+        await commit();
+        const search = screen.getByLabelText("Search");
+        await act(async () => {
+          search.focus();
+          await Promise.resolve();
+        });
+
+        redraw();
+
+        expect(screen.getAllByText("A title is required")).not.toHaveLength(0);
+        expect(search).toHaveFocus();
       });
 
       it("marks the cell busy while an async check runs", async () => {

@@ -4,6 +4,7 @@ import { Quasar } from "quasar";
 import { createApp, defineComponent, h, shallowRef } from "vue";
 
 import { DataTable } from "../../src";
+import { cards } from "../../src/cards";
 import { pinnedSummaryRows } from "../../src/pinned-summary-rows";
 import { rowActions } from "../../src/row-actions";
 import { virtualize } from "../../src/virtualize";
@@ -47,10 +48,9 @@ createApp(
             columns: hierarchyColumns,
             rowKey: (row) => row.id,
             forceMobile: mobile,
-            urlSync: false,
             searchable: false,
             rowActionsLayout: "menu",
-            features: [actions],
+            features: [cards(), actions],
           }),
           h("output", { id: "row-request" }, requested.value),
         ]),
@@ -60,11 +60,10 @@ createApp(
             columns: hierarchyColumns,
             rowKey: (row) => row.id,
             forceMobile: mobile,
-            urlSync: false,
             searchable: false,
             paginationMode: "infinite",
             defaults: { limit: 200 },
-            features: windowed,
+            features: [cards(), windowed],
           }),
         ]),
       ]);

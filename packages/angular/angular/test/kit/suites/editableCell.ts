@@ -35,6 +35,8 @@ export function editableCellTests(
       name: string;
       approved: boolean;
       day: string;
+      starts: string;
+      logged: string;
       age: number;
       team: string;
     }
@@ -44,6 +46,8 @@ export function editableCellTests(
       name: "Ada",
       approved: false,
       day: "2026-08-13",
+      starts: "08:15",
+      logged: "2026-03-14T08:15",
       age: 36,
       team: "web",
     };
@@ -80,6 +84,18 @@ export function editableCellTests(
           ],
         },
       },
+      {
+        key: "starts",
+        accessor: (row) => row.starts,
+        editable: true,
+        editor: "time",
+      },
+      {
+        key: "logged",
+        accessor: (row) => row.logged,
+        editable: true,
+        editor: "datetime",
+      },
     ];
 
     @Component({
@@ -90,11 +106,12 @@ export function editableCellTests(
           [columns]="columns"
           [rowKey]="rowKey"
           [features]="features()"
-          [urlSync]="false"
+          [forceMobile]="mobile()"
         />
       `,
     })
     class Host {
+      readonly mobile = input(false);
       readonly row = ROW;
       readonly columns = COLUMNS;
       readonly rowKey = (row: Shift) => row.id;
@@ -117,9 +134,12 @@ export function editableCellTests(
       return part("edit-cell-editor");
     }
 
-    async function mount(onCellEdit: CellEditHandler<Shift>) {
+    async function mount(
+      onCellEdit: CellEditHandler<Shift>,
+      options?: Parameters<typeof editing<Shift>>[1]
+    ) {
       const fixture = TestBed.createComponent(Host);
-      fixture.componentRef.setInput("features", [editing(onCellEdit)]);
+      fixture.componentRef.setInput("features", [editing(onCellEdit, options)]);
       fixture.autoDetectChanges();
       await fixture.whenStable();
       document.body.append(fixture.nativeElement as HTMLElement);
@@ -181,6 +201,103 @@ export function editableCellTests(
           "day",
           "2026-09-01"
         );
+      });
+
+      it.each([
+        ["starts", "time", "08:15", "09:30"],
+        ["logged", "datetime-local", "2026-03-14T08:15", "2026-03-15T09:30"],
+      ] as const)(
+        "opens %s in a %s field and hands the host the new value",
+        async (key, type, seed, next) => {
+          const onCellEdit = vi.fn();
+          const { settle } = await mount(onCellEdit as CellEditHandler<Shift>);
+          const at = COLUMNS.findIndex((column) => column.key === key);
+          activates()[at]!.dispatchEvent(
+            new MouseEvent("dblclick", { bubbles: true })
+          );
+          await settle();
+          const input = editor() as HTMLInputElement;
+          expect(input.type).toBe(type);
+          expect(input.value).toBe(seed);
+          input.value = next;
+          input.dispatchEvent(new Event("input"));
+          input.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
+          );
+          await settle();
+          expect(onCellEdit).toHaveBeenCalledExactlyOnceWith(ROW, key, next);
+        }
+      );
+
+      it("leaves the focus where the reader puts it after composing a word", async () => {
+        const { settle } = await mount(() => undefined);
+        activates()[0]!.dispatchEvent(
+          new MouseEvent("dblclick", { bubbles: true })
+        );
+        await settle();
+        const field = editor() as HTMLInputElement;
+        field.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "Enter",
+            isComposing: true,
+            bubbles: true,
+          })
+        );
+        await settle();
+        expect(editor()).toBe(field);
+        const elsewhere = document.createElement("button");
+        document.body.append(elsewhere);
+        elsewhere.focus();
+        await vi.waitFor(() => {
+          expect(editor()).toBeNull();
+        });
+        await settle();
+        expect(document.activeElement).toBe(elsewhere);
+      });
+
+      it("shows a running check and its answer on the editor in a phone card", async () => {
+        const answers: ((reason: string | undefined) => void)[] = [];
+        const onCellEdit = vi.fn();
+        const { fixture, settle } = await mount(
+          onCellEdit as CellEditHandler<Shift>,
+          {
+            validateRow: () =>
+              new Promise<string | undefined>((resolve) => {
+                answers.push(resolve);
+              }),
+          }
+        );
+        fixture.componentRef.setInput("mobile", true);
+        await settle();
+        activates()[0]!.dispatchEvent(
+          new MouseEvent("dblclick", { bubbles: true })
+        );
+        await settle();
+        const card = part("card")!;
+        const field = () => editor() as HTMLInputElement;
+        expect(card.contains(field())).toBe(true);
+        const save = async (text: string) => {
+          field().value = text;
+          field().dispatchEvent(new Event("input"));
+          field().dispatchEvent(
+            new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
+          );
+          await settle();
+        };
+        await save("Grace");
+        expect(field().getAttribute("aria-busy")).toBe("true");
+        answers[0]!("Name is taken");
+        await vi.waitFor(() => {
+          expect(field().getAttribute("aria-invalid")).toBe("true");
+        });
+        expect(field().hasAttribute("aria-busy")).toBe(false);
+        expect(card.textContent).toContain("Name is taken");
+        await save("Hedy");
+        answers[1]!(undefined);
+        await vi.waitFor(() => {
+          expect(editor()).toBeNull();
+        });
+        expect(onCellEdit).toHaveBeenCalledExactlyOnceWith(ROW, "name", "Hedy");
       });
     });
 

@@ -143,8 +143,8 @@ describe("tableRuntimeFor", () => {
     await fixture.whenStable();
 
     const { runtime, onRowReorder, source } = fixture.componentInstance;
-    expect(source().sortBy).toBe("name");
-    expect(runtime.view()?.sortBy).toBe("name");
+    expect(source().sortLevels).toEqual([{ key: "name", dir: "asc" }]);
+    expect(runtime.view()?.sortLevels).toEqual([{ key: "name", dir: "asc" }]);
 
     const labels = resolveLabels(undefined);
     const controller = createRowReorderController(

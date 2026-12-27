@@ -7,7 +7,7 @@
  * virtualizer's slice — is computed here, so every binding windows the same
  * way. These pin that arithmetic down, branch by branch.
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_CARD_SIZE_PX, DEFAULT_ROW_SIZE_PX } from "../constants";
 import type { ColumnMetadata } from "../contracts/columns";
@@ -43,6 +43,7 @@ import {
   rowWindow,
   SummaryCellsCache,
   virtualizeIgnoredOnPage,
+  watchBoxEnd,
   type WindowVirtualizer,
   withSourceIndices,
 } from "./bodyWindow";
@@ -333,18 +334,19 @@ describe("SummaryCellsCache", () => {
     ).toBeUndefined();
   });
 
-  it("runs the builder once per row set, whatever its identity", () => {
+  it("runs a builder once per row set, and a new builder at once", () => {
     const cache = new SummaryCellsCache<string>();
-    const first = vi.fn(() => "sum-1");
-    expect(cache.read(first, ROWS)).toBe("sum-1");
-    // A fresh inline builder on the same rows must not re-walk them.
-    const second = vi.fn(() => "sum-2");
-    expect(cache.read(second, ROWS)).toBe("sum-1");
-    expect(second).not.toHaveBeenCalled();
+    const euros = vi.fn(() => "10 EUR");
+    expect(cache.read(euros, ROWS)).toBe("10 EUR");
+    expect(cache.read(euros, ROWS)).toBe("10 EUR");
+    expect(euros).toHaveBeenCalledTimes(1);
+    // The host's own state moved: the same rows read otherwise.
+    const dollars = vi.fn(() => "11 USD");
+    expect(cache.read(dollars, ROWS)).toBe("11 USD");
     const next = [...ROWS];
-    expect(cache.read(second, next)).toBe("sum-2");
-    expect(first).toHaveBeenCalledTimes(1);
-    expect(second).toHaveBeenCalledWith(next);
+    expect(cache.read(dollars, next)).toBe("11 USD");
+    expect(dollars).toHaveBeenCalledTimes(2);
+    expect(dollars).toHaveBeenLastCalledWith(next);
   });
 
   it("recomputes when the builder is switched off", () => {
@@ -547,6 +549,87 @@ describe("bodySentinelCount", () => {
       })
     ).toBe(2);
   });
+
+  it("counts the open rows of a tree, not the children closed under them", () => {
+    expect(
+      bodySentinelCount({
+        ...UNGROUPED,
+        source: source(),
+        tree: { entries: [treeEntry(ROWS[0]!)] },
+      })
+    ).toBe(1);
+  });
+});
+
+describe("watchBoxEnd", () => {
+  let resized: (() => void)[] = [];
+  const box = (sizes: {
+    clientHeight: number;
+    scrollHeight: number;
+    scrollTop?: number;
+  }) => {
+    const target = new EventTarget() as HTMLElement;
+    return Object.assign(target, { scrollTop: 0, ...sizes });
+  };
+
+  beforeEach(() => {
+    resized = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        readonly #report: () => void;
+        constructor(report: () => void) {
+          this.#report = report;
+        }
+        observe() {
+          resized.push(this.#report);
+        }
+        disconnect() {
+          resized = resized.filter((report) => report !== this.#report);
+        }
+      }
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("asks as the end comes near, and not before", () => {
+    const list = box({ clientHeight: 400, scrollHeight: 2000 });
+    const nearEnd = vi.fn();
+    watchBoxEnd(list, nearEnd);
+    resized.forEach((report) => report());
+    list.dispatchEvent(new Event("scroll"));
+    expect(nearEnd).not.toHaveBeenCalled();
+    list.scrollTop = 1400;
+    list.dispatchEvent(new Event("scroll"));
+    expect(nearEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks once a box its rows do not fill has a size", () => {
+    const nearEnd = vi.fn();
+    watchBoxEnd(box({ clientHeight: 100, scrollHeight: 100 }), nearEnd);
+    resized.forEach((report) => report());
+    expect(nearEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks for nothing while the box is not on screen", () => {
+    const list = box({ clientHeight: 0, scrollHeight: 0 });
+    const nearEnd = vi.fn();
+    watchBoxEnd(list, nearEnd);
+    resized.forEach((report) => report());
+    list.dispatchEvent(new Event("scroll"));
+    expect(nearEnd).not.toHaveBeenCalled();
+  });
+
+  it("stops when told to", () => {
+    const list = box({ clientHeight: 100, scrollHeight: 100 });
+    const nearEnd = vi.fn();
+    watchBoxEnd(list, nearEnd)();
+    expect(resized).toEqual([]);
+    list.dispatchEvent(new Event("scroll"));
+    expect(nearEnd).not.toHaveBeenCalled();
+  });
 });
 
 describe("bodyCanLoadMore", () => {
@@ -683,6 +766,7 @@ describe("resolveBodyVirtualization", () => {
       rows: [],
       paddingTop: 30,
       paddingBottom: 70,
+      firstEntry: 3,
       measureElement,
     });
   });
@@ -920,6 +1004,51 @@ describe("rowWindow", () => {
     });
     expect(scrolled.paddingTop).toBe(100);
     expect(scrolled.paddingBottom).toBe(200);
+  });
+});
+
+describe("a list that spaces its items with a gap", () => {
+  // Ten lines of 100 px with 12 px between them: 1108 px in all. Line 2
+  // starts at 224 and line 3 ends at 436.
+  const spaced: WindowVirtualizer = {
+    getTotalSize: () => 1108,
+    options: { gap: 12 },
+    measureElement: vi.fn(),
+  };
+
+  it("leaves one gap out of each spacer, so the slice lands on its own start", () => {
+    const result = keyedWindow({
+      enabled: true,
+      count: 10,
+      virtualizer: spaced,
+      items: [item(2, 224, 100), item(3, 336, 100)],
+      estimateSize: 100,
+    });
+    expect(result.paddingTop).toBe(212);
+    expect(result.paddingBottom).toBe(660);
+  });
+
+  it("draws no spacer above the first line or below the last", () => {
+    const top = keyedWindow({
+      enabled: true,
+      count: 10,
+      virtualizer: spaced,
+      items: [item(0, 0, 100)],
+      estimateSize: 100,
+    });
+    expect(top.paddingTop).toBe(0);
+    const bottom = rowWindow({
+      enabled: true,
+      rows: [],
+      count: 10,
+      virtualizer: spaced,
+      items: [item(9, 1008, 100)],
+      estimateSize: 100,
+      expandable: false,
+      measureRowPair: undefined,
+    });
+    expect(bottom.paddingBottom).toBe(0);
+    expect(bottom.paddingTop).toBe(996);
   });
 });
 

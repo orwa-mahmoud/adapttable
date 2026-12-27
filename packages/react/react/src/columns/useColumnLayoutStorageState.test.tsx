@@ -172,3 +172,30 @@ describe("storage resolution", () => {
     expect(globalThis.localStorage.getItem("ssr-t")).toBeNull();
   });
 });
+
+describe("useColumnLayoutStorageState — another storage key", () => {
+  it("shows the new key's own layout, or the default when it has none", () => {
+    const { storage, store } = fakeStorage({
+      orders: JSON.stringify(LAYOUT),
+    });
+    const { result, rerender } = renderHook(
+      ({ storageKey }) =>
+        useColumnLayoutStorageState({
+          storageKey,
+          storage,
+          defaultColumnLayout: { hidden: ["phone"] },
+        }),
+      { initialProps: { storageKey: "orders" } }
+    );
+    expect(result.current.layout).toEqual(LAYOUT);
+
+    rerender({ storageKey: "people" });
+    expect(result.current.layout.hidden).toEqual(["phone"]);
+    expect(result.current.layout.widths).toEqual({});
+    // Reading another key saves nothing under it.
+    expect(store.has("people")).toBe(false);
+
+    rerender({ storageKey: "orders" });
+    expect(result.current.layout).toEqual(LAYOUT);
+  });
+});

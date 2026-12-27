@@ -1,36 +1,15 @@
 import {
   type AdaptTableFeature,
   type DataTable,
-  FEATURE_IMPLEMENTATIONS,
-  featureImplementation,
-  featureOptionsOf,
+  groupingModel,
   type MaybeSignalOptional,
-  readMaybe,
 } from "@adapttable/angular";
-import {
-  type ExtraRow,
-  type GroupAggregatesFn,
-  type GroupByInput,
-  type GroupedFlatEntry,
-  type GroupingRuntimeSource,
-  type TableSource,
-} from "@adapttable/core";
-import {
-  devWarn,
-  type GroupCollapseState,
-  sameItems,
+import type { TableSource } from "@adapttable/core";
+import type {
+  GroupCollapseState,
+  GroupedTableView,
 } from "@adapttable/core/binding";
-import { declaredAggregates, parseGroupBy } from "@adapttable/core/grouping";
-import {
-  assertInInjectionContext,
-  computed,
-  effect,
-  inject,
-  Injector,
-  type Signal,
-} from "@angular/core";
-
-import type { GroupingExtras } from "../features/groupingExtras";
+import type { Injector, Signal } from "@angular/core";
 
 /**
  * The grouped table a kit renders: its keys, collapse state and flat
@@ -38,29 +17,7 @@ import type { GroupingExtras } from "../features/groupingExtras";
  *
  * @public
  */
-export interface TableGrouping<TRow> {
-  /** The grouping keys in order — one for a flat group, more for nested. */
-  readonly groupBy: readonly string[];
-  /** Which groups are closed. */
-  readonly collapsed: GroupCollapseState;
-  /** The per-group subtotals, with the reader's overrides applied. */
-  readonly aggregates: GroupAggregatesFn<TRow> | undefined;
-  /** Group headers, footers, "show more" rows, leaves and extras, in order. */
-  readonly entries: readonly GroupedFlatEntry<TRow>[];
-  /** Change the grouping keys. */
-  readonly setGroupBy: (key: GroupByInput) => void;
-  /** Open every group. */
-  readonly expandAll: () => void;
-  /** Close every group, at every level. */
-  readonly collapseAll: () => void;
-  /** Show the tree down to `depth`: `0` leaves only the outermost headers. */
-  readonly collapseToDepth: (depth: number) => void;
-  /** Reveal the next page of groups, or of one group's rows. */
-  readonly showMore: (entry: {
-    scope: "groups" | "rows";
-    groupKey?: string;
-  }) => void;
-}
+export type TableGrouping<TRow> = GroupedTableView<TRow, GroupCollapseState>;
 
 /**
  * Options for {@link injectGrouping}.
@@ -80,11 +37,6 @@ export interface GroupingOptions<TRow> {
   readonly injector?: Injector;
 }
 
-/** The grouping panel feature's own extras, for its declared aggregates. */
-interface PanelFeature extends AdaptTableFeature {
-  readonly extras?: { readonly groupAggregates?: unknown };
-}
-
 /**
  * The live grouped model while `grouping()` or `groupingPanel()` is composed,
  * `undefined` when neither is. The signal holds `undefined` while nothing
@@ -101,103 +53,5 @@ interface PanelFeature extends AdaptTableFeature {
 export function injectGrouping<TRow>(
   options: GroupingOptions<TRow>
 ): Signal<TableGrouping<TRow> | undefined> | undefined {
-  const { features, table } = options;
-  const panel = features.find(
-    (feature): feature is PanelFeature => feature.id === "grouping-panel"
-  );
-  const armed =
-    panel !== undefined || features.some((f) => f.id === "grouping");
-  const code = featureImplementation(
-    features,
-    FEATURE_IMPLEMENTATIONS.grouping
-  );
-  if (!armed || !code) return undefined;
-  if (!options.injector) assertInInjectionContext(injectGrouping);
-  const injector = options.injector ?? inject(Injector);
-
-  const extras = featureOptionsOf(features) as GroupingExtras<TRow> & {
-    readonly groupBy?: string | readonly string[];
-    readonly extraRows?: readonly ExtraRow[];
-  };
-  const panelDeclared = declaredAggregates(panel?.extras?.groupAggregates);
-  const collapse = code.collapse({
-    collapsedGroupIds: extras.collapsedGroupIds,
-    onCollapsedGroupIdsChange: extras.onCollapsedGroupIdsChange,
-    injector,
-  });
-  const paging = code.paging({ injector });
-
-  const groupByKeys = computed(
-    () => parseGroupBy(extras.groupBy ?? options.source().groupBy),
-    { equal: sameItems }
-  );
-  // Only the fields grouping reads, so a page or a search does not rebuild
-  // the grouped model.
-  const groupingSource = computed(
-    (): GroupingRuntimeSource<TRow> => code.sourceOf(options.source()),
-    { equal: sameFields }
-  );
-
-  if (ngDevMode) {
-    effect(
-      () => {
-        const warning = code.ignoredWarning(groupByKeys(), groupingSource());
-        if (warning !== undefined) devWarn(warning);
-      },
-      { injector }
-    );
-  }
-
-  const setGroupBy = (key: GroupByInput): void => {
-    const keys = parseGroupBy(key);
-    options.source().setGroupBy(keys);
-    extras.onGroupByChange?.(keys);
-  };
-  const projected = computed(() => {
-    const collapsed = collapse();
-    const pagingState = paging();
-    return code.project({
-      groupByKeys: groupByKeys(),
-      source: groupingSource(),
-      columns: table.allColumns(),
-      locale: options.locale && readMaybe(options.locale),
-      getRowId: (row) => table.rowKey(row),
-      collapsedGroupIds: collapsed.collapsedGroupIds,
-      groupAggregates: extras.groupAggregates,
-      panelDeclared,
-      groupFooters: extras.groupFooters,
-      groupSort: extras.groupSort,
-      groupFilter: extras.groupFilter,
-      groupPageSize: extras.groupPageSize,
-      groupRowPageSize: extras.groupRowPageSize,
-      paging: pagingState.paging,
-      extraRows: extras.extraRows,
-    });
-  });
-
-  return computed((): TableGrouping<TRow> | undefined => {
-    const collapsed = collapse();
-    const pagingState = paging();
-    return code.bundle({
-      groupBy: groupByKeys(),
-      projection: projected(),
-      collapsed,
-      setGroupBy,
-      paging: pagingState,
-      groupPageSize: extras.groupPageSize,
-      groupRowPageSize: extras.groupRowPageSize,
-      onGroupLoadMore: extras.onGroupLoadMore,
-    });
-  });
-}
-
-/** Whether two records hold the same value under every key. */
-function sameFields(left: object, right: object): boolean {
-  const leftRecord = left as Readonly<Record<string, unknown>>;
-  const rightRecord = right as Readonly<Record<string, unknown>>;
-  const keys = Object.keys(leftRecord);
-  return (
-    keys.length === Object.keys(rightRecord).length &&
-    keys.every((key) => Object.is(leftRecord[key], rightRecord[key]))
-  );
+  return groupingModel(options, injectGrouping);
 }

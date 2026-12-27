@@ -5,22 +5,19 @@ import {
   type Direction,
   type KitPopoverProps,
   type KitSavedViewsLook,
-  type TableLabels,
+  type SavedViewsSlotProps,
 } from "@adapttable/react/adapter";
 import { createContext, type CSSProperties, useContext } from "react";
 
 import { Button, Divider, IconButton, panelPopover } from "./ColumnMenu";
-import { TextInput } from "./kitPrimitives";
+import { Text, TextInput } from "./kitPrimitives";
 
 /**
  * The label strings the saved-views menu renders.
  *
  * @public
  */
-export type SavedViewsLabels = Pick<
-  Required<TableLabels>,
-  "savedViews" | "saveView" | "viewName" | "deleteView"
->;
+export type SavedViewsLabels = SavedViewsSlotProps["labels"];
 
 /**
  * Props for {@link SavedViewsMenu}.
@@ -43,7 +40,6 @@ const ViewsPopover = /* @__PURE__ */ panelPopover(false);
 
 /** antd's popover, on the side the menu's direction asks for. */
 function Popover(props: Readonly<KitPopoverProps>) {
-  "use no memo";
   const dir = useContext(MenuDir);
   return <ViewsPopover {...props} dir={props.dir ?? dir} />;
 }
@@ -70,6 +66,7 @@ const Menu = /* @__PURE__ */ createSavedViewsMenu(
     Button,
     IconButton,
     TextInput,
+    Text,
     Popover,
     Divider,
     deleteIcon: <span aria-hidden="true">×</span>,

@@ -6,7 +6,7 @@ import {
   type FilterWidget,
   filterWidgetComponent,
 } from "@adapttable/vue/adapter";
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h } from "vue";
 
 import { shadcnButton } from "../controls";
 import { cn } from "../lib/utils";
@@ -22,14 +22,10 @@ export interface FilterPanelProps<TRow> {
   readonly model: FilterPanelModel<TRow>;
   readonly classNames?: DataTableClassNames;
 }
-// The presentation validates values; its key list preserves generic public
-// components and Vue fallthrough attribute inference.
-export const filterPanelRuntimeProps = {
-  model: { type: Object as PropType<FilterPanelProps<unknown>["model"]> },
-  classNames: {
-    type: Object as PropType<FilterPanelProps<unknown>["classNames"]>,
-  },
-};
+export const filterPanelProps: (keyof FilterPanelProps<unknown>)[] = [
+  "model",
+  "classNames",
+];
 
 /** Props of a panel whose fields are drawn with the given widgets. */
 interface WidgetFilterPanelProps extends FilterPanelProps<unknown> {
@@ -104,12 +100,6 @@ export const WidgetFilterPanel = defineComponent(
   },
   {
     name: "ShadcnFilterPanel",
-    props: {
-      ...filterPanelRuntimeProps,
-      widgets: {
-        type: Array as PropType<WidgetFilterPanelProps["widgets"]>,
-        required: true,
-      },
-    },
+    props: [...filterPanelProps, "widgets"],
   }
 );

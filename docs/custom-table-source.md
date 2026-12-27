@@ -111,7 +111,8 @@ export function useTradeSource(url: string): TableSource<Trade> {
     };
   }, [url]);
 
-  const { page, limit, search, sortBy, sortDir, extra } = state;
+  const { page, limit, search, sortLevels, extra } = state;
+  const [sort] = sortLevels;
   useEffect(() => {
     const socket = socketRef.current;
     if (!open || !socket) return;
@@ -124,12 +125,12 @@ export function useTradeSource(url: string): TableSource<Trade> {
         page,
         limit,
         search,
-        sortBy,
-        sortDir,
+        sortBy: sort?.key,
+        sortDir: sort?.dir,
         filters: extra,
       })
     );
-  }, [open, revision, page, limit, search, sortBy, sortDir, extra]);
+  }, [open, revision, page, limit, search, sort?.key, sort?.dir, extra]);
 
   return {
     ...state,
@@ -208,36 +209,39 @@ every kit. The members below are required.
 | `error`              | `Error \| null`         | Non-null replaces the body with the error state and hides the pager.                                                       |
 | `paginationMode`     | `"paged" \| "infinite"` | The resolved mode — never `"auto"`. Paged shows the footer pager; infinite shows Load more.                                |
 
+One more is optional. `requestPaginationMode(mode)` receives the
+`paginationMode` the table drawing the source was given, resolved to
+`"paged"` or `"infinite"`, or `undefined` when it was given none. Leave it out
+when the source decides its own mode.
+
 ### View state
 
-| Member         | Type                           | Meaning                                                                            |
-| -------------- | ------------------------------ | ---------------------------------------------------------------------------------- |
-| `page`         | `number`                       | Current 1-based page.                                                              |
-| `limit`        | `number`                       | Current page size.                                                                 |
-| `defaultLimit` | `number`                       | The size the rows-per-page list keeps offering after the reader picks another one. |
-| `search`       | `string`                       | Committed search term.                                                             |
-| `sortBy`       | `string \| undefined`          | Active sort column key.                                                            |
-| `sortDir`      | `"asc" \| "desc" \| undefined` | Active sort direction.                                                             |
-| `sortLevels`   | `readonly SortLevel[]`         | The multi-sort chain; empty unless multi-sort is in use.                           |
-| `extra`        | `ExtraFilters`                 | The filter bag: `Record<string, string \| string[] \| number \| undefined>`.       |
-| `groupBy`      | `string \| undefined`          | Row-grouping keys, comma-separated.                                                |
+| Member         | Type                   | Meaning                                                                            |
+| -------------- | ---------------------- | ---------------------------------------------------------------------------------- |
+| `page`         | `number`               | Current 1-based page.                                                              |
+| `limit`        | `number`               | Current page size.                                                                 |
+| `defaultLimit` | `number`               | The size the rows-per-page list keeps offering after the reader picks another one. |
+| `search`       | `string`               | Committed search term.                                                             |
+| `sortLevels`   | `readonly SortLevel[]` | The sort, first level first; one level for a one-column sort, empty for none.      |
+| `extra`        | `ExtraFilters`         | The filter bag: `Record<string, string \| string[] \| number \| undefined>`.       |
+| `groupBy`      | `readonly string[]`    | Row-grouping keys, outermost first; empty when not grouped.                        |
 
 ### Setters — `TableStateMutators`
 
 Every setter that changes which rows are visible also resets to page 1.
 
-| Member            | Signature                                                 | Obligation                                                                             |
-| ----------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `setPage`         | `(next: number) => void`                                  | Set the 1-based page. The only setter that does not reset the page.                    |
-| `setLimit`        | `(next: number) => void`                                  | Set the page size; reset to page 1.                                                    |
-| `setSort`         | `(key: string \| undefined, dir?: SortDirection) => void` | Set or clear the single-column sort; reset the multi-sort chain and the page.          |
-| `toggleSortLevel` | `(key: string) => void`                                   | Cycle the key in the chain: absent → asc → desc → removed. New keys append at the end. |
-| `setSearch`       | `(next: string) => void`                                  | Set or clear the search term; reset to page 1.                                         |
-| `setExtra`        | `(key: string, value: FilterValue) => void`               | Set one filter; reset to page 1.                                                       |
-| `setExtras`       | `(updates: ExtraFilters) => void`                         | Set several filters in one commit; reset to page 1.                                    |
-| `clearExtras`     | `() => void`                                              | Clear every filter; keep search and sort; reset to page 1.                             |
-| `clearAll`        | `() => void`                                              | Clear search, sort, grouping, page and every filter in one commit.                     |
-| `setGroupBy`      | `(key: string \| undefined) => void`                      | Set or clear the grouping keys; reset to page 1.                                       |
+| Member            | Signature                                   | Obligation                                                                             |
+| ----------------- | ------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `setPage`         | `(next: number) => void`                    | Set the 1-based page. The only setter that does not reset the page.                    |
+| `setLimit`        | `(next: number) => void`                    | Set the page size; reset to page 1.                                                    |
+| `setSortLevels`   | `(levels: readonly SortLevel[]) => void`    | Set the whole sort; an empty list clears it. Resets the page.                          |
+| `toggleSortLevel` | `(key: string) => void`                     | Cycle the key in the chain: absent → asc → desc → removed. New keys append at the end. |
+| `setSearch`       | `(next: string) => void`                    | Set or clear the search term; reset to page 1.                                         |
+| `setExtra`        | `(key: string, value: FilterValue) => void` | Set one filter; reset to page 1.                                                       |
+| `setExtras`       | `(updates: ExtraFilters) => void`           | Set several filters in one commit; reset to page 1.                                    |
+| `clearExtras`     | `() => void`                                | Clear every filter; keep search and sort; reset to page 1.                             |
+| `clearAll`        | `() => void`                                | Clear search, sort, grouping, page and every filter in one commit.                     |
+| `setGroupBy`      | `(keys: readonly string[]) => void`         | Set the grouping keys; an empty list clears them; reset to page 1.                     |
 
 The table's Clear filters action calls `clearExtras()`, then
 `setFilterTree?.(undefined)`. The empty state reads "no results" rather than
@@ -252,6 +256,7 @@ would have unlocked; nothing else changes.
 | Member                                                   | Add it when                                                                                                                                                              |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `refetch`                                                | The source can re-run its fetch. The error state offers Retry only when this exists, and shows it as retrying while `isFetching` is true.                                |
+| `pageCount`                                              | The source pages without counting its rows, such as a cursor endpoint with no total. It is the number of pages the reader can reach. Leave it out when `total` is known. |
 | `allFilteredRows`                                        | Every row matching search, filters and sort is in hand, unpaginated. Client grouping, export of every matching row and select-across-pages read it.                      |
 | `allSearchedRows`                                        | Rows after search, before filters. Facet counts start here so a checklist can exclude its own filter.                                                                    |
 | `facets`                                                 | You computed distinct-value counts per filter key (`FacetMap`) — on a server, the counts for `query.facets`.                                                             |
@@ -288,8 +293,7 @@ export type ViewState = TableStateMutators &
     | "limit"
     | "defaultLimit"
     | "search"
-    | "sortBy"
-    | "sortDir"
+    | "sortLevels"
     | "extra"
     | "groupBy"
   >;
@@ -300,7 +304,7 @@ interface View {
   search: string;
   sortLevels: readonly SortLevel[];
   extra: ExtraFilters;
-  groupBy: string | undefined;
+  groupBy: readonly string[];
 }
 
 const DEFAULT_LIMIT = 25;
@@ -310,7 +314,7 @@ const INITIAL: View = {
   search: "",
   sortLevels: [],
   extra: {},
-  groupBy: undefined,
+  groupBy: [],
 };
 
 /** absent → asc → desc → removed; a new key joins the end of the chain. */
@@ -333,17 +337,13 @@ export function useViewState(): ViewState {
   // Every change to which rows are visible starts again at page 1.
   const narrow = (next: (prev: View) => Partial<View>) =>
     setView((prev) => ({ ...prev, ...next(prev), page: 1 }));
-  const head = view.sortLevels[0];
 
   return {
     ...view,
     defaultLimit: DEFAULT_LIMIT,
-    sortBy: head?.key,
-    sortDir: head?.dir,
     setPage: (page) => setView((prev) => ({ ...prev, page })),
     setLimit: (limit) => narrow(() => ({ limit })),
-    setSort: (key, dir = "asc") =>
-      narrow(() => ({ sortLevels: key ? [{ key, dir }] : [] })),
+    setSortLevels: (sortLevels) => narrow(() => ({ sortLevels })),
     toggleSortLevel: (key) =>
       narrow((prev) => ({ sortLevels: cycleLevel(prev.sortLevels, key) })),
     setSearch: (search) => narrow(() => ({ search })),
@@ -405,7 +405,7 @@ changes and keep the same one when it does not — derived views compare arrays
 by identity.
 
 To back a custom source with an engine, build it with `createTableEngine` from
-`@adapttable/core` — see
+`@adapttable/core/engine` — see
 [the engine, and why it has no React in it](./concepts.md#the-framework-neutral-engine).
 
 ## Notes

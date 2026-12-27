@@ -7,14 +7,18 @@
  * inline commit produces, so a host wires nothing extra to receive a fill.
  *
  * Values are read the way the EDITOR reads them (`readEditableCellValue`) and
- * written back through the column's `parseValue`, which makes a fill exactly
- * equivalent to retyping the source cell into each target cell — never a
- * separate notion of what a cell contains.
+ * written back the way it commits them, which makes a fill exactly equivalent
+ * to retyping the source cell into each target cell — never a separate notion
+ * of what a cell contains.
  */
 
 import type { ColumnMetadata } from "../contracts/columns";
-import { isCellEditable, readEditableCellValue } from "../editing/cellEditing";
-import { type CellEdit, cellEditFromText } from "./cellEdits";
+import {
+  isCellEditable,
+  parseCellText,
+  readEditableCellValue,
+} from "../editing/cellEditing";
+import type { CellEdit } from "./cellEdits";
 import { type CellRange, cellRangeBounds } from "./cellRange";
 import type { GridCell } from "./gridFocus";
 
@@ -220,8 +224,7 @@ function fillAxis(
  * Only cells OUTSIDE the selection are written: the source is what is being
  * carried, not something to overwrite with itself. Cells beyond the loaded rows
  * or the rendered columns are dropped rather than invented, and a column that
- * is not editable is skipped, as is a cell whose number or boolean editor
- * cannot hold the value.
+ * is not editable, or whose editor cannot read the value, is skipped.
  *
  * @typeParam TRow - The row type.
  * @param options - See {@link FillRangeOptions}.
@@ -252,7 +255,8 @@ export function fillRangeEdits<TRow>(
       if (row === undefined || !column || !isCellEditable(column, row)) {
         continue;
       }
-      edits.push(...cellEditFromText(column, row, valueAt(n)));
+      const parsed = parseCellText(column, valueAt(n), row);
+      if (parsed) edits.push({ row, columnKey: column.key, ...parsed });
     }
   }
   return edits;

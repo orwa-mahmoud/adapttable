@@ -19,6 +19,7 @@ import {
 } from "@adapttable/angular/adapter";
 import { bulkActions } from "@adapttable/angular-unstyled/bulk-actions";
 import { exportCsv } from "@adapttable/angular-unstyled/export";
+import { selection } from "@adapttable/angular-unstyled/selection";
 import { tree } from "@adapttable/angular-unstyled/tree";
 import { Component, input, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
@@ -181,7 +182,6 @@ const EXPORT_COLUMNS: ColumnDef<ExportCity>[] = [
     [defaults]="{ limit: 2, page: page() }"
     [defaultColumnLayout]="{ hidden: hidden() }"
     [summaryRow]="summary()"
-    [urlSync]="false"
     [forceMobile]="false"
   />`,
 })
@@ -277,6 +277,20 @@ describe("the table export context", () => {
     const table = await mounted.download();
     expect(table.rows).toEqual([["Amman", "Jordan"]]);
   });
+
+  it("exports the checked row of a selection with ids of its own", async () => {
+    const mounted = await mountExport({ scope: "selected" }, [
+      selection<ExportCity>({ getId: (row) => `city:${row.name}` }),
+    ]);
+    mounted.element
+      .querySelector<HTMLInputElement>(
+        '[data-row-id="2"] [data-adapttable-part="checkbox"]'
+      )!
+      .click();
+    await mounted.settle();
+    const table = await mounted.download();
+    expect(table.rows).toEqual([["Amman", "Jordan"]]);
+  });
 });
 
 interface TreeExportRow {
@@ -314,7 +328,6 @@ it.each(["nested", "parent-id"] as const)(
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="false"
           [defaults]="defaults"
           [features]="features()"

@@ -12,6 +12,7 @@ import {
   hasActiveHeaderFilter,
   headerFilterBooleanOptions,
   headerFilterCellKind,
+  headerFilterLabel,
   headerFilterMultiModel,
   headerFilterRangeModel,
   headerFilterSelectModel,
@@ -83,6 +84,18 @@ describe("headerFilterSelectModel", () => {
 });
 
 describe("headerFilterMultiModel", () => {
+  it("is named by the filter and what is chosen", () => {
+    const name = (extra: ExtraFilters) =>
+      headerFilterMultiModel(
+        { ...def("multiSelect"), label: "Status" },
+        source(extra),
+        options,
+        labels
+      ).label;
+    expect(name({})).toBe(`Status: ${labels.boolAny}`);
+    expect(name({ k: ["a"] })).toBe("Status: A");
+  });
+
   it("summarises the selection and toggles values", () => {
     const summary = (extra: ExtraFilters) =>
       headerFilterMultiModel(def("multiSelect"), source(extra), options, labels)
@@ -138,5 +151,14 @@ describe("headerFilterRangeModel", () => {
     expect(between.showUpper).toBe(true);
     between.writeUpper("9");
     expect(write).toHaveBeenLastCalledWith("between", "1", "9");
+  });
+});
+
+describe("headerFilterLabel", () => {
+  it("says the button filters, then names the filter", () => {
+    expect(headerFilterLabel({ key: "name" }, labels)).toBe("Filters: Name");
+    expect(
+      headerFilterLabel({ key: "city", label: "Ville" }, { filters: "Filtres" })
+    ).toBe("Filtres: Ville");
   });
 });

@@ -8,6 +8,7 @@ import {
   injectFindShortcut,
   injectFindWindowScroll,
 } from "./findMarks";
+import { FIND_WIRING } from "./findWiring";
 
 /**
  * Find in table's state, keyboard, scroll and marks, filed by `findInTable()`.
@@ -21,4 +22,5 @@ export const FIND_IN_TABLE_IMPLEMENTATION: FindInTableImplementation = {
   focus: injectFindFocus,
   windowScroll: injectFindWindowScroll,
   markAttrs: findMarkAttrs,
+  wiring: FIND_WIRING,
 };

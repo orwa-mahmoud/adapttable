@@ -59,6 +59,62 @@ describe("migrateV5Source", () => {
     expect(result.movedImports).toBe(0);
   });
 
+  it.each([
+    "angular-aria",
+    "angular-cdk",
+    "angular-material",
+    "angular-unstyled",
+    "ng-bootstrap",
+    "ng-zorro",
+    "ngx-bootstrap",
+    "spartan",
+    "taiga-ui",
+  ])(
+    "takes the editing options type from the entry that has it for %s",
+    (kit) => {
+      expect(
+        migrateV5Source(
+          `import { editing, type EditingLifecycleExtras } from "@adapttable/${kit}/editing";\n`
+        ).code
+      ).toBe(
+        `import { editing } from "@adapttable/${kit}/editing";\n` +
+          'import { type EditingOptions as EditingLifecycleExtras } from "@adapttable/angular/features";\n'
+      );
+    }
+  );
+
+  it.each([
+    "ant-design-vue",
+    "element-plus",
+    "naive-ui",
+    "nuxt-ui",
+    "quasar",
+    "reka-ui",
+    "shadcn-vue",
+    "vue-headless-ui",
+    "vue-unstyled",
+    "vuetify",
+  ])("renames the editing options type on %s's batch-editing entry", (kit) => {
+    const from = `@adapttable/${kit}/batch-editing`;
+    expect(
+      migrateV5Source(
+        `import { batchEditing, type EditingLifecycleExtras } from "${from}";\n`
+      ).code
+    ).toBe(
+      `import { batchEditing, type EditingOptions as EditingLifecycleExtras } from "${from}";\n`
+    );
+  });
+
+  it("renames Vue's selection and editing option types", () => {
+    expect(
+      migrateV5Source(
+        'import type { EditingLifecycleExtras, VueSelectionOptions } from "@adapttable/vue/features";\n'
+      ).code
+    ).toBe(
+      'import type { EditingOptions as EditingLifecycleExtras, SelectionFeatureOptions as VueSelectionOptions } from "@adapttable/vue/features";\n'
+    );
+  });
+
   it("leaves a file with nothing to move untouched", () => {
     const source =
       'import { createBasicTableEngine } from "@adapttable/core";\nconst x = 1;\n';

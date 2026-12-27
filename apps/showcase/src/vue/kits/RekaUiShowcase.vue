@@ -1,15 +1,25 @@
 <script setup lang="ts">
 import { DataTable } from "@adapttable/reka-ui";
+import { cards } from "@adapttable/reka-ui/cards";
 import { columnMenu } from "@adapttable/reka-ui/column-menu";
 import { densityChooser } from "@adapttable/reka-ui/density";
 import { fullscreen } from "@adapttable/reka-ui/fullscreen";
+import { search } from "@adapttable/reka-ui/search";
 import { selection } from "@adapttable/reka-ui/selection";
+import { urlState } from "@adapttable/reka-ui/url-state";
 import { Primitive } from "reka-ui";
 import { h } from "vue";
 
 import type { Order } from "../workspace/data";
 import KitShowcase from "./KitShowcase.vue";
-const features = [columnMenu(), densityChooser(), fullscreen()];
+const features = [
+  urlState({ key: "kit-reka-ui-orders" }),
+  search(),
+  cards(),
+  columnMenu(),
+  densityChooser(),
+  fullscreen(),
+];
 function renderStatus(row: Order, label: string) {
   return h(
     Primitive,

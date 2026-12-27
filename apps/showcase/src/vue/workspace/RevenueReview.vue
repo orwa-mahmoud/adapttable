@@ -3,7 +3,6 @@ import { getLabels } from "@adapttable/i18n/catalog";
 import { aggregate } from "@adapttable/vue";
 import { buildFormulaColumns, formulaDisplay } from "@adapttable/vue/formula";
 import {
-  measureLabel,
   pivot,
   pivotLeafColumnKey,
   pivotRowCaption,
@@ -12,8 +11,10 @@ import {
 } from "@adapttable/vue/pivot";
 import { sparklineColumn } from "@adapttable/vue/sparkline";
 import { type ColumnInput, DataTable } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
 import { cellNavigation } from "@adapttable/vue-unstyled/cell-navigation";
 import { columnGroups } from "@adapttable/vue-unstyled/column-groups";
+import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
 import { editing } from "@adapttable/vue-unstyled/editing";
 import { exportCsv } from "@adapttable/vue-unstyled/export";
 import { findInTable } from "@adapttable/vue-unstyled/find-in-table";
@@ -21,8 +22,10 @@ import { useGroupCollapseUrlState } from "@adapttable/vue-unstyled/grouping";
 import { groupingPanel } from "@adapttable/vue-unstyled/grouping-panel";
 import { pinnedSummaryRows } from "@adapttable/vue-unstyled/pinned-summary-rows";
 import { PivotPanel } from "@adapttable/vue-unstyled/pivot";
+import { search } from "@adapttable/vue-unstyled/search";
 import { selection } from "@adapttable/vue-unstyled/selection";
 import { statusBar } from "@adapttable/vue-unstyled/status-bar";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { computed, shallowRef } from "vue";
 
 import { workspaceCopy } from "./copy";
@@ -111,6 +114,10 @@ const columns = computed<readonly ColumnInput<Order>[]>(() => [
   }),
 ]);
 const features = [
+  urlState({ key: "workspace-revenue" }),
+  search(),
+  cards(),
+  columnLayout(),
   columnGroups(),
   selection(),
   editing<Order>((original, key, value) => {
@@ -174,20 +181,12 @@ const model = computed(() => {
         : regionLabel(caption, props.locale);
     },
   });
-  const aggregationLabels: Readonly<Record<string, string>> = {
-    sum: labels.value.selectionSum,
-    avg: labels.value.groupingAverage,
-    count: labels.value.selectionCount,
-    min: labels.value.selectionMin,
-    max: labels.value.selectionMax,
-  };
-  // Only ColumnDef captions change. Pivot paths, row/leaf keys and URL config stay canonical.
-  const captions = new Map(
+  // Only the header groups change. Pivot paths, row/leaf keys and URL config stay canonical.
+  const groups = new Map(
     result.columnLeaves.map((leaf, index) => {
       return [
         pivotLeafColumnKey(index),
         {
-          header: measureLabel(leaf.measure, fields.value, aggregationLabels),
           group: leaf.total
             ? [labels.value.pivotTotal]
             : leaf.path.map((caption, depth) => {
@@ -210,7 +209,7 @@ const model = computed(() => {
     ...table,
     columns: table.columns.map((column) => ({
       ...column,
-      ...captions.get(column.key),
+      ...groups.get(column.key),
     })),
   };
 });
@@ -240,8 +239,6 @@ const model = computed(() => {
       :force-mobile="mobile"
       :defaults="{ limit: 12 }"
       :default-column-layout="{ pinned: { customer: 'start' } }"
-      url-key="workspace-revenue"
-      :url-sync="true"
       :table-label="text.revenueTable"
     >
       <template #tableFooter
@@ -264,13 +261,16 @@ const model = computed(() => {
         :data="model.rows"
         :columns="model.columns"
         :row-key="model.rowKey"
-        :features="[columnGroups(), pinnedSummaryRows(model.pinnedRows ?? {})]"
+        :features="[
+          urlState({ key: 'workspace-pivot-table' }),
+          cards(),
+          columnGroups(),
+          pinnedSummaryRows(model.pinnedRows ?? {}),
+        ]"
         :labels="labels"
         :locale="locale"
         :dir="locale === 'ar' ? 'rtl' : 'ltr'"
         :force-mobile="mobile"
-        url-key="workspace-pivot-table"
-        :url-sync="true"
         :searchable="false"
         :table-label="text.pivot"
       />

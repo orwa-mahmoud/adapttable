@@ -51,6 +51,18 @@ describe("multi-sort after a plain sort (antd)", () => {
     );
   });
 
+  it("only Shift with Enter adds a level", () => {
+    const adapter = table();
+    fireEvent.click(header("Name"));
+    const before = adapter.getSearch();
+    fireEvent.keyDown(header("Salary"), { key: "a", shiftKey: true });
+    fireEvent.keyDown(header("Salary"), { key: "Tab", shiftKey: true });
+    expect(adapter.getSearch()).toBe(before);
+
+    fireEvent.keyDown(header("Salary"), { key: "Enter" });
+    expect(adapter.getSearch()).toBe(before);
+  });
+
   it("shift-Enter chains the same way", () => {
     const adapter = table();
     fireEvent.click(header("Name"));

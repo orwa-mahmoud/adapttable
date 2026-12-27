@@ -5,6 +5,11 @@
 .adapttable-vuestic-ui-assistant-sheet {
   line-height: 1.5;
 }
+.adapttable-vuestic-ui-assistant-sheet
+  [data-adapttable-part="assistant-sheet"] {
+  box-sizing: border-box;
+  padding: 1rem;
+}
 .adapttable-vuestic-ui-assistant-panel,
 .adapttable-vuestic-ui-assistant-window {
   display: flex;

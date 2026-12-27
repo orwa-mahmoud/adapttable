@@ -67,26 +67,31 @@ Do not rebuild the source controller or start subscriptions from a template.
 
 ## Required data and view state
 
-| Members                                                         | Meaning                                                                   |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `rows`, `total`                                                 | Materialized rows for the current slice, and the matching dataset's count |
-| `page`, `limit`, `defaultLimit`                                 | One-based page, current page size and initial page size                   |
-| `search`, `sortBy`, `sortDir`, `sortLevels`, `extra`, `groupBy` | Current committed view state                                              |
-| `paginationMode`                                                | Resolved `"paged"` or `"infinite"`, never `"auto"`                        |
-| `isLoading`                                                     | First load before a result has settled                                    |
-| `isFetching`                                                    | Any current request, including refreshes                                  |
-| `isFetchingNextPage`, `hasNextPage`                             | Infinite append state and availability                                    |
-| `error`                                                         | An `Error` or `null`                                                      |
-| `fetchNextPage`                                                 | Guarded append operation; inert in paged mode or when exhausted           |
+| Members                                    | Meaning                                                                   |
+| ------------------------------------------ | ------------------------------------------------------------------------- |
+| `rows`, `total`                            | Materialized rows for the current slice, and the matching dataset's count |
+| `page`, `limit`, `defaultLimit`            | One-based page, current page size and initial page size                   |
+| `search`, `sortLevels`, `extra`, `groupBy` | Current committed view state                                              |
+| `paginationMode`                           | Resolved `"paged"` or `"infinite"`, never `"auto"`                        |
+| `isLoading`                                | First load before a result has settled                                    |
+| `isFetching`                               | Any current request, including refreshes                                  |
+| `isFetchingNextPage`, `hasNextPage`        | Infinite append state and availability                                    |
+| `error`                                    | An `Error` or `null`                                                      |
+| `fetchNextPage`                            | Guarded append operation; inert in paged mode or when exhausted           |
 
-Expose the shared state mutators: `setPage`, `setLimit`, `setSort`,
+`requestPaginationMode(mode)` is optional: it receives the `paginationMode`
+the table drawing the source was given, or `undefined` when it was given none.
+`pageCount` is optional: the pages a reader can reach, for a source that cannot
+count its rows.
+
+Expose the shared state mutators: `setPage`, `setLimit`, `setSortLevels`,
 `toggleSortLevel`, `setSearch`, `setExtra`, `setExtras`, `clearExtras`,
 `clearAll` and `setGroupBy`. Optional methods include `setFilterTree`,
 `initializeGroupBy` and `setGroupAggregateOverrides`.
 
 Setters must update the source's state, arrange any required fetch, and publish
-the resulting frame. Changes to the matching set reset to page 1. `setSort`
-replaces a multi-sort chain; `toggleSortLevel` cycles a member in that chain.
+the resulting frame. Changes to the matching set reset to page 1. `setSortLevels`
+replaces the whole sort; `toggleSortLevel` cycles a member in that chain.
 `clearExtras` preserves search and sort; `clearAll` clears the whole query view.
 If a control is offered, its action must work; placeholder no-op setters are
 not a complete source.
@@ -115,7 +120,7 @@ Do not fabricate an engine merely to claim capabilities.
 The table follows both the current `[source]` input and a signal supplied as
 that input. Replacing the source redirects rendered rows and reader actions to
 the new source; later changes from the old signal no longer drive the table.
-Removing the input returns to the live `data` and `mode` tier. The active
+Removing the input returns to the live `data` tier. The active
 built-in tier owns URL persistence, while inactive tiers keep private state
 and cannot rewrite the visible query.
 

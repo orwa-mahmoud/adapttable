@@ -49,7 +49,8 @@ export interface ImportMoves {
 
 const ADAPTTABLE_IMPORT =
   /(import|export)\s+(type\s+)?\{([^{}]*)\}\s+from\s+(["'])(@adapttable\/[a-z0-9/-]+)\4[ \t]*;?/g;
-const IMPORT_SPECIFIER =
+/** One name of an import list, and the name the file gives it. */
+export const IMPORT_SPECIFIER =
   /^(?:type\s+)?([A-Za-z_$][\w$]*)(?:\s+as\s+([A-Za-z_$][\w$]*))?$/;
 
 function locationAt(
@@ -301,7 +302,7 @@ function skipQuoted(
 }
 
 /** True for each index that is source code, not a string, comment or template text. */
-function codeIndexes(source: string): boolean[] {
+export function codeIndexes(source: string): boolean[] {
   const code = Array.from({ length: source.length }, () => true);
   const hide: HideRange = (from, until) => {
     for (let index = from; index < until && index < code.length; index += 1) {
@@ -325,7 +326,12 @@ function codeIndexes(source: string): boolean[] {
   return code;
 }
 
-function endOfString(source: string, start: number, quote: string): number {
+/** The index after the string that opens at `start`, or the end of the text. */
+export function endOfString(
+  source: string,
+  start: number,
+  quote: string
+): number {
   let index = start + 1;
   while (index < source.length) {
     if (source[index] === "\\") {
@@ -497,19 +503,38 @@ function moduleEdits(
 }
 
 /**
- * Move the named imports and re-exports `moves` describes.
- *
- * @param source - The file's text.
- * @param moves - What the major moved.
- * @returns The rewritten text, how many names moved, and the imports too
- *   complex to split safely.
- */
-/**
  * A Vue single-file component's script block, its body in group 1. Tag names
- * match in any case, and the closing tag ends at its own `>` whatever follows
- * the name, as an HTML parser reads it.
+ * match in any case, a quoted attribute may hold a `>` as `generic` does, and
+ * the closing tag ends at its own `>` whatever follows the name, as an HTML
+ * parser reads it.
  */
-export const VUE_SCRIPT_BLOCK = /<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi;
+const VUE_SCRIPT_BLOCK =
+  /<script\b(?:"[^"]*"|'[^']*'|[^>"'])*>([\s\S]*?)<\/script\b[^>]*>/gi;
+
+/** The closing tag a script block ends with. */
+const SCRIPT_END = /<\/script\b[^>]*>$/i;
+
+/** One script of a Vue component: its text, and where that starts. */
+export interface VueScript {
+  readonly start: number;
+  readonly body: string;
+}
+
+/**
+ * The scripts of a Vue single-file component, in the order they are written.
+ *
+ * @param source - The component's text.
+ * @returns Each script's text and its offset in the component.
+ */
+export function vueScripts(source: string): VueScript[] {
+  return [...source.matchAll(VUE_SCRIPT_BLOCK)].map((block) => {
+    const body = block[1] ?? "";
+    return {
+      start: block.index + block[0].search(SCRIPT_END) - body.length,
+      body,
+    };
+  });
+}
 
 /**
  * Rewrite each Vue script with `migrate`, leaving the template bytes alone.
@@ -523,9 +548,7 @@ export function migrateVueScripts(
   let cursor = 0;
   let movedImports = 0;
   const issues: MigrationIssue[] = [];
-  for (const match of source.matchAll(VUE_SCRIPT_BLOCK)) {
-    const body = match[1] ?? "";
-    const bodyStart = (match.index ?? 0) + match[0].indexOf(body);
+  for (const { start: bodyStart, body } of vueScripts(source)) {
     code += source.slice(cursor, bodyStart);
     const rewritten = migrate(body);
     code += rewritten.code;
@@ -545,10 +568,17 @@ export function migrateVueScripts(
   };
 }
 
-export function rewriteImports(
-  source: string,
-  moves: ImportMoves
-): { code: string; movedImports: number; issues: MigrationIssue[] } {
+/** One import statement as a major writes it. */
+export type ImportEdit = ModuleEdit;
+
+/**
+ * The statements that change when the imports `moves` describes move.
+ *
+ * @param source - The file's text.
+ * @param moves - What the major moved.
+ * @returns Each statement with its place and its new text, in order.
+ */
+export function importEdits(source: string, moves: ImportMoves): ImportEdit[] {
   const code = codeIndexes(source);
   const edits: ModuleEdit[] = [];
   for (const match of source.matchAll(ADAPTTABLE_IMPORT)) {
@@ -564,7 +594,22 @@ export function rewriteImports(
     });
   }
   edits.push(...moduleEdits(source, moves, code));
-  edits.sort((left, right) => left.start - right.start);
+  return edits.sort((left, right) => left.start - right.start);
+}
+
+/**
+ * Move the named imports and re-exports `moves` describes.
+ *
+ * @param source - The file's text.
+ * @param moves - What the major moved.
+ * @returns The rewritten text, how many names moved, and the imports too
+ *   complex to split safely.
+ */
+export function rewriteImports(
+  source: string,
+  moves: ImportMoves
+): { code: string; movedImports: number; issues: MigrationIssue[] } {
+  const edits = importEdits(source, moves);
   let next = "";
   let cursor = 0;
   let movedImports = 0;

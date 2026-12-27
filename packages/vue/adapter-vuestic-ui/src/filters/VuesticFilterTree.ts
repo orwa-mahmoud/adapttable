@@ -16,7 +16,7 @@ import { VaCollapse } from "vuestic-ui";
 
 import { vuesticButton } from "../controls/button";
 import { vuesticIcon } from "../controls/icon";
-import VuesticInput from "../controls/VuesticInput.vue";
+import { vuesticValueField } from "../controls/valueField";
 import VuesticSelect from "../controls/VuesticSelect.vue";
 
 /** A labelled field: the kit's input label above the control. */
@@ -62,7 +62,7 @@ const controls: FilterTreeSlots<VNodeChild> = {
   Input: (control) =>
     field(
       control,
-      h(VuesticInput, {
+      vuesticValueField({
         value: control.value,
         type: control.type,
         class: control.className,

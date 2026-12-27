@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { type ColumnDef, DataTable } from "@adapttable/antd";
+import { cards } from "@adapttable/antd/cards";
 import { cellNavigation } from "@adapttable/antd/cell-navigation";
 import { columnMenu } from "@adapttable/antd/column-menu";
 import {
@@ -13,6 +14,8 @@ import { filters } from "@adapttable/antd/filters";
 import { groupingPanel } from "@adapttable/antd/grouping-panel";
 import { multiSort } from "@adapttable/antd/multi-sort";
 import { resizableColumns } from "@adapttable/antd/resizable-columns";
+import { search } from "@adapttable/antd/search";
+import { urlState } from "@adapttable/antd/url-state";
 
 import { type Person, people } from "./data";
 
@@ -64,6 +67,9 @@ export function App() {
       // Each import is the switch: a feature the table never names is a
       // feature it never downloads.
       features={[
+        urlState(),
+        search(),
+        cards(),
         // Arms every column `filter` above: the Filters control, chips and URL.
         filters([]),
         // Drag a header onto the panel to group; starts grouped by role.

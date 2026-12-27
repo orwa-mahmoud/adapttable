@@ -1,8 +1,8 @@
 import {
   type TableAssistantSheetProps,
-  useScopeActivity,
+  useAssistantSheet,
 } from "@adapttable/vue/adapter";
-import { defineComponent, h, type PropType, shallowRef } from "vue";
+import { defineComponent, h, shallowRef } from "vue";
 import { VCard } from "vuetify/components/VCard";
 import { VDialog } from "vuetify/components/VDialog";
 import { VLocaleProvider } from "vuetify/components/VLocaleProvider";
@@ -15,21 +15,11 @@ import { VSheet } from "vuetify/components/VSheet";
  */
 export const VuetifyAssistantSheet = defineComponent(
   (props: TableAssistantSheetProps) => {
-    const active = useScopeActivity();
+    const { active, requestClose, keydown } = useAssistantSheet(props);
     const dialog = shallowRef<InstanceType<typeof VDialog> | null>(null);
     let backdropPress = false;
-    const requestClose = () => {
-      if (active.value && props.open) props.onClose();
-    };
     const ownsBackdrop = () =>
       dialog.value?.globalTop === true && dialog.value.localTop === true;
-    const keydown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing)
-        return;
-      event.preventDefault();
-      event.stopPropagation();
-      requestClose();
-    };
     const press = (event: PointerEvent) => {
       backdropPress =
         event.button === 0 &&
@@ -94,26 +84,6 @@ export const VuetifyAssistantSheet = defineComponent(
   },
   {
     name: "VuetifyAssistantSheet",
-    props: {
-      label: { type: String as PropType<TableAssistantSheetProps["label"]> },
-      part: { type: String as PropType<TableAssistantSheetProps["part"]> },
-      className: {
-        type: String as PropType<TableAssistantSheetProps["className"]>,
-      },
-      dir: { type: String as PropType<TableAssistantSheetProps["dir"]> },
-      open: {
-        type: Boolean as PropType<TableAssistantSheetProps["open"]>,
-        default: undefined,
-      },
-      onClose: {
-        type: Function as PropType<TableAssistantSheetProps["onClose"]>,
-      },
-      children: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          TableAssistantSheetProps["children"]
-        >,
-        default: undefined,
-      },
-    },
+    props: ["label", "part", "className", "dir", "open", "onClose", "children"],
   }
 );

@@ -22,7 +22,6 @@ it("hydrates the same bulk and print buttons without running their commands", as
         data: [{ id: "a", name: "Ada" }],
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         searchable: false,
         forceMobile: false,
         features: [

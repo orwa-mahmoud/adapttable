@@ -3,7 +3,7 @@
  * of React so they can be unit-tested directly and reused by any adapter.
  *
  * Conventions (compatible with shareable links):
- * - `page`, `limit`, `q`, `sortBy`, `sortDir`, `groupBy` are top-level params.
+ * - `page`, `limit`, `q`, `sort`, `groupBy` are top-level params.
  * - Extra (caller-defined) filters live under the `f_` prefix.
  * - Arrays serialise as comma-separated, percent-encoded values (so a value
  *   may itself contain a comma); numbers are parsed back.
@@ -12,8 +12,8 @@
 import type { ColumnLayoutState } from "../columns/columnLayoutModel";
 import { MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH } from "../columns/columnResize";
 import { MAX_LIMIT } from "../constants";
-import type { ExtraFilters, SortDirection } from "../contracts/columns";
-import type { QueryFilterGroup } from "../contracts/query";
+import type { ExtraFilters } from "../contracts/columns";
+import type { QueryFilterGroup, SortLevel } from "../contracts/query";
 import {
   parseFilterTree,
   serializeFilterTree,
@@ -36,6 +36,7 @@ import {
   PARAM_PAGE,
   PARAM_ROW_PIN,
   PARAM_SORT,
+  PARAM_SORT_BY,
   PARAM_SORT_DIR,
 } from "./urlParams";
 
@@ -97,15 +98,6 @@ export function readLimit(
   const raw = params.get(prefix + PARAM_LIMIT);
   const n = raw ? Number.parseInt(raw, 10) : Number.NaN;
   return Number.isFinite(n) && n > 0 && n <= MAX_LIMIT ? n : fallback;
-}
-
-/** Read a sort direction, or `undefined` when missing/invalid. */
-export function readSortDir(
-  params: URLSearchParams,
-  prefix = ""
-): SortDirection | undefined {
-  const raw = params.get(prefix + PARAM_SORT_DIR);
-  return raw === "asc" || raw === "desc" ? raw : undefined;
 }
 
 /**
@@ -315,28 +307,46 @@ export function writeColumnLayout(
   );
 }
 
-/** Read the multi-sort chain (`sort=key:dir,key2:dir2`). */
+/**
+ * Read the sort: `sort=key:dir,key2:dir2`, or the `sortBy` and `sortDir` pair
+ * of a link that holds one column.
+ *
+ * @param params - The URL parameters.
+ * @param prefix - The table's namespace, when it has one.
+ * @returns The levels, empty for a sort the reader cleared, or `undefined`
+ *   when the URL says nothing about the sort.
+ */
 export function readSortLevels(
   params: URLSearchParams,
   prefix = ""
-): { key: string; dir: SortDirection }[] {
-  const out: { key: string; dir: SortDirection }[] = [];
-  for (const pair of splitRaw(params.get(prefix + PARAM_SORT))) {
+): SortLevel[] | undefined {
+  const raw = params.get(prefix + PARAM_SORT);
+  const out: SortLevel[] = [];
+  for (const pair of splitRaw(raw)) {
     const [encKey, dir] = pair.split(":");
     if (encKey && (dir === "asc" || dir === "desc")) {
       out.push({ key: safeDecode(encKey), dir });
     }
   }
-  return out;
+  if (out.length > 0 || raw === "") return out;
+  const key = params.get(prefix + PARAM_SORT_BY);
+  if (key === null) return undefined;
+  const dir = params.get(prefix + PARAM_SORT_DIR) === "desc" ? "desc" : "asc";
+  return key ? [{ key, dir }] : [];
 }
 
-/** Write (or clear, when empty) the multi-sort chain. */
+/**
+ * Write the sort in place of any the URL holds: an empty list says the reader
+ * cleared it, `undefined` says nothing.
+ */
 export function writeSortLevels(
   params: URLSearchParams,
-  levels: readonly { key: string; dir: SortDirection }[],
+  levels: readonly SortLevel[] | undefined,
   prefix = ""
 ): void {
-  if (levels.length === 0) {
+  params.delete(prefix + PARAM_SORT_BY);
+  params.delete(prefix + PARAM_SORT_DIR);
+  if (!levels) {
     params.delete(prefix + PARAM_SORT);
     return;
   }

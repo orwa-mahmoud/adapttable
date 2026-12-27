@@ -16,9 +16,9 @@ import type {
   ColumnMetadata,
   ExtraFilters,
   SortableValue,
-  SortDirection,
 } from "../contracts/columns";
 import type { QueryFilterGroup, SortLevel } from "../contracts/query";
+import { cellValue } from "../engine/cellValue";
 import {
   createTableEngine,
   type CreateTableEngineOptions,
@@ -39,6 +39,7 @@ import {
   rowPatchLog,
   rowPatchLogStartsAt,
 } from "../rows/patch";
+import { filterTest } from "../rows/rowQuery";
 import type { PaginationMode, ResolvedPaginationMode } from "../types";
 import { devWarn } from "../utils/devWarn";
 import { stableKey } from "../utils/stableKey";
@@ -128,11 +129,7 @@ export interface FrontendSourceViewState {
   readonly limit: number;
   /** Committed search term. */
   readonly search: string;
-  /** Active sort column key, if any. */
-  readonly sortBy: string | undefined;
-  /** Active sort direction, if any. */
-  readonly sortDir: SortDirection | undefined;
-  /** The multi-column sort chain, empty when a single sort (or none) applies. */
+  /** The columns the rows are sorted by, first level first; empty when unsorted. */
   readonly sortLevels: readonly SortLevel[];
   /** Active row-grouping keys, outermost first; empty when not grouped. */
   readonly groupBy: readonly string[];
@@ -218,8 +215,6 @@ function viewFingerprint<TRow>(
     extra: view.extra,
     filterTree: view.filterTree ?? null,
     search: view.search,
-    sortBy: view.sortBy ?? null,
-    sortDir: view.sortDir ?? null,
     sortLevels: view.sortLevels.map((level) => ({
       key: level.key,
       dir: level.dir,
@@ -266,32 +261,34 @@ const toSortable = (value: unknown): SortableValue =>
     : null;
 
 /**
- * Dev-only: surface a sort that cannot resolve values (a silent no-op).
- * The most common cause is forgetting to pass `columns`.
+ * What a sort that cannot resolve values (a silent no-op) is told.
+ * The most common cause is forgetting to pass `columns`. A column that names
+ * only its key sorts by the value at that key; a row without one says nothing
+ * about the others.
  */
-function warnUnresolvableSort<TRow>(
-  sortBy: string,
-  column: ColumnMetadata<TRow> | undefined,
+function unresolvableSort<TRow>(
+  key: string,
+  columns: readonly ColumnMetadata<TRow>[] | undefined,
   rows: readonly TRow[],
+  locale: string | undefined,
   getSortValue?: (row: TRow, columnKey: string) => SortableValue
-): void {
-  if (getSortValue) return;
+): readonly string[] {
+  if (getSortValue) return [];
+  const column = columns?.find((candidate) => candidate.key === key);
   if (!column) {
-    devWarn(
-      `sortBy "${sortBy}" matches no column — pass \`columns\` (or \`getSortValue\`) to useFrontendData so client-side sorting can resolve values.`
-    );
-    return;
+    return [
+      `sort key "${key}" matches no column — pass \`columns\` (or \`getSortValue\`) to useFrontendData so client-side sorting can resolve values.`,
+    ];
   }
   const first = rows[0];
-  if (
-    !column.sortValue &&
-    first !== undefined &&
-    toSortable(column.accessor?.(first)) === null
-  ) {
-    devWarn(
-      `column "${sortBy}" has no sortable value — its accessor returns a non-primitive; add a \`sortValue\` extractor to the column.`
-    );
-  }
+  if (column.sortValue || first === undefined) return [];
+  const value = column.accessor
+    ? column.accessor(first)
+    : cellValue(first, column, locale);
+  if (value == null || toSortable(value) !== null) return [];
+  return [
+    `column "${key}" has no sortable value — ${column.accessor ? "its accessor returns" : "its key holds"} a non-primitive; add a \`sortValue\` extractor to the column.`,
+  ];
 }
 
 /**
@@ -382,7 +379,7 @@ export function createFrontendSourceWith<TRow>(
   let searched:
     | {
         data: readonly TRow[];
-        search: string;
+        term: string;
         read: (row: TRow) => string;
         rows: readonly TRow[];
       }
@@ -408,12 +405,14 @@ export function createFrontendSourceWith<TRow>(
         page: view.page,
         limit: view.limit,
         search: view.search,
-        sortBy: view.sortBy,
-        sortDir: view.sortDir,
         extra: view.extra,
         groupBy: view.groupBy,
+        sortLevels: view.sortLevels,
+        filterTree: view.filterTree,
       },
       filterFn: config.filterFn,
+      filterTreeFn: config.filterTreeFn,
+      getSortValue: config.getSortValue,
       getSearchText: projectSearchText,
     });
     return engine;
@@ -473,40 +472,38 @@ export function createFrontendSourceWith<TRow>(
     };
   }
 
-  function searchedRows(
-    rows: readonly TRow[],
-    search: string
-  ): readonly TRow[] {
-    if (
-      searched?.data === rows &&
-      searched.search === search &&
-      searched.read === getSearchText
-    ) {
-      return searched.rows;
-    }
-    const term = search.trim().toLowerCase();
-    const next = term
-      ? rows.filter((row) => projectSearchText(row).includes(term))
-      : rows;
-    searched = { data: rows, search, read: getSearchText, rows: next };
-    return next;
-  }
-
   /**
-   * The engine's filtered rows when nothing but search filtered them: then
-   * they are the searched rows, in source order, and searching again would
-   * read every row a second time.
+   * The rows the search keeps, before the filters: what a checklist counts.
+   * The list keeps its identity while the rows and the search stand.
    */
-  function searchOnlyRows(
-    config: FrontendSourceConfig<TRow>,
-    view: FrontendSourceViewState,
+  function searchedRows(
+    { data, filterFn, filterTreeFn }: FrontendSourceConfig<TRow>,
+    { search, extra, filterTree }: FrontendSourceViewState,
     sorted: readonly TRow[]
-  ): readonly TRow[] | undefined {
-    const filters =
-      config.filterFn !== undefined ||
-      (view.filterTree !== undefined && config.filterTreeFn !== undefined);
-    if (filters) return undefined;
-    return incrementalViewOf<IncrementalView<TRow>>(sorted)?.filtered;
+  ): readonly TRow[] {
+    const term = search.trim().toLowerCase();
+    if (!term) return data;
+    // A row's text is read once, so the rows a longer term keeps are among
+    // those the shorter one kept.
+    const last =
+      searched?.data === data &&
+      searched.read === getSearchText &&
+      term.includes(searched.term)
+        ? searched
+        : undefined;
+    if (last?.term === term) return last.rows;
+    // With no filter set, the engine's filtered rows are the searched ones in
+    // source order, and searching again would read every row a second time.
+    const answered = filterTest({ filterFn, extra, filterTreeFn, filterTree })
+      ? undefined
+      : incrementalViewOf<IncrementalView<TRow>>(sorted)?.filtered;
+    const rows =
+      answered ??
+      (last?.rows ?? data).filter((row) =>
+        projectSearchText(row).includes(term)
+      );
+    searched = { data, term, read: getSearchText, rows };
+    return rows;
   }
 
   function update(
@@ -531,8 +528,6 @@ export function createFrontendSourceWith<TRow>(
       columns: config.columns,
       locale: config.locale,
       getSortValue: config.getSortValue,
-      sortBy: view.sortBy,
-      sortDir: view.sortDir,
       sortLevels: view.sortLevels,
       search: view.search,
       groupBy: view.groupBy,
@@ -584,16 +579,18 @@ export function createFrontendSourceWith<TRow>(
       getSortValue: viewConfig.getSortValue,
     });
 
-    const { sortBy, sortDir, sortLevels } = view;
     const sorted = reader.rows("full");
-    if (sortLevels.length === 0 && sortBy && sortDir) {
-      warnUnresolvableSort(
-        sortBy,
-        config.columns?.find((column) => column.key === sortBy),
-        sorted,
-        config.getSortValue
-      );
-    }
+    devWarn(() =>
+      view.sortLevels.flatMap(({ key }) =>
+        unresolvableSort(
+          key,
+          config.columns,
+          sorted,
+          config.locale,
+          config.getSortValue
+        )
+      )
+    );
 
     // The engine owns clamping, so `page` is the page actually shown.
     const snapshot = reader.snapshot();
@@ -623,9 +620,7 @@ export function createFrontendSourceWith<TRow>(
       allFilteredRows: sorted,
       // Facets count after search, BEFORE extra filters: `filtered` already
       // applied filterFn, so a selected checklist would hide every other value.
-      allSearchedRows:
-        searchOnlyRows(config, view, sorted) ??
-        searchedRows(config.data, view.search),
+      allSearchedRows: searchedRows(config, view, sorted),
       total: snapshot.total,
       page: snapshot.page,
       hasNextPage:

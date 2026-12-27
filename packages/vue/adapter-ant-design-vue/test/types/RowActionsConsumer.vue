@@ -32,6 +32,5 @@ const actions = rowActions<Row>(
     :columns="columns"
     :row-key="rowKey"
     :features="[actions]"
-    :url-sync="false"
   />
 </template>

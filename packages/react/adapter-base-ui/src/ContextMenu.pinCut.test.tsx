@@ -89,10 +89,14 @@ describe("context menu pin and cut (base-ui)", () => {
     });
     expect(items[0]).toHaveTextContent("Copy");
     const entry = screen.getByRole("menuitem", { name: "Pin to top" });
-    // A native button: Enter and Space activate it as a click, which jsdom
-    // does not synthesize from the key.
-    expect(entry.tagName).toBe("BUTTON");
-    fireEvent.click(entry);
+    // Base UI walks its entries and runs one on Enter.
+    for (let step = items.indexOf(entry); step > 0; step -= 1) {
+      fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    }
+    await waitFor(() => {
+      expect(entry).toHaveFocus();
+    });
+    fireEvent.keyDown(entry, { key: "Enter" });
 
     expect(onPinnedRowIdsChange).toHaveBeenLastCalledWith({
       top: ["2"],

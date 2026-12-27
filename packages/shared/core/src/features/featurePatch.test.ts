@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { GroupingContribution } from "./featureContribution";
 import {
   applyTableFeatures,
+  featureLocaleLabelsOf,
   getAppliedFeatures,
   mergeFeaturePatches,
   overlayFeatureOptions,
@@ -138,6 +139,24 @@ describe("overlayFeatureOptions", () => {
   });
 });
 
+describe("featureLocaleLabelsOf", () => {
+  it("collects each feature's loader once, families included", () => {
+    const filters = () => Promise.resolve({ filters: "Filtres" });
+    const editing = () => Promise.resolve({ copyCells: "Copier" });
+    expect(
+      featureLocaleLabelsOf([
+        { localeLabels: filters },
+        {},
+        [{ localeLabels: editing }, { localeLabels: filters }],
+      ])
+    ).toEqual([filters, editing]);
+  });
+
+  it("has nothing to load for a table without features", () => {
+    expect(featureLocaleLabelsOf(undefined)).toEqual([]);
+  });
+});
+
 describe("applyTableFeatures", () => {
   it("reads every part of a duplicated id from its last declaration", () => {
     const first = {
@@ -232,6 +251,15 @@ describe("applyTableFeatures", () => {
         density: "compact",
       })
     ).toEqual({ density: "compact" });
+  });
+
+  it("drops a feature's option from a table that lists no features", () => {
+    const resolved = applyTableFeatures({
+      filtersMode: "drawer",
+      density: "compact",
+    });
+    expect(resolved).toEqual({ density: "compact" });
+    expect(applyTableFeatures(resolved)).toBe(resolved);
   });
 
   it("lets a defined host option win over every feature", () => {

@@ -24,6 +24,7 @@ import {
 } from "@angular/core";
 
 import { fromStore, type MaybeSignal, readMaybe } from "../store";
+import { ADAPTTABLE_URL_ADAPTER } from "./tableUrlState";
 
 /**
  * Options for {@link injectSavedViews}.
@@ -49,13 +50,19 @@ export interface SavedViewsState extends Omit<
   readonly views: Signal<readonly SavedView[]>;
   /** The default view, when one is set. */
   readonly defaultView: Signal<SavedView | undefined>;
+  /**
+   * Why the last change was not kept, or the list did not load; `undefined`
+   * once a change is kept or a load succeeds.
+   */
+  readonly error: Signal<unknown>;
 }
 
 /**
  * Saved views for a table.
  *
  * @param options - Where the views are kept and the URL backend, or a live
- * signal of that configuration. Persistence destination changes reload the
+ * signal of that configuration. Without a URL backend the views use the one
+ * the tables use: `ADAPTTABLE_URL_ADAPTER`, then the browser's History API. Persistence destination changes reload the
  * list; URL and callback changes preserve the current views.
  * @returns See {@link SavedViewsState}.
  *
@@ -67,9 +74,12 @@ export function injectSavedViews(
   const initial = untracked(() => readMaybe(options));
   if (!initial.injector) assertInInjectionContext(injectSavedViews);
   const injector = initial.injector ?? inject(Injector);
+  // The URL the tables of this injector are kept in.
+  const provided = injector.get(ADAPTTABLE_URL_ADAPTER, null);
   // No backend at all — the server, blocked storage — keeps them in memory.
   const resolve = (next: SavedViewsOptions): SavedViewsControllerOptions => ({
     ...next,
+    urlAdapter: next.urlAdapter ?? provided ?? undefined,
     storage:
       next.storage === undefined ? (safeLocalStorage() ?? null) : next.storage,
   });
@@ -103,6 +113,7 @@ export function injectSavedViews(
   return {
     views: computed(() => snapshot().views),
     defaultView: computed(() => snapshot().defaultView),
+    error: computed(() => snapshot().error),
     save: controller.save,
     apply: controller.apply,
     remove: controller.remove,

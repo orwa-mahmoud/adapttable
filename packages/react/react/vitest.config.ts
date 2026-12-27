@@ -27,10 +27,10 @@ export default mergeConfig(sharedConfig, {
       // slots and no build emits them.
       exclude: ["src/internal/chromeTestSlots.tsx"],
       thresholds: {
-        statements: 97,
-        branches: 90,
-        functions: 97,
-        lines: 98,
+        statements: 99,
+        branches: 93,
+        functions: 99,
+        lines: 99,
       },
     },
   },

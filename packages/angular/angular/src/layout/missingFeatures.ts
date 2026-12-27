@@ -1,0 +1,150 @@
+/**
+ * Development notices for a table given options that only a feature applies,
+ * while it does not compose that feature.
+ */
+import type { ColumnDef } from "@adapttable/angular";
+import { devWarn, missingFeature } from "@adapttable/core/binding";
+
+/** What a table was given that only `cards()` applies. */
+export interface CardsUse<TRow> {
+  readonly columns: readonly ColumnDef<TRow>[];
+  readonly renderCard: unknown;
+  readonly mobileBreakpoint: unknown;
+  readonly forceMobile: unknown;
+  readonly sortByOptions: unknown;
+  /** Whether a view mode asks for the cards. */
+  readonly cardsView: boolean;
+}
+
+/** Name the column option only the filter features read. */
+export function warnMissingFilters<TRow>(
+  columns: readonly ColumnDef<TRow>[]
+): void {
+  devWarn(() =>
+    missingFeature({
+      feature: "filters",
+      entry: "/filters",
+      uses: { "column.filter": columns.some((column) => column.filter) },
+    })
+  );
+}
+
+/** Name the column option only the editing features read. */
+export function warnMissingEditing<TRow>(
+  columns: readonly ColumnDef<TRow>[]
+): void {
+  devWarn(() =>
+    missingFeature({
+      feature: "editing",
+      entry: "/editing",
+      uses: {
+        editable: columns.some((column) => Boolean(column.editable)),
+      },
+    })
+  );
+}
+
+/** Name what only the phone cards read. */
+export function warnMissingCards<TRow>(use: CardsUse<TRow>): void {
+  const { columns, cardsView, ...options } = use;
+  devWarn(() =>
+    missingFeature({
+      feature: "cards",
+      entry: "/cards",
+      uses: {
+        ...options,
+        mobileLabel: columns.some((column) => column.mobileLabel !== undefined),
+        hideOnMobile: columns.some(
+          (column) => column.hideOnMobile !== undefined
+        ),
+        'views({ mode: "cards" })': cardsView,
+      },
+    })
+  );
+}
+
+/** What a table was given for its actions column, and the code it has. */
+export interface RowActionsUse {
+  /** The composed features' merged options. */
+  readonly options: Readonly<Record<string, unknown>>;
+  readonly renderRowActions: unknown;
+  /** What runs the host's actions, from `rowActions()`. */
+  readonly run: unknown;
+  /** The kit's buttons, from `rowActions()` and `rowPinning()`. */
+  readonly drawn: unknown;
+}
+
+/** Name what only the actions column reads. */
+export function warnMissingRowActions(use: RowActionsUse): void {
+  const { options, renderRowActions, run, drawn } = use;
+  if (run && drawn) return;
+  const { rowActions, onAddRow, onDuplicateRow, onDeleteRow } = options;
+  devWarn(() => [
+    ...missingFeature({
+      feature: "rowActions",
+      entry: "/row-actions",
+      uses: {
+        rowActions,
+        onAddRow,
+        onDuplicateRow,
+        onDeleteRow,
+        renderRowActions: drawn ? undefined : renderRowActions,
+      },
+    }),
+    ...missingFeature({
+      feature: "rowPinning",
+      entry: "/row-pinning",
+      uses: { "pin actions": !drawn && options.rowPinningArmed },
+    }),
+  ]);
+}
+
+/** Name what only the search box reads. */
+export function warnMissingSearch(uses: {
+  readonly searchPlaceholder: unknown;
+  readonly searchDebounceMs: unknown;
+  readonly "defaults.search": unknown;
+}): void {
+  devWarn(() => missingFeature({ feature: "search", entry: "/search", uses }));
+}
+
+/** Name the columns a passed layout renames. */
+export function warnUnappliedColumnNames(
+  names: Readonly<Record<string, string>> | undefined
+): void {
+  devWarn(() =>
+    missingFeature({
+      feature: "columnLayout",
+      entry: "/column-layout",
+      uses: { "the names of a column layout": Object.keys(names ?? {}) },
+    })
+  );
+}
+
+/** Name the groups a source asks for. */
+export function warnMissingGrouping(source: {
+  readonly groupBy: readonly string[];
+  readonly groups?: readonly unknown[];
+}): void {
+  devWarn(() =>
+    missingFeature({
+      feature: "grouping",
+      entry: "/grouping",
+      uses: {
+        "source.groupBy": source.groupBy,
+        "source.groups": source.groups,
+      },
+    })
+  );
+}
+
+/** Name the adapter the application provides, for a table that never reads it. */
+export function warnMissingUrlState(provided: boolean): void {
+  devWarn(() =>
+    missingFeature({
+      feature: "urlState",
+      entry: "/url-state",
+      uses: { ADAPTTABLE_URL_ADAPTER: provided },
+    })
+  );
+}

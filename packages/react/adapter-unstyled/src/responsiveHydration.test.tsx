@@ -9,8 +9,11 @@ import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 
+import { cards } from "./cards";
 import { DataTable } from "./DataTable";
+import { search } from "./search";
 import { selection } from "./selection";
+import { urlState } from "./url-state";
 
 interface Row {
   readonly id: string;
@@ -28,7 +31,7 @@ const COLUMNS: ColumnDef<Row>[] = [
   },
 ];
 const getRowId = (row: Row) => row.id;
-const FEATURES = [selection()];
+const FEATURES = [cards(), search(), selection()];
 const breakpoint = 720;
 
 it.each([false, true])(
@@ -45,7 +48,7 @@ it.each([false, true])(
         columns={COLUMNS}
         rowKey={getRowId}
         forceMobile={mobile}
-        urlSync={false}
+        features={[cards()]}
       />
     );
     const host = document.createElement("div");
@@ -113,11 +116,11 @@ it("hydrates a restored server table and keeps its view when the layout changes"
     return (
       <DataTable
         source={source}
-        urlAdapter={urlAdapter}
+
         columns={COLUMNS}
         rowKey={getRowId}
         mobileBreakpoint={breakpoint}
-        features={FEATURES}
+        features={[urlState({ adapter: urlAdapter }), ...FEATURES]}
       />
     );
   }
@@ -138,15 +141,14 @@ it("hydrates a restored server table and keeps its view when the layout changes"
     await waitFor(() => expect(queries).toHaveLength(1));
     expect(queries[0]).toMatchObject({
       page: 2,
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
     });
     expect(recoverable).not.toHaveBeenCalled();
 
     const row = table.getByRole("row", { name: /Mia/ });
     fireEvent.click(within(row).getByRole("checkbox"));
-    const search = table.getByRole("searchbox");
-    search.focus();
+    const field = table.getByRole("searchbox");
+    field.focus();
 
     act(() => {
       mobile = true;
@@ -158,7 +160,7 @@ it("hydrates a restored server table and keeps its view when the layout changes"
     )!;
     expect(within(card).getByRole("checkbox")).toBeChecked();
     expect(card.querySelector("strong")).toHaveTextContent("Mia");
-    expect(search).toHaveFocus();
+    expect(field).toHaveFocus();
     expect(queries).toHaveLength(1);
 
     act(() => root?.render(<Table rows={UPDATED} />));
@@ -169,7 +171,7 @@ it("hydrates a restored server table and keeps its view when the layout changes"
       listeners.forEach((listener) => listener());
     });
     expect(table.getByRole("table")).toHaveTextContent("Mia Chen");
-    expect(search).toHaveFocus();
+    expect(field).toHaveFocus();
     expect(queries).toHaveLength(1);
 
     fireEvent.click(table.getByRole("button", { name: "Next page" }));

@@ -3,6 +3,8 @@ import { type TableLabels } from "@adapttable/core";
 import {
   headerSelectionOf,
   type HeaderSelectionState,
+  rekeyedIds,
+  rekeyIdSet,
   resolveTableLabels,
   type SelectionState,
   toggleId,
@@ -14,6 +16,7 @@ import {
   type ComputedRef,
   type MaybeRefOrGetter,
   shallowReactive,
+  type ShallowRef,
   shallowRef,
   toValue,
   watch,
@@ -24,6 +27,7 @@ import {
   useExternalStore,
   useScopeActivity,
 } from "../store";
+import { followRowRekeys, injectTableStore } from "../tableStore";
 import type { SelectionCheckboxAttrs } from "./checkboxControl";
 export interface RowSelectionOptions<TRow> {
   /** Suspend selection requests without discarding the controlled or local value. */
@@ -52,11 +56,20 @@ export interface RowSelection {
   rowCheckboxAttrs(id: string): SelectionCheckboxAttrs;
   headerCheckboxAttrs(): SelectionCheckboxAttrs;
 }
+/**
+ * Row selection over the current rows.
+ *
+ * @param input - The rows, their ids and the host's selection.
+ * @param active - Whether the selection may act. Left out, it follows the
+ *   component or scope this is called in.
+ *
+ * @public
+ */
 export function useRowSelection<TRow>(
-  input: MaybeRefOrGetter<RowSelectionOptions<TRow>>
+  input: MaybeRefOrGetter<RowSelectionOptions<TRow>>,
+  active: Readonly<ShallowRef<boolean>> = useScopeActivity()
 ): RowSelection {
   const options = computed(() => toValue(input));
-  const active = useScopeActivity();
   const enabled = computed(() => toValue(options.value.enabled) ?? true);
   const available = computed(() => active.value && enabled.value);
   const lifetime = shallowRef(0);
@@ -137,7 +150,30 @@ export function useRowSelection<TRow>(
   const allMatching = useExternalStore(scope);
   // Host-provided ids replace the broad scope without emitting a write back.
   // Narrow synchronously so same-turn bulk actions see only those ids.
-  watch(controlled, () => scope.narrow(), { flush: "sync" });
+  // The ids of a rekey the host accepts are the same rows, so the scope stays.
+  // So do the same ids in a new list, which a host's redraw can hand over.
+  let moved: ReadonlySet<string> | undefined;
+  watch(
+    controlled,
+    (ids, previous) => {
+      const same = (known: ReadonlySet<string> | undefined): boolean =>
+        known?.size === ids?.length &&
+        ids?.every((id) => known?.has(id)) === true;
+      const accepted = same(moved) || same(previous && new Set(previous));
+      moved = undefined;
+      if (!accepted) scope.narrow();
+    },
+    { flush: "sync" }
+  );
+  // A selected row stays selected under its new id; the host hears the move.
+  followRowRekeys<TRow>(injectTableStore(), (log) => {
+    const current = selectedIds.value;
+    const next = rekeyIdSet(current, rekeyedIds(log, options.value.rowKey));
+    if (next === current || !available.value) return;
+    if (controlled.value === undefined) own.value = next;
+    else moved = next;
+    options.value.onSelectionChange?.([...next]);
+  });
   const acrossPages = computed(
     () => toValue(options.value.acrossPages) ?? false
   );

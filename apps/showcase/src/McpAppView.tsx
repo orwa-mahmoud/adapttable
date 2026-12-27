@@ -197,7 +197,9 @@ export function McpAppView() {
           type="button"
           data-testid="mcp-app-sort"
           onClick={() =>
-            void call("view.setSort", { key: "total", dir: "desc" })
+            void call("view.setSortLevels", {
+              levels: [{ key: "total", dir: "desc" }],
+            })
           }
         >
           Sort by total
@@ -234,7 +236,6 @@ export function McpAppView() {
             data={rows}
             columns={COLUMNS}
             rowKey={(row: OrderRow) => row.id}
-            urlSync={false}
             classNames={kitClassNames(kit)}
           />
         </Suspense>

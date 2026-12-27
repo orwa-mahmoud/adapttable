@@ -49,13 +49,13 @@ A column checkbox selects exactly that column across loaded data rows. Its label
 
 `onRangeChange` receives a multi-cell rectangle or `null` for a single focused cell. Coordinates count data rows and visible columns; group headings, detail rows, extra rows and independent summaries are not selectable grid records. The same projected data-row order drives navigation, find and statistics, including expanded tree children and pinned data rows. When composed with `virtualize`, the native table reveals the logical row and column and focuses the cell after its DOM window mounts.
 
-Navigation and clipboard operations cover loaded data. They do not fetch unseen server rows. The binding’s grid state accepts explicit valid focus addresses. When a page change, a filter or a hidden column removes the active cell, the nearest remaining cell becomes the tab stop. Cell ranges are transient interaction state and are not saved in URLs or Saved Views.
+Navigation and clipboard operations cover loaded data. They do not fetch unseen server rows. The binding’s grid state accepts explicit valid focus addresses. When a page change, a filter or a hidden column removes the active cell, the nearest remaining cell becomes the tab stop. Focus follows only when it was lost with the cell's element, whether the cell was removed or replaced; it stays on the control the reader is using. Cell ranges are transient interaction state and are not saved in URLs or Saved Views.
 
 ## Host-owned clipboard and fill
 
 Copy writes the selected rectangle as tab-separated values. Cut calls `cellNavigation({ onCut })` only after the clipboard accepts the copy. Paste proposes ordinary `CellEdit<Row>[]` through `cellNavigation({ onPaste })`, or the composed inline-edit callback. The fill handle and Ctrl/Cmd+D use `cellNavigation({ onFill })`, with the same inline-edit fallback. The table never changes the host's records itself.
 
-Clipboard and fill text use each column's `parseValue`; a numeric editor alone does not define clipboard parsing. Compose edit history with an inline replay callback to record a paste or fill as one undo gesture. Clipboard permission failures are announced through the grid's localized live region. A pending clipboard result is discarded if its address space or active lifetime changes; replacing equivalent array wrappers preserves the operation and uses current host callbacks.
+Clipboard and fill text become the value typing the same text commits: the column's `parseValue`, else its editor's own type, so a number editor receives a number. A cell whose editor cannot read the text keeps its value. Compose edit history with an inline replay callback to record a paste or fill as one undo gesture. Clipboard permission failures are announced through the grid's localized live region. A pending clipboard result is discarded if its address space or active lifetime changes; replacing equivalent array wrappers preserves the operation and uses current host callbacks.
 
 ## Find and persistent state
 
@@ -67,11 +67,13 @@ The query uses the existing `find` URL parameter and the table's `urlKey` namesp
 
 ## Status and adapter slots
 
-`statusBar()` shows the source's row range and selected-row count. `selectionStats()` formats count, sum, average, minimum and maximum for the selected cells. Composing both renders one strip. Number formatting uses `locale`; labels use the existing locale packs. Mobile cards keep find and row-status controls, while desktop keyboard-grid and column-checkbox affordances are absent.
+`statusBar()` shows the source's row range and selected-row count. `selectionStats()` formats count, sum, average, minimum and maximum for the selected cells. Composing both renders one strip. Neither `selectionStats()` nor `columnSelectionCheckbox()` adds row checkboxes; compose [`selection()`](./selection.md) for those. Number formatting uses `locale`; labels use the existing locale packs. Mobile cards keep find and row-status controls, while desktop keyboard-grid and column-checkbox affordances are absent.
+
+A feature that cannot run says so. `virtualize()` over a paged source, `rowPinning()` under grouped or tree rows, `grouping()` on a source that cannot group, and `exportCsv()` with `scope: "all"` and no full-export route each raise a `FeatureNotice`. Once the table is mounted its root lists the active kinds in `data-adapttable-notices`, and the strip prints each notice as a `status-item` when `statusBar()` or `selectionStats()` is composed.
 
 The binding entries expose UI-free models and structural Chrome. Adapter implementations supply every visible search field, button, checkbox, fill handle and status element through required typed slots. There is no native fallback in the binding. Native controls belong to `@adapttable/vue-unstyled`.
 
-The stable parts include `column-select`, `find-bar`, `find-input`, `find-count`, `find-previous`, `find-next`, `find-close`, `find-button`, `fill-handle-anchor`, `fill-handle`, `grid-focus-announcer`, `status-bar`, `status-item`, `selection-stats` and `selection-stat`. Native class hooks include `columnSelect`, `findBar`, `findInput`, `findButton`, `fillHandle`, `statusBar`, `statusItem` and `selectionStats`.
+The stable parts include `column-select`, `find-bar`, `find-input`, `find-count`, `find-previous`, `find-next`, `find-close`, `find-button`, `fill-handle-anchor`, `fill-handle`, `grid-announcer`, `status-bar`, `status-item`, `selection-stats` and `selection-stat`. Native class hooks include `columnSelect`, `findBar`, `findInput`, `findButton`, `fillHandle`, `statusBar`, `statusItem` and `selectionStats`.
 
 ## A grid model for a custom Vue adapter
 
@@ -81,6 +83,10 @@ component setup or an active effect scope. Its own component lifetime and the
 optional `ExternalStoreOptions.active` guard both have to be active before it
 handles input. Supply logical loaded rows and all visible columns, including
 columns temporarily outside a horizontal render window.
+
+The examples on this page import from `@adapttable/vue`. A kit installs the
+binding with it, and an application that imports the binding by name lists it
+as well: `pnpm add @adapttable/vue`.
 
 ```ts
 import type { ColumnDef } from "@adapttable/vue";
@@ -134,11 +140,10 @@ composables owned by the table scope instead of recreating them in render calls.
 
 ### Connect a custom shell to navigation state
 
-`GRID_FOCUS_MODEL` from `@adapttable/vue/adapter` identifies the current
-`GridFocusState`. `FIND_MODEL` from `/adapter` identifies the current
-`FindInTableState`. `SELECTION_STATS_MODEL` from `/selection-stats` or
-`/status-bar` identifies `SelectionStats | null`. The three keys are also
-available from `/adapter`. Read them through the table's feature state registry
+`GRID_FOCUS_MODEL`, `FIND_MODEL` and `SELECTION_STATS_MODEL` from
+`@adapttable/vue/adapter` identify the current `GridFocusState`,
+`FindInTableState` and `SelectionStats | null`. Read them through the table's
+feature state registry
 and keep the returned refs live; absence means the corresponding feature has
 not published a model. These channels do not create controllers or fetch data.
 

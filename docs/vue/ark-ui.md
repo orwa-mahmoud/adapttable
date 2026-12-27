@@ -86,3 +86,9 @@ uses logical spacing and Ark's locale direction.
 
 The [Vue feature guide](./features.md#styled-adapter-feature-entries) lists the
 feature entries and preset composition.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/).
+
+<!-- kit-clips: vue/ark-ui -->

@@ -1,7 +1,9 @@
 import type { Attrs } from "@adapttable/vue";
 import { mergeVueAttrs } from "@adapttable/vue/adapter";
+import { QTd } from "quasar";
 import { h, type VNode, type VNodeChild } from "vue";
 
+import { quasarAttrs } from "../controls/controlAttrs";
 import QuasarNativeTarget from "./QuasarNativeTarget.vue";
 import QuasarPart from "./QuasarPart.vue";
 
@@ -11,6 +13,10 @@ export function part(
   attrs: Attrs,
   content: VNodeChild = []
 ): VNode {
+  // A cell nobody asked the element of is Quasar's cell itself; the wrapper
+  // that follows an element ref is for the parts that carry one.
+  if (kind === "cell" && typeof attrs.ref !== "function")
+    return h(QTd, quasarAttrs(attrs), { default: () => content });
   return h(
     QuasarPart,
     {

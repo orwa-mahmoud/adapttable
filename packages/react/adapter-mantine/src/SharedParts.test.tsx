@@ -278,6 +278,20 @@ describe("shared styling parts (mantine)", () => {
     await waitFor(() => expect(screen.getByText("Ada")).toBeInTheDocument());
   });
 
+  it.each([
+    ["comfortable", "var(--mantine-spacing-md)"],
+    ["compact", "var(--mantine-spacing-sm)"],
+  ] as const)("pads the totals' card for %s rows", (density, padding) => {
+    mount({
+      density,
+      forceMobile: true,
+      summaryRow: () => ({ name: "Two people" }),
+    });
+    expect(part("summary-card").style.getPropertyValue("--card-padding")).toBe(
+      padding
+    );
+  });
+
   it("names ordinary and summary card fields and encloses working actions", () => {
     const onAction = vi.fn();
     mount({

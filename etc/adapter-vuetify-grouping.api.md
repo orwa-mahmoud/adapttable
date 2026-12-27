@@ -5,24 +5,19 @@
 ```ts
 
 import { GroupCollapseOptions } from '@adapttable/vue';
+import { grouping as grouping_2 } from '@adapttable/vue/features';
 import { GroupingExtras } from '@adapttable/vue/features';
 import { GroupNode } from '@adapttable/vue';
 import { GroupSort } from '@adapttable/vue';
-import { MaybeRefOrGetter } from 'vue';
 import { StaticGroupingExtras } from '@adapttable/vue/features';
-import { StaticTableFeature } from '@adapttable/vue';
-import { TableFeature } from '@adapttable/vue';
 import { useGroupCollapse } from '@adapttable/vue';
 import { useGroupCollapseUrlState } from '@adapttable/vue';
 import { useGroupPaging } from '@adapttable/vue';
 
 export { GroupCollapseOptions }
 
-// @public (undocumented)
-export function grouping(groupBy: MaybeRefOrGetter<string | readonly string[]>, extras?: StaticGroupingExtras): StaticTableFeature;
-
-// @public (undocumented)
-export function grouping<TRow>(groupBy: MaybeRefOrGetter<string | readonly string[]>, extras?: GroupingExtras<TRow>): TableFeature<TRow>;
+// @public
+export const grouping: typeof grouping_2;
 
 export { GroupingExtras }
 

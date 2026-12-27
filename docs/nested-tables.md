@@ -67,7 +67,7 @@ export function Customers() {
       rowKey={(row) => row.id}
       features={[
         nestedTable(
-          (row: Customer) => ({
+          (row) => ({
             label: `Orders for ${row.name}`,
             table: (defaults) => (
               <DataTable
@@ -78,7 +78,7 @@ export function Customers() {
               />
             ),
           }),
-          ["c1"]
+          { defaultExpandedRowIds: ["c1"] }
         ),
       ]}
     />
@@ -87,9 +87,9 @@ export function Customers() {
 ```
 
 The first customer opens on the first render; every other row starts
-closed. Annotate the callback's row parameter (or call
-`nestedTable<Customer>(…)`): the factory cannot infer the parent row type
-from the surrounding `features` array.
+closed. The callback's `row` is a `Customer`: written inside `features`, it
+takes the row type of the table around it. Kept in a constant outside the
+table, it needs the type written out: `nestedTable<Customer>(…)`.
 
 ## How it works
 
@@ -107,8 +107,8 @@ undefined`. It runs for an expanded row and returns that row's nested
   `columns`, `rowKey` and data tier. Nothing the parent composes — grouping,
   selection, editing — reaches it unless you pass it again.
 - **Expansion is keyed by row id**, so an open row survives sorting and
-  paging. Several rows may be open at once. The second argument,
-  `defaultExpandedRowIds`, is uncontrolled initial state; after the first
+  paging. Several rows may be open at once. The second argument's
+  `defaultExpandedRowIds` is uncontrolled initial state; after the first
   render the reader's toggles own the set.
 - **Every row carries the expand chevron.** A row whose callback returns
   `undefined` opens an empty panel unless `rowDetail` is composed as its
@@ -119,13 +119,12 @@ undefined`. It runs for an expanded row and returns that row's nested
 `table` receives a `NestedTableDefaults` — the props a table inside a row
 needs:
 
-| Field        | Value                                  | Why                                                                                              |
-| ------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `urlSync`    | `false`                                | Two tables writing `?page=` to one URL overwrite each other.                                     |
-| `searchable` | `false`                                | A second search box inside a row reads as chrome. Pass `searchable` after the spread to keep it. |
-| `density`    | the parent's `density` prop            | The child matches the parent.                                                                    |
-| `labels`     | the parent's `labels` prop             | The child is localized like the parent.                                                          |
-| `tableLabel` | `label`, or `"Row details"` if omitted | The inner table's accessible name — the same string names the region around it.                  |
+| Field        | Value                                  | Why                                                                                                                       |
+| ------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `searchable` | `false`                                | A second search box inside a row reads as chrome. To keep one, compose `search()` and pass `searchable` after the spread. |
+| `density`    | the parent's `density` prop            | The child matches the parent.                                                                                             |
+| `labels`     | the parent's `labels` prop             | The child is localized like the parent.                                                                                   |
+| `tableLabel` | `label`, or `"Row details"` if omitted | The inner table's accessible name — the same string names the region around it.                                           |
 
 `"Row details"` is a fixed English fallback, not a translated label. Give
 every nested table a `label`, named after the row it belongs to ("Orders
@@ -150,7 +149,7 @@ import { nestedTable } from "@adapttable/mantine/nested-table";
 import { rowDetail } from "@adapttable/mantine/row-detail";
 
 features={[
-  nestedTable((row: Customer) =>
+  nestedTable((row) =>
     row.orders.length === 0
       ? undefined
       : {
@@ -165,7 +164,7 @@ features={[
           ),
         }
   ),
-  rowDetail((row: Customer) => <p>{row.name} has no orders yet.</p>),
+  rowDetail((row) => <p>{row.name} has no orders yet.</p>),
 ]}
 ```
 
@@ -205,20 +204,23 @@ on a phone. See [mobile cards](./mobile.md).
 
 ## URL state and saved views
 
-The inner table never writes the URL (`urlSync: false`), and its sort,
+The inner table composes no `urlState()`, so it never writes the URL: its sort,
 page and filters are local to that mount. Which rows are expanded is not
 URL state either: `defaultExpandedRowIds` sets the first render, and the
-reader's toggles live in memory. The parent keeps its own URL state and
+reader's toggles live in memory unless your app holds them with
+`expandedRowIds` and `onExpandedRowIdsChange`. The parent keeps its own URL state and
 Saved Views as usual.
 
 ## Options
 
-`nestedTable(nested, { defaultExpandedRowIds? })`:
+`nestedTable(nested, { defaultExpandedRowIds?, expandedRowIds?, onExpandedRowIdsChange? })`:
 
-| Argument                | Type                   | Default | Description                                                   |
-| ----------------------- | ---------------------- | ------- | ------------------------------------------------------------- |
-| `nested`                | `NestedTableFor<TRow>` | —       | `(row) => NestedTable \| undefined` — the row's nested table. |
-| `defaultExpandedRowIds` | `readonly string[]`    | —       | Row ids that start open. Later toggles own the set.           |
+| Argument                 | Type                      | Default | Description                                                                       |
+| ------------------------ | ------------------------- | ------- | --------------------------------------------------------------------------------- |
+| `nested`                 | `NestedTableFor<TRow>`    | —       | `(row) => NestedTable \| undefined` — the row's nested table.                     |
+| `defaultExpandedRowIds`  | `readonly string[]`       | —       | Row ids that start open. Later toggles own the set.                               |
+| `expandedRowIds`         | `readonly string[]`       | —       | The open rows, when your app holds them.                                          |
+| `onExpandedRowIdsChange` | `(ids: string[]) => void` | —       | Told the open rows after each change; pair it with `expandedRowIds` to hold them. |
 
 `NestedTable`:
 

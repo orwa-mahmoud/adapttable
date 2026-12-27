@@ -3,9 +3,10 @@
  * Removed paths stay removed.
  *
  * The major deleted the compatibility forwards. A kit `/features` barrel, a
- * Vue `/export-csv` entry, an `@deprecated` tag, or a public name from that
- * inventory is a path the major already closed. Names that moved to another
- * entry are not on this list: they are still published, from their new home.
+ * Vue `/export-csv` entry, or a public name from that inventory is a path the
+ * major already closed. Names that moved to another entry are not on this
+ * list: they are still published, from their new home. A path deprecated since
+ * is listed in `DEPRECATED_SINCE`, which the next major empties.
  *
  *   node scripts/check-removed-paths.mjs
  */
@@ -21,6 +22,13 @@ const FEATURES_HOME = new Set([
   "@adapttable/vue",
   "@adapttable/angular",
 ]);
+
+/**
+ * How many `@deprecated` paths each file holds until the next major.
+ *
+ * @type {Record<string, number>}
+ */
+export const DEPRECATED_SINCE = {};
 
 /**
  * Public names the major deleted. Each one is absent from the API reports;
@@ -40,6 +48,10 @@ export const REMOVED_NAMES = [
   "groupRowSlotKey",
   "groupingAggregateColumn",
   "groupingAggregationDefault",
+  "KitRowActionsProps",
+  "headerSortDir",
+  "nextSort",
+  "readSortDir",
   "hasActionToolbar",
   "mobileIdentityColumns",
   "moveToTopLevel",
@@ -122,9 +134,12 @@ function deprecatedProblems(root) {
   walk(join(root, "packages"), files);
   for (const file of files) {
     if (!SOURCE.test(file)) continue;
-    if (!/@deprecated\b/.test(readFileSync(file, "utf8"))) continue;
+    const path = relative(root, file);
+    const held = DEPRECATED_SINCE[path] ?? 0;
+    const found = readFileSync(file, "utf8").match(/@deprecated\b/g) ?? [];
+    if (found.length === held) continue;
     problems.push(
-      `${relative(root, file)} carries @deprecated; the major removed that path`
+      `${path} carries ${found.length} @deprecated path(s) and DEPRECATED_SINCE lists ${held}`
     );
   }
   return problems;
@@ -163,7 +178,7 @@ function main() {
   const problems = removedPathProblems();
   if (problems.length === 0) {
     console.log(
-      `✓ removed paths — ${REMOVED_NAMES.length} deleted names, no kit /features barrel, no @deprecated`
+      `✓ removed paths — ${REMOVED_NAMES.length} deleted names, no kit /features barrel, every @deprecated path listed`
     );
     return;
   }

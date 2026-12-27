@@ -8,8 +8,10 @@ import {
   AdaptColumnMenuEdgeRowModel,
   AdaptColumnMenuModel,
   AdaptColumnMenuRowModel,
+  AdaptComposingKeys,
   AdaptIcon,
   AdaptLiveRegion,
+  isComposingKey,
 } from "@adapttable/angular/adapter";
 import {
   afterRenderEffect,
@@ -34,6 +36,7 @@ import {
   HlmInput,
   HlmNativeOption,
   HlmNativeSelect,
+  HlmSeparator,
 } from "../helm/controls";
 import { HlmPopoverLabel } from "../helm/popover";
 import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
@@ -102,7 +105,6 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         type="button"
         data-spartan-part="column-menu-visibility"
         [attr.data-active]="r.hidden ? null : ''"
-        [attr.aria-pressed]="!r.hidden"
         [attr.aria-label]="
           (r.hidden ? p.labels.showColumn : p.labels.hideColumn) + ': ' + r.name
         "
@@ -121,7 +123,6 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         type="button"
         data-spartan-part="column-menu-pin"
         [attr.data-active]="r.pinned !== undefined ? '' : null"
-        [attr.aria-pressed]="r.pinned !== undefined"
         [attr.aria-label]="pinLabel(r, p) + ': ' + r.name"
         [disabled]="!r.canPin"
         (click)="p.layout.setPinned(r.key, nextPin(r))"
@@ -155,7 +156,11 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                   (change)="choice.onChange($any($event.target).value)"
                 >
                   @for (option of choice.options; track option.value) {
-                    <option adaptHlmNativeOption [value]="option.value">
+                    <option
+                      adaptHlmNativeOption
+                      [value]="option.value"
+                      [selected]="option.value === choice.value"
+                    >
                       {{ option.label }}
                     </option>
                   }
@@ -253,7 +258,6 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
         type="button"
         data-spartan-part="column-menu-visibility"
         [attr.data-active]="hidden ? null : ''"
-        [attr.aria-pressed]="!hidden"
         [attr.aria-label]="(hidden ? showLabel() : hideLabel()) + ': ' + name()"
         (click)="layout().toggleVisible(columnKey())"
       >
@@ -269,7 +273,6 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
         type="button"
         data-spartan-part="column-menu-pin"
         [attr.data-active]="pinned ? '' : null"
-        [attr.aria-pressed]="pinned"
         [attr.aria-label]="(pinned ? unpinLabel() : pinLabel()) + ': ' + name()"
         (click)="layout().setPinned(columnKey(), pinned ? undefined : side())"
       >
@@ -288,12 +291,14 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
 @Component({
   selector: "adapt-column-menu",
   imports: [
+    AdaptComposingKeys,
     BrnPopover,
     HlmPopoverLabel,
     BrnPopoverContent,
     BrnPopoverTrigger,
     HlmButton,
     HlmInput,
+    HlmSeparator,
     AdaptColumnMenuRow,
     AdaptColumnMenuEdgeRow,
   ],
@@ -317,7 +322,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         brnPopoverTrigger
         type="button"
         data-adapttable-part="column-menu-button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
         [attr.data-active]="popover.open() ? '' : null"
@@ -326,6 +331,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
       </button>
       <ng-template brnPopoverContent>
         <fieldset
+          adaptComposingKeys
           #panel
           class="at-spartan-surface at-spartan-popover"
           data-adapttable-kit="spartan"
@@ -378,7 +384,10 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
             <adapt-column-menu-row [row]="row" [props]="p" [drag]="drag" />
           }
           @if (p.hasRowReorder || p.hasRowActions) {
-            <hr data-spartan-part="column-menu-separator" />
+            <div
+              adaptHlmSeparator
+              data-spartan-part="column-menu-separator"
+            ></div>
           }
           @if (p.hasRowReorder) {
             <adapt-column-menu-edge-row
@@ -437,7 +446,7 @@ export class AdaptColumnMenu extends AdaptColumnMenuModel {
       const keydown = (event: KeyboardEvent) => {
         if (
           event.key !== "Escape" ||
-          event.isComposing ||
+          isComposingKey(event) ||
           (event.target instanceof Element &&
             event.target.closest(
               '[data-adapttable-part="column-rename-input"]'

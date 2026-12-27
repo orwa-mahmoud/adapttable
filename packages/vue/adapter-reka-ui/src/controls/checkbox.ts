@@ -1,10 +1,12 @@
 import type { Attrs } from "@adapttable/vue";
 import {
   type SelectionCheckboxControl,
+  type SelectionCheckboxDrawProps,
   selectionCheckboxInputAttrs,
+  touchTarget,
 } from "@adapttable/vue/adapter";
 import { CheckboxIndicator, CheckboxRoot } from "reka-ui";
-import { h, mergeProps } from "vue";
+import { h, mergeProps, type VNode } from "vue";
 
 import { rekaTarget } from "./target";
 
@@ -45,4 +47,10 @@ export function rekaSelectionCheckbox(control: SelectionCheckboxControl) {
     ...control,
     onChange: control.onToggle,
   });
+}
+
+/** The checkbox of a row, a card and the header; a card's takes a fingertip. */
+export function rekaRowCheckbox(props: SelectionCheckboxDrawProps): VNode {
+  const box = rekaSelectionCheckbox(props);
+  return props.mobile ? touchTarget(box) : box;
 }

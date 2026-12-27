@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick } from "vue";
 
+import { cards } from "../src/features/cards";
 import { useDataTableShell } from "../src/useDataTableShell";
 
 const columns = [{ key: "id" }];
@@ -14,9 +15,9 @@ function shell(count: number, forceMobile = false) {
       data: rows(count),
       columns,
       rowKey: (row: { id: string }) => row.id,
-      urlSync: false,
       paginationMode: "infinite",
       defaults: { limit: count },
+      features: [cards()],
       forceMobile,
     })
   );

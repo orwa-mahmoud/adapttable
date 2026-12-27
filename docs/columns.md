@@ -8,6 +8,7 @@ Columns are plain objects — declare a `key` and the table renders the value, d
 
 ```tsx
 import { type CellProps, type ColumnDef, DataTable } from "@adapttable/mantine"; // or mui, chakra, antd, radix, shadcn, unstyled
+import { cards } from "@adapttable/mantine/cards";
 import { Badge } from "@mantine/core";
 
 interface Person {
@@ -62,7 +63,7 @@ function StatusCell({ row }: CellProps<Person>) {
 const columns: ColumnDef<Person>[] = [
   // Bare key: auto header "Name"; i18n swaps the data path when locale="ar".
   { key: "name", i18n: { ar: "nameAr" }, sortable: true },
-  // Dot path reaches nested values; auto header "Department Name".
+  // Dot path reaches nested values; the auto header would be "Name", so set one.
   { key: "department.name", header: "Department" },
   // accessor formats; sortValue keeps the column sortable by the raw number.
   {
@@ -86,6 +87,7 @@ export function People() {
       columns={columns}
       rowKey={(r) => r.id}
       locale="en"
+      features={[cards()]}
     />
   );
 }
@@ -98,48 +100,54 @@ export function People() {
 - Cell content resolves `Cell` → `accessor` → the key's data path. `Cell` is a React component receiving `{ row, rowIndex }`; `accessor` is the lighter function form. Mini charts are a separate import — see [sparkline columns](./sparkline.md).
 - `sortable` opts a column into sorting; on frontend data the comparator reads `sortValue`, falling back to `formatValue`, `exportValue`, then the key's data path; a JSX `accessor` is never compared. See [sorting](./sorting.md).
 - `i18n` maps locale tags to alternative data paths; the table's `locale` prop picks one (exact tag → primary subtag → `key`). The cell, client-side sort, row grouping, and the column's filter all follow the resolved path — header text does not.
-- `renameable` opts a leaf into user naming when the table also provides
-  `onColumnRename`. This changes display text, mobile and export labels while
+- `renameable` opts a leaf into user naming when the table composes
+  `columnMenu({ onRename })`. This changes display text, mobile and export labels while
   the key and localized data paths stay fixed. See
   [column management](./column-management.md).
 - `hideOnMobile` / `hideOnDesktop` drop a column per layout; `mobileLabel` overrides the label on mobile cards.
-- `key` is also the value sent to a backend as `sortBy`, so keep it API-stable.
+- `key` is also the key a backend receives in `sortLevels`, so keep it API-stable.
 
 ## Options
 
-| Prop                                                        | Type                                              | Default                                   | Description                                                                                                   |
-| ----------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `key`                                                       | `string`                                          | required                                  | Unique id; data path for the cell value; the backend `sortBy` value.                                          |
-| `header`                                                    | `ReactNode`                                       | humanised from `key`                      | Header content, pre-translated by the caller.                                                                 |
-| `renderHeader`                                              | `(ctx) => ReactNode`                              | —                                         | Custom caption; receives a controller so sort/resize stay available.                                          |
-| `renderFooter`                                              | `(ctx) => ReactNode`                              | —                                         | Custom summary-row cell.                                                                                      |
-| `headerTooltip`                                             | `string`                                          | —                                         | Native tooltip on the caption.                                                                                |
-| `headerActions`                                             | `ReactNode`                                       | —                                         | Host controls after the caption.                                                                              |
-| `renameable`                                                | `boolean`                                         | `false`                                   | Allow a host-persisted user display name from the Columns menu.                                               |
-| `accessor`                                                  | `(row) => ReactNode`                              | read the key's data path                  | Lightweight cell renderer.                                                                                    |
-| `Cell`                                                      | `ComponentType<CellProps<TRow>>`                  | —                                         | Component per row, receives `{ row, rowIndex }`; wins over `accessor`.                                        |
-| `sortable`                                                  | `boolean`                                         | `false`                                   | Enable sorting for this column.                                                                               |
-| `sortValue`                                                 | `(row) => SortableValue`                          | `formatValue` → `exportValue` → data path | Primitive extractor for the client-side sort. See [sorting](./sorting.md).                                    |
-| `formatValue`                                               | `(row) => string`                                 | —                                         | The cell as text, for screen readers, labels and copy. See below.                                             |
-| `exportValue`                                               | `(row) => unknown`                                | the display value                         | Value written to a CSV export when the file should carry something other than the formatted cell.             |
-| `align`                                                     | `"start" \| "center" \| "end"`                    | `"start"`                                 | Text alignment within the cell.                                                                               |
-| `width`                                                     | `number \| string`                                | —                                         | Width passed through to the rendered header/cell.                                                             |
-| `minWidth` / `maxWidth` / `flex`                            | `number`                                          | —                                         | Width bounds and a share of the leftover space. See [column management](./column-management.md).              |
-| `lockPosition` / `lockVisibility` / `lockWidth` / `lockPin` | `boolean`                                         | `false`                                   | Disable the matching Columns-menu and resize controls for this column.                                        |
-| `filter`                                                    | `FilterType \| Omit<FilterDef, "key" \| "label">` | —                                         | Declare this column's filter. See [filtering](./filtering.md).                                                |
-| `editable` / `editor`                                       | `boolean \| (row) => boolean` / `CellEditor`      | —                                         | Inline editing for this column. See [cell editing](./cell-editing.md).                                        |
-| `colSpan` / `rowSpan`                                       | `number \| (row) => number`                       | —                                         | Span every cell of this column. See [row spanning](./row-spanning.md).                                        |
-| `groupShow`                                                 | `"open" \| "closed" \| "always"`                  | `"open"` under a collapsible group        | When this leaf shows under a collapsed group. See [column groups](./column-groups.md).                        |
-| `responsivePriority`                                        | `number`                                          | —                                         | How readily the column is given up when the table is too narrow; priority 1 is kept longest.                  |
-| `mobileLabel`                                               | `string`                                          | `header` (when a string)                  | Label on mobile card layouts.                                                                                 |
-| `hideOnMobile`                                              | `boolean`                                         | `false`                                   | Hide the column entirely on mobile.                                                                           |
-| `hideOnDesktop`                                             | `boolean`                                         | `false`                                   | Hide the column entirely on desktop.                                                                          |
-| `aggregatable`                                              | `false \| true \| { default?, operations }`       | omitted                                   | Whether a reader may aggregate this column, and with which operations. See [row grouping](./row-grouping.md). |
-| `formatAggregate`                                           | `(value, context) => DisplayValue`                | —                                         | How a group aggregate of this column reads. Presentation only.                                                |
-| `group`                                                     | `string`                                          | —                                         | Spanning header above adjacent columns sharing the name. See below.                                           |
-| `i18n`                                                      | `Record<string, string>`                          | —                                         | Per-locale data paths for the column's value.                                                                 |
-| `meta`                                                      | `Record<string, unknown>`                         | —                                         | Free-form bag your own code can read back.                                                                    |
-| `locale`                                                    | `string` (table prop)                             | —                                         | Active locale tag (`"ar"`, `"ar-EG"`); drives `i18n` path resolution.                                         |
+| Prop                                                        | Type                                                 | Default                                   | Description                                                                                                   |
+| ----------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `key`                                                       | `string`                                             | required                                  | Unique id; data path for the cell value; the sort key a backend receives.                                     |
+| `header`                                                    | `ReactNode`                                          | humanised from `key`                      | Header content, pre-translated by the caller.                                                                 |
+| `renderHeader`                                              | `(ctx) => ReactNode`                                 | —                                         | Custom caption; receives a controller so sort/resize stay available.                                          |
+| `renderFooter`                                              | `(ctx) => ReactNode`                                 | —                                         | Custom summary-row cell.                                                                                      |
+| `headerTooltip`                                             | `string`                                             | —                                         | Native tooltip on the caption.                                                                                |
+| `headerActions`                                             | `ReactNode`                                          | —                                         | Host controls after the caption.                                                                              |
+| `renameable`                                                | `boolean`                                            | `false`                                   | Allow a host-persisted user display name from the Columns menu.                                               |
+| `accessor`                                                  | `(row) => ReactNode`                                 | read the key's data path                  | Lightweight cell renderer.                                                                                    |
+| `Cell`                                                      | `ComponentType<CellProps<TRow>>`                     | —                                         | Component per row, receives `{ row, rowIndex }`; wins over `accessor`.                                        |
+| `sortable`                                                  | `boolean`                                            | `false`                                   | Enable sorting for this column.                                                                               |
+| `sortValue`                                                 | `(row) => SortableValue`                             | `formatValue` → `exportValue` → data path | Primitive extractor for the client-side sort. See [sorting](./sorting.md).                                    |
+| `formatValue`                                               | `(row) => string`                                    | —                                         | The cell as text, for screen readers, labels and copy. See below.                                             |
+| `exportValue`                                               | `(row) => unknown`                                   | the display value                         | Value written to a CSV export when the file should carry something other than the formatted cell.             |
+| `align`                                                     | `"start" \| "center" \| "end"`                       | `"start"`                                 | Text alignment within the cell.                                                                               |
+| `width`                                                     | `number \| string`                                   | —                                         | Width passed through to the rendered header/cell.                                                             |
+| `minWidth` / `maxWidth` / `flex`                            | `number`                                             | —                                         | Width bounds and a share of the leftover space. See [column management](./column-management.md).              |
+| `lockPosition` / `lockVisibility` / `lockWidth` / `lockPin` | `boolean`                                            | `false`                                   | Disable the matching Columns-menu and resize controls for this column.                                        |
+| `filter`                                                    | `FilterType \| Omit<FilterDef, "key" \| "label">`    | —                                         | Declare this column's filter. See [filtering](./filtering.md).                                                |
+| `editable` / `editor`                                       | `boolean \| (row) => boolean` / `CellEditor`         | —                                         | Inline editing for this column. See [cell editing](./cell-editing.md).                                        |
+| `editValue`                                                 | `(row) => string`                                    | —                                         | The draft an editor opens with, when the cell shows something else.                                           |
+| `parseValue`                                                | `(draft, row) => unknown`                            | —                                         | Turns an edited draft into the value your handler receives.                                                   |
+| `validate`                                                  | `(value, row) => string \| undefined` (or a promise) | —                                         | Refuse an edit with a message.                                                                                |
+| `ai`                                                        | `ColumnAiOptions`                                    | —                                         | What the assistant may see and do with this column. See [AI](./ai.md).                                        |
+| `colSpan` / `rowSpan`                                       | `number \| (row) => number`                          | —                                         | Span every cell of this column. See [row spanning](./row-spanning.md).                                        |
+| `groupShow`                                                 | `"open" \| "closed" \| "always"`                     | `"open"` under a collapsible group        | When this leaf shows under a collapsed group. See [column groups](./column-groups.md).                        |
+| `responsivePriority`                                        | `number`                                             | —                                         | How readily the column is given up when the table is too narrow; priority 1 is kept longest.                  |
+| `mobileLabel`                                               | `string`                                             | `header` (when a string)                  | Label on mobile card layouts.                                                                                 |
+| `hideOnMobile`                                              | `boolean`                                            | `false`                                   | Hide the column entirely on mobile.                                                                           |
+| `hideOnDesktop`                                             | `boolean`                                            | `false`                                   | Hide the column entirely on desktop.                                                                          |
+| `aggregatable`                                              | `false \| true \| { default?, operations }`          | omitted                                   | Whether a reader may aggregate this column, and with which operations. See [row grouping](./row-grouping.md). |
+| `formatAggregate`                                           | `(value, context) => DisplayValue`                   | —                                         | How a group aggregate of this column reads. Presentation only.                                                |
+| `group`                                                     | `string \| readonly string[]`                        | —                                         | Spanning header above adjacent columns sharing the name; a path of names stacks header rows. See below.       |
+| `groupable`                                                 | `boolean`                                            | `true`                                    | Whether a reader may group by this column; `false` keeps it out of the grouping panel.                        |
+| `groupValue`                                                | `(row) => unknown`                                   | the sort value                            | What the table buckets a row by when it groups on this column.                                                |
+| `i18n`                                                      | `Record<string, string>`                             | —                                         | Per-locale data paths for the column's value.                                                                 |
+| `meta`                                                      | `Record<string, unknown>`                            | —                                         | Free-form bag your own code can read back.                                                                    |
+| `locale`                                                    | `string` (table prop)                                | —                                         | Active locale tag (`"ar"`, `"ar-EG"`); drives `i18n` path resolution.                                         |
 
 ## The cell as text
 
@@ -164,13 +172,15 @@ _accurate_. `columnText(column, row)` resolves it in this order:
 
 1. `formatValue` — the column stating its own text
 2. `exportValue` — the underlying value, minus the formatting
-3. `sortValue` — a primitive by definition
-4. the key's data path
+3. `accessor` — when it returns a string, number, boolean or `Date`
+4. `sortValue` — a primitive by definition
+5. the key's data path
 
-The first that yields a string, number, boolean or `Date` (read as its ISO day)
-wins; nothing yields `""`. A React `accessor` or `Cell` is never consulted, so a
-column whose rendered cell differs from its data path sets `formatValue` to say
-what it shows.
+The first that yields one of those wins, a `Date` as the day a reader sees;
+nothing yields `""`. In a column without a `Cell`, an accessor that returns
+`null`, `undefined` or an empty text yields `""` too, so a cell the table shows
+empty is empty in find, copy and exports. JSX and a `Cell` are never read, so a column that draws
+them sets `formatValue` to say what it shows.
 
 ## Computed columns
 
@@ -258,7 +268,8 @@ each real group header also gains a toggle. What
 a collapsed group shows is that group's own options — an arrow stub by
 default, a kept child via `collapsedKey`, or a cell via `collapsedRender`.
 See [column groups](./column-groups.md). Collapse state lives on
-`columnLayout.collapsedGroups` and the URL (`colGroupCollapse`); group ids are
+`columnLayout.collapsedGroups`, and in the URL (`colGroupCollapse`) when the
+layout is bound to `useColumnLayoutUrlState`; group ids are
 `path.join("\u001f")` so a label may contain `/`. On mobile the card layout has
 no header row, but the same visible-column filter applies — cards hide the same
 leaves a collapsed group hid on desktop.

@@ -5,11 +5,13 @@ import { signal } from "@angular/core";
 import { TUI_DARK_MODE } from "@taiga-ui/core";
 import { beforeEach, vi } from "vitest";
 
+import { provideComposedParts } from "../angular/test/kit/composedParts";
 import { provideAdaptTaiga } from "./src/taigaRoot";
 
 // Zoneless, as Angular runs by default: change detection follows signals.
 setupTestBed({
   providers: [
+    provideComposedParts(),
     ...provideAdaptTaiga(),
     {
       // jsdom has no system media queries. Use Taiga's supported theme token

@@ -47,7 +47,7 @@ test("the management panel renames, cancels, orders, defaults and removes throug
       .locator(part("saved-view-row"))
       .filter({ has: page.getByRole("button", { name, exact: true }) });
   await row("Second")
-    .getByRole("button", { name: "Rename view", exact: true })
+    .getByRole("button", { name: "Rename view: Second", exact: true })
     .click();
   let input = panel.getByRole("textbox", { name: "View name" });
   await expect(input).toBeFocused();
@@ -55,20 +55,20 @@ test("the management panel renames, cancels, orders, defaults and removes throug
   await input.press("Escape");
   await expect(row("Second")).toBeVisible();
   await row("Second")
-    .getByRole("button", { name: "Rename view", exact: true })
+    .getByRole("button", { name: "Rename view: Second", exact: true })
     .click();
   input = panel.getByRole("textbox", { name: "View name" });
   await input.fill("  Personal  ");
   await input.press("Enter");
   await expect(row("Personal")).toBeVisible();
   await row("Personal")
-    .getByRole("button", { name: "Move view up", exact: true })
+    .getByRole("button", { name: "Move view up: Personal", exact: true })
     .click();
   await expect(panel.locator(part("saved-view-row")).first()).toContainText(
     "Personal"
   );
   await row("Personal")
-    .getByRole("button", { name: "Set as default", exact: true })
+    .getByRole("button", { name: "Set as default: Personal", exact: true })
     .click();
   await expect(
     row("Personal").locator(part("saved-view-default"))
@@ -78,7 +78,7 @@ test("the management panel renames, cancels, orders, defaults and removes throug
   for (let index = 0; index < 5; index += 1)
     await expect(locked.nth(index)).toBeDisabled();
   await row("Personal")
-    .getByRole("button", { name: "Delete view", exact: true })
+    .getByRole("button", { name: "Delete view: Personal", exact: true })
     .click();
   await expect(row("Personal")).toHaveCount(0);
   await expect(page.locator("#writes")).toContainText("remove:Personal");

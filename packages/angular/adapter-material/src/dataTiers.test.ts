@@ -42,7 +42,7 @@ const names = () =>
 /** The page a fake server answers for a query. */
 const answer = (query: TableQuery): City[] => {
   const sorted = [...CITIES].sort((a, b) =>
-    query.sortDir === "desc" ? b.id.localeCompare(a.id) : 0
+    query.sortLevels[0]?.dir === "desc" ? b.id.localeCompare(a.id) : 0
   );
   return sorted.slice((query.page - 1) * query.limit, query.page * query.limit);
 };
@@ -54,7 +54,6 @@ const answer = (query: TableQuery): City[] => {
       [source]="source"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [defaults]="{ limit: 2 }"
     />
@@ -94,7 +93,6 @@ class ServerHost {
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [defaults]="{ limit: 2 }"
       [onViewChange]="notified"
@@ -142,8 +140,7 @@ describe("the Angular Material table's data tiers", () => {
     part("sort-button")!.click();
     await settle();
     expect(host.asked.at(-1)).toMatchObject({
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
     });
     expect(names()).toEqual(["City 5", "City 4"]);
     // Rows already on screen stay while the next page loads.

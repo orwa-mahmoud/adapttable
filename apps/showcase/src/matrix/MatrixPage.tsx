@@ -47,6 +47,7 @@ import {
   Star,
   Tree,
 } from "../sectionIcons";
+import { readShowcasePresentation } from "../shared/peopleTable";
 import {
   adapterHref,
   adaptersOf,
@@ -143,6 +144,33 @@ function Lead({ text }: Readonly<{ text: string }>) {
 /** The monospace key line above a heading. */
 function Kicker({ children }: Readonly<{ children: ReactNode }>) {
   return <p className="mx-kicker">{children}</p>;
+}
+
+/**
+ * The page's writing direction, read again whenever a demo changes its
+ * language in the URL.
+ */
+function usePageDirection(): "ltr" | "rtl" | undefined {
+  const [dir, setDir] = useState(() => readShowcasePresentation().tableDir);
+  useEffect(() => {
+    const update = () => setDir(readShowcasePresentation().tableDir);
+    window.addEventListener("showcase-preferences-change", update);
+    window.addEventListener("popstate", update);
+    return () => {
+      window.removeEventListener("showcase-preferences-change", update);
+      window.removeEventListener("popstate", update);
+    };
+  }, []);
+  return dir;
+}
+
+/** The demo box in the page's direction: its switches, preview and table turn together. */
+function KitHost({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <div className="mx-kit-host" dir={usePageDirection()}>
+      {children}
+    </div>
+  );
 }
 
 /**
@@ -391,7 +419,9 @@ function AdapterLanding({
 
       <Seam pkg={adapter.pkg} />
       <Suspense fallback={<DemoFallback />}>
-        <LandingTable dark={dark} adapter={adapter.key} />
+        <KitHost>
+          <LandingTable dark={dark} adapter={adapter.key} />
+        </KitHost>
       </Suspense>
 
       <section className="mx-section">
@@ -501,9 +531,11 @@ function FeaturePage({
       </header>
 
       <Seam pkg={adapter.pkg} />
-      <Suspense fallback={<DemoFallback />}>
-        <Body dark={dark} adapter={adapter.key} />
-      </Suspense>
+      <KitHost>
+        <Suspense fallback={<DemoFallback />}>
+          <Body dark={dark} adapter={adapter.key} />
+        </Suspense>
+      </KitHost>
 
       {moreLines.length > 0 ? (
         <div className="mx-more">

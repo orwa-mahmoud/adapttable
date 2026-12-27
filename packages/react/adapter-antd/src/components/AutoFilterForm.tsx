@@ -1,4 +1,5 @@
 import {
+  listFilterValues,
   useBooleanFilterWidget,
   useFilterOptions,
   useRangeFilterWidget,
@@ -8,15 +9,13 @@ import {
   defaultFilterRegistry,
   type FilterDef,
   filterLabel,
-  filterOpLabel,
+  filterOpOptions,
   type FilterTypeRegistry,
-  type FilterValue,
   type FilterWidget,
   FilterWidgetField,
-  joinRelativeToken,
-  RELATIVE_PRESET_LABEL_KEYS,
-  RELATIVE_PRESETS,
-  splitRelativeToken,
+  headerFilterBooleanOptions,
+  relativeTokenEditor,
+  scalarFilterText,
   type TableLabels,
   type TableSource,
 } from "@adapttable/react/adapter";
@@ -58,18 +57,6 @@ function filterSelectPopupContainer(trigger: HTMLElement): HTMLElement {
   return (document.fullscreenElement as HTMLElement | null) ?? document.body;
 }
 
-/** A scalar state value as input text (`""` when unset). */
-function scalarValue(value: FilterValue): string {
-  return typeof value === "string" ? value : "";
-}
-
-/** A multiSelect value as a string list — tolerates a scalar from the URL. */
-function listValue(value: FilterValue): string[] {
-  if (Array.isArray(value)) return value;
-  if (value === undefined || value === "") return [];
-  return [String(value)];
-}
-
 /** Preset select + optional N for last/next. Stores the token. */
 function RelativeTokenField({
   labels,
@@ -80,36 +67,26 @@ function RelativeTokenField({
   value: string;
   onValue: (next: string) => void;
 }>) {
-  "use no memo";
-  const { preset, n } = splitRelativeToken(value);
-  const counted = preset === "last" || preset === "next";
+  const editor = relativeTokenEditor(value, labels);
   return (
     <>
       <Select
         size="small"
         style={{ flex: "1 1 8.5rem", minWidth: "8.5rem" }}
         aria-label={labels.opRelative}
-        value={preset}
+        value={editor.preset}
         getPopupContainer={filterSelectPopupContainer}
-        onChange={(next) => {
-          const found = RELATIVE_PRESETS.find((p) => p === next);
-          if (found) onValue(joinRelativeToken(found, n));
-        }}
-        options={RELATIVE_PRESETS.map((p) => ({
-          value: p,
-          label: labels[RELATIVE_PRESET_LABEL_KEYS[p]],
-        }))}
+        onChange={(next) => onValue(editor.writePreset(next))}
+        options={editor.options}
       />
-      {counted && (
+      {editor.counted && (
         <InputNumber
           size="small"
           min={1}
           style={{ flex: "0 0 4.5rem", width: "4.5rem" }}
           aria-label={labels.value}
-          value={n}
-          onChange={(next) =>
-            onValue(joinRelativeToken(preset, next == null ? 1 : Number(next)))
-          }
+          value={editor.n}
+          onChange={(next) => onValue(editor.writeCount(next))}
         />
       )}
     </>
@@ -129,7 +106,6 @@ function RangeField<TRow>({
   source: AutoFilterFormProps<TRow>["source"];
   labels: RangeFilterLabels;
 }>) {
-  "use no memo";
   const { label, ops, opLabelKeys, inputType, arity, op, setOp, a, b, write } =
     useRangeFilterWidget(def, source);
   const input = (
@@ -179,13 +155,7 @@ function RangeField<TRow>({
           setOp(found);
           write(found, a, b);
         }}
-        options={ops.map((choice) => ({
-          value: choice,
-          label: filterOpLabel(
-            labels,
-            opLabelKeys[choice as keyof typeof opLabelKeys]
-          ),
-        }))}
+        options={filterOpOptions(ops, opLabelKeys, labels)}
       />
       {op === "relative" && (
         <RelativeTokenField
@@ -219,7 +189,6 @@ function TextFilterField<TRow>({
   source: AutoFilterFormProps<TRow>["source"];
   labels: RangeFilterLabels;
 }>) {
-  "use no memo";
   const { ops, opLabelKeys, op, value, needsValue, write } =
     useTextFilterWidget(def, source);
   const label = filterLabel(def);
@@ -236,10 +205,7 @@ function TextFilterField<TRow>({
           const found = ops.find((choice) => choice === next);
           if (found) write(found, value);
         }}
-        options={ops.map((choice) => ({
-          value: choice,
-          label: filterOpLabel(labels, opLabelKeys[choice]),
-        }))}
+        options={filterOpOptions(ops, opLabelKeys, labels)}
       />
       {needsValue && (
         <Input
@@ -261,7 +227,6 @@ function BooleanFilterField<TRow>({
   source,
   labels,
 }: Readonly<ControlProps<TRow>>) {
-  "use no memo";
   const { label, choice, write } = useBooleanFilterWidget(def, source);
   return (
     <Select
@@ -272,13 +237,9 @@ function BooleanFilterField<TRow>({
       value={choice}
       getPopupContainer={filterSelectPopupContainer}
       onChange={(next) => {
-        if (next === "" || next === "true" || next === "false") write(next);
+        write(next === "true" || next === "false" ? next : "");
       }}
-      options={[
-        { value: "", label: labels.boolAny },
-        { value: "true", label: labels.boolTrue },
-        { value: "false", label: labels.boolFalse },
-      ]}
+      options={[...headerFilterBooleanOptions(labels)]}
     />
   );
 }
@@ -301,7 +262,6 @@ function SelectFilterField<TRow>({
   source,
   labels,
 }: Readonly<ControlProps<TRow>>) {
-  "use no memo";
   const { options, loading } = useFilterOptions(def);
   return (
     <Select
@@ -309,7 +269,7 @@ function SelectFilterField<TRow>({
       style={{ width: "100%" }}
       aria-label={filterLabel(def)}
       data-adapttable-part="filter-select"
-      value={scalarValue(source.extra[def.key])}
+      value={scalarFilterText(source.extra[def.key])}
       loading={loading}
       getPopupContainer={filterSelectPopupContainer}
       onChange={(next) => source.setExtra(def.key, next)}
@@ -327,8 +287,8 @@ function SelectFilterField<TRow>({
 function MultiSelectFilterField<TRow>({
   def,
   source,
+  labels,
 }: Readonly<ControlProps<TRow>>) {
-  "use no memo";
   const label = filterLabel(def);
   const { options, loading } = useFilterOptions(def);
   return (
@@ -338,7 +298,8 @@ function MultiSelectFilterField<TRow>({
       allowClear
       listHeight={240}
       aria-label={label}
-      placeholder={def.placeholder}
+      // An empty filter lets every row through, and says so.
+      placeholder={def.placeholder ?? labels.filterAll}
       loading={loading}
       style={{ width: "100%" }}
       getPopupContainer={filterSelectPopupContainer}
@@ -346,7 +307,7 @@ function MultiSelectFilterField<TRow>({
         label: option.label,
         value: option.value,
       }))}
-      value={listValue(source.extra[def.key])}
+      value={listFilterValues(source.extra[def.key])}
       onChange={(values) => source.setExtra(def.key, values.map(String))}
     />
   );
@@ -415,11 +376,11 @@ export function FilterFields({
   registry,
   widgets,
 }: Readonly<FilterFieldsProps>) {
-  // Every field reads the live source, so a cache would miss on each change.
-  "use no memo";
+  // A type the table did not declare has no field, so it gets no heading.
+  const drawn = defs.filter((def) => registry.get(def.type) !== undefined);
   return (
     <Space orientation="vertical" size="large" style={{ width: "100%" }}>
-      {defs.map((def) => (
+      {drawn.map((def) => (
         <Space
           key={def.key}
           data-adapttable-part="filter-field"
@@ -453,7 +414,6 @@ export function AutoFilterForm<TRow>({
   labels,
   registry = defaultFilterRegistry,
 }: Readonly<AutoFilterFormProps<TRow>>) {
-  "use no memo";
   return (
     <FilterFields
       defs={defs}

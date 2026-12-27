@@ -11,6 +11,8 @@
  * selector instead.
  */
 
+import { isComposingKey } from "../utils/composingKey";
+
 /**
  * Whether an element is on screen, without needing layout.
  *
@@ -54,7 +56,7 @@ export function shouldEscapeClose(
   event: { readonly key: string; readonly target: unknown },
   ignoreWithin?: string
 ): boolean {
-  if (event.key !== "Escape") return false;
+  if (event.key !== "Escape" || isComposingKey(event)) return false;
   const target = event.target;
   if (
     !ignoreWithin ||

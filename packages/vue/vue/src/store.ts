@@ -64,6 +64,15 @@ export function requireScope(name: string): void {
 }
 
 /**
+ * Whether the component being set up takes over markup a server drew. Vue
+ * hands such a component its first node before its setup runs.
+ * @internal
+ */
+export function isHydrating(): boolean {
+  return Boolean(getCurrentInstance()?.vnode.el);
+}
+
+/**
  * Whether the current component may interact with external resources.
  * Component resources start after mount and suspend during KeepAlive.
  * An explicit effectScope starts immediately; its owner must stop it.

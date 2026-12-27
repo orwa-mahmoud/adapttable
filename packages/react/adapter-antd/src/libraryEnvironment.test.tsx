@@ -111,14 +111,24 @@ describe("Ant Design library settings", () => {
     expect(container).not.toHaveTextContent("صفوف لكل صفحة");
   });
 
-  it("maps componentSize small onto the compact table", () => {
-    const { container } = render(
-      <ConfigProvider componentSize="small">
-        <Harness />
-      </ConfigProvider>
-    );
-    expect(container.querySelector(".ant-table-small")).toBeInTheDocument();
-  });
+  it.each([
+    ["small", true, false],
+    ["middle", false, true],
+    ["large", false, false],
+  ] as const)(
+    "draws the table in the app's componentSize %s",
+    (componentSize, small, medium) => {
+      const { container } = render(
+        <ConfigProvider componentSize={componentSize}>
+          <Harness />
+        </ConfigProvider>
+      );
+      expect(container.querySelector(".ant-table-small") !== null).toBe(small);
+      expect(container.querySelector(".ant-table-medium") !== null).toBe(
+        medium
+      );
+    }
+  );
 
   it("lets an explicit size win over componentSize", () => {
     const { container } = render(

@@ -217,6 +217,24 @@ describe("<AutoFilterForm> (Ant Design)", () => {
     expect(screen.getByTitle("Admin")).toBeInTheDocument();
   });
 
+  it("shows the option a number in the filter state stands for", () => {
+    render(
+      <AutoFilterForm
+        labels={defaultLabels}
+        defs={[
+          {
+            key: "priority",
+            type: "select",
+            options: [{ value: "3", label: "High" }],
+          },
+        ]}
+        source={staticSource({ priority: 3 })}
+      />
+    );
+    expect(screen.getByText("High")).toBeVisible();
+    expect(screen.queryByText(defaultLabels.filterAll)).toBeNull();
+  });
+
   it("renders only the All option for a select without options", () => {
     render(
       <AutoFilterForm

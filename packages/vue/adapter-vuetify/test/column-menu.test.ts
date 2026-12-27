@@ -160,8 +160,8 @@ it("opens a genuine RTL column dialog with native search and restores Escape foc
     panel,
     `${part("column-menu-search")} input`
   );
-  expect(search.autofocus).toBe(true);
-  search.focus();
+  // Opening puts the reader in the search field, once.
+  await vi.waitFor(() => expect(document.activeElement).toBe(search));
   expect(search.closest(".v-text-field")).not.toBeNull();
   expect(
     panel.querySelectorAll(`${part("column-menu-grip")} .v-icon`)
@@ -185,11 +185,11 @@ it("preserves rejected visibility requests and then accepts the same native butt
   expect(f.change).toHaveBeenLastCalledWith(
     expect.objectContaining({ hidden: ["name"] })
   );
-  expect(visibility.getAttribute("aria-pressed")).toBe("true");
+  expect(visibility.getAttribute("data-active")).toBe("true");
   f.accept.value = true;
   visibility.click();
   await settle();
-  expect(visibility.getAttribute("aria-pressed")).toBe("false");
+  expect(visibility.getAttribute("data-active")).toBeNull();
   expect(
     node<HTMLButtonElement>(row("ID"), part("column-menu-visibility")).disabled
   ).toBe(true);
@@ -257,6 +257,7 @@ it("lets row submenu Escape retire its rename editor before the owned overlay", 
 });
 
 it("renders the real feature through DataTable and supports direct header rename", async () => {
+  const renamed = vi.fn();
   const host = document.createElement("div");
   document.body.append(host);
   const app = createApp({
@@ -265,9 +266,8 @@ it("renders the real feature through DataTable and supports direct header rename
         data: [{ id: "a", name: "Ada", score: 2 }],
         columns,
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
-        features: [columnMenu()],
+        features: [columnMenu({ onRename: renamed })],
       }),
   }).use(vuetify());
   app.mount(host);
@@ -287,6 +287,7 @@ it("renders the real feature through DataTable and supports direct header rename
   expect(document.activeElement).toBe(input);
   await write(input, "Person");
   await key(input, "Enter");
+  expect(renamed).toHaveBeenCalledExactlyOnceWith("name", "Person");
   expect(node(host, '[data-column-key="name"]').textContent).toContain(
     "Person"
   );
@@ -299,7 +300,6 @@ it("server-renders a closed column manager without creating a portal", async () 
         data: [{ id: "a", name: "Ada", score: 2 }],
         columns,
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         features: [columnMenu()],
       }),

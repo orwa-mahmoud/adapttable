@@ -35,6 +35,10 @@ const treeFeatures = [
 `groupFooters`, group/row page sizes, `groupFilter`, `groupSort`,
 `groupAggregates` and `onGroupLoadMore`. `StaticGroupingExtras` omits the
 row-dependent filter/sort/aggregate callbacks, allowing row-independent use.
+To start with some groups closed, pass `defaultCollapsedGroupIds`; `tree()`
+takes `defaultExpandedIds` for the nodes that start open. The controlled pairs,
+`collapsedGroupIds` / `onCollapsedGroupIdsChange` and `expandedIds` /
+`onExpandedIdsChange`, also take a ref or a getter.
 Server sources must advertise grouping support and supply compatible grouped
 data/aggregate metadata; grouping does not fetch missing rows automatically.
 
@@ -47,8 +51,10 @@ the host owns cancellation of its network work. Replacing the loader or ending
 the feature's active lifetime prevents its old completion from updating the
 current loading model.
 
-`rowDetail<TRow>(render, defaultExpandedRowIds?, options?)` renders a `VNodeChild`
-panel below a data row. `nestedTable<TRow>(nested, defaultExpandedRowIds?, options?)`
+`rowDetail<TRow>(render, options?)` renders a `VNodeChild`
+panel below a data row. `options` takes `defaultExpandedRowIds`, or the
+controlled pair `expandedRowIds` / `onExpandedRowIdsChange`.
+`nestedTable<TRow>(nested, options?)`
 uses a `NestedTableFor<TRow>`, a row callback returning `NestedTable | undefined`.
 A `NestedTable` contains an optional label and `table(defaults): VNodeChild`:
 
@@ -74,21 +80,21 @@ const features = [
         data: customer.orders,
         columns: [{ key: "description" }],
         rowKey: (order: Order) => order.id,
-        urlSync: false,
       }),
   })),
 ];
 ```
 
-The host chooses the child kit, data, columns and URL policy.
+The host chooses the child kit, data, columns and features. A child without
+`urlState()` keeps its view in memory.
 `NestedTableDefaults` carries inherited labels/density and the child label,
-with `urlSync: false` and `searchable: false` by default;
+with `searchable: false`;
 `NestedTableParent` describes that inheritance input.
 `nestedTableDetail({ nestedTable?, renderRowDetail?, parent? })` creates the
 accessible region renderer and falls back to ordinary detail content when no
 nested table is returned.
 
-These headless composables come from the binding `/features` entry (also
+These headless composables come from `@adapttable/vue` (also
 re-exported by the corresponding native hierarchy entries):
 
 | Composable                                               | Controlled state and actions                                                                                                                                                                              |

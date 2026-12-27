@@ -10,7 +10,10 @@ import { AgentApprovalPending } from '@adapttable/core';
 import { AgentProgress } from '@adapttable/core';
 import { AgentViewState } from '@adapttable/core/binding';
 import { ApprovalPresentation } from '@adapttable/core';
+import { ExtraFilters } from '@adapttable/core';
+import { QueryCondition } from '@adapttable/core';
 import { RowPinState } from '@adapttable/core/binding';
+import { SortLevel } from '@adapttable/core';
 import { TableSourceCapabilities } from '@adapttable/core';
 
 // @public
@@ -46,6 +49,7 @@ export interface AgentAggregationsPatch {
 export interface AgentApply {
     addRows?(rows: readonly Record<string, unknown>[]): unknown;
     applyView?(viewId: string): void;
+    conditionToExtra?(condition: QueryCondition): ExtraFilters | undefined;
     deleteRows?(keys: readonly string[]): unknown;
     editCells?(edits: readonly AgentCellEdit[]): unknown;
     hideColumn?(key: string, hidden: boolean): void;
@@ -64,7 +68,7 @@ export interface AgentApply {
     setPage?(page: number): void;
     setSearch?(search: string): void;
     setSelection?(ids: readonly string[] | undefined): void;
-    setSort?(key: string | undefined, dir?: "asc" | "desc"): void;
+    setSortLevels?(levels: readonly SortLevel[]): void;
     stageCells?(edits: readonly AgentCellEdit[]): unknown;
 }
 
@@ -144,22 +148,7 @@ export interface AgentContextInputs {
     readonly aggregations?: AgentAggregations;
     readonly filters?: readonly AgentFilter[];
     readonly samples?: Readonly<Record<string, readonly unknown[]>>;
-    readonly view?: {
-        readonly page?: number;
-        readonly limit?: number;
-        readonly search?: string;
-        readonly sortBy?: string;
-        readonly sortDir?: "asc" | "desc";
-        readonly groupBy?: readonly string[];
-        readonly filters?: Readonly<Record<string, unknown>>;
-        readonly pinnedColumns?: Readonly<Record<string, unknown>>;
-        readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
-        readonly hiddenColumns?: readonly string[];
-        readonly columnOrder?: readonly string[];
-        readonly viewMode?: string;
-        readonly activeRowId?: string;
-        readonly pagination?: AgentPagination;
-    };
+    readonly view?: Partial<Omit<AgentContextView, "revision" | "unknown">>;
 }
 
 // @public
@@ -178,16 +167,12 @@ export interface AgentContextView {
     readonly pagination?: AgentPagination;
     // (undocumented)
     readonly pinnedColumns?: Readonly<Record<string, unknown>>;
-    // (undocumented)
-    readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
+    readonly pinnedRows?: RowPinState;
     // (undocumented)
     readonly revision: number;
     // (undocumented)
     readonly search: string;
-    // (undocumented)
-    readonly sortBy?: string;
-    // (undocumented)
-    readonly sortDir?: "asc" | "desc";
+    readonly sortLevels?: readonly SortLevel[];
     readonly unknown?: readonly string[];
     readonly viewMode?: string;
 }
@@ -278,8 +263,7 @@ export interface AgentObservation {
     readonly readMax?: number;
     readonly rowAddressScope: RowAddressScope;
     readonly search: string;
-    readonly sortBy?: string;
-    readonly sortDir?: "asc" | "desc";
+    readonly sortLevels?: readonly SortLevel[];
     readonly source: TableSourceCapabilities;
     readonly tableId: string;
     readonly viewRevision: number;

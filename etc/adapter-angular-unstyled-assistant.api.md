@@ -4,6 +4,8 @@
 
 ```ts
 
+import { AdaptAssistantBadge } from '@adapttable/angular/adapter';
+import { AdaptAssistantPanel } from '@adapttable/angular/adapter';
 import { AdaptTableFeature } from '@adapttable/angular';
 import { AgentApprovalButtonProps } from '@adapttable/angular/adapter';
 import { AgentApprovalListProps } from '@adapttable/angular/adapter';
@@ -13,12 +15,10 @@ import { ApprovalReviewSlots } from '@adapttable/angular/adapter';
 import * as i0 from '@angular/core';
 import { InputSignal } from '@angular/core';
 import { Signal } from '@angular/core';
-import { TableAssistantBadgeProps } from '@adapttable/angular/adapter';
 import { TableAssistantButtonProps } from '@adapttable/angular/adapter';
 import { TableAssistantComposerProps } from '@adapttable/angular/adapter';
 import { TableAssistantLanguageChipProps } from '@adapttable/angular/adapter';
 import { TableAssistantMenuProps } from '@adapttable/angular/adapter';
-import { TableAssistantPanelProps } from '@adapttable/angular/adapter';
 import { TableAssistantProps } from '@adapttable/angular';
 import { TableAssistantSheetProps } from '@adapttable/angular/adapter';
 import { TableAssistantSlots } from '@adapttable/angular/adapter';
@@ -85,21 +85,7 @@ export class AdaptApprovalList {
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptApprovalList, never>;
 }
 
-// @public
-export class AdaptAssistantBadge {
-    // (undocumented)
-    readonly props: InputSignal<TableAssistantBadgeProps>;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptAssistantBadge, "adapt-assistant-badge", never, {
-        "props": {
-            "alias": "props";
-            "required": true;
-            "isSignal": true;
-        };
-    }, {}, never, never, true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptAssistantBadge, never>;
-}
+export { AdaptAssistantBadge }
 
 // @public
 export class AdaptAssistantButton {
@@ -158,13 +144,7 @@ export class AdaptAssistantLanguageChip {
 // @public
 export class AdaptAssistantMenu {
     // (undocumented)
-    protected onKeyDown(event: KeyboardEvent): void;
-    // (undocumented)
-    protected onTrigger(event: Event): void;
-    // (undocumented)
     readonly props: InputSignal<TableAssistantMenuProps>;
-    // (undocumented)
-    protected select(id: string): void;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptAssistantMenu, "adapt-assistant-menu", never, {
         "props": {
@@ -177,27 +157,10 @@ export class AdaptAssistantMenu {
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptAssistantMenu, never>;
 }
 
-// @public
-export class AdaptAssistantPanel {
-    // (undocumented)
-    readonly props: InputSignal<TableAssistantPanelProps>;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptAssistantPanel, "adapt-assistant-panel", never, {
-        "props": {
-            "alias": "props";
-            "required": true;
-            "isSignal": true;
-        };
-    }, {}, never, never, true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptAssistantPanel, never>;
-}
+export { AdaptAssistantPanel }
 
 // @public
 export class AdaptAssistantSheet {
-    constructor();
-    // (undocumented)
-    protected cancel(event: Event): void;
     // (undocumented)
     readonly props: InputSignal<TableAssistantSheetProps>;
     // (undocumented)

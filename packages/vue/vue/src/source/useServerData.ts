@@ -32,9 +32,10 @@ import {
 } from "../url/useTableUrlState";
 import {
   type SourceViewportOptions,
-  useSourceMode,
+  useServerSourceMode,
   useSourceSnapshot,
 } from "./sourceLifecycle";
+import { SOURCE_ROWS, type SourceRows } from "./sourceRows";
 
 /** Request metadata supplied by the neutral server source. @public */
 export interface TableQueryInfo {
@@ -93,7 +94,7 @@ export function useServerTier<TRow>(
 ): ServerDataState<TRow> {
   requireScope("useServerData");
   const options = computed(() => toValue(input));
-  const mode = useSourceMode(options);
+  const { mode, request, settle } = useServerSourceMode(options);
   const { state, ...actions } = useTableUrlStateFor(options, mode);
   const active = useScopeActivity();
   const source = createLazyServerSource<TRow>();
@@ -138,6 +139,7 @@ export function useServerTier<TRow>(
         loading,
         error,
         mode.value,
+        request.value,
         supports,
         aggregates,
         toValue(value.columns),
@@ -148,20 +150,14 @@ export function useServerTier<TRow>(
         facets,
       ];
       const viewKey = sourceViewKey(view);
+      // The engine bumps its revision when what it answers changed with no
+      // input changing: a recorded cursor, an appended page, a refetch.
       if (
-        previous?.viewKey === viewKey &&
+        previous?.revision === revisionValue &&
+        previous.viewKey === viewKey &&
         sameItems(previous.identity, identity)
       ) {
-        if (previous.revision === revisionValue) return previous.snapshot;
-        // A refetch bumps the revision without changing inputs. A new
-        // snapshot identity is what asks the post-flush watch to commit.
-        const republished = { ...previous.snapshot };
-        held.current = {
-          ...previous,
-          snapshot: republished,
-          revision: revisionValue,
-        };
-        return republished;
+        return previous.snapshot;
       }
       const frame = source.update(
         {
@@ -181,11 +177,13 @@ export function useServerTier<TRow>(
         },
         { ...view, setPage: actions.setPage }
       );
-      const snapshot: TableSource<TRow> = {
+      const snapshot: TableSource<TRow> & SourceRows<TRow> = {
         ...view,
         ...actions,
+        [SOURCE_ROWS]: rows,
         rows: frame.rows,
         total,
+        pageCount: frame.pageCount,
         groupAggregations: frame.groupAggregations,
         queryAggregates: aggregates,
         aggregateOperations: supports?.aggregateOperations,
@@ -199,6 +197,7 @@ export function useServerTier<TRow>(
         hasNextPage: frame.hasNextPage,
         error,
         paginationMode: mode.value,
+        requestPaginationMode: request.value,
         setPage: source.setPage,
         fetchNextPage,
         refetch,
@@ -206,7 +205,9 @@ export function useServerTier<TRow>(
       held.current = { identity, viewKey, snapshot, revision: revisionValue };
       return snapshot;
     },
-    source.commit,
+    () => {
+      if (settle(state.value.page, actions.setPage)) source.commit();
+    },
     source.dispose
   );
 }

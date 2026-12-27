@@ -6,6 +6,7 @@ import { renderToString, type SSRContext } from "vue/server-renderer";
 
 import DataTable from "../src/DataTable.vue";
 import { findInTable } from "../src/find-in-table";
+import { urlState } from "../src/url-state";
 import { node } from "./mount";
 import { installSsrTeleports } from "./ssr-teleports";
 interface Row {
@@ -27,8 +28,10 @@ it("hydrates the same actual search input with matching value and then focuses i
         rowKey: (row) => row.id,
         forceMobile: false,
         searchable: false,
-        urlAdapter: adapter,
-        features: [findInTable({ button: true })],
+        features: [
+          urlState({ adapter: adapter }),
+          findInTable({ button: true }),
+        ],
       })
     );
     result.provide(ID_INJECTION_KEY, { prefix: 9200, current: 0 });

@@ -10,7 +10,7 @@ Mark editable columns with `editable: true`, then provide the host write:
 
 ```ts
 import { shallowRef } from "vue";
-import type { ColumnDef } from "@adapttable/vue";
+import type { ColumnDef } from "@adapttable/vue-unstyled";
 import {
   dirtyIndicators,
   editing,
@@ -31,7 +31,11 @@ const columns: ColumnDef<Person>[] = [
   { key: "score", editor: "number", editable: true },
 ];
 const features = [
-  editing<Person>((row, key, value) => {
+  editing<Person>(async (row, key, value) => {
+    await fetch(`/api/people/${row.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ [key]: value }),
+    });
     rows.value = rows.value.map((item) =>
       item.id === row.id ? { ...item, [key]: value } : item
     );
@@ -50,7 +54,7 @@ sends `readonly BatchRowEdit<TRow>[]`, each carrying `row`, `rowId` and
 promise so the binding can show pending state and failures. Replace the host
 rows when saving succeeds; no factory mutates them for you.
 
-A double-click, Enter or F2 opens a cell's editor. Pass
+A double-click anywhere in a cell, Enter or F2 opens its editor. Pass
 `editing(onCellEdit, { editActivation: "click" })` to open it on the first
 click instead, the way a form field does; Enter and F2 still work.
 
@@ -66,13 +70,19 @@ date/time and select controls; a custom editor uses the typed editor contract.
 Batch mode takes precedence over row mode when both are enabled. To use history
 with row or batch editing, also compose `editing(onCellEdit)` as the replay
 callback: undo/redo applies individual cell changes through that host callback.
-Without it, enabling history for row/batch editing throws. `editHistory(true |
-false | { depth? })` configures recording, `undoRedoButtons()` renders its
-controls, and `dirtyIndicators()` enables dirty markers. `DirtyEdits` gives a
-host observer `count`, `confirm`, `confirmRow` and `confirmAll` to acknowledge
-persisted changes.
+Without it row and batch saves are not recorded, and development warns.
+`editHistory(true | false | { depth?, onChange? })` configures recording; the
+object is an `EditHistoryOptions`. `depth` is 50 by default, and `onChange` receives an `EditHistoryHandle` on
+mount and whenever `canUndo` or `canRedo` changes, for buttons of your own. A
+rejected save records nothing, and an undo the host rejects stays available.
+`undoRedoButtons()` renders the table's own controls, and `dirtyIndicators()`
+enables dirty markers: a changed cell and its row or card carry `data-dirty`
+from the commit until the promise the handler returned resolves, and keep it
+when that promise rejects. A handler that returns nothing has accepted the
+value, so its cell is never marked. `DirtyEdits` gives a host observer `count`,
+`confirm`, `confirmRow` and `confirmAll` to acknowledge persisted changes.
 
-The binding editing entry exposes the following composables. Each input accepts
+`@adapttable/vue` exports the following composables. Each input accepts
 a `MaybeRefOrGetter` options object; the optional second argument is
 `ExternalStoreOptions`, whose `active` ref/getter further gates the owning scope.
 
@@ -88,7 +98,8 @@ a `MaybeRefOrGetter` options object; the optional second argument is
 | `useEditHistory`    | `UseEditHistoryOptions<TRow>` to computed history with guarded undo/redo.                                                               |
 
 `useEditableCell(input)` adapts the neutral `editableCellController` input into
-a computed controller. `useEditableCellModel(input)` takes
+a computed controller. `useEditableCellModel(input)`, from
+`@adapttable/vue/adapter`, takes
 `VueEditableCellProps<TRow>` and returns `ComputedRef<EditableCellModel<TRow>>`,
 adding activation/editor props, display content, unit mode, conflict prompt and
 focus/error wiring. The prop type specializes `EditableCellSlotProps` to Vue

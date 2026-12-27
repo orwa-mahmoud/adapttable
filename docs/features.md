@@ -31,9 +31,8 @@ options a feature factory sets and a table prop does not.
 
 A bundler follows imports, not prop values, so the import is the switch: a
 table downloads a feature's implementation when it names it, and not before.
-An adapter's `DataTable` carries the base contract — responsive rendering,
-loading, error and empty states, accessibility, sorting, search and
-pagination — for the weight the [FAQ's measured table](./faq.md#how-big-is-it--is-it-tree-shakeable)
+An adapter's `DataTable` carries the base contract — rows and columns,
+loading, error and empty states, accessibility, sorting and pagination — for the weight the [FAQ's measured table](./faq.md#how-big-is-it--is-it-tree-shakeable)
 reports. Everything else arrives with its own entry.
 
 `<DataTable>` has no enabling props: `enableColumnMenu`, `bulkActions`,
@@ -50,15 +49,18 @@ control of its own.
 
 | Import                                  | Exports                                                                                                       | Draws    |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------- |
+| `@adapttable/<kit>/url-state`           | `urlState` — the view in the address bar                                                                      | headless |
+| `@adapttable/<kit>/search`              | `search` — the search box                                                                                     | kit      |
+| `@adapttable/<kit>/cards`               | `cards` — one card per row on a phone, and the Sort by select                                                 | kit      |
 | `@adapttable/<kit>/row-reorder`         | `rowReorder`                                                                                                  | kit      |
-| `@adapttable/<kit>/row-pinning`         | `rowPinning`                                                                                                  | headless |
+| `@adapttable/<kit>/row-pinning`         | `rowPinning`                                                                                                  | kit      |
 | `@adapttable/<kit>/pinned-summary-rows` | `pinnedSummaryRows`                                                                                           | headless |
 | `@adapttable/<kit>/cell-span`           | `cellSpan`                                                                                                    | headless |
 | `@adapttable/<kit>/extra-rows`          | `extraRows`                                                                                                   | headless |
 | `@adapttable/<kit>/row-appearance`      | `rowAppearance`                                                                                               | headless |
 | `@adapttable/<kit>/row-detail`          | `rowDetail`, `nestedTable`                                                                                    | kit      |
 | `@adapttable/<kit>/nested-table`        | `nestedTable`                                                                                                 | kit      |
-| `@adapttable/<kit>/row-actions`         | `rowActions`                                                                                                  | headless |
+| `@adapttable/<kit>/row-actions`         | `rowActions`                                                                                                  | kit      |
 | `@adapttable/<kit>/editing`             | `editing`, `rowEditing`, `batchEditing`, `editHistory`, `dirtyIndicators`, `undoRedoButtons`, `editingFamily` | kit      |
 | `@adapttable/<kit>/batch-editing`       | `batchEditing`                                                                                                | kit      |
 | `@adapttable/<kit>/grouping`            | `grouping` — code-fixed grouping without the interactive panel                                                | kit      |
@@ -66,7 +68,7 @@ control of its own.
 | `@adapttable/<kit>/tree`                | `tree`                                                                                                        | kit      |
 | `@adapttable/<kit>/virtualize`          | `virtualize`                                                                                                  | headless |
 | `@adapttable/<kit>/column-menu`         | `columnMenu`                                                                                                  | kit      |
-| `@adapttable/<kit>/column-layout`       | `columnLayoutFamily`                                                                                          | kit      |
+| `@adapttable/<kit>/column-layout`       | `columnLayout`, `columnLayoutFamily`                                                                          | kit      |
 | `@adapttable/<kit>/resizable-columns`   | `resizableColumns`                                                                                            | headless |
 | `@adapttable/<kit>/fit-columns`         | `fitColumns`                                                                                                  | headless |
 | `@adapttable/<kit>/column-groups`       | `columnGroups`, `collapsibleColumnGroups`                                                                     | kit      |
@@ -119,12 +121,21 @@ import { standardFeatures } from "@adapttable/mantine/preset";
 ```
 
 With no arguments it composes the features that work with nothing else
-supplied: the Columns menu, the density chooser, CSV export, find-in-table
+supplied: the [search box](./search.md), the [phone cards](./mobile.md), the
+[view in the address bar](./url-state.md), the Columns menu, the density chooser, CSV export, find-in-table
 (Ctrl/Cmd+F after a click in the table), fit-columns, the fullscreen toggle, [header filters](./header-filters.md), multi-sort, resizable
 columns and the status bar. Because `headerFilters()` is a member, filters
 from the preset's `filters` option open from the column headers (the filter mode
 resolves to `"header"`); compose the members individually for popover or drawer
 filters.
+
+The address takes the options of `urlState()`, or `false` for a table that keeps
+its view in memory:
+
+```tsx
+features={standardFeatures({ urlState: { key: "people" } })}
+features={standardFeatures({ urlState: false })}
+```
 
 Find draws no toolbar control by default. `standardFeatures({ findButton: true })`
 adds the Find control after Export:
@@ -151,9 +162,8 @@ import { groupingPanel } from "@adapttable/mantine/grouping-panel";
 ```
 
 One factory is callable with no arguments and is still NOT a member: the
-selection statistics feature needs a cell range — which needs `cellNavigation`
-— while arming a row-selection column on its own. Import it directly when you
-want it.
+selection statistics feature needs a cell range, which needs `cellNavigation`.
+Import it directly when you want it.
 
 The result is an ordinary array. Append to it, filter it, or replace an entry:
 
@@ -168,8 +178,8 @@ it, and a duplicate id warns in development.
 bundle contains the configurable members whether or not you pass their options.
 That is the trade: one import instead of ten.
 
-Measured on MUI, the table alone is 64 KiB gzipped and the same table with
-`standardFeatures()` composed is 126 KiB.
+Measured on MUI, the table alone is 46 KiB gzipped and the same table with
+`standardFeatures()` composed is 117 KiB.
 A table counting every byte imports the individual features it uses instead,
 and pays for those alone — `pnpm budget` measures both paths on every run.
 
@@ -220,10 +230,13 @@ A factory whose configuration says nothing about rows returns a
 `StaticTableFeature` — the same feature whatever the table holds — and composes
 into any `<DataTable>` with no type argument.
 
-A factory that takes a row-typed callback returns `TableFeature<TRow>` and
-infers the row from that callback: `rowReorder(handler)`, `editing(save)`. Put
-one in a table of a different row type and the compiler refuses, naming the
-feature's own row type.
+A factory that takes a row-typed callback returns `TableFeature<TRow>`.
+Written inside `features`, it takes the row from the table around it, so
+`editing((row) => save(row.id))` knows the row with no annotation. A callback
+that names its own row, `rowReorder(handler)`, brings that type with it: put it
+in a table of a different row type and the compiler refuses, naming the
+feature's own row type. A feature kept in a constant outside the table has no
+table to read, so its callback names the row: `editing((row: Person) => …)`.
 
 A host plugin is the same object: `feature("audit-log", { statusBar: true })`,
 or a `TableFeature` with `setup(host)` for live registration.
@@ -438,7 +451,7 @@ registry to learn and nothing global to collide over.
 `virtualize` ·
 `columnMenu` · `resizableColumns` · `columnGroups` · `collapsibleColumnGroups` · `exportCsv` ·
 `cellNavigation` · `findInTable` · `fullscreen` · `commandPalette` ·
-`contextMenu` · `sidePanel` · `bulkActions` · `filters` · `filterTypes` ·
+`contextMenu` · `sidePanel` · `selection` · `bulkActions` · `filters` · `filterTypes` ·
 `headerFilters` · `savedViews` · `selectionStats` · `densityChooser` ·
 `print` · `statusBar` · `undoRedoButtons` · `multiSort` · `fitColumns` ·
 `columnSelectionCheckbox` · `rowActions` · `feature` (ad-hoc patch) ·

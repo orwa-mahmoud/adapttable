@@ -43,7 +43,6 @@ const COLS: ColumnDef<Task>[] = [
       [data]="data()"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile()"
       [dir]="direction()"
       [paginationMode]="paginationMode()"
@@ -104,7 +103,9 @@ describe("grouping (unstyled Angular)", () => {
   it("selects a group's rows from its header checkbox", async () => {
     const settle = await mount([grouping("team")], { selectable: true });
     const [core] = all("group-select") as HTMLInputElement[];
-    expect(core!.getAttribute("aria-label")).toBe("Select all");
+    expect(
+      all("group-select").map((box) => box.getAttribute("aria-label"))
+    ).toEqual(["Select all: Core", "Select all: Web"]);
     core!.click();
     await settle();
     const rowBoxes = all("checkbox").filter(
@@ -120,4 +121,20 @@ describe("grouping (unstyled Angular)", () => {
     expect((all("group-select")[0] as HTMLInputElement).checked).toBe(true);
     expect((all("group-select")[1] as HTMLInputElement).checked).toBe(false);
   });
+
+  it.each([false, true])(
+    "gives every control the kit's focus ring and disabled look (phone: %s)",
+    async (mobile) => {
+      await mount([grouping("team")], { selectable: true, mobile });
+      expect(all("group-select")).toHaveLength(2);
+      const plain = [
+        ...document.querySelectorAll<HTMLElement>(
+          "button, input, select, textarea"
+        ),
+      ].filter((control) => !("adapttableCdkControl" in control.dataset));
+      expect(plain.map((control) => control.dataset.adapttablePart)).toEqual(
+        []
+      );
+    }
+  );
 });

@@ -24,7 +24,6 @@ function RenameField({
   onBlur,
   onKeyDown,
 }: Readonly<KitRenameFieldProps>): ReactElement {
-  "use no memo";
   return (
     <Field.Root
       invalid={error !== undefined}

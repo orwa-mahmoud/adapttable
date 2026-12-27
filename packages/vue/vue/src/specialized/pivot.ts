@@ -8,6 +8,8 @@ import {
   type TableLabels,
 } from "@adapttable/core";
 import {
+  aggregationNames,
+  followPivotField,
   PIVOT_AGGREGATIONS,
   PIVOT_LABELS,
   PIVOT_ROW_INDENT,
@@ -24,6 +26,7 @@ import {
   assignField,
   moveField,
   PIVOT_ROW_COLUMN_KEY,
+  pivotLeafColumns,
   pivotRowCaption,
   removeField,
   setMeasureAgg,
@@ -42,6 +45,9 @@ import type { MaybeRefOrGetterOptional } from "../store";
 import { type UrlSliceOptions, useUrlSlice } from "../url/useUrlSlice";
 
 const PIVOT_GROUPS = [PIVOT_LABELS] as const;
+/** What in a zone may take the focus when no button of a field can. */
+const USABLE =
+  "button:not(:disabled),select:not(:disabled),input:not(:disabled),[tabindex]";
 export type { ColumnDef } from "../columnDef";
 export type {
   PivotAddProps,
@@ -66,13 +72,7 @@ export const PivotPanelChrome = /* @__PURE__ */ withProps(
   function PivotPanelChrome(props: PivotPanelChromeProps): VNodeChild {
     const { fields, config, onChange, slots, className } = props;
     const labels = resolveFeatureLabels(props.labels, PIVOT_GROUPS);
-    const aggregationLabels = {
-      sum: labels.selectionSum,
-      avg: labels.groupingAverage,
-      count: labels.selectionCount,
-      min: labels.selectionMin,
-      max: labels.selectionMax,
-    };
+    const aggregationLabels = aggregationNames(labels);
     for (const key of ["Surface", "Zone", "Field", "Add", "Agg"] as const)
       if (typeof slots[key] !== "function")
         throw new Error(
@@ -120,15 +120,23 @@ export const PivotPanelChrome = /* @__PURE__ */ withProps(
                         moveDownLabel: labels.pivotMoveDown,
                         removeLabel: labels.pivotRemove,
                         onMoveUp: entry.canMoveUp
-                          ? () =>
-                              onChange(moveField(config, zone, entry.index, -1))
+                          ? () => {
+                              followField(-1);
+                              onChange(
+                                moveField(config, zone, entry.index, -1)
+                              );
+                            }
                           : undefined,
                         onMoveDown: entry.canMoveDown
-                          ? () =>
-                              onChange(moveField(config, zone, entry.index, 1))
+                          ? () => {
+                              followField(1);
+                              onChange(moveField(config, zone, entry.index, 1));
+                            }
                           : undefined,
-                        onRemove: () =>
-                          onChange(removeField(config, zone, entry.index)),
+                        onRemove: () => {
+                          followField(0);
+                          onChange(removeField(config, zone, entry.index));
+                        },
                         aggregation:
                           entry.aggregation === undefined
                             ? undefined
@@ -159,6 +167,17 @@ export const PivotPanelChrome = /* @__PURE__ */ withProps(
   },
   ["fields", "config", "onChange", "labels", "slots", "className"]
 );
+/**
+ * Keep focus on the field a button of it moved, or where a removed one stood.
+ * Call it as the button is pressed: the panel draws the fields in place, so
+ * the button that was pressed belongs to another field after the change.
+ *
+ * @param step - How far the field moves in its zone; 0 when it is removed.
+ */
+function followField(step: -1 | 0 | 1): void {
+  const focus = followPivotField(step, USABLE);
+  if (focus) requestAnimationFrame(focus);
+}
 export interface PivotTableModelOptions {
   readonly fields?: readonly PivotField[];
   readonly labels?: TableLabels;
@@ -191,19 +210,14 @@ export function pivotTableModel(
             "data-pivot-kind": row.kind,
             style: pivotRowIndentStyle(row, options.indent ?? PIVOT_ROW_INDENT),
           },
-          options.renderRowHeader?.(row) ?? pivotRowCaption(row, labels)
+          // The grand total is the table's footer line, so it keeps its label.
+          (row.kind === "grandTotal"
+            ? undefined
+            : options.renderRowHeader?.(row)) ?? pivotRowCaption(row, labels)
         ),
       formatValue: (row) => pivotRowCaption(row, labels),
     },
-    ...layout.leafColumns.map(({ key, index, header, group, leaf }) => ({
-      key,
-      header,
-      mobileLabel: [...(group ?? []), header].join(" / "),
-      group,
-      align: "end" as const,
-      accessor: (row: PivotRow) => row.cells[index],
-      meta: { pivotLeaf: leaf },
-    })),
+    ...pivotLeafColumns(layout),
   ];
   const total = result.rows.filter((row) => row.kind === "grandTotal");
   return {

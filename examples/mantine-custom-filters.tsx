@@ -6,7 +6,9 @@ import {
   type ExtraFilters,
   useFrontendData,
 } from "@adapttable/mantine";
+import { cards } from "@adapttable/mantine/cards";
 import { filters } from "@adapttable/mantine/filters";
+import { search } from "@adapttable/mantine/search";
 import { Checkbox, MantineProvider, Stack } from "@mantine/core";
 
 interface Invoice {
@@ -63,6 +65,8 @@ export function MantineCustomFiltersExample() {
         columns={columns}
         rowKey={(r) => r.id}
         features={[
+          search(),
+          cards(),
           filters(
             <Checkbox.Group
               label="Status"

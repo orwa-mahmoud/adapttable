@@ -57,6 +57,7 @@ export function UnstyledDemo({
   columnMenu,
   filterControls,
   bulkActions,
+  rowSelection,
   statusBar,
   contextMenu,
   densityChooser,
@@ -119,6 +120,8 @@ export function UnstyledDemo({
   columnMenu?: boolean;
   filterControls?: boolean;
   bulkActions?: boolean;
+  /** Row selection with no bulk bar. */
+  rowSelection?: boolean;
   statusBar?: boolean;
   contextMenu?: boolean;
   densityChooser?: boolean;
@@ -189,6 +192,7 @@ export function UnstyledDemo({
       columnMenu={columnMenu}
       filterControls={filterControls}
       bulkActions={bulkActions}
+      rowSelection={rowSelection}
       wide={wide}
       defaultColumnLayout={defaultColumnLayout}
       forceMobile={forceMobile}

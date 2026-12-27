@@ -8,12 +8,8 @@
  * @packageDocumentation
  */
 
-import type {
-  ColumnModel,
-  ExtraFilters,
-  SortDirection,
-} from "./contracts/columns";
-import type { FacetMap } from "./contracts/query";
+import type { ColumnModel, ExtraFilters } from "./contracts/columns";
+import type { FacetMap, SortLevel } from "./contracts/query";
 import type { RowCallback } from "./contracts/rowCallback";
 import type { DisplayValue } from "./display";
 
@@ -305,15 +301,16 @@ export interface TableQueryParams {
   limit?: number;
   /** The free-text search term, as typed. */
   search?: string;
-  /** Column key to sort by. */
-  sortBy?: string;
-  /** Direction for `sortBy`. */
-  sortDir?: SortDirection;
+  /**
+   * The columns to sort by, first level first. Absent from a request while
+   * the table is unsorted.
+   */
+  sortLevels?: readonly SortLevel[];
   /** Row grouping keys, outermost first (URL-synced; frontend chrome only). */
   groupBy?: readonly string[];
   /**
    * The active filter values, namespaced so a user filter named like a
-   * state param (`sortBy`, `search`, …) can never collide with one.
+   * state param (`page`, `search`, …) can never collide with one.
    */
   filters?: ExtraFilters;
   /**
@@ -465,6 +462,8 @@ export interface TableLabels {
   defaultViewBadge?: string;
   /** Marks a shared view this reader cannot change. */
   readOnlyViewBadge?: string;
+  /** Said in the saved-views menu when a change was not kept or the list did not load. */
+  savedViewsError?: string;
   /** Banner: every row on this page is selected. */
   pageSelected?: (count: number) => string;
   /** Banner action: extend the selection to every matching row. */
@@ -566,6 +565,14 @@ export interface TableLabels {
   autoSizeColumn?: string;
   /** Accessible label for a column-resize handle. */
   resizeColumn?: string;
+  /** Live region: a key gave the column this width, in pixels. */
+  columnResized?: (change: { column: string; width: number }) => string;
+  /** Live region: a key moved the column to this 1-based position. */
+  columnMoved?: (change: {
+    column: string;
+    position: number;
+    total: number;
+  }) => string;
   /** Accessible label prefix for the column-menu visibility toggle (show). */
   showColumn?: string;
   /** Accessible label prefix for the column-menu visibility toggle (hide). */
@@ -823,7 +830,7 @@ export interface TableLabels {
    */
   assistantUndoBlocked?: (code: string) => string | undefined;
   /**
-   * Why a turn stopped with work still pending.
+   * Why a turn stopped with work still pending, or got no answer.
    *
    * Returns `undefined` for a code this language has no sentence for, and the
    * panel falls back to the runtime's own message — which is honest, if
@@ -1040,6 +1047,10 @@ export interface TableLabels {
   editRedone?: (cells: number) => string;
   /** Announced when the key was pressed and the history was empty. */
   editNothingToUndo?: string;
+  /** Announced when the host refuses an undo; the change is still there. */
+  editUndoFailed?: string;
+  /** Announced when the host refuses a redo. */
+  editRedoFailed?: string;
   /** Accessible name of the find input, and the find bar's own name. */
   findInTable?: string;
   /** Placeholder inside the find input. */

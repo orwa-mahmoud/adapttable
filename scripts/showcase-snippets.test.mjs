@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
 import {
@@ -165,10 +165,14 @@ describe("Angular showcase snippets compile", () => {
       join(scratch, "tsconfig.json"),
       JSON.stringify(tsconfig(), null, 2)
     );
-    const tsc = createRequire(
+    const compiler = createRequire(
       join(REPO_ROOT, "apps", "showcase", "package.json")
-    ).resolve("typescript/bin/tsc");
-    const result = spawnSync(process.execPath, [tsc, "-p", scratch], {
+    ).resolve("@angular/compiler-cli/package.json");
+    const ngc = join(
+      dirname(compiler),
+      JSON.parse(readFileSync(compiler, "utf8")).bin.ngc
+    );
+    const result = spawnSync(process.execPath, [ngc, "-p", scratch], {
       encoding: "utf8",
     });
     assert.equal(

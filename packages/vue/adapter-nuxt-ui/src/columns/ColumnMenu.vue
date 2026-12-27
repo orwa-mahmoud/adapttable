@@ -44,7 +44,7 @@ const slots = createNuxtColumnMenuSlots(() => props.container);
     gap: 0.375rem;
     padding: 0.5rem;
     background: var(--ui-bg-muted);
-    border-radius: 0.5rem;
+    border-radius: calc(var(--ui-radius) * 2);
   }
   .adapttable-nuxt-column-popover [data-adapttable-part="column-menu-bulk"] {
     display: flex;

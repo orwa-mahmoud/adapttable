@@ -39,7 +39,7 @@ class EnglishHost {
     locale: "en",
     urlSync: false,
     forceMobile: true,
-    defaults: { sortBy: "nameEn", sortDir: "asc" },
+    defaults: { sortLevels: [{ key: "nameEn", dir: "asc" }] },
   });
 }
 
@@ -51,7 +51,7 @@ class ArabicHost {
     locale: "ar",
     urlSync: false,
     forceMobile: true,
-    defaults: { sortBy: "nameEn", sortDir: "asc" },
+    defaults: { sortLevels: [{ key: "nameEn", dir: "asc" }] },
   });
 }
 

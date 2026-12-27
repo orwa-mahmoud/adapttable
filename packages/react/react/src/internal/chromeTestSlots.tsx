@@ -2,6 +2,7 @@
  * Native slots for chrome unit tests. Not a product widget — not exported
  * from `@adapttable/core`. Recreates the markup the tests already assert.
  */
+
 import type { ChangeEvent, ReactNode } from "react";
 
 import type { TableAssistantSlots } from "../assistant/assistantSlots";
@@ -626,6 +627,7 @@ export const tableAssistantTestSlots: TableAssistantSlots = {
                 onSelect(item.id);
               }}
             >
+              {item.icon}
               {item.title}
             </button>
           </li>

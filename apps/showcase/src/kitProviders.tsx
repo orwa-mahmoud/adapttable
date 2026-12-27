@@ -4,15 +4,25 @@ import {
   PivotPanel,
   SavedViewsPanel,
 } from "@adapttable/mantine";
+import { cards } from "@adapttable/mantine/cards";
+import { search } from "@adapttable/mantine/search";
 import type {
   PivotPanelChromeProps,
   SavedViewsPanelChromeProps,
 } from "@adapttable/react/adapter";
+import type { StaticTableFeature } from "@adapttable/react/features";
 import type { DataTableClassNames } from "@adapttable/unstyled";
 import { DirectionProvider, MantineProvider } from "@mantine/core";
-import { type ComponentType, lazy, type ReactNode, Suspense } from "react";
+import {
+  type ComponentType,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useMemo,
+} from "react";
 
 import { tailwindClassNames } from "./adapters/tailwindClassNames";
+import { isPreloadable, preloadable } from "./preloadable";
 
 /**
  * Each kit's theme provider and `DataTable`, for pages that mount a table
@@ -67,7 +77,7 @@ function MantineKitProvider({
 
 const PROVIDERS: Record<string, Provider> = {
   mantine: MantineKitProvider,
-  mui: lazy(async () => {
+  mui: preloadable(async () => {
     const { createTheme, ThemeProvider } = await import("@mui/material/styles");
     return {
       default: ({ dark, children }: KitProviderProps) => (
@@ -79,7 +89,7 @@ const PROVIDERS: Record<string, Provider> = {
       ),
     };
   }),
-  chakra: lazy(async () => {
+  chakra: preloadable(async () => {
     const { ChakraProvider, defaultSystem, Theme } =
       await import("@chakra-ui/react");
     return {
@@ -90,7 +100,7 @@ const PROVIDERS: Record<string, Provider> = {
       ),
     };
   }),
-  antd: lazy(async () => {
+  antd: preloadable(async () => {
     const { ConfigProvider, theme: antdTheme } = await import("antd");
     return {
       default: ({ dark, dir, children }: KitProviderProps) => (
@@ -107,7 +117,7 @@ const PROVIDERS: Record<string, Provider> = {
       ),
     };
   }),
-  radix: lazy(async () => {
+  radix: preloadable(async () => {
     await import("@radix-ui/themes/styles.css");
     const { Theme } = await import("@radix-ui/themes");
     return {
@@ -151,34 +161,101 @@ export function KitProvider({
   );
 }
 
+/** What a kit gives every table a page mounts directly. */
+interface TableKit {
+  readonly DataTable: <TRow>(props: DataTableProps<TRow>) => ReactNode;
+  readonly cards: () => StaticTableFeature;
+  readonly search: () => StaticTableFeature;
+}
+
+const NO_FEATURES: readonly never[] = [];
+
+/** A kit's `DataTable` with its search box and phone cards composed. */
+function kitTableOf({
+  DataTable: Table,
+  cards: kitCards,
+  search: kitSearch,
+}: TableKit): ComponentType<never> {
+  const own = [kitSearch(), kitCards()];
+  function KitTable<TRow>({
+    features = NO_FEATURES,
+    ...props
+  }: Readonly<DataTableProps<TRow>>) {
+    const composed = useMemo(() => [...own, ...features], [features]);
+    return <Table<TRow> {...props} features={composed} />;
+  }
+  return KitTable;
+}
+
 /**
  * Each kit's `DataTable`. Every prop AdaptTable's tables take is a core prop,
  * so one call site can drive any of them — only the provider ever differed.
  */
 const TABLES: Record<string, ComponentType<never>> = {
-  mantine: DataTable as ComponentType<never>,
-  mui: lazy(async () => ({
-    default: (await import("@adapttable/mui")).DataTable,
+  mantine: kitTableOf({ DataTable, cards, search }),
+  mui: preloadable(async () => ({
+    default: kitTableOf({
+      ...(await import("@adapttable/mui")),
+      ...(await import("@adapttable/mui/cards")),
+      ...(await import("@adapttable/mui/search")),
+    }),
   })),
-  chakra: lazy(async () => ({
-    default: (await import("@adapttable/chakra")).DataTable,
+  chakra: preloadable(async () => ({
+    default: kitTableOf({
+      ...(await import("@adapttable/chakra")),
+      ...(await import("@adapttable/chakra/cards")),
+      ...(await import("@adapttable/chakra/search")),
+    }),
   })),
-  antd: lazy(async () => ({
-    default: (await import("@adapttable/antd")).DataTable,
+  antd: preloadable(async () => ({
+    default: kitTableOf({
+      ...(await import("@adapttable/antd")),
+      ...(await import("@adapttable/antd/cards")),
+      ...(await import("@adapttable/antd/search")),
+    }),
   })),
-  radix: lazy(async () => ({
-    default: (await import("@adapttable/radix")).DataTable,
+  radix: preloadable(async () => ({
+    default: kitTableOf({
+      ...(await import("@adapttable/radix")),
+      ...(await import("@adapttable/radix/cards")),
+      ...(await import("@adapttable/radix/search")),
+    }),
   })),
-  "base-ui": lazy(async () => ({
-    default: (await import("@adapttable/base-ui")).DataTable,
+  "base-ui": preloadable(async () => ({
+    default: kitTableOf({
+      ...(await import("@adapttable/base-ui")),
+      ...(await import("@adapttable/base-ui/cards")),
+      ...(await import("@adapttable/base-ui/search")),
+    }),
   })),
-  shadcn: lazy(async () => ({
-    default: (await import("@adapttable/shadcn")).DataTable,
+  shadcn: preloadable(async () => ({
+    default: kitTableOf({
+      ...(await import("@adapttable/shadcn")),
+      ...(await import("@adapttable/shadcn/cards")),
+      ...(await import("@adapttable/shadcn/search")),
+    }),
   })),
-  tailwind: lazy(async () => ({
-    default: (await import("@adapttable/unstyled")).DataTable,
+  tailwind: preloadable(async () => ({
+    default: kitTableOf({
+      ...(await import("@adapttable/unstyled")),
+      ...(await import("@adapttable/unstyled/cards")),
+      ...(await import("@adapttable/unstyled/search")),
+    }),
   })),
 };
+
+/**
+ * Fetch `kit`'s provider and table before a page that mounts them renders,
+ * so neither suspends. A kit that needs no fetch resolves at once.
+ */
+export async function preloadKit(kit: string): Promise<void> {
+  const components: readonly unknown[] = [PROVIDERS[kit], TABLES[kit]];
+  const fetches: Promise<void>[] = [];
+  for (const component of components) {
+    if (isPreloadable(component)) fetches.push(component.preload());
+  }
+  await Promise.all(fetches);
+}
 
 /**
  * `kit`'s DataTable, falling back to Mantine's for an unknown key.

@@ -1,4 +1,8 @@
-/** Each active loader epoch owns its controller; late promises cannot cross it. */
+/**
+ * Children fetched when a node is opened. One controller follows the loads of
+ * a tree through every new loader function; a load the tree was hidden or
+ * removed during settles nothing.
+ */
 import { type LazyChildrenOptions } from "@adapttable/core";
 import {
   createLazyChildrenController,
@@ -8,7 +12,6 @@ import {
   computed,
   type ComputedRef,
   type MaybeRefOrGetter,
-  shallowRef,
   toValue,
   watch,
 } from "vue";
@@ -25,29 +28,23 @@ export function useLazyChildren<TRow>(
   requireScope("useLazyChildren");
   const options = computed(() => toValue(input));
   const active = useScopeActivity();
-  const controller = shallowRef(createLazyChildrenController(options.value));
+  const controller = createLazyChildrenController(options.value);
   const enabled = computed(
     () => active.value && toValue(options.value.enabled) !== false
   );
+  watch(options, controller.configure, { flush: "sync" });
   watch(
-    [enabled, () => options.value.onLoadChildren],
-    ([live], _previous, onCleanup) => {
-      const next = createLazyChildrenController(options.value);
-      controller.value = next;
-      const disconnect = next.connect();
-      if (!live) disconnect();
-      onCleanup(disconnect);
+    enabled,
+    (live, _previous, onCleanup) => {
+      if (live) onCleanup(controller.connect());
     },
     { immediate: true, flush: "sync" }
   );
-  watch(options, (value) => controller.value.configure(value), {
-    flush: "sync",
-  });
   const snapshot = useExternalStore(controller);
   return computed(() => ({
     ...snapshot.value,
     loadIfNeeded: (row) => {
-      if (enabled.value) controller.value.loadIfNeeded(row);
+      if (enabled.value) controller.loadIfNeeded(row);
     },
   }));
 }

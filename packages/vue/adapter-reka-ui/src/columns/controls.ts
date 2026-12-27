@@ -1,6 +1,7 @@
-import type {
-  ColumnMenuButtonProps,
-  ColumnMenuSlots,
+import {
+  type ColumnMenuButtonProps,
+  type ColumnMenuSlots,
+  pinGlyph,
 } from "@adapttable/vue/adapter";
 import { h, mergeProps } from "vue";
 
@@ -20,24 +21,6 @@ function glyph(icon: NonNullable<ColumnMenuButtonProps["icon"]>) {
   return icon === "pin"
     ? pinGlyph()
     : h("span", { "aria-hidden": true }, icons[icon]);
-}
-/** A pin outline at the caption's size. */
-function pinGlyph() {
-  return h(
-    "svg",
-    {
-      "aria-hidden": "true",
-      width: "1em",
-      height: "1em",
-      viewBox: "0 0 24 24",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": 2,
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-    },
-    [h("path", { d: "M8 3h8v6l2 3v2H6v-2l2-3V3ZM12 14v7" })]
-  );
 }
 const button = ({
   attrs,

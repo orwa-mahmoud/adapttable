@@ -4,23 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
-    <meta name="description" content="Explore a MUI React tree table with parent-child rows, expandable branches, keyboard navigation and URL expansion state. Includes integration code." />
+    <meta name="description" content="Explore an MUI React tree table with parent-child rows, expandable branches, keyboard navigation and URL expansion state. Includes integration code." />
     <link rel="canonical" href="https://adapttable.orwamahmoud.com/react/demo/mui/tree/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AdaptTable" />
     <meta property="og:title" content="MUI tree table — AdaptTable" />
-    <meta property="og:description" content="Explore a MUI React tree table with parent-child rows, expandable branches, keyboard navigation and URL expansion state. Includes integration code." />
+    <meta property="og:description" content="Explore an MUI React tree table with parent-child rows, expandable branches, keyboard navigation and URL expansion state. Includes integration code." />
     <meta property="og:url" content="https://adapttable.orwamahmoud.com/react/demo/mui/tree/" />
     <meta property="og:image" content="https://adapttable.orwamahmoud.com/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="MUI tree table — AdaptTable" />
-    <meta name="twitter:description" content="Explore a MUI React tree table with parent-child rows, expandable branches, keyboard navigation and URL expansion state. Includes integration code." />
+    <meta name="twitter:description" content="Explore an MUI React tree table with parent-child rows, expandable branches, keyboard navigation and URL expansion state. Includes integration code." />
     <meta name="twitter:image" content="https://adapttable.orwamahmoud.com/og.png" />
     <script type="application/ld+json">
-      {"@context":"https://schema.org","@type":"SoftwareApplication","name":"AdaptTable","description":"Explore a MUI React tree table with parent-child rows, expandable branches, keyboard navigation and URL expansion state. Includes integration code.","url":"https://adapttable.orwamahmoud.com/react/demo/mui/tree/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","license":"https://opensource.org/license/mit","programmingLanguage":"TypeScript","codeRepository":"https://github.com/orwa-mahmoud/adapttable","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+      {"@context":"https://schema.org","@type":"SoftwareApplication","name":"AdaptTable","description":"Explore an MUI React tree table with parent-child rows, expandable branches, keyboard navigation and URL expansion state. Includes integration code.","url":"https://adapttable.orwamahmoud.com/react/demo/mui/tree/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","license":"https://opensource.org/license/mit","programmingLanguage":"TypeScript","codeRepository":"https://github.com/orwa-mahmoud/adapttable","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
     </script>
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AdaptTable","item":"https://adapttable.orwamahmoud.com/"},{"@type":"ListItem","position":2,"name":"React demos","item":"https://adapttable.orwamahmoud.com/react/demo/"},{"@type":"ListItem","position":3,"name":"MUI","item":"https://adapttable.orwamahmoud.com/react/demo/mui/"},{"@type":"ListItem","position":4,"name":"MUI tree table","item":"https://adapttable.orwamahmoud.com/react/demo/mui/tree/"}]}
@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -171,6 +178,7 @@
         <h2>The code</h2>
         <pre><code>import { DataTable } from &quot;@adapttable/mui&quot;;
 import { tree } from &quot;@adapttable/mui/tree&quot;;
+import { urlState } from &quot;@adapttable/mui/url-state&quot;;
 
 export function Org({ people, columns }) {
   return (
@@ -180,14 +188,14 @@ export function Org({ people, columns }) {
       rowKey={(row) =&gt; row.id}
       features={[
         tree({ getParentId: (row) =&gt; row.managerId, treeColumn: &quot;name&quot; }),
+        urlState({ key: &quot;org&quot; }),
       ]}
-      urlKey=&quot;org&quot;
     /&gt;
   );
 }</code></pre>
-        <p>The branch toggle is a small IconButton whose caret rotates as it opens; the indent itself is a logical inline padding from the engine, so a nested row is still an ordinary TableRow.</p>
+        <p>The branch toggle is a small IconButton whose chevron turns as it opens; the indent itself is a logical inline padding from the engine, so a nested row is still an ordinary TableRow.</p>
         <h2>Install</h2>
-        <pre><code>pnpm add @adapttable/mui @adapttable/core @mui/material</code></pre>
+        <pre><code>pnpm add @adapttable/mui @adapttable/core @mui/material @emotion/react @emotion/styled</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/react/getting-started/">Getting started</a></p>
         <h2>The same feature in the other kits</h2>
         <ul>
@@ -213,7 +221,7 @@ export function Org({ people, columns }) {
           <li><a href="/react/demo/mui/nested-tables/">Nested tables in MUI</a> — A real table under a row — same engine, own columns, own keys.</li>
           <li><a href="/react/demo/mui/export/">Export and print in MUI</a> — Browser files or cancellable server jobs — CSV, XLSX and PDF.</li>
           <li><a href="/react/demo/mui/scale/">Row and column virtualization in MUI</a> — 100k rows, 40 columns, virtualized rows and columns, sticky chrome.</li>
-          <li><a href="/react/demo/mui/mobile-cards/">Mobile cards in MUI</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/react/demo/mui/mobile-cards/">Mobile cards in MUI</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/react/demo/mui/pivot/">Pivot tables in MUI</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/react/demo/mui/saved-views/">Saved views in MUI</a> — Name an arrangement, share it as a link, manage the list in place.</li>
           <li><a href="/react/demo/mui/formulas/">Spreadsheet formulas in MUI</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

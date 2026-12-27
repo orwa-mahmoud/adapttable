@@ -40,37 +40,73 @@ describe("resolveTableStatus", () => {
     expect(change({}, {})).toBe("");
   });
 
+  it("names the page of a source that cannot count its rows", () => {
+    const uncounted = { total: 0, page: 1, pageCount: 2 };
+    expect(change(uncounted, { ...uncounted, page: 2, pageCount: 3 })).toBe(
+      "Page 2 of 3"
+    );
+  });
+
   it("names the column and direction when a sort is applied", () => {
     expect(
-      change({}, { sortBy: "name", sortDir: "asc", sortColumnName: "Name" })
+      change(
+        {},
+        { sortLevels: [{ key: "name", dir: "asc" }], columnName: () => "Name" }
+      )
     ).toBe("Sorted by Name, ascending");
   });
 
   it("names the new direction when a sort is reversed", () => {
     expect(
       change(
-        { sortBy: "name", sortDir: "asc", sortColumnName: "Name" },
-        { sortBy: "name", sortDir: "desc", sortColumnName: "Name" }
+        { sortLevels: [{ key: "name", dir: "asc" }], columnName: () => "Name" },
+        { sortLevels: [{ key: "name", dir: "desc" }], columnName: () => "Name" }
       )
     ).toBe("Sorted by Name, descending");
   });
 
   it("falls back to the column key when it has no text header", () => {
-    expect(change({}, { sortBy: "name", sortDir: "asc" })).toBe(
+    expect(change({}, { sortLevels: [{ key: "name", dir: "asc" }] })).toBe(
       "Sorted by name, ascending"
     );
   });
 
   it("says the sort was removed", () => {
     expect(
-      change({ sortBy: "name", sortDir: "asc", sortColumnName: "Name" }, {})
+      change(
+        { sortLevels: [{ key: "name", dir: "asc" }], columnName: () => "Name" },
+        {}
+      )
     ).toBe("Sorting cleared");
   });
 
-  it("treats a column with no direction as no sort at all", () => {
-    expect(change({ sortBy: "name", sortDir: "asc" }, { sortBy: "name" })).toBe(
-      "Sorting cleared"
+  it("names every level of a sort by several columns", () => {
+    const names: Record<string, string> = { name: "Name", age: "Age" };
+    const columnName = (key: string) => names[key];
+    const name = { key: "name", dir: "asc" } as const;
+    const age = { key: "age", dir: "asc" } as const;
+    const single = {
+      sortLevels: [{ key: "name", dir: "asc" }],
+      columnName,
+    } as const;
+    const chain = { sortLevels: [name, age], columnName };
+    expect(change(single, chain)).toBe(
+      "Sorted by Name, ascending. Sorted by Age, ascending"
     );
+    expect(
+      change(chain, { ...chain, sortLevels: [name, { ...age, dir: "desc" }] })
+    ).toBe("Sorted by Name, ascending. Sorted by Age, descending");
+    expect(
+      change(chain, {
+        ...chain,
+        sortLevels: [name, age, { key: "city", dir: "asc" }],
+      })
+    ).toBe(
+      "Sorted by Name, ascending. Sorted by Age, ascending. Sorted by city, ascending"
+    );
+    expect(change(chain, { ...chain, sortLevels: [] })).toBe("Sorting cleared");
+    // The chain's only level is the sort the reader already heard.
+    expect(change(single, { ...chain, sortLevels: [name] })).toBe("");
   });
 
   it("states the new count when a filter narrows the rows", () => {
@@ -85,7 +121,11 @@ describe("resolveTableStatus", () => {
     expect(
       change(
         {},
-        { total: 0, sortBy: "name", sortDir: "asc", sortColumnName: "Name" }
+        {
+          total: 0,
+          sortLevels: [{ key: "name", dir: "asc" }],
+          columnName: () => "Name",
+        }
       )
     ).toBe("Sorted by Name, ascending");
   });
@@ -111,9 +151,8 @@ describe("resolveTableStatus", () => {
       change(
         {},
         {
-          sortBy: "name",
-          sortDir: "asc",
-          sortColumnName: "Name",
+          sortLevels: [{ key: "name", dir: "asc" }],
+          columnName: () => "Name",
           total: 87,
         }
       )
@@ -156,7 +195,11 @@ describe("resolveTableStatus", () => {
     expect(
       change(
         { labels },
-        { labels, sortBy: "name", sortDir: "desc", sortColumnName: "Nom" }
+        {
+          labels,
+          sortLevels: [{ key: "name", dir: "desc" }],
+          columnName: () => "Nom",
+        }
       )
     ).toBe("Trié par Nom, décroissant");
   });

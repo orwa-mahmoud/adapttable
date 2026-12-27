@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { BASE_LABELS } from "../labelGroups/baseLabels";
 import { columnResizeHandleProps } from "./columnResize";
 
 /**
@@ -46,6 +47,24 @@ describe("columnResizeHandleProps", () => {
     expect(props.role).toBe("button");
     expect(props.tabIndex).toBe(0);
     expect(props["aria-label"]).toBe("Resize A");
+  });
+
+  it("says the width a key gave the column, and nothing for a drag", () => {
+    const say = vi.fn();
+    const props = columnResizeHandleProps("a", vi.fn(), "Resize A", {
+      announce: { column: "Price", labels: BASE_LABELS, say },
+    });
+    const press = (width: number, key: string) =>
+      props.onKeyDown(handleEvent(width, { key }) as never);
+    press(150.4, "ArrowRight");
+    expect(say).toHaveBeenLastCalledWith("Price is 166 pixels wide");
+    press(70, "ArrowLeft");
+    expect(say).toHaveBeenLastCalledWith("Price is 60 pixels wide");
+    press(150, "Enter");
+    props.onPointerDown(handleEvent(150, { clientX: 100 }) as never);
+    document.dispatchEvent(new MouseEvent("pointermove", { clientX: 140 }));
+    document.dispatchEvent(new MouseEvent("pointerup"));
+    expect(say).toHaveBeenCalledTimes(2);
   });
 
   it("resizes on pointer drag from the live cell width", () => {

@@ -3,6 +3,8 @@ import type { AgentSession } from "@adapttable/ai";
 import { tableAgent } from "@adapttable/ai-angular";
 import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { cards } from "@adapttable/angular-unstyled/cards";
+import { search } from "@adapttable/angular-unstyled/search";
 import { Component, DestroyRef, inject, input, signal } from "@angular/core";
 
 interface Order {
@@ -27,7 +29,6 @@ export type AngularAgentRun = (
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features"
-      [urlSync]="false"
     />
     <button type="button" [disabled]="!session() || busy()" (click)="execute()">
       Run example
@@ -52,6 +53,8 @@ export class AngularAgentTable {
   ];
   readonly rowKey = (row: Order) => row.id;
   readonly features = [
+    search(),
+    cards(),
     tableAgent({
       tableId: "orders",
       approval: "never",

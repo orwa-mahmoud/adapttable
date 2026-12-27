@@ -22,7 +22,6 @@ const COLUMNS: ColumnDef<City>[] = [
       [data]="cities"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [animate]="true"
     />
   `,

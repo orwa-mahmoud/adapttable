@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -155,17 +162,6 @@
       [data-theme="dark"] .at-fallback a {
         color: #a5b4fc;
       }
-      .at-fallback {
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-        overflow-wrap: anywhere;
-      }
-      .at-fallback pre {
-        box-sizing: border-box;
-        max-width: 100%;
-        min-width: 0;
-      }
     </style>
   </head>
   <body>
@@ -208,7 +204,7 @@ const columns = computed(() =&gt; [
   &lt;DataTable :data=&quot;rows&quot; :columns=&quot;columns&quot; :row-key=&quot;rowKey&quot; /&gt;
 &lt;/template&gt;</code></pre>
         <h2>Install</h2>
-        <pre><code>pnpm add @adapttable/shadcn-vue @adapttable/vue @adapttable/core reka-ui</code></pre>
+        <pre><code>pnpm add @adapttable/shadcn-vue @adapttable/vue @adapttable/core reka-ui@^2.11.0</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/vue/getting-started/">Getting started</a></p>
         <h2>The same feature in the other kits</h2>
         <ul>
@@ -240,7 +236,7 @@ const columns = computed(() =&gt; [
           <li><a href="/vue/demo/shadcn-vue/export/">CSV export in shadcn-vue</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/vue/demo/shadcn-vue/scale/">Row and column virtualization in shadcn-vue</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/vue/demo/shadcn-vue/tree/">Tree data in shadcn-vue</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/vue/demo/shadcn-vue/mobile-cards/">Mobile cards in shadcn-vue</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/vue/demo/shadcn-vue/mobile-cards/">Mobile cards in shadcn-vue</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/vue/demo/shadcn-vue/pivot/">Pivot tables in shadcn-vue</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/vue/demo/shadcn-vue/saved-views/">Saved views in shadcn-vue</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/vue/demo/shadcn-vue/rtl/">Right-to-left shadcn-vue data table</a> — Arabic strings, a flipped axis, and a popover that opens from the right edge.</li>

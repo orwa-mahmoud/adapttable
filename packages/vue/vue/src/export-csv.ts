@@ -1,8 +1,4 @@
-import {
-  type ExportContext,
-  type ExportCsvOptions,
-  type TreeShape,
-} from "@adapttable/core";
+import { type ExportContext, type ExportCsvOptions } from "@adapttable/core";
 import {
   chromeFeatureNotices,
   composeMounts,
@@ -23,6 +19,8 @@ import {
 } from "@adapttable/core/export";
 import type {
   FeatureMountContext,
+  NoCall,
+  RowTypedFeature,
   StaticTableFeature,
   TableFeature,
 } from "@adapttable/vue";
@@ -30,7 +28,9 @@ import { computed, shallowRef, watch } from "vue";
 
 import { EXPORT_CONTROL, EXPORT_MODEL } from "./actions/contracts";
 import { featureActivity } from "./actions/lifecycle";
+import { useFeatureNotice } from "./features/featureNotices";
 import { toolbarEntry } from "./features/toolbarEntries";
+import type { TreeFeatureOptions } from "./features/tree";
 import { groupingModelKey, treeModelKey } from "./hierarchy/models";
 import { useExternalStore } from "./store";
 const GRID_FOCUS_MODEL = featureStateKey<GridFocusState>(
@@ -51,31 +51,38 @@ function useExportMount<TRow>(context: FeatureMountContext<TRow>): void {
   const resolved = computed(() => resolveExportCsv(configured(), exportHost()));
   const serverBuilt = () =>
     resolved.value?.scope === "all" && resolved.value.onExportAll !== undefined;
-  const pageOnly = computed(() =>
-    exportPageOnly(
-      chromeFeatureNotices({
-        options: { exportCsv: configured() },
-        source: context.source.value,
-        groupByKeys: grouping.value?.groupBy ?? [],
-        rowReorderRequested: false,
-        nestedArmed: false,
-        hasEditableColumn: false,
-        labels: context.table.labels.value,
-      })
-    )
+  const notices = computed(() =>
+    chromeFeatureNotices({
+      options: { exportCsv: configured() },
+      source: context.source.value,
+      groupByKeys: grouping.value?.groupBy ?? [],
+      rowReorderRequested: false,
+      nestedArmed: false,
+      hasEditableColumn: false,
+      labels: context.table.labels.value,
+    })
+  );
+  const pageOnly = computed(() => exportPageOnly(notices.value));
+  useFeatureNotice(
+    context,
+    "export-all-page",
+    "disabled",
+    () => pageOnly.value && context.table.labels.value.noticeExportAllPage
   );
   const exportContext = (): ExportContext<TRow> => {
     const currentTree = tree.value;
     const shape = currentTree
-      ? (context.options.value as TreeShape<TRow>)
+      ? (context.options.value as TreeFeatureOptions<TRow>)
       : undefined;
     const getChildren = shape?.getChildren;
     const getParentId = shape?.getParentId;
     return {
-      selectedIds: context.selection?.value?.selectedIds.value,
+      selectedIds: (context.rowSelection ?? context.selection)?.value
+        ?.selectedIds.value,
       getRowId: context.table.rowKey,
       allColumns: context.table.allColumns.value,
       range: grid.value?.range,
+      rangeColumns: context.table.columns.value,
       firstRowIndex: context.table.windowStart.value,
       grouping: grouping.value
         ? { groupBy: grouping.value.groupBy, entries: grouping.value.entries }
@@ -85,7 +92,9 @@ function useExportMount<TRow>(context: FeatureMountContext<TRow>): void {
             entries: currentTree.entries,
             allEntries: currentTree.allEntries,
             ...(getChildren ? { getChildren } : {}),
-            ...(getParentId ? { getParentId } : {}),
+            ...(getParentId
+              ? { getParentId: (row: TRow) => getParentId(row) ?? undefined }
+              : {}),
           }
         : undefined,
       groupTotal: context.table.labels.value.groupTotal,
@@ -114,7 +123,7 @@ function useExportMount<TRow>(context: FeatureMountContext<TRow>): void {
           makeExportCsvHandler(
             configured(),
             exportSource(),
-            context.table.columns.value,
+            context.table.arrangedColumns.value,
             exportContext(),
             exportHost()
           )?.(controls)
@@ -240,6 +249,8 @@ function useExportMount<TRow>(context: FeatureMountContext<TRow>): void {
 }
 /** Export the current view with the configured writer and shared lifecycle. @public */
 export function exportCsv(options?: boolean): StaticTableFeature;
+/** The row is the table's own when the feature is written inside it. @public */
+export function exportCsv<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 export function exportCsv<TRow>(
   options?: boolean | ExportCsvOptions<TRow>
 ): TableFeature<TRow>;

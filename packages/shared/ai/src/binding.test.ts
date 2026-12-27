@@ -89,6 +89,22 @@ describe("what a reader is shown beside Approve", () => {
     expect(shown[0]).toEqual({ rowKey: "r2", rowLabel: "Grace" });
   });
 
+  it("shows a stored value the way the table writes it", () => {
+    const shown = displayProposals(
+      [{ rowKey: "r1", column: "name", after: "Grace" }],
+      resolver({
+        cellText: (_rowKey, _column, value) => `Dr ${String(value)}`,
+      })
+    );
+
+    expect(shown[0]).toMatchObject({
+      before: "Ada",
+      beforeText: "Dr Ada",
+      after: "Grace",
+      afterText: "Dr Grace",
+    });
+  });
+
   it("keeps plan order", () => {
     const shown = displayProposals(
       [

@@ -1,4 +1,4 @@
-import type { ExportSlots } from "@adapttable/vue/adapter";
+import { exportMessages, type ExportSlots } from "@adapttable/vue/adapter";
 import { BLink, BProgress, BSpinner } from "bootstrap-vue-next";
 import { h } from "vue";
 
@@ -31,7 +31,7 @@ export const bvnExportSlots = (
       },
       {
         default: () => [
-          h("h3", props.heading),
+          h("h3", { class: "h6" }, props.heading),
           props.status === "busy"
             ? h(BProgress, {
                 "data-adapttable-part": "export-progress-bar",
@@ -46,27 +46,7 @@ export const bvnExportSlots = (
                 "aria-valuenow": props.progress,
               })
             : null,
-          props.message
-            ? h(
-                "p",
-                {
-                  "data-adapttable-part": "export-progress-message",
-                  class: names.exportProgressMessage,
-                },
-                props.message
-              )
-            : null,
-          props.error
-            ? h(
-                "p",
-                {
-                  role: "alert",
-                  "data-adapttable-part": "export-progress-message",
-                  class: names.exportProgressMessage,
-                },
-                props.error
-              )
-            : null,
+          ...exportMessages(props, names.exportProgressMessage),
           h("div", { "data-adapttable-part": "export-progress-actions" }, [
             ...(
               [

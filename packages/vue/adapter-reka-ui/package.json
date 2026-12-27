@@ -282,6 +282,36 @@
         "default": "./dist/extra-rows.cjs"
       }
     },
+    "./cards": {
+      "import": {
+        "types": "./dist/cards.d.ts",
+        "default": "./dist/cards.js"
+      },
+      "require": {
+        "types": "./dist/cards.d.cts",
+        "default": "./dist/cards.cjs"
+      }
+    },
+    "./search": {
+      "import": {
+        "types": "./dist/search.d.ts",
+        "default": "./dist/search.js"
+      },
+      "require": {
+        "types": "./dist/search.d.cts",
+        "default": "./dist/search.cjs"
+      }
+    },
+    "./url-state": {
+      "import": {
+        "types": "./dist/url-state.d.ts",
+        "default": "./dist/url-state.js"
+      },
+      "require": {
+        "types": "./dist/url-state.d.cts",
+        "default": "./dist/url-state.cjs"
+      }
+    },
     "./fit-columns": {
       "import": {
         "types": "./dist/fit-columns.d.ts",

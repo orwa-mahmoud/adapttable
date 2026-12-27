@@ -58,9 +58,11 @@ grouping, editing or a dataset the table cannot see.
 
 ## Client-side size and export
 
-Without `virtualize`, the body renders every row in the current view. At
-10,000 rows that is 10,000 `<tr>`s; the virtualized measurement on the
-same set is 10 DOM rows and stays at 10 from 1k to 100k
+A long plain list [windows on its own](./virtualization.md#how-it-works).
+A grouped table, a tree, a list whose rows come from a server, and an Ant Design
+table window with `virtualize()`; without it, the body renders every row in the
+current view. At 10,000 rows that is 10,000 `<tr>`s; the virtualized measurement
+on the same set is 10 DOM rows and stays at 10 from 1k to 100k
 ([virtualization](./virtualization.md)). That is a measurement, not a
 supported-row SLA. A server page plus virtualize is the path for large
 sets.
@@ -74,8 +76,8 @@ and does not write a file that pretends to be complete. Beyond that,
 
 One table's URL state — and therefore one saved view — holds at most 8,192
 encoded characters (`MAX_TABLE_URL_STATE_LENGTH`); see
-[URL state](./url-state.md). `limit` is clamped to 1–500 (`MAX_LIMIT`);
-see [pagination](./pagination.md).
+[URL state](./url-state.md). A URL `limit` outside 1–500 (`MAX_LIMIT`) falls
+back to the default page size; see [pagination](./pagination.md).
 
 ## Bundle entrypoints
 
@@ -92,8 +94,8 @@ consumer fixtures in `scripts/bundle-budget.mjs`.
 - `@adapttable/ai` is a separate package. Eleven base graphs contain none
   of `createAgentSession`, `tableAgent`, `adapttable.agent.v1` or
   `@adapttable/ai` (`scripts/ai-isolation.mjs`).
-- Importing every core export measured 24.0 KiB gzip on 2026-12-11. The
-  fixture ceiling is 28 KiB. The figure is the whole public surface, not a
+- Importing every core export measured 23.6 KiB gzip on 2026-12-26, and
+  `scripts/bundle-ceilings.json` holds it there. The figure is the whole public surface, not a
   table's download. [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable).
 
 Published FAQ figures are the measurements the budget script checks, not
@@ -111,8 +113,9 @@ an application.
 ## Browser, SSR, and the e2e gate
 
 Supported runtimes: React 18 or 19, Node `>=22.12.0`, and the kit
-versions in [getting started](./getting-started.md). The table UI is
-React. Vue and Angular bindings are not in this tree.
+versions in [getting started](./getting-started.md). Those runtimes are the
+React packages'; the Vue and Angular bindings and their kits state theirs in
+their own getting-started guides.
 
 The per-PR Playwright project is **Chromium** against the built showcase
 (`playwright.config.ts`). Firefox, WebKit and a Pixel 5 mobile project
@@ -166,24 +169,24 @@ a fix was attempted and failed. None is listed.
 
 ## Sources
 
-| Claim                                     | Source                                                                                                        |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Host callbacks own writes                 | [cell-editing](./cell-editing.md), [row-reordering](./row-reordering.md)                                      |
-| Formula grammar and refused tokens        | [formulas](./formulas.md), `parseFormula`                                                                     |
-| Move policy, cycle guard, sort block      | [row-reordering](./row-reordering.md)                                                                         |
-| `fullDataset` / export-all / `rows.read`  | [data-tiers](./data-tiers.md), [agent-capabilities](./agent-capabilities.md), `session.governed.test.ts`      |
-| `readMax` default 50                      | `packages/shared/ai/src/commands/rowAddress.ts` `readMaxOf`                                                   |
-| Virtualize DOM count                      | [virtualization](./virtualization.md)                                                                         |
-| Export 50,000 cap                         | [exporting](./exporting.md) `EXPORT_FETCH_ALL_MAX_ROWS`                                                       |
-| URL-state 8,192 cap, `limit` 1–500        | `MAX_TABLE_URL_STATE_LENGTH` in `packages/shared/core/src/url/urlStateCodec.ts`, `MAX_LIMIT`                  |
-| Adapter ≤ 80 KiB, omitted-feature markers | `scripts/bundle-budget.mjs`, `scripts/consumer-fixtures.mjs`                                                  |
-| Every core export at its 55 KiB ceiling   | [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable), `core · every export` in `scripts/consumer-fixtures.mjs` |
-| AI absent from base graphs                | `scripts/ai-isolation.mjs`                                                                                    |
-| Perf baseline                             | `scripts/v3-perf-baseline.json`                                                                               |
-| Chromium e2e                              | `playwright.config.ts`                                                                                        |
-| Nightly Firefox / WebKit / Pixel 5        | `.github/workflows/e2e-nightly.yml`, `name: "firefox"` in `playwright.config.ts`                              |
-| Showcase axe audit                        | `e2e/axe-audit.spec.ts`                                                                                       |
-| Visual baselines                          | `e2e/visual/v3-ui.spec.ts`, `e2e/visual/README.md`                                                            |
-| SSR seams                                 | [ssr-rsc](./ssr-rsc.md)                                                                                       |
-| antd sticky header association            | `e2e/aria-parity.spec.ts`, [accessibility](./accessibility.md)                                                |
-| React / Node / kit floors                 | [getting-started](./getting-started.md)                                                                       |
+| Claim                                     | Source                                                                                                     |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Host callbacks own writes                 | [cell-editing](./cell-editing.md), [row-reordering](./row-reordering.md)                                   |
+| Formula grammar and refused tokens        | [formulas](./formulas.md), `parseFormula`                                                                  |
+| Move policy, cycle guard, sort block      | [row-reordering](./row-reordering.md)                                                                      |
+| `fullDataset` / export-all / `rows.read`  | [data-tiers](./data-tiers.md), [agent-capabilities](./agent-capabilities.md), `session.governed.test.ts`   |
+| `readMax` default 50                      | `packages/shared/ai/src/commands/rowAddress.ts` `readMaxOf`                                                |
+| Virtualize DOM count                      | [virtualization](./virtualization.md)                                                                      |
+| Export 50,000 cap                         | [exporting](./exporting.md) `EXPORT_FETCH_ALL_MAX_ROWS`                                                    |
+| URL-state 8,192 cap, `limit` 1–500        | `MAX_TABLE_URL_STATE_LENGTH` in `packages/shared/core/src/url/urlStateCodec.ts`, `MAX_LIMIT`               |
+| Adapter ≤ 80 KiB, omitted-feature markers | `scripts/bundle-budget.mjs`, `scripts/consumer-fixtures.mjs`                                               |
+| Every core export under its ceiling       | [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable), `core-every-export` in `scripts/bundle-ceilings.json` |
+| AI absent from base graphs                | `scripts/ai-isolation.mjs`                                                                                 |
+| Perf baseline                             | `scripts/v3-perf-baseline.json`                                                                            |
+| Chromium e2e                              | `playwright.config.ts`                                                                                     |
+| Nightly Firefox / WebKit / Pixel 5        | `.github/workflows/e2e-nightly.yml`, `name: "firefox"` in `playwright.config.ts`                           |
+| Showcase axe audit                        | `e2e/axe-audit.spec.ts`                                                                                    |
+| Visual baselines                          | `e2e/visual/v3-ui.spec.ts`, `e2e/visual/README.md`                                                         |
+| SSR seams                                 | [ssr-rsc](./ssr-rsc.md)                                                                                    |
+| antd sticky header association            | `e2e/aria-parity.spec.ts`, [accessibility](./accessibility.md)                                             |
+| React / Node / kit floors                 | [getting-started](./getting-started.md)                                                                    |

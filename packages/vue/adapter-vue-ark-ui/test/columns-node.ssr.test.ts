@@ -26,7 +26,6 @@ describe("Ark UI column Node SSR", () => {
             },
           ],
           rowKey: (row) => row.id,
-          urlSync: false,
           searchable: false,
           forceMobile: false,
           dir: "rtl",

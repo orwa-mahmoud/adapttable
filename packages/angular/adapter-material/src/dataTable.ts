@@ -7,7 +7,6 @@ import {
   AdaptAttrs,
   AdaptDataTableShell,
   AdaptGridFocusAnnouncer,
-  AdaptIcon,
   AdaptSlot,
   AdaptTableStatusAnnouncer,
   type KitEnvironment,
@@ -18,15 +17,17 @@ import {
   FullscreenOverlayContainer,
   OverlayContainer,
 } from "@angular/cdk/overlay";
-import { NgTemplateOutlet } from "@angular/common";
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  type Type,
+} from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
-import { MatFormFieldModule } from "@angular/material/form-field";
-import { MatInputModule } from "@angular/material/input";
 
 import { AdaptDesktopTable } from "./components/desktopTable";
 import { AdaptErrorState } from "./components/errorState";
-import { AdaptMobileCards } from "./components/mobileCards";
 import { AdaptPaginationFooter } from "./components/paginationFooter";
 import { AdaptTableRegion } from "./components/tableRegion";
 import { AdaptTableSkeleton } from "./components/tableSkeleton";
@@ -44,15 +45,12 @@ export type {
   host: { class: "adapt-material" },
   imports: [
     MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
+    NgComponentOutlet,
     NgTemplateOutlet,
     AdaptAttrs,
     AdaptDesktopTable,
-    AdaptIcon,
     AdaptErrorState,
     AdaptGridFocusAnnouncer,
-    AdaptMobileCards,
     AdaptPaginationFooter,
     AdaptSlot,
     AdaptTableRegion,
@@ -73,6 +71,10 @@ export class AdaptDataTable<TRow> extends AdaptDataTableShell<TRow> {
   private readonly inheritedDirection = inject(Directionality, {
     optional: true,
   });
+
+  protected override loadRefreshBar(): Promise<Type<unknown>> {
+    return import("./components/refreshBar").then((mod) => mod.AdaptRefreshBar);
+  }
 
   /**
    * Material takes direction from CDK `Directionality`. It has no runtime

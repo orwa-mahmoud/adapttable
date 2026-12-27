@@ -75,9 +75,9 @@ describe("angular consumer fixtures", () => {
     );
   });
 
-  it("gives every fixture its own case id and a ceiling above zero", () => {
+  it("gives every fixture its own case id and an app ceiling above its own share", () => {
     const ids = new Set();
-    for (const fixture of angularConsumerFixtures()) {
+    for (const fixture of FIXTURES.filter((f) => f.framework === "angular")) {
       const id = caseId(fixture.name);
       assert.equal(ids.has(id), false, `${fixture.name} shares ${id}`);
       ids.add(id);

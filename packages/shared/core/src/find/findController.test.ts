@@ -46,6 +46,7 @@ describe("createFindController", () => {
       query: "ada",
       index: 0,
       pending: null,
+      walk: 1,
     });
   });
 

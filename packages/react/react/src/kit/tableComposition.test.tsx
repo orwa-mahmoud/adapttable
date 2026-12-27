@@ -9,7 +9,7 @@ import { type ReactNode, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
-import { columnMenu, contextMenu } from "../features/factories";
+import { columnMenu, contextMenu, headerFilters } from "../features/factories";
 import { useTableFeatures } from "../features/featureHost";
 import {
   FeatureProviders,
@@ -160,9 +160,21 @@ interface HarnessProps {
   readonly error?: Error;
   readonly url?: string;
   readonly override?: Override;
+  /** Pages that turn into one growing list, this many rows at a time. */
+  readonly endless?: number;
+  /** The kit, when a test changes a piece of it. */
+  readonly drawnBy?: KitTable;
 }
 
-function Table({ rows, isLoading, error, url, override }: HarnessProps) {
+function Table({
+  rows,
+  isLoading,
+  error,
+  url,
+  override,
+  endless,
+  drawnBy = kit,
+}: HarnessProps) {
   const [urlAdapter] = useState(() => createMemoryAdapter(url ?? ""));
   const source = useFrontendData<Row>({
     data: rows ?? ROWS,
@@ -170,6 +182,9 @@ function Table({ rows, isLoading, error, url, override }: HarnessProps) {
     columns,
     error: error ?? null,
     isLoading,
+    ...(endless === undefined
+      ? {}
+      : { paginationMode: "infinite" as const, defaults: { limit: endless } }),
   });
   const props = useTableFeatures<KitTableProps<Row>>({
     columns,
@@ -179,7 +194,7 @@ function Table({ rows, isLoading, error, url, override }: HarnessProps) {
   });
   return (
     <FeatureProviders props={props}>
-      <TableComposition<Row> props={props} kit={kit} />
+      <TableComposition<Row> props={props} kit={drawnBy} />
     </FeatureProviders>
   );
 }
@@ -263,6 +278,79 @@ describe("TableComposition", () => {
     });
     expect(screen.getByTestId("own-skeleton")).toBeInTheDocument();
     expect(screen.queryByTestId("kit-skeleton")).toBeNull();
+  });
+
+  it("draws the skeleton below a header that stays while rows load", () => {
+    const override: Override = {
+      features: [headerFilters()],
+      slots: { skeleton: <i data-testid="own-skeleton" /> },
+    };
+    const { rerender } = render(<Table url="q=a" override={override} />);
+    const body = screen.getByTestId("kit-body");
+    rerender(<Table url="q=a" rows={[]} isLoading override={override} />);
+    expect(screen.getByTestId("kit-body")).toBe(body);
+    expect(body.nextElementSibling).toBe(screen.getByTestId("own-skeleton"));
+
+    rerender(
+      <Table
+        url="q=a"
+        rows={[]}
+        isLoading
+        override={{ features: [headerFilters()], skeletonRows: 4 }}
+      />
+    );
+    expect(screen.getByTestId("kit-body")).toBe(body);
+    expect(body.nextElementSibling).toBe(screen.getByTestId("kit-skeleton"));
+  });
+
+  it("hands the skeleton to a kit that draws an empty view inside its table", () => {
+    const inTable: KitTable = {
+      ...kit,
+      emptyInTable: true,
+      body: (view, _headerOffset, props) => (
+        <section data-testid="kit-body" data-kind={view.chrome.body}>
+          {view.chrome.body === "skeleton" ? props.slots?.empty : null}
+        </section>
+      ),
+      skeleton: (rows, _columns, _labels, shape) => (
+        <i data-testid="kit-skeleton" data-in-table={shape.inTable}>
+          {rows}
+        </i>
+      ),
+    };
+    const override: Override = {
+      features: [headerFilters()],
+      skeletonRows: 4,
+    };
+    const { rerender } = render(
+      <Table url="q=a" drawnBy={inTable} override={override} />
+    );
+    const body = screen.getByTestId("kit-body");
+    rerender(
+      <Table
+        url="q=a"
+        rows={[]}
+        isLoading
+        drawnBy={inTable}
+        override={override}
+      />
+    );
+    // The same table, its header with it, and the placeholder within.
+    expect(screen.getByTestId("kit-body")).toBe(body);
+    expect(body).toHaveAttribute("data-kind", "skeleton");
+    const skeleton = screen.getByTestId("kit-skeleton");
+    expect(body).toContainElement(skeleton);
+    expect(skeleton).toHaveTextContent("4");
+    expect(skeleton).toHaveAttribute("data-in-table", "true");
+  });
+
+  it("loads the next rows from the control below the body, while there are more", () => {
+    mount({ endless: 2 });
+    const body = screen.getByTestId("kit-body");
+    expect(body.textContent).toBe("ab");
+    fireEvent.click(screen.getByRole("button", { name: "Load more" }));
+    expect(body.textContent).toBe("abc");
+    expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
   });
 
   it("shows the kit's no-data view for an empty table, with nothing to clear", () => {

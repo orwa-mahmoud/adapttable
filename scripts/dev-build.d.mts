@@ -18,6 +18,9 @@ export declare function isSourceModuleOf(
   sourceDir: string
 ): (id: string) => boolean;
 
+/** Whether a function exists only to warn, by its name. */
+export declare function isDevelopmentOnly(name: string): boolean;
+
 /** The plugins one flavor adds: the warning strip, for production only. */
 export declare function devWarningPlugins(
   flavor: Flavor,

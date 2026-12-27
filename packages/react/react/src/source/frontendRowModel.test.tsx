@@ -17,6 +17,7 @@ import {
   applyTableFeatures,
   type TableFeature,
 } from "../features/tableFeature";
+import { urlState } from "../features/url-state";
 import { createMemoryAdapter } from "../url/adapter";
 import { useFrontendData } from "./useFrontendData";
 import { type UseTableDataResult } from "./useTableData";
@@ -54,25 +55,25 @@ function Table({
   adapter: ReturnType<typeof createMemoryAdapter>;
   box: { current: UseTableDataResult<Row> | undefined };
 }) {
-  const applied = applyTableFeatures({ features });
+  // The address keeps the view while the features around it change.
+  const applied = applyTableFeatures({
+    features: [urlState({ adapter }), ...features],
+  });
   return (
     <FeatureProviders props={applied}>
-      <Probe adapter={adapter} box={box} />
+      <Probe box={box} />
     </FeatureProviders>
   );
 }
 
 function Probe({
-  adapter,
   box,
 }: {
-  adapter: ReturnType<typeof createMemoryAdapter>;
   box: { current: UseTableDataResult<Row> | undefined };
 }) {
   box.current = useTableDataLean<Row>({
     data: ROWS,
     columns,
-    urlAdapter: adapter,
   });
   return null;
 }

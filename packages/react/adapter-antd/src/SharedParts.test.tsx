@@ -69,7 +69,7 @@ describe("shared styling parts (antd)", () => {
         maxHeight: `${maxHeight}px`,
         overflowY: "auto",
       });
-      expect(region).not.toHaveAttribute("data-adapttable-part");
+      expect(region).toHaveAttribute("data-adapttable-part", "scroll-box");
       expect(region.closest("[dir]")).toHaveAttribute("dir", "rtl");
       expect(list).toBe(part("cards"));
       expect(list.parentElement).toBe(region);

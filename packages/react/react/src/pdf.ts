@@ -20,6 +20,7 @@ export {
 } from "@adapttable/core/pdf";
 
 // Types this entry's own signatures hand back, named from their owning entry.
+export type { StaticExportCsvOptions } from "./features/export-csv";
 export type {
   FeatureProviderContribution,
   FeatureProviderProps,
@@ -27,6 +28,11 @@ export type {
 } from "./features/providers";
 export type {
   FeatureMountContext,
+  NoCall,
+  RowTypedFeature,
+  StaticFeatureHost,
+  StaticFeatureMountContext,
+  StaticTableFeature,
   TableFeature,
   TableFeatureHost,
 } from "./features/tableFeature";

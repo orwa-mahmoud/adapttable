@@ -2,14 +2,17 @@
  * The bars under the toolbar, each built by the feature that draws it from the
  * finished view and the table's props.
  */
-import type { ReactNode } from "react";
+
+import { type ReactNode, useMemo } from "react";
 
 import { AGENT_APPROVAL_STATE } from "../editing/AgentApprovalChrome";
+import { MobileTarget } from "../kit/mobileTarget";
 import {
   BARS_AREA,
   type KitRegionDraw,
   type KitRegionProps,
 } from "../kit/rootRegion";
+import { keepFocusNear } from "../overlays/keepFocusNear";
 import { useFeatureState } from "./featureState";
 import { FeatureSlot, slotRender } from "./providers";
 import {
@@ -20,26 +23,44 @@ import {
 } from "./slotKeys";
 import { EDITING_STATE, FILTER_CHIPS_STATE } from "./stateKeys";
 
+/** The part the kits put on the chips' container. */
+const CHIPS = "chips";
+
 /** The removable chips of the active filters. */
 function FilterChipsBar<TRow>({ view }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const { chrome } = view;
   const filterChips = useFeatureState(FILTER_CHIPS_STATE);
+  // A removed chip takes the focus it held with it.
+  const chips = useMemo(
+    () =>
+      filterChips?.chips.map((chip) => ({
+        ...chip,
+        onRemove: () => {
+          keepFocusNear(CHIPS);
+          chip.onRemove();
+        },
+      })) ?? [],
+    [filterChips?.chips]
+  );
   return (
-    <FeatureSlot
-      slot={ACTIVE_FILTER_CHIPS}
-      props={{
-        chips: filterChips?.chips ?? [],
-        onClearAll: chrome.clearFilters,
-        labels: view.labels,
-      }}
-    />
+    <MobileTarget.Provider value={chrome.isMobile}>
+      <FeatureSlot
+        slot={ACTIVE_FILTER_CHIPS}
+        props={{
+          chips,
+          onClearAll: () => {
+            keepFocusNear(CHIPS);
+            chrome.clearFilters();
+          },
+          labels: view.labels,
+        }}
+      />
+    </MobileTarget.Provider>
   );
 }
 
 /** The pending batch of edits, while one is open. */
 function BatchEditBar<TRow>({ view }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const editing = useFeatureState(EDITING_STATE);
   const batch = editing?.batch;
   if (!batch) return null;
@@ -57,7 +78,6 @@ function BatchEditBar<TRow>({ view }: KitRegionProps<TRow>): ReactNode {
 
 /** The agent's proposals waiting for approval. */
 function AgentApprovalBar<TRow>({ view }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const pending = useFeatureState(AGENT_APPROVAL_STATE);
   return (
     <FeatureSlot
@@ -72,7 +92,6 @@ function BulkActionsBar<TRow>({
   view,
   props,
 }: KitRegionProps<TRow>): ReactNode {
-  "use no memo";
   const selection = view.table.selection;
   const bulkActions = props.bulkActions;
   if (!selection || !bulkActions) return null;

@@ -1,9 +1,29 @@
 /**
- * Row selection — the kit's `selection` entry.
- *
- * Headless: the selection state lives in the binding. This entry carries
- * the feature under the kit's own subpath.
+ * Row selection — `@adapttable/angular-unstyled/selection`.
  *
  * @packageDocumentation
  */
-export { selection } from "@adapttable/angular/features";
+import type { AdaptTableFeature } from "@adapttable/angular";
+import { withSelectionCheckbox } from "@adapttable/angular/adapter";
+import {
+  selection as bindingSelection,
+  type SelectionFeatureOptions,
+} from "@adapttable/angular/features";
+import { AdaptSelectionCheckbox } from "@adapttable/angular-unstyled";
+
+/**
+ * Let rows be selected, with the selection the host holds or the table's own.
+ *
+ * @param options - The selected ids, how a row is identified, and who is told.
+ * @returns The feature.
+ *
+ * @public
+ */
+export function selection<TRow = unknown>(
+  options: SelectionFeatureOptions<TRow> = {}
+): AdaptTableFeature {
+  return withSelectionCheckbox(
+    bindingSelection(options),
+    AdaptSelectionCheckbox
+  );
+}

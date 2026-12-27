@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp, h, nextTick, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import {
   batchEditing,
   dirtyIndicators,
@@ -51,10 +52,9 @@ function table(
         data: rows,
         columns,
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: mobile,
         searchable: false,
-        features,
+        features: [cards(), features],
         dir: "rtl",
       }),
   }).use(ui);
@@ -199,10 +199,12 @@ describe("Nuxt editing feature", () => {
     expect(editor.tagName).toBe("BUTTON");
     key(editor, "ArrowDown");
     await settle();
-    const popup = target(root, '[role="listbox"]');
+    const popup = target(document, '[role="listbox"]');
+    // Outside the table, so neither its scroll box nor a pinned cell clips it.
+    expect(root.contains(popup)).toBe(false);
     key(popup, "Escape");
     await settle();
-    expect(root.querySelector('[role="listbox"]')).toBeNull();
+    expect(document.querySelector('[role="listbox"]')).toBeNull();
     expect(root.querySelector(part("edit-cell-editor"))).toBe(editor);
     expect(save).not.toHaveBeenCalled();
     key(editor, "Escape");
@@ -229,19 +231,61 @@ describe("Nuxt editing feature", () => {
     key(editor, "ArrowDown");
     await settle();
     const option = Array.from(
-      root.querySelectorAll<HTMLElement>('[role="option"]')
+      document.querySelectorAll<HTMLElement>('[role="option"]')
     ).find((node) => node.textContent?.includes("Grace"));
     expect(option).toBeDefined();
     option?.focus();
     if (option) key(option, "Enter");
     await settle();
     expect(save).not.toHaveBeenCalled();
-    expect(root.querySelector('[role="listbox"]')).toBeNull();
+    expect(document.querySelector('[role="listbox"]')).toBeNull();
     key(editor, "Enter");
     await settle();
     expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "name", "Grace");
   });
-  it("focuses the actual boolean checkbox and commits only after focus leaves", async () => {
+  it("keeps the list open for several choices and saves them together", async () => {
+    const save = vi.fn();
+    const root = table(
+      [editing<Row>(save)],
+      [
+        {
+          key: "tags",
+          editable: true,
+          editor: { type: "multi-select", options: ["a", "b", "c"] },
+        },
+      ]
+    );
+    const editor = await activate(root);
+    key(editor, "ArrowDown");
+    await settle();
+    const option = (text: string) => {
+      const found = Array.from(
+        document.querySelectorAll<HTMLElement>('[role="option"]')
+      ).find((node) => node.textContent?.trim() === text);
+      if (!found) throw new Error(`Missing option ${text}`);
+      return found;
+    };
+    // The cell's own value is chosen to begin with.
+    expect(option("a").dataset.state).toBe("checked");
+    expect(option("b").dataset.state).toBe("unchecked");
+    for (const text of ["b", "c"]) {
+      option(text).focus();
+      key(option(text), "Enter");
+      await settle();
+    }
+    expect(document.querySelector('[role="listbox"]')).not.toBeNull();
+    expect(save).not.toHaveBeenCalled();
+    key(target(document, '[role="listbox"]'), "Escape");
+    await settle();
+    key(editor, "Enter");
+    await settle();
+    expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "tags", [
+      "a",
+      "b",
+      "c",
+    ]);
+  });
+  it("focuses the actual boolean checkbox, saves its tick at once and keeps focus in the table", async () => {
     const save = vi.fn();
     const root = table(
       [editing<Row>(save)],
@@ -252,13 +296,14 @@ describe("Nuxt editing feature", () => {
     expect(document.activeElement).toBe(editor);
     editor.click();
     await settle();
-    expect(save).not.toHaveBeenCalled();
+    expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "active", false);
+    expect(root.contains(document.activeElement)).toBe(true);
     const outside = document.createElement("button");
     document.body.append(outside);
     outside.focus();
     await settle();
     outside.remove();
-    expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "active", false);
+    expect(save).toHaveBeenCalledTimes(1);
   });
   it.each(["row", "batch"] as const)(
     "uses shared %s save/cancel and history controls",
@@ -310,7 +355,6 @@ describe("Nuxt editing feature", () => {
           data: data.value,
           columns: [{ key: "name", editable: true }],
           rowKey: (row) => row.id,
-          urlSync: false,
           forceMobile: false,
           searchable: false,
           features,

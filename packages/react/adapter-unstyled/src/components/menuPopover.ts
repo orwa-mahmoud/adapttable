@@ -1,3 +1,4 @@
+import { OVERLAY_LAYER, useLatest } from "@adapttable/react/adapter";
 import {
   type CSSProperties,
   type RefCallback,
@@ -7,7 +8,7 @@ import {
   useRef,
 } from "react";
 
-import { OVERLAY_Z, placeOverlayBelowTrigger } from "./overlayPlacement";
+import { placeOverlayBelowTrigger } from "./overlayPlacement";
 
 /**
  * Inline style for a toolbar menu panel portalled to `document.body`.
@@ -17,10 +18,11 @@ import { OVERLAY_Z, placeOverlayBelowTrigger } from "./overlayPlacement";
  */
 export const MENU_PANEL_STYLE: CSSProperties = {
   position: "fixed",
-  zIndex: OVERLAY_Z,
+  zIndex: OVERLAY_LAYER.panel,
   margin: 0,
   minInlineSize: 0,
   overflowY: "auto",
+  outline: "none",
 };
 
 /** The elements an anchored panel tracks. */
@@ -35,8 +37,9 @@ export interface AnchoredPanelRefs {
 
 /**
  * A panel portalled under its trigger: it follows the trigger through
- * scrolling and resizing, and a pointer-down outside the wrapper and the
- * panel asks it to close.
+ * scrolling and resizing, takes the focus when it opens, and a pointer-down
+ * outside the wrapper and the panel asks it to close. The panel element takes
+ * `tabIndex={-1}`.
  */
 export function useAnchoredPanel(
   open: boolean,
@@ -48,8 +51,7 @@ export function useAnchoredPanel(
   const panelRef = useCallback<RefCallback<HTMLElement>>((el) => {
     panelNode.current = el;
   }, []);
-  const close = useRef(onClose);
-  close.current = onClose;
+  const close = useLatest(onClose);
 
   useEffect(() => {
     if (!open) return;
@@ -61,6 +63,12 @@ export function useAnchoredPanel(
     };
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
+  }, [open, close]);
+
+  useEffect(() => {
+    // The panel sits at the end of the page: without the focus, the next Tab
+    // would go on from its button and miss it.
+    if (open) panelNode.current?.focus({ preventScroll: true });
   }, [open]);
 
   useEffect(() => {

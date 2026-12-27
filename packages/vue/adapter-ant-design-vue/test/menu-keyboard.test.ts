@@ -34,7 +34,6 @@ const base = {
   columns: [{ key: "team" }],
   rowKey: (row: Row) => row.id,
   searchable: false,
-  urlSync: false,
   forceMobile: false,
 };
 

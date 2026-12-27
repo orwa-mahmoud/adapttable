@@ -1,4 +1,5 @@
 /** The outlined button a kit panel opens from. */
+
 import type { ReactElement, ReactNode, RefObject } from "react";
 
 import type { KitPrimitivesOf, KitTriggerProps } from "./primitives";
@@ -38,7 +39,6 @@ export function anchoredTrigger({
         {...trigger}
         elementRef={mergeRefs(anchorRef, elementRef)}
         variant="outlined"
-        aria-haspopup="true"
         data-adapttable-part={part}
         data-active={open ? "" : undefined}
       >

@@ -72,7 +72,6 @@ export function featureRuntimeTests(
           [columns]="columns"
           [rowKey]="rowKey"
           [features]="features"
-          [urlSync]="false"
           [forceMobile]="false"
           [columnLayout]="layout()"
           (columnLayoutChange)="layout.set($event)"
@@ -204,7 +203,6 @@ export function featureRuntimeTests(
             [columns]="columns"
             [rowKey]="rowKey"
             [features]="features"
-            [urlSync]="false"
           />`,
         })
         class BatchHost {

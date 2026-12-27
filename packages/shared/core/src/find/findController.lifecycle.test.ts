@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 
 import { createMemoryAdapter } from "../url/historyAdapter";
+import type { UrlStateAdapter } from "../url/urlStateAdapter";
 import { URL_WRITE_DEBOUNCE_MS } from "../url/viewStateSlices";
 import { createFindController } from "./findController";
 afterEach(() => vi.useRealTimers());
@@ -183,6 +184,101 @@ it("observes destination changes on a reused mutable options object", () => {
   find.setQuery("local-only");
   config.adapter = next;
   find.configure(config);
+  find.syncFromUrl();
+  expect(find.getSnapshot().query).toBe("saved");
+});
+
+/** A router's URL, and the adapter it hands the table on each render. */
+function routerUrl() {
+  let search = "";
+  return {
+    url: () => search,
+    go: (next: string) => {
+      search = next;
+    },
+    render: (): UrlStateAdapter => {
+      const rendered = search;
+      return {
+        getSearch: () => rendered,
+        setSearch: (next) => {
+          search = next;
+        },
+        subscribe: () => () => undefined,
+      };
+    },
+  };
+}
+
+it("keeps what was typed while the router answered the last write", () => {
+  vi.useFakeTimers();
+  const router = routerUrl();
+  const find = createFindController({
+    enabled: true,
+    adapter: router.render(),
+  });
+  find.openBar();
+  find.setQuery("c");
+  vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS);
+  find.setQuery("cl");
+  find.configure({ enabled: true, adapter: router.render() });
+  find.syncFromUrl();
+  expect(find.getSnapshot().query).toBe("cl");
+
+  // Another part of the app navigates before the second write goes out.
+  router.go(`${router.url()}&sort=name`);
+  find.configure({ enabled: true, adapter: router.render() });
+  find.syncFromUrl();
+  vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS);
+  find.configure({ enabled: true, adapter: router.render() });
+  find.syncFromUrl();
+  expect(find.getSnapshot()).toMatchObject({ open: true, query: "cl" });
+  expect(new URLSearchParams(router.url()).get("find")).toBe("cl");
+});
+
+it("stays open while the router has not answered the write yet", () => {
+  vi.useFakeTimers();
+  const router = routerUrl();
+  const find = createFindController({
+    enabled: true,
+    adapter: router.render(),
+  });
+  find.openBar();
+  find.setQuery("c");
+  vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS);
+  find.syncFromUrl();
+  expect(find.getSnapshot()).toMatchObject({ open: true, query: "c" });
+});
+
+it("follows the browser's Back button through a router", () => {
+  vi.useFakeTimers();
+  const router = routerUrl();
+  router.go("find=ada");
+  const find = createFindController({
+    enabled: true,
+    adapter: router.render(),
+  });
+  find.setQuery("c");
+  vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS);
+  find.configure({ enabled: true, adapter: router.render() });
+  find.syncFromUrl();
+  router.go("find=ada");
+  find.configure({ enabled: true, adapter: router.render() });
+  find.syncFromUrl();
+  expect(find.getSnapshot().query).toBe("ada");
+});
+
+it("follows a navigation elsewhere that overtakes the write", () => {
+  vi.useFakeTimers();
+  const router = routerUrl();
+  const find = createFindController({
+    enabled: true,
+    adapter: router.render(),
+  });
+  find.openBar();
+  find.setQuery("c");
+  vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS);
+  router.go("find=saved");
+  find.configure({ enabled: true, adapter: router.render() });
   find.syncFromUrl();
   expect(find.getSnapshot().query).toBe("saved");
 });

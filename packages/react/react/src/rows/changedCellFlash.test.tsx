@@ -176,4 +176,24 @@ describe("useChangedCellFlash", () => {
     });
     expect(result.current.isRowFlashing("a")).toBe(false);
   });
+
+  it("hands out new readers when the marks move, so a memoized table redraws", () => {
+    const { result } = renderHook(() => useChangedCellFlash({ enabled: true }));
+    const before = result.current.isFlashing;
+    act(() => {
+      result.current.mark([
+        updated(
+          "a",
+          { id: "a", name: "Ada", budget: 1 },
+          { id: "a", name: "Ada", budget: 2 }
+        ),
+      ]);
+    });
+    const marked = result.current.isFlashing;
+    expect(marked).not.toBe(before);
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(result.current.isFlashing).not.toBe(marked);
+  });
 });

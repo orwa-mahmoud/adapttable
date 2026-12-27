@@ -4,6 +4,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { grouping } from "../src/grouping";
 import { rowDetail } from "../src/row-detail";
 import { extraRows, pinnedSummaryRows, rowActions } from "../src/rows";
@@ -37,9 +38,9 @@ describe("native optional rendering without browser globals", () => {
                 ],
                 columns: [{ key: "name" }, { key: "team" }],
                 rowKey: (row) => row.id,
-                urlSync: false,
                 forceMobile: mobile,
                 features: [
+                  cards(),
                   tree<Row>({
                     getParentId: (row) => row.parent,
                     defaultExpandedIds: ["a"],
@@ -88,10 +89,10 @@ describe("native optional rendering without browser globals", () => {
             ],
             columns: [{ key: "name" }, { key: "team" }],
             rowKey: (row) => row.id,
-            urlSync: false,
             dir: "rtl",
             labels: {
               collapseGroup: "Collapse localized",
+              selectAll: "Select all localized",
               selectRow: "Select localized",
             },
             features: [selection({ selectedIds: ["a"] }), grouping("team")],
@@ -100,7 +101,7 @@ describe("native optional rendering without browser globals", () => {
     );
     expect(html).toContain('dir="rtl"');
     expect(html).toContain("Collapse localized: Core");
-    expect(html).toContain("Select localized: Core");
+    expect(html).toContain('aria-label="Select all localized: Core"');
     expect(html).toContain('data-adapttable-part="group-select"');
   });
 });

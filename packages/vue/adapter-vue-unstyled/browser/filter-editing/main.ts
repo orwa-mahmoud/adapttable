@@ -2,6 +2,7 @@ import type { ColumnDef } from "@adapttable/vue";
 import { defineComponent, h, shallowRef } from "vue";
 
 import { DataTable } from "../../src";
+import { cards } from "../../src/cards";
 import {
   batchEditing,
   dirtyIndicators,
@@ -12,6 +13,7 @@ import {
 } from "../../src/editing";
 import { filters } from "../../src/filters";
 import { headerFilters } from "../../src/header-filters";
+import { search } from "../../src/search";
 interface Person {
   id: string;
   name: string;
@@ -103,7 +105,7 @@ export const FilterEditingDemo = defineComponent({
         formatEditError: () => "Offline",
       });
     const features = [
-      filters<Person>([], { mode, tree: true }),
+      filters<Person>([], { mode, tree: true, fields: true }),
       headerFilters(),
       editor,
       dirtyIndicators(),
@@ -138,10 +140,9 @@ export const FilterEditingDemo = defineComponent({
           data: rows.value,
           columns,
           rowKey: (row: Person) => row.id,
-          features,
+          features: [search(), cards(), features],
           dir: rtl ? "rtl" : "ltr",
           forceMobile: mobile,
-          urlSync: false,
           tableLabel: "People",
           classNames: {
             filterInput: "native-filter",

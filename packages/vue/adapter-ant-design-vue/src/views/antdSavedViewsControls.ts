@@ -2,6 +2,7 @@ import {
   managedOverlayPanel,
   type SavedViewsMenuSlots,
   type SavedViewsPanelSlots,
+  savedViewsPanelSlots,
 } from "@adapttable/vue/adapter";
 import { Tag } from "ant-design-vue";
 import { h } from "vue";
@@ -9,6 +10,7 @@ import { h } from "vue";
 import { AntdColumnMenuPanel } from "../columns/AntdColumnMenuPanel";
 import AntdInput from "../controls/AntdInput.vue";
 import { antdButton } from "../controls/button";
+import { withAntdHint } from "../controls/hint";
 import { AntdCard } from "../presentation/AntdCard";
 import type { DataTableClassNames } from "../types";
 export const antdSavedViewsMenuSlots: SavedViewsMenuSlots = {
@@ -16,6 +18,12 @@ export const antdSavedViewsMenuSlots: SavedViewsMenuSlots = {
   Button: ({ attrs, label }) => antdButton(attrs, label),
   Input: ({ attrs, value, onChange }) =>
     h(AntdInput, { ...attrs, value, onChange }),
+  Error: ({ attrs, text }) =>
+    h(
+      "div",
+      { ...attrs, style: { color: "var(--adapttable-ant-design-vue-danger)" } },
+      text
+    ),
   Panel: managedOverlayPanel((control) =>
     h(AntdColumnMenuPanel, {
       control,
@@ -26,124 +34,15 @@ export const antdSavedViewsMenuSlots: SavedViewsMenuSlots = {
 export function antdSavedViewsPanelSlots(
   names: () => DataTableClassNames
 ): SavedViewsPanelSlots {
-  return {
-    Surface: (props) =>
-      h(
-        AntdCard,
-        {
-          attrs: {
-            "data-adapttable-part": props["data-adapttable-part"],
-            class: props.className,
-          },
-        },
-        {
-          default: () => [
-            h(
-              "h2",
-              { "data-adapttable-part": "saved-views-title" },
-              props.title
-            ),
-            props.children,
-            props.footer
-              ? h("span", { "data-adapttable-part": "saved-views-footer" }, [
-                  props.footer,
-                ])
-              : null,
-          ],
-        }
+  return savedViewsPanelSlots(names, {
+    surface: (attrs, children) => h(AntdCard, { attrs }, { default: children }),
+    button: ({ key, text, name, disabled, attrs, children }) =>
+      withAntdHint({ key, text, name, disabled }, (hint) =>
+        antdButton({ ...hint, type: "button", ...attrs }, children)
       ),
-    Row: (props) =>
-      h(
-        "div",
-        {
-          key: props.viewName,
-          class: names().viewsRow,
-          "data-adapttable-part": props["data-adapttable-part"],
-          style: props.layout.row,
-        },
-        [
-          h(
-            "div",
-            {
-              "data-adapttable-part": "saved-view-caption",
-              style: props.layout.caption,
-            },
-            [
-              props.isEditing
-                ? props.name
-                : antdButton(
-                    {
-                      type: "button",
-                      title: props.applyLabel,
-                      class: names().viewsItem,
-                      onClick: props.onApply,
-                    },
-                    [props.name]
-                  ),
-              props.isDefault
-                ? h(
-                    Tag,
-                    { "data-adapttable-part": "saved-view-default" },
-                    { default: () => props.defaultLabel }
-                  )
-                : null,
-              props.readOnly
-                ? h(
-                    Tag,
-                    { "data-adapttable-part": "saved-view-readonly" },
-                    { default: () => props.readOnlyLabel }
-                  )
-                : null,
-            ]
-          ),
-          h(
-            "div",
-            {
-              "data-adapttable-part": "saved-view-controls",
-              style: props.layout.controls,
-            },
-            props.controls.map((control) =>
-              antdButton(
-                {
-                  key: control.key,
-                  type: "button",
-                  class: names().viewsDelete,
-                  title: control.label,
-                  "aria-label": control.label,
-                  "aria-pressed": control.pressed,
-                  disabled: !control.onPress,
-                  onClick: control.onPress,
-                  style: props.layout.control,
-                },
-                [control.icon]
-              )
-            )
-          ),
-        ]
-      ),
-    Input: (props) =>
-      h(AntdInput, {
-        inputRef: (element) => {
-          if (element instanceof HTMLInputElement || element === null)
-            props.ref(element);
-        },
-        class: names().viewsInput,
-        "aria-label": props.label,
-        value: props.value,
-        onChange: props.onChange,
-        onKeydown: (event: KeyboardEvent) => {
-          if (event.isComposing) return;
-          if (event.key === "Enter") {
-            event.preventDefault();
-            props.onCommit();
-          }
-          if (event.key === "Escape") {
-            event.preventDefault();
-            event.stopPropagation();
-            props.onCancel();
-          }
-        },
-      }),
-    Empty: ({ message }) => h("p", message),
-  };
+    badge: ({ part, label }) =>
+      h(Tag, { "data-adapttable-part": part }, { default: () => label }),
+    input: ({ attrs, value, onChange, inputRef }) =>
+      h(AntdInput, { ...attrs, inputRef, value, onChange }),
+  });
 }

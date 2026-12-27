@@ -49,7 +49,6 @@ function setup() {
       columns: [{ key: "team", groupable: true }],
       rowKey: (row) => row.id,
       features,
-      urlSync: false,
     }))
   )!;
   const model = () => shell.rowReorder.value!;
@@ -131,7 +130,7 @@ describe("reorder hierarchy projection ownership", () => {
     const pending = state.select();
     const visibleRows = state.shell.rowInventory.value.visibleRows;
 
-    state.shell.source.value.setSort("team", "asc");
+    state.shell.source.value.setSortLevels([{ key: "team", dir: "asc" }]);
 
     expect(state.shell.rowInventory.value.visibleRows).toEqual(visibleRows);
     expect(state.model().snapshot.pendingMove).toBeNull();

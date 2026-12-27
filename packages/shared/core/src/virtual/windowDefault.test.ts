@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   explicitWindowChoice,
-  WINDOW_ROW_THRESHOLDS,
   windowByDefault,
   type WindowThresholds,
 } from "./windowDefault";
@@ -29,33 +28,25 @@ describe("windowByDefault", () => {
     ).toBe(false);
   });
 
-  it("ships the measured counts", () => {
-    expect(WINDOW_ROW_THRESHOLDS).toEqual({
-      react: {},
-      vue: { desktop: 1000 },
-      angular: {},
-    });
-    expect(
-      windowByDefault({
-        binding: "angular",
-        layout: "mobile",
-        rowCount: 100,
-      })
-    ).toBe(false);
-    expect(
-      windowByDefault({
-        binding: "angular",
-        layout: "mobile",
-        rowCount: 1000,
-      })
-    ).toBe(false);
-    expect(
-      windowByDefault({
-        binding: "react",
-        layout: "mobile",
-        rowCount: 5000,
-      })
-    ).toBe(false);
+  it.each([
+    ["react", "desktop", 500],
+    ["react", "mobile", 100],
+    ["vue", "desktop", 1000],
+    ["angular", "desktop", 1000],
+    ["angular", "mobile", 500],
+  ] as const)(
+    "windows a flat, unpaged %s %s list from %i rows",
+    (binding, layout, from) => {
+      const list = { binding, layout };
+      expect(windowByDefault({ ...list, rowCount: from - 1 })).toBe(false);
+      expect(windowByDefault({ ...list, rowCount: from })).toBe(true);
+    }
+  );
+
+  it("draws every card of a Vue phone list unless the host asks", () => {
+    const list = { binding: "vue", layout: "mobile", rowCount: 5000 } as const;
+    expect(windowByDefault(list)).toBe(false);
+    expect(windowByDefault({ ...list, explicit: true })).toBe(true);
   });
 
   it("stays direct for a layout that was never measured", () => {
@@ -66,11 +57,10 @@ describe("windowByDefault", () => {
       )
     ).toBe(false);
     expect(
-      windowByDefault({
-        binding: "angular",
-        layout: "desktop",
-        rowCount: 5000,
-      })
+      windowByDefault(
+        { binding: "angular", layout: "desktop", rowCount: 5000 },
+        measured
+      )
     ).toBe(false);
   });
 

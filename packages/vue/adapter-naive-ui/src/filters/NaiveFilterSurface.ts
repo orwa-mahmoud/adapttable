@@ -1,5 +1,7 @@
 import {
   type FilterPanelSurfaceProps,
+  inOwnPopup,
+  isComposingKey,
   type OverlayCloseReason,
   scheduleTick,
   useDataTableClassNames,
@@ -11,7 +13,6 @@ import {
   h,
   type HTMLAttributes,
   onMounted,
-  type PropType,
   shallowRef,
   watch,
 } from "vue";
@@ -143,7 +144,7 @@ export const NaiveFilterSurface = defineComponent(
           if (
             event.key !== "Escape" ||
             event.defaultPrevented ||
-            event.isComposing
+            isComposingKey(event)
           )
             return;
           const target = event.target;
@@ -214,7 +215,7 @@ export const NaiveFilterSurface = defineComponent(
         if (
           event.key !== "Escape" ||
           event.defaultPrevented ||
-          event.isComposing ||
+          isComposingKey(event) ||
           !current()
         )
           return;
@@ -282,8 +283,10 @@ export const NaiveFilterSurface = defineComponent(
           },
           onClickoutside: (event: MouseEvent) => {
             const target = event.target;
-            if (!(target instanceof Node) || !props.anchor?.contains(target))
-              close("outside");
+            if (target instanceof Node && props.anchor?.contains(target))
+              return;
+            if (inOwnPopup(content.value, target)) return;
+            close("outside");
           },
         },
         { default: children }
@@ -292,90 +295,17 @@ export const NaiveFilterSurface = defineComponent(
   },
   {
     name: "NaiveFilterSurface",
-    props: {
-      open: {
-        type: Boolean as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-          })["open"]
-        >,
-        default: undefined,
-      },
-      label: {
-        type: String as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-          })["label"]
-        >,
-      },
-      dir: {
-        type: String as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-          })["dir"]
-        >,
-      },
-      anchor: {
-        type: Object as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-          })["anchor"]
-        >,
-      },
-      container: {
-        type: Object as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-          })["container"]
-        >,
-      },
-      children: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-          })["children"]
-        >,
-        default: undefined,
-      },
-      onClose: {
-        type: Function as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-          })["onClose"]
-        >,
-      },
-      className: {
-        type: String as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-          })["className"]
-        >,
-      },
-      modal: {
-        type: Boolean as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-          })["modal"]
-        >,
-        default: undefined,
-      },
-      part: {
-        type: String as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-          })["part"]
-        >,
-      },
-    },
+    props: [
+      "open",
+      "label",
+      "dir",
+      "anchor",
+      "container",
+      "children",
+      "onClose",
+      "className",
+      "modal",
+      "part",
+    ],
   }
 );

@@ -4,23 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
-    <meta name="description" content="Expand a ng-bootstrap table row to a nested detail table. Each child has its own columns, row IDs and controls; explore the working Angular example." />
+    <meta name="description" content="Expand an ng-bootstrap table row to a nested detail table. Each child has its own columns, row IDs and controls; explore the working Angular example." />
     <link rel="canonical" href="https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/nested-tables/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AdaptTable" />
     <meta property="og:title" content="ng-bootstrap expandable nested tables — AdaptTable" />
-    <meta property="og:description" content="Expand a ng-bootstrap table row to a nested detail table. Each child has its own columns, row IDs and controls; explore the working Angular example." />
+    <meta property="og:description" content="Expand an ng-bootstrap table row to a nested detail table. Each child has its own columns, row IDs and controls; explore the working Angular example." />
     <meta property="og:url" content="https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/nested-tables/" />
     <meta property="og:image" content="https://adapttable.orwamahmoud.com/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="ng-bootstrap expandable nested tables — AdaptTable" />
-    <meta name="twitter:description" content="Expand a ng-bootstrap table row to a nested detail table. Each child has its own columns, row IDs and controls; explore the working Angular example." />
+    <meta name="twitter:description" content="Expand an ng-bootstrap table row to a nested detail table. Each child has its own columns, row IDs and controls; explore the working Angular example." />
     <meta name="twitter:image" content="https://adapttable.orwamahmoud.com/og.png" />
     <script type="application/ld+json">
-      {"@context":"https://schema.org","@type":"SoftwareApplication","name":"AdaptTable","description":"Expand a ng-bootstrap table row to a nested detail table. Each child has its own columns, row IDs and controls; explore the working Angular example.","url":"https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/nested-tables/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","license":"https://opensource.org/license/mit","programmingLanguage":"TypeScript","codeRepository":"https://github.com/orwa-mahmoud/adapttable","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+      {"@context":"https://schema.org","@type":"SoftwareApplication","name":"AdaptTable","description":"Expand an ng-bootstrap table row to a nested detail table. Each child has its own columns, row IDs and controls; explore the working Angular example.","url":"https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/nested-tables/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","license":"https://opensource.org/license/mit","programmingLanguage":"TypeScript","codeRepository":"https://github.com/orwa-mahmoud/adapttable","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
     </script>
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AdaptTable","item":"https://adapttable.orwamahmoud.com/"},{"@type":"ListItem","position":2,"name":"Angular demos","item":"https://adapttable.orwamahmoud.com/angular/demo/"},{"@type":"ListItem","position":3,"name":"ng-bootstrap","item":"https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/"},{"@type":"ListItem","position":4,"name":"ng-bootstrap expandable nested tables","item":"https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/nested-tables/"}]}
@@ -75,12 +75,16 @@
          permanently, when JavaScript is unavailable. Styled so that moment
          reads as the page arriving rather than as broken markup. */
       .at-fallback {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
         max-width: 46rem;
         margin: 0 auto;
         padding: 4.5rem 1.5rem;
         font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
         color: #52525b;
         line-height: 1.65;
+        overflow-wrap: anywhere;
       }
       .at-fallback p {
         text-wrap: pretty;
@@ -109,6 +113,9 @@
         margin: 2rem 0 0.6rem;
       }
       .at-fallback pre {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         padding: 1rem 1.1rem;
         border: 1px solid #e4e4e7;
@@ -155,17 +162,6 @@
       [data-theme="dark"] .at-fallback a {
         color: #a5b4fc;
       }
-      .at-fallback {
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-        overflow-wrap: anywhere;
-      }
-      .at-fallback pre {
-        box-sizing: border-box;
-        max-width: 100%;
-        min-width: 0;
-      }
     </style>
   </head>
   <body>
@@ -177,7 +173,7 @@
         <p class="at-fallback__kicker">AdaptTable for ng-bootstrap</p>
         <h1>Nested tables in ng-bootstrap</h1>
         <p>Open a row and the panel holds another ng-bootstrap table — the same component, not a hand-built list. Each person has recent orders; the inner table has its own columns and row keys.</p>
-        <p><code>nestedTable()</code> mounts the kit's DataTable with defaults that keep the two tables from fighting over the URL. Rows with no nested table can still use <code>rowDetail()</code>.</p>
+        <p><code>nestedTable()</code> mounts the kit's DataTable with defaults that label it and match its density to the parent. Rows with no nested table can still use <code>rowDetail()</code>.</p>
         <p>The expand chevron and both tables are ng-bootstrap.</p>
         <h2>The code</h2>
         <pre><code>import { Component, input } from &quot;@angular/core&quot;;
@@ -204,7 +200,6 @@ interface Customer {
       [data]=&quot;row().orders&quot;
       [columns]=&quot;columns&quot;
       [rowKey]=&quot;rowKey&quot;
-      [urlSync]=&quot;defaults().urlSync&quot;
       [searchable]=&quot;defaults().searchable&quot;
       [tableLabel]=&quot;defaults().tableLabel&quot;
     /&gt;
@@ -241,8 +236,8 @@ export class Customers {
   ];
 }</code></pre>
         <h2>Install</h2>
-        <pre><code># Follow the kit setup guide for compatible peers
-pnpm add @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap@21.0.0 @popperjs/core@2.11.8 @angular/forms@^22 @angular/localize@^22 rxjs@^7.4.0</code></pre>
+        <pre><code>pnpm ng add @angular/localize
+pnpm add @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap@^21.0.0 @popperjs/core@^2.11.8</code></pre>
         <p><a href="https://adapttable.orwamahmoud.com/angular/getting-started/">Getting started</a></p>
         <h2>The same feature in the other kits</h2>
         <ul>
@@ -269,7 +264,7 @@ pnpm add @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap
           <li><a href="/angular/demo/ng-bootstrap/export/">CSV export in ng-bootstrap</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/angular/demo/ng-bootstrap/scale/">Row and column virtualization in ng-bootstrap</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/angular/demo/ng-bootstrap/tree/">Tree data in ng-bootstrap</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/angular/demo/ng-bootstrap/mobile-cards/">Mobile cards in ng-bootstrap</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/angular/demo/ng-bootstrap/mobile-cards/">Mobile cards in ng-bootstrap</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/angular/demo/ng-bootstrap/pivot/">Pivot tables in ng-bootstrap</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/angular/demo/ng-bootstrap/saved-views/">Saved views in ng-bootstrap</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/angular/demo/ng-bootstrap/formulas/">Spreadsheet formulas in ng-bootstrap</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>
