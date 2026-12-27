@@ -311,6 +311,47 @@ export function editableCellTests(
       });
     });
 
+    it.each(["", "Legacy"])(
+      "says what a select's cell holds when it is none of the choices: %j",
+      async (team) => {
+        const onCellEdit = vi.fn();
+        const fixture = TestBed.createComponent(AdaptDataTable);
+        const row = { ...ROW, team };
+        fixture.componentRef.setInput("data", [row]);
+        fixture.componentRef.setInput(
+          "columns",
+          COLUMNS.filter((column) => column.key === "team")
+        );
+        fixture.componentRef.setInput("rowKey", (shift: Shift) => shift.id);
+        fixture.componentRef.setInput("features", [editing(onCellEdit)]);
+        document.body.append(fixture.nativeElement as HTMLElement);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        activates()[0]!.dispatchEvent(
+          new MouseEvent("dblclick", { bubbles: true })
+        );
+        await fixture.whenStable();
+        const select = editor();
+        // A library's own select says it itself.
+        if (!(select instanceof HTMLSelectElement)) return;
+        expect(select.value).toBe(team);
+        expect(select.selectedOptions[0]?.textContent.trim()).toBe(team);
+        select.value = "core";
+        select.dispatchEvent(new Event("change"));
+        await fixture.whenStable();
+        expect([...select.options].map((option) => option.value)).toEqual([
+          "core",
+          "web",
+        ]);
+        expect(select.value).toBe("core");
+        select.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
+        );
+        await fixture.whenStable();
+        expect(onCellEdit).toHaveBeenCalledExactlyOnceWith(row, "team", "core");
+      }
+    );
+
     describe("a column's own editor", () => {
       @Component({
         template: `
