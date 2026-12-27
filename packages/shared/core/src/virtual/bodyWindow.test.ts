@@ -412,9 +412,20 @@ describe("isBodyEligible", () => {
     expect(isBodyEligible({ ...base, body: "empty" })).toBe(false);
   });
 
-  it("refuses a body whose source errored", () => {
+  it("keeps windowing the rows an infinite list holds under a failed page", () => {
     expect(
       isBodyEligible({ ...base, source: source({ error: new Error("x") }) })
+    ).toBe(true);
+  });
+
+  it("refuses a page an error replaces", () => {
+    expect(
+      isBodyEligible({
+        ...base,
+        isPaged: true,
+        tree: { entries: [] },
+        source: source({ error: new Error("x"), paginationMode: "paged" }),
+      })
     ).toBe(false);
   });
 
@@ -656,6 +667,10 @@ describe("fetchNextBodyPage", () => {
     const done = source({ hasNextPage: false });
     fetchNextBodyPage(done);
     expect(done.fetchNextPage).not.toHaveBeenCalled();
+
+    const failed = source({ hasNextPage: true, error: new Error("x") });
+    fetchNextBodyPage(failed);
+    expect(failed.fetchNextPage).not.toHaveBeenCalled();
   });
 });
 

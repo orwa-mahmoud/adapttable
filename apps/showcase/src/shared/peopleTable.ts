@@ -354,6 +354,23 @@ export type ContactColumn = Pick<
 >;
 
 /**
+ * The role alone in a column, in the language the cells read.
+ *
+ * @param dataLocale - The language of the cell data.
+ * @returns The Role column.
+ */
+export function roleColumn(dataLocale: "ar" | "en"): ContactColumn {
+  const s = strings(dataLocale);
+  return {
+    key: "role",
+    header: s.role,
+    accessor: (row) => personRole(row, dataLocale),
+    width: 110,
+    mobileLabel: s.role,
+  };
+}
+
+/**
  * The Contact group's two compact columns: the name and the role, in the
  * language the cells read.
  *
@@ -372,13 +389,7 @@ function contactColumns(dataLocale: "ar" | "en"): ContactColumn[] {
       width: 140,
       mobileLabel: s.name,
     },
-    {
-      key: "role",
-      header: s.role,
-      accessor: (row) => personRole(row, dataLocale),
-      width: 110,
-      mobileLabel: s.role,
-    },
+    roleColumn(dataLocale),
   ];
 }
 

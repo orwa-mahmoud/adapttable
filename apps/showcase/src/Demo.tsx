@@ -292,6 +292,7 @@ export interface KitFeatureRequests {
   tree?: {
     getParentId: (row: Person) => string | undefined;
     treeColumn: string;
+    selectDescendants?: boolean;
   };
   rowReorder?: {
     onRowReorder: (from: number, to: number, row: Person) => void;
@@ -751,7 +752,14 @@ function kitRequests(
         }
       : {}),
     ...(flags.tree
-      ? { tree: { getParentId: reportsTo, treeColumn: "person" } }
+      ? {
+          tree: {
+            getParentId: reportsTo,
+            treeColumn: "person",
+            // A tick on a manager takes everyone under them.
+            selectDescendants: true,
+          },
+        }
       : {}),
     ...(flags.rowReorder
       ? {

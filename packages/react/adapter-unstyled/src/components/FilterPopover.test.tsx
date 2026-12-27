@@ -56,10 +56,11 @@ describe("FilterPopover", () => {
     );
     renderPopover({ dir: "ltr" });
     stubTrigger({ left: 520, right: 900 });
-    fireEvent.resize(window);
-    const card = document.querySelector(
+    const card = document.querySelector<HTMLElement>(
       '[data-adapttable-part="filters-popover"]'
     )!;
+    vi.spyOn(card, "offsetWidth", "get").mockReturnValue(380);
+    fireEvent.resize(window);
     expect(card.parentElement).toBe(document.body);
     expect(card).toHaveStyle({ position: "fixed", left: "520px" });
   });
@@ -253,7 +254,7 @@ describe("FilterPopover", () => {
       const card = document.querySelector<HTMLElement>(
         '[data-adapttable-part="filters-popover"]'
       )!;
-      expect(card.style.maxWidth).toBe("calc(100vw - 16px)");
+      expect(card.style.maxWidth).toBe(`${window.innerWidth - 16}px`);
     });
   });
 

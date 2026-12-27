@@ -155,6 +155,7 @@ import {
   liveNameUpdate,
   ORDER_COLUMNS,
   orderKey,
+  roleColumn,
 } from "../shared/peopleTable";
 import {
   PIVOT_AGGREGATORS,
@@ -1556,7 +1557,12 @@ class TreeBody {
   readonly columns = COLUMNS;
   readonly rowKey = rowKey;
   private readonly pageFeatures: readonly AdaptTableFeature[] = [
-    this.kit.tree<Person>({ getParentId: reportsTo, treeColumn: "person" }),
+    this.kit.selection(),
+    this.kit.tree<Person>({
+      getParentId: reportsTo,
+      treeColumn: "person",
+      selectDescendants: true,
+    }),
   ];
   readonly features: readonly AdaptTableFeature[] = [
     ...this.pageFeatures,
@@ -1805,7 +1811,7 @@ class ColumnsBody {
       ...column,
       minWidth: typeof column.width === "number" ? column.width : undefined,
     })),
-    { key: "role", width: 220, minWidth: 220 },
+    { ...roleColumn(currentDataLocale()), width: 220, minWidth: 220 },
   ]);
   readonly layout = signal<ColumnLayoutState>({
     hidden: [],

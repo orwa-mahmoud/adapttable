@@ -558,7 +558,8 @@ export function isBodyEligible<TRow>(
   const expanded = chrome.grouping !== undefined || chrome.tree !== undefined;
   return (
     (!chrome.isPaged || expanded) &&
-    !chrome.source.error &&
+    // An infinite list keeps the rows it has loaded under a failed page.
+    (!chrome.source.error || chrome.source.paginationMode === "infinite") &&
     (chrome.body === "desktop" || chrome.body === "mobile")
   );
 }

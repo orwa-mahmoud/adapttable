@@ -92,6 +92,18 @@ A root row returns `null` or `undefined`. Rows whose parent is not in the data
 are roots too — so a filtered page still
 renders rather than vanishing into a parent that never arrived.
 
+## What a sort reaches
+
+A sort never moves a row to another parent. How deep it goes follows from how the
+tree is read:
+
+- **`getParentId`**: the whole flat list is sorted, so every level is in order.
+- **`getChildren`**: the table sorts the rows it was given, which are the top
+  level. The children stay in the order your function returns them. Where they
+  have to follow the sort too, give the table a flat list and `getParentId`.
+
+With a server source, both come in the order the server sends.
+
 ## Children fetched when a branch is opened
 
 A hierarchy of any size cannot arrive whole. Say which rows have children the

@@ -11,5 +11,6 @@ export const TREE_URL_KEY = "tree";
 export const TREE_HINTS: readonly string[] = [
   "Maya Chen is the root — chevrons open a branch",
   "arrow keys walk the tree, Enter toggles",
+  "ticking a manager ticks everyone under them",
   "moving a child under a new parent is on row-reordering",
 ];

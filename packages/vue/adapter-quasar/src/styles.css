@@ -203,16 +203,14 @@
   gap: 0.25rem;
   padding-block: 0.5rem;
 }
+/* Beside a name on a phone, the four icon buttons are as wide as a finger. */
 @media (max-width: 600px) {
-  .adapttable-quasar-column-panel [data-adapttable-part="column-menu-item"] {
-    grid-template-columns: auto auto minmax(0, 1fr);
-  }
-  .adapttable-quasar-column-panel [data-adapttable-part="column-menu-pin"] {
-    grid-column: 2;
-  }
-  .adapttable-quasar-column-panel [data-adapttable-part="column-menu-more"] {
-    grid-column: 3;
-    justify-self: end;
+  .adapttable-quasar-column-panel
+    [data-adapttable-part="column-menu-item"]
+    > .q-btn {
+    inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
   }
 }
 .adapttable-quasar [data-adapttable-part="find-bar"],

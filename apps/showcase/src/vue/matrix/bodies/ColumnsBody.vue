@@ -5,8 +5,9 @@ import { xlsxWriter } from "@adapttable/vue/xlsx";
 import { shallowRef } from "vue";
 
 import { pageDefaultsFor, rosterFor } from "../../../casts";
-import { inWideOrder } from "../../../shared/peopleTable";
+import { inWideOrder, roleColumn } from "../../../shared/peopleTable";
 import {
+  currentDataLocale,
   peopleColumns,
   type Person,
   rowKey,
@@ -28,7 +29,7 @@ const columns = shallowRef<readonly ColumnDef<Person>[]>(
       renameable: true,
       minWidth: typeof column.width === "number" ? column.width : undefined,
     })),
-    { key: "role", width: 220, minWidth: 220 },
+    { ...roleColumn(currentDataLocale()), width: 220, minWidth: 220 },
   ])
 );
 function renameColumn(key: string, name: string): void {

@@ -11840,6 +11840,18 @@ A root row returns `null` or `undefined`. Rows whose parent is not in the data
 are roots too — so a filtered page still
 renders rather than vanishing into a parent that never arrived.
 
+## What a sort reaches
+
+A sort never moves a row to another parent. How deep it goes follows from how the
+tree is read:
+
+- **`getParentId`**: the whole flat list is sorted, so every level is in order.
+- **`getChildren`**: the table sorts the rows it was given, which are the top
+  level. The children stay in the order your function returns them. Where they
+  have to follow the sort too, give the table a flat list and `getParentId`.
+
+With a server source, both come in the order the server sends.
+
 ## Children fetched when a branch is opened
 
 A hierarchy of any size cannot arrive whole. Say which rows have children the
@@ -34122,7 +34134,11 @@ extractor with the same declared support. Tokens are opaque: preserve the
 exact token returned by the server and return `null` when exhausted. The
 source maintains the visited cursor trail; do not invent an offset from a
 cursor string or promise arbitrary jumps to unfetched pages. With `total: 0`
-the pager counts the pages visited plus the next one and shows no row range.
+the pager counts the pages visited plus the next one and shows no row range. With a real
+`total` the buttons offer the same pages, and "Page 2 of 28" names them all.
+
+When the next page of an infinite list fails, the loaded rows stay and the
+error, or your `#error` template, stands under them with Retry.
 
 For a custom pager, read `table.pagination()` and `table.pagerSlots()` from
 `injectDataTable`, then call `table.setPage` and `table.setLimit`. For a
@@ -36644,6 +36660,10 @@ The tree walks rows supplied by the source: it cannot reconstruct parents
 or children that the server has not supplied. Design server pagination and
 filtering to return the hierarchy your application intends to show.
 
+A sort never moves a row to another parent. With `getParentId` every level
+follows the sort; with `getChildren` the top level does, and the children keep
+the order your function returns.
+
 `treeColumn` defaults to the first shown column. Only that cell gets the
 indent and disclosure; leaves use an equal-width spacer. Without
 `expandedIds`, the tree keeps its open set internally. It starts folded, or with
@@ -36683,6 +36703,40 @@ rejected request records the node as failed and closes it, so its next open
 attempt retries. The binding exposes `loadingIds` and `failedIds` through
 `injectTree` for a custom error/retry surface. A late completion after the
 injection context is destroyed cannot update that controller.
+
+## Selecting branches
+
+Compose [`selection()`](./selection.md) with `tree()` and each row has its
+checkbox, on the table and on the cards. A tick is about that one row, and
+select all covers the rows the tree shows. Where a parent stands for everything
+under it, such as a folder, say so:
+
+```ts
+import { selection } from "@adapttable/angular-unstyled/selection";
+import { tree } from "@adapttable/angular-unstyled/tree";
+
+interface Folder {
+  id: string;
+  name: string;
+  folders?: readonly Folder[];
+}
+
+export const folderFeatures = (onSelectionChange: (ids: string[]) => void) => [
+  tree<Folder>({
+    getChildren: (row) => row.folders,
+    selectDescendants: true,
+  }),
+  selection<Folder>({ onSelectionChange }),
+];
+```
+
+Ticking a parent then ticks its whole branch, open or folded, and select all
+covers every loaded row. A parent shows as partly selected while only some of
+its rows are; it joins the selection with the last of them and leaves it with
+the first. `onSelectionChange` receives every id, parents included.
+
+Children that have not been fetched yet are not in the selection: a branch
+loaded after its parent was ticked brings unticked rows.
 
 ## Interaction and composition
 
@@ -38158,8 +38212,8 @@ instead of claiming success from an assistant's prose alone.
 
 The kit's `/assistant` entry supplies `agentApproval()` and assistant controls.
 Approval can be presented in the table, a modal or the conversation widget.
-When the assistant is outside the table, wire `bridge.approvals` and pass its
-pending value to the assistant so a waiting write is visible and reviewable.
+An assistant outside the table shows the waiting write too: it reads it through
+the session. `bridge.approvals` tells a host that draws an approval of its own.
 `onApprove` is the alternative for a host-owned approval flow. Per-capability
 policy and revocable always-allow state do not replace backend authorization.
 
@@ -38311,9 +38365,9 @@ usable answer has the code `request-failed`, a refused undo `undo-failed`; recei
 report actual table outcomes. Suggestions are filtered against capabilities the table
 currently offers. `clear()` refuses while a turn is in flight.
 
-For a panel outside the table, wire approval and view bridge values from the
-agent integration; also wire revocable always-allow state when that policy is
-enabled. Controlled `messages` with `onMessagesChange` let the host persist a
+A panel outside the table needs the session alone. The write waiting for the
+reader, progress, the live view and "always allow" come from the table behind
+it. Controlled `messages` with `onMessagesChange` let the host persist a
 conversation. Durable recovery uses `onDetach` and `resumeHandle`; merely
 rendering the panel does not preserve work across a reload.
 
@@ -39637,7 +39691,8 @@ Server component setup does not activate browser resources. Use the same initial
 rows, labels, direction, URL state and `forceMobile` value during SSR and
 hydration. The initial responsive surface is desktop unless explicitly forced.
 For request-specific URL state, pass a request-local memory adapter seeded from
-the incoming URL and reuse the seed on the client. A query library's own SSR and
+the incoming URL and let the browser read the same address, as
+[URL state on a server](./url-state.md#on-a-server) shows. A query library's own SSR and
 `KeepAlive` policies remain that library's responsibility.
 
 Continue with the [Vue feature guide](./features.md) for composition examples,
@@ -42321,6 +42376,70 @@ query string and its navigation; see [your router](/react/url-state/#your-router
 for the shape. The table replaces the history entry unless a write asks for a new
 one.
 
+## On a server
+
+A server has no address bar, so tell the table the request's address: give
+`urlState()` an adapter that holds the request's query string. The server then
+draws the page, sort, search and filters the link asks for, and the browser takes
+over the same rows. Without an adapter the server draws the defaults, and the
+table changes to the address once the page is live.
+
+The browser gets an adapter of its own from `createHistoryAdapter()`, so its first
+paint reads the address too. Create the adapter in `setup`, one for each request.
+
+In Nuxt, `useRequestURL()` knows the address on the server. In the page's
+`<script setup>`:
+
+```js
+const adapter = import.meta.server
+  ? createMemoryAdapter(useRequestURL().search)
+  : createHistoryAdapter();
+const features = [urlState({ key: "people", adapter })];
+```
+
+In a Vite app with its own server entry, provide the request's query string:
+
+```ts
+// entry-server.ts
+import { createSSRApp } from "vue";
+import { renderToString } from "vue/server-renderer";
+import App from "./App.vue";
+
+export function render(url: string) {
+  const app = createSSRApp(App);
+  app.provide("search", new URL(url, "http://localhost").search);
+  return renderToString(app);
+}
+```
+
+```vue
+<script setup lang="ts">
+import { createHistoryAdapter, createMemoryAdapter } from "@adapttable/core";
+import { DataTable } from "@adapttable/vue-unstyled";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
+import { inject } from "vue";
+
+const adapter = import.meta.env.SSR
+  ? createMemoryAdapter(inject("search", ""))
+  : createHistoryAdapter();
+const features = [urlState({ key: "people", adapter })];
+const rows = [{ id: "ada", name: "Ada" }];
+const columns = [{ key: "name", sortable: true }];
+</script>
+
+<template>
+  <DataTable
+    :data="rows"
+    :columns="columns"
+    :row-key="(row) => row.id"
+    :features="features"
+  />
+</template>
+```
+
+A page that is prerendered or cached for everyone has no request to read: leave the
+adapter out there. A source of your own takes the same adapter as `urlAdapter`.
+
 ## What goes in the address
 
 The [parameter reference](/react/url-state/#param-reference) lists every name. The
@@ -43529,7 +43648,9 @@ data/aggregate metadata; grouping does not fetch missing rows automatically.
 `tree<TRow>(options?: TreeFeatureOptions<TRow>)` accepts `getChildren(row)` for
 nested data or `getParentId(row)` for flat data, plus optional `hasChildren`,
 `treeColumn` and `onLoadChildren(row)`. The host publishes loaded children back
-into its rows. The binding tracks loading/failure per ID and closes a failed
+into its rows. With `getParentId` every level follows a sort; with `getChildren`
+the top level does, and the children keep the order the function returns. The
+binding tracks loading/failure per ID and closes a failed
 expansion so it can be tried again. The callback has no AbortSignal parameter;
 the host owns cancellation of its network work. Replacing the loader or ending
 the feature's active lifetime prevents its old completion from updating the
@@ -43609,6 +43730,36 @@ load state) and `TableRowDetail` (expansion and renderer).
 slots and renders either the desktop or mobile group structure.
 `mountGrouping(context: FeatureMountContext<TRow>): void` is the binding's
 scope-owned model installer; use `grouping()` for ordinary table composition.
+
+### Selecting branches of a tree
+
+Compose `selection()` with `tree()` and each row has its checkbox. A tick is
+about that one row, and select all covers the rows the tree shows. Where a
+parent stands for everything under it, such as a folder, say so:
+
+```ts
+import { selection } from "@adapttable/vue-unstyled/selection";
+import { tree } from "@adapttable/vue-unstyled/tree";
+
+interface Folder {
+  id: string;
+  children?: readonly Folder[];
+}
+const features = [
+  tree<Folder>({
+    getChildren: (row) => row.children,
+    selectDescendants: true,
+  }),
+  selection({ onSelectionChange: (ids) => console.log(ids) }),
+];
+```
+
+Ticking a parent then ticks its whole branch, open or folded, and select all
+covers every loaded row. A parent shows as partly selected while only some of
+its rows are; it joins the selection with the last of them and leaves it with
+the first. `onSelectionChange` receives every id, parents included. Children
+that have not been fetched yet are not in the selection: a branch loaded after
+its parent was ticked brings unticked rows.
 
 ### A grouped table is one page
 
@@ -45375,8 +45526,9 @@ through the host callbacks and current policy.
 
 A standalone native surface uses `TableAssistant` from the native kit. Pass
 `assistant.view.value`, `assistant.open.value`, and `assistant.setOpen` as its
-`assistant`, `open`, and `onOpenChange` props. In a Vue template, a computed
-presentation object avoids writing `.value` for each nested ref:
+`assistant`, `open`, and `onOpenChange` props. A panel beside the table needs
+no more than the session: it shows the approvals the table waits for by itself.
+In a Vue template, a computed presentation object avoids writing `.value` for each nested ref:
 
 ```vue
 <script setup lang="ts">

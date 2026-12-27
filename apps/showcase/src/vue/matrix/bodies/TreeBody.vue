@@ -22,7 +22,12 @@ const PAGE_LAYOUT = pageLayoutFor("tree");
 const rows = rosterFor("tree");
 const columns = peopleColumns(kit);
 const pageFeatures = [
-  kit.tree<Person>({ getParentId: reportsTo, treeColumn: "person" }),
+  kit.selection(),
+  kit.tree<Person>({
+    getParentId: reportsTo,
+    treeColumn: "person",
+    selectDescendants: true,
+  }),
 ];
 const chrome = pageChromeFeatures(kit, { urlKey: TREE_URL_KEY });
 const features = [...pageFeatures, ...chrome];

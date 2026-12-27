@@ -45,7 +45,9 @@ data/aggregate metadata; grouping does not fetch missing rows automatically.
 `tree<TRow>(options?: TreeFeatureOptions<TRow>)` accepts `getChildren(row)` for
 nested data or `getParentId(row)` for flat data, plus optional `hasChildren`,
 `treeColumn` and `onLoadChildren(row)`. The host publishes loaded children back
-into its rows. The binding tracks loading/failure per ID and closes a failed
+into its rows. With `getParentId` every level follows a sort; with `getChildren`
+the top level does, and the children keep the order the function returns. The
+binding tracks loading/failure per ID and closes a failed
 expansion so it can be tried again. The callback has no AbortSignal parameter;
 the host owns cancellation of its network work. Replacing the loader or ending
 the feature's active lifetime prevents its old completion from updating the
