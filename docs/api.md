@@ -1538,6 +1538,9 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
 - `placeBeside(panel, trigger, dir, options?)` (`PlaceBesideOptions`) — puts a
   fixed panel under its trigger, or above it where the window has more room, at
   its full width and inside the window.
+- `tableStateKey(id)` — a key for a state the table's own features publish, which
+  ends at the table; `isTableState(id)` tells its id from that of a
+  `featureStateKey`, which a nested table still reads.
 - `ownElements(scope, selector)` — what a selector finds in one table, without
   the matches of a table nested in one of its rows; `tableRootOf(element)` — the
   root of the table an element hosts or stands in. `eventOrigin(event)` — where an

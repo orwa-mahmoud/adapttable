@@ -1,8 +1,8 @@
 /** Where antd's table finds the code that nests its columns under groups. */
 import {
-  featureStateKey,
   type HeaderGroupCell,
   type TableLabels,
+  tableStateKey,
 } from "@adapttable/react/adapter";
 import type { TableColumnsType } from "antd";
 
@@ -24,4 +24,4 @@ export type NestColumnGroups = <TRow>(
 
 /** Published by antd's column-group features. */
 export const ANTD_COLUMN_GROUPS =
-  /* @__PURE__ */ featureStateKey<NestColumnGroups>("antd-column-groups");
+  /* @__PURE__ */ tableStateKey<NestColumnGroups>("antd-column-groups");

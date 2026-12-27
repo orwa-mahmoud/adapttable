@@ -1936,8 +1936,9 @@ for a position, and only the feature that was imported can answer.
   its cleanup runs once.
 - **State belongs to its own table.** It travels by context, so two tables on a
   page — and a table nested in another table's row detail — never read each
-  other's. A nested table shadows the outer value for its own subtree while
-  everything the outer table published stays readable.
+  other's: a nested table takes no selection, editing or other feature of the
+  outer one. A value your own feature publishes stays readable in a nested table,
+  which may shadow it.
 
 This is the same `TableFeature` in the same `features` array. There is no second
 registry to learn and nothing global to collide over.
@@ -21366,6 +21367,9 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
 - `placeBeside(panel, trigger, dir, options?)` (`PlaceBesideOptions`) — puts a
   fixed panel under its trigger, or above it where the window has more room, at
   its full width and inside the window.
+- `tableStateKey(id)` — a key for a state the table's own features publish, which
+  ends at the table; `isTableState(id)` tells its id from that of a
+  `featureStateKey`, which a nested table still reads.
 - `ownElements(scope, selector)` — what a selector finds in one table, without
   the matches of a table nested in one of its rows; `tableRootOf(element)` — the
   root of the table an element hosts or stands in. `eventOrigin(event)` — where an

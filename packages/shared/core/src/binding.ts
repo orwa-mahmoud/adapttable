@@ -200,6 +200,7 @@ export {
   featureSlotKey,
   type FeatureStateKey,
   featureStateKey,
+  isTableState,
   type OrderedContribution,
   orderedContributions,
   type PlainSlotKey,
@@ -208,6 +209,7 @@ export {
   type SlotFill,
   slotFillsOf,
   slotRender,
+  tableStateKey,
 } from "./features/featureKeys";
 export {
   type FeatureRegistration,

@@ -365,6 +365,7 @@ export {
   PublishTableRuntime,
   slotRender,
   type TableRuntimeReader,
+  tableStateKey,
   useFeatureSlotFilled,
   useFeatureState,
   usePublishTableRuntime,

@@ -40,6 +40,33 @@ export function featureStateKey<T>(id: string): FeatureStateKey<T> {
   return { id };
 }
 
+/** What the ids of the table's own states begin with. */
+const TABLE_STATE = "@adapttable/";
+
+/**
+ * A key for a state the table's own features publish. It ends at the table: one
+ * drawn in a row of another reads none of the outer one's.
+ *
+ * @typeParam T - What the feature publishes.
+ * @param id - The feature's id.
+ * @returns The key.
+ *
+ * @internal
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function tableStateKey<T>(id: string): FeatureStateKey<T> {
+  return featureStateKey<T>(TABLE_STATE + id);
+}
+
+/**
+ * Whether a published state is the table's own, by its key's id.
+ *
+ * @internal
+ */
+export function isTableState(id: string): boolean {
+  return id.startsWith(TABLE_STATE);
+}
+
 /**
  * A named position in the table that a feature may render into.
  *

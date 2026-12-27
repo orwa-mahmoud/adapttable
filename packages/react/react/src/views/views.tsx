@@ -12,8 +12,8 @@ import {
   activeRowSlice,
   activeViewMode,
   defaultViewMode,
-  featureStateKey,
   resolveViewModes,
+  tableStateKey,
   VIEW_MODE_LABELS,
   viewModeSlice,
   VIEWS_FEATURE,
@@ -54,7 +54,7 @@ interface ViewsTableFeature<TRow> extends TableFeature<TRow> {
  * The options in force, for the stage and the body. They travel beside the
  * drawings, so an inline `views({ … })` keeps the same drawings.
  */
-const VIEW_OPTIONS = /* @__PURE__ */ featureStateKey<ErasedViewsOptions>(
+const VIEW_OPTIONS = /* @__PURE__ */ tableStateKey<ErasedViewsOptions>(
   "adapttable:view-options"
 );
 

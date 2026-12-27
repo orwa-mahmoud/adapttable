@@ -35,6 +35,7 @@ import {
   ensureForcedColorsStyles,
   type FeatureRender as NeutralFeatureRender,
   type FeatureSlotKey,
+  isTableState,
   type LiveStage,
   liveStagesOf,
   orderedContributions,
@@ -62,7 +63,11 @@ import {
   useState,
 } from "react";
 
+import { FindStateContext } from "../find/findMarks";
+import { TableStoreContext } from "../state/tableStoreContext";
 import type { UrlStateAdapter } from "../url/adapter";
+import { RowScrollContext } from "../virtual/rowScroll";
+import { FeatureStates, useFeatureStates } from "./featureState";
 import {
   getAppliedFeatures,
   type StaticTableFeature,
@@ -76,7 +81,11 @@ export type {
   TableRuntime,
   TableRuntimeView,
 } from "@adapttable/core/binding";
-export { featureSlotKey, featureStateKey } from "@adapttable/core/binding";
+export {
+  featureSlotKey,
+  featureStateKey,
+  tableStateKey,
+} from "@adapttable/core/binding";
 
 /**
  * What a feature's provider component receives.
@@ -550,6 +559,32 @@ export function useFeatureSlotFilled(slot: { readonly id: string }): boolean {
 }
 
 /**
+ * Where a table begins. One drawn in a row of another reads nothing of the outer
+ * table itself: not its features' state, its store, its find or its scroller.
+ * What a feature of the host's published stays readable.
+ */
+function OwnTable({ children }: { readonly children: ReactNode }): ReactNode {
+  const above = useFeatureStates();
+  const states = useMemo(
+    () => new Map([...above].filter(([id]) => !isTableState(id))),
+    [above]
+  );
+  return (
+    <FeatureStates states={states}>
+      <TableStoreContext.Provider value={undefined}>
+        <RuntimeLayerContext.Provider value={undefined}>
+          <FindStateContext.Provider value={null}>
+            <RowScrollContext.Provider value={null}>
+              {children}
+            </RowScrollContext.Provider>
+          </FindStateContext.Provider>
+        </RuntimeLayerContext.Provider>
+      </TableStoreContext.Provider>
+    </FeatureStates>
+  );
+}
+
+/**
  * Nest every provider the composed features contribute around the table.
  *
  * `props` is what `useTableFeatures` returned, which is where the applied
@@ -616,16 +651,18 @@ export function FeatureProviders<
     nested
   );
   return (
-    <TableRuntimeContext.Provider value={cell}>
-      <FeatureIdsContext.Provider value={featureIds}>
-        <FeatureRenderContext.Provider value={renders}>
-          <LiveStageContext.Provider value={stages}>
-            <ChromeStageContext.Provider value={chromeStages}>
-              {tree}
-            </ChromeStageContext.Provider>
-          </LiveStageContext.Provider>
-        </FeatureRenderContext.Provider>
-      </FeatureIdsContext.Provider>
-    </TableRuntimeContext.Provider>
+    <OwnTable>
+      <TableRuntimeContext.Provider value={cell}>
+        <FeatureIdsContext.Provider value={featureIds}>
+          <FeatureRenderContext.Provider value={renders}>
+            <LiveStageContext.Provider value={stages}>
+              <ChromeStageContext.Provider value={chromeStages}>
+                {tree}
+              </ChromeStageContext.Provider>
+            </LiveStageContext.Provider>
+          </FeatureRenderContext.Provider>
+        </FeatureIdsContext.Provider>
+      </TableRuntimeContext.Provider>
+    </OwnTable>
   );
 }

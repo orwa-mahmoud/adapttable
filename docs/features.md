@@ -437,8 +437,9 @@ for a position, and only the feature that was imported can answer.
   its cleanup runs once.
 - **State belongs to its own table.** It travels by context, so two tables on a
   page — and a table nested in another table's row detail — never read each
-  other's. A nested table shadows the outer value for its own subtree while
-  everything the outer table published stays readable.
+  other's: a nested table takes no selection, editing or other feature of the
+  outer one. A value your own feature publishes stays readable in a nested table,
+  which may shadow it.
 
 This is the same `TableFeature` in the same `features` array. There is no second
 registry to learn and nothing global to collide over.

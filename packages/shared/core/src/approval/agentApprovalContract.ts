@@ -7,13 +7,14 @@
  * content is the binding's `TNode`, so a React kit and an Angular kit fill
  * the same shapes with their own types.
  */
-import { featureStateKey } from "../features/featureKeys";
+import { tableStateKey } from "../features/featureKeys";
 import type { TableLabels } from "../types";
 import type { AgentApprovalPending, AgentProgress } from "./types";
 
 /** Feature-state key for a pending agent approval. @public */
-export const AGENT_APPROVAL_STATE =
-  featureStateKey<AgentApprovalPending | null>("agent-approval-pending");
+export const AGENT_APPROVAL_STATE = tableStateKey<AgentApprovalPending | null>(
+  "agent-approval-pending"
+);
 
 /**
  * Feature-state key for how far a running capability has got.
@@ -24,7 +25,7 @@ export const AGENT_APPROVAL_STATE =
  *
  * @public
  */
-export const AGENT_PROGRESS_STATE = featureStateKey<AgentProgress | null>(
+export const AGENT_PROGRESS_STATE = tableStateKey<AgentProgress | null>(
   "agent-progress"
 );
 
@@ -46,7 +47,7 @@ export interface AgentAlwaysAllowState {
 
 /** Feature-state key for the remembered "don't ask again" set. @public */
 export const AGENT_ALWAYS_ALLOW_STATE =
-  featureStateKey<AgentAlwaysAllowState | null>("agent-always-allow");
+  tableStateKey<AgentAlwaysAllowState | null>("agent-always-allow");
 
 /**
  * The live view and filter data the manifest does not carry.
@@ -63,7 +64,7 @@ export interface AgentViewState {
 }
 
 /** Feature-state key for that reader. @public */
-export const AGENT_VIEW_STATE = featureStateKey<AgentViewState | null>(
+export const AGENT_VIEW_STATE = tableStateKey<AgentViewState | null>(
   "agent-view-state"
 );
 

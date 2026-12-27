@@ -11,7 +11,7 @@
  */
 import type { CssProperties } from "../contracts/cssProperties";
 import type { RowCallback } from "../contracts/rowCallback";
-import { featureStateKey } from "../features/featureKeys";
+import { tableStateKey } from "../features/featureKeys";
 import type { TableRuntimeView } from "../features/tableRuntime";
 import type {
   RowDropPosition,
@@ -338,4 +338,4 @@ export interface RowReorderState<
  * @public
  */
 export const ROW_REORDER =
-  featureStateKey<RowReorderState<unknown>>("row-reorder");
+  tableStateKey<RowReorderState<unknown>>("row-reorder");

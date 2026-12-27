@@ -5,7 +5,7 @@
  * table sees `undefined` and keeps search/sort/page only. Every binding reads
  * the same id.
  */
-import { featureStateKey } from "../features/featureKeys";
+import { tableStateKey } from "../features/featureKeys";
 import type { FilterEngine } from "./filterEngine";
 
 /**
@@ -13,4 +13,4 @@ import type { FilterEngine } from "./filterEngine";
  *
  * @public
  */
-export const FILTER_ENGINE = featureStateKey<FilterEngine>("filter-engine");
+export const FILTER_ENGINE = tableStateKey<FilterEngine>("filter-engine");
