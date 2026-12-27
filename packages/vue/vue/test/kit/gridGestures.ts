@@ -9,6 +9,7 @@ import {
   find,
   type MountedTable,
   mountTable,
+  part,
   settle,
   type VueKitTable,
 } from "./harness";
@@ -155,6 +156,46 @@ export function gridGestureTests(
           value: "Ada",
         }),
       ]);
+    });
+
+    it("draws only the rows the focus moves between", async () => {
+      const drawn: string[] = [];
+      const table = await mountTable(kit, {
+        data: ["a", "b", "c", "d", "e"].map((id) => ({ id, name: id })),
+        columns: [
+          {
+            key: "name",
+            cell: ({ row }: { row: Row }) => {
+              drawn.push(row.id);
+              return row.name;
+            },
+          },
+        ],
+        features: [kit.cellNavigation<Row>({ onFill: vi.fn() })],
+      });
+      cleanup.push(table.unmount);
+      const first = cell(table, "0:0");
+      first.focus();
+      await settle();
+      drawn.length = 0;
+      await press(first, "ArrowDown", {});
+      expect(document.activeElement).toBe(cell(table, "1:0"));
+      expect(new Set(drawn)).toEqual(new Set(["a", "b"]));
+    });
+
+    it("moves the fill handle with the selection", async () => {
+      const table = await mount();
+      const holder = () =>
+        find(table.root, part("fill-handle"))
+          .closest("[data-grid-cell]")
+          ?.getAttribute("data-grid-cell");
+      const first = cell(table, "0:0");
+      first.focus();
+      await press(first, "ArrowDown", { shiftKey: true });
+      expect(holder()).toBe("1:0");
+      await press(cell(table, "1:0"), "ArrowRight", { shiftKey: true });
+      expect(holder()).toBe("1:1");
+      expect(table.root.querySelectorAll(part("fill-handle"))).toHaveLength(1);
     });
   });
 }

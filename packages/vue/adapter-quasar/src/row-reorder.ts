@@ -19,7 +19,7 @@ const REORDER_DRAW = /* @__PURE__ */ slotRender(
   (props) =>
     RowReorderChrome({
       ...props,
-      classNames: useDataTableClassNames().value,
+      classNames: { ...useDataTableClassNames().value },
       slots: quasarReorderSlots,
     })
 );
