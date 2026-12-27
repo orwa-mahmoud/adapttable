@@ -437,6 +437,7 @@ export function createDesktopTable<TExtra>(
       bodyCells,
       labels,
       selected,
+      partlySelected,
       expanded,
       showActions,
       showReorder,
@@ -577,6 +578,7 @@ export function createDesktopTable<TExtra>(
                 props={{
                   "aria-label": labels.selectRow,
                   checked: selected,
+                  indeterminate: partlySelected,
                   onCheckedChange: () => onToggleSelect(id),
                 }}
               />

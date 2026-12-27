@@ -249,6 +249,7 @@ function CardItemBase<TRow>(props: Readonly<CardItemProps<TRow>>) {
     style,
     isCellFlashing,
     selected,
+    partlySelected,
     expanded,
     onToggleSelect,
     onToggleExpand,
@@ -329,6 +330,7 @@ function CardItemBase<TRow>(props: Readonly<CardItemProps<TRow>>) {
                 <Checkbox
                   style={SELECT_TARGET}
                   checked={selected}
+                  indeterminate={partlySelected}
                   aria-label={labels.selectRow}
                   onChange={() => onToggleSelect(id)}
                 />

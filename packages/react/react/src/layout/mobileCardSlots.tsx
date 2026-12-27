@@ -77,6 +77,8 @@ export interface MobileCardBodyProps<TRow> {
   readonly flashSignature: string;
   readonly isCellFlashing?: (rowId: string, columnKey: string) => boolean;
   readonly selected: boolean;
+  /** Whether only some of a tree row's branch is selected. */
+  readonly partlySelected?: boolean;
   readonly expanded: boolean;
   /** Present only when selection is enabled. */
   readonly onToggleSelect?: (id: string) => void;
@@ -126,6 +128,7 @@ const COMPARED_BODY_PROPS: readonly (keyof MobileCardBodyProps<unknown>)[] = [
   "styleSignature",
   "flashSignature",
   "selected",
+  "partlySelected",
   "expanded",
   "onToggleSelect",
   "onToggleExpand",
@@ -443,6 +446,7 @@ export function mobileCardSlots<TRow>(
         flashSignature: rowFlashSignature(isCellFlashing, id, columns),
         isCellFlashing,
         selected,
+        partlySelected: only(selection?.isPartlySelected)?.(id),
         expanded,
         onToggleSelect: only(selection?.toggle),
         onToggleExpand: only(expansion?.toggle),

@@ -149,6 +149,8 @@ export interface TreeState<TRow = unknown> {
   readonly expansion: TreeExpansionState;
   /** Which column carries the chevron and the indent. */
   readonly columnKey?: string;
+  /** Whether ticking a row ticks everything under it. */
+  readonly selectDescendants?: boolean;
 }
 
 /** The tree, published by the tree stage. */
