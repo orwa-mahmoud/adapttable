@@ -35,6 +35,7 @@ import {
 
 import { HlmButton, HlmInput, HlmSeparator } from "../helm/controls";
 import { HlmPopover, HlmPopoverLabel } from "../helm/popover";
+import { provideTablePanels } from "../helm/tableOverlays";
 import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
 
 /**
@@ -64,6 +65,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
       }
     }
   `,
+  providers: [provideTablePanels()],
   template: `
     @let l = props().labels;
     <div

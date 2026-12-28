@@ -13,6 +13,7 @@ import {
   AdaptAutoFilterForm,
   ɵHlmButton as HlmButton,
   ɵHlmPopoverLabel as HlmPopoverLabel,
+  ɵprovideTablePanels as provideTablePanels,
 } from "@adapttable/spartan";
 import {
   afterEveryRender,
@@ -37,6 +38,7 @@ import {
  * @internal
  */
 @Component({
+  providers: [provideTablePanels()],
   selector: "adapt-header-filter-trigger",
   imports: [
     AdaptComposingKeys,

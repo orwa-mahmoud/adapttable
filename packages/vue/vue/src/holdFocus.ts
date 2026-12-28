@@ -337,6 +337,9 @@ export function rememberRowAction(): () => void {
   };
 }
 
+/** A button that opens a menu or a dialog, whatever feature drew it. */
+const OPENER = "[aria-haspopup]";
+
 /**
  * Remember the row that has the focus while the app's own data is drawn: on a
  * control of it, in its open editor or detail, or in the menu one of its
@@ -350,7 +353,10 @@ export function rememberHeldRow(table: Element): () => void {
   const { body } = table.ownerDocument;
   const active = focusedElement(table.ownerDocument);
   if (!active || active === body) return () => undefined;
-  const held = table.contains(active) ? active : actionControl();
+  // A menu may be drawn outside the row; the row then holds its open button.
+  const held = table.contains(active)
+    ? active
+    : table.querySelector(`${ROW} ${OPENER}[aria-expanded="true"]`);
   // The place of a focused cell is the grid's own to fill.
   if (!held?.closest(BODY_ENTRY) || held.matches("td,th"))
     return () => undefined;
@@ -371,7 +377,7 @@ export function rememberHeldRow(table: Element): () => void {
     pressed,
     row,
     `${cell} ${name ? part(name) : held.localName}`,
-    [...(cell ? [`${cell} :is(${ANY})`, cell] : []), MENU, ANY]
+    [...(cell ? [`${cell} :is(${ANY})`, cell] : []), OPENER, ANY]
   );
   const goOn = (): boolean => entry.isConnected || !isLost(held) || next();
   return () => {

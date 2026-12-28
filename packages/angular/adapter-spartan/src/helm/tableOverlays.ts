@@ -43,7 +43,15 @@ function ofTable<TArgs extends unknown[]>(
   };
 }
 
-/** Panels that close as the table leaves the page with its view kept. */
-export function provideTableOverlays(): Provider[] {
-  return [ofTable(BrnOverlayService), ofTable(BrnDialogService)];
+/**
+ * For a component that opens a popover: the panel closes as the table leaves
+ * the page with its view kept. A table that opens none loads none of it.
+ */
+export function provideTablePanels(): Provider {
+  return ofTable(BrnOverlayService);
+}
+
+/** The same for a component that opens a dialog. */
+export function provideTableDialogs(): Provider {
+  return ofTable(BrnDialogService);
 }

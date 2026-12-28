@@ -38,6 +38,7 @@ import {
   HlmSeparator,
 } from "../helm/controls";
 import { HlmPopover, HlmPopoverLabel } from "../helm/popover";
+import { provideTablePanels } from "../helm/tableOverlays";
 import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
 
 /** The menu's props, with the row type erased as every slot erases it. */
@@ -309,6 +310,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
     AdaptColumnMenuEdgeRow,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTablePanels()],
   template: `
     @let p = props();
     <div

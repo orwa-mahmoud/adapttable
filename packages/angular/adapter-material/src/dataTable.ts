@@ -14,7 +14,6 @@ import {
   provideAdaptTableState,
 } from "@adapttable/angular/adapter";
 import { Directionality } from "@angular/cdk/bidi";
-import { Dialog } from "@angular/cdk/dialog";
 import {
   FullscreenOverlayContainer,
   OverlayContainer,
@@ -28,7 +27,6 @@ import {
   type Type,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
-import { MatDialog } from "@angular/material/dialog";
 
 import { AdaptDesktopTable } from "./components/desktopTable";
 import { AdaptErrorState } from "./components/errorState";
@@ -73,9 +71,6 @@ export type {
       useFactory: () =>
         closeWithTable(inject(OverlayKeyboardDispatcher, { skipSelf: true })),
     },
-    // Dialogs open through the two services above, as the table has them.
-    Dialog,
-    MatDialog,
     provideAdaptTableState(),
   ],
 })

@@ -16,6 +16,7 @@ import {
   ɵHlmNativeOption as HlmNativeOption,
   ɵHlmNativeSelect as HlmNativeSelect,
   ɵHlmPopoverLabel as HlmPopoverLabel,
+  ɵprovideTablePanels as provideTablePanels,
 } from "@adapttable/spartan";
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { BrnCheckbox } from "@spartan-ng/brain/checkbox";
@@ -101,6 +102,7 @@ class AdaptHeaderFilterRange {
 
 /** A compact multi-select menu in a header cell. */
 @Component({
+  providers: [provideTablePanels()],
   imports: [
     HlmButton,
     HlmCheckbox,
