@@ -3,6 +3,7 @@ import {
   injectPrefersReducedMotion,
   type TableAssistantAvatars,
   type TableAssistantNode,
+  injectElementId,
 } from "@adapttable/angular";
 import { type TableLabels } from "@adapttable/core";
 import {
@@ -42,7 +43,6 @@ import {
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
-import { injectElementId } from "../hooks/elementId";
 import { AdaptIcon } from "../icon";
 import {
   AdaptAssistantContent,

@@ -1,3 +1,4 @@
+import { reusesServerRender } from "@adapttable/angular";
 import {
   afterNextRender,
   inject,
@@ -6,7 +7,6 @@ import {
   signal,
 } from "@angular/core";
 
-import { reusesServerRender } from "./mediaQuery";
 import { onBrowser } from "./platform";
 
 /**

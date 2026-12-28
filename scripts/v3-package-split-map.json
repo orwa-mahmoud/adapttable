@@ -57694,7 +57694,7 @@
       "export": "UseCommandPaletteOptions",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
-      "class": "neutral-operation",
+      "class": "react-chrome",
       "proposedImport": "@adapttable/react/adapter",
       "behavior": ""
     },
@@ -58022,7 +58022,7 @@
       "export": "UseShortcutsOptions",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
-      "class": "neutral-operation",
+      "class": "react-chrome",
       "proposedImport": "@adapttable/react/adapter",
       "behavior": ""
     },

@@ -1,11 +1,11 @@
 /**
  * One row's actions: a strip of buttons, or a menu behind a "more" button.
  */
+import { injectElementId } from "@adapttable/angular";
 import type { RowAction } from "@adapttable/angular";
 import {
   AdaptActionIcon,
   AdaptRowActionsHost,
-  injectElementId,
   runRowAction,
 } from "@adapttable/angular/adapter";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";

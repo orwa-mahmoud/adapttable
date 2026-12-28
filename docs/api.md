@@ -4310,7 +4310,8 @@ the library's `OverlayList` so the overlays a table opened close with its page, 
 `menuDisclosure(elements, injector)`, the open state (`MenuDisclosure`) of a toolbar
 menu over its `MenuElements`; `injectHydrated()` and `injectDrawn()`, signals for
 the browser's first drawing after a server's and for a component that is in the
-page; and `injectElementId(kind)`, an id that is the same on both.
+page. The main entry has `injectElementId(kind)`, an id that is the same on both,
+and `nextElementId(kind)`, the next one where nothing can be injected.
 
 `AdaptAutoFilterFormModel` builds field plans. `AdaptTextFilterFieldModel`,
 `AdaptRangeFilterFieldModel`, `AdaptSelectFilterFieldModel`,

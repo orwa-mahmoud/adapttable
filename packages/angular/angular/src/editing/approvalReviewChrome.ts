@@ -2,6 +2,7 @@
  * The shared approval review body. Core owns the review model; this Chrome
  * owns its structure and every control is supplied by the kit.
  */
+import { injectElementId } from "@adapttable/angular";
 import {
   type ApprovalReview,
   type ApprovalReviewItem,
@@ -28,7 +29,6 @@ import {
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
-import { injectElementId } from "../hooks/elementId";
 
 const APPROVAL_GROUPS = [ASSISTANT_LABELS] as const;
 

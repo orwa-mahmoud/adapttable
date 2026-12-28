@@ -122,7 +122,9 @@ export function serverGroupsTests(
         }
         render(<Loading />);
         expect(
-          warn.mock.calls.flat().filter((said) => /groupBy/u.test(String(said)))
+          warn.mock.calls
+            .flat()
+            .filter((said) => String(said).includes("groupBy"))
         ).toEqual([]);
         warn.mockRestore();
       });

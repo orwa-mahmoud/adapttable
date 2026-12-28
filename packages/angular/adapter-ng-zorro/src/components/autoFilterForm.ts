@@ -3,6 +3,7 @@
  * field with its operator, a yes/no select, a select, a group of checkboxes,
  * a checklist, or an operator-first number or date range.
  */
+import { injectElementId } from "@adapttable/angular";
 import {
   AdaptAttrs,
   AdaptAutoFilterFormModel,
@@ -16,7 +17,6 @@ import {
   AdaptSelectFilterFieldModel,
   AdaptTextFilterFieldModel,
   type FilterWidget,
-  injectElementId,
 } from "@adapttable/angular/adapter";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {

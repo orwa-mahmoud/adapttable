@@ -1,12 +1,12 @@
 /**
  * The filters form both overlays hold, and the slide-in filters drawer.
  */
+import { injectElementId } from "@adapttable/angular";
 import {
   AdaptComposingKeys,
   AdaptFilterTreeChrome,
   type FilterOverlaySlotProps,
   type FiltersFormSlotProps,
-  injectElementId,
 } from "@adapttable/angular/adapter";
 import { NgTemplateOutlet } from "@angular/common";
 import {

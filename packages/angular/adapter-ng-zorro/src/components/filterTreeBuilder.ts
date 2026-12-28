@@ -1,4 +1,5 @@
 /** The filter tree's NG-ZORRO selects, inputs, buttons and disclosure. */
+import { injectElementId } from "@adapttable/angular";
 import {
   AdaptAttrs,
   type AngularFilterTreeDisclosureProps,
@@ -6,7 +7,6 @@ import {
   type FilterTreeInputProps,
   type FilterTreeSelectProps,
   type FilterTreeSlots,
-  injectElementId,
 } from "@adapttable/angular/adapter";
 import { NgTemplateOutlet } from "@angular/common";
 import {

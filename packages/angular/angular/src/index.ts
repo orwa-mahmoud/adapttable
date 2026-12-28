@@ -213,6 +213,7 @@ export {
   injectGroupPaging,
 } from "./grouping/groupPaging";
 export { injectIsMobile, type IsMobileOptions } from "./hooks/isMobile";
+export { injectElementId, nextElementId } from "./hooks/elementId";
 export { injectMediaQuery, reusesServerRender } from "./hooks/mediaQuery";
 export {
   ADAPTTABLE_KIT_MOTION_OFF,

@@ -1,4 +1,4 @@
-import { type Attrs, fromStore } from "@adapttable/angular";
+import { type Attrs, fromStore, injectElementId } from "@adapttable/angular";
 import {
   createColumnRenameEditor,
   focusedControl,
@@ -13,8 +13,6 @@ import {
   Injector,
   type Signal,
 } from "@angular/core";
-
-import { injectElementId } from "../hooks/elementId";
 
 /**
  * Options for {@link injectColumnRenameEditor}.

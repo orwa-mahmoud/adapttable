@@ -5,7 +5,7 @@
  * closes. The kit draws the frame, each tab and the close control. The
  * header, the strip and the body stay here so every kit shares them.
  */
-import { ADAPTTABLE_VIEW_BODY } from "@adapttable/angular";
+import { ADAPTTABLE_VIEW_BODY, injectElementId } from "@adapttable/angular";
 import type { SidePanelPanel } from "@adapttable/angular/features";
 import { type TableLabels } from "@adapttable/core";
 import {
@@ -30,7 +30,6 @@ import {
 
 import { AdaptAttrs } from "../attrs";
 import { AdaptControl } from "../control";
-import { injectElementId } from "../hooks/elementId";
 
 /**
  * The kit's controls for {@link AdaptSidePanelChrome}. Each is a standalone

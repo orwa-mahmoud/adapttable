@@ -178,7 +178,7 @@ bring:
 - `injectHydrated()` stays `false` on a server and in the draw that hydrates its
   page. Open a dialog behind it, because a server's markup has no place for a
   library's layer. `injectDrawn()` turns `true` once the component is in the page
-- `injectElementId(kind)` returns an id that is one of its kind on the page and the
+- `injectElementId(kind)`, from `@adapttable/angular`, returns an id that is one of its kind on the page and the
   same on the server and in the browser that hydrates it
 - `placeBeside(panel, trigger, dir, options)` puts a `position: fixed` panel under
   its trigger, or above it where the window has more room. `PlaceBesideOptions`

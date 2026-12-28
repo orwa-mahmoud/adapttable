@@ -24139,7 +24139,8 @@ the library's `OverlayList` so the overlays a table opened close with its page, 
 `menuDisclosure(elements, injector)`, the open state (`MenuDisclosure`) of a toolbar
 menu over its `MenuElements`; `injectHydrated()` and `injectDrawn()`, signals for
 the browser's first drawing after a server's and for a component that is in the
-page; and `injectElementId(kind)`, an id that is the same on both.
+page. The main entry has `injectElementId(kind)`, an id that is the same on both,
+and `nextElementId(kind)`, the next one where nothing can be injected.
 
 `AdaptAutoFilterFormModel` builds field plans. `AdaptTextFilterFieldModel`,
 `AdaptRangeFilterFieldModel`, `AdaptSelectFilterFieldModel`,
@@ -32065,7 +32066,7 @@ bring:
 - `injectHydrated()` stays `false` on a server and in the draw that hydrates its
   page. Open a dialog behind it, because a server's markup has no place for a
   library's layer. `injectDrawn()` turns `true` once the component is in the page
-- `injectElementId(kind)` returns an id that is one of its kind on the page and the
+- `injectElementId(kind)`, from `@adapttable/angular`, returns an id that is one of its kind on the page and the
   same on the server and in the browser that hydrates it
 - `placeBeside(panel, trigger, dir, options)` puts a `position: fixed` panel under
   its trigger, or above it where the window has more room. `PlaceBesideOptions`

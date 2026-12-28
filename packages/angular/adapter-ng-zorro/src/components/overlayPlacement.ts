@@ -1,5 +1,6 @@
 /** NG-ZORRO portal ownership and scoped dismissal. Positioning belongs to the kit. */
-import { injectElementId, isComposingKey } from "@adapttable/angular/adapter";
+import { injectElementId } from "@adapttable/angular";
+import { isComposingKey } from "@adapttable/angular/adapter";
 import { FlexibleConnectedPositionStrategy } from "@angular/cdk/overlay";
 import { DOCUMENT } from "@angular/common";
 import {

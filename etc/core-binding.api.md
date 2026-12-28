@@ -7958,6 +7958,9 @@ export interface HighlightStoreOptions {
 // @internal
 export function holdFocusThroughMove(held: HTMLElement, root: HTMLElement): () => void;
 
+// @internal
+export function holdOpeningFocus(field: HTMLElement): () => void;
+
 // @public
 export type HtmlGroupedHeaderCell = {
     readonly kind: "group";

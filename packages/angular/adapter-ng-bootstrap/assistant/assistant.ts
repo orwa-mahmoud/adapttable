@@ -1,4 +1,5 @@
 /** Native HTML is this kit: buttons, textarea, disclosure and dialog. */
+import { injectElementId } from "@adapttable/angular";
 import type { TableAssistantProps } from "@adapttable/angular";
 import {
   accentTableAssistantProps,
@@ -10,7 +11,6 @@ import {
   assistantSelectValue,
   assistantTextareaValue,
   createAdapterTableAssistantFeature,
-  injectElementId,
   tableAssistantButtonInlineStyle,
   type TableAssistantButtonProps,
   type TableAssistantComposerProps,

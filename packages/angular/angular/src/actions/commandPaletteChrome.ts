@@ -4,7 +4,7 @@
  * Focus, the Tab trap and the highlighted option live here. The kit draws
  * the input, each row and the empty line.
  */
-import { fromStore } from "@adapttable/angular";
+import { fromStore, injectElementId } from "@adapttable/angular";
 import {
   type Command,
   type Direction,
@@ -44,7 +44,6 @@ import { AdaptAttrs } from "../attrs";
 import { AdaptControl } from "../control";
 import { AdaptComposingKeys } from "../focus/composingKeys";
 import { type FocusOrigin, focusOrigin, returnFocus } from "../focus/focusNear";
-import { injectElementId } from "../hooks/elementId";
 import { onBrowser } from "../hooks/platform";
 
 const ACTION_GROUPS = [ACTION_LABELS] as const;

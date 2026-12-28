@@ -1,6 +1,7 @@
 /**
  * The command palette and its toolbar button, drawn with native controls.
  */
+import { injectElementId } from "@adapttable/angular";
 import {
   AdaptBootstrapCommandInput,
   AdaptBootstrapCommandItem,
@@ -10,7 +11,6 @@ import {
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
   injectCommandPalette,
-  injectElementId,
 } from "@adapttable/angular/adapter";
 import { ɵbootstrapModal as bootstrapModal } from "@adapttable/ng-bootstrap";
 import { NgTemplateOutlet } from "@angular/common";

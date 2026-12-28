@@ -11,8 +11,10 @@ const PAGE = new Map<string, number>();
  * @param kind - What the id starts with.
  * @param given - How many of each kind there are.
  * @returns The id.
+ *
+ * @internal
  */
-export function nextId(kind: string, given = PAGE): string {
+export function nextElementId(kind: string, given = PAGE): string {
   const count = (given.get(kind) ?? 0) + 1;
   given.set(kind, count);
   return `${kind}-${String(count)}`;
@@ -26,7 +28,7 @@ class ElementIds {
     : new Map<string, number>();
 
   next(kind: string): string {
-    return nextId(kind, this.given);
+    return nextElementId(kind, this.given);
   }
 }
 

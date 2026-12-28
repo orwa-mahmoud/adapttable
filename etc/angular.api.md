@@ -1688,6 +1688,9 @@ export function injectEditHistory<TRow>(options: MaybeSignal<TableEditHistoryPro
 export function injectEditValidation<TRow>(options?: EditValidationInjectOptions<TRow>): Signal<EditValidationState<TRow>>;
 
 // @public
+export function injectElementId(kind: string, injector?: Injector): string;
+
+// @public
 export function injectExportCsv<TRow>(options: ExportCsvHandlerOptions<TRow>): Signal<ExportHandlerState>;
 
 // @public
@@ -2010,6 +2013,9 @@ export { NestedTableDefaults }
 export type NestedTableFor<TRow> = (row: TRow) => NestedTable<TRow> | undefined;
 
 export { NestedTableParent }
+
+// @internal
+export function nextElementId(kind: string, given?: Map<string, number>): string;
 
 export { NumberOp }
 

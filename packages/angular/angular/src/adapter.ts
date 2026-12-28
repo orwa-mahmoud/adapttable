@@ -343,7 +343,6 @@ export {
   type TableGrouping,
 } from "./grouping/tableGrouping";
 export { injectDrawn, injectHydrated } from "./hooks/drawn";
-export { injectElementId } from "./hooks/elementId";
 export { AdaptIcon } from "./icon";
 export {
   closeWithTable,

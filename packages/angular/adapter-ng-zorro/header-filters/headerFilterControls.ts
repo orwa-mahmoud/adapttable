@@ -2,13 +2,13 @@
  * The controls of a compact header filter: search, select, one bound of a
  * range, and a multiple choice.
  */
+import { injectElementId } from "@adapttable/angular";
 import {
   type FilterHeaderMultiProps,
   type FilterHeaderRangeProps,
   type FilterHeaderSearchProps,
   type FilterHeaderSelectProps,
   type FilterHeaderSlots,
-  injectElementId,
 } from "@adapttable/angular/adapter";
 import { AdaptOverlayOrigin, OVERLAY_Z } from "@adapttable/ng-zorro";
 import {

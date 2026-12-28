@@ -4,6 +4,8 @@ import {
   injectFilterOptions,
   rangeFilterFor,
   textFilterFor,
+  injectElementId,
+  nextElementId,
 } from "@adapttable/angular";
 import {
   defaultFilterRegistry,
@@ -39,14 +41,13 @@ import {
 
 import { resolveRenderer } from "../cell";
 import { isComponentType } from "../componentType";
-import { injectElementId, nextId } from "../hooks/elementId";
 
 /** What the ids of the filter fields start with. */
 const FIELD_ID = "adapttable-filter";
 
 /** Allocate a caption ID shared by adapter-native filter controls. @public */
 export function createFilterFieldId(): string {
-  return nextId(FIELD_ID);
+  return nextElementId(FIELD_ID);
 }
 /** Shared OptionsField signals; adapters supply native templates and controls. @public */
 @Directive({})
