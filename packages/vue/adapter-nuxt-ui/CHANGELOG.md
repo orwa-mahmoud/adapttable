@@ -1,5 +1,12 @@
 # @adapttable/nuxt-ui
 
+## 1.0.1
+
+### Patch Changes
+
+- Updated dependencies [dccb9e3]
+  - @adapttable/vue@1.0.1
+
 ## 1.0.0
 
 ### Major Changes

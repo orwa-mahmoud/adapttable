@@ -1,6 +1,6 @@
 {
   "name": "@adapttable/ai-vue",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Optional Vue bindings for AdaptTable AI agents, assistants and speech input — the agent acts through the table's own capabilities, with approval before writes.",
   "keywords": [
     "vue",
@@ -41,7 +41,7 @@
   },
   "dependencies": {
     "@adapttable/ai": "0.11.2",
-    "@adapttable/vue": "1.0.0"
+    "@adapttable/vue": "1.0.1"
   },
   "scripts": {
     "build": "tsdown",
@@ -59,7 +59,7 @@
   },
   "devDependencies": {
     "vue": "^3.5.43",
-    "@adapttable/vue-unstyled": "1.0.0"
+    "@adapttable/vue-unstyled": "1.0.1"
   },
   "author": "Orwa Mahmoud",
   "repository": {
