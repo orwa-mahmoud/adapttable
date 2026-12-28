@@ -8,6 +8,7 @@ import { defineComponent, h, shallowRef, useId } from "vue";
 
 import { bvnButton } from "../controls/button";
 import { menuElement } from "../controls/menuKeyboard";
+import { MENU_BOUNDARY } from "../overlays/menuBoundary";
 
 interface HideRequest {
   readonly trigger?: string | null;
@@ -72,7 +73,7 @@ export const BvnRowMoveMenu = defineComponent(
             unmountLazy: true,
             // Fixed, so the scroll box that holds the row never clips the menu.
             strategy: "fixed",
-            boundary: "viewport",
+            boundary: MENU_BOUNDARY,
             disabled: props.items.every((item) => item.disabled),
             toggleAttrs: { "data-adapttable-part": "row-move-menu-trigger" },
           },

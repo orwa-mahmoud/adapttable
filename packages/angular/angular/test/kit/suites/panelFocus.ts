@@ -253,6 +253,34 @@ export function panelFocusTests(
         });
       });
 
+      it("keeps the filters open while a value is typed, composed or given a palette", async () => {
+        const press = await mount([filters([...FILTERS]), commandPalette()]);
+        expect(all("command-palette-button")).toHaveLength(0);
+        const button = all("filters-button")[0]!;
+        await press(button);
+        await vi.waitFor(() => {
+          expect(all("filter-input")).toHaveLength(1);
+        });
+        const field = all("filter-input")[0]!;
+        field.focus();
+        walk("a");
+        // An input method's Escape gives up a word, not the panel.
+        focused().dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "Escape",
+            isComposing: true,
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+        await new Promise((resolve) => setTimeout(resolve));
+        expect(all("filter-input")).toEqual([field]);
+        await visit("k", "command-input");
+        await vi.waitFor(() => {
+          expect(focused()).not.toBe(document.body);
+        });
+      });
+
       it("goes back to the panel the command palette was opened over, or to its button", async () => {
         const press = await mount([
           columnMenu(),

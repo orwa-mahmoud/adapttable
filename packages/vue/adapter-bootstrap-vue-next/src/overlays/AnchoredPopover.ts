@@ -8,6 +8,8 @@ import {
   watchEffect,
 } from "vue";
 
+import { MENU_BOUNDARY } from "./menuBoundary";
+
 const containerKeys = new WeakMap<Element, number>();
 let nextContainerKey = 0;
 /** A stable key per container, so a moved container remounts the popup there. */
@@ -69,7 +71,7 @@ export const BvnAnchoredPopover = defineComponent(
               // view; the table closes it.
               noHide: true,
               strategy: "fixed",
-              boundary: "viewport",
+              boundary: MENU_BOUNDARY,
               teleportTo:
                 props.container ?? props.anchor?.ownerDocument.body ?? "body",
               bodyClass: "p-0",
