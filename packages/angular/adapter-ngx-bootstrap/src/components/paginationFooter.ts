@@ -42,13 +42,13 @@ export class AdaptPaginationPage {
   /** The page the table shows. */
   readonly page = input.required<number>({ alias: "adaptPage" });
   /** How many pages there are. */
-  readonly pages = input.required<number>({ alias: "adaptPageOf" });
+  readonly adaptPageOf = input.required<number>();
 
   constructor() {
     const pager = inject(PaginationComponent);
     effect(() => {
       const page = this.page();
-      this.pages();
+      this.adaptPageOf();
       untracked(() => {
         pager.writeValue(page);
       });

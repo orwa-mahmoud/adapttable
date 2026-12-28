@@ -19,7 +19,7 @@ and use it, or open a live starter in
 [StackBlitz (Mantine)](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/mantine)
 — or [any other kit](#try-it-in-stackblitz).
 
-A plain adapter `DataTable` is 45–51 KiB min+gzip (packed fixtures measured
+A plain adapter `DataTable` is 46–52 KiB min+gzip (packed fixtures measured
 2026-12-26 with React and the kit external). See the method and the rest of
 the grid in the [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable).
 
