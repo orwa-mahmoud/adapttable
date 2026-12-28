@@ -706,6 +706,7 @@ export interface ClipboardRangeOptions<TRow> {
     columns: readonly ColumnMetadata<TRow>[];
     firstRowIndex?: number;
     headers?: boolean;
+    isCoveredCell?: (cell: GridCell) => boolean;
     range: CellRange;
     rows: readonly TRow[];
 }
@@ -3027,6 +3028,7 @@ export interface PaginatedResponse<TRow> {
 // @public
 export interface PaginationInfo {
     fromIndex: number;
+    pagesInAll?: number;
     safePage: number;
     toIndex: number;
     totalPages: number;
@@ -4402,6 +4404,7 @@ export interface TableEngineReader<TRow = unknown> {
 // @public
 export interface TableErrorState {
     error: Error;
+    keepsRows?: boolean;
     retry?: () => void;
     retrying: boolean;
 }
@@ -4816,6 +4819,7 @@ export interface TableLabels {
     viewModeCards?: string;
     viewModeTable?: string;
     viewName?: string;
+    viewNameTaken?: string;
 }
 
 // @public

@@ -18,7 +18,7 @@
  * closing the menu has to put focus back, and the container is not where
  * focus was.
  */
-import { TABLE_ROOT } from "../layout/ownElements";
+import { TABLE_ROOT } from "../utils/ownElements";
 import type { ContextMenuTarget } from "./contextMenuModel";
 
 export type { ContextMenuTarget };

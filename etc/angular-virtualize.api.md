@@ -106,6 +106,7 @@ export interface KeyedVirtualizationOptions {
     readonly gap?: Signal<number> | number;
     readonly getScrollElement?: () => Element | null;
     readonly indexAttribute?: Signal<string> | string;
+    readonly initialViewport?: number;
     readonly injector?: Injector;
     readonly itemCount?: Signal<number | undefined>;
     readonly keys: Signal<readonly string[]>;
@@ -122,6 +123,7 @@ interface KeyedVirtualizationOptions_2 {
     readonly gap?: Signal<number> | number;
     readonly getScrollElement?: () => Element | null;
     readonly indexAttribute?: Signal<string> | string;
+    readonly initialViewport?: number;
     readonly injector?: Injector;
     readonly itemCount?: Signal<number | undefined>;
     readonly keys: Signal<readonly string[]>;
@@ -144,6 +146,7 @@ export interface TableVirtualizationOptions<TRow> {
     readonly expandable?: Signal<boolean> | boolean;
     readonly gap?: Signal<number> | number;
     readonly getScrollElement?: () => Element | null;
+    readonly initialViewport?: number;
     readonly injector?: Injector;
     readonly onEndReached?: () => void;
     readonly overscan?: Signal<number> | number;
@@ -159,6 +162,7 @@ interface TableVirtualizationOptions_2<TRow> {
     readonly expandable?: Signal<boolean> | boolean;
     readonly gap?: Signal<number> | number;
     readonly getScrollElement?: () => Element | null;
+    readonly initialViewport?: number;
     readonly injector?: Injector;
     readonly onEndReached?: () => void;
     readonly overscan?: Signal<number> | number;

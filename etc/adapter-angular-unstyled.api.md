@@ -69,6 +69,8 @@ import { isDraftChecked } from '@adapttable/angular/adapter';
 import { isMultiSelectEditor } from '@adapttable/angular/adapter';
 import { isSelectEditor } from '@adapttable/angular/adapter';
 import { LabeledEditableCellEditorCtrl } from '@adapttable/angular/adapter';
+import { MenuElements } from '@adapttable/angular/adapter';
+import { MenuDisclosure as MenuPopover } from '@adapttable/angular/adapter';
 import { multiDraftFromSelect } from '@adapttable/angular/adapter';
 import { MultiSelectEditorSlots } from '@adapttable/angular/adapter';
 import { OnDestroy } from '@angular/core';
@@ -623,6 +625,7 @@ export class AdaptPaginationFooter {
     readonly labels: InputSignal<TableLabels_2 | undefined>;
     // (undocumented)
     protected readonly nextIcon: Signal<IconDescriptor>;
+    protected readonly pagesInAll: Signal<number>;
     readonly pagination: InputSignal<PaginationControl>;
     protected readonly previousIcon: Signal<IconDescriptor>;
     // (undocumented)
@@ -1004,19 +1007,10 @@ export { FiltersMode }
 
 export { FiltersView }
 
-// @public
-export interface MenuPopover {
-    readonly close: () => void;
-    readonly open: Signal<boolean>;
-    readonly toggle: () => void;
-}
+export { MenuPopover }
 
 // @public
-export function menuPopover(elements: {
-    readonly root: () => HTMLElement | undefined;
-    readonly trigger: () => HTMLElement | undefined;
-    readonly panel: () => HTMLElement | undefined;
-}, injector: Injector): MenuPopover;
+export function menuPopover(elements: MenuElements, injector: Injector): MenuPopover;
 
 // @public
 export const multiSelectFilterWidget: FilterWidget;

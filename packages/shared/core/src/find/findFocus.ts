@@ -6,9 +6,9 @@
  * letter belongs to the find box. Rows arriving move nothing, since nobody
  * walked.
  */
-import { focusedElement } from "../a11y/focusedElement";
 import { type CellRange, singleCellRange } from "../focus/cellRange";
 import { type GridCell, sameGridCell } from "../focus/gridFocus";
+import { focusedElement } from "../utils/focusedElement";
 import type { FindInTableState } from "./findBarContract";
 
 /**

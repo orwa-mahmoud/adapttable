@@ -1,4 +1,4 @@
-import { focusedElement } from "../a11y/focusedElement";
+import { focusedElement } from "../utils/focusedElement";
 
 const pendingRoots = /* @__PURE__ */ new WeakSet<Element>();
 

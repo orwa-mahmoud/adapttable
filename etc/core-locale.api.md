@@ -389,6 +389,7 @@ export interface TableLabels {
     viewModeCards?: string;
     viewModeTable?: string;
     viewName?: string;
+    viewNameTaken?: string;
 }
 
 // (No @packageDocumentation comment for this package)

@@ -23,8 +23,8 @@
  * element containing all of them, with the target read back out of the DOM.
  */
 import type { ContextMenuItemsFactory } from "../features/currentHost";
-import { TABLE_ROOT } from "../layout/ownElements";
 import { isFromPopup } from "../overlays/popupEvent";
+import { TABLE_ROOT } from "../utils/ownElements";
 import type { ContextMenuTarget } from "./contextMenuModel";
 import {
   resolveContextTarget,

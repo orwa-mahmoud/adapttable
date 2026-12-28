@@ -9,7 +9,11 @@ import { computed, type Signal, untracked } from "@angular/core";
 
 import type { RowSelection } from "./selection";
 
-/** The tree a selection reads. */
+/**
+ * The tree a selection reads.
+ *
+ * @public
+ */
 export interface SelectionTree<TRow> {
   /** The rows the tree shows. */
   readonly entries: readonly TreeEntry<TRow>[];

@@ -3,7 +3,7 @@
  * out and put back in, and the browser gives up the focus of whatever is taken
  * out: an open editor, a checkbox, a button.
  */
-import { focusedElement } from "./focusedElement";
+import { focusedElement } from "../utils/focusedElement";
 
 /** The part of a text field that is selected; other controls have none. */
 function selectionOf(held: HTMLElement): readonly [number, number] | undefined {

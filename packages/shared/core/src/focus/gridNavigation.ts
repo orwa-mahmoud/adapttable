@@ -4,17 +4,17 @@
  * Range, clipboard, fill and history are not imported here. A binding that
  * wants them composes those handlers through {@link createGridFocusController}.
  */
-import { focusedElement } from "../a11y/focusedElement";
 import { isTextEntryTarget } from "../actions/shortcuts";
 import { columnText } from "../columns/columnText";
 import type { ColumnMetadata } from "../contracts/columns";
 import { cellIdentity } from "../editing/cellIdentity";
 import { isThenable, stateCell } from "../editing/storePlumbing";
 import { GRID_LABELS } from "../labelGroups/gridLabels";
-import { ownElements } from "../layout/ownElements";
 import { isFromPopup } from "../overlays/popupEvent";
 import type { TableStore } from "../state/tableStore";
 import type { Direction, TableLabels } from "../types";
+import { focusedElement } from "../utils/focusedElement";
+import { ownElements } from "../utils/ownElements";
 import type { CellEdit } from "./cellEdits";
 import {
   type CellRange,

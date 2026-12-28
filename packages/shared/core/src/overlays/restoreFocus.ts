@@ -14,7 +14,7 @@
  * finish leaving after the first two frames and drop focus then, so the
  * same check runs again until that teardown has had time to finish.
  */
-import { focusedElement } from "../a11y/focusedElement";
+import { focusedElement } from "../utils/focusedElement";
 
 /**
  * Whether focus ended up somewhere that means nobody claimed it: the document

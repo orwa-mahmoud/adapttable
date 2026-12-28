@@ -8,9 +8,9 @@
  * `editableCellController` per cell; it renders what the controller
  * returns and wires its handlers. Nothing here renders.
  */
-import { focusedElement } from "../a11y/focusedElement";
 import type { FeatureHostState } from "../features/currentHost";
 import { isComposingKey } from "../utils/composingKey";
+import { focusedElement } from "../utils/focusedElement";
 import type { BatchEditingState } from "./batchEditing";
 import {
   type CellEditCommit,

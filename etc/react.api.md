@@ -797,6 +797,7 @@ export interface FeatureProps<TRow> extends Pick<TableOptions<TRow, ReactNode>, 
     rowPinningArmed?: boolean;
     rowStyle?: RowStyle<TRow>;
     savedViews?: UseSavedViewsOptions;
+    selectDescendants?: boolean;
     selectedIds?: readonly string[];
     selectionGetId?: (row: TRow) => string;
     selectionStats?: boolean;

@@ -14,7 +14,7 @@ it.each([
 ])("finds a table's own elements from %s", (_name, scope) => {
   document.body.innerHTML = `<section>${TABLE}</section>`;
   expect(
-    ownElements(document.querySelector(scope)!, "b").map(({ id }) => id)
+    ownElements(document.querySelector(scope), "b").map(({ id }) => id)
   ).toEqual(["one", "two"]);
 });
 

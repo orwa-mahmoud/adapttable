@@ -6,7 +6,7 @@
  * control gives focus up to the document, and the next Tab starts from the
  * top of the page.
  */
-import { focusedElement } from "./focusedElement";
+import { focusedElement } from "../utils/focusedElement";
 
 const OFF = ':disabled,[aria-disabled="true"]';
 const CURRENT_PAGE = '[aria-current="page"],[aria-current="true"]';

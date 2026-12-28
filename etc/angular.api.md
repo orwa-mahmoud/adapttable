@@ -1053,6 +1053,7 @@ export interface EditingView {
         readonly labels: Required<TableLabels>;
         readonly row: TRow;
         readonly rowId: string;
+        readonly draw?: () => void;
     }) => {
         readonly rowEdit: RowEditActionsProps<unknown> | undefined;
         readonly actions: readonly RowAction<TRow>[];
@@ -1897,6 +1898,7 @@ export interface KeyedVirtualizationOptions {
     readonly gap?: Signal<number> | number;
     readonly getScrollElement?: () => Element | null;
     readonly indexAttribute?: Signal<string> | string;
+    readonly initialViewport?: number;
     readonly injector?: Injector;
     readonly itemCount?: Signal<number | undefined>;
     readonly keys: Signal<readonly string[]>;
@@ -1913,6 +1915,7 @@ interface KeyedVirtualizationOptions_2 {
     readonly gap?: Signal<number> | number;
     readonly getScrollElement?: () => Element | null;
     readonly indexAttribute?: Signal<string> | string;
+    readonly initialViewport?: number;
     readonly injector?: Injector;
     readonly itemCount?: Signal<number | undefined>;
     readonly keys: Signal<readonly string[]>;
@@ -2391,6 +2394,7 @@ export function selectionModel<TRow>(table: {
     readonly options: Signal<Readonly<Record<string, unknown>>>;
     readonly source: Signal<TableSource<TRow>>;
     readonly rows?: Signal<readonly TRow[]>;
+    readonly tree?: Signal<SelectionTree<TRow> | undefined>;
     readonly rowKey: (row: TRow) => string;
     readonly labels: Signal<TableLabels | undefined>;
     readonly injector: Injector;
@@ -2399,6 +2403,12 @@ export function selectionModel<TRow>(table: {
 export { SelectionState }
 
 export { SelectionStats }
+
+// @public
+export interface SelectionTree<TRow> {
+    readonly allEntries: readonly TreeEntry<TRow>[];
+    readonly entries: readonly TreeEntry<TRow>[];
+}
 
 export { serializeTableQuery }
 
@@ -2692,6 +2702,7 @@ export interface TableVirtualizationOptions<TRow> {
     readonly expandable?: Signal<boolean> | boolean;
     readonly gap?: Signal<number> | number;
     readonly getScrollElement?: () => Element | null;
+    readonly initialViewport?: number;
     readonly injector?: Injector;
     readonly onEndReached?: () => void;
     readonly overscan?: Signal<number> | number;
@@ -2707,6 +2718,7 @@ interface TableVirtualizationOptions_2<TRow> {
     readonly expandable?: Signal<boolean> | boolean;
     readonly gap?: Signal<number> | number;
     readonly getScrollElement?: () => Element | null;
+    readonly initialViewport?: number;
     readonly injector?: Injector;
     readonly onEndReached?: () => void;
     readonly overscan?: Signal<number> | number;
@@ -2823,6 +2835,7 @@ export { UseColumnLayoutResult }
 export interface UseShortcutsOptions {
     readonly enabled: boolean;
     readonly onCommand: (command: string) => void;
+    readonly root?: () => Element | null;
     readonly shortcuts?: readonly Shortcut[];
     readonly target?: () => EventTarget | null;
 }
@@ -2838,12 +2851,14 @@ export interface ViewBodyOutlet {
     readonly context: {
         readonly $implicit: unknown;
     };
+    readonly failed?: boolean;
     // (undocumented)
     readonly template: TemplateRef<unknown>;
 }
 
 // @public
 export interface ViewsAttachInput<TRow> {
+    readonly initialViewport?: number;
     // (undocumented)
     readonly injector: Injector;
     readonly lines: ((options: KeyedVirtualizationOptions) => {

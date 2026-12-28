@@ -7,8 +7,8 @@
  *
  * @public
  */
-import { focusedElement } from "../a11y/focusedElement";
 import { eventOrigin } from "../actions/tableClaims";
+import { focusedElement } from "../utils/focusedElement";
 
 export interface ClickedOpener {
   /**

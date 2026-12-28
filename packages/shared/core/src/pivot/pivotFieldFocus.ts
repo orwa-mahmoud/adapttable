@@ -2,7 +2,7 @@
  * Where the focus goes when a button of the pivot panel moves or removes the
  * field it belongs to.
  */
-import { focusedElement } from "../a11y/focusedElement";
+import { focusedElement } from "../utils/focusedElement";
 
 const FIELD = '[data-adapttable-part="pivot-field"]';
 const ZONE = '[data-adapttable-part="pivot-zone"]';

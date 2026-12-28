@@ -1814,7 +1814,7 @@ shares, so a new binding calls them rather than re-deriving them.
   `cardLineMeasure` measure a line by its first card.
   `preparedBodyEntries(rows, tree?)` reuses flat `BodyRowEntry` items or maps
   the visible entries of a tree into the body order.
-  `readColumnViewport` and `columnWindowPlan` (`ColumnViewport`,
+  `readColumnViewport` and `columnWindowPlan` (`WindowedColumn`, `ColumnViewport`,
   `ColumnWindowPlan`) window the columns, and a `ColumnSpacerSide` names the
   side of the window a spacer cell holds open; `RowPairMeasureController`
   measures a row with its open detail panel, and
@@ -4302,6 +4302,14 @@ keys a lean mount publishes. `injectTableSurfaceHost`,
 `@adapttable/angular/adapter`; `editingBundleFor` and the surface tokens come
 from `@adapttable/angular`.
 
+For a library's overlays the adapter entry has `closeWithTable(list)`, which wraps
+the library's `OverlayList` so the overlays a table opened close with its page, and
+`whenTakenAway(element, leave)`, which tells one element the same;
+`menuDisclosure(elements, injector)`, the open state (`MenuDisclosure`) of a toolbar
+menu over its `MenuElements`; `injectHydrated()` and `injectDrawn()`, signals for
+the browser's first drawing after a server's and for a component that is in the
+page; and `injectElementId(kind)`, an id that is the same on both.
+
 `AdaptAutoFilterFormModel` builds field plans. `AdaptTextFilterFieldModel`,
 `AdaptRangeFilterFieldModel`, `AdaptSelectFilterFieldModel`,
 `AdaptMultiSelectFilterFieldModel` and `AdaptBooleanFilterFieldModel` coordinate
@@ -4413,7 +4421,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `control`). Functions that run an
   implementation over the table travel under `groupingModel`,
   `groupingPanelModel`, `rowPinningModel`, `rowReorderModel` and `treeModel`.
-  The row selection travels under `selection` (`selectionModel`), and the kit's
+  The row selection travels under `selection` (`selectionModel`, which reads a
+  `SelectionTree` of nested rows), and the kit's
   checkbox for it under `selectionCheckbox`. The host's row actions travel under
   `rowActions` (`rowActionsModel`, a `RowActionsRuntime`), the kit's buttons for
   them under `rowActionButtons`, and its hint for a blocked action under

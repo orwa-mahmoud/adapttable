@@ -1,4 +1,4 @@
-import { TABLE_ROOT } from "../layout/ownElements";
+import { TABLE_ROOT } from "../utils/ownElements";
 
 /**
  * Handlers + affordance for an activatable (clickable) row.

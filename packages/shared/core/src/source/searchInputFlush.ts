@@ -3,7 +3,7 @@
  * the next control the user reaches — a saved view, a filter, a sort — acts
  * on the term they typed rather than racing the debounce.
  */
-import { focusedElement } from "../a11y/focusedElement";
+import { focusedElement } from "../utils/focusedElement";
 
 const nothingToDisarm = (): void => undefined;
 

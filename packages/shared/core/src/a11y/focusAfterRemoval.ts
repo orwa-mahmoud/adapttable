@@ -5,7 +5,7 @@
  * from the top. A control that removes itself sends focus to the one that
  * took its place, else to somewhere close that is still there.
  */
-import { focusedElement } from "./focusedElement";
+import { focusedElement } from "../utils/focusedElement";
 
 const CONTROLS =
   'input:not([type="hidden"]),button,select,textarea,[tabindex]:not([tabindex="-1"])';

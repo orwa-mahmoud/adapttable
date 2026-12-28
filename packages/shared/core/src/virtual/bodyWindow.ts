@@ -302,6 +302,7 @@ export type {
   ColumnWindowPlan,
   VirtualizeFeature,
   WindowableBody,
+  WindowedColumn,
   WindowVirtualizer,
 } from "./windowMath";
 export { readColumnViewport } from "./windowMath";

@@ -316,6 +316,7 @@ import { OnInit } from '@angular/core';
 import { OPEN_PALETTE_COMMAND } from '@adapttable/core/binding';
 import { orderedCardEntries } from '@adapttable/core/binding';
 import { OutputEmitterRef } from '@angular/core';
+import { pagesInAll } from '@adapttable/core/binding';
 import { PaginationControl } from '@adapttable/core/binding';
 import { PaginationInfo } from '@adapttable/core';
 import { PaginationMode } from '@adapttable/core';
@@ -330,6 +331,8 @@ import { pinnedRowSticky } from '@adapttable/core/binding';
 import { pinnedSummaryPart } from '@adapttable/core';
 import { PinOffset } from '@adapttable/core';
 import { PinSide } from '@adapttable/core/binding';
+import { placeBeside } from '@adapttable/core/binding';
+import { PlaceBesideOptions } from '@adapttable/core/binding';
 import { PlaceFloatingMenu } from '@adapttable/core/binding';
 import { placeMenuAtPoint } from '@adapttable/core/binding';
 import { printToolbarProps } from '@adapttable/core/binding';
@@ -454,6 +457,7 @@ import { TableAssistantView } from '@adapttable/core/binding';
 import { TableAssistantWindowProps as TableAssistantWindowProps_2 } from '@adapttable/core/binding';
 import { TableCommandOptions } from '@adapttable/core';
 import { TableDensity } from '@adapttable/core';
+import { TableErrorState } from '@adapttable/core/binding';
 import { TableLabels } from '@adapttable/core';
 import { TableLabels as TableLabels_2 } from '@adapttable/core/binding';
 import { TableQuery } from '@adapttable/core';
@@ -2346,6 +2350,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     readonly dir: InputSignal<Direction | undefined>;
     protected readonly dockedPanel: Signal<TemplateRef<unknown> | undefined>;
     protected readonly dockedSide: Signal<SidePanelSide>;
+    protected drawsBody(failure: TableErrorState | undefined): boolean;
     // @internal
     protected readonly emptyUnderHeader: Signal<boolean>;
     readonly emptyView: Signal<TemplateRef<TableEmptyContext> | undefined>;
@@ -3637,7 +3642,7 @@ export class AdaptGridFocusAnnouncer {
 // @public
 export abstract class AdaptGroupHeaderCardModel {
     // (undocumented)
-    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, AggregateOperationId | "none">>> | undefined>;
+    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, "none" | AggregateOperationId>>> | undefined>;
     // (undocumented)
     protected readonly aggregates: Signal<GroupRowCell<unknown, ColumnDef<unknown>>[]>;
     // (undocumented)
@@ -3721,13 +3726,14 @@ export abstract class AdaptGroupHeaderCardModel {
 // @public
 export abstract class AdaptGroupHeaderRowModel {
     // (undocumented)
-    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, AggregateOperationId | "none">>> | undefined>;
+    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, "none" | AggregateOperationId>>> | undefined>;
     // (undocumented)
     protected readonly chevron: Signal<IconDescriptor>;
     // (undocumented)
     protected readonly labelCellStyle: Signal<{
         paddingInlineStart?: string;
         fontWeight: number;
+        overflowWrap: string;
     }>;
     // (undocumented)
     protected readonly layout: Signal<GroupRowLayout<unknown, ColumnDef<unknown>>>;
@@ -5314,6 +5320,7 @@ export const ADAPTTABLE_PALETTE_OPEN: InjectionToken<WritableSignal<PaletteOpenS
 // @public
 export class AdaptTableAssistantChrome {
     constructor();
+    protected readonly approval: Signal<AgentApprovalPending | null>;
     // (undocumented)
     protected readonly back: () => void;
     // (undocumented)
@@ -5388,6 +5395,9 @@ export class AdaptTableAssistantChrome {
     } | null>;
     // (undocumented)
     protected onKeyDown(event: KeyboardEvent): void;
+    // (undocumented)
+    protected onPointerDown(event: PointerEvent): void;
+    protected onReviewKeyDown(): void;
     readonly props: InputSignal<TableAssistantProps>;
     // (undocumented)
     protected readonly rejoinable: Signal<boolean>;
@@ -5399,6 +5409,7 @@ export class AdaptTableAssistantChrome {
     protected readonly review: Signal<ApprovalReview | null>;
     // (undocumented)
     protected readonly reviewSlots: Signal<ApprovalReviewSlots>;
+    protected readonly revoke: (capability: string) => void;
     // (undocumented)
     protected readonly scroll: ConversationScroll;
     // (undocumented)
@@ -5429,12 +5440,13 @@ export class AdaptTableAssistantChrome {
         part: string;
         children: TemplateRef<unknown>;
     } | null>;
+    protected tapped: boolean;
     // (undocumented)
     protected readonly title: Signal<string>;
     // (undocumented)
-    protected readonly undoAction: (key: string) => void;
+    protected readonly undoAction: (key: string) => Promise<void>;
     // (undocumented)
-    protected readonly undoTurn: () => void;
+    protected readonly undoTurn: () => Promise<void>;
     // (undocumented)
     protected readonly widgetApproval: Signal<AgentApprovalPending | null>;
     // (undocumented)
@@ -5983,6 +5995,11 @@ export function closeDialogOnEscape(event: KeyboardEvent, onClose: () => void): 
 
 // @public
 export function closeOnEscape(event: Event, close: () => void): void;
+
+// @public
+export function closeWithTable<TOverlay extends {
+    detach: () => unknown;
+}>(list: OverlayList<TOverlay>): OverlayList<TOverlay>;
 
 export { COLUMN_GROUP_TOGGLE }
 
@@ -6928,6 +6945,12 @@ export function injectCommandPalette(options: Signal<CommandPaletteInjectOptions
 export function injectConversationScroll(count: Signal<number>, element: Signal<HTMLElement | undefined>): ConversationScroll;
 
 // @public
+export function injectDrawn(): Signal<boolean>;
+
+// @public
+export function injectElementId(kind: string, injector?: Injector): string;
+
+// @public
 export function injectGrouping<TRow>(options: GroupingOptions<TRow>): Signal<TableGrouping<TRow> | undefined> | undefined;
 
 // @public
@@ -6937,6 +6960,9 @@ export function injectGroupingPanelState<TRow>(options: GroupingPanelStateOption
 export function injectHeaderFilterTrigger(props: Signal<FilterHeaderControlProps<unknown>>, options?: {
     readonly pointerDismiss?: boolean;
 }): HeaderFilterTrigger;
+
+// @public
+export function injectHydrated(): Signal<boolean>;
 
 // @public
 export function injectLiveContextMenu<TRow>(options: Signal<TableContextMenuOptions<TRow>>): Signal<TableContextMenu>;
@@ -7046,6 +7072,23 @@ export interface MeasuredWindowScrollMarginOptions {
     readonly injector?: Injector;
 }
 
+// @public
+export interface MenuDisclosure {
+    readonly close: () => void;
+    readonly open: Signal<boolean>;
+    readonly toggle: () => void;
+}
+
+// @public
+export function menuDisclosure(elements: MenuElements, injector: Injector): MenuDisclosure;
+
+// @public
+export interface MenuElements {
+    readonly panel: () => HTMLElement | undefined;
+    readonly root: () => HTMLElement | undefined;
+    readonly trigger: () => HTMLElement | undefined;
+}
+
 export { MergedCellStyle }
 
 export { mergedCellStyle }
@@ -7107,6 +7150,16 @@ export { OPEN_PALETTE_COMMAND }
 
 export { orderedCardEntries }
 
+// @public
+export interface OverlayList<TOverlay> {
+    // (undocumented)
+    add: (overlay: TOverlay) => void;
+    // (undocumented)
+    remove: (overlay: TOverlay) => void;
+}
+
+export { pagesInAll }
+
 export { PaginationControl }
 
 export { paginationSlots }
@@ -7128,6 +7181,10 @@ export { pinnedRowPart }
 export { pinnedRowSticky }
 
 export { pinnedSummaryPart }
+
+export { placeBeside }
+
+export { PlaceBesideOptions }
 
 export { PlaceFloatingMenu }
 
@@ -7377,6 +7434,7 @@ export interface RowReorderStateOptions<TRow> {
     readonly injector?: Injector;
     readonly source: Signal<TableSource<TRow>>;
     readonly table: DataTable<TRow>;
+    readonly tree?: Signal<RuntimeTableOptions<TRow>["tree"]>;
 }
 
 // @public
@@ -7900,6 +7958,7 @@ export interface ViewBodyOutlet {
     readonly context: {
         readonly $implicit: unknown;
     };
+    readonly failed?: boolean;
     // (undocumented)
     readonly template: TemplateRef<unknown>;
 }
@@ -7911,6 +7970,9 @@ export { visibleRowActions }
 export { watchClickedOpener }
 
 export { watchOverlayDismiss }
+
+// @public
+export function whenTakenAway(element: Element, leave: () => void): () => void;
 
 export { windowGroupedEntries }
 

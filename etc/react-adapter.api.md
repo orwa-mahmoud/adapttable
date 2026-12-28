@@ -530,6 +530,8 @@ import { PivotPanelSlots as PivotPanelSlots_2 } from '@adapttable/core/binding';
 import { PivotPanelSurfaceProps as PivotPanelSurfaceProps_2 } from '@adapttable/core/binding';
 import { PivotZone } from '@adapttable/core';
 import { PivotZoneProps as PivotZoneProps_2 } from '@adapttable/core/binding';
+import { placeBeside } from '@adapttable/core/binding';
+import { PlaceBesideOptions } from '@adapttable/core/binding';
 import { PlaceFloatingMenu } from '@adapttable/core/binding';
 import { placeMenuAtPoint } from '@adapttable/core/binding';
 import { PlainSlotKey } from '@adapttable/core/binding';
@@ -734,6 +736,7 @@ import { TableRuntime } from '@adapttable/core/binding';
 import { TableRuntimeView } from '@adapttable/core/binding';
 import { TableSource } from '@adapttable/core';
 import { TableSourceCapabilities } from '@adapttable/core';
+import { tableStateKey } from '@adapttable/core/binding';
 import { TableStateMutators } from '@adapttable/core';
 import { TableStatusAnnouncementOptions } from '@adapttable/core/binding';
 import { TableStore } from '@adapttable/core/binding';
@@ -2151,6 +2154,7 @@ export interface DesktopRowWiring<TRow> {
     onToggleExpand: (id: string) => void;
     onToggleSelect: (id: string) => void;
     onToggleTree?: (id: string) => void;
+    partlySelected?: boolean;
     pinOffset?: (key: string) => PinOffset | undefined;
     pinPart: ReturnType<typeof pinnedRowPart> | ReturnType<typeof pinnedSummaryPart>;
     pinRowSticky: boolean;
@@ -2701,6 +2705,7 @@ export interface FeatureProps<TRow> extends Pick<TableOptions<TRow, ReactNode>, 
     rowPinningArmed?: boolean;
     rowStyle?: RowStyle<TRow>;
     savedViews?: UseSavedViewsOptions;
+    selectDescendants?: boolean;
     selectedIds?: readonly string[];
     selectionGetId?: (row: TRow) => string;
     selectionStats?: boolean;
@@ -3422,6 +3427,7 @@ export interface KitCardRegions {
 export interface KitCardSelectProps {
     readonly "aria-label": string;
     readonly checked: boolean;
+    readonly indeterminate?: boolean;
     readonly onToggle: () => void;
 }
 
@@ -3854,6 +3860,7 @@ export interface KitPopoverProps {
     readonly part?: string;
     readonly placement?: "bottom-start";
     readonly role?: "dialog" | "menu";
+    readonly side?: "top" | "bottom";
     readonly style?: CSSProperties;
     readonly trigger: (props: KitTriggerProps) => ReactNode;
 }
@@ -4217,6 +4224,7 @@ export interface MobileCardBodyProps<TRow> {
     readonly onToggleTree?: (id: string) => void;
     // (undocumented)
     readonly part?: string;
+    readonly partlySelected?: boolean;
     readonly renderCard?: ReactMobileCardRenderer<TRow>;
     // (undocumented)
     readonly renderDetail?: (row: TRow) => ReactNode;
@@ -4577,6 +4585,10 @@ export { PivotZone }
 
 // @public
 export type PivotZoneProps = PivotZoneProps_2<ReactNode>;
+
+export { placeBeside }
+
+export { PlaceBesideOptions }
 
 export { PlaceFloatingMenu }
 
@@ -5766,6 +5778,8 @@ export { TableSource }
 
 export { TableSourceCapabilities }
 
+export { tableStateKey }
+
 export { TableStateMutators }
 
 export { TableStatusAnnouncementOptions }
@@ -5839,6 +5853,7 @@ export interface TreeFeatureOptions<TRow> {
     hasChildren?: (row: TRow) => boolean;
     onExpandedIdsChange?: (ids: string[]) => void;
     onLoadChildren?: (row: TRow) => void | Promise<void>;
+    selectDescendants?: boolean;
     treeColumn?: string;
 }
 
@@ -5852,6 +5867,7 @@ export interface TreeState<TRow = unknown> {
     readonly expansion: TreeExpansionState;
     readonly getChildren?: NonNullable<TreeShape<TRow>["getChildren"]>;
     readonly getParentId?: NonNullable<TreeShape<TRow>["getParentId"]>;
+    readonly selectDescendants?: boolean;
 }
 
 export { treeTableAria }
@@ -5948,6 +5964,7 @@ export interface UseCommandPaletteOptions extends TableCommandOptions {
     commandPalette?: boolean | CommandPaletteOptions;
     featureHost?: FeatureHostState;
     labels: TableLabels;
+    root?: RefObject<Element | null>;
 }
 
 // @public
@@ -6147,6 +6164,7 @@ export function useShortcuts(options: UseShortcutsOptions): void;
 export interface UseShortcutsOptions {
     enabled: boolean;
     onCommand: (command: string) => void;
+    root?: RefObject<Element | null>;
     shortcuts?: readonly Shortcut[];
     target?: () => EventTarget | null;
 }

@@ -296,6 +296,7 @@ export {
 } from "./rows/rowPinning";
 export { rowPinningModel } from "./rows/rowPinningModel";
 export { rowReorderModel } from "./rows/rowReorderModel";
+export type { SelectionTree } from "./selection/branches";
 export {
   injectSelection,
   type RowSelection,

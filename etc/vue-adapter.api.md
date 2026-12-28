@@ -271,6 +271,8 @@ import { PinnedSide } from '@adapttable/core';
 import { PivotAggProps } from '@adapttable/core/binding';
 import { PivotPanelChromeProps as PivotPanelChromeProps_2 } from '@adapttable/core/binding';
 import { PivotPanelSlots as PivotPanelSlots_2 } from '@adapttable/core/binding';
+import { placeBeside } from '@adapttable/core/binding';
+import { PlaceBesideOptions } from '@adapttable/core/binding';
 import { PlaceFloatingMenu } from '@adapttable/core/binding';
 import { placeMenuAtPoint } from '@adapttable/core/binding';
 import { PlainSlotKey } from '@adapttable/core/binding';
@@ -3749,7 +3751,7 @@ export function mountForcedColorsStyles(features: () => readonly {
 }[]): void;
 
 // @public (undocumented)
-export function mountGrouping<TRow>(context: FeatureMountContext<TRow>): void;
+export function mountGrouping<TRow>(context: FeatureMountContext<TRow>, opening?: () => readonly string[] | undefined): void;
 
 // @public
 export const multiSelectFieldPart: FilterFieldPart;
@@ -3918,6 +3920,10 @@ export interface PivotSelect {
 // @public
 export function pivotSlots(button: (attrs: Attrs, label: string) => VNodeChild, select: (control: PivotSelect) => VNodeChild, surfaceClass: string): PivotPanelSlots;
 
+export { placeBeside }
+
+export { PlaceBesideOptions }
+
 export { PlaceFloatingMenu }
 
 export { placeMenuAtPoint }
@@ -3955,7 +3961,7 @@ export function provideDataTableClassNames(read: () => DataTableClassNames): voi
 export function provideFeatureState(state: FeatureState): void;
 
 // @public
-export function railCellAttrs<TRow>(model: Pick<DesktopTableModel<TRow>, "railAttrs" | "reorderLabel">, rail: TableRail, header: boolean, attrs: Attrs, row?: Pick<TableRowModel<TRow>, "drawCell">): Record<string, unknown>;
+export function railCellAttrs<TRow>(model: Pick<DesktopTableModel<TRow>, "railAttrs" | "reorderLabel"> & Partial<Pick<DesktopTableModel<TRow>, "attrs">>, rail: TableRail, header: boolean, attrs: Attrs, row?: Pick<TableRowModel<TRow>, "drawCell">): Record<string, unknown>;
 
 // @public
 export const rangeFieldPart: FilterFieldPart;
@@ -4799,6 +4805,7 @@ export interface SurfaceEmptyProps {
 // @public
 export interface SurfaceErrorProps {
     readonly attrs: Attrs;
+    readonly detail?: string;
     readonly message: string;
     readonly retry?: SurfaceActionProps;
     readonly title: string;
@@ -5238,7 +5245,9 @@ export const TableFooterChrome: ((props: {
 };
 
 // @public (undocumented)
-export type TableGrouping<TRow> = GroupedTableView<TRow, GroupCollapseState>;
+export interface TableGrouping<TRow> extends GroupedTableView<TRow, GroupCollapseState> {
+    readonly viewSource: (source: TableSource<TRow>) => TableSource<TRow>;
+}
 
 // @public (undocumented)
 export interface TableHeaderModel<TRow> {
@@ -5410,6 +5419,7 @@ export interface TableTree<TRow> {
     readonly failedIds: ReadonlySet<string>;
     // (undocumented)
     readonly loadingIds: ReadonlySet<string>;
+    readonly selectBranches?: (selection: RowSelection) => RowSelection;
 }
 
 // @public

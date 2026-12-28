@@ -3,7 +3,7 @@
  * several tables, and a row can hold a table of its own.
  */
 
-import { TABLE_ROOT } from "../layout/ownElements";
+import { TABLE_ROOT } from "../utils/ownElements";
 
 /** The tables that answer one shortcut, while they do. */
 export interface TableClaims {

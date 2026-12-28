@@ -630,6 +630,7 @@ export interface TreeFeatureOptions<TRow> {
     readonly hasChildren?: (row: TRow) => boolean;
     readonly onExpandedIdsChange?: (ids: string[]) => void;
     readonly onLoadChildren?: (row: TRow) => void | Promise<void>;
+    readonly selectDescendants?: boolean;
     readonly treeColumn?: string;
 }
 

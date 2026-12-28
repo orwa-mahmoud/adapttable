@@ -1174,6 +1174,7 @@ export {
   virtualListElement,
   watchBoxEnd,
   type WindowableBody,
+  type WindowedColumn,
   type WindowVirtualizer,
   withSourceIndices,
 } from "./virtual/bodyWindow";
@@ -1369,7 +1370,6 @@ export {
   focusAfterRemoval,
   type FocusAfterRemovalInput,
 } from "./a11y/focusAfterRemoval";
-export { focusedControl, focusedElement } from "./a11y/focusedElement";
 export { holdFocusThroughMove } from "./a11y/holdFocusThroughMove";
 export { keepPagerFocus } from "./a11y/pagerFocus";
 export type {
@@ -1982,7 +1982,6 @@ export {
   resolveDensity,
 } from "./layout/density";
 export { resolveAssembly, rowFlashSignature } from "./layout/leanAssembly";
-export { ownElements, tableRootOf } from "./layout/ownElements";
 export type {
   SidePanelKeyEvent,
   SidePanelModel,
@@ -2304,8 +2303,10 @@ export {
 export { isComposingKey } from "./utils/composingKey";
 export { resetDevWarnings } from "./utils/devWarn";
 export { isBrowser, safeLocalStorage } from "./utils/env";
+export { focusedControl, focusedElement } from "./utils/focusedElement";
 export { normalizeLocaleTag, resolveLocaleTag } from "./utils/localeTag";
 export { mergeProps } from "./utils/mergeProps";
+export { ownElements, tableRootOf } from "./utils/ownElements";
 export { reportFailure } from "./utils/reportFailure";
 export { safeDecode } from "./utils/safeDecode";
 export {

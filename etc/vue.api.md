@@ -1615,7 +1615,9 @@ export interface TableFeature<TRow> {
 export type TableFeatureHost<TRow = unknown> = LiveFeatureHost<TRow>;
 
 // @public (undocumented)
-export type TableGrouping<TRow> = GroupedTableView<TRow, GroupCollapseState>;
+export interface TableGrouping<TRow> extends GroupedTableView<TRow, GroupCollapseState> {
+    readonly viewSource: (source: TableSource<TRow>) => TableSource<TRow>;
+}
 
 // @public (undocumented)
 export interface TableHeaderModel<TRow> {
@@ -1746,6 +1748,7 @@ export interface TableTree<TRow> {
     readonly failedIds: ReadonlySet<string>;
     // (undocumented)
     readonly loadingIds: ReadonlySet<string>;
+    readonly selectBranches?: (selection: RowSelection) => RowSelection;
 }
 
 // @public

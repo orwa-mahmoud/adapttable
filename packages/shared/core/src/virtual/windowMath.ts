@@ -315,8 +315,12 @@ export class EndReachedLatch {
 /** How wide a column is assumed to be when nothing has measured it. */
 const DEFAULT_COLUMN_WIDTH = 160;
 
-/** What the column window reads of a column. */
-interface WindowedColumn {
+/**
+ * What the column window reads of a column.
+ *
+ * @public
+ */
+export interface WindowedColumn {
   readonly key: string;
   /** The declared width: pixels, or a CSS length. */
   readonly width?: number | string;

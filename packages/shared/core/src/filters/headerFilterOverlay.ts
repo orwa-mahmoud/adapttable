@@ -9,11 +9,11 @@
  * kit remounts the overlay's form fresh the next time it opens.
  */
 
-import { focusedElement } from "../a11y/focusedElement";
 import { eventOrigin } from "../actions/tableClaims";
 import type { ExtraFilters } from "../contracts/columns";
 import type { TableSource } from "../source/TableSource";
 import { isComposingKey } from "../utils/composingKey";
+import { focusedElement } from "../utils/focusedElement";
 import type { FilterDef } from "./filterDefs";
 import { type FilterTypeRegistry, filterWidgetKind } from "./filterRegistry";
 import { filterOpKey, isValuelessFilterOp, parseDateOp } from "./operators";

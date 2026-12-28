@@ -223,6 +223,7 @@ export class AdaptColumnHeaderRename {
 
 // @public
 export class AdaptColumnMenu extends AdaptColumnMenuModel {
+    constructor();
     // (undocumented)
     protected readonly menuOpen: WritableSignal<boolean>;
     // (undocumented)
@@ -654,6 +655,7 @@ export class AdaptPaginationFooter {
     readonly labels: InputSignal<TableLabels_2 | undefined>;
     // (undocumented)
     protected readonly nextIcon: Signal<IconDescriptor>;
+    protected readonly pagesInAll: Signal<number>;
     readonly pagination: InputSignal<PaginationControl>;
     protected readonly previousIcon: Signal<IconDescriptor>;
     // (undocumented)
@@ -770,6 +772,7 @@ export class AdaptRowActions<TRow> extends AdaptRowActionsHost<TRow> {
 
 // @internal
 export class AdaptSavedViewsMenu implements OnInit {
+    constructor();
     // (undocumented)
     protected apply(name: string): void;
     protected readonly errorText: Signal<string | undefined>;

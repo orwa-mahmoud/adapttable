@@ -391,6 +391,7 @@ interface TableLabels$1 {
     viewModeCards?: string;
     viewModeTable?: string;
     viewName?: string;
+    viewNameTaken?: string;
 }
 
 export { TableLabels }

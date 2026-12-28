@@ -2469,6 +2469,7 @@ export interface TableLabels {
     viewModeCards?: string;
     viewModeTable?: string;
     viewName?: string;
+    viewNameTaken?: string;
 }
 
 // @public
