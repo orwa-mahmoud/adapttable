@@ -1,5 +1,111 @@
 # @adapttable/angular
 
+## 1.0.0
+
+### Major Changes
+
+- 52dc9e7: Vue and Angular are 1.0: the bindings and their 22 kits are stable, and a breaking change from here comes in a major version. Nothing changes in your code from 0.13 (Vue) and 0.17 (Angular).
+
+### Minor Changes
+
+- 36844fe: Rows, trees and groups:
+  
+  - `tree({ selectDescendants: true })` ticks a whole branch with its parent, open or folded, and marks a parent of which only some rows are ticked, in the table and on the cards.
+  - `rowReorder()` moves the rows of a tree: among their siblings, and under another parent through `onTreeMove`, by drag, keyboard and menu. A row held by the keyboard ends its move when it leaves the data.
+  - Select all takes every row a tree or a grouped table shows, and `selection({ getId })` marks rows, cards and group checkboxes by the same ids.
+  - A group's caption breaks between words, never inside one, so its row keeps its height.
+  
+  Editing:
+  
+  - A column's own editor, `editor: { type: "custom", render }`, opens in the cell, the row form and the batch: `render` returns a component or a template.
+  - A cell and a row form open within the press that opens them, so fast typing after Enter, Tab or Edit loses no letter.
+  - A row's form keeps the focus in the field being typed in, and the row keeps its height and column widths.
+  - A screen reader hears why a field was refused, on the field itself. A blank column name says what is wrong and lets the focus go on.
+  - A letter typed in an editor builds no row or card again.
+  
+  Layout, server rendering and development:
+  
+  - With `fitColumns()`, the expand, reorder, selection and actions columns take the width their controls need, so none covers another. The buttons of the Actions column stand apart.
+  - On a phone, `columnMenu()` keeps the Columns menu above the cards: hiding, moving and renaming a column change their fields.
+  - The side panel speaks the language of the UI library, and two tables on a page each tie their tabs to their own panel.
+  - With `virtualize()`, a server render holds the first rows or cards of a phone list, a tree, a grouped table or an infinite list, and the browser keeps them. An app that closes with a windowed table on the page ends without an error.
+  - A server render opens no `injectRowPatchStream` connection.
+  - Development says where `defaults` go when a table has a `source`, and names the filters whose `"auto"` choices it cannot derive.
+
+### Patch Changes
+
+- 36844fe: Keyboard and focus:
+  
+  - The focus stays where the reader works: in the pager on the last and first page, on a pinned row, on what "Show more" reveals, and beside Undo, Redo, Print, Export, "Clear all", "Load more", saved views and filter conditions once they are done.
+  - A cell, an editor or a button keeps the focus, and a half-typed value stays unsaved, while live data or a new column order moves its row. When the row is gone, the row in its place takes the focus, also from an open menu or question of that row.
+  - Find and the command palette give the focus back to the cell or the panel button they were opened from.
+  - A toolbar panel closes when the keyboard opens another.
+  - Answering an approval in the assistant panel, undoing what it did, or taking a permission back moves the focus on to the message box.
+  - The shortcut of the command palette belongs to the tables on the page, not to one a route reuse strategy keeps for later.
+  
+  Panels and groups:
+  
+  - In a table inside a web component, filters, saved views, menus and the command palette stay open when they are pressed, menus and dialogs keep their keys, and the fullscreen button leaves fullscreen again.
+  - A group the server only counts shows no checkbox, as none of its rows can be selected yet.
+  - A menu, panel or dialog that is open closes with its page when a route reuse strategy keeps the page for later.
+  - The table's own ids in a page a server renders stay the same from request to request, and as the page hydrates.
+  - The Saved views menu draws its divider once there is a view above it.
+- 47c8391: The assistant:
+  
+  - A panel beside the table shows the write that waits for the reader with the
+    session alone, as in the README. Undo, progress and "always allow" work there
+    too.
+  - A streamed reply carries `sessionId`, `pin` and `continueWithResults`, so a
+    turn that asks for its results gets them.
+  - The agent offers a cell edit only where the table can make it: with
+    `editing()` alone, set `commit: "immediate"`, or compose `batchEditing()`.
+  - Answering an approval, stopping or undoing a turn, or taking a permission back
+    keeps the keyboard in the panel.
+  - Setting the filters replaces the ones in force, so the agent can drop one and
+    an undo takes back the one it added.
+- bd09170: An arrow key goes on from the cell the reader is in, also after a click on a
+  link, a checkbox or an editable text inside the cell.
+- c31741d: - The open column menu carries the same `data-adapttable-part` names in every Angular kit, so one stylesheet reaches all of them.
+  - Every kit outlines a pinned column's button when the system uses high-contrast colors.
+  - Escape in a header filter gives the focus back to its button inside a shadow root too.
+- 1bd11f7: With several tables on a page, or a table nested in a row, one of them answers:
+  Ctrl+F, Ctrl+K, a right click and a press on a row are the innermost table's.
+- a8e4859: ngx-bootstrap and Taiga UI: the command palette opens with the keyboard in its search field, from the toolbar and from an open filters panel.
+- cb92e70: Renaming a saved view to a name another view has keeps the field open and says
+  why, in all 20 languages (`labels.viewNameTaken`).
+- e68576f: Tables with server data:
+  
+  - An infinite list keeps the rows it has loaded when the next page fails, with
+    the error and Retry under them.
+  - The pager of a cursor source offers the pages it can open: those visited and
+    the next one. "Page 2 of 28" still names them all when the server counts its
+    rows, and a page that has lost its rows gives way to the last one.
+  - A server that answers with groups is drawn in full: the rows inside a group
+    are selected and edited like any other, and groups that only count their rows
+    are shown. A parent goes by the rows inside its nested groups.
+  - A request the table replaced no longer prints "Uncaught (in promise) AbortError"
+    in the console. A failure of the server still does.
+- e61cee7: The keyboard works in a table mounted inside a shadow root: a cell opens ready to
+  type in, and the focus stays where the reader works.
+- Updated dependencies [47c8391]
+- Updated dependencies [c31741d]
+- Updated dependencies [47c8391]
+- Updated dependencies [47c8391]
+- Updated dependencies [47c8391]
+- Updated dependencies [6f0d066]
+- Updated dependencies [47c8391]
+- Updated dependencies [1bd11f7]
+- Updated dependencies [a8e4859]
+- Updated dependencies [47c8391]
+- Updated dependencies [47c8391]
+- Updated dependencies [cb92e70]
+- Updated dependencies [a9b4a8e]
+- Updated dependencies [e68576f]
+- Updated dependencies [e61cee7]
+- Updated dependencies [04af413]
+  - @adapttable/core@6.1.0
+  - @adapttable/i18n@4.1.2
+
 ## 0.17.1
 
 ### Patch Changes

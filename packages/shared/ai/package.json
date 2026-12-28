@@ -1,6 +1,6 @@
 {
   "name": "@adapttable/ai",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "description": "Provider-neutral adaptive table capability discovery — catalog, describe and execute against a live AdaptTable without shipping a model SDK.",
   "keywords": [
     "data-table",
@@ -183,7 +183,7 @@
     "clean": "rimraf dist coverage .turbo"
   },
   "dependencies": {
-    "@adapttable/core": "6.0.1"
+    "@adapttable/core": "6.1.0"
   },
   "publishConfig": {
     "access": "public"

@@ -1,5 +1,27 @@
 # @adapttable/server
 
+## 0.8.2
+
+### Patch Changes
+
+- Updated dependencies [47c8391]
+- Updated dependencies [c31741d]
+- Updated dependencies [47c8391]
+- Updated dependencies [47c8391]
+- Updated dependencies [47c8391]
+- Updated dependencies [6f0d066]
+- Updated dependencies [47c8391]
+- Updated dependencies [1bd11f7]
+- Updated dependencies [a8e4859]
+- Updated dependencies [47c8391]
+- Updated dependencies [47c8391]
+- Updated dependencies [cb92e70]
+- Updated dependencies [a9b4a8e]
+- Updated dependencies [e68576f]
+- Updated dependencies [e61cee7]
+- Updated dependencies [04af413]
+  - @adapttable/core@6.1.0
+
 ## 0.8.1
 
 ### Patch Changes

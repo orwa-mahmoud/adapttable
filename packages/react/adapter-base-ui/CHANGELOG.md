@@ -1,5 +1,68 @@
 # @adapttable/base-ui
 
+## 6.0.2
+
+### Patch Changes
+
+- 47c8391: The keyboard focus stays where the reader works: in the pager on the last and
+  first page, and after "Clear all", undo and redo, export, print, moving a saved
+  view, pinning a row or a column, folding a column group and adding a filter
+  condition. The page no longer scrolls when a row is pinned.
+  When live data removes the row the keyboard is in, the focus goes to the row in
+  its place.
+- 47c8391: Looks: a column title lines up with its cells, the sort arrow and the rename mark
+  keep their distance, muted text is no longer faded twice, and the Print button
+  matches the export button. The page buttons carry `data-adapttable-part="pager"`
+  in every kit. On a phone,
+  the cards of NG-ZORRO, Reka UI, Ark UI and Headless UI stand 12 px apart, as in
+  the other kits.
+- 4d8a6e3: - MUI: the column menu opens on the side with room and stays inside the window
+    when a column's actions open.
+  - Mantine, Chakra UI, Ant Design, Radix, Base UI: the open column menu carries
+    `data-adapttable-part="column-menu-panel"`, as in the other kits.
+- 47c8391: Panels on a phone:
+  
+  - React's column menu stands above the cards too: hiding, order and names act on
+    the cards' fields, and its buttons are large enough for a finger.
+  - The Columns and Saved views panels open where there is room and stay inside the
+    screen, at their full width, left to right and right to left.
+- 47c8391: Rows and cells:
+  
+  - Going back from a filtered list to page 3 of a server table lands on page 3.
+  - Leaving a cell unchanged hands back the value the row holds: a date keeps its
+    time and an empty value stays `null`.
+  - A select editor shows what the cell holds when it is none of the choices, and a
+    refused field of a row form or a batch tells a screen reader why.
+  - A pivot's measure columns sort by their figures, and windowed columns cover the
+    screen at the width they declare.
+  - A table that keeps `useRowReorder` switched off no longer redraws without end.
+  - A row that leaves the data while it is being moved ends the move, and a sort on
+    a column that is gone is no longer read out.
+  - A date and time editor opens on what an API sends, `2026-08-13T14:05:00Z` or a
+    day alone, instead of empty.
+  - Ctrl+V and the arrow keys stay in the table they are pressed in, also with a
+    table nested in a row, and a copy after Tab is of the cell now focused.
+  - Merged cells copy as one, and a paste or a fill writes nothing into the cells
+    under them.
+  - Selecting, filling and resizing by drag go on while live data updates values.
+- 04af413: - `tree({ selectDescendants: true })` ticks a whole branch with its parent, open
+    or folded, and marks a parent of which only some rows are ticked.
+  - Select all on a tree takes every row it shows, not its top level alone.
+- Updated dependencies [47c8391]
+- Updated dependencies [47c8391]
+- Updated dependencies [47c8391]
+- Updated dependencies [6f0d066]
+- Updated dependencies [1bd11f7]
+- Updated dependencies [47c8391]
+- Updated dependencies [47c8391]
+- Updated dependencies [cb92e70]
+- Updated dependencies [c31741d]
+- Updated dependencies [a9b4a8e]
+- Updated dependencies [e68576f]
+- Updated dependencies [e61cee7]
+- Updated dependencies [04af413]
+  - @adapttable/react@4.1.0
+
 ## 6.0.1
 
 ### Patch Changes

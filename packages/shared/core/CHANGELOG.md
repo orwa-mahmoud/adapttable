@@ -1,5 +1,115 @@
 # @adapttable/core
 
+## 6.1.0
+
+### Minor Changes
+
+- 47c8391: The keyboard focus stays where the reader works: in the pager on the last and
+  first page, and after "Clear all", undo and redo, export, print, moving a saved
+  view, pinning a row or a column, folding a column group and adding a filter
+  condition. The page no longer scrolls when a row is pinned.
+  When live data removes the row the keyboard is in, the focus goes to the row in
+  its place.
+- cb92e70: Renaming a saved view to a name another view has keeps the field open and says
+  why, in all 20 languages (`labels.viewNameTaken`).
+- 04af413: - `tree({ selectDescendants: true })` ticks a whole branch with its parent, open
+    or folded, and marks a parent of which only some rows are ticked.
+  - Select all on a tree takes every row it shows, not its top level alone.
+
+### Patch Changes
+
+- 47c8391: The assistant:
+  
+  - A panel beside the table shows the write that waits for the reader with the
+    session alone, as in the README. Undo, progress and "always allow" work there
+    too.
+  - A streamed reply carries `sessionId`, `pin` and `continueWithResults`, so a
+    turn that asks for its results gets them.
+  - The agent offers a cell edit only where the table can make it: with
+    `editing()` alone, set `commit: "immediate"`, or compose `batchEditing()`.
+  - Answering an approval, stopping or undoing a turn, or taking a permission back
+    keeps the keyboard in the panel.
+  - Setting the filters replaces the ones in force, so the agent can drop one and
+    an undo takes back the one it added.
+- c31741d: - The open column menu carries the same `data-adapttable-part` names in every Angular kit, so one stylesheet reaches all of them.
+  - Every kit outlines a pinned column's button when the system uses high-contrast colors.
+  - Escape in a header filter gives the focus back to its button inside a shadow root too.
+- 47c8391: Development warnings name the line that fixes them: `defaults` given to a table
+  that has a `source`, `options: "auto"` on a server table, a number column that
+  sorts by its formatted text, and a filter that reads a key no row has.
+- 47c8391: Filters:
+  
+  - Options that load on their own arrive even when the filters change while they
+    are on their way, and in React's strict mode.
+  - A number or date filter moved from a list operator to another drops the list
+    from the chips and the address.
+  - In the filter tree, a relative date or a true-or-false condition filters by the
+    value it shows from the start, and an operator the column does not have is left
+    out instead of read as another.
+- 6f0d066: A table drawn in a row of another one is its own: it takes no selection, editing,
+  row detail or other feature of the outer table. Two tables with the same row ids
+  no longer open inside each other without end.
+- 47c8391: Numbers, formulas and files:
+  
+  - Totals, averages, pivots and formulas show `0.3` for `0.1 + 0.2`.
+  - `AVG`, `MIN` and `MAX` leave empty cells out, a formula that reads another
+    follows a row changed in place, and thousands of nested brackets are an error
+    message instead of a stopped page.
+  - A column of `bigint` values sorts, filters and totals exactly, and exports its
+    digits.
+  - A number is pasted with its separators or in Arabic digits, as `1,234.5` or
+    `12,5`, when it reads one way only.
+  - A pasted cell keeps its quotes and its own row, and filling down from `001`,
+    `002` goes on with `003`.
+  - A grouped file names each group when the column it is grouped by is hidden.
+  - Excel files hold long texts up to the cell limit, dates before March 1900 as
+    text, and sheet names Excel accepts.
+- 1bd11f7: With several tables on a page, or a table nested in a row, one of them answers:
+  Ctrl+F, Ctrl+K, a right click and a press on a row are the innermost table's.
+- a8e4859: ngx-bootstrap and Taiga UI: the command palette opens with the keyboard in its search field, from the toolbar and from an open filters panel.
+- 47c8391: Panels on a phone:
+  
+  - React's column menu stands above the cards too: hiding, order and names act on
+    the cards' fields, and its buttons are large enough for a finger.
+  - The Columns and Saved views panels open where there is room and stay inside the
+    screen, at their full width, left to right and right to left.
+- 47c8391: Rows and cells:
+  
+  - Going back from a filtered list to page 3 of a server table lands on page 3.
+  - Leaving a cell unchanged hands back the value the row holds: a date keeps its
+    time and an empty value stays `null`.
+  - A select editor shows what the cell holds when it is none of the choices, and a
+    refused field of a row form or a batch tells a screen reader why.
+  - A pivot's measure columns sort by their figures, and windowed columns cover the
+    screen at the width they declare.
+  - A table that keeps `useRowReorder` switched off no longer redraws without end.
+  - A row that leaves the data while it is being moved ends the move, and a sort on
+    a column that is gone is no longer read out.
+  - A date and time editor opens on what an API sends, `2026-08-13T14:05:00Z` or a
+    day alone, instead of empty.
+  - Ctrl+V and the arrow keys stay in the table they are pressed in, also with a
+    table nested in a row, and a copy after Tab is of the cell now focused.
+  - Merged cells copy as one, and a paste or a fill writes nothing into the cells
+    under them.
+  - Selecting, filling and resizing by drag go on while live data updates values.
+- a9b4a8e: - React: a list with `virtualize()` holds its first screenful of rows, cards or groups in the page a server sends.
+  - Ctrl+K pressed in a dialog of the page's own stays there, and opens no table's command palette behind it.
+  - MUI: a table without a `ThemeProvider` above it no longer reports a missing theme in the console.
+- e68576f: Tables with server data:
+  
+  - An infinite list keeps the rows it has loaded when the next page fails, with
+    the error and Retry under them.
+  - The pager of a cursor source offers the pages it can open: those visited and
+    the next one. "Page 2 of 28" still names them all when the server counts its
+    rows, and a page that has lost its rows gives way to the last one.
+  - A server that answers with groups is drawn in full: the rows inside a group
+    are selected and edited like any other, and groups that only count their rows
+    are shown. A parent goes by the rows inside its nested groups.
+  - A request the table replaced no longer prints "Uncaught (in promise) AbortError"
+    in the console. A failure of the server still does.
+- e61cee7: The keyboard works in a table mounted inside a shadow root: a cell opens ready to
+  type in, and the focus stays where the reader works.
+
 ## 6.0.1
 
 ### Patch Changes

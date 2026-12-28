@@ -1,5 +1,106 @@
 # @adapttable/react
 
+## 4.1.0
+
+### Minor Changes
+
+- 04af413: - `tree({ selectDescendants: true })` ticks a whole branch with its parent, open
+    or folded, and marks a parent of which only some rows are ticked.
+  - Select all on a tree takes every row it shows, not its top level alone.
+
+### Patch Changes
+
+- 47c8391: The assistant:
+  
+  - A panel beside the table shows the write that waits for the reader with the
+    session alone, as in the README. Undo, progress and "always allow" work there
+    too.
+  - A streamed reply carries `sessionId`, `pin` and `continueWithResults`, so a
+    turn that asks for its results gets them.
+  - The agent offers a cell edit only where the table can make it: with
+    `editing()` alone, set `commit: "immediate"`, or compose `batchEditing()`.
+  - Answering an approval, stopping or undoing a turn, or taking a permission back
+    keeps the keyboard in the panel.
+  - Setting the filters replaces the ones in force, so the agent can drop one and
+    an undo takes back the one it added.
+- 47c8391: Development warnings name the line that fixes them: `defaults` given to a table
+  that has a `source`, `options: "auto"` on a server table, a number column that
+  sorts by its formatted text, and a filter that reads a key no row has.
+- 47c8391: The keyboard focus stays where the reader works: in the pager on the last and
+  first page, and after "Clear all", undo and redo, export, print, moving a saved
+  view, pinning a row or a column, folding a column group and adding a filter
+  condition. The page no longer scrolls when a row is pinned.
+  When live data removes the row the keyboard is in, the focus goes to the row in
+  its place.
+- 6f0d066: A table drawn in a row of another one is its own: it takes no selection, editing,
+  row detail or other feature of the outer table. Two tables with the same row ids
+  no longer open inside each other without end.
+- 1bd11f7: With several tables on a page, or a table nested in a row, one of them answers:
+  Ctrl+F, Ctrl+K, a right click and a press on a row are the innermost table's.
+- 47c8391: Panels on a phone:
+  
+  - React's column menu stands above the cards too: hiding, order and names act on
+    the cards' fields, and its buttons are large enough for a finger.
+  - The Columns and Saved views panels open where there is room and stay inside the
+    screen, at their full width, left to right and right to left.
+- 47c8391: Rows and cells:
+  
+  - Going back from a filtered list to page 3 of a server table lands on page 3.
+  - Leaving a cell unchanged hands back the value the row holds: a date keeps its
+    time and an empty value stays `null`.
+  - A select editor shows what the cell holds when it is none of the choices, and a
+    refused field of a row form or a batch tells a screen reader why.
+  - A pivot's measure columns sort by their figures, and windowed columns cover the
+    screen at the width they declare.
+  - A table that keeps `useRowReorder` switched off no longer redraws without end.
+  - A row that leaves the data while it is being moved ends the move, and a sort on
+    a column that is gone is no longer read out.
+  - A date and time editor opens on what an API sends, `2026-08-13T14:05:00Z` or a
+    day alone, instead of empty.
+  - Ctrl+V and the arrow keys stay in the table they are pressed in, also with a
+    table nested in a row, and a copy after Tab is of the cell now focused.
+  - Merged cells copy as one, and a paste or a fill writes nothing into the cells
+    under them.
+  - Selecting, filling and resizing by drag go on while live data updates values.
+- cb92e70: Renaming a saved view to a name another view has keeps the field open and says
+  why, in all 20 languages (`labels.viewNameTaken`).
+- c31741d: A table with `groupingPanel(["team"])` is grouped in the page a server sends, and in the first drawing in the browser.
+- a9b4a8e: - React: a list with `virtualize()` holds its first screenful of rows, cards or groups in the page a server sends.
+  - Ctrl+K pressed in a dialog of the page's own stays there, and opens no table's command palette behind it.
+  - MUI: a table without a `ThemeProvider` above it no longer reports a missing theme in the console.
+- e68576f: Tables with server data:
+  
+  - An infinite list keeps the rows it has loaded when the next page fails, with
+    the error and Retry under them.
+  - The pager of a cursor source offers the pages it can open: those visited and
+    the next one. "Page 2 of 28" still names them all when the server counts its
+    rows, and a page that has lost its rows gives way to the last one.
+  - A server that answers with groups is drawn in full: the rows inside a group
+    are selected and edited like any other, and groups that only count their rows
+    are shown. A parent goes by the rows inside its nested groups.
+  - A request the table replaced no longer prints "Uncaught (in promise) AbortError"
+    in the console. A failure of the server still does.
+- e61cee7: The keyboard works in a table mounted inside a shadow root: a cell opens ready to
+  type in, and the focus stays where the reader works.
+- Updated dependencies [47c8391]
+- Updated dependencies [c31741d]
+- Updated dependencies [47c8391]
+- Updated dependencies [47c8391]
+- Updated dependencies [47c8391]
+- Updated dependencies [6f0d066]
+- Updated dependencies [47c8391]
+- Updated dependencies [1bd11f7]
+- Updated dependencies [a8e4859]
+- Updated dependencies [47c8391]
+- Updated dependencies [47c8391]
+- Updated dependencies [cb92e70]
+- Updated dependencies [a9b4a8e]
+- Updated dependencies [e68576f]
+- Updated dependencies [e61cee7]
+- Updated dependencies [04af413]
+  - @adapttable/core@6.1.0
+  - @adapttable/i18n@4.1.2
+
 ## 4.0.1
 
 ### Patch Changes

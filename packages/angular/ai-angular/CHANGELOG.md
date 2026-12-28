@@ -1,5 +1,37 @@
 # @adapttable/ai-angular
 
+## 0.3.2
+
+### Patch Changes
+
+- 47c8391: The assistant:
+  
+  - A panel beside the table shows the write that waits for the reader with the
+    session alone, as in the README. Undo, progress and "always allow" work there
+    too.
+  - A streamed reply carries `sessionId`, `pin` and `continueWithResults`, so a
+    turn that asks for its results gets them.
+  - The agent offers a cell edit only where the table can make it: with
+    `editing()` alone, set `commit: "immediate"`, or compose `batchEditing()`.
+  - Answering an approval, stopping or undoing a turn, or taking a permission back
+    keeps the keyboard in the panel.
+  - Setting the filters replaces the ones in force, so the agent can drop one and
+    an undo takes back the one it added.
+- Updated dependencies [36844fe]
+- Updated dependencies [36844fe]
+- Updated dependencies [47c8391]
+- Updated dependencies [bd09170]
+- Updated dependencies [c31741d]
+- Updated dependencies [6f0d066]
+- Updated dependencies [1bd11f7]
+- Updated dependencies [a8e4859]
+- Updated dependencies [cb92e70]
+- Updated dependencies [e68576f]
+- Updated dependencies [e61cee7]
+- Updated dependencies [52dc9e7]
+  - @adapttable/angular@1.0.0
+  - @adapttable/ai@0.11.2
+
 ## 0.3.1
 
 ### Patch Changes

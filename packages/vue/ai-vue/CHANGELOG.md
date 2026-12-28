@@ -1,5 +1,38 @@
 # @adapttable/ai-vue
 
+## 0.2.2
+
+### Patch Changes
+
+- 6a9d447: The README has a complete example and the list of features.
+- 47c8391: The assistant:
+  
+  - A panel beside the table shows the write that waits for the reader with the
+    session alone, as in the README. Undo, progress and "always allow" work there
+    too.
+  - A streamed reply carries `sessionId`, `pin` and `continueWithResults`, so a
+    turn that asks for its results gets them.
+  - The agent offers a cell edit only where the table can make it: with
+    `editing()` alone, set `commit: "immediate"`, or compose `batchEditing()`.
+  - Answering an approval, stopping or undoing a turn, or taking a permission back
+    keeps the keyboard in the panel.
+  - Setting the filters replaces the ones in force, so the agent can drop one and
+    an undo takes back the one it added.
+- Updated dependencies [47c8391]
+- Updated dependencies [bd09170]
+- Updated dependencies [47c8391]
+- Updated dependencies [6f0d066]
+- Updated dependencies [cb92e70]
+- Updated dependencies [c31741d]
+- Updated dependencies [e68576f]
+- Updated dependencies [e61cee7]
+- Updated dependencies [52dc9e7]
+- Updated dependencies [a3b342f]
+- Updated dependencies [a3b342f]
+- Updated dependencies [474f24c]
+  - @adapttable/ai@0.11.2
+  - @adapttable/vue@1.0.0
+
 ## 0.2.1
 
 ### Patch Changes
