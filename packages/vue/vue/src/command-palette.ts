@@ -3,8 +3,6 @@ import {
   coreCommandPalette,
   createCommandPaletteController,
   DEFAULT_SHORTCUTS,
-  isComposingKey,
-  isFromOtherPopup,
   listenForShortcuts,
   OPEN_PALETTE_COMMAND,
   settledFilterTree,
@@ -22,29 +20,6 @@ import {
 import { featureActivity } from "./actions/lifecycle";
 import { toolbarEntry } from "./features/toolbarEntries";
 import { useExternalStore } from "./store";
-/** The page, telling its listeners only of the events that pass. */
-function filteredEvents(
-  page: Document,
-  passes: (event: Event) => boolean
-): EventTarget {
-  const heard = new Map<unknown, (event: Event) => void>();
-  return {
-    addEventListener(type, listener) {
-      const hear = (event: Event): void => {
-        if (!passes(event)) return;
-        if (typeof listener === "function") listener.call(page, event);
-        else listener?.handleEvent(event);
-      };
-      heard.set(listener, hear);
-      page.addEventListener(type, hear);
-    },
-    removeEventListener(type, listener) {
-      const hear = heard.get(listener);
-      if (hear) page.removeEventListener(type, hear);
-    },
-    dispatchEvent: (event) => page.dispatchEvent(event),
-  };
-}
 function usePaletteMount<TRow>(context: FeatureMountContext<TRow>): void {
   const active = featureActivity(context);
   const controller = createCommandPaletteController({});
@@ -124,18 +99,16 @@ function usePaletteMount<TRow>(context: FeatureMountContext<TRow>): void {
     { immediate: true, flush: "sync" }
   );
   watch(
-    [context.root, context.active, () => config()?.shortcuts],
+    [
+      context.root,
+      () => context.active.value && enabled(),
+      () => config()?.shortcuts,
+    ],
     ([root, live], _old, onCleanup) => {
       if (!root || !live) return;
-      const answers = (event: Event) =>
-        enabled() &&
-        event instanceof KeyboardEvent &&
-        !isComposingKey(event) &&
-        !event.defaultPrevented &&
-        !isFromOtherPopup(root, event.composedPath()[0]);
       onCleanup(
         listenForShortcuts(
-          filteredEvents(root.ownerDocument, answers),
+          root.ownerDocument,
           config()?.shortcuts ?? DEFAULT_SHORTCUTS,
           (command) => {
             if (command === OPEN_PALETTE_COMMAND) setOpen(true);

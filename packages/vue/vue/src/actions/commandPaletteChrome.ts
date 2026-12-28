@@ -78,6 +78,41 @@ export function managedCommandPaletteSurface(
     { interactionOwner: "kit" as const }
   );
 }
+/** The buttons of the panels the palette opens over, while such a panel shows. */
+const OPEN_PANEL_BUTTON = /* @__PURE__ */ [
+  "filters-button",
+  "column-menu-button",
+]
+  .map((name) => `[data-adapttable-part="${name}"]`)
+  .flatMap((button) => [
+    `${button}[aria-expanded="true"]`,
+    `${button} [aria-expanded="true"]`,
+  ])
+  .join(",");
+/**
+ * Passes the first focus a kit's dialog takes on to the search field. A library
+ * focuses the dialog itself, or a hidden stop at its edge, and has by then noted
+ * where to give the focus back.
+ *
+ * @param field - The palette's search field.
+ * @returns Stops waiting for the focus.
+ */
+function takeFirstFocus(field: HTMLInputElement): () => void {
+  const page = field.ownerDocument;
+  const stop = (): void => {
+    page.removeEventListener("focusin", entered);
+  };
+  const entered = (event: Event): void => {
+    const [target] = event.composedPath();
+    if (!(target instanceof Element)) return;
+    const dialog = field.closest("[role='dialog'],dialog");
+    if (!target.contains(field) && dialog?.contains(target) !== true) return;
+    stop();
+    if (target !== field) field.focus();
+  };
+  page.addEventListener("focusin", entered);
+  return stop;
+}
 export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
   (props: CommandPaletteChromeProps) => {
     const active = useScopeActivity();
@@ -115,6 +150,7 @@ export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
     const surface = shallowRef<HTMLElement | null>(null);
     const input = shallowRef<HTMLInputElement | null>(null);
     let opener: HTMLElement | null = null;
+    let panelButton: HTMLElement | null = null;
     const id = `adapttable-commands-${useId()}`;
     const restore = () => {
       if (managed.value) return;
@@ -161,13 +197,41 @@ export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
     const surfaceRef = elementRef<HTMLElement>((element) => {
       surface.value = element;
     });
+    // A kit gives the focus back itself. One that takes its dialog away with the
+    // focus still inside leaves it nowhere.
+    const returnLostFocus = (): void => {
+      const from = opener;
+      const button = panelButton;
+      scheduleTick(() => {
+        if (props.open) return;
+        // A panel can close under the palette; its button is still there.
+        const back =
+          from?.isConnected && from.checkVisibility?.() !== false
+            ? from
+            : button;
+        const page = back?.ownerDocument;
+        const now = page && focusedElement(page);
+        if (!now || now === page?.body) back?.focus();
+      });
+    };
+    let stopWaiting = (): void => undefined;
+    onScopeDispose(() => {
+      stopWaiting();
+    });
     const focusInput = (element: HTMLInputElement | null) => {
       const arrived = element !== null && input.value !== element;
+      if (input.value !== element) stopWaiting();
+      if (element === null && input.value && managed.value) returnLostFocus();
       input.value = element;
       if (!arrived || !props.open || !active.value) return;
       const current = focusedElement(element.ownerDocument);
       if (opener === null && current instanceof HTMLElement) opener = current;
-      if (managed.value) return;
+      if (managed.value) {
+        panelButton =
+          element.ownerDocument.querySelector<HTMLElement>(OPEN_PANEL_BUTTON);
+        stopWaiting = takeFirstFocus(element);
+        return;
+      }
       const currentLifetime = lifetime();
       scheduleTick(() => {
         if (

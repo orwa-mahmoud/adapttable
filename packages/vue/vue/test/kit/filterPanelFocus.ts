@@ -87,7 +87,7 @@ export function filterPanelFocusTests(
         });
       });
 
-    it("leaves the table's shortcuts alone while its drawer is open", async () => {
+    it("opens the palette over its drawer, and no find bar behind it", async () => {
       const { root, unmount } = await mountTable(kit, {
         data: [{ id: "ada", name: "Ada" }],
         columns: [{ key: "name", header: "Name", filter: "text" }],
@@ -106,7 +106,7 @@ export function filterPanelFocusTests(
       );
       const field = find(drawer, "input,button");
       field.focus();
-      for (const key of ["k", "f"]) {
+      for (const key of ["f", "k"]) {
         field.dispatchEvent(
           new KeyboardEvent("keydown", {
             key,
@@ -118,10 +118,11 @@ export function filterPanelFocusTests(
         await settle();
       }
       expect(root.querySelector(part("find-bar"))).toBeNull();
-      const palettes = document.querySelectorAll<HTMLElement>(
-        part("command-input")
-      );
-      expect(palettes).toHaveLength(0);
+      await vi.waitFor(() => {
+        expect(document.querySelectorAll(part("command-input"))).toHaveLength(
+          1
+        );
+      });
     });
 
     for (const [place, answers] of [

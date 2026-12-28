@@ -21,6 +21,7 @@ The keyboard and screen readers:
 - A row that moves as live data arrives keeps the focus of its open editor, checkbox or button. When live data removes the row, the focus goes to the same control of the row now in its place.
 - The side panel's arrow keys take the keyboard to the tab they open, and follow a right-to-left table.
 - Ctrl+K opens the palette of the table the reader is in, and of the first table on the page while the focus is in none.
-- While a filters panel has the keyboard, Ctrl+K and Ctrl+F open nothing behind it.
+- While a filters panel has the keyboard, Ctrl+K opens the palette over it and Ctrl+F opens nothing behind it.
 - A screen reader hears where a moved row went: "Row moved from 1 to 2".
 - An arrow key draws the two rows the focus moves between, whatever is on screen.
+- Ant Design Vue, BootstrapVueNext and Element Plus: the command palette opens with the keyboard in its search field, and closing it gives the keyboard back.

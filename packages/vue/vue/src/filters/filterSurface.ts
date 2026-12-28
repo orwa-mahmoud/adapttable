@@ -131,6 +131,12 @@ export function useFilterSurface(
     { flush: "sync" }
   );
   const keydown = (event: KeyboardEvent): void => {
+    // The palette opens over the panel, and answers its own keys.
+    if (
+      event.target instanceof Element &&
+      event.target.closest('[data-adapttable-part="command-palette"]')
+    )
+      return;
     const panel = own.panel();
     if (props.modal && panel && own.trapTab?.(event, panel)) return;
     if (event.key !== "Escape") return;

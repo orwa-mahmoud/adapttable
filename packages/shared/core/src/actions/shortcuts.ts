@@ -13,6 +13,7 @@
  */
 import type { ChordKeyEvent } from "../find/findBar";
 import { isFromOtherPopup, isInTablePart } from "../overlays/popupEvent";
+import { isComposingKey } from "../utils/composingKey";
 import { createTableClaims, keyPressOf } from "./tableClaims";
 
 /**
@@ -211,7 +212,7 @@ export function listenForShortcuts(
 ): () => void {
   const handle = createShortcutHandler(shortcuts, onCommand);
   const onKeyDown = (event: Event): void => {
-    if (!(event instanceof KeyboardEvent)) return;
+    if (!(event instanceof KeyboardEvent) || isComposingKey(event)) return;
     const press = keyPressOf(event);
     const own = root?.();
     if (own) {
