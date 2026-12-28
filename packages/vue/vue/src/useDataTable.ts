@@ -490,8 +490,11 @@ export function useTableModel<TRow>(
     (component) => (component.$el instanceof Element ? component.$el : null)
   );
   watch(
+    // Read through functions: Vue runs a watcher of the shallow ref itself on
+    // every new width, and each run would build the observer again inside its
+    // own delivery.
     [
-      headerRow,
+      () => headerRow.value,
       () =>
         Object.keys(layout.value.state.pinned).length > 0 ||
         arrangedColumns.value.some(
