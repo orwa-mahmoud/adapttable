@@ -108,13 +108,18 @@ it("leaves a key pressed in a panel elsewhere on the page to that panel", () => 
   document.body.innerHTML = `
     <div role="dialog"><div id="outer" data-adapttable-part="root"></div>
       <button id="beside"></button></div>
-    <div role="dialog"><input id="panel" /></div>`;
+    <div role="dialog"><input id="panel" /></div>
+    <div role="dialog" id="filters">
+      <form data-adapttable-part="filters-form"></form></div>`;
   const open = palette("outer");
   press("panel", "k");
   expect(open).not.toHaveBeenCalled();
   // The dialog that holds the table is the table's own surroundings.
   press("beside", "k");
   expect(open).toHaveBeenCalledOnce();
+  // A table's own panel is drawn elsewhere on the page too.
+  press("filters", "k");
+  expect(open).toHaveBeenCalledTimes(2);
 });
 
 it("opens no menu and presses no row for what happens in a nested table", () => {

@@ -42,3 +42,20 @@ export function isFromOtherPopup(root: Element, target: unknown): boolean {
   while (around && !around.contains(target)) around = around.parentElement;
   return isFromPopup(around, target);
 }
+
+/**
+ * Whether an element stands in something a table draws, wherever on the page:
+ * its filters panel, its Columns menu.
+ *
+ * @param target - The element to ask about.
+ * @returns Whether a table drew what is around it.
+ *
+ * @internal
+ */
+export function isInTablePart(target: unknown): boolean {
+  if (!(target instanceof Element)) return false;
+  return (
+    target.closest("[data-adapttable-part]") !== null ||
+    target.closest(POPUPS)?.querySelector("[data-adapttable-part]") != null
+  );
+}
