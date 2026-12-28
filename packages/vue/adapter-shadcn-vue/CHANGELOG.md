@@ -1,5 +1,62 @@
 # @adapttable/shadcn-vue
 
+## 1.0.0
+
+### Major Changes
+
+- 52dc9e7: Vue and Angular are 1.0: the bindings and their 22 kits are stable, and a breaking change from here comes in a major version. Nothing changes in your code from 0.13 (Vue) and 0.17 (Angular).
+
+### Patch Changes
+
+- a3b342f: A Vue table follows what the app declares now:
+  
+  - Rows and columns added to or removed from the app's own `ref([])`, with `push`, `splice` or an index assignment.
+  - `useFilter`, `useSort`, `useSearch`, `usePagination` and `useViews` in the component that also draws the table.
+  - The handlers and options of `rowReorder()`, `views({ modes })`, `rowActions([...])` and `groupAggregates` when they are declared again, also while a question is open.
+  - A feature added to a table on screen starts with its own options, and a filter's loaded choices stay while its loader runs again.
+  - After `KeepAlive`, a term typed just before the page left filters the table. After a retried load, a windowed table scrolls on.
+  - A page drawn on a server is the page the browser shows first: pinned rows stand in their place, and row actions, "Add row", Undo and Redo are there, turned off until the page is live. Resize handles and column checkboxes keep their place too. A load-more list starts at its first rows, and a link with `?find=` opens the find bar without a hydration warning.
+- a3b342f: The keyboard and screen readers:
+  
+  - The keyboard stays where the reader works once a press is done: in the pager, on a moved or pinned row, on the row after a deleted one, and beside Undo, Redo, Print, Export, "Clear all", saved views, column pins, filter conditions and a saved batch of edits.
+  - A row that moves as live data arrives keeps the focus of its open editor, checkbox or button. When live data removes the row, the focus goes to the same control of the row now in its place.
+  - The side panel's arrow keys take the keyboard to the tab they open, and follow a right-to-left table.
+  - Ctrl+K opens the palette of the table the reader is in, and of the first table on the page while the focus is in none.
+  - While a filters panel has the keyboard, Ctrl+K opens the palette over it and Ctrl+F opens nothing behind it.
+  - A screen reader hears where a moved row went: "Row moved from 1 to 2".
+  - An arrow key draws the two rows the focus moves between, whatever is on screen.
+  - Ant Design Vue, BootstrapVueNext and Element Plus: the command palette opens with the keyboard in its search field, and closing it gives the keyboard back.
+- 474f24c: - The action buttons of a table row stand 4 px apart.
+  - A select opened on a value that is not one of its choices shows that value instead of an empty box.
+  - Naive UI: the "No results" and "No data" views stand clear of the table's frame, with the space Naive UI gives its own empty table, and the find bar stays on one spaced line.
+  - Nuxt UI: the density toggle changes the spacing of the rows on screen at once.
+  - shadcn-vue: an open filters popover, drawer or header filter leaves the screen with its table when `KeepAlive` puts the page away.
+  - shadcn-vue: a table with a filters drawer logs no Vue warning in development.
+  - Vuestic UI: the Retry button on a failed load is written in the alert's own colour, light and dark.
+- 474f24c: Rows, cells and groups:
+  
+  - `tree({ selectDescendants: true })` ticks a whole branch with its parent, open or folded, in the table and on cards, and marks a parent of which only some rows are ticked. A branch whose rows are being fetched carries `data-loading` on its control, for a style of your own.
+  - Copy, paste and fill act where the reader clicked last, also when the click lands on the text of an editable cell. Dragging over that text selects.
+  - A table inside a row keeps to itself: Ctrl+F opens the find bar of the table the reader is in.
+  - A grouped table, which shows every row, offers no page size. A long column name breaks inside its chip in the grouping panel, and the chip is as tall as its buttons.
+  - A failed load shows the message the server sent, in small text under "We couldn't load this data." A kit of your own gets it as `detail` in its `Error` slot.
+  - A server source that supports grouping says nothing of grouping being unavailable while its groups load.
+  - The Saved views menu draws its line only under saved views.
+  - The row checkbox keeps its room in a table whose columns fit their container.
+  - `classNames` reach the same parts in every kit, the filters drawer and its buttons and the row move controls included.
+- Updated dependencies [47c8391]
+- Updated dependencies [bd09170]
+- Updated dependencies [47c8391]
+- Updated dependencies [cb92e70]
+- Updated dependencies [c31741d]
+- Updated dependencies [e68576f]
+- Updated dependencies [e61cee7]
+- Updated dependencies [52dc9e7]
+- Updated dependencies [a3b342f]
+- Updated dependencies [a3b342f]
+- Updated dependencies [474f24c]
+  - @adapttable/vue@1.0.0
+
 ## 0.8.1
 
 ### Patch Changes

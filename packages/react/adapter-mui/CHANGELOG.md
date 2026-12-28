@@ -1,5 +1,48 @@
 # @adapttable/mui
 
+## 6.0.2
+
+### Patch Changes
+
+- 47c8391: The keyboard focus stays where the reader works: in the pager on the last and
+  first page, and after "Clear all", undo and redo, export, print, moving a saved
+  view, pinning a row or a column, folding a column group and adding a filter
+  condition. The page no longer scrolls when a row is pinned.
+  When live data removes the row the keyboard is in, the focus goes to the row in
+  its place.
+- 47c8391: Looks: a column title lines up with its cells, the sort arrow and the rename mark
+  keep their distance, muted text is no longer faded twice, and the Print button
+  matches the export button. The page buttons carry `data-adapttable-part="pager"`
+  in every kit. On a phone,
+  the cards of NG-ZORRO, Reka UI, Ark UI and Headless UI stand 12 px apart, as in
+  the other kits.
+- 488dd49: A table with `columnMenu()`, `headerFilters()` or the standard preset renders on
+  a server.
+- 4d8a6e3: - MUI: the column menu opens on the side with room and stays inside the window
+    when a column's actions open.
+  - Mantine, Chakra UI, Ant Design, Radix, Base UI: the open column menu carries
+    `data-adapttable-part="column-menu-panel"`, as in the other kits.
+- a9b4a8e: - React: a list with `virtualize()` holds its first screenful of rows, cards or groups in the page a server sends.
+  - Ctrl+K pressed in a dialog of the page's own stays there, and opens no table's command palette behind it.
+  - MUI: a table without a `ThemeProvider` above it no longer reports a missing theme in the console.
+- 04af413: - `tree({ selectDescendants: true })` ticks a whole branch with its parent, open
+    or folded, and marks a parent of which only some rows are ticked.
+  - Select all on a tree takes every row it shows, not its top level alone.
+- Updated dependencies [47c8391]
+- Updated dependencies [47c8391]
+- Updated dependencies [47c8391]
+- Updated dependencies [6f0d066]
+- Updated dependencies [1bd11f7]
+- Updated dependencies [47c8391]
+- Updated dependencies [47c8391]
+- Updated dependencies [cb92e70]
+- Updated dependencies [c31741d]
+- Updated dependencies [a9b4a8e]
+- Updated dependencies [e68576f]
+- Updated dependencies [e61cee7]
+- Updated dependencies [04af413]
+  - @adapttable/react@4.1.0
+
 ## 6.0.1
 
 ### Patch Changes

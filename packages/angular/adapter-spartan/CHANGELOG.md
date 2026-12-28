@@ -1,5 +1,61 @@
 # @adapttable/spartan
 
+## 1.0.0
+
+### Major Changes
+
+- 52dc9e7: Vue and Angular are 1.0: the bindings and their 22 kits are stable, and a breaking change from here comes in a major version. Nothing changes in your code from 0.13 (Vue) and 0.17 (Angular).
+
+### Patch Changes
+
+- 36844fe: Keyboard and focus:
+  
+  - The focus stays where the reader works: in the pager on the last and first page, on a pinned row, on what "Show more" reveals, and beside Undo, Redo, Print, Export, "Clear all", "Load more", saved views and filter conditions once they are done.
+  - A cell, an editor or a button keeps the focus, and a half-typed value stays unsaved, while live data or a new column order moves its row. When the row is gone, the row in its place takes the focus, also from an open menu or question of that row.
+  - Find and the command palette give the focus back to the cell or the panel button they were opened from.
+  - A toolbar panel closes when the keyboard opens another.
+  - Answering an approval in the assistant panel, undoing what it did, or taking a permission back moves the focus on to the message box.
+  - The shortcut of the command palette belongs to the tables on the page, not to one a route reuse strategy keeps for later.
+  
+  Panels and groups:
+  
+  - In a table inside a web component, filters, saved views, menus and the command palette stay open when they are pressed, menus and dialogs keep their keys, and the fullscreen button leaves fullscreen again.
+  - A group the server only counts shows no checkbox, as none of its rows can be selected yet.
+  - A menu, panel or dialog that is open closes with its page when a route reuse strategy keeps the page for later.
+  - The table's own ids in a page a server renders stay the same from request to request, and as the page hydrates.
+  - The Saved views menu draws its divider once there is a view above it.
+- 23df58b: Load more keeps a gap from the last row or card above it.
+- dfcbff0: The Columns and Saved views panels open whole and inside the screen on a phone.
+- 23df58b: A select opened on an empty cell, or on a value that is not one of its choices, shows what the cell holds, so the first choice can be picked.
+- c31741d: - The open column menu carries the same `data-adapttable-part` names in every Angular kit, so one stylesheet reaches all of them.
+  - Every kit outlines a pinned column's button when the system uses high-contrast colors.
+  - Escape in a header filter gives the focus back to its button inside a shadow root too.
+- e68576f: Tables with server data:
+  
+  - An infinite list keeps the rows it has loaded when the next page fails, with
+    the error and Retry under them.
+  - The pager of a cursor source offers the pages it can open: those visited and
+    the next one. "Page 2 of 28" still names them all when the server counts its
+    rows, and a page that has lost its rows gives way to the last one.
+  - A server that answers with groups is drawn in full: the rows inside a group
+    are selected and edited like any other, and groups that only count their rows
+    are shown. A parent goes by the rows inside its nested groups.
+  - A request the table replaced no longer prints "Uncaught (in promise) AbortError"
+    in the console. A failure of the server still does.
+- 8cb05ec: Checkboxes in a server-rendered page have their look before the page hydrates.
+- Updated dependencies [36844fe]
+- Updated dependencies [36844fe]
+- Updated dependencies [47c8391]
+- Updated dependencies [bd09170]
+- Updated dependencies [c31741d]
+- Updated dependencies [1bd11f7]
+- Updated dependencies [a8e4859]
+- Updated dependencies [cb92e70]
+- Updated dependencies [e68576f]
+- Updated dependencies [e61cee7]
+- Updated dependencies [52dc9e7]
+  - @adapttable/angular@1.0.0
+
 ## 0.11.1
 
 ### Patch Changes

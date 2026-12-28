@@ -1,6 +1,6 @@
 {
   "name": "@adapttable/radix",
-  "version": "6.0.1",
+  "version": "6.0.2",
   "description": "Radix Themes adapter for AdaptTable — a batteries-included Radix data table with sorting, filtering, URL state, selection, RTL, and dark mode.",
   "keywords": [
     "react",
@@ -510,7 +510,7 @@
     "clean": "rimraf dist coverage .turbo"
   },
   "dependencies": {
-    "@adapttable/react": "4.0.1"
+    "@adapttable/react": "4.1.0"
   },
   "peerDependencies": {
     "@radix-ui/themes": "^3.0.0",

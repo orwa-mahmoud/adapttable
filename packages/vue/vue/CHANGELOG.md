@@ -1,5 +1,99 @@
 # @adapttable/vue
 
+## 1.0.0
+
+### Major Changes
+
+- 52dc9e7: Vue and Angular are 1.0: the bindings and their 22 kits are stable, and a breaking change from here comes in a major version. Nothing changes in your code from 0.13 (Vue) and 0.17 (Angular).
+
+### Minor Changes
+
+- 474f24c: Rows, cells and groups:
+  
+  - `tree({ selectDescendants: true })` ticks a whole branch with its parent, open or folded, in the table and on cards, and marks a parent of which only some rows are ticked. A branch whose rows are being fetched carries `data-loading` on its control, for a style of your own.
+  - Copy, paste and fill act where the reader clicked last, also when the click lands on the text of an editable cell. Dragging over that text selects.
+  - A table inside a row keeps to itself: Ctrl+F opens the find bar of the table the reader is in.
+  - A grouped table, which shows every row, offers no page size. A long column name breaks inside its chip in the grouping panel, and the chip is as tall as its buttons.
+  - A failed load shows the message the server sent, in small text under "We couldn't load this data." A kit of your own gets it as `detail` in its `Error` slot.
+  - A server source that supports grouping says nothing of grouping being unavailable while its groups load.
+  - The Saved views menu draws its line only under saved views.
+  - The row checkbox keeps its room in a table whose columns fit their container.
+  - `classNames` reach the same parts in every kit, the filters drawer and its buttons and the row move controls included.
+
+### Patch Changes
+
+- 47c8391: The assistant:
+  
+  - A panel beside the table shows the write that waits for the reader with the
+    session alone, as in the README. Undo, progress and "always allow" work there
+    too.
+  - A streamed reply carries `sessionId`, `pin` and `continueWithResults`, so a
+    turn that asks for its results gets them.
+  - The agent offers a cell edit only where the table can make it: with
+    `editing()` alone, set `commit: "immediate"`, or compose `batchEditing()`.
+  - Answering an approval, stopping or undoing a turn, or taking a permission back
+    keeps the keyboard in the panel.
+  - Setting the filters replaces the ones in force, so the agent can drop one and
+    an undo takes back the one it added.
+- bd09170: An arrow key goes on from the cell the reader is in, also after a click on a
+  link, a checkbox or an editable text inside the cell.
+- 47c8391: Development warnings name the line that fixes them: `defaults` given to a table
+  that has a `source`, `options: "auto"` on a server table, a number column that
+  sorts by its formatted text, and a filter that reads a key no row has.
+- cb92e70: Renaming a saved view to a name another view has keeps the field open and says
+  why, in all 20 languages (`labels.viewNameTaken`).
+- c31741d: A table with `groupingPanel(["team"])` is grouped in the page a server sends, and in the first drawing in the browser.
+- e68576f: Tables with server data:
+  
+  - An infinite list keeps the rows it has loaded when the next page fails, with
+    the error and Retry under them.
+  - The pager of a cursor source offers the pages it can open: those visited and
+    the next one. "Page 2 of 28" still names them all when the server counts its
+    rows, and a page that has lost its rows gives way to the last one.
+  - A server that answers with groups is drawn in full: the rows inside a group
+    are selected and edited like any other, and groups that only count their rows
+    are shown. A parent goes by the rows inside its nested groups.
+  - A request the table replaced no longer prints "Uncaught (in promise) AbortError"
+    in the console. A failure of the server still does.
+- e61cee7: The keyboard works in a table mounted inside a shadow root: a cell opens ready to
+  type in, and the focus stays where the reader works.
+- a3b342f: A Vue table follows what the app declares now:
+  
+  - Rows and columns added to or removed from the app's own `ref([])`, with `push`, `splice` or an index assignment.
+  - `useFilter`, `useSort`, `useSearch`, `usePagination` and `useViews` in the component that also draws the table.
+  - The handlers and options of `rowReorder()`, `views({ modes })`, `rowActions([...])` and `groupAggregates` when they are declared again, also while a question is open.
+  - A feature added to a table on screen starts with its own options, and a filter's loaded choices stay while its loader runs again.
+  - After `KeepAlive`, a term typed just before the page left filters the table. After a retried load, a windowed table scrolls on.
+  - A page drawn on a server is the page the browser shows first: pinned rows stand in their place, and row actions, "Add row", Undo and Redo are there, turned off until the page is live. Resize handles and column checkboxes keep their place too. A load-more list starts at its first rows, and a link with `?find=` opens the find bar without a hydration warning.
+- a3b342f: The keyboard and screen readers:
+  
+  - The keyboard stays where the reader works once a press is done: in the pager, on a moved or pinned row, on the row after a deleted one, and beside Undo, Redo, Print, Export, "Clear all", saved views, column pins, filter conditions and a saved batch of edits.
+  - A row that moves as live data arrives keeps the focus of its open editor, checkbox or button. When live data removes the row, the focus goes to the same control of the row now in its place.
+  - The side panel's arrow keys take the keyboard to the tab they open, and follow a right-to-left table.
+  - Ctrl+K opens the palette of the table the reader is in, and of the first table on the page while the focus is in none.
+  - While a filters panel has the keyboard, Ctrl+K opens the palette over it and Ctrl+F opens nothing behind it.
+  - A screen reader hears where a moved row went: "Row moved from 1 to 2".
+  - An arrow key draws the two rows the focus moves between, whatever is on screen.
+  - Ant Design Vue, BootstrapVueNext and Element Plus: the command palette opens with the keyboard in its search field, and closing it gives the keyboard back.
+- Updated dependencies [47c8391]
+- Updated dependencies [c31741d]
+- Updated dependencies [47c8391]
+- Updated dependencies [47c8391]
+- Updated dependencies [47c8391]
+- Updated dependencies [6f0d066]
+- Updated dependencies [47c8391]
+- Updated dependencies [1bd11f7]
+- Updated dependencies [a8e4859]
+- Updated dependencies [47c8391]
+- Updated dependencies [47c8391]
+- Updated dependencies [cb92e70]
+- Updated dependencies [a9b4a8e]
+- Updated dependencies [e68576f]
+- Updated dependencies [e61cee7]
+- Updated dependencies [04af413]
+  - @adapttable/core@6.1.0
+  - @adapttable/i18n@4.1.2
+
 ## 0.13.1
 
 ### Patch Changes
