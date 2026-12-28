@@ -18,6 +18,7 @@ import {
   type CommandPaletteSurfaceProps as NeutralCommandPaletteSurfaceProps,
   createCommandList,
   focusedControl,
+  holdOpeningFocus,
   isComposingKey,
   resolveFeatureLabels,
   runCommand,
@@ -215,6 +216,7 @@ export class AdaptCommandPaletteChrome {
       document.addEventListener("pointerdown", onDown);
       onCleanup(() => {
         document.removeEventListener("pointerdown", onDown);
+        this.release();
         const back = this.opener;
         this.opener = undefined;
         if (back) returnFocus(back);
@@ -286,10 +288,15 @@ export class AdaptCommandPaletteChrome {
     target.focus();
   }
 
+  /** Ends the hold on the focus an opening library may move. */
+  private release = (): void => undefined;
+
   /** Focus the input when it arrives, and remember who opened the palette. */
   private focusInput(element: HTMLInputElement | null): void {
+    this.release();
     if (!this.browser || !element) return;
     this.opener ??= focusOrigin();
+    this.release = holdOpeningFocus(element);
     element.focus();
   }
 }

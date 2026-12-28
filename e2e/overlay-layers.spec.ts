@@ -105,13 +105,14 @@ for (const kit of builtAdapters("react")) {
   });
 }
 
-for (const kit of builtAdapters("vue")) {
+for (const kit of [...builtAdapters("vue"), ...builtAdapters("angular")]) {
+  const site = kit.framework === "vue" ? "/vue" : "";
   for (const from of ["the toolbar", "an open filters panel"] as const) {
     test(`${kit.key}: the palette from ${from} takes what is typed and gives the keyboard back`, async ({
       page,
     }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
-      await page.goto(`/vue/${pathOf(kit)}/filtering/?locale=en`);
+      await page.goto(`${site}/${pathOf(kit)}/filtering/?locale=en`);
       const button = part(page, "filters-button").first();
       if (from === "the toolbar") await button.focus();
       else {

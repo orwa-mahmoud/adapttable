@@ -296,6 +296,7 @@ it("leaves the focus where a managed surface has put it", async () => {
   );
   await flush();
   open.value = false;
+  await nextTick();
   next.focus();
   await flush();
   expect(document.activeElement).toBe(next);

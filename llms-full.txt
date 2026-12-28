@@ -21361,6 +21361,8 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
   page button pressed is now disabled, as "next" is on the last page.
   `focusedElement(page?)` — the element that has the focus, inside shadow roots
   too; `focusedControl` — the same, when it can be given the focus back.
+  `holdOpeningFocus(field)` — keeps the focus in a dialog's field while the dialog
+  opens, until the reader's first key or press.
   `holdFocusThroughMove(held, root)` — keeps the focus and the selected text of a
   control while its row is taken out and put back in; call what it returns once
   the rows are drawn.

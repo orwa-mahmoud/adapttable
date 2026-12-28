@@ -10534,6 +10534,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "holdOpeningFocus",
+      "kind": "runtime",
+      "module": "a11y/holdOpeningFocus.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "a11y/holdOpeningFocus.ts#holdOpeningFocus",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "htmlGroupedHeaderPlan",
       "kind": "runtime",
       "module": "columns/headerGroups.ts",

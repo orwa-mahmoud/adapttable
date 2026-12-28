@@ -8,6 +8,7 @@ import {
   type CommandPaletteSlots as NeutralSlots,
   createCommandList,
   focusedElement,
+  holdOpeningFocus,
   isComposingKey,
   resolveFeatureLabels,
   runCommand,
@@ -89,30 +90,6 @@ const OPEN_PANEL_BUTTON = /* @__PURE__ */ [
     `${button} [aria-expanded="true"]`,
   ])
   .join(",");
-/**
- * Passes the first focus a kit's dialog takes on to the search field. A library
- * focuses the dialog itself, or a hidden stop at its edge, and has by then noted
- * where to give the focus back.
- *
- * @param field - The palette's search field.
- * @returns Stops waiting for the focus.
- */
-function takeFirstFocus(field: HTMLInputElement): () => void {
-  const page = field.ownerDocument;
-  const stop = (): void => {
-    page.removeEventListener("focusin", entered);
-  };
-  const entered = (event: Event): void => {
-    const [target] = event.composedPath();
-    if (!(target instanceof Element)) return;
-    const dialog = field.closest("[role='dialog'],dialog");
-    if (!target.contains(field) && dialog?.contains(target) !== true) return;
-    stop();
-    if (target !== field) field.focus();
-  };
-  page.addEventListener("focusin", entered);
-  return stop;
-}
 export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
   (props: CommandPaletteChromeProps) => {
     const active = useScopeActivity();
@@ -172,7 +149,10 @@ export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
           opener = null;
           generation++;
           list.reset();
-        } else restore();
+        } else {
+          stopWaiting();
+          restore();
+        }
       },
       { flush: "sync" }
     );
@@ -229,7 +209,7 @@ export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
       if (managed.value) {
         panelButton =
           element.ownerDocument.querySelector<HTMLElement>(OPEN_PANEL_BUTTON);
-        stopWaiting = takeFirstFocus(element);
+        stopWaiting = holdOpeningFocus(element);
         return;
       }
       const currentLifetime = lifetime();

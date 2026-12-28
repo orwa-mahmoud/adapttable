@@ -1371,6 +1371,7 @@ export {
   type FocusAfterRemovalInput,
 } from "./a11y/focusAfterRemoval";
 export { holdFocusThroughMove } from "./a11y/holdFocusThroughMove";
+export { holdOpeningFocus } from "./a11y/holdOpeningFocus";
 export { keepPagerFocus } from "./a11y/pagerFocus";
 export type {
   TableStatusAnnouncementOptions,
