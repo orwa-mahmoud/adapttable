@@ -490,6 +490,8 @@ export class AdaptFilterPopover {
     // (undocumented)
     protected closed(): void;
     protected done(): void;
+    // (undocumented)
+    protected readonly popperOptions: (options: Partial<Options>) => Partial<Options>;
     readonly props: InputSignal<FilterOverlaySlotProps<TemplateRef<unknown>>>;
     // (undocumented)
     protected shown(): void;

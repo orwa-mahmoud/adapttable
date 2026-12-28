@@ -166,6 +166,13 @@ for (const framework of ["react", "vue", "angular"] as const) {
         const panel = page.getByRole("dialog");
         await expect(panel.first()).toBeVisible();
         await expect.poll(() => escapees(page)).toEqual([]);
+        // The panel answers keys once the focus has moved, a frame after it
+        // is drawn.
+        await expect
+          .poll(() =>
+            page.evaluate(() => document.activeElement !== document.body)
+          )
+          .toBe(true);
         await page.keyboard.press("Escape");
         await expect(panel).toHaveCount(0);
       }
