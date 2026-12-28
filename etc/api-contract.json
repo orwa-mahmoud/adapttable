@@ -13251,6 +13251,8 @@
       "PINNED_TOP_PART",
       "PivotSelect",
       "pivotSlots",
+      "placeBeside",
+      "PlaceBesideOptions",
       "PopupLayer",
       "PRINT_CONTROL",
       "PRINT_MODEL",

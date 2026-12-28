@@ -42,8 +42,8 @@ interface Order {
 }
 defineProps<{ orders: readonly Order[] }>();
 const columns: ColumnDef<Order>[] = [
-  { key: "customer", header: "Customer", sortable: true },
-  { key: "total", header: "Total", sortable: true },
+  { key: "customer", sortable: true },
+  { key: "total", sortable: true },
 ];
 
 const transport = assistantHttpTransport({ endpoint: "/api/agent" });
