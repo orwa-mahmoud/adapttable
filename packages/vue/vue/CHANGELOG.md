@@ -1,5 +1,11 @@
 # @adapttable/vue
 
+## 1.0.1
+
+### Patch Changes
+
+- dccb9e3: Resizing the window no longer raises "ResizeObserver loop" errors in a Vue table with a pinned column, in any kit.
+
 ## 1.0.0
 
 ### Major Changes

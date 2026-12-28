@@ -1,6 +1,6 @@
 {
   "name": "@adapttable/vue-ark-ui",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Accessible Ark UI controls and styling for the AdaptTable Vue binding — sorting, filters, editing, grouping, responsive cards, URL state and RTL.",
   "keywords": [
     "vue",
@@ -38,7 +38,7 @@
     "@vue/test-utils": "2.4.6"
   },
   "dependencies": {
-    "@adapttable/vue": "1.0.0"
+    "@adapttable/vue": "1.0.1"
   },
   "engines": {
     "node": ">=22.12.0"

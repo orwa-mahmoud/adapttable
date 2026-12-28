@@ -1,6 +1,6 @@
 {
   "name": "@adapttable/nuxt-ui",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Nuxt UI components for the AdaptTable headless Vue binding — sorting, filters, editing, grouping, responsive cards, URL state and RTL.",
   "keywords": [
     "vue",
@@ -533,7 +533,7 @@
     }
   },
   "dependencies": {
-    "@adapttable/vue": "1.0.0"
+    "@adapttable/vue": "1.0.1"
   },
   "peerDependencies": {
     "@nuxt/ui": "^4.11.3",
