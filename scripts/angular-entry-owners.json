@@ -695,6 +695,7 @@
     "columnLayoutFamilyList",
     "CustomEditorMoves",
     "editingFamilyList",
+    "eventOrigin",
     "FeatureListEntry",
     "filteringFamilyList",
     "flattenFeatures",

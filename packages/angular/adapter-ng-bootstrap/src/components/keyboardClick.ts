@@ -1,3 +1,4 @@
+import { eventOrigin } from "@adapttable/angular/adapter";
 import { effect } from "@angular/core";
 
 /**
@@ -16,7 +17,7 @@ export function closeOnKeyboardClick(
   effect((onCleanup) => {
     if (!open()) return;
     const clicked = (event: MouseEvent): void => {
-      const target = event.composedPath()[0];
+      const target = eventOrigin(event);
       if (
         event.detail !== 0 ||
         !(target instanceof Node) ||

@@ -3,6 +3,7 @@ import {
   AdaptComposingKeys,
   AdaptIcon,
   AdaptPanelFocus,
+  eventOrigin,
   type FilterHeaderControlProps,
   injectHeaderFilterTrigger,
 } from "@adapttable/angular/adapter";
@@ -127,7 +128,7 @@ export class AdaptHeaderFilterTrigger {
         () => this.panel()?.nativeElement
       );
       const outside = (event: Event): void => {
-        if (overlayContains(anchor, event.composedPath()[0] ?? null)) return;
+        if (overlayContains(anchor, eventOrigin(event))) return;
         this.filter.overlay.setOpen(false);
       };
       const escape = (event: KeyboardEvent): void => {

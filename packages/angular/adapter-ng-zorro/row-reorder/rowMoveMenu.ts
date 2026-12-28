@@ -5,6 +5,7 @@
 import {
   AdaptMenuKeys,
   AdaptPanelFocus,
+  eventOrigin,
   injectRowMoveMenuSession,
   type RowMoveMenuSlotProps,
 } from "@adapttable/angular/adapter";
@@ -167,7 +168,7 @@ export class AdaptRowMoveMenu {
     effect((onCleanup) => {
       if (!this.open()) return;
       const onDown = (event: MouseEvent): void => {
-        const target = (event.composedPath()[0] ?? null) as Node | null;
+        const target = eventOrigin(event) as Node | null;
         if (
           this.root()?.nativeElement.contains(target) ||
           this.panel()?.nativeElement.contains(target)

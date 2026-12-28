@@ -491,6 +491,7 @@ export {
   windowGroupedEntries,
 } from "@adapttable/core";
 export {
+  eventOrigin,
   FLOATING_MENU_STYLE,
   floatMenu,
   placeBeside,

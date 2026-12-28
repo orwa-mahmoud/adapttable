@@ -1,4 +1,4 @@
-import { isComposingKey } from "@adapttable/core/binding";
+import { eventOrigin, isComposingKey } from "@adapttable/core/binding";
 import { effect, type Injector, type Signal, signal } from "@angular/core";
 
 /**
@@ -56,7 +56,7 @@ export function menuDisclosure(
       // another menu opened by Enter takes this one's place.
       const outside = (event: MouseEvent): void => {
         // In a shadow root the page sees the host as the target.
-        const target = event.composedPath()[0] as Node;
+        const target = eventOrigin(event) as Node;
         if (!target.isConnected) return;
         for (const part of [elements.root(), elements.panel()])
           if (part?.contains(target)) return;

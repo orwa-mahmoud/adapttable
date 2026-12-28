@@ -147,6 +147,7 @@ import { editorInputType } from '@adapttable/core/editing';
 import { editorValidationProps } from '@adapttable/core/editing';
 import { ElementRef } from '@angular/core';
 import { estimateBodyItemSize } from '@adapttable/core/binding';
+import { eventOrigin } from '@adapttable/core/binding';
 import { EXPAND_TOGGLE } from '@adapttable/core/binding';
 import { expandChevronIcon } from '@adapttable/core/binding';
 import { ExpandToggleSlotProps } from '@adapttable/core/binding';
@@ -5386,7 +5387,7 @@ export class AdaptTableAssistantChrome {
     protected readonly modalReview: Signal<ApprovalReview | null>;
     // (undocumented)
     protected readonly modalSheet: Signal<{
-        dir?: "ltr" | "rtl" | undefined;
+        dir?: "rtl" | "ltr" | undefined;
         label: string;
         part: string;
         open: boolean;
@@ -6482,6 +6483,8 @@ export { editorInputType }
 export { editorValidationProps }
 
 export { estimateBodyItemSize }
+
+export { eventOrigin }
 
 export { EXPAND_TOGGLE }
 

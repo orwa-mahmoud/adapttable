@@ -12,6 +12,7 @@ import {
   AdaptIcon,
   AdaptLiveRegion,
   AdaptPanelFocus,
+  eventOrigin,
   injectPopoverSpace,
   isComposingKey,
 } from "@adapttable/angular/adapter";
@@ -548,7 +549,7 @@ export class AdaptColumnMenu extends AdaptColumnMenuModel {
         this.opener()?.nativeElement.focus();
       };
       const outside = (event: MouseEvent) => {
-        const target = event.composedPath()[0];
+        const target = eventOrigin(event);
         if (
           target instanceof Node &&
           (this.opener()?.nativeElement.contains(target) ||

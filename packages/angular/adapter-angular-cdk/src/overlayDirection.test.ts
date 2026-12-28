@@ -404,10 +404,10 @@ describe("already-open native CDK overlay direction", () => {
       const secondViews = await open("saved views", second);
       const unrelatedTrigger = unrelated.injector.get(CdkMenuTrigger);
       const unrelatedButton = first.find(".unrelated-trigger");
-      // HTMLElement.click() does not focus the trigger as user activation does.
-      // Keep the native menu stack focused while its portal initializes.
+      // Keep the native menu stack focused while its portal initializes. A
+      // press would close the other table's panel, as any press outside it does.
       unrelatedButton.focus();
-      unrelatedButton.click();
+      unrelatedTrigger.open();
       await first.settle();
       const unrelatedMenu = first.find(".unrelated-menu");
       const unrelatedItem = first.find(".unrelated-menu button");

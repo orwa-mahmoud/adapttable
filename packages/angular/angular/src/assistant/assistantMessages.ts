@@ -1,9 +1,9 @@
 /** Conversation structure and factual receipts, with all actions supplied by a kit. */
 import {
+  injectElementId,
   injectPrefersReducedMotion,
   type TableAssistantAvatars,
   type TableAssistantNode,
-  injectElementId,
 } from "@adapttable/angular";
 import { type TableLabels } from "@adapttable/core";
 import {

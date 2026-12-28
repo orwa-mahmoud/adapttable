@@ -2,6 +2,7 @@
 import {
   AdaptComposingKeys,
   AdaptPanelFocus,
+  eventOrigin,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
 } from "@adapttable/angular/adapter";
@@ -166,7 +167,7 @@ export class AdaptFilterPopover {
       const anchor = this.anchor().nativeElement;
       const card = this.card()?.nativeElement;
       const onClick = (event: MouseEvent): void => {
-        const target = event.composedPath()[0];
+        const target = eventOrigin(event);
         if (!(target instanceof Node) || !target.isConnected) return;
         if (
           overlayContains(this.anchor().nativeElement, target) ||

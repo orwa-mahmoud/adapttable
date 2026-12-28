@@ -1,4 +1,5 @@
 import {
+  eventOrigin,
   injectPopoverSpace,
   isComposingKey,
 } from "@adapttable/angular/adapter";
@@ -238,7 +239,7 @@ export class AdaptMaterialPopover {
     },
   ]);
   protected outside(event: MouseEvent): void {
-    const target = event.composedPath()[0];
+    const target = eventOrigin(event);
     if (!(target instanceof Node) || this.origin().contains(target)) return;
     this.dismiss.emit();
   }

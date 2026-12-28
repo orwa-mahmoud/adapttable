@@ -6,6 +6,7 @@
 import {
   AdaptComposingKeys,
   AdaptPanelFocus,
+  eventOrigin,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
   isComposingKey,
@@ -193,7 +194,7 @@ export class AdaptFilterPopover {
   private readonly card = viewChild<ElementRef<HTMLElement>>("card");
 
   protected outside(event: MouseEvent): void {
-    const target = event.composedPath()[0];
+    const target = eventOrigin(event);
     const card = this.card()?.nativeElement;
     if (
       !(target instanceof Node) ||

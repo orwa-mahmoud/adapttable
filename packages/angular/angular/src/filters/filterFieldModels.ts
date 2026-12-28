@@ -1,11 +1,11 @@
 import {
   booleanFilterFor,
   type FilterOptionsState,
+  injectElementId,
   injectFilterOptions,
+  nextElementId,
   rangeFilterFor,
   textFilterFor,
-  injectElementId,
-  nextElementId,
 } from "@adapttable/angular";
 import {
   defaultFilterRegistry,

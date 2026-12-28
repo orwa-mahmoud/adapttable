@@ -1,5 +1,5 @@
 /** Disclosure state and scoped dismissal for NG-ZORRO toolbar popovers. */
-import { isComposingKey } from "@adapttable/angular/adapter";
+import { eventOrigin, isComposingKey } from "@adapttable/angular/adapter";
 import { effect, type Injector, type Signal, signal } from "@angular/core";
 
 import { overlayContains, overlayEscapeHandled } from "./overlayPlacement";
@@ -63,7 +63,7 @@ export function menuPopover(
       // another menu opened by Enter takes this one's place.
       const onDown = (event: MouseEvent): void => {
         // In a shadow root the page sees the host as the target.
-        const target = event.composedPath()[0] as Node;
+        const target = eventOrigin(event) as Node;
         if (
           !target.isConnected ||
           overlayContains(elements.root(), target) ||
