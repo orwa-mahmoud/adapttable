@@ -68,7 +68,7 @@ export function pagesInAll({
   totalPages,
 }: {
   readonly limit: number;
-  readonly total?: number | undefined;
+  readonly total?: number;
   readonly totalPages: number;
 }): number {
   return Math.max(totalPages, Math.ceil(total / Math.max(limit, 1)));

@@ -37,7 +37,8 @@
     "typecheck": "vue-tsc --noEmit",
     "lint": "node ../../../scripts/vue-typed-lint.mjs",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
+    "test:ssr": "vitest run server-menus",
+    "test:coverage": "pnpm run test:ssr && vitest run --coverage --exclude test/server-menus.ssr.test.ts",
     "clean": "rimraf dist coverage .turbo .sfc-types"
   },
   "peerDependencies": {

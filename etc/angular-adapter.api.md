@@ -5387,7 +5387,7 @@ export class AdaptTableAssistantChrome {
     protected readonly modalReview: Signal<ApprovalReview | null>;
     // (undocumented)
     protected readonly modalSheet: Signal<{
-        dir?: "rtl" | "ltr" | undefined;
+        dir?: "ltr" | "rtl" | undefined;
         label: string;
         part: string;
         open: boolean;

@@ -101,7 +101,9 @@ the table and CDK portals. No unprefixed global theme tokens are changed.
 The `ɵ`-prefixed exports only link the kit's secondary entries and are internal.
 `ɵHlmPopover` keeps a panel wider than the room beside its button inside the
 screen, and `ɵHlmPopoverLabel` keeps the actual Brain popover pane's accessible
-name synchronized with its owning control's localized label.
+name synchronized with its owning control's localized label. `ɵprovideTablePanels`
+and `ɵprovideTableDialogs` close what a component opened once a router takes its
+page away.
 
 An upstream Brain upgrade must review compatibility and the copied Helm layer,
 then verify conformance, overlays, keyboard handling, focus, themes and SSR.

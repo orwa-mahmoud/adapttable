@@ -17,7 +17,6 @@ import {
   type KitTone,
   returnFocus,
 } from "@adapttable/react/adapter";
-import type { PopoverActions } from "@mui/material";
 import {
   Button as MuiButton,
   Checkbox as MuiCheckbox,
@@ -29,6 +28,7 @@ import {
   Menu as MuiMenu,
   MenuItem,
   Popover as MuiPopover,
+  type PopoverActions,
   TextField,
   Typography,
 } from "@mui/material";

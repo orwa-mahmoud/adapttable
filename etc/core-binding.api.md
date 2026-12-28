@@ -9000,7 +9000,7 @@ export type PageSelector<TRow, TPage> = (page: TPage) => {
 // @public
 export function pagesInAll(input: {
     readonly limit: number;
-    readonly total?: number | undefined;
+    readonly total?: number;
     readonly totalPages: number;
 }): number;
 

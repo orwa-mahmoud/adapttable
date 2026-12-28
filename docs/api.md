@@ -5402,8 +5402,8 @@ application extension points or a stable API: Taiga's `ɵTAIGA_CONTROLS` and
 `ɵAdaptRowActionHint` of Material, Spartan, Taiga UI and both Bootstrap kits; ng-bootstrap's `ɵbootstrapModal` and
 `ɵbootstrapPopperOptions`; ngx-bootstrap's `ɵbootstrapModal` and
 `ɵinjectBootstrapOverlayContainer`, `ɵAdaptDialogToggle`; and Spartan's `ɵHlmButton`, `ɵHlmInput`,
-`ɵHlmCheckbox`, `ɵHlmNativeSelect`, `ɵHlmNativeOption`, `ɵHlmPopover`, `ɵHlmPopoverLabel` and
-`ɵSpartanSelection`.
+`ɵHlmCheckbox`, `ɵHlmNativeSelect`, `ɵHlmNativeOption`, `ɵHlmPopover`, `ɵHlmPopoverLabel`,
+`ɵprovideTablePanels`, `ɵprovideTableDialogs` and `ɵSpartanSelection`.
 Applications should use the documented table, feature and provider APIs instead.
 
 ## Other packages

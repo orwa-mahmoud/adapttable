@@ -88,6 +88,7 @@ import { PivotField } from '@adapttable/angular/pivot';
 import { PivotPanelSlots } from '@adapttable/angular/pivot';
 import { PositionStrategy } from '@angular/cdk/overlay';
 import { PrintToolbar } from '@adapttable/angular';
+import { Provider } from '@angular/core';
 import { readMultiDraft } from '@adapttable/angular/adapter';
 import { RowAction } from '@adapttable/angular';
 import { RowActionsCell } from '@adapttable/angular/adapter';
@@ -1183,6 +1184,12 @@ export class ɵHlmPopoverLabel {
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<ɵHlmPopoverLabel, never>;
 }
+
+// @public
+export function ɵprovideTableDialogs(): Provider;
+
+// @public
+export function ɵprovideTablePanels(): Provider;
 
 // @public
 export class ɵSpartanSelection {
