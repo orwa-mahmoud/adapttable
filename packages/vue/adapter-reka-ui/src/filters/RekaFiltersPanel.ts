@@ -43,7 +43,6 @@ function useRekaFiltersPanel(props: {
         ...control,
         modal: true,
         backdropClassName: names.value.filtersBackdrop,
-        drawerClassName: names.value.filtersDrawer,
       }),
   };
   return () =>

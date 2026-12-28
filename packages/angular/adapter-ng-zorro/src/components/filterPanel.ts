@@ -7,6 +7,7 @@ import {
   type FiltersFormSlotProps,
   restoreFocusSoon,
   watchClickedOpener,
+  whenTakenAway,
 } from "@adapttable/angular/adapter";
 import { DOCUMENT, NgTemplateOutlet } from "@angular/common";
 import {
@@ -15,6 +16,7 @@ import {
   Component,
   DestroyRef,
   effect,
+  ElementRef,
   inject,
   input,
   type TemplateRef,
@@ -163,6 +165,11 @@ export class AdaptFilterDrawer {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.openers.stop());
+    const { nativeElement: host } = inject<ElementRef<Element>>(ElementRef);
+    afterRenderEffect((onCleanup) => {
+      const { open, onClose } = this.props();
+      if (open) onCleanup(whenTakenAway(host, onClose));
+    });
     // NG-ZORRO restores focus on close(), but template destruction only
     // disposes its overlay. Each open uses a fresh native trap; release it
     // and restore its own captured opener when Angular removes the view.

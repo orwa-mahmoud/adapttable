@@ -7,6 +7,7 @@ import {
 import {
   coreGrouping,
   devWarn,
+  groupedViewSource,
   groupFunctionsAnew,
   groupingIgnoredWarning,
   groupingProjectionBundle,
@@ -58,14 +59,26 @@ interface GroupingPatch<TRow> extends GroupingExtras<TRow> {
   readonly groupBy?: MaybeRefOrGetter<string | readonly string[]>;
   readonly extraRows?: readonly ExtraRow[];
 }
-function useGrouping<TRow>(context: FeatureMountContext<TRow>): void {
+/**
+ * @param context - The table the grouping is mounted in.
+ * @param opening - What the table groups by while its source has no keys, for a
+ *   panel that has not written its own yet.
+ */
+function useGrouping<TRow>(
+  context: FeatureMountContext<TRow>,
+  opening?: () => readonly string[] | undefined
+): void {
   let disposed = false;
   onScopeDispose(() => {
     disposed = true;
   });
   const options = computed(() => context.options.value as GroupingPatch<TRow>);
   const keys = computed(() =>
-    parseGroupBy(toValue(options.value.groupBy) ?? context.source.value.groupBy)
+    parseGroupBy(
+      toValue(options.value.groupBy) ??
+        opening?.() ??
+        context.source.value.groupBy
+    )
   );
   const collapse = useGroupCollapse(() => ({
     ...options.value,
@@ -117,8 +130,8 @@ function useGrouping<TRow>(context: FeatureMountContext<TRow>): void {
       groupingIgnoredWarning(keys.value, context.source.value) !== undefined &&
       context.table.labels.value.noticeGroupingUnavailable
   );
-  const model = computed((): TableGrouping<TRow> | undefined =>
-    groupingProjectionBundle({
+  const model = computed((): TableGrouping<TRow> | undefined => {
+    const bundle = groupingProjectionBundle({
       groupBy: keys.value,
       projection: projected.value,
       collapsed: collapse.value,
@@ -132,8 +145,9 @@ function useGrouping<TRow>(context: FeatureMountContext<TRow>): void {
       groupRowPageSize: options.value.groupRowPageSize,
       onGroupLoadMore: options.value.onGroupLoadMore,
       whenActive: () => !disposed && context.active.value,
-    })
-  );
+    });
+    return bundle && { ...bundle, viewSource: groupedViewSource };
+  });
   watchEffect(() => context.state.set(groupingModelKey<TRow>(), model.value), {
     flush: "sync",
   });

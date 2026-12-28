@@ -19,6 +19,7 @@ import { missingRowProps } from "../features/missingRowProps";
 import { missingUrlState } from "../features/missingUrlState";
 import { renderFeatureSlot } from "../features/tableFeature";
 import { drawsSomething } from "../features/toolbarEntries";
+import { NEAR, rememberFocusUntilGone } from "../holdFocus";
 import { plainEmpty, plainError } from "../onDemand/plainStates";
 import type {
   DataTableClassNames,
@@ -122,6 +123,8 @@ export interface SurfaceErrorProps {
   readonly title: string;
   /** What to do about it. */
   readonly message: string;
+  /** The error's own message, to draw smaller than what to do about it. */
+  readonly detail?: string;
   /** Loads again, when the source can. */
   readonly retry?: SurfaceActionProps;
 }
@@ -196,7 +199,10 @@ function emptyState<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
           type: "button",
           "data-adapttable-part": "empty-clear",
           class: names.emptyClear,
-          onClick: table.clearSearchAndFilters,
+          onClick: () => {
+            rememberFocusUntilGone([NEAR.search, NEAR.toolbar])();
+            table.clearSearchAndFilters();
+          },
         },
         label: labels.clearAll,
       }
@@ -274,17 +280,16 @@ function bodyContent<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
   const names = options.classNames ?? NO_CLASS_NAMES;
   // A host view mode replaces the body; the error state stays the kit's.
   const custom = shell.state.get(viewsModelKey()).value?.body;
-  if (custom !== undefined && !table.errorState.value)
+  // An infinite list keeps its rows while the error stands under them.
+  const failed = table.errorState.value;
+  if (custom !== undefined && (!failed || failed.keepsRows))
     return h(Fragment, null, [custom()]);
   const headerAlone = shell.emptyUnderHeader.value;
   const region = table.bodyRegion.value;
   if (!headerAlone) {
-    if (
-      region === "skeleton" ||
-      (region === "empty" && !table.errorState.value)
-    )
+    if (region === "skeleton" || (region === "empty" && !failed))
       return rowlessState(props);
-    if (!table.rows.value.length) return createCommentVNode();
+    if (region === "empty") return createCommentVNode();
   }
   const desktop = () => {
     const model = shell.desktop.value;
@@ -398,11 +403,16 @@ function errorState<TRow>(
     disabled: error.retrying,
     "data-adapttable-part": "retry-button",
     class: names.retry,
-    onClick: () => table.errorState.value?.retry?.(),
+    onClick: () => {
+      rememberFocusUntilGone([NEAR.retry, NEAR.table, NEAR.toolbar])();
+      table.errorState.value?.retry?.();
+    },
   };
   const says = {
     title: labels.errorTitle,
     message: labels.errorMessage,
+    // An error thrown without a message has nothing to add.
+    detail: error.error.message || undefined,
     retry: error.retry ? { attrs: retry, label: labels.retry } : undefined,
   };
   return slots.Error && !content.error
@@ -458,7 +468,9 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
       slots.Button({ attrs, content: child });
     const sidePanelLayout = shell.sidePanelLayout.value;
     const body = (): VNodeChild[] => {
-      if (table.errorState.value) return [null];
+      const failed = table.errorState.value;
+      if (failed && !failed.keepsRows) return [errorState(props)];
+      if (failed) return [scroll(), errorState(props)];
       // Beside the scroll box, so a wide table never scrolls it out of sight.
       return shell.emptyUnderHeader.value
         ? [scroll(), rowlessState(props)]
@@ -495,6 +507,10 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
                   button(
                     {
                       ...table.loadMoreButtonAttrs(),
+                      onClick: () => {
+                        rememberFocusUntilGone([NEAR.table, NEAR.toolbar])();
+                        table.loadMore();
+                      },
                       "data-adapttable-part": "load-more-button",
                       class: names.loadMoreButton,
                     },
@@ -535,7 +551,6 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
         shell.renderBatchEditBar(),
         shell.renderAgentApproval({ ...names }),
         shell.renderNavigationBefore({ ...names }),
-        errorState(props),
         table.isRefreshing.value ? refreshLine(props) : null,
         shell.groupingPanel.value ? shell.renderGroupingPanel() : null,
         // Drawn inside a component in either case: what the body reads
@@ -566,10 +581,15 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
                 page: pagination.safePage,
                 totalPages: pagination.totalPages,
                 limit: source.limit,
-                pageSizeOptions: table.pageSizeOptions.value,
+                // Every row of a grouped table is on one page.
+                pageSizeOptions: shell.grouping.value
+                  ? []
+                  : table.pageSizeOptions.value,
                 // Rows nobody counted have no range to show.
                 total:
-                  source.pageCount === undefined ? source.total : undefined,
+                  source.pageCount === undefined || source.total > 0
+                    ? source.total
+                    : undefined,
                 fromIndex: pagination.fromIndex,
                 toIndex: pagination.toIndex,
                 onPageChange: (page) => table.setPage(page),

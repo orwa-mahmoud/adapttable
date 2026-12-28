@@ -560,7 +560,7 @@ describe("lifetime and adapter controls", () => {
     request?.onConfirm();
     expect(run).not.toHaveBeenCalled();
   });
-  it("SSR creates no URL subscription and publishes no live resize or pin setter", async () => {
+  it("SSR creates no URL subscription and draws no live resize handle or pin setter", async () => {
     const adapter = createMemoryAdapter("rowPin=a%3Atop");
     const subscribe = vi.spyOn(adapter, "subscribe");
     let live: ReturnType<typeof useDataTableShell<Row>> | undefined;
@@ -582,7 +582,14 @@ describe("lifetime and adapter controls", () => {
     });
     expect(await renderToString(app)).toContain("3");
     expect(subscribe).not.toHaveBeenCalled();
-    expect(live?.state.get(COLUMN_RESIZE_MODEL).value).toBeUndefined();
+    // The page holds the handle, which answers nothing there.
+    const handle = live?.state
+      .get(COLUMN_RESIZE_MODEL)
+      .value?.attrs("name", "");
+    const press = { key: "ArrowRight", preventDefault: vi.fn() };
+    (handle?.onKeydown as (event: typeof press) => void)(press);
+    expect(press.preventDefault).not.toHaveBeenCalled();
+    expect(live?.table.layout.value.state.widths).toEqual({});
     expect(live?.runtime.view()?.pinning?.setRowPin).toBeUndefined();
   });
 });
@@ -696,12 +703,11 @@ describe("current commands and boundaries", () => {
       columnLayout(),
       rowActions<Row>([{ key: "open", label: "Open", onClick: latest }]),
     ];
+    // The same action declared anew, as a template does on each draw: a
+    // confirmation asked before it runs the action as it is declared now.
     click?.(required(rows[1]));
-    expect(latest).not.toHaveBeenCalled();
-    test.table.state
-      .get(rowActionsModelKey<Row>())
-      .value?.rowActions?.[0]?.onClick?.(required(rows[1]));
-    expect(latest).toHaveBeenCalledWith(required(rows[1]));
+    expect(old).toHaveBeenCalledTimes(1);
+    expect(latest).toHaveBeenCalledExactlyOnceWith(required(rows[1]));
     expect(
       test.table.runtime.view()?.actions?.row.map((action) => action.key)
     ).toEqual(["open"]);

@@ -22,7 +22,10 @@
  * heard again.
  */
 import type { SortLevel } from "../contracts/query";
-import { computePagination } from "../pagination/paginationMath";
+import {
+  computePagination,
+  type PaginationInfo,
+} from "../pagination/paginationMath";
 import type { TableLabels } from "../types";
 
 /**
@@ -92,14 +95,17 @@ function sortSentence(options: TableStatusAnnouncementOptions): string {
  */
 function resultSentence(
   options: TableStatusAnnouncementOptions,
-  bounds: { fromIndex: number; toIndex: number; totalPages: number }
+  bounds: PaginationInfo
 ): string {
   const { labels, total, paged } = options;
   // Page position only earns a mention when there is more than one page to be
   // on; otherwise it is a sentence that never changes.
   const position =
     paged && bounds.totalPages > 1
-      ? labels.pageOf({ page: options.page, total: bounds.totalPages })
+      ? labels.pageOf({
+          page: options.page,
+          total: bounds.pagesInAll ?? bounds.totalPages,
+        })
       : "";
   // Nothing to say: every adapter's empty state is itself a `role="status"`
   // region, so it announces its own arrival. Repeating its words here would
@@ -144,7 +150,7 @@ export function resolveTableStatus(
         .map(({ key, dir }) => `${key}:${dir}`)
         .join(",") || ":",
     result:
-      options.pageCount === undefined
+      options.pageCount === undefined || total > 0
         ? `${total}:${bounds.fromIndex}:${bounds.toIndex}`
         : `${page}/${bounds.totalPages}`,
   };

@@ -6,6 +6,7 @@
 import {
   AdaptComposingKeys,
   AdaptPanelFocus,
+  eventOrigin,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
   isComposingKey,
@@ -73,6 +74,7 @@ import {
         [cdkConnectedOverlayPositions]="positions"
         (overlayOutsideClick)="outside($event)"
         (overlayKeydown)="key($event)"
+        (detach)="p.open ? p.onClose() : undefined"
       >
         <div
           #card
@@ -192,7 +194,7 @@ export class AdaptFilterPopover {
   private readonly card = viewChild<ElementRef<HTMLElement>>("card");
 
   protected outside(event: MouseEvent): void {
-    const target = event.target;
+    const target = eventOrigin(event);
     const card = this.card()?.nativeElement;
     if (
       !(target instanceof Node) ||

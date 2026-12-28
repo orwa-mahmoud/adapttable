@@ -12,6 +12,9 @@
  * because Shift is part of the chord rather than part of the letter.
  */
 import type { ChordKeyEvent } from "../find/findBar";
+import { isFromOtherPopup, isInTablePart } from "../overlays/popupEvent";
+import { isComposingKey } from "../utils/composingKey";
+import { createTableClaims, keyPressOf } from "./tableClaims";
 
 /**
  * One shortcut: the chord, and what it runs.
@@ -183,5 +186,55 @@ export function createShortcutHandler(
       return true;
     }
     return false;
+  };
+}
+
+const PALETTES = /* @__PURE__ */ createTableClaims();
+
+/**
+ * Run a table's shortcuts from a page-wide listener. With a `root`, one table
+ * answers: the innermost one around the focus, or the first on the page while
+ * the focus is in none.
+ *
+ * @param node - Where to listen: the document, or an element.
+ * @param shortcuts - The shortcuts.
+ * @param onCommand - Runs a command by key.
+ * @param root - Reads the table's root element.
+ * @returns Stops listening.
+ *
+ * @internal
+ */
+export function listenForShortcuts(
+  node: EventTarget,
+  shortcuts: readonly Shortcut[],
+  onCommand: (command: string) => void,
+  root?: () => Element | null
+): () => void {
+  const handle = createShortcutHandler(shortcuts, onCommand);
+  const onKeyDown = (event: Event): void => {
+    if (!(event instanceof KeyboardEvent) || isComposingKey(event)) return;
+    const press = keyPressOf(event);
+    const own = root?.();
+    if (own) {
+      // A view a router keeps for later is alive, and not on the page.
+      if (!own.isConnected) return;
+      const holder = PALETTES.holder(press.target);
+      if (holder ? holder !== own : event.defaultPrevented) return;
+      // A dialog of the page's own answers its own keys. A panel of a table is
+      // drawn elsewhere too, and the palette opens over it.
+      if (
+        !holder &&
+        isFromOtherPopup(own, press.target) &&
+        !isInTablePart(press.target)
+      )
+        return;
+    }
+    handle(press);
+  };
+  const leave = root && PALETTES.join(root);
+  node.addEventListener("keydown", onKeyDown);
+  return () => {
+    leave?.();
+    node.removeEventListener("keydown", onKeyDown);
   };
 }

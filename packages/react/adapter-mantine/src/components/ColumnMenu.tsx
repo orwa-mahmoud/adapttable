@@ -142,8 +142,8 @@ export function RenameField({
 }
 
 /**
- * The panel under its button's end edge, never flipped, as tall as the window
- * leaves room for. The binding owns Escape, so the focus inside the rename
+ * The panel at its button's end edge, on the side it opened on, as tall as the
+ * window leaves room for. The binding owns Escape, so the focus inside the rename
  * field never closes the whole menu.
  */
 export function Popover({
@@ -151,6 +151,8 @@ export function Popover({
   children,
   open,
   onOpenChange,
+  side = "bottom",
+  part,
   dir,
   "aria-label": label,
 }: Readonly<KitPopoverProps>) {
@@ -160,7 +162,7 @@ export function Popover({
       onChange={(next) => {
         if (!next) onOpenChange?.(false);
       }}
-      position="bottom-end"
+      position={`${side}-end`}
       withinPortal
       trapFocus
       returnFocus={false}
@@ -188,6 +190,7 @@ export function Popover({
       <MantinePopover.Dropdown
         dir={dir}
         aria-label={label}
+        data-adapttable-part={part}
         style={{ overflowY: "auto" }}
       >
         {children}

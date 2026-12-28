@@ -11,14 +11,47 @@ body:
     attributes:
       label: Which package?
       options:
+        - "@adapttable/ai"
+        - "@adapttable/cli"
         - "@adapttable/core"
+        - "@adapttable/i18n"
+        - "@adapttable/server"
+        - "@adapttable/antd"
+        - "@adapttable/base-ui"
+        - "@adapttable/chakra"
         - "@adapttable/mantine"
         - "@adapttable/mui"
-        - "@adapttable/chakra"
-        - "@adapttable/antd"
+        - "@adapttable/radix"
+        - "@adapttable/shadcn"
         - "@adapttable/unstyled"
-        - "@adapttable/i18n"
-        - "@adapttable/cli"
+        - "@adapttable/ai-react"
+        - "@adapttable/react"
+        - "@adapttable/ant-design-vue"
+        - "@adapttable/bootstrap-vue-next"
+        - "@adapttable/element-plus"
+        - "@adapttable/naive-ui"
+        - "@adapttable/nuxt-ui"
+        - "@adapttable/quasar"
+        - "@adapttable/reka-ui"
+        - "@adapttable/shadcn-vue"
+        - "@adapttable/vue-ark-ui"
+        - "@adapttable/vue-headless-ui"
+        - "@adapttable/vue-unstyled"
+        - "@adapttable/vuestic-ui"
+        - "@adapttable/vuetify"
+        - "@adapttable/ai-vue"
+        - "@adapttable/vue"
+        - "@adapttable/angular-aria"
+        - "@adapttable/angular-cdk"
+        - "@adapttable/angular-unstyled"
+        - "@adapttable/angular-material"
+        - "@adapttable/ng-bootstrap"
+        - "@adapttable/ng-zorro"
+        - "@adapttable/ngx-bootstrap"
+        - "@adapttable/spartan"
+        - "@adapttable/taiga-ui"
+        - "@adapttable/ai-angular"
+        - "@adapttable/angular"
         - Not sure
     validations:
       required: true
@@ -33,9 +66,9 @@ body:
     id: repro
     attributes:
       label: Reproduction
-      description: Steps to reproduce, ideally a minimal StackBlitz/CodeSandbox or a short code snippet.
+      description: Steps to reproduce, ideally a minimal StackBlitz or CodeSandbox or a short code snippet.
       placeholder: |
-        1. Render `<DataTable …>` with …
+        1. Render the table with …
         2. Click …
         3. See …
     validations:
@@ -44,14 +77,14 @@ body:
     id: version
     attributes:
       label: AdaptTable version
-      placeholder: e.g. 0.1.0
+      placeholder: e.g. 6.0.1
     validations:
       required: true
   - type: textarea
     id: env
     attributes:
       label: Environment
-      description: React version, UI-kit version, bundler, browser, SSR framework (if any).
+      description: React, Vue or Angular version, UI-kit version, bundler, browser, SSR framework (if any).
     validations:
       required: false
   - type: checkboxes
@@ -61,5 +94,5 @@ body:
       options:
         - label: I searched existing issues and this isn't a duplicate.
           required: true
-        - label: I'm using a supported React version (18+).
+        - label: I'm using a [supported version](https://adapttable.orwamahmoud.com/versioning/#supported-ui-kit-versions) of my framework and UI kit.
           required: true

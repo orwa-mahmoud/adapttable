@@ -5,17 +5,16 @@
 import {
   AdaptMenuKeys,
   AdaptPanelFocus,
+  injectDrawn,
   injectRowMoveMenuSession,
   type RowMoveMenuSlotProps,
 } from "@adapttable/angular/adapter";
 import { ɵinjectBootstrapOverlayContainer as injectBootstrapOverlayContainer } from "@adapttable/ngx-bootstrap";
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   type ElementRef,
   input,
-  signal,
   viewChild,
 } from "@angular/core";
 import {
@@ -143,7 +142,7 @@ const REORDER_BUTTON = {
 })
 export class AdaptRowMoveMenu {
   protected readonly overlayContainer = injectBootstrapOverlayContainer();
-  protected readonly ready = signal(false);
+  protected readonly ready = injectDrawn();
   /** Menu label, targets and optional confirmation. */
   readonly props = input.required<RowMoveMenuSlotProps>();
 
@@ -164,8 +163,4 @@ export class AdaptRowMoveMenu {
     },
     trigger: () => this.trigger()?.nativeElement,
   });
-
-  constructor() {
-    afterNextRender(() => this.ready.set(true));
-  }
 }

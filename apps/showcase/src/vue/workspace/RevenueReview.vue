@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { getLabels } from "@adapttable/i18n/catalog";
 import { aggregate } from "@adapttable/vue";
 import { buildFormulaColumns, formulaDisplay } from "@adapttable/vue/formula";
 import {
@@ -28,6 +27,7 @@ import { statusBar } from "@adapttable/vue-unstyled/status-bar";
 import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { computed, shallowRef } from "vue";
 
+import { getLabels } from "../../shared/demoLabels";
 import { workspaceCopy } from "./copy";
 import {
   money,

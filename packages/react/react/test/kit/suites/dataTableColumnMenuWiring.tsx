@@ -124,6 +124,16 @@ export function dataTableColumnMenuWiringTests(
     }
 
     describe(`<DataTable> (${kit.name}) column menu wiring`, () => {
+      it("names the open panel, so a style reaches it in every kit", async () => {
+        renderHarness(<Harness />);
+        const panel = '[data-adapttable-part="column-menu-panel"]';
+        expect(document.querySelector(panel)).toBeNull();
+        await openColumnActions("Name");
+        expect(document.querySelector(panel)?.textContent).toContain(
+          "Reset columns"
+        );
+      });
+
       it("sorts the table from the menu's sort actions", async () => {
         const { container } = renderHarness(<Harness />);
         await openColumnActions("Name");
@@ -214,6 +224,47 @@ export function dataTableColumnMenuWiringTests(
         fireEvent.click(screen.getByRole("button", { name: "Unpin all" }));
         await waitFor(() => {
           expect(lastLayout(onColumnLayoutChange).pinned).toEqual({});
+        });
+      });
+
+      it("hides and moves the fields of a phone's cards", async () => {
+        renderHarness(
+          <DataTable
+            data={[{ id: "a", name: "Alice", city: "Dubai", team: "Core" }]}
+            columns={["name", "city", "team"].map((key) => ({
+              key,
+              header: key,
+            }))}
+            rowKey={(row: { id: string }) => row.id}
+            urlSync={false}
+            forceMobile
+            features={[kit.features.cards(), kit.features.columnMenu()]}
+          />
+        );
+        const card = () =>
+          document.querySelector('[data-adapttable-part="card"]')?.textContent;
+        expect(card()).toMatch(/Dubai.*Core/);
+        fireEvent.click(
+          document.querySelector('[data-adapttable-part="column-menu-button"]')!
+        );
+        const item = await waitFor(() => {
+          const found = [
+            ...document.querySelectorAll<HTMLElement>(
+              '[data-adapttable-part="column-menu-item"]'
+            ),
+          ].find((candidate) => candidate.textContent?.includes("city"));
+          expect(found).toBeDefined();
+          return found!;
+        });
+        const control = (name: string) =>
+          item.querySelector<HTMLElement>(`[data-adapttable-part="${name}"]`)!;
+        fireEvent.keyDown(control("column-menu-grip"), { key: "ArrowDown" });
+        await waitFor(() => {
+          expect(card()).toMatch(/Core.*Dubai/);
+        });
+        fireEvent.click(control("column-menu-visibility"));
+        await waitFor(() => {
+          expect(card()).not.toContain("Dubai");
         });
       });
     });

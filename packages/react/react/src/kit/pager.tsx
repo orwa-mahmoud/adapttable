@@ -14,12 +14,20 @@ import {
   type TableLabels,
   type TableSource,
 } from "@adapttable/core";
-import { paginationSlots, resolveTableLabels } from "@adapttable/core/binding";
-import type {
-  ComponentType,
-  CSSProperties,
-  ReactElement,
-  ReactNode,
+import {
+  focusedElement,
+  keepPagerFocus,
+  paginationSlots,
+  resolveTableLabels,
+} from "@adapttable/core/binding";
+import {
+  type ComponentType,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
 } from "react";
 
 import type { KitPrimitivesOf } from "./primitives";
@@ -96,6 +104,31 @@ export interface KitPager {
 }
 
 /**
+ * The kit's page controls, keeping the keyboard among them when a press
+ * disables its own button: "next" on the way to the last page.
+ */
+function keepingFocus(
+  Pages: ComponentType<KitPagesProps>
+): (props: Readonly<KitPagesProps>) => ReactElement {
+  return function FocusedPages(props) {
+    const { page, onPageChange } = props;
+    const pressed = useRef<Element | null>(null);
+    const goTo = useCallback(
+      (next: number) => {
+        pressed.current = focusedElement();
+        onPageChange(next);
+      },
+      [onPageChange]
+    );
+    useEffect(() => {
+      keepPagerFocus(pressed.current);
+      pressed.current = null;
+    }, [page]);
+    return <Pages {...props} onPageChange={goTo} />;
+  };
+}
+
+/**
  * Build the pager a kit's table draws in its footer.
  *
  * @param kit - The kit's frame, page-size choice, caption and page controls.
@@ -106,11 +139,13 @@ export interface KitPager {
 export function createPager(
   kit: KitPager
 ): (view: KitPagerView) => ReactElement {
-  const { Frame, RowsPerPage, Caption, Pages } = kit;
+  const { Frame, RowsPerPage, Caption } = kit;
+  const Pages = keepingFocus(kit.Pages);
   return function footer(view: KitPagerView): ReactElement {
     const { pagination } = view.table;
     const { source, labels } = view;
     const { safePage, totalPages, fromIndex, toIndex } = pagination;
+    const { pagesInAll = totalPages } = pagination;
     return (
       <Frame
         rowsPerPage={
@@ -137,7 +172,7 @@ export function createPager(
         }
         pageOf={
           <Caption>
-            {labels.pageOf({ page: safePage, total: totalPages })}
+            {labels.pageOf({ page: safePage, total: pagesInAll })}
           </Caption>
         }
         pages={

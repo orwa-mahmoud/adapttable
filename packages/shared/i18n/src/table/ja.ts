@@ -63,6 +63,7 @@ export const jaTable: TableLocaleLabels = {
   defaultViewBadge: "既定",
   readOnlyViewBadge: "読み取り専用",
   savedViewsError: "保存済みビューを更新できませんでした",
+  viewNameTaken: "同じ名前のビューがすでにあります",
   loading: "読み込み中…",
   loadMore: "さらに読み込む",
   filters: "フィルター",

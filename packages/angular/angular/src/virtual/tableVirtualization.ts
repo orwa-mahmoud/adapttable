@@ -25,11 +25,11 @@ import {
 } from "@adapttable/core/window";
 import {
   afterNextRender,
+  ApplicationRef,
   assertInInjectionContext,
   computed,
   DestroyRef,
   effect,
-  EnvironmentInjector,
   inject,
   Injector,
   isSignal,
@@ -56,8 +56,10 @@ function measureAfterRender(
 ): (node: Element | null) => void {
   const injector = inject(Injector);
   const lifetime = inject(DestroyRef);
-  // An app that closes ends its injector first and removes its rows after.
-  const app = inject(EnvironmentInjector).get(DestroyRef);
+  // An app that closes ends its injector first and removes its rows after. The
+  // nearest environment injector may outlive that: a kit's component that
+  // imports a module has one of its own.
+  const app = inject(ApplicationRef).injector.get(DestroyRef);
   const pending = new Set<Element | null>();
   let scheduled = false;
   lifetime.onDestroy(() => pending.clear());
@@ -117,6 +119,12 @@ export interface TableVirtualizationOptions<TRow> {
   readonly getScrollElement?: () => Element | null;
   /** Called when the virtual window reaches the last source row. */
   readonly onEndReached?: () => void;
+  /**
+   * The height, in pixels, of the screen the first items are drawn for before
+   * one is measured. A server has none to measure: without it, its page holds
+   * no rows. A browser that adopts that page starts from the same height.
+   */
+  readonly initialViewport?: number;
   /**
    * Whether rows can expand. With detail panels the window measures each
    * row with its panel; without them the extra observers are pure cost.
@@ -204,6 +212,7 @@ type ListWindowOptions = Pick<
   | "scrollMargin"
   | "gap"
   | "getScrollElement"
+  | "initialViewport"
 >;
 
 /**
@@ -229,7 +238,11 @@ function injectListVirtualizer(
   const scrollMargin = (): number => readNumber(options.scrollMargin, 0);
   const gap = (): number => readNumber(options.gap, 0);
   const elementMode = options.getScrollElement !== undefined;
+  const { initialViewport } = options;
   const shared = () => ({
+    ...(initialViewport === undefined
+      ? {}
+      : { initialRect: { width: 0, height: initialViewport } }),
     count: count(),
     estimateSize: estimateSize(),
     getItemKey: getItemKey(),
@@ -415,6 +428,12 @@ export interface KeyedVirtualizationOptions {
   readonly indexAttribute?: Signal<string> | string;
   /** The scroll box, when the list scrolls inside one rather than the page. */
   readonly getScrollElement?: () => Element | null;
+  /**
+   * The height, in pixels, of the screen the first items are drawn for before
+   * one is measured. A server has none to measure: without it, its page holds
+   * no rows. A browser that adopts that page starts from the same height.
+   */
+  readonly initialViewport?: number;
   /** Called when the virtual window reaches the last entry. */
   readonly onEndReached?: () => void;
   /**

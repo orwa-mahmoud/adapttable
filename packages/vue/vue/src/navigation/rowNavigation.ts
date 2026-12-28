@@ -105,7 +105,8 @@ function createRowNavigation<TRow>(
   const navigationCell = (
     cell: TableCellModel<TRow>,
     rowIndex: number,
-    absolute: number
+    absolute: number,
+    handleColumn: ComputedRef<number | undefined>
   ): TableCellModel<TRow> => {
     const col = columns.at(cell.key);
     const key = `${absolute}:${col}`;
@@ -127,13 +128,17 @@ function createRowNavigation<TRow>(
       attrs,
       addon: gridFocus.value?.enabled
         ? (className?: string) =>
-            renderFeatureSlot(FILL_HANDLE_CONTROL, input.rowFills(), {
-              focus: gridFocus.value!,
-              windowIndex: rowIndex,
-              firstRowIndex: table.windowStart.value,
-              col,
-              className,
-            })
+            // The focus is read for the cell with the handle alone: read for
+            // each cell, it would draw every row again as it moves.
+            handleColumn.value === col
+              ? renderFeatureSlot(FILL_HANDLE_CONTROL, input.rowFills(), {
+                  focus: gridFocus.value!,
+                  windowIndex: rowIndex,
+                  firstRowIndex: table.windowStart.value,
+                  col,
+                  className,
+                })
+              : null
         : undefined,
     };
   };
@@ -145,9 +150,14 @@ function createRowNavigation<TRow>(
       const attrs = keptAttrs(() =>
         mergeVueAttrs(row.attrs, gridFocus.value?.getRowProps(absolute) ?? {})
       );
+      /** The column of the fill handle while it is in this row. */
+      const handleColumn = computed(() => {
+        const handle = gridFocus.value?.fillHandleCell;
+        return handle?.row === absolute ? handle.col : undefined;
+      });
       const cells = computed<readonly TableCellModel<TRow>[]>((previous) => {
         const next = row.cells.map((cell) =>
-          navigationCell(cell, rowIndex, absolute)
+          navigationCell(cell, rowIndex, absolute, handleColumn)
         );
         return previous && sameNavigationCells(previous, next)
           ? previous

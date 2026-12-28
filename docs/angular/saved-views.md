@@ -1,8 +1,10 @@
 # Angular saved views
 
 `savedViews({ storageKey })` adds a toolbar menu that captures and restores
-the table's view under a name. A view contains recognized URL state, such as
-search, sort, filters and layout. It does not copy rows or persist an edit.
+the table's view under a name. A view contains recognized URL state: page, page size,
+search, sort, grouping and filters. The column layout is part of a view when it
+lives in the URL, as [column management](./column-management.md) shows. A view
+does not copy rows or persist an edit.
 
 ```ts
 import { Component } from "@angular/core";
@@ -55,7 +57,7 @@ The default list lives in `localStorage` under `storageKey`. `storage: null`
 keeps it in memory. Blocked or absent storage also falls back to memory;
 unreadable or corrupt stored data yields an empty list.
 
-For shared views, provide a `SavedViewsStore` from `@adapttable/core` with
+For shared views, provide a `SavedViewsStore` from `@adapttable/angular` with
 async `list()`, `save(view)` and `remove(name)`. Optional
 `reorder(names)` persists list order. Without it, moving a view changes only
 the current session's order. `store` replaces the local-storage backend.
@@ -116,7 +118,8 @@ shared live list merely by using the same storage key; call `reload()` after
 an external change or make one controller the owner of a custom interface.
 
 While `error` is set, the panel shows and announces the menu's line,
-`labels.savedViewsError`, under the views.
+`labels.savedViewsError`, under the views. A rename to a name another view
+has keeps the field open and says so (`labels.viewNameTaken`).
 
 The panel focuses its rename input. Enter commits and Escape cancels. It
 shows read-only/default labels and disables unavailable management actions.

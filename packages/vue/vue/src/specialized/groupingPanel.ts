@@ -347,12 +347,23 @@ export function groupingPanel<TRow>(
 ): TableFeature<TRow> {
   const base = coreGroupingPanel<TRow>(initialGroupBy, extras);
   function useGroupingPanel(context: FeatureMountContext<TRow>): void {
-    mountGrouping(context);
+    // A server draws the grouping the panel starts with; the mounted panel then
+    // writes it to the source.
+    const started = shallowRef(false);
+    const opening = (): readonly string[] | undefined =>
+      started.value || context.source.value.groupBy.length > 0
+        ? undefined
+        : parseGroupBy(initialGroupBy);
+    mountGrouping(context, opening);
     let disposed = false;
     onScopeDispose(() => {
       disposed = true;
     });
     const tableRuntime = context.runtime;
+    // The panel stays mounted while the host declares it anew, so its
+    // aggregates are the ones the table has now.
+    const groupAggregates = () =>
+      (context.options.value as GroupingExtras<TRow>).groupAggregates;
     const setGroupBy: typeof context.source.value.setGroupBy = (value) => {
       if (disposed || !context.active.value) return;
       const state = tableRuntime.view()?.groupingState;
@@ -378,8 +389,15 @@ export function groupingPanel<TRow>(
     };
     const controller = createGroupingPanelController({
       runtime,
-      groupAggregates: extras.groupAggregates,
+      groupAggregates: groupAggregates(),
     });
+    watch(
+      groupAggregates,
+      (latest) => {
+        controller.configure({ runtime, groupAggregates: latest });
+      },
+      { flush: "sync" }
+    );
     const snapshot = useExternalStore(controller, {
       active: context.active,
     });
@@ -387,7 +405,9 @@ export function groupingPanel<TRow>(
     watch(
       context.active,
       (active) => {
-        if (active) controller.initialize(initialGroupBy);
+        if (!active) return;
+        controller.initialize(initialGroupBy);
+        started.value = true;
       },
       { immediate: true, flush: "sync" }
     );
@@ -399,10 +419,10 @@ export function groupingPanel<TRow>(
       { immediate: true, flush: "sync" }
     );
     const model = computed(() => {
-      const declared = declaredAggregates(extras.groupAggregates);
+      const declared = declaredAggregates(groupAggregates());
       const state = groupingPanelState({
         interactions: controller.interactions(snapshot.value, declared),
-        groupBy: parseGroupBy(context.source.value.groupBy),
+        groupBy: opening() ?? parseGroupBy(context.source.value.groupBy),
         columns: context.table.allColumns.value,
         source: context.source.value,
       });

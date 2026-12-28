@@ -174,10 +174,13 @@ export function useTableAssistant(
     suggestions: field("suggestions"),
     error: field("error"),
     errorCode: field("errorCode"),
-    approval: computed(() =>
-      toValue(options).approval !== undefined
-        ? (toValue(options).approval ?? null)
-        : (approval.value ?? null)
+    approval: computed(
+      () =>
+        toValue(options).approval ??
+        approval.value ??
+        // A panel beside the table has the session alone, which knows its table.
+        (snapshot.value.approval as AgentApprovalPending | null | undefined) ??
+        null
     ),
     open: computed(() => toValue(options).open ?? uncontrolledOpen.value),
     setOpen: (open) => {

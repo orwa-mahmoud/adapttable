@@ -51,10 +51,11 @@ function groupEntryView(
       const current = entry();
       return current.kind === "groupMore" ? current : undefined;
     }),
+    // A group whose rows are all still on the server has none to select.
     selectState: computed(() => {
       const open = group();
       const current = selection();
-      return open && current
+      return open && current && open.leafIds.length > 0
         ? groupSelectionState(open.leafIds, current.selectedIds)
         : undefined;
     }),
@@ -158,6 +159,9 @@ export abstract class AdaptGroupHeaderRowModel {
   );
   protected readonly labelCellStyle = computed(() => ({
     fontWeight: 600,
+    // The cell never gets narrower than a word of its caption. A kit whose
+    // cells break anywhere would stand a long caption on end, letter by letter.
+    overflowWrap: "break-word",
     ...groupIndentStyle(this.props().entry.level),
   }));
 }

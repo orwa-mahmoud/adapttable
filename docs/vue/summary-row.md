@@ -83,9 +83,8 @@ The summary row also appears when a visible column has a `footer`, or the
 `undefined`. With none of these configured, no summary surface is rendered.
 
 Desktop summary cells follow effective column order, visibility, collapsed
-groups, widths and logical pinning. Selection, reorder and action columns get
-empty padding cells; row-detail controls live inside data cells and need no
-extra footer column. Body cell spans do not merge the footer. Column
+groups, widths and logical pinning. Row-detail, selection, reorder and action
+columns get empty padding cells. Body cell spans do not merge the footer. Column
 virtualization uses the same rendered columns and spacer widths as the body.
 
 Mobile cards use column mobile labels and footer renderers. Unpopulated fields

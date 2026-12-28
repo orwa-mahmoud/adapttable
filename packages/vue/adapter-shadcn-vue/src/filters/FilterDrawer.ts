@@ -1,6 +1,7 @@
-import type {
-  DataTableClassNames,
-  FilterPanelSurfaceProps,
+import {
+  type DataTableClassNames,
+  type FilterPanelSurfaceProps,
+  useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { defineComponent, h } from "vue";
 
@@ -16,6 +17,8 @@ interface DrawerProps extends FilterPanelSurfaceProps {
 /** The copied Sheet owns modality, focus trapping, portaling, and its backdrop. */
 export const FilterDrawer = defineComponent(
   (props: DrawerProps) => {
+    // The sheet stands in the document's body, so it goes with its table.
+    const active = useScopeActivity();
     const escape = (event: KeyboardEvent) => {
       event.preventDefault();
       props.onClose("escape");
@@ -33,7 +36,7 @@ export const FilterDrawer = defineComponent(
       props.children,
     ];
     return () =>
-      h(Sheet, { open: props.open }, () =>
+      h(Sheet, { open: props.open && active.value }, () =>
         h(
           SheetContent,
           {
@@ -44,7 +47,6 @@ export const FilterDrawer = defineComponent(
             portalTo: props.container ?? undefined,
             class: cn(
               "w-full max-w-full overflow-y-auto p-4 sm:max-w-md",
-              props.classNames.filtersDrawer,
               props.className
             ),
             overlayClass: props.classNames.filtersBackdrop,

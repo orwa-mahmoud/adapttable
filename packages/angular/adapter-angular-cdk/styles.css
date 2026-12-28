@@ -124,6 +124,9 @@
 [data-adapttable-kit="angular-cdk"] [data-adapttable-part="toolbar"]:empty {
   display: none;
 }
+[data-adapttable-kit="angular-cdk"] [data-adapttable-part="load-more"] {
+  padding: 0.75rem;
+}
 [data-adapttable-kit="angular-cdk"] [data-adapttable-part="cards"] {
   display: grid;
   grid-auto-rows: max-content;

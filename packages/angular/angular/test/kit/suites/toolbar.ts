@@ -268,6 +268,27 @@ export function toolbarTests(
         expect(name.value).toBe("");
       });
 
+      it("rules off the name field only from views above it", async () => {
+        const { part, settle } = await mount([
+          savedViews({ storageKey: "views", storage: null }),
+        ]);
+        part("views-button")!.click();
+        await settle();
+        expect(part("views-input")).not.toBeNull();
+        expect(part("views-divider")).toBeNull();
+        const name = part<HTMLInputElement>("views-input")!;
+        name.value = "Mine";
+        name.dispatchEvent(new Event("input", { bubbles: true }));
+        await settle();
+        part("views-save")!.click();
+        await settle();
+        expect(part("views-item")).not.toBeNull();
+        expect(part("views-divider")).not.toBeNull();
+        part("views-delete")!.click();
+        await settle();
+        expect(part("views-divider")).toBeNull();
+      });
+
       it("says in the reader's words that a change was not kept, until one is", async () => {
         let refuses = true;
         const answer = () =>

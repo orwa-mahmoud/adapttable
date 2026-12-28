@@ -11,7 +11,6 @@ const props = defineProps<{
   readonly backdropLabel: string;
   readonly part: string;
   readonly panelClassName?: string;
-  readonly drawerClassName?: string;
   readonly backdropClassName?: string;
   readonly children: VNodeChild;
   readonly hostRef: (element: HTMLElement | null) => void;
@@ -53,7 +52,7 @@ const Content = () => props.children;
     <div
       :ref="elementRef(props.panelRef)"
       :data-adapttable-part="part"
-      :class="[drawerClassName, panelClassName]"
+      :class="panelClassName"
       tabindex="-1"
       :style="{
         position: 'absolute',

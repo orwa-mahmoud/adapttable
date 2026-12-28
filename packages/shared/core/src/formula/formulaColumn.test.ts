@@ -79,6 +79,17 @@ describe("formula columns that read each other", () => {
     expect(build(formulas).cycles).toEqual([]);
   });
 
+  it("follows a row changed in place through a formula it reads", () => {
+    const { columns } = buildFormulaColumns<{ price: number }>([
+      { key: "double", formula: "=price * 2" },
+      { key: "more", formula: "=double + 1" },
+    ]);
+    const row = { price: 5 };
+    expect(columns[1]!.sortValue!(row)).toBe(11);
+    row.price = 10;
+    expect(columns[1]!.sortValue!(row)).toBe(21);
+  });
+
   it("names every column of a loop and shows the loop in its cells", () => {
     // `c` closes a second loop through `b`, which the first one already passed.
     const formulas = {

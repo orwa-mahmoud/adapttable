@@ -1,14 +1,5 @@
-import { savedViews as antdSavedViews } from "@adapttable/antd/saved-views";
-import { savedViews as baseUiSavedViews } from "@adapttable/base-ui/saved-views";
-import { savedViews as chakraSavedViews } from "@adapttable/chakra/saved-views";
-import { getLabels } from "@adapttable/i18n/catalog";
-import { savedViews as mantineSavedViews } from "@adapttable/mantine/saved-views";
-import { savedViews as muiSavedViews } from "@adapttable/mui/saved-views";
-import { savedViews as radixSavedViews } from "@adapttable/radix/saved-views";
 import { useSavedViews, type UseSavedViewsOptions } from "@adapttable/react";
 import { type TableFeature, urlState } from "@adapttable/react/features";
-import { savedViews as shadcnSavedViews } from "@adapttable/shadcn/saved-views";
-import { savedViews as unstyledSavedViews } from "@adapttable/unstyled/saved-views";
 import { Suspense, useMemo, useState } from "react";
 
 import { layoutFor, rosterFor } from "./casts";
@@ -20,7 +11,9 @@ import {
   kitSavedViewsPanel,
   kitTable,
 } from "./kitProviders";
+import { kitResource } from "./kitResource";
 import type { FeatureBodyProps } from "./matrix/featureBodies";
+import { getLabels } from "./shared/demoLabels";
 import {
   createSeededViewStorage,
   createViewSession,
@@ -31,35 +24,22 @@ import {
 } from "./shared/savedViewsScenario";
 
 /**
- * `kit`'s saved-views feature, by kit key.
- *
- * The views menu is drawn by the adapter, and the feature is also what owns
- * user column layout — so without this import the page shows neither the menu
- * nor the layout its `defaultColumnLayout` asks for. Imported here rather than
- * in the shared kit registry so the eight modules load with this page alone.
+ * `kit`'s saved-views feature. The views menu is drawn by the adapter, and the
+ * feature is also what owns user column layout — so without it the page shows
+ * neither the menu nor the layout its `defaultColumnLayout` asks for.
  */
-const SAVED_VIEWS_FEATURES: Record<
-  string,
-  (options: UseSavedViewsOptions) => TableFeature<never>
-> = {
-  mantine: mantineSavedViews,
-  mui: muiSavedViews,
-  chakra: chakraSavedViews,
-  antd: antdSavedViews,
-  radix: radixSavedViews,
-  "base-ui": baseUiSavedViews,
-  shadcn: shadcnSavedViews,
-  tailwind: unstyledSavedViews,
-};
-
-/** `kit`'s saved-views feature, falling back to Mantine's. */
-function kitSavedViewsFeature(
-  kit: string,
-  options: UseSavedViewsOptions
-): TableFeature<Person> {
-  const make = SAVED_VIEWS_FEATURES[kit] ?? mantineSavedViews;
-  return make(options) as TableFeature<Person>;
-}
+const SAVED_VIEWS = kitResource<{
+  readonly savedViews: (options: UseSavedViewsOptions) => TableFeature<never>;
+}>({
+  mantine: () => import("@adapttable/mantine/saved-views"),
+  mui: () => import("@adapttable/mui/saved-views"),
+  chakra: () => import("@adapttable/chakra/saved-views"),
+  antd: () => import("@adapttable/antd/saved-views"),
+  radix: () => import("@adapttable/radix/saved-views"),
+  "base-ui": () => import("@adapttable/base-ui/saved-views"),
+  shadcn: () => import("@adapttable/shadcn/saved-views"),
+  tailwind: () => import("@adapttable/unstyled/saved-views"),
+});
 
 /**
  * The saved-views page: a table, the views menu, and the management panel — in
@@ -92,7 +72,6 @@ export function SavedViewsDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
     migrate,
   });
   const SavedViewsPanel = kitSavedViewsPanel(adapter);
-  const Table = kitTable<Person>(adapter);
   const savedViewsOptions = {
     storageKey: SAVED_VIEWS_STORAGE_KEY,
     storage,
@@ -136,24 +115,45 @@ export function SavedViewsDemo({ dark, adapter }: Readonly<FeatureBodyProps>) {
           </div>
           <div>
             <Suspense fallback={null}>
-              <Table
-                dir={initialDemoDirection()}
-                data={rosterFor("saved-views")}
-                columns={BASE_COLUMNS}
-                rowKey={(row) => row.id}
-                defaultColumnLayout={layoutFor("saved-views")}
-                // The feature owns both the views menu and its runtime state.
-                features={[
-                  urlState({ key: SAVED_VIEWS_URL_KEY, adapter: session }),
-                  kitSavedViewsFeature(adapter, savedViewsOptions),
-                ]}
-                labels={getLabels(initialDemoLocale())}
-                classNames={classNames}
+              <SavedViewsTable
+                kit={adapter}
+                session={session}
+                options={savedViewsOptions}
               />
             </Suspense>
           </div>
         </div>
       </KitProvider>
     </div>
+  );
+}
+
+/** The kit's table with its views menu, over the same session as the panel. */
+function SavedViewsTable({
+  kit,
+  session,
+  options,
+}: Readonly<{
+  kit: string;
+  session: ReturnType<typeof createViewSession>;
+  options: UseSavedViewsOptions;
+}>) {
+  const Table = kitTable<Person>(kit);
+  const { savedViews } = SAVED_VIEWS.useKit(kit);
+  return (
+    <Table
+      dir={initialDemoDirection()}
+      data={rosterFor("saved-views")}
+      columns={BASE_COLUMNS}
+      rowKey={(row) => row.id}
+      defaultColumnLayout={layoutFor("saved-views")}
+      // The feature owns both the views menu and its runtime state.
+      features={[
+        urlState({ key: SAVED_VIEWS_URL_KEY, adapter: session }),
+        savedViews(options) as TableFeature<Person>,
+      ]}
+      labels={getLabels(initialDemoLocale())}
+      classNames={kitClassNames(kit)}
+    />
   );
 }

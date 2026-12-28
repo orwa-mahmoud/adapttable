@@ -24,6 +24,7 @@ import {
   gridContainerAttributes,
   gridFillHandleCell,
   gridRowAttributes,
+  isFromPopup,
   isGridColumnSelected,
   reportedCellRange,
   shallowEqualByKeys,
@@ -330,8 +331,10 @@ export function injectGridFocus<TRow>(
         controller.enterCell(cell);
       },
       onMouseUp: controller.releaseCell,
-      onFocus: () => {
-        controller.trackFocus(cell);
+      // A link or an editor in the cell puts the reader there as well.
+      onFocusIn: (event: FocusEvent) => {
+        if (!isFromPopup(event.currentTarget, event.target))
+          controller.trackFocus(cell);
       },
     };
     held.set(key, { base, grid, attrs });

@@ -175,14 +175,19 @@ Promise<ApprovalResult>` replaces the kit strip when it is set; it resolves
 
 `commit` is `"stage"` (default — `edit.cells` goes to `apply.stageCells`, the
 table's dirty path; Save still belongs to the reader) or `"immediate"` (the
-host callback runs now). `rows.add`, `rows.delete` and `rows.reorder` have no
+host callback runs now). Staging a cell needs a table that stages:
+[`batchEditing()`](./cell-editing.md), or your own `apply.stageCells`. A table
+with `editing()` alone hands each edit to its host, so `edit.cells` is offered
+there once `commit` is `"immediate"`. `rows.add`, `rows.delete` and `rows.reorder` have no
 staging path and return `commit-incompatible` under `"stage"`, so a table that
 offers them sets `commit: "immediate"`.
 
 `readMax` bounds `rows.read` (default 50). `scope: "full"` requires
 `source.fullDataset === true`. Readable-false columns are redacted.
 
-`columns` overlays readable/writable/type on the published column metadata.
+`columns` overlays readable/writable/type on the published column metadata. No
+column is writable until you say so: an `editable` column stays closed to the
+agent without `columns: { status: { writable: true } }`.
 
 `capabilities` adds custom governed definitions (see
 [registering a capability](./agent-capabilities.md#registering-a-capability-of-your-own)).
@@ -532,18 +537,17 @@ destructive one, never for a write that enumerates rows — `edit.cells`,
 configuration demands a human every time; a host `onApprove` bypasses the
 chrome entirely, so nothing there can reach past it.
 
-A panel mounted beside the table rather than inside it cannot read the table's
-feature state, so the standing decision travels through the bridge:
-`bridge.alwaysAllowed` is called with an `AlwaysAllowedState` — the capability
-keys currently waved through and a `revoke(key)` — and `useTableAssistant`
-takes it as `alwaysAllow`. Without it a reader can allow a capability and have
-no way to take it back.
+A panel needs the session and nothing else, inside the table or beside it: the
+assistant reads the write that waits, what the reader waved through, the
+progress and the live view from the table behind its session. A host that draws
+an approval of its own hears about it through `bridge.approvals`, and about the
+standing decisions through `bridge.alwaysAllowed`.
 
 ```ts
-const [allowed, setAllowed] = useState<AlwaysAllowedState | null>(null);
+const [session, setSession] = useState<AgentSession | null>(null);
 
-tableAgent({ tableId: "orders", bridge: { alwaysAllowed: setAllowed } });
-useTableAssistant({ session, transport, alwaysAllow: allowed ?? undefined });
+tableAgent({ tableId: "orders", bridge: { attach: setSession } });
+useTableAssistant({ session: session ?? undefined, transport });
 ```
 
 What a reader waved through is readable from the store as `alwaysAllowed` and

@@ -10,6 +10,7 @@ import {
   type CachedSnapshot,
   createLazyServerSource,
   sameItems,
+  servedCapabilities,
   sourceViewKey,
 } from "@adapttable/core/binding";
 import {
@@ -30,6 +31,7 @@ import {
   useTableUrlStateFor,
   type UseTableUrlStateOptions,
 } from "../url/useTableUrlState";
+import { useHostRows } from "./hostRows";
 import {
   type SourceViewportOptions,
   useServerSourceMode,
@@ -94,6 +96,7 @@ export function useServerTier<TRow>(
 ): ServerDataState<TRow> {
   requireScope("useServerData");
   const options = computed(() => toValue(input));
+  const hostRows = useHostRows(() => toValue(options.value.rows));
   const { mode, request, settle } = useServerSourceMode(options);
   const { state, ...actions } = useTableUrlStateFor(options, mode);
   const active = useScopeActivity();
@@ -125,7 +128,7 @@ export function useServerTier<TRow>(
       const loading = toValue(value.loading) ?? false;
       const error = toValue(value.error) ?? null;
       const total = toValue(value.total);
-      const rows = toValue(value.rows);
+      const rows = hostRows.value;
       const facets = toValue(value.facets);
       if (serving()) source.load();
       const previous = held.current;
@@ -190,6 +193,7 @@ export function useServerTier<TRow>(
         honorsAggregates:
           Boolean(supports?.aggregates) ||
           Boolean(supports?.aggregateOperations),
+        capabilities: servedCapabilities(total, supports),
         facets,
         isLoading: frame.isLoading,
         isFetching: loading,

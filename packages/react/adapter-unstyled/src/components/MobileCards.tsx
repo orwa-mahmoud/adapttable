@@ -107,12 +107,16 @@ const SELECT_TARGET: CSSProperties = {
 /** The row's checkbox inside a 44 px label, so the whole target toggles it. */
 function Select({
   checked,
+  indeterminate = false,
   onToggle,
   "aria-label": label,
 }: Readonly<KitCardSelectProps>) {
   return (
     <label style={SELECT_TARGET}>
       <input
+        ref={(input) => {
+          if (input) input.indeterminate = indeterminate;
+        }}
         type="checkbox"
         data-adapttable-part="checkbox"
         aria-label={label}

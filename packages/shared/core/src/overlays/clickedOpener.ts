@@ -7,6 +7,9 @@
  *
  * @public
  */
+import { eventOrigin } from "../actions/tableClaims";
+import { focusedElement } from "../utils/focusedElement";
+
 export interface ClickedOpener {
   /**
    * The focused control, or the button last clicked when focus is on the
@@ -28,7 +31,7 @@ export interface ClickedOpener {
 export function watchClickedOpener(doc: Document): ClickedOpener {
   let pressed: HTMLElement | null = null;
   const onClick = (event: Event): void => {
-    const target = event.target;
+    const target = eventOrigin(event);
     if (!(target instanceof Element)) return;
     const button = target.closest("button");
     if (button instanceof HTMLElement) pressed = button;
@@ -36,7 +39,7 @@ export function watchClickedOpener(doc: Document): ClickedOpener {
   doc.addEventListener("click", onClick, true);
   return {
     current(ignore) {
-      const active = doc.activeElement;
+      const active = focusedElement(doc);
       const inside =
         ignore != null && active instanceof Node && ignore.contains(active);
       const focused =

@@ -12,7 +12,7 @@ import {
   type VNode,
   type VNodeChild,
 } from "vue";
-import { VaButton } from "vuestic-ui";
+import { useColors, VaButton } from "vuestic-ui";
 
 import { LISTENER } from "./handlers";
 
@@ -50,6 +50,12 @@ const VuesticButton = defineComponent(
       () => props.attrs,
       (target) => target instanceof HTMLButtonElement
     );
+    const { getColor, getTextColor } = useColors();
+    /** Text and outline in the colour an error alert writes with. */
+    const onAlert = () => {
+      const color = getColor(getTextColor(getColor("danger")));
+      return { preset: "secondary", color, borderColor: color };
+    };
     // Vuestic UI puts listeners on the native button itself, where they would
     // still run for a button that has left the page; an unmounted button's
     // listeners are retired, as Vue retires an unmounted component's events.
@@ -92,6 +98,7 @@ const VuesticButton = defineComponent(
           ...(HEADER_PARTS.has(incoming["data-adapttable-part"])
             ? { textColor: "textPrimary" }
             : undefined),
+          ...(incoming.tone === "alert" ? onAlert() : undefined),
           ref: control,
         },
         { default: () => props.content }

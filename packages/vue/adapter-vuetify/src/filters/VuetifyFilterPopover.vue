@@ -4,7 +4,7 @@ import {
   scheduleTick,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
-import { computed } from "vue";
+import { computed, shallowRef } from "vue";
 import { VCard } from "vuetify/components/VCard";
 import { VLocaleProvider } from "vuetify/components/VLocaleProvider";
 import { VMenu } from "vuetify/components/VMenu";
@@ -17,10 +17,12 @@ const props = defineProps<
   }
 >();
 const active = useScopeActivity();
+const panel = shallowRef<InstanceType<typeof VCard> | null>(null);
 const panelAttrs = computed(() => ({
   "data-adapttable-part": props.part ?? "filters-popover",
   role: "dialog",
   "aria-label": props.label,
+  tabindex: -1,
   dir: props.dir,
 }));
 function keydown(event: KeyboardEvent): void {
@@ -51,7 +53,16 @@ function update(open: boolean): void {
       owner("outside");
   });
 }
+/** Moves the focus into the panel, unless the reader has already moved it. */
+function focus(): void {
+  const element: unknown = panel.value?.$el;
+  if (!active.value || !props.open || !(element instanceof HTMLElement)) return;
+  const { activeElement, body } = element.ownerDocument;
+  const kept: readonly (Element | null)[] = [null, body, props.anchor];
+  if (kept.includes(activeElement)) element.focus({ preventScroll: true });
+}
 const menuAttrs = {
+  onAfterEnter: focus,
   onKeydown: keydown,
   "onClick:outside": () => {
     if (active.value && props.open) props.onClose("outside");
@@ -82,6 +93,7 @@ const Content = () => props.children;
       @update:model-value="update"
     >
       <VCard
+        ref="panel"
         v-bind="panelAttrs"
         :class="['adapttable-vuetify-filter-popover', className]"
         elevation="8"

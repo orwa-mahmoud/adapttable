@@ -63,6 +63,7 @@ export const deTable: TableLocaleLabels = {
   defaultViewBadge: "Standard",
   readOnlyViewBadge: "Schreibgeschützt",
   savedViewsError: "Gespeicherte Ansichten konnten nicht aktualisiert werden",
+  viewNameTaken: "Eine andere Ansicht hat diesen Namen bereits",
   loading: "Wird geladen…",
   loadMore: "Mehr laden",
   filters: "Filter",

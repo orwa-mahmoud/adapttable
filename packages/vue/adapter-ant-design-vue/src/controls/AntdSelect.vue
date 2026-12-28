@@ -5,7 +5,7 @@ import {
   usePopupDirection,
 } from "@adapttable/vue/adapter";
 import { Select as AntDesignSelect } from "ant-design-vue";
-import { computed, shallowRef } from "vue";
+import { computed, mergeProps, shallowRef } from "vue";
 
 import { useComboboxNaming } from "./comboboxNaming";
 import { popupContainer, usePopupAlign, usePopupKey } from "./popupContainer";
@@ -78,6 +78,10 @@ function openOnEnter(event: KeyboardEvent): void {
   event.stopPropagation();
   visibleChange(true);
 }
+// Bound as an attribute: a server render has no `.capture`, and would hand the
+// select two handlers for the one it takes.
+const rootAttrs = () =>
+  mergeProps(naming.rootAttrs, { onKeydownCapture: openOnEnter });
 // A parent ref resolves before this template ref does, so a focus requested
 // while the select mounts waits a tick for it.
 function focus(): void {
@@ -95,7 +99,7 @@ defineExpose({
     ref="control"
     :key="popupKey"
     :placeholder="placeholder"
-    v-bind="naming.rootAttrs"
+    v-bind="rootAttrs()"
     :value="props.value === '' ? undefined : props.value"
     :options="props.options.map((option) => ({ ...option }))"
     :disabled="disabled"
@@ -103,7 +107,6 @@ defineExpose({
     :get-popup-container="popupContainer(teleported, appendTo)"
     :dropdown-align="teleported ? popupAlign : undefined"
     :dropdown-style="popupStyle"
-    @keydown.capture="openOnEnter"
     @keydown="naming.onKeydown"
     @dropdown-visible-change="visibleChange"
     @change="change"

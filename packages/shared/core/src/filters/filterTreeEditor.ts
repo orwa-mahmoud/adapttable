@@ -128,7 +128,26 @@ export function newFilterTreeCondition<TRow>(
   def: FilterDef<TRow>,
   registry: FilterTypeRegistry
 ): QueryCondition {
-  return { key: def.key, op: filterTypeDefaultOp(def, registry) };
+  const op = filterTypeDefaultOp(def, registry);
+  return { key: def.key, op, ...shownAtFirst(def, op, registry) };
+}
+
+/** The preset a relative date starts on. */
+const FIRST_RELATIVE_DATE = "today";
+
+/**
+ * The value a new condition's editor shows before anyone touches it, which the
+ * condition then holds: a choice between true and false, and a relative date,
+ * always show one.
+ */
+function shownAtFirst<TRow>(
+  def: FilterDef<TRow>,
+  op: string,
+  registry: FilterTypeRegistry
+): Pick<QueryCondition, "value"> {
+  if (isValuelessFilterOp(op)) return {};
+  if (filterWidgetKind(def, registry) === "boolean") return { value: true };
+  return op === "relative" ? { value: FIRST_RELATIVE_DATE } : {};
 }
 
 function asText(value: unknown): string {
@@ -229,7 +248,9 @@ export function filterTreeValueEditor<TRow>(
   }
   if (condition.op === "relative") {
     const token =
-      typeof condition.value === "string" ? condition.value : "today";
+      typeof condition.value === "string"
+        ? condition.value
+        : FIRST_RELATIVE_DATE;
     return { kind: "relative", ...relativeTokenEditor(token, labels) };
   }
   const type = inputTypeFor(widget, condition.op);
@@ -318,7 +339,12 @@ export function filterTreeConditionModel<TRow>(
       const next = defs.find((item) => item.key === key);
       return next ? newFilterTreeCondition(next, registry) : undefined;
     },
-    withOp: (op) => ({ ...condition, op, value: undefined }),
+    withOp: (op) => ({
+      ...condition,
+      op,
+      value: undefined,
+      ...shownAtFirst(def, op, registry),
+    }),
     withValue: (value) => ({ ...condition, value }),
   };
 }

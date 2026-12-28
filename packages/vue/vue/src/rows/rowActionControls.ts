@@ -18,6 +18,7 @@ import {
 } from "@adapttable/core/binding";
 
 import { withProps } from "../functionalProps";
+import { rememberRowAction } from "../holdFocus";
 import type {
   RowActionControl,
   RowActionControlsInput,
@@ -50,11 +51,14 @@ export function rowActionControls<TRow>(
           "data-color": action.color,
           onClick: () => {
             if (!allowed()) return;
+            const holdPress = rememberRowAction();
             runRowAction(
               {
                 ...action,
                 onClick: (current) => {
-                  if (allowed()) return action.onClick?.(current);
+                  if (!allowed()) return;
+                  holdPress();
+                  return action.onClick?.(current);
                 },
               },
               row,

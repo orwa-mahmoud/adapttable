@@ -64,6 +64,7 @@ import {
 import {
   type ExternalStoreOptions,
   requireScope,
+  useDrawnControls,
   useExternalStore,
   useScopeActivity,
 } from "../store";
@@ -354,6 +355,7 @@ export function useEditHistory<TRow>(
   const active = computed(
     () => ownerActive.value && (toValue(activity.active) ?? true)
   );
+  const drawn = useDrawnControls(active);
   let disposed = false;
   watch(
     () => toValue(input).enabled,
@@ -382,7 +384,7 @@ export function useEditHistory<TRow>(
     ...editHistoryView(
       store,
       snapshot.value,
-      toValue(input).enabled && active.value
+      toValue(input).enabled && drawn.value
     ),
     undo,
     redo,

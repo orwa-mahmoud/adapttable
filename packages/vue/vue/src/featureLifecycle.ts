@@ -24,6 +24,7 @@ import {
   shallowReadonly,
   type ShallowRef,
   shallowRef,
+  toValue,
 } from "vue";
 
 import { type TableFeatureState } from "./featureState";
@@ -66,6 +67,8 @@ export function useFeatureLifecycle<TRow>(options: {
   readonly featureHost?: FeatureMountContext<TRow>["featureHost"];
   readonly filterRuntime: FeatureMountContext<TRow>["filterRuntime"];
   readonly options: FeatureMountContext<TRow>["options"];
+  /** Bring `options` up to date with the features declared now. */
+  readonly syncOptions?: () => void;
   readonly state: TableFeatureState;
   readonly active: Readonly<ShallowRef<boolean>>;
   readonly reconcile: () => void;
@@ -77,19 +80,26 @@ export function useFeatureLifecycle<TRow>(options: {
   // fresh host, and nothing it registered needs releasing.
   let registered = new Map<string, Registered<TRow>>();
   let composed: readonly ComposedFeature<TRow>[] = [];
+  /** The same list, for a mounted feature that reads its declaration. */
+  const declared = shallowRef(composed);
   let disposed = false;
+  const { syncOptions, ...context } = options;
   const contextFor = (
     latest: () => ComposedFeature<TRow>,
     scope: EffectScope,
     state: FeatureMountContext<TRow>["state"]
   ): FeatureMountContext<TRow> => ({
-    ...options,
+    ...context,
     registerViewStateFlush: (flush) => {
       onScopeDispose(options.registerViewStateFlush(flush));
     },
     source: options.source ?? options.table.source,
     featureHost: options.featureHost ?? host,
-    feature: latest,
+    feature: () => {
+      // Tracked, so what a feature computes from its declaration follows it.
+      toValue(declared);
+      return latest();
+    },
     state,
     scope,
     flush: (run) => {
@@ -117,6 +127,9 @@ export function useFeatureLifecycle<TRow>(options: {
         );
     };
     try {
+      // A feature added to a table on screen mounts with its own options, once
+      // the features taken away with the last ones have gone.
+      syncOptions?.();
       scope.run(() => {
         cleanup =
           latest().mount?.(contextFor(latest, scope, state)) ?? undefined;
@@ -171,6 +184,7 @@ export function useFeatureLifecycle<TRow>(options: {
       );
     registered = next;
     composed = resolved;
+    declared.value = resolved;
     if (sameRegistrations) return;
     host.value = projectFeatureHosts(
       resolved.flatMap((declaration) => {

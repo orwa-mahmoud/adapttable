@@ -91,6 +91,12 @@ function Select({
       onBlur={ctrl.commitOnBlur}
       fieldRef={ctrl.focusRef}
     >
+      {ctrl.selectOptions.every(({ value }) => value !== ctrl.draft) && (
+        // The cell holds none of the choices: say so, not the first of them.
+        <option value={ctrl.draft} hidden>
+          {ctrl.draft}
+        </option>
+      )}
       <Options ctrl={ctrl} />
     </NativeSelect>
   );

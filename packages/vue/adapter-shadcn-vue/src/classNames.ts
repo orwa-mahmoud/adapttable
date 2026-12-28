@@ -22,7 +22,7 @@ export const shadcnClassNames: DataTableClassNames = {
   sortIndex: "text-xs tabular-nums text-muted-foreground",
   actionsHeader:
     "bg-background px-3 text-start align-middle font-medium text-muted-foreground",
-  actionsCell: "bg-inherit px-3 align-middle",
+  actionsCell: "bg-inherit px-3 align-middle [&>*+*]:ms-1",
   bulkBar: "flex flex-wrap items-center gap-3",
   selectAllBanner: "flex flex-wrap items-center gap-2",
   selectionHeader: "w-12 bg-background px-3 text-start align-middle",

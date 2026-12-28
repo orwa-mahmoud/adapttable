@@ -11,6 +11,7 @@
  */
 
 import type { FacetMap, TableQuery } from "../contracts/query";
+import { isThenable } from "../editing/storePlumbing";
 import type { FilterDef } from "../filters/filterDefs";
 import { devWarn } from "../utils/devWarn";
 
@@ -108,7 +109,14 @@ export function createQueryEmitter(seenKey?: string): QueryEmitter {
     controller?.abort();
     const next = new AbortController();
     controller = next;
-    void listener(query, { signal: next.signal, key });
+    const answer: unknown = listener(query, { signal: next.signal, key });
+    if (isThenable(answer)) {
+      // A request this table cancelled rejects, and nobody waits for it. Any
+      // other failure is the host's to see.
+      void Promise.resolve(answer).catch((reason: unknown) => {
+        if (!next.signal.aborted) throw reason;
+      });
+    }
     return () => next.abort();
   };
   return {
@@ -192,7 +200,8 @@ export interface LoadedFilterOption {
 export interface FilterOptionsLoader {
   /**
    * Start every load `defs` needs that has not started. Returns the release:
-   * a load that settles after it reports nothing.
+   * a load that settles after it reports nothing, until the next `load`, whose
+   * listener hears the list then.
    */
   readonly load: (
     defs: readonly FilterDef<never>[],
@@ -206,16 +215,27 @@ export interface FilterOptionsLoader {
  * A def whose `options` is a function names a list the host fetches — a set
  * of assignees, the countries in use. Each is fetched once by key, so opening
  * the Filters form twice does not fetch twice, and a def that appears later
- * is picked up by the next `load`. A failed load reports nothing here; the
+ * is picked up by the next `load`. A list still on its way when the filters
+ * change goes to the listener of the `load` that follows. A failed load reports nothing here; the
  * form's own options read surfaces the failure.
  *
  * @public
  */
 export function createFilterOptionsLoader(): FilterOptionsLoader {
   const started = new Set<string>();
+  // Lists that landed while nobody listened.
+  const unheard = new Map<string, readonly LoadedFilterOption[]>();
+  let listener:
+    ((key: string, options: readonly LoadedFilterOption[]) => void) | undefined;
   return {
     load(defs, onLoaded) {
-      let alive = true;
+      // One for each call, so a release ends its own listening alone.
+      const own: typeof onLoaded = (key, options) => {
+        onLoaded(key, options);
+      };
+      listener = own;
+      for (const [key, options] of unheard) own(key, options);
+      unheard.clear();
       for (const def of defs) {
         if (typeof def.options !== "function") continue;
         if (started.has(def.key)) continue;
@@ -223,13 +243,14 @@ export function createFilterOptionsLoader(): FilterOptionsLoader {
         const key = def.key;
         def.options().then(
           (next) => {
-            if (alive) onLoaded(key, next);
+            if (listener) listener(key, next);
+            else unheard.set(key, next);
           },
           () => undefined
         );
       }
       return () => {
-        alive = false;
+        if (listener === own) listener = undefined;
       };
     },
   };

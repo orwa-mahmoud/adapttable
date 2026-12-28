@@ -504,7 +504,7 @@ export class AdaptFilterPopover {
     protected onOpenChange(open: boolean): void;
     readonly props: InputSignal<FilterOverlaySlotProps<TemplateRef<unknown>>>;
     // (undocumented)
-    protected readonly triggerReady: WritableSignal<boolean>;
+    protected readonly triggerReady: Signal<boolean>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptFilterPopover, "adapt-filter-popover", never, {
         "props": {
@@ -671,6 +671,7 @@ export class AdaptPaginationFooter {
     readonly labels: InputSignal<TableLabels_2 | undefined>;
     // (undocumented)
     protected readonly nextIcon: Signal<IconDescriptor>;
+    protected readonly pagesInAll: Signal<number>;
     readonly pagination: InputSignal<PaginationControl>;
     protected readonly previousIcon: Signal<IconDescriptor>;
     // (undocumented)

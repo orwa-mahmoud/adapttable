@@ -2,6 +2,7 @@ import {
   AdaptCellTemplate,
   type AdaptTableFeature,
   type ColumnDef,
+  injectFrontendData,
   type PaginationMode,
 } from "@adapttable/angular";
 import {
@@ -198,6 +199,110 @@ export function dataTableTests(
           expect(isChecked(box())).toBe(true);
         });
       }
+
+      it("marks the page shown, whatever turned it", async () => {
+        @Component({
+          imports: [AdaptDataTable],
+          template: `
+            <adapt-data-table
+              [source]="source"
+              [columns]="columns"
+              [rowKey]="rowKey"
+              [forceMobile]="false"
+            />
+          `,
+        })
+        class Turned {
+          readonly source = injectFrontendData<City>({
+            data: CITIES,
+            urlSync: false,
+            defaults: { limit: 5 },
+          });
+          readonly columns = COLUMNS;
+          readonly rowKey = (row: City) => row.id;
+        }
+        const fixture = TestBed.createComponent(Turned);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        const { source } = fixture.componentInstance;
+        const marked = () =>
+          (fixture.nativeElement as HTMLElement)
+            .querySelector('[data-adapttable-part="pager"] [aria-current]')
+            ?.textContent?.trim();
+        source().setPage(2);
+        await fixture.whenStable();
+        expect(marked()).toBe("2");
+        // More pages, and the first of them.
+        source().setLimit(2);
+        await fixture.whenStable();
+        expect(marked()).toBe("1");
+        source().setPage(2);
+        await fixture.whenStable();
+        expect(marked()).toBe("2");
+      });
+
+      it("keeps the focus in the pager from page to page", async () => {
+        const { parts, settle } = await mount();
+        const link = (name: string, text = "") =>
+          [
+            ...parts("footer")[0]!.querySelectorAll<HTMLElement>(
+              `[data-adapttable-part="${name}"]`
+            ),
+          ].find((item) => item.textContent.trim().includes(text))!;
+        const press = async (item: HTMLElement) => {
+          item.focus();
+          item.click();
+          await settle();
+        };
+        await press(link("page-number", "2"));
+        expect(document.activeElement).toBe(link("page-number", "2"));
+        await press(link("page-number", "1"));
+        expect(document.activeElement).toBe(link("page-number", "1"));
+        await press(link("page-number", "1"));
+        expect(document.activeElement).toBe(link("page-number", "1"));
+        await press(link("page-next"));
+        expect(parts("footer")[0]!.contains(document.activeElement)).toBe(true);
+      });
+
+      it.each([
+        ["page-next", 1],
+        ["page-prev", -1],
+      ] as const)(
+        "hands the focus to the current page once %s turns itself off",
+        async (name, step) => {
+          const { fixture, parts, settle } = await mount();
+          // A browser takes the focus off a button as it is disabled.
+          const drop = new MutationObserver(() => {
+            const held = document.activeElement;
+            if (held instanceof HTMLButtonElement && held.disabled) held.blur();
+          });
+          drop.observe(document.body, { attributes: true, subtree: true });
+          const footer = () => parts("footer")[0]!;
+          const current = () =>
+            footer().querySelector<HTMLElement>("[aria-current]")!;
+          const last = Math.ceil(CITIES.length / 5);
+          if (step < 0) {
+            footer()
+              .querySelector<HTMLElement>('[data-adapttable-part="page-next"]')!
+              .click();
+            await settle();
+          }
+          for (let page = 1; page < (step < 0 ? 2 : last); page++) {
+            const arrow = footer().querySelector<HTMLElement>(
+              `[data-adapttable-part="${name}"]`
+            )!;
+            arrow.focus();
+            arrow.click();
+            await settle();
+          }
+          drop.disconnect();
+          expect(current().textContent.trim()).toBe(
+            step < 0 ? "1" : String(last)
+          );
+          expect(document.activeElement).toBe(current());
+          fixture.destroy();
+        }
+      );
 
       it("draws nothing again while a file is dragged over a plain table", async () => {
         const { part, settle } = await mount();

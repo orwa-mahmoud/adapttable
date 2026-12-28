@@ -1,18 +1,30 @@
 /** Accessible names for the actual native Brain popover pane. */
+import { FlexibleConnectedPositionStrategy } from "@angular/cdk/overlay";
 import { DOCUMENT } from "@angular/common";
 import {
   afterEveryRender,
   Directive,
   effect,
+  forwardRef,
   inject,
   Injector,
   input,
   untracked,
 } from "@angular/core";
-import { BrnPopover } from "@spartan-ng/brain/popover";
+import {
+  BrnOverlay,
+  provideBrnOverlayDefaultOptions,
+} from "@spartan-ng/brain/overlay";
+import {
+  BRN_POPOVER_OVERLAY_DEFAULT_OPTIONS,
+  BrnPopover,
+} from "@spartan-ng/brain/popover";
 
 /** Brain exposes the pane id and state, but no accessible-name input. @internal */
-@Directive({ selector: "[brnPopover][adaptHlmPopoverLabel]" })
+@Directive({
+  selector:
+    "[brnPopover][adaptHlmPopoverLabel],[adaptHlmPopover][adaptHlmPopoverLabel]",
+})
 export class HlmPopoverLabel {
   readonly adaptHlmPopoverLabel = input.required<string>();
   readonly label = this.adaptHlmPopoverLabel;
@@ -64,5 +76,38 @@ export class HlmPopoverLabel {
         viewport?.removeEventListener("resize", update);
       });
     });
+  }
+}
+
+/**
+ * Brain's popover for a panel that can be wider than the room beside its
+ * button, as on a phone: the panel keeps its width and shifts until it stands
+ * inside the screen. Brain gives it the room that is left instead.
+ *
+ * @internal
+ */
+@Directive({
+  selector: "[adaptHlmPopover]",
+  providers: [
+    { provide: BrnPopover, useExisting: forwardRef(() => HlmPopover) },
+    { provide: BrnOverlay, useExisting: forwardRef(() => HlmPopover) },
+    provideBrnOverlayDefaultOptions(BRN_POPOVER_OVERLAY_DEFAULT_OPTIONS),
+  ],
+})
+export class HlmPopover extends BrnPopover {
+  private readonly page = inject(DOCUMENT);
+
+  protected override getPositionStrategy() {
+    const strategy = super.getPositionStrategy();
+    if (strategy instanceof FlexibleConnectedPositionStrategy) {
+      const width = this.page.documentElement.clientWidth;
+      // CDK's RTL offsets must also leave room for a classic scrollbar.
+      const scrollbar =
+        width > 0
+          ? Math.max(0, (this.page.defaultView?.innerWidth ?? width) - width)
+          : 0;
+      strategy.withViewportMargin(8 + scrollbar).withPush(true);
+    }
+    return strategy;
   }
 }

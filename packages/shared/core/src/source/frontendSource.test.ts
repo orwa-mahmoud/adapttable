@@ -675,6 +675,26 @@ describe("createFrontendSource", () => {
     );
   });
 
+  it.each([
+    ["warns for a number", (budget: number) => `${String(budget)} USD`, 1],
+    [
+      "is quiet for a name",
+      (budget: number) => (budget > 5 ? "High" : "Low"),
+      0,
+    ],
+  ])("%s that sorts by its formatted text", (_case, shown, calls) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    createFrontendSource<{ id: string; budget: number }>().update(
+      {
+        data: [{ id: "1", budget: 1200 }],
+        columns: [{ key: "budget", formatValue: (row) => shown(row.budget) }],
+        paginationMode: "paged",
+      },
+      { ...VIEW, sortLevels: [{ key: "budget", dir: "asc" }] }
+    );
+    expect(warn).toHaveBeenCalledTimes(calls);
+  });
+
   it("does not warn when getSortValue resolves the sort", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     createFrontendSource<Row>().update(

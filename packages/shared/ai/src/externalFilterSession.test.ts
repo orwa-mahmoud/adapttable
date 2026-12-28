@@ -128,4 +128,22 @@ describe("an external filter through the assistant", () => {
     expect(adapter.getSearch()).toContain("f_status=unpaid");
     engine.dispose();
   });
+
+  it("replaces the filters in force, dropping the ones it does not name", () => {
+    const store = createTableViewStore({ adapter: createMemoryAdapter() });
+    const query = () =>
+      ({
+        extra: store.getSnapshot().extra,
+        setExtras(extra: Record<string, unknown>) {
+          store.setExtras(extra as Parameters<typeof store.setExtras>[0]);
+        },
+      }) as NonNullable<TableRuntimeView["query"]>;
+    applyLiveFilters(query(), { status: "unpaid", city: "Rome" });
+    expect(store.getSnapshot().extra).toEqual({
+      status: "unpaid",
+      city: "Rome",
+    });
+    applyLiveFilters(query(), { city: "Oslo" });
+    expect(store.getSnapshot().extra).toEqual({ city: "Oslo" });
+  });
 });

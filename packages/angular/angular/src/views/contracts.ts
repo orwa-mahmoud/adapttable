@@ -37,6 +37,8 @@ export interface ViewBodyOutlet {
   readonly context: { readonly $implicit: unknown };
   /** The `view-body` box: its part, and its scroll style under `maxHeight`. */
   readonly box: Attrs;
+  /** Whether the table's failure is drawn below the layout. */
+  readonly failed?: boolean;
 }
 
 /**
@@ -83,6 +85,8 @@ export interface ViewsAttachInput<TRow> {
         readonly scrollToIndex: (index: number) => void;
       })
     | undefined;
+  /** The screen height a server, or a table adopting its page, starts from. */
+  readonly initialViewport?: number;
   /** Whether the page is being printed: the layout then draws every line. */
   readonly printing?: Signal<boolean>;
   /** Where an element starts on the page, followed while `enabled`. */

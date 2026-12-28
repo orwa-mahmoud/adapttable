@@ -5,8 +5,9 @@ import {
   STATUS_BAR,
 } from "@adapttable/core/binding";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { createApp, h, nextTick } from "vue";
+import { createApp, effectScope, h, nextTick } from "vue";
 
+import { useServerData } from "../src";
 import { cards } from "../src/features/cards";
 import { grouping } from "../src/features/grouping";
 import { feature } from "../src/features/hostFeature";
@@ -202,4 +203,34 @@ it("names urlState() for an address option left on the table", async () => {
   expect(said).toContain("urlKey");
   expect(said).toContain("urlState()");
   expect(said).toContain("/url-state");
+});
+
+it("says where the defaults of a table with a source of its own go", async () => {
+  const scope = effectScope();
+  cleanup.push(() => scope.stop());
+  const serve = (defaults?: { readonly limit: number }) =>
+    scope.run(() =>
+      useServerData<Row>({
+        rows: [{ id: "a" }],
+        total: 1,
+        urlSync: false,
+        defaults,
+      })
+    )!.value;
+  const { root, said } = await mount({
+    data: undefined,
+    source: serve(),
+    defaults: { limit: 50 },
+  });
+  expect(root.querySelectorAll("tr[data-row-id]")).toHaveLength(1);
+  expect(said).toContain("defaults.limit");
+  expect(said).toContain("useServerData({ defaults })");
+
+  warn.mockClear();
+  resetDevWarnings();
+  const { said: given } = await mount({
+    data: undefined,
+    source: serve({ limit: 50 }),
+  });
+  expect(given).not.toContain("defaults");
 });

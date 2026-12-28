@@ -9,6 +9,7 @@ import {
 import type { FilterTreeBuilderProps } from "@adapttable/core/binding";
 import { h, type VNodeChild } from "vue";
 
+import { holdFocusInPlace } from "../holdFocus";
 import { PanelContent } from "../layout/panelContent";
 
 export interface FilterTriggerProps {
@@ -72,6 +73,8 @@ export interface FilterPanelSlots<TRow> {
 export interface FilterPanelClassNames {
   readonly filtersForm?: string;
   readonly filtersPanel?: string;
+  /** Lands with `filtersPanel`, on a panel drawn as a drawer. */
+  readonly filtersDrawer?: string;
   readonly filtersPopover?: string;
   readonly filtersActions?: string;
   readonly filtersToolbar?: string;
@@ -80,6 +83,11 @@ export interface FilterPanelClassNames {
   readonly filtersTitle?: string;
   readonly filtersBody?: string;
   readonly filtersFooter?: string;
+}
+/** A drawer takes the panel's class and its own. */
+function drawerClass(names: FilterPanelClassNames = {}): string | undefined {
+  const classes = [names.filtersPanel, names.filtersDrawer].filter(Boolean);
+  return classes.length > 0 ? classes.join(" ") : undefined;
 }
 export function FilterPanelChrome<TRow>(props: {
   readonly classNames?: FilterPanelClassNames;
@@ -192,7 +200,10 @@ export function FilterPanelChrome<TRow>(props: {
             label: model.labels.clearAll,
             part: "filters-clear",
             disabled: model.count === 0,
-            onClick: model.clear,
+            onClick: () => {
+              holdFocusInPlace("filters-clear");
+              model.clear();
+            },
           }),
           controls.Button({
             label: model.labels.filtersDone,
@@ -218,7 +229,7 @@ export function FilterPanelChrome<TRow>(props: {
       surface({
         className:
           model.mode === "drawer"
-            ? props.classNames?.filtersPanel
+            ? drawerClass(props.classNames)
             : props.classNames?.filtersPopover,
         open: model.open,
         label: model.labels.filters,

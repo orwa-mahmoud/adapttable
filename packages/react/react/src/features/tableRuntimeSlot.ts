@@ -2,7 +2,7 @@
  * Where the table runtime sits: over the finished table, below every provider
  * that reads it. A table fills it only when a feature reads the runtime.
  */
-import { featureStateKey, rowSlotKey } from "@adapttable/core/binding";
+import { rowSlotKey, tableStateKey } from "@adapttable/core/binding";
 import type { ReactNode } from "react";
 
 import type { TableChrome } from "../chrome/tableChromeContract";
@@ -37,6 +37,6 @@ export interface LiveRuntimeProps<TRow> {
 
 /** Adds the live controls to the runtime, published by the runtime itself. */
 export const LIVE_RUNTIME_STATE =
-  /* @__PURE__ */ featureStateKey<
+  /* @__PURE__ */ tableStateKey<
     <TRow>(props: LiveRuntimeProps<TRow>) => ReactNode
   >("live-runtime");

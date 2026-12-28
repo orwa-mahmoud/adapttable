@@ -18,6 +18,7 @@ import {
   readIncrementalAggregate,
   removeAggregateRow,
 } from "../rows/incrementalAggregate";
+import { decimal } from "../utils/decimal";
 import { aggregate, toAggregateNumber, toAggregateOrdered } from "./aggregate";
 
 interface Row {
@@ -27,10 +28,12 @@ interface Row {
 
 /** The list-based built-ins: every present value collected, then reduced. */
 const LISTED: Record<AggregateName, Aggregator> = {
-  sum: (values) => numbers(values).reduce((a, b) => a + b, 0),
+  sum: (values) => decimal(numbers(values).reduce((a, b) => a + b, 0)),
   avg: (values) => {
     const ns = numbers(values);
-    return ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : undefined;
+    return ns.length
+      ? decimal(ns.reduce((a, b) => a + b, 0) / ns.length)
+      : undefined;
   },
   count: (values) => values.length,
   min: (values) => extreme(values, "min"),

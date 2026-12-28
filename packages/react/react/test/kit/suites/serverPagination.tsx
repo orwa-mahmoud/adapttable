@@ -109,10 +109,15 @@ export function serverPaginationTests(
           expect(pager()).not.toBeNull();
         });
         expect(
-          ["rows-per-page", "page-prev", "page-number", "page-next"].filter(
-            (name) => part(name) === null
-          )
+          [
+            "rows-per-page",
+            "pager",
+            "page-prev",
+            "page-number",
+            "page-next",
+          ].filter((name) => part(name) === null)
         ).toEqual([]);
+        expect(part("pager")?.contains(part("page-next"))).toBe(true);
       });
 
       it("names the load-more line and its button", async () => {

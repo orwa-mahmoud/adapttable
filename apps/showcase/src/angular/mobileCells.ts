@@ -59,7 +59,7 @@ export const PERSON_CELL_STYLES = `
     }
   `;
 
-@Directive()
+@Directive({ host: { "[attr.data-total-row]": "row().isTotal ? '' : null" } })
 export abstract class ShowcaseMobileCellModel {
   readonly row = input.required<Person>();
   readonly value = input.required<unknown>();

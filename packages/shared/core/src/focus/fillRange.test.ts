@@ -99,6 +99,17 @@ describe("fillRangeEdits", () => {
     expect(edits.map((edit) => edit.value)).toEqual([3, 4]);
   });
 
+  it("keeps the zeros of a padded run", () => {
+    const rows = ["008", "009", "", ""].map((code) => ({ code }));
+    const edits = fillRangeEdits({
+      source: rect(0, 0, 1, 0),
+      to: { row: 3, col: 0 },
+      rows,
+      columns: [{ key: "code", header: "Code", editable: true }],
+    });
+    expect(edits.map((edit) => edit.value)).toEqual(["010", "011"]);
+  });
+
   it("fills a column with the values its editor commits", () => {
     const score = {
       key: "score",

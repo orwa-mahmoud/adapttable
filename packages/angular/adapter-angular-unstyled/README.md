@@ -1,8 +1,8 @@
 # @adapttable/angular-unstyled
 
 A complete data table for Angular with native HTML controls and no theme. Every part
-has a `data-adapttable-part` name and a `classNames` key, for Tailwind or your own
-CSS.
+has a `data-adapttable-part` name for your own CSS, and `classNames` puts Tailwind or
+other classes on the cards, the rows and their controls.
 
 **[Live demo](https://adapttable.orwamahmoud.com/angular/demo/unstyled/)** · **[Guide](https://adapttable.orwamahmoud.com/angular/angular-unstyled/)** · **[All features](https://adapttable.orwamahmoud.com/angular/features/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
 
@@ -273,6 +273,7 @@ focus model; the native kit owns the actual dialog surface.
 
 [Getting started](https://adapttable.orwamahmoud.com/angular/getting-started/) · [Customization](https://adapttable.orwamahmoud.com/angular/customization/) · [API](https://adapttable.orwamahmoud.com/react/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/) · [Building an adapter](https://adapttable.orwamahmoud.com/angular/building-an-adapter/)
 
+Requires Angular **20, 21 or 22** (`@angular/core` and `@angular/common`).
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 
 ## License

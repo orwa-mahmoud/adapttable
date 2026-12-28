@@ -29,6 +29,7 @@
       ⋮
     </button>
     <mat-menu
+      [aria-label]="labels().rowActionsMenu"
       [class]="'adapt-material-overlay ' + (classNames().rowActionsList ?? '')"
       #menu="matMenu"
     >

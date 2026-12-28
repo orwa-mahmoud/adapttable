@@ -16,6 +16,7 @@ import type { TableRuntime, TableRuntimeView } from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { createTableAssistant } from "./assistantStore";
 import {
   createTableAgentController,
   type TableAgentController,
@@ -523,6 +524,37 @@ describe("approval through the table's own surface", () => {
     expect(onCellEdit).toHaveBeenCalledTimes(1);
     expect(h.pending()).toBeNull();
     stop();
+  });
+
+  it("shows the write to a panel that was handed the session alone", async () => {
+    const h = harness({ approval: "writes" });
+    h.controller.sync();
+    const panel = createTableAssistant({
+      session: h.session(),
+      transport: { send: () => Promise.resolve({ text: "ok" }) },
+    });
+    const heard = vi.fn();
+    const stop = panel.subscribe(heard);
+    panel.connect();
+    try {
+      expect(panel.getState().status).toBe("ready");
+      const result = h.run("edit.cells", editOne);
+      const open = await parked(h);
+      expect(heard).toHaveBeenCalled();
+      expect(panel.getState().approval).toBe(open);
+      open.approve();
+      expect((await result).ok).toBe(true);
+      expect(panel.getState().approval ?? null).toBeNull();
+      panel.dispose();
+      heard.mockClear();
+      const second = h.run("edit.cells", editOne);
+      (await parked(h)).reject();
+      await second;
+      expect(heard).not.toHaveBeenCalled();
+    } finally {
+      stop();
+      panel.dispose();
+    }
   });
 
   it("refuses a pending edit after a same-revision source replacement", async () => {

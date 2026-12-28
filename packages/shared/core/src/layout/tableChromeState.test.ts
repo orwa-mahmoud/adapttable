@@ -13,6 +13,7 @@ import type { GroupingPanelInteractions } from "../grouping/groupingPanelModel";
 import { groupingPanelState } from "../grouping/groupingPanelState";
 import { defaultLabels } from "../labels";
 import {
+  announcedSortLevels,
   applyFeatureNoticesAttribute,
   cardSetSize,
   chromeBodyRegion,
@@ -549,6 +550,17 @@ describe("cardSetSize", () => {
   it("is the larger of the total and the loaded window", () => {
     expect(cardSetSize({ total: 100, rows: [1, 2] }, 20)).toBe(100);
     expect(cardSetSize({ total: 0, rows: [1, 2, 3] }, 20)).toBe(23);
+  });
+});
+
+describe("announcedSortLevels", () => {
+  it("leaves out a level on a column the table does not have", () => {
+    const name = { key: "name", dir: "asc" } as const;
+    const gone = { key: "gone", dir: "desc" } as const;
+    expect(announcedSortLevels([{ key: "name" }], [gone, name])).toEqual([
+      name,
+    ]);
+    expect(announcedSortLevels([{ key: "name" }], undefined)).toBeUndefined();
   });
 });
 

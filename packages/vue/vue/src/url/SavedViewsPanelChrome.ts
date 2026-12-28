@@ -11,14 +11,17 @@ import {
   type SavedViewsPanelSlots as NeutralPanelSlots,
 } from "@adapttable/core/binding";
 import {
+  cloneVNode,
   defineComponent,
   h,
+  isVNode,
   onScopeDispose,
   type PropType,
   type VNodeChild,
   watch,
 } from "vue";
 
+import { holdMovedFocus } from "../holdFocus";
 import { keepFocusNear } from "../keepFocusNear";
 import { useExternalStore, useScopeActivity } from "../store";
 import { useViewControlTarget } from "./viewControlTarget";
@@ -178,7 +181,7 @@ export const SavedViewsPanelChrome = /*#__PURE__*/ defineComponent(
               onCommit: () =>
                 run(() => {
                   keepRowFocus();
-                  rename.commit(props.onRename);
+                  rename.commit(props.onRename, props.views);
                 }),
               onCancel: () =>
                 run(() => {
@@ -196,7 +199,11 @@ export const SavedViewsPanelChrome = /*#__PURE__*/ defineComponent(
           editing: isEditing,
           labels,
           onStartRename: () => run(() => rename.begin(view.name)),
-          onMove: (delta) => run(() => props.onMove(view.name, delta)),
+          onMove: (delta) =>
+            run(() => {
+              holdMovedFocus("saved-view-row", "saved-views-panel", delta);
+              props.onMove(view.name, delta);
+            }),
           onSetDefault: () => run(() => props.onSetDefault(view.name)),
           onRemove: () =>
             run(() => {
@@ -218,9 +225,15 @@ export const SavedViewsPanelChrome = /*#__PURE__*/ defineComponent(
             `AdaptTable: required adapter control slot "SavedViewsPanel.${key}" is missing.`
           );
       const children: VNodeChild[] = props.views.length
-        ? props.views.map((view, index) => rowFor(view, index))
+        ? props.views.map((view, index) => {
+            const row = rowFor(view, index);
+            // Named, so a view that moves takes its own row along.
+            return isVNode(row) ? cloneVNode(row, { key: view.name }) : row;
+          })
         : [controls.Empty({ message: labels.savedViews })];
-      const errorText = savedViewsErrorText(props.error, labels);
+      const errorText = state.value.taken
+        ? labels.viewNameTaken
+        : savedViewsErrorText(props.error, labels);
       if (errorText !== undefined)
         children.push(
           h(

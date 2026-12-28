@@ -1,7 +1,7 @@
 <ng-template #launcherContent>
   <span data-adapttable-part="assistant-launcher-mark" [style]="launcherMark"
     ><adapt-speaker-mark [avatar]="props().avatars?.assistant" />
-    @if (props().approval) {
+    @if (approval()) {
       <span
         data-adapttable-part="assistant-launcher-waiting"
         aria-hidden="true"
@@ -13,8 +13,12 @@
 </ng-template>
 <ng-template #modalContent>
   @if (modalReview(); as review) {
-    @if (props().approval; as pending) {
-      <div data-adapttable-part="assistant-approval-modal-content">
+    @if (approval(); as pending) {
+      <div
+        data-adapttable-part="assistant-approval-modal-content"
+        (keydown)="onReviewKeyDown()"
+        (pointerdown)="onPointerDown($event)"
+      >
         <adapt-approval-review-chrome
           [review]="review"
           [labels]="props().labels"
@@ -57,6 +61,7 @@
       min-height: 0;
     "
     (keydown)="onKeyDown($event)"
+    (pointerdown)="onPointerDown($event)"
   >
     <header
       data-adapttable-part="assistant-header"
@@ -199,7 +204,7 @@
             {{ props().note }}
           </p>
         }
-        @if (props().assistant.revokeAlwaysAllow; as revoke) {
+        @if (props().assistant.revokeAlwaysAllow) {
           <adapt-assistant-always-allowed
             [allowed]="props().assistant.alwaysAllowed ?? []"
             [labels]="props().labels"
@@ -237,7 +242,7 @@
           }
         }
       }
-      @if (props().approval && !widgetApproval()) {
+      @if (approval() && !widgetApproval()) {
         <p
           data-adapttable-part="assistant-approval-elsewhere"
           style="margin: 0"

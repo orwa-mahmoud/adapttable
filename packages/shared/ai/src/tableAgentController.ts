@@ -46,6 +46,7 @@ import { tableActionSignature } from "./capabilities/actions";
 import { capabilityDefinitionStamp } from "./capabilities/registry";
 import type { AgentContextInputs } from "./context";
 import { sampleColumns } from "./contextSampling";
+import { setSessionTable } from "./sessionTable";
 import {
   alwaysAllowFor,
   bindLiveSession,
@@ -249,10 +250,15 @@ export function createTableAgentController(
 ): TableAgentController {
   const { options: optionsRef, runtime: runtimeRef } = inputs;
   const listeners = new Set<() => void>();
-  const notify = () => {
+  // Panels that hold the session alone, beside the table or inside it.
+  const sessionReaders = new Set<() => void>();
+  const tell = (readers: ReadonlySet<() => void>) => {
     // Subscription changes during a publication apply to the next publication.
-    const pendingListeners = [...listeners];
-    for (const listener of pendingListeners) listener();
+    for (const reader of [...readers]) reader();
+  };
+  const notify = () => {
+    tell(listeners);
+    tell(sessionReaders);
   };
 
   // --- the session -------------------------------------------------------
@@ -354,6 +360,17 @@ export function createTableAgentController(
       flush: inputs.flush,
     });
     session = bindLifecycle(live, revisions);
+    setSessionTable(session, {
+      read: () => {
+        if (!connected) return null;
+        const { approval, alwaysAllow, progress: ran, view: seen } = getState();
+        return { approval, alwaysAllow, progress: ran, viewState: seen };
+      },
+      subscribe: (listener) => {
+        sessionReaders.add(listener);
+        return () => sessionReaders.delete(listener);
+      },
+    });
     sessionRetirement = retirement;
     // Retiring a registry wakes only its admission wait. Already-running
     // handlers and approvals retain the session's existing revalidation rules.
@@ -964,6 +981,7 @@ export function createTableAgentController(
       attachedTo = null;
       checkedAllowances = null;
       told = null;
+      tell(sessionReaders);
     },
   };
 }

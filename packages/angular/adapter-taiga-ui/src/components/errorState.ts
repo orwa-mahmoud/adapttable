@@ -20,13 +20,18 @@ import { TAIGA_CONTROLS } from "../taigaControls";
   styles: `
     /* Taiga's large notification: its spacing, type and corners. */
     [data-adapttable-part="error"] {
-      display: flow-root;
+      display: grid;
+      justify-items: start;
+      gap: 0.5rem;
       box-sizing: border-box;
       min-block-size: var(--tui-height-l);
       padding: 1rem var(--tui-padding-l);
       border-radius: var(--tui-radius-l);
       font: var(--tui-typography-body-m);
       text-align: start;
+    }
+    [data-adapttable-part="error"] > p {
+      margin: 0;
     }
   `,
   template: `

@@ -805,6 +805,11 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
 .adapttable-vuestic-ui [data-adapttable-part="error"] {
   padding: 1rem;
 }
+.adapttable-vuestic-ui-error-detail {
+  display: block;
+  margin-block-start: 0.25rem;
+  overflow-wrap: anywhere;
+}
 .adapttable-vuestic-ui-error-retry {
   margin-block-start: 0.5rem;
 }
@@ -899,6 +904,13 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
+/* A row's action buttons stand apart. Edit controls take a line of their own. */
+.adapttable-vuestic-ui
+  [data-adapttable-part="actions-cell"]
+  > :not([data-adapttable-part="row-edit-actions"])
+  + * {
+  margin-inline-start: 0.25rem;
 }
 /* The detail stands apart from what is above it. */
 .adapttable-vuestic-ui [data-adapttable-part="card-detail"] {

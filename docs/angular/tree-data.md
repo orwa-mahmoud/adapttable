@@ -66,6 +66,10 @@ The tree walks rows supplied by the source: it cannot reconstruct parents
 or children that the server has not supplied. Design server pagination and
 filtering to return the hierarchy your application intends to show.
 
+A sort never moves a row to another parent. With `getParentId` every level
+follows the sort; with `getChildren` the top level does, and the children keep
+the order your function returns.
+
 `treeColumn` defaults to the first shown column. Only that cell gets the
 indent and disclosure; leaves use an equal-width spacer. Without
 `expandedIds`, the tree keeps its open set internally. It starts folded, or with
@@ -105,6 +109,40 @@ rejected request records the node as failed and closes it, so its next open
 attempt retries. The binding exposes `loadingIds` and `failedIds` through
 `injectTree` for a custom error/retry surface. A late completion after the
 injection context is destroyed cannot update that controller.
+
+## Selecting branches
+
+Compose [`selection()`](./selection.md) with `tree()` and each row has its
+checkbox, on the table and on the cards. A tick is about that one row, and
+select all covers the rows the tree shows. Where a parent stands for everything
+under it, such as a folder, say so:
+
+```ts
+import { selection } from "@adapttable/angular-unstyled/selection";
+import { tree } from "@adapttable/angular-unstyled/tree";
+
+interface Folder {
+  id: string;
+  name: string;
+  folders?: readonly Folder[];
+}
+
+export const folderFeatures = (onSelectionChange: (ids: string[]) => void) => [
+  tree<Folder>({
+    getChildren: (row) => row.folders,
+    selectDescendants: true,
+  }),
+  selection<Folder>({ onSelectionChange }),
+];
+```
+
+Ticking a parent then ticks its whole branch, open or folded, and select all
+covers every loaded row. A parent shows as partly selected while only some of
+its rows are; it joins the selection with the last of them and leaves it with
+the first. `onSelectionChange` receives every id, parents included.
+
+Children that have not been fetched yet are not in the selection: a branch
+loaded after its parent was ticked brings unticked rows.
 
 ## Interaction and composition
 

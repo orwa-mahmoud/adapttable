@@ -23,7 +23,7 @@ function Frame({ rowsPerPage, range, pageOf, pages }: KitPagerFrameProps) {
         {rowsPerPage}
         {range}
       </Flex>
-      <Flex gap="1" align="center">
+      <Flex gap="1" align="center" data-adapttable-part="pager">
         {pageOf}
         {pages}
       </Flex>

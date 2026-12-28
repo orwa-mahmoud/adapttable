@@ -212,6 +212,7 @@ export {
   type GroupPagingState,
   injectGroupPaging,
 } from "./grouping/groupPaging";
+export { injectElementId, nextElementId } from "./hooks/elementId";
 export { injectIsMobile, type IsMobileOptions } from "./hooks/isMobile";
 export { injectMediaQuery, reusesServerRender } from "./hooks/mediaQuery";
 export {
@@ -296,6 +297,7 @@ export {
 } from "./rows/rowPinning";
 export { rowPinningModel } from "./rows/rowPinningModel";
 export { rowReorderModel } from "./rows/rowReorderModel";
+export type { SelectionTree } from "./selection/branches";
 export {
   injectSelection,
   type RowSelection,

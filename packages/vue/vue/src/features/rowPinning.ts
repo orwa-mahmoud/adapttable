@@ -14,9 +14,9 @@ import { rowPinningModelKey } from "../layout/modelChannels";
 import { projectHeadlessRows } from "../rows/headlessRowsModel";
 import { rowActionControls } from "../rows/rowActionControls";
 import { useRowPinning } from "../rows/rowPinning";
-import type { MaybeRefOrGetterOptional } from "../store";
+import { type MaybeRefOrGetterOptional, useDrawnControls } from "../store";
 import {
-  useRowPinningUrlState,
+  useRowPinningSlice,
   type UseRowPinningUrlStateOptions,
 } from "../url/useRowPinningUrlState";
 import { useFeatureNotice } from "./featureNotices";
@@ -45,6 +45,7 @@ function usePinnedRows<TRow>(context: FeatureMountContext<TRow>): void {
       context.options.value as RowPinningFeatureOptions &
         UseRowPinningUrlStateOptions
   );
+  const drawn = useDrawnControls(context.active);
   const controlled = computed(() => toValue(options.value.pinnedRowIds));
   const blocked = computed(() => {
     const view = context.runtime.view();
@@ -64,10 +65,11 @@ function usePinnedRows<TRow>(context: FeatureMountContext<TRow>): void {
     "off",
     () => blocked.value && context.table.labels.value.noticePinNested
   );
-  const url = useRowPinningUrlState(() => ({
+  const url = useRowPinningSlice(() => ({
     ...options.value,
     enabled: context.active,
     urlAdapter: context.urlAdapter,
+    serverSearch: () => toValue(options.value.urlAdapter)?.getSearch() ?? "",
     urlSync: rowPinningUrlSync({
       requested: true,
       pinnedRowIds: controlled.value,
@@ -83,7 +85,7 @@ function usePinnedRows<TRow>(context: FeatureMountContext<TRow>): void {
     })
   );
   const model = useRowPinning<TRow>(() => ({
-    enabled: context.active.value && !blocked.value,
+    enabled: !blocked.value,
     pinnedRowIds: control.value.pinnedRowIds,
     onPinnedRowIdsChange: control.value.onPinnedRowIdsChange,
     getRowId: context.table.rowKey,
@@ -93,7 +95,7 @@ function usePinnedRows<TRow>(context: FeatureMountContext<TRow>): void {
     () => {
       context.state.set(
         rowPinningModelKey<TRow>(),
-        context.active.value && !blocked.value ? model.value : undefined
+        drawn.value && !blocked.value ? model.value : undefined
       );
     },
     { flush: "sync" }
@@ -106,7 +108,6 @@ export function rowPinning(
   const base = coreRowPinning({ ...options });
   return {
     ...base,
-    dependencies: [options.pinnedRowIds, options.onPinnedRowIdsChange],
     apply: (input) => ({
       ...base.apply?.(input),
       bodyModel: projectHeadlessRows,

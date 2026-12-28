@@ -38,8 +38,9 @@ export function parseClipboardTable(text: string): string[][] {
 
   while (i < text.length) {
     const ch = text[i];
-    if (ch === '"' && field === "") {
-      const quoted = readQuotedField(text, i + 1);
+    const quoted =
+      ch === '"' && field === "" ? readQuotedField(text, i + 1) : null;
+    if (quoted) {
       field = quoted.value;
       i = quoted.next;
     } else if (ch === "\t") {
@@ -68,14 +69,18 @@ export function parseClipboardTable(text: string): string[][] {
 /**
  * Read one quoted field, starting just past its opening quote.
  *
+ * Quotes wrap a field only when the closing one ends it. Spreadsheets copy a
+ * cell such as `"Best" buy` or `"abc` as it is, and its quotes are its text.
+ *
  * @param text - The whole clipboard text.
  * @param start - Index of the first character inside the quotes.
- * @returns The field's value and the index just past its closing quote.
+ * @returns The field's value and the index just past its closing quote, or
+ *   `null` when the opening quote is part of the text.
  */
 function readQuotedField(
   text: string,
   start: number
-): { value: string; next: number } {
+): { value: string; next: number } | null {
   let value = "";
   let i = start;
   while (i < text.length) {
@@ -86,10 +91,14 @@ function readQuotedField(
       // A doubled quote is one literal quote; a lone one closes the field.
       value += '"';
       i += 2;
-    } else return { value, next: i + 1 };
+    } else {
+      const after = text[i + 1];
+      return after === undefined || "\t\n\r".includes(after)
+        ? { value, next: i + 1 }
+        : null;
+    }
   }
-  // Unterminated — a truncated clipboard is still worth what it carries.
-  return { value, next: i };
+  return null;
 }
 
 /**

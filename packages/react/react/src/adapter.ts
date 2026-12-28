@@ -365,6 +365,7 @@ export {
   PublishTableRuntime,
   slotRender,
   type TableRuntimeReader,
+  tableStateKey,
   useFeatureSlotFilled,
   useFeatureState,
   usePublishTableRuntime,
@@ -1134,6 +1135,8 @@ export { isFromPopup } from "@adapttable/core/binding";
 export {
   FLOATING_MENU_STYLE,
   floatMenu,
+  placeBeside,
+  type PlaceBesideOptions,
   type PlaceFloatingMenu,
   placeMenuAtPoint,
 } from "@adapttable/core/binding";

@@ -15,6 +15,7 @@ import {
   type BulkActionsModel,
 } from "./actions/contracts";
 import { featureActivity } from "./actions/lifecycle";
+import { NEAR, rememberFocusUntilGone } from "./holdFocus";
 import { selectingFeature } from "./selection/selectionFeature";
 import { useExternalStore } from "./store";
 function useBulkActionsMount<TRow>(context: FeatureMountContext<TRow>): void {
@@ -86,9 +87,17 @@ function useBulkActionsMount<TRow>(context: FeatureMountContext<TRow>): void {
           ) !== undefined
         )
           return;
+        const holdPress = rememberFocusUntilGone([NEAR.toolbar, NEAR.table]);
         runner.configure(configuration());
         runner.run(
-          action,
+          {
+            ...action,
+            onClick: (ids, scope) => {
+              // The bar leaves the page with the selection it counts.
+              holdPress();
+              return action.onClick(ids, scope);
+            },
+          },
           [...current.selectedIds.value],
           bulkBarModel(
             current.state.value,

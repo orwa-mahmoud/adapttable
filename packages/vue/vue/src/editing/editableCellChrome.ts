@@ -8,6 +8,7 @@ import {
   type EditableCellActivateProps,
   type EditableCellButtonProps,
   type EditableCellSlotProps,
+  focusedElement,
   isComposingKey,
 } from "@adapttable/core/binding";
 import {
@@ -77,6 +78,7 @@ export interface EditableCellModel<TRow> {
   readonly errorId: string;
   readonly undoLabel?: string;
 }
+const CELL = "[data-column-key]";
 /** Persistent focus bookkeeping belongs to the binding, not each kit. */
 export function useEditableCellModel<TRow>(
   input: MaybeRefOrGetter<VueEditableCellProps<TRow>>
@@ -138,7 +140,14 @@ export function useEditableCellModel<TRow>(
     focusEditor();
     if (focusPending) scheduleTick(focusEditor);
   };
+  /** The reader went to another cell while this one waited for its answer. */
+  const wentElsewhere = () => {
+    const held =
+      activate && focusedElement(activate.ownerDocument)?.closest(CELL);
+    return held != null && held !== activate?.closest(CELL);
+  };
   const restoreFocus = () => {
+    if (restore && wentElsewhere()) restore = false;
     if (
       !disposed &&
       active.value &&
@@ -165,7 +174,7 @@ export function useEditableCellModel<TRow>(
     () => unit.value.unit === "row" && ctrl.value.mode === "editing",
     (editing) => {
       if (editing || !(editorNode instanceof Element)) return;
-      const held = editorNode.ownerDocument.activeElement;
+      const held = focusedElement(editorNode.ownerDocument);
       if (editorNode.contains(held)) keepRowFocus(held);
     }
   );

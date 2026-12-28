@@ -104,8 +104,9 @@ the same binding models:
 `ConfigProvider`'s locale, size and direction cannot be read by a kit, so the
 table's own `labels` and `dir` drive its text and layout.
 
-The [Vue feature guide](./features.md) covers feature composition. The
-package README lists every feature entry point and its Ant Design Vue control.
+The [Vue feature guide](./features.md) covers feature composition and lists every
+feature entry point. The package README names the Ant Design Vue control behind
+each feature.
 
 ## Every feature, recorded
 

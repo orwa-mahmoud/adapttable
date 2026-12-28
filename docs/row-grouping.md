@@ -234,6 +234,11 @@ state, so the panel, menu, URL, and Saved Views cannot disagree.
 
 ## Paging groups, and paging inside one
 
+On rows held in the browser, a grouped table shows every matching row: the page
+size waits until the grouping is off, the pager offers no page size, and select
+all takes every row shown. A group cut by a page would show a total that is not
+the group's. Keep a long table short with the two limits below.
+
 A table grouped by customer can have ten thousand groups. `groupPageSize` shows
 a screenful and offers the rest; `groupRowPageSize` does the same for the rows
 inside each group:
@@ -318,7 +323,9 @@ server-grouped tier is a `TableSource` that sets `groups` from the response.
 The table renders them exactly as it renders local groups — same headers, same collapsing, same footers, same
 selection. **The counts and aggregates are the server's**: a group of 4,000
 whose response carried 20 rows says 4,000, because counting what arrived would
-be a number the user can see is wrong.
+be a number the user can see is wrong. The rows a response carries inside
+its groups are the table's rows: they are selected and edited like any other,
+and "select all" covers them. Leave the response's own row list empty.
 
 A reference endpoint, grouping one level and returning the first page of each
 group's rows:

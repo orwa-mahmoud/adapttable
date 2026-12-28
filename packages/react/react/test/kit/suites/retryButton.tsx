@@ -2,7 +2,7 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import { useFrontendData } from "@adapttable/react";
+import { useFrontendData, useServerData } from "@adapttable/react";
 import { fireEvent, screen } from "@testing-library/react";
 import { expect, vi } from "vitest";
 
@@ -50,6 +50,41 @@ export function retryButtonTests(
         fireEvent.click(retry);
         expect(refetch).toHaveBeenCalledOnce();
       });
+
+      it.each([
+        ["rows", false],
+        ["cards", true],
+      ] as const)(
+        "stands under the %s an infinite list has loaded",
+        (_, mobile) => {
+          const refetch = vi.fn();
+          const answer = { rows: [{ id: "Ada" }, { id: "Bea" }], total: 9 };
+          function List() {
+            const source = useServerData<{ id: string }>({
+              ...answer,
+              paginationMode: "infinite",
+              error: new Error("offline"),
+              onQueryChange: refetch,
+              urlSync: false,
+            });
+            return (
+              <DataTable
+                source={source}
+                columns={columns}
+                rowKey={(row) => row.id}
+                forceMobile={mobile}
+                features={[kit.features.cards()]}
+              />
+            );
+          }
+          render(<List />);
+          expect(screen.getByText("Ada")).toBeVisible();
+          expect(screen.getByText("Bea")).toBeVisible();
+          refetch.mockClear();
+          fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+          expect(refetch).toHaveBeenCalledOnce();
+        }
+      );
 
       it("waits for the retry that is under way", () => {
         const { refetch, retry } = failed(true);

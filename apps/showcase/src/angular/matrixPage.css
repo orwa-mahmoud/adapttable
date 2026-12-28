@@ -28,6 +28,8 @@ adapt-showcase-matrix-page *::after {
   --ng-surface: var(--page-surface);
   --ng-raised: var(--page-surface-2);
   --ng-accent: var(--kit);
+  /* White on the light theme's accent, dark on the dark theme's pale one. */
+  --ng-on-accent: var(--page-surface);
   --ng-wash: var(--kit-wash);
   color: var(--ink);
   font-size: 14px;
@@ -131,7 +133,7 @@ adapt-showcase-matrix-page *::after {
   ) {
   background: var(--ng-accent);
   border-color: var(--ng-accent);
-  color: white;
+  color: var(--ng-on-accent);
 }
 
 /* Toolbar, chips, footer. */
@@ -167,7 +169,7 @@ adapt-showcase-matrix-page *::after {
   margin-inline-start: var(--sp-1);
   border-radius: 999px;
   background: var(--ng-accent);
-  color: white;
+  color: var(--ng-on-accent);
   font-size: var(--fs-micro);
 }
 

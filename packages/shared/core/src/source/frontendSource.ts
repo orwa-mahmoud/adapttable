@@ -18,7 +18,7 @@ import type {
   SortableValue,
 } from "../contracts/columns";
 import type { QueryFilterGroup, SortLevel } from "../contracts/query";
-import { cellValue } from "../engine/cellValue";
+import { cellValue, resolveColumnPath } from "../engine/cellValue";
 import {
   createTableEngine,
   type CreateTableEngineOptions,
@@ -42,6 +42,7 @@ import {
 import { filterTest } from "../rows/rowQuery";
 import type { PaginationMode, ResolvedPaginationMode } from "../types";
 import { devWarn } from "../utils/devWarn";
+import { getPath } from "../utils/path";
 import { stableKey } from "../utils/stableKey";
 
 /**
@@ -261,6 +262,26 @@ const toSortable = (value: unknown): SortableValue =>
     : null;
 
 /**
+ * What to say of a column that holds numbers and sorts by their text, where
+ * "$1,200" comes before "$90". A text without a digit, such as the name an id
+ * stands for, is an order of its own and says nothing.
+ */
+function textSortedNumber<TRow>(
+  row: TRow,
+  column: ColumnMetadata<TRow>,
+  locale: string | undefined
+): readonly string[] {
+  if (!column.formatValue && !column.exportValue) return [];
+  const held = getPath(row, resolveColumnPath(column, locale));
+  const text = cellValue(row, column, locale);
+  if (typeof held !== "number" || typeof text !== "string") return [];
+  if (!/\p{Nd}/u.test(text)) return [];
+  return [
+    `column "${column.key}" holds numbers and sorts by their formatted text — add \`sortValue: (row) => row.${column.key}\` to sort by the number.`,
+  ];
+}
+
+/**
  * What a sort that cannot resolve values (a silent no-op) is told.
  * The most common cause is forgetting to pass `columns`. A column that names
  * only its key sorts by the value at that key; a row without one says nothing
@@ -285,7 +306,9 @@ function unresolvableSort<TRow>(
   const value = column.accessor
     ? column.accessor(first)
     : cellValue(first, column, locale);
-  if (value == null || toSortable(value) !== null) return [];
+  if (value == null || toSortable(value) !== null) {
+    return textSortedNumber(first, column, locale);
+  }
   return [
     `column "${key}" has no sortable value — ${column.accessor ? "its accessor returns" : "its key holds"} a non-primitive; add a \`sortValue\` extractor to the column.`,
   ];

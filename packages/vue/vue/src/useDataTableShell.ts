@@ -23,7 +23,6 @@ import {
   gridRowCount,
   LiveFeatureHost,
   overlayFeatureOptions,
-  projectedGroupingSource,
   REORDER_COLUMN_KEY,
   REORDER_COLUMN_WIDTH,
   type RuntimeChromeInput,
@@ -86,6 +85,7 @@ import {
   renderFeatureSlot,
 } from "./features/tableFeature";
 import { FILTERS_PANEL, renderToolbarEntries } from "./features/toolbarEntries";
+import { unappliedDefaults } from "./features/unappliedDefaults";
 import { useDefaultWindowFeatures } from "./features/useDefaultWindow";
 import { useFirstScreenful } from "./features/useFirstScreenful";
 import { createFeatureState, provideFeatureState } from "./featureState";
@@ -95,6 +95,7 @@ import {
   treeModelKey,
 } from "./hierarchy/models";
 import { tableRowInventory } from "./hierarchy/rowInventory";
+import { useKeptMovedFocus } from "./keepMovedFocus";
 import { partKeeper } from "./keptPart";
 import type { HeaderDrawing } from "./layout/headerRows";
 import {
@@ -114,6 +115,7 @@ import {
   rowPinningModelKey,
   type TableBodyProjection,
 } from "./layout/modelChannels";
+import { SCROLL_BOX } from "./layout/scrollBox";
 import { useScrollReset } from "./layout/scrollReset";
 import {
   type MobileCardsModel,
@@ -158,7 +160,7 @@ import {
   rowReorderingKey,
   rowReorderStateKey,
 } from "./specialized/contracts";
-import { useOptionFields, useScopeActivity } from "./store";
+import { followOptionFields, useScopeActivity } from "./store";
 import { TABLE_STORE, withTableStore } from "./tableStore";
 import { useTableModel } from "./useDataTable";
 import { FULLSCREEN_MODEL, SAVED_VIEWS_MODEL } from "./viewControls/contracts";
@@ -233,7 +235,9 @@ export function useDataTableShell<TRow>(
     >(patches.value, featureLabelsOf(declarations.value), options.value)
   );
   // Read option by option: a change to one option reaches its readers only.
-  const resolved = useOptionFields(() => composed.value);
+  const { fields: resolved, sync: syncOptions } = followOptionFields(
+    () => composed.value
+  );
   const localUrlAdapter = createMemoryAdapter();
   // Read from the options as a whole: a feature brings the adapter and the
   // key together, and one without the other is another table's place.
@@ -338,8 +342,8 @@ export function useDataTableShell<TRow>(
       applyWindowFacts(readWindowFacts());
     });
   const detail = state.get(rowDetailModelKey<TRow>());
-  const viewSource = computed(() =>
-    projectedGroupingSource(source.value, { model: grouping.value })
+  const viewSource = computed(
+    () => grouping.value?.viewSource(source.value) ?? source.value
   );
   const pinning = state.get(rowPinningModelKey<TRow>());
   const rowInventory = computed(() =>
@@ -351,6 +355,7 @@ export function useDataTableShell<TRow>(
       pinning: pinning.value,
     })
   );
+  useKeptMovedFocus(() => rowInventory.value, root);
   const setupScope = getCurrentScope();
   const tableActive = shallowRef<Readonly<ShallowRef<boolean>>>();
   const madeSelection = keptPart(
@@ -368,12 +373,19 @@ export function useDataTableShell<TRow>(
       )
   );
   const selection = computed(() => madeSelection.value?.selection.value);
-  const rowSelection = computed(() => madeSelection.value?.rowSelection.value);
+  const rowSelection = computed(() => {
+    const own = madeSelection.value?.rowSelection.value;
+    return own && (tree.value?.selectBranches?.(own) ?? own);
+  });
   // Published by the layout feature's mount; absent, the columns stay as
   // declared.
   const layoutModel = state.get(columnLayoutModelKey<TRow>());
   const liveColumnLayout = () => layoutModel.value?.value;
-  const drawnCount = computed(() => tree.value?.entries.length);
+  const drawnCount = computed(
+    () =>
+      tree.value?.entries.length ??
+      (source.value.groups && grouping.value?.entries.length)
+  );
   const cardParts = computed(() => partsOf(resolved.value).cardParts);
   const table = useTableModel(
     () => ({
@@ -577,6 +589,7 @@ export function useDataTableShell<TRow>(
     if (!composes("grouping", "grouping-panel"))
       devWarn(() => missingGrouping(source.value));
     devWarn(() => missingFilters(resolved.value, table.allColumns.value));
+    devWarn(() => unappliedDefaults(resolved.value));
     devWarn(() => missingFigures(resolved.value, slotFills.value));
   });
   const mergedActions = computed(() =>
@@ -1077,7 +1090,8 @@ export function useDataTableShell<TRow>(
     grouping: grouping.value,
     tree: tree.value,
     views: views.value?.contribution,
-    rowPinning: pinning.value,
+    // Pins are drawn from the first draw; they can be moved once mounted.
+    rowPinning: active.value ? pinning.value : undefined,
     editing: editing.value,
     filterDefs: filterRuntime.value?.defs,
     filterRegistry: filterRuntime.value?.registry,
@@ -1198,6 +1212,7 @@ export function useDataTableShell<TRow>(
     rowInventory,
     // Features watch the options as one value: a new object on any change.
     options: computed(() => ({ ...resolved.value })),
+    syncOptions,
     filterRuntime,
     featureHost: registered,
     state,
@@ -1232,6 +1247,7 @@ export function useDataTableShell<TRow>(
     { immediate: true, flush: "sync" }
   );
   const surface = shallowRef<DataTableSurface | null>(null);
+  const scrollBox = state.get(SCROLL_BOX);
   const handle: DataTableHandle<TRow> = {
     runtime,
     getView: publish,
@@ -1302,6 +1318,8 @@ export function useDataTableShell<TRow>(
     setSurface: (next: DataTableSurface | null): void => {
       surface.value = next;
       root.value = next?.rootElement?.() ?? null;
+      const box = next?.scrollElement() ?? undefined;
+      if (box !== scrollBox.value) state.set(SCROLL_BOX, box);
     },
   };
 }

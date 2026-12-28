@@ -1,4 +1,5 @@
 /** NG-ZORRO portal ownership and scoped dismissal. Positioning belongs to the kit. */
+import { injectElementId } from "@adapttable/angular";
 import { isComposingKey } from "@adapttable/angular/adapter";
 import { FlexibleConnectedPositionStrategy } from "@angular/cdk/overlay";
 import { DOCUMENT } from "@angular/common";
@@ -22,8 +23,6 @@ interface OverlayOrigin {
 
 const origins = new Set<OverlayOrigin>();
 const consumedEscapes = new WeakSet<KeyboardEvent>();
-let nextSelect = 0;
-
 /** Associate a kit portal with its trigger, including nested portals. @internal */
 export function registerOverlayOrigin(
   origin: HTMLElement,
@@ -65,6 +64,29 @@ export function pushPopoverIntoViewport(popover: NzPopoverDirective): void {
       overlay.overlayRef.updatePosition();
     }
   }
+}
+
+/**
+ * Keep an open popover inside the viewport as it is drawn and the window is
+ * resized. Call it in the constructor of the component that holds the popover.
+ *
+ * @param popover - The popover.
+ * @param open - Whether it is open.
+ * @internal
+ */
+export function keepPopoverInViewport(
+  popover: () => NzPopoverDirective,
+  open: () => boolean
+): void {
+  const update = (): void => {
+    if (open()) pushPopoverIntoViewport(popover());
+  };
+  afterEveryRender(update);
+  const viewport = inject(DOCUMENT).defaultView;
+  viewport?.addEventListener("resize", update);
+  inject(DestroyRef).onDestroy(() =>
+    viewport?.removeEventListener("resize", update)
+  );
 }
 
 /** Whether a target belongs to a panel or one of its own child portals. @internal */
@@ -118,7 +140,7 @@ export class AdaptOverlayOrigin {
 
   constructor() {
     const origin = this.element.nativeElement;
-    const listId = `adapttable-zorro-select-${String(++nextSelect)}`;
+    const listId = injectElementId("adapttable-zorro-select");
     const popup = (): HTMLElement | undefined =>
       this.select.cdkConnectedOverlay?.overlayRef?.overlayElement;
     const unregister = registerOverlayOrigin(origin, popup);

@@ -18,8 +18,9 @@ through the host callbacks and current policy.
 
 A standalone native surface uses `TableAssistant` from the native kit. Pass
 `assistant.view.value`, `assistant.open.value`, and `assistant.setOpen` as its
-`assistant`, `open`, and `onOpenChange` props. In a Vue template, a computed
-presentation object avoids writing `.value` for each nested ref:
+`assistant`, `open`, and `onOpenChange` props. A panel beside the table needs
+no more than the session: it shows the approvals the table waits for by itself.
+In a Vue template, a computed presentation object avoids writing `.value` for each nested ref:
 
 ```vue
 <script setup lang="ts">

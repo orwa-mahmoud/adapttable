@@ -66,6 +66,7 @@ export const ruTable: TableLocaleLabels = {
   defaultViewBadge: "Основное",
   readOnlyViewBadge: "Только чтение",
   savedViewsError: "Не удалось обновить сохранённые представления",
+  viewNameTaken: "Другое представление уже имеет это название",
   loading: "Загрузка…",
   loadMore: "Загрузить ещё",
   filters: "Фильтры",

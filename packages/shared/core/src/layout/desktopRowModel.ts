@@ -53,6 +53,7 @@ export const DESKTOP_ROW_WIRING_KEYS = [
   "index",
   "id",
   "selected",
+  "partlySelected",
   "expanded",
   "treeEntry",
   "columns",
@@ -170,7 +171,10 @@ export interface DesktopRowWiringContext<TRow> {
   /** Index of the first loaded row in the dataset. */
   readonly windowStart: number;
   /** Selection, when on. */
-  readonly selection: { isSelected(id: string): boolean } | null;
+  readonly selection: {
+    isSelected(id: string): boolean;
+    isPartlySelected?(id: string): boolean;
+  } | null;
   /** Editing, when on. */
   readonly editing: unknown;
   /** The host's prefetch, if any. */
@@ -300,6 +304,7 @@ export interface DesktopRowWiringModel<
   spanSignature: string;
   labels: C["labels"];
   selected: boolean | undefined;
+  partlySelected: boolean | undefined;
   expanded: boolean | undefined;
   showActions: boolean;
   showReorder: boolean;
@@ -411,7 +416,10 @@ export function desktopRowDomProps<TRow>(args: {
   >;
   readonly rowPinSide: RowPinSide | undefined;
   readonly pinPart: DesktopRowPinPart;
-  readonly selection: { isSelected(id: string): boolean } | null;
+  readonly selection: {
+    isSelected(id: string): boolean;
+    isPartlySelected?(id: string): boolean;
+  } | null;
   readonly id: string;
   readonly editing: unknown;
   readonly labels: { readonly pinnedSummaryRow: string };
@@ -521,6 +529,7 @@ export function desktopRowWiring<TRow, C extends DesktopRowWiringContext<TRow>>(
     spanSignature: rowSpanSignature(bodyCells),
     labels: ctx.labels,
     selected: live?.selection?.isSelected(id),
+    partlySelected: live?.selection?.isPartlySelected?.(id),
     expanded: live?.expansionState?.isExpanded(id),
     showActions: live?.showActions === true,
     showReorder: live?.showReorder === true,

@@ -191,6 +191,7 @@ export interface PivotLeafColumn<TCell extends DisplayValue | undefined = Displa
         readonly pivotLeaf: PivotColumnLeaf;
     };
     readonly mobileLabel: string;
+    readonly sortValue: (row: PivotRow) => SortableValue;
 }
 
 // @public
@@ -728,6 +729,7 @@ export interface TableLabels {
     viewModeCards?: string;
     viewModeTable?: string;
     viewName?: string;
+    viewNameTaken?: string;
 }
 
 // (No @packageDocumentation comment for this package)

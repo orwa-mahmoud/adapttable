@@ -12,6 +12,8 @@ import {
 } from "@adapttable/core/binding";
 import { computed, linkedSignal, type Signal } from "@angular/core";
 
+import { replacesRows } from "../source/replacesRows";
+
 /** What the table shows now. */
 interface Shown {
   readonly body: ChromeBodyRegion;
@@ -77,7 +79,7 @@ export function keptHeader<TRow>(table: DataTable<TRow>): Signal<boolean> {
       body: table.bodyRegion(),
       emptyVariant: table.emptyVariant(),
       isMobile: table.isMobile(),
-      failed: table.errorState() != null,
+      failed: replacesRows(table.errorState()),
       rows: table.source().rows,
     }),
     computation: (now, previous) => nextHeader(now, previous?.value),

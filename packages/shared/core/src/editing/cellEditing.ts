@@ -8,6 +8,7 @@ import {
 } from "../features/currentHost";
 import { devWarn } from "../utils/devWarn";
 import { getPath } from "../utils/path";
+import { plainNumberText } from "./numberText";
 
 /**
  * One choice in a select cell editor.
@@ -427,6 +428,11 @@ function trimToEditor(seed: string, editor: CellEditor | null): string {
     const at = seed.indexOf("T");
     return at === -1 ? seed.slice(0, 5) : seed.slice(at + 1, at + 6);
   }
+  if (editor === "datetime") {
+    // Its input takes a day and a time to the millisecond, and no zone.
+    const held = clockDraft(editor, seed.trim());
+    return held?.replace(ZONE_RE, "").replace(/(\.\d{3})\d+$/, "$1") ?? seed;
+  }
   return seed;
 }
 
@@ -520,7 +526,9 @@ function editorDraft(editor: CellEditor, text: string): string | undefined {
   const trimmed = text.trim();
   if (trimmed === "") return text;
   if (editor === "number") {
-    return parseNumberDraft(trimmed) === null ? undefined : trimmed;
+    return parseNumberDraft(trimmed) === null
+      ? plainNumberText(trimmed)
+      : trimmed;
   }
   if (editor === "boolean") {
     const flag = trimmed.toLowerCase();
@@ -684,6 +692,25 @@ export function nextEditableCell<TRow>(options: {
 }
 
 /**
+ * The value a row holds, while the draft is still the text it opened with. An
+ * editor shows less than some values hold: a day of a date and time, and
+ * nothing for `null`. Parsed back, an untouched cell would lose the rest.
+ */
+function untouchedValue<TRow>(
+  row: TRow,
+  column: EditableColumnLike<TRow>,
+  draft: string,
+  host: FeatureHostState | undefined
+): { readonly value: unknown } | undefined {
+  if (column.parseValue) return undefined;
+  const value = getPath(row, column.key);
+  return value !== undefined &&
+    draft === readEditableCellValue(row, column, host)
+    ? { value }
+    : undefined;
+}
+
+/**
  * The row, the column and the parsed value a commit resolves to.
  *
  * Separate from applying it, because validation has to see the value BEFORE the
@@ -691,8 +718,9 @@ export function nextEditableCell<TRow>(options: {
  *
  * @typeParam TRow - The row type.
  * @param options - The commit and the page it addresses.
- * @returns The resolved triple, or `null` for a stale commit whose row or
- * column has since left the page.
+ * @returns The row, the column, the parsed value a validator judges and the
+ * value the host gets, or `null` for a stale commit whose row or column has
+ * since left the page.
  */
 export function resolveCommitValue<TRow>(options: {
   commit: CellEditCommit;
@@ -700,7 +728,14 @@ export function resolveCommitValue<TRow>(options: {
   columns: readonly EditableColumnLike<TRow>[];
   rowKey: (row: TRow) => string;
   featureHost?: FeatureHostState;
-}): { row: TRow; column: EditableColumnLike<TRow>; value: unknown } | null {
+}): {
+  row: TRow;
+  column: EditableColumnLike<TRow>;
+  /** The draft as its editor parses it, which a validator judges. */
+  value: unknown;
+  /** What the host gets: the value it stored, when the draft still shows it. */
+  sent: unknown;
+} | null {
   const row = options.rows.find(
     (r) => options.rowKey(r) === options.commit.rowId
   );
@@ -714,7 +749,13 @@ export function resolveCommitValue<TRow>(options: {
     row,
     options.featureHost
   );
-  return { row, column, value };
+  const untouched = untouchedValue(
+    row,
+    column,
+    options.commit.draft,
+    options.featureHost
+  );
+  return { row, column, value, sent: untouched ? untouched.value : value };
 }
 
 /**
@@ -732,6 +773,6 @@ export function applyCellEditCommit<TRow>(options: {
 }): boolean {
   const resolved = resolveCommitValue(options);
   if (!resolved) return false;
-  options.onCellEdit(resolved.row, resolved.column.key, resolved.value);
+  options.onCellEdit(resolved.row, resolved.column.key, resolved.sent);
   return true;
 }

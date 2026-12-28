@@ -22,7 +22,7 @@ export function vuesticSurfaceControls<TRow>(
     Loading: (props) => h(VuesticLoadingState, props),
     Desktop: (props) => h(VuesticDesktopTable<TRow>, { ...props, controls }),
     controls,
-    Error: ({ attrs, title, message, retry }) =>
+    Error: ({ attrs, title, message, detail, retry }) =>
       h("div", attrs, [
         h(
           VaAlert,
@@ -30,9 +30,19 @@ export function vuesticSurfaceControls<TRow>(
           {
             default: () => [
               message,
+              detail
+                ? h(
+                    "small",
+                    { class: "adapttable-vuestic-ui-error-detail" },
+                    detail
+                  )
+                : null,
               retry
                 ? h("div", { class: "adapttable-vuestic-ui-error-retry" }, [
-                    vuesticButton(retry.attrs, retry.label),
+                    vuesticButton(
+                      { ...retry.attrs, tone: "alert" },
+                      retry.label
+                    ),
                   ])
                 : null,
             ],

@@ -1,6 +1,7 @@
-import { type Attrs, fromStore } from "@adapttable/angular";
+import { type Attrs, fromStore, injectElementId } from "@adapttable/angular";
 import {
   createColumnRenameEditor,
+  focusedControl,
   restoreFocusSoon,
 } from "@adapttable/core/binding";
 import {
@@ -63,7 +64,10 @@ export interface ColumnRenameEditorState {
   readonly inputAttrs: () => Attrs;
 }
 
-let nextEditorId = 0;
+/** One function for every record, so the input takes the focus as it opens. */
+const takeFocus = (element: HTMLElement | null): void => {
+  element?.focus();
+};
 
 /**
  * An inline editor for one column's name, over core's rename editor.
@@ -78,8 +82,7 @@ export function injectColumnRenameEditor(
 ): ColumnRenameEditorState {
   if (!options.injector) assertInInjectionContext(injectColumnRenameEditor);
   const injector = options.injector ?? inject(Injector);
-  nextEditorId += 1;
-  const inputId = `adapttable-rename-${String(nextEditorId)}`;
+  const inputId = injectElementId("adapttable-rename", injector);
   // The column arrives through a component's inputs, which are not set yet
   // while the component is being built; the effect below configures the
   // editor before anything can open it.
@@ -122,11 +125,7 @@ export function injectColumnRenameEditor(
       // Reopening beats a close that has not finished handing focus back,
       // or the reader's next keystrokes land on the trigger.
       cancelRestore();
-      returnFocus =
-        typeof document !== "undefined" &&
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null;
+      returnFocus = focusedControl();
       editor.begin();
     },
     submit: () => {
@@ -152,9 +151,7 @@ export function injectColumnRenameEditor(
           event.stopPropagation();
           cancel();
         },
-        ref: (element: HTMLElement | null) => {
-          element?.focus();
-        },
+        ref: takeFocus,
       };
     },
   };

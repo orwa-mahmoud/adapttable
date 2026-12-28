@@ -6,7 +6,7 @@
  * URL, and draw; this module holds the rules they share.
  */
 import { defineFeature } from "../features/defineFeature";
-import { featureStateKey } from "../features/featureKeys";
+import { tableStateKey } from "../features/featureKeys";
 import { VIEW_MODE_LABELS } from "../labelGroups/viewModeLabels";
 import type { TableLabels } from "../types";
 import { PARAM_ACTIVE_ROW, PARAM_VIEW } from "../url/urlParams";
@@ -213,7 +213,7 @@ export interface ViewsFeatureState {
  *
  * @public
  */
-export const VIEWS_STATE = featureStateKey<ViewsFeatureState>("views");
+export const VIEWS_STATE = tableStateKey<ViewsFeatureState>("views");
 
 /**
  * Whether a `views` table shows its built-in `cards` mode, which the shell

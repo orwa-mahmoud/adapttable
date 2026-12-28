@@ -17,6 +17,7 @@ import {
   menuElement,
   menuKeys,
 } from "../controls/menuKeyboard";
+import { MENU_BOUNDARY } from "../overlays/menuBoundary";
 
 interface HideRequest {
   readonly trigger?: string | null;
@@ -79,7 +80,7 @@ export const BvnContextSurface = defineComponent(
           unmountLazy: true,
           placement: props.dir === "rtl" ? "bottom-end" : "bottom-start",
           strategy: "fixed",
-          boundary: "viewport",
+          boundary: MENU_BOUNDARY,
           teleportTo: props.container ?? owner().body,
           menuClass: props.className,
           toggleClass: "adapttable-bootstrap-vue-next-context-anchor",

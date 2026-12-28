@@ -208,7 +208,12 @@ export const NativeFilterSurface = defineComponent(
           if (
             active.value &&
             event.key === "Escape" &&
-            !event.defaultPrevented
+            !event.defaultPrevented &&
+            // The palette opens over this panel, and closes first.
+            !(
+              event.target instanceof Element &&
+              event.target.closest('[data-adapttable-part="command-palette"]')
+            )
           ) {
             event.preventDefault();
             event.stopPropagation();
@@ -268,7 +273,6 @@ export const NativeFilterSurface = defineComponent(
         backdropLabel: props.backdropLabel ?? BASE_LABELS.cancel,
         part: partName(),
         panelClassName: props.className ?? names.value.filtersPanel,
-        drawerClassName: names.value.filtersDrawer,
         backdropClassName: names.value.filtersBackdrop,
         children: props.children,
         hostRef: (element: HTMLElement | null) => {

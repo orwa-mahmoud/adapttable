@@ -34,6 +34,8 @@ export interface FilterTierInput<TRow> {
   readonly registered: ShallowRef<FeatureHostState<TRow>>;
   /** A source the host supplied, if any. */
   readonly supplied: ComputedRef<TableSource<TRow> | undefined>;
+  /** The table's own rows, before any filter. */
+  readonly data: () => readonly TRow[] | undefined;
   /** The active tier's source, read once the tiers exist. */
   readonly source: () => TableSource<TRow>;
 }
@@ -68,6 +70,7 @@ export function useFilterTier<TRow>({
   resolved,
   registered,
   supplied,
+  data,
   source,
 }: FilterTierInput<TRow>): FilterTier<TRow> {
   const optionCache = createFilterOptionCache<TRow>();
@@ -83,8 +86,7 @@ export function useFilterTier<TRow>({
       columns,
       declaredFilters: definitions,
       locale: toValue(resolved.value.locale),
-      data:
-        supplied.value?.allFilteredRows ?? toValue(resolved.value.data) ?? [],
+      data: supplied.value?.allFilteredRows ?? data() ?? [],
       loadedOptions: {},
       filterTypes: resolved.value.filterTypes,
       featureHost: registered.value,

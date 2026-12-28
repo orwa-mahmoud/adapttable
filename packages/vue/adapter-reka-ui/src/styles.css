@@ -117,7 +117,7 @@
 .at-reka-checkbox[data-state="indeterminate"] {
   border-color: var(--at-reka-accent, #6d28d9);
   background: var(--at-reka-accent, #6d28d9);
-  color: white;
+  color: var(--at-reka-background, #fff);
 }
 
 .at-reka-checkbox-indicator {
@@ -278,12 +278,16 @@
 .at-reka
   :is(
     [data-adapttable-part="bulk-bar"],
-    [data-adapttable-part="select-all-banner"]
+    [data-adapttable-part="select-all-banner"],
+    [data-adapttable-part="find-bar"]
   ) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+}
+.at-reka [data-adapttable-part="find-bar"] {
+  padding: 10px 16px;
 }
 .at-reka [data-adapttable-part="bulk-bar"] {
   padding: 10px 16px;
@@ -333,7 +337,11 @@
   border-block-end: 0;
 }
 .at-reka tbody tr:hover td {
-  background: #faf8ff;
+  background: color-mix(
+    in srgb,
+    var(--at-reka-accent-soft) 35%,
+    var(--at-reka-background)
+  );
 }
 .at-reka [aria-selected="true"] td {
   background: var(--at-reka-accent-soft);
@@ -371,12 +379,13 @@
 /* The list keeps the gutter at its start, so a tree's indent is the whole
    margin of its cards there, as in every kit. */
 .at-reka [data-adapttable-part="cards"] {
-  column-gap: 12px;
+  gap: 12px;
+  padding-block: 12px;
   padding-inline-start: 12px;
 }
 .at-reka [data-adapttable-part="card"],
 .at-reka :where([data-adapttable-part="cards"]) > [data-row-id] {
-  margin-block: 12px;
+  margin-block: 0;
   margin-inline: 0 12px;
   padding: 16px;
   border: 1px solid var(--at-reka-border);
@@ -395,10 +404,14 @@
     [data-adapttable-part="group-footer-card"],
     [data-adapttable-part="group-more-card"]
   ) {
-  margin-block: 12px;
   padding: 16px;
   border: 1px solid var(--at-reka-border);
   border-radius: 10px;
+}
+.at-reka [data-adapttable-part="card"] > hr {
+  margin-block: 12px;
+  border: 0;
+  border-block-start: 1px solid var(--at-reka-border);
 }
 .at-reka [data-adapttable-part="card-row"] {
   display: flex;
@@ -422,7 +435,7 @@
   inline-size: 70%;
   block-size: 0.7em;
   border-radius: 4px;
-  background: #e7ebf1;
+  background: var(--at-reka-border);
   margin-block: 8px;
 }
 .at-reka [data-adapttable-part="loading-card"] {
@@ -466,8 +479,8 @@
   cursor: default;
 }
 .at-reka-listbox-item[data-state="checked"] {
-  background: #ede9fe;
-  color: #4c1d95;
+  background: var(--at-reka-accent-soft);
+  color: var(--at-reka-accent);
 }
 .at-reka-listbox-item[data-highlighted] {
   outline: 2px solid #8b5cf6;
@@ -484,8 +497,8 @@
 }
 .at-reka-status-bar {
   padding: 0.625rem 1rem;
-  border-block-start: 1px solid #e2e8f0;
-  color: #475569;
+  border-block-start: 1px solid var(--at-reka-border);
+  color: var(--at-reka-muted);
   font-size: 0.8125rem;
 }
 .at-reka-fill-handle {
@@ -973,6 +986,13 @@
   align-items: center;
   gap: 0.5rem;
 }
+/* A row's action buttons stand apart. Edit controls take a line of their own. */
+.at-reka
+  [data-adapttable-part="actions-cell"]
+  > :not([data-adapttable-part="row-edit-actions"])
+  + * {
+  margin-inline-start: 0.25rem;
+}
 /* The detail stands apart from what is above it. */
 .at-reka [data-adapttable-part="card-detail"] {
   margin-block-start: 0.75rem;
@@ -1042,4 +1062,25 @@
   min-block-size: 26px;
   padding: 2px 8px;
   font-size: 0.8125rem;
+}
+
+/* Where the system replaces every colour, an outline shows what a fill shows
+   elsewhere: what is chosen, and which entry the keyboard is on. */
+@media (forced-colors: active) {
+  .at-reka [aria-current="page"],
+  .at-reka-tab[data-state="active"],
+  .at-reka-density-option[aria-pressed="true"],
+  .at-reka-listbox-item[data-state="checked"],
+  .at-reka-button[data-adapttable-part="column-menu-pin"][data-active],
+  .at-reka-group-drop[data-active],
+  .at-reka-group-remove[data-active] {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+  .at-reka-select-item[data-highlighted],
+  .at-reka-menu-item[data-highlighted],
+  .at-reka-listbox-item[data-highlighted] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }

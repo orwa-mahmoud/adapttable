@@ -12,13 +12,13 @@ exports `DataTable<TRow>`. The props below are the shared core surface
 
 ### Data
 
-| Prop             | Type                                                   | Default  | Description                                                                                                                                                                  |
-| ---------------- | ------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source`         | `TableSource<TRow>`                                    | —        | Data + state contract from `useFrontendData` / `useQuerySource`; adapters make it optional when you pass `data` instead.                                                     |
-| `rowKey`         | `(row: TRow) => string`                                | —        | Stable React key extractor for a row (required).                                                                                                                             |
-| `features`       | `readonly TableFeature<TRow>[]`                        | —        | Compose opt-in features from `@adapttable/<kit>/<feature>` subpaths. The import is the switch, and the only way to arm a feature. See [feature composition](./features.md).  |
-| `defaults`       | `Partial<TableQueryParams> & { extra?: ExtraFilters }` | —        | Initial state applied while the URL is silent about a key (e.g. `{ limit: 10, sortLevels: [{ key: "name", dir: "asc" }] }`); the user's changes and explicit URL params win. |
-| `paginationMode` | `PaginationMode`                                       | `"auto"` | `"paged"`, `"infinite"`, or `"auto"` (mobile resolves to infinite, desktop to paged). `virtualize()` applies in infinite mode.                                               |
+| Prop             | Type                                                   | Default  | Description                                                                                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source`         | `TableSource<TRow>`                                    | —        | Data + state contract from `useFrontendData` / `useQuerySource`; adapters make it optional when you pass `data` instead.                                                                                                     |
+| `rowKey`         | `(row: TRow) => string`                                | —        | Stable React key extractor for a row (required).                                                                                                                                                                             |
+| `features`       | `readonly TableFeature<TRow>[]`                        | —        | Compose opt-in features from `@adapttable/<kit>/<feature>` subpaths. The import is the switch, and the only way to arm a feature. See [feature composition](./features.md).                                                  |
+| `defaults`       | `Partial<TableQueryParams> & { extra?: ExtraFilters }` | —        | Initial state applied while the URL is silent about a key (e.g. `{ limit: 10, sortLevels: [{ key: "name", dir: "asc" }] }`); the user's changes and explicit URL params win. With a `source`, pass it to the source instead. |
+| `paginationMode` | `PaginationMode`                                       | `"auto"` | `"paged"`, `"infinite"`, or `"auto"` (mobile resolves to infinite, desktop to paged). `virtualize()` applies in infinite mode.                                                                                               |
 
 Feature factory options are not `DataTable` props. For example, compose
 `columnMenu()`, `filters(defs)`, `editing(save)` or `virtualize()` in
@@ -196,16 +196,17 @@ Options of the `grouping` feature from `@adapttable/<kit>/grouping` (`GroupingEx
 Options of the `tree` feature from `@adapttable/<kit>/tree`. Their type in React
 and Vue is `TreeFeatureOptions`, on the binding's `/features` entry.
 
-| Option                | Type                                          | Default      | Description                                                |
-| --------------------- | --------------------------------------------- | ------------ | ---------------------------------------------------------- |
-| `getChildren`         | `(row: TRow) => readonly TRow[] \| undefined` | —            | A row's children, in nested data.                          |
-| `getParentId`         | `(row: TRow) => string \| null \| undefined`  | —            | The id of a row's parent, in a flat list.                  |
-| `hasChildren`         | `(row: TRow) => boolean`                      | —            | Whether a row has children not fetched yet (server trees). |
-| `defaultExpandedIds`  | `readonly string[]`                           | —            | Nodes that start open, while the table holds the state.    |
-| `expandedIds`         | `readonly string[]`                           | —            | Controlled tree expansion: the ids currently open.         |
-| `onExpandedIdsChange` | `(ids: string[]) => void`                     | —            | Fired after the table opens or closes a node.              |
-| `treeColumn`          | `string`                                      | first column | Key of the column that carries the chevron.                |
-| `onLoadChildren`      | `(row: TRow) => void \| Promise<void>`        | —            | Load a branch when it first opens.                         |
+| Option                | Type                                          | Default      | Description                                                                                                                           |
+| --------------------- | --------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `getChildren`         | `(row: TRow) => readonly TRow[] \| undefined` | —            | A row's children, in nested data.                                                                                                     |
+| `getParentId`         | `(row: TRow) => string \| null \| undefined`  | —            | The id of a row's parent, in a flat list.                                                                                             |
+| `hasChildren`         | `(row: TRow) => boolean`                      | —            | Whether a row has children not fetched yet (server trees).                                                                            |
+| `defaultExpandedIds`  | `readonly string[]`                           | —            | Nodes that start open, while the table holds the state.                                                                               |
+| `expandedIds`         | `readonly string[]`                           | —            | Controlled tree expansion: the ids currently open.                                                                                    |
+| `onExpandedIdsChange` | `(ids: string[]) => void`                     | —            | Fired after the table opens or closes a node.                                                                                         |
+| `treeColumn`          | `string`                                      | first column | Key of the column that carries the chevron.                                                                                           |
+| `selectDescendants`   | `boolean`                                     | `false`      | Ticking a row ticks its whole branch; a parent shows as partly selected. See [selecting branches](./tree-data.md#selecting-branches). |
+| `onLoadChildren`      | `(row: TRow) => void \| Promise<void>`        | —            | Load a branch when it first opens.                                                                                                    |
 
 ### Virtualization
 
@@ -1527,6 +1528,27 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
   "Delete view: Overdue"; `editFieldName` — the same for a field of a row
   form. `focusAfterRemoval` (`FocusAfterRemovalInput`) — moves focus to the
   next control of its kind when the pressed one is gone.
+  `keepPagerFocus(held)` — moves focus to the current page's button when the
+  page button pressed is now disabled, as "next" is on the last page.
+  `focusedElement(page?)` — the element that has the focus, inside shadow roots
+  too; `focusedControl` — the same, when it can be given the focus back.
+  `holdOpeningFocus(field)` — keeps the focus in a dialog's field while the dialog
+  opens, until the reader's first key or press.
+  `holdFocusThroughMove(held, root)` — keeps the focus and the selected text of a
+  control while its row is taken out and put back in; call what it returns once
+  the rows are drawn.
+- `placeBeside(panel, trigger, dir, options?)` (`PlaceBesideOptions`) — puts a
+  fixed panel under its trigger, or above it where the window has more room, at
+  its full width and inside the window.
+- `tableStateKey(id)` — a key for a state the table's own features publish, which
+  ends at the table; `isTableState(id)` tells its id from that of a
+  `featureStateKey`, which a nested table still reads.
+- `ownElements(scope, selector)` — what a selector finds in one table, without
+  the matches of a table nested in one of its rows; `tableRootOf(element)` — the
+  root of the table an element hosts or stands in. `eventOrigin(event)` — where an
+  event started, inside a shadow root too.
+- `listenForShortcuts(node, shortcuts, onCommand, root?)` — a table's shortcuts on
+  the page. With `root`, one table answers: the innermost around the focus.
 - `createAllMatchingScope(): AllMatchingScope` — selection's "all matching"
   scope. `createHighlightStore(options: HighlightStoreOptions):
 HighlightStore` (`HighlightSnapshot`, `highlightDuration`,
@@ -1633,7 +1655,8 @@ pinOffset, widths, boxWidth)` cuts a pin lookup to that box, standing down
   for a column with an accessor of its own.
 - `paginationControlOf` builds the `PaginationControl` a host-drawn pager
   reads: the page, the page count, the page size and its options, and the
-  actions that move them.
+  actions that move them. `pagesInAll` — every page the rows fill, for "Page 2 of
+  28" beside a cursor source's shorter list of buttons.
 - `observeTablePrint` expands a windowed body and its scroll container for browser print, then restores the window and reading position.
 - `desktopRowMeasureRef`, `desktopDetailMeasureRef`, `measureRowDetailAsPair`,
   `measureWindowScrollMargin`, `documentOffsetTop`, `virtualListElement`,
@@ -1736,6 +1759,8 @@ shares, so a new binding calls them rather than re-deriving them.
   `featureNoticesAttribute`, `applyFeatureNoticesAttribute`,
   `FilterTriggerToggleState`, `scrollResetKeys` and
   `sortedColumnName` — what the frame shows before a kit draws it.
+  `announcedSortLevels(columns, levels)` — the sort levels read out: those on a
+  column the table has.
   `tableTopScrollDelta(top, offset, gap)` says how far a change scrolls the
   page back so the table sits `gap` below the sticky chrome, or nothing when
   its top is in view.
@@ -1791,7 +1816,7 @@ shares, so a new binding calls them rather than re-deriving them.
   `cardLineMeasure` measure a line by its first card.
   `preparedBodyEntries(rows, tree?)` reuses flat `BodyRowEntry` items or maps
   the visible entries of a tree into the body order.
-  `readColumnViewport` and `columnWindowPlan` (`ColumnViewport`,
+  `readColumnViewport` and `columnWindowPlan` (`WindowedColumn`, `ColumnViewport`,
   `ColumnWindowPlan`) window the columns, and a `ColumnSpacerSide` names the
   side of the window a spacer cell holds open; `RowPairMeasureController`
   measures a row with its open detail panel, and
@@ -2023,7 +2048,8 @@ See [cell editing](./cell-editing.md).
 `GroupAggregatesFn` is the per-group mapper, `groupValueKey` buckets a value,
 `formatGroupLabel(value, blankLabel)` renders its header text,
 `groupSelectionState` gives a group checkbox its tri-state over the group's
-leaf ids, `groupRowLayout` places a group header's cells so each subtotal sits
+leaf ids, `branchSelection` (`BranchSelection`) does the same for a parent of a
+tree and says which rows its checkbox ticks, `groupRowLayout` places a group header's cells so each subtotal sits
 under the column it totals (`GroupRowLayout` in, `GroupRowCell`s out) while
 `groupAggregateEntries` lists just the numbers for a mobile card,
 `windowGroupedEntries` slices the model to virtual window indices,
@@ -3178,6 +3204,7 @@ something narrower — `scope: "all"` writing one page, `groupBy` doing nothing,
 | `TableSourceCapabilities`                                               | The declaration on `TableSource.capabilities`: `fullDataset`, `grouping`, `selectAcrossPages`, `exportScope`, `totalCount`, `aggregateOperations`.             |
 | `GroupingCapability` / `ExportScopeCapability` / `TotalCountCapability` | `"client" \| "server" \| false`, `"all" \| "page"`, and `"exact" \| "loaded"`.                                                                                 |
 | `sourceCapabilities(source, support?)`                                  | The one place the answer is decided: the source's own declaration when it has one, otherwise inferred from its shape (and `QuerySupport.grouping` when given). |
+| `servedCapabilities(total, supports)`                                   | What a server source that groups can do, said before its first groups arrive.                                                                                  |
 | `CapabilitySource`                                                      | The handful of fields that read consults — enough to ask without holding a whole source.                                                                       |
 | `capabilityReason(capability, labels)`                                  | The sentence a kit puts on the control it disabled, for `"grouping"` or `"exportScope"`, read from the resolved labels.                                        |
 | `offersAllMatching(selection, total)`                                   | Whether the "select all N matching" banner applies: the source can reach past the page, the page is fully selected, and more rows match.                       |
@@ -3476,6 +3503,8 @@ the longest) and `LoadingStatus` (says to a screen reader that rows are loading,
 for placeholder rows inside a table),
 `isComposingKey(event)` (whether a key belongs to an input method, in Safari
 too),
+`isFromOtherPopup(root, target)` (whether a key was pressed in a popup that does
+not hold the table),
 `isFromPopup(element, target)` (whether an event that reached an element comes
 from a dialog, menu or list opened there, drawn inside it or through a portal),
 `useMenuKeyboard` / `MenuKeyboard` (focus, arrows, Home, End and Escape for a
@@ -4275,6 +4304,15 @@ keys a lean mount publishes. `injectTableSurfaceHost`,
 `@adapttable/angular/adapter`; `editingBundleFor` and the surface tokens come
 from `@adapttable/angular`.
 
+For a library's overlays the adapter entry has `closeWithTable(list)`, which wraps
+the library's `OverlayList` so the overlays a table opened close with its page, and
+`whenTakenAway(element, leave)`, which tells one element the same;
+`menuDisclosure(elements, injector)`, the open state (`MenuDisclosure`) of a toolbar
+menu over its `MenuElements`; `injectHydrated()` and `injectDrawn()`, signals for
+the browser's first drawing after a server's and for a component that is in the
+page. The main entry has `injectElementId(kind)`, an id that is the same on both,
+and `nextElementId(kind)`, the next one where nothing can be injected.
+
 `AdaptAutoFilterFormModel` builds field plans. `AdaptTextFilterFieldModel`,
 `AdaptRangeFilterFieldModel`, `AdaptSelectFilterFieldModel`,
 `AdaptMultiSelectFilterFieldModel` and `AdaptBooleanFilterFieldModel` coordinate
@@ -4386,7 +4424,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `control`). Functions that run an
   implementation over the table travel under `groupingModel`,
   `groupingPanelModel`, `rowPinningModel`, `rowReorderModel` and `treeModel`.
-  The row selection travels under `selection` (`selectionModel`), and the kit's
+  The row selection travels under `selection` (`selectionModel`, which reads a
+  `SelectionTree` of nested rows), and the kit's
   checkbox for it under `selectionCheckbox`. The host's row actions travel under
   `rowActions` (`rowActionsModel`, a `RowActionsRuntime`), the kit's buttons for
   them under `rowActionButtons`, and its hint for a blocked action under
@@ -4988,6 +5027,8 @@ groups)` builds that layout; the layout features file it under
   `injectCellSaveState` (`CellSaveStateInjectOptions`) track validators and
   rejected saves. `AdaptEditableCellGate` draws the activate control and the
   editor (`EDITABLE_CELL`, `EditableCellSlotProps`, `EditableCellSlots`,
+  `CustomEditorMoves` — how a column's own editor ends its edit: `commit`,
+  `cancel` and the `conflict` it may wait on —
   `LabeledEditableCellEditorCtrl` — core's `EditableCellEditorCtrl` with the
   field's label — `EditableCellActivateProps`,
   `EditableCellButtonProps`): Enter or F2 opens a cell, the editor takes
@@ -5361,8 +5402,8 @@ application extension points or a stable API: Taiga's `ɵTAIGA_CONTROLS` and
 `ɵAdaptRowActionHint` of Material, Spartan, Taiga UI and both Bootstrap kits; ng-bootstrap's `ɵbootstrapModal` and
 `ɵbootstrapPopperOptions`; ngx-bootstrap's `ɵbootstrapModal` and
 `ɵinjectBootstrapOverlayContainer`, `ɵAdaptDialogToggle`; and Spartan's `ɵHlmButton`, `ɵHlmInput`,
-`ɵHlmCheckbox`, `ɵHlmNativeSelect`, `ɵHlmNativeOption`, `ɵHlmPopoverLabel` and
-`ɵSpartanSelection`.
+`ɵHlmCheckbox`, `ɵHlmNativeSelect`, `ɵHlmNativeOption`, `ɵHlmPopover`, `ɵHlmPopoverLabel`,
+`ɵprovideTablePanels`, `ɵprovideTableDialogs` and `ɵSpartanSelection`.
 Applications should use the documented table, feature and provider APIs instead.
 
 ## Other packages

@@ -28,30 +28,47 @@ export interface ExternalStore<T> {
   readonly subscribe: (listener: () => void) => () => void;
 }
 
+/** Options read option by option, and how to bring them up to date. @internal */
+export interface OptionFields<T extends object> {
+  /**
+   * One object whose fields follow the source, each changed only when its own
+   * value changes.
+   */
+  readonly fields: ComputedRef<T>;
+  /**
+   * Take the source's values now. The fields follow the source by themselves;
+   * a watcher of the source that runs ahead of them calls this first.
+   */
+  readonly sync: () => void;
+}
+
 /**
- * Options read option by option: one object whose fields follow `source`,
- * each changed only when its own value changes. A reader of one option is
- * told only when that option changes, not when the host passes a new options
+ * Follow an options object option by option: a reader of one option is told
+ * only when that option changes, not when the host passes a new options
  * object with the rest the same. @internal
  */
+export function followOptionFields<T extends object>(
+  source: () => T
+): OptionFields<T> {
+  const fields = shallowReactive({ ...source() });
+  const take = (next: T): void => {
+    // The raw record, so a caller's watch does not subscribe to the fields.
+    const current = toRaw(fields);
+    for (const key of Object.keys(current))
+      if (!Object.hasOwn(next, key)) Reflect.deleteProperty(fields, key);
+    for (const [key, value] of Object.entries(next))
+      if (!Object.is(Reflect.get(current, key), value))
+        Reflect.set(fields, key, value);
+  };
+  watch(source, take, { flush: "sync" });
+  return { fields: computed(() => fields), sync: () => take(source()) };
+}
+
+/** The fields of {@link followOptionFields}, for a reader of its own. @internal */
 export function useOptionFields<T extends object>(
   source: () => T
 ): ComputedRef<T> {
-  const fields = shallowReactive({ ...source() });
-  watch(
-    source,
-    (next) => {
-      // The raw record, so this sync watch does not subscribe to the fields it writes.
-      const current = toRaw(fields);
-      for (const key of Object.keys(current))
-        if (!Object.hasOwn(next, key)) Reflect.deleteProperty(fields, key);
-      for (const [key, value] of Object.entries(next))
-        if (!Object.is(Reflect.get(current, key), value))
-          Reflect.set(fields, key, value);
-    },
-    { flush: "sync" }
-  );
-  return computed(() => fields);
+  return followOptionFields(source).fields;
 }
 
 /** Require ownership for every resource created by a composable. @internal */
@@ -99,6 +116,26 @@ export function useScopeActivity(): Readonly<ShallowRef<boolean>> {
     active.value = false;
   });
   return shallowReadonly(active);
+}
+
+/**
+ * Whether a table's controls are drawn: from the first draw, which a server may
+ * make, until `KeepAlive` puts the table away. They only answer while `active`.
+ *
+ * @param active - Whether the table is live on the page.
+ */
+export function useDrawnControls(
+  active: Readonly<ShallowRef<boolean>>
+): Readonly<ShallowRef<boolean>> {
+  const drawn = shallowRef(true);
+  watch(
+    active,
+    (live) => {
+      drawn.value = live;
+    },
+    { flush: "sync" }
+  );
+  return drawn;
 }
 
 /**

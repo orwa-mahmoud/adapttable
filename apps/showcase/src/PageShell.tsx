@@ -1,6 +1,12 @@
 import type { ConfirmRequest } from "@adapttable/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { type ReactNode, startTransition, useEffect, useState } from "react";
+import {
+  type ReactNode,
+  startTransition,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { installSiteEvents } from "../../../scripts/site-events.mjs";
 import { DEMO_CONFIRM_EVENT } from "./data";
@@ -88,61 +94,55 @@ export function PageShell({
         </div>
       )}
       {confirmRequest && (
-        <div
-          role="presentation"
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 100,
-            display: "grid",
-            placeItems: "center",
-            background: "rgba(0,0,0,.45)",
-          }}
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-label={confirmRequest.title}
-            style={{
-              background: "var(--page-surface)",
-              color: "var(--ink)",
-              borderRadius: 14,
-              padding: 24,
-              maxWidth: 380,
-              boxShadow: "var(--shadow-card)",
-            }}
-          >
-            <h2 style={{ margin: "0 0 8px", fontSize: 18 }}>
-              {confirmRequest.title}
-            </h2>
-            <p style={{ margin: "0 0 18px", color: "var(--ink-2)" }}>
-              {confirmRequest.message}
-            </p>
-            <div
-              style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}
-            >
-              <button
-                type="button"
-                className="nav__icon"
-                style={{ width: "auto", padding: "0 14px" }}
-                onClick={() => setConfirmRequest(null)}
-              >
-                {confirmRequest.cancelLabel}
-              </button>
-              <button
-                type="button"
-                className="nav__cta"
-                onClick={() => {
-                  confirmRequest.onConfirm();
-                  setConfirmRequest(null);
-                }}
-              >
-                {confirmRequest.confirmLabel}
-              </button>
-            </div>
-          </section>
-        </div>
+        <ConfirmDialog
+          request={confirmRequest}
+          onDone={() => setConfirmRequest(null)}
+        />
       )}
     </QueryClientProvider>
+  );
+}
+
+/**
+ * The host's own confirmation. The browser's modal dialog takes the focus,
+ * closes on Escape and hands the focus back to the button that asked.
+ */
+function ConfirmDialog({
+  request,
+  onDone,
+}: Readonly<{ request: ConfirmRequest; onDone: () => void }>) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className="demo-confirm"
+      aria-label={request.title}
+      onClose={onDone}
+    >
+      <h2>{request.title}</h2>
+      <p>{request.message}</p>
+      <div>
+        <button
+          type="button"
+          className="nav__icon"
+          onClick={() => ref.current?.close()}
+        >
+          {request.cancelLabel}
+        </button>
+        <button
+          type="button"
+          className="nav__cta"
+          onClick={() => {
+            ref.current?.close();
+            request.onConfirm();
+          }}
+        >
+          {request.confirmLabel}
+        </button>
+      </div>
+    </dialog>
   );
 }

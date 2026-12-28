@@ -108,6 +108,8 @@ cell type, never its text:
 | `boolean`                   | boolean (`TRUE` / `FALSE`)                                       |
 | `Date` at midnight          | date serial with the `yyyy-mm-dd` format                         |
 | any other valid `Date`      | date-and-time serial with the `yyyy-mm-dd hh:mm` format          |
+| `Date` before March 1900    | its text, since a spreadsheet has no date that early             |
+| text over 32,767 characters | its first 32,767, the most one Excel cell holds                  |
 | `string`                    | text, including text that looks numeric: `"01730"` stays `01730` |
 | empty string, `null`, other | empty cell                                                       |
 
@@ -151,8 +153,8 @@ Widths are in the spreadsheet's character units:
 
 `sheetName` defaults to `"Sheet1"`. Excel refuses a workbook whose sheet name
 breaks its rules, so the name is corrected rather than passed through: each
-of `: \ / ? * [ ]` becomes a space, the result is trimmed and cut to 31
-characters, and an empty result becomes `"Sheet1"`.
+of `: \ / ? * [ ]` becomes a space, spaces and apostrophes at either end go,
+the result is cut to 31 characters, and an empty result becomes `"Sheet1"`.
 `"Q1: payroll/draft"` is written as `"Q1  payroll draft"`.
 
 ## Grouped and tree exports

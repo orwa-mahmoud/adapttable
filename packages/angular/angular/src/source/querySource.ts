@@ -17,7 +17,10 @@ import {
   type TableQueryParams,
   type TableSource,
 } from "@adapttable/core";
-import { createQuerySource } from "@adapttable/core/binding";
+import {
+  createQuerySource,
+  servedCapabilities,
+} from "@adapttable/core/binding";
 import {
   assertInInjectionContext,
   computed,
@@ -218,6 +221,7 @@ export function injectQuerySource<
       aggregateOperations: support?.aggregateOperations,
       honorsAggregates:
         Boolean(support?.aggregates) || Boolean(support?.aggregateOperations),
+      capabilities: servedCapabilities(current.total, support),
       extra: state.extra,
       facets: current.facets,
       filterTree: state.filterTree,

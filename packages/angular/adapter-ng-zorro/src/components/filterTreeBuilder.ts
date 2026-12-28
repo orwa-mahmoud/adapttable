@@ -1,4 +1,5 @@
 /** The filter tree's NG-ZORRO selects, inputs, buttons and disclosure. */
+import { injectElementId } from "@adapttable/angular";
 import {
   AdaptAttrs,
   type AngularFilterTreeDisclosureProps,
@@ -24,14 +25,6 @@ import { NzInputNumberModule } from "ng-zorro-antd/input-number";
 import { NzSelectModule } from "ng-zorro-antd/select";
 
 import { AdaptOverlayOrigin } from "./overlayPlacement";
-
-let nextControlId = 0;
-
-/** A unique native input id, including when several trees are open. */
-function controlId(): string {
-  nextControlId += 1;
-  return `adapttable-tree-control-${String(nextControlId)}`;
-}
 
 const HIDDEN_LABEL =
   "position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap";
@@ -64,7 +57,7 @@ const HIDDEN_LABEL =
 export class AdaptTreeSelect {
   /** The select's props. */
   readonly props = input.required<FilterTreeSelectProps>();
-  protected readonly id = controlId();
+  protected readonly id = injectElementId("adapttable-tree-control");
   protected readonly hiddenLabel = HIDDEN_LABEL;
 }
 
@@ -109,7 +102,7 @@ export class AdaptTreeSelect {
 export class AdaptTreeInput {
   /** The input's props. */
   readonly props = input.required<FilterTreeInputProps>();
-  protected readonly id = controlId();
+  protected readonly id = injectElementId("adapttable-tree-control");
   protected readonly hiddenLabel = HIDDEN_LABEL;
   protected readonly numberValue = computed(() =>
     this.props().value === "" ? null : Number(this.props().value)
@@ -167,6 +160,7 @@ export class AdaptTreeButton {
       [nzGhost]="true"
       nzSize="small"
       style="grid-column: 1 / -1; margin-block-end: 0; padding-block-end: 4px; border-block-end: 1px solid color-mix(in srgb, currentColor 14%, transparent)"
+      (keydown)="onKeyDown($event)"
     >
       <nz-collapse-panel
         [nzHeader]="summary"
@@ -190,6 +184,19 @@ export class AdaptTreeButton {
 export class AdaptTreeDisclosure {
   /** The disclosure's props. */
   readonly props = input.required<AngularFilterTreeDisclosureProps>();
+
+  /** NG-ZORRO's header is a button for the pointer alone; a key presses it. */
+  protected onKeyDown(event: KeyboardEvent): void {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const header = event.target;
+    if (
+      !(header instanceof HTMLElement) ||
+      !header.matches(".ant-collapse-header")
+    )
+      return;
+    event.preventDefault();
+    header.click();
+  }
 }
 
 /** The filter tree's NG-ZORRO controls. */

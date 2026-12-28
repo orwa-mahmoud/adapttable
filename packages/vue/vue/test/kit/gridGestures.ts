@@ -9,6 +9,7 @@ import {
   find,
   type MountedTable,
   mountTable,
+  part,
   settle,
   type VueKitTable,
 } from "./harness";
@@ -135,6 +136,52 @@ export function gridGestureTests(
       ]);
     });
 
+    /** What a browser does as the pointer presses an element. */
+    async function click(target: HTMLElement) {
+      const press = { bubbles: true, cancelable: true, button: 0 };
+      if (target.dispatchEvent(new MouseEvent("mousedown", press)))
+        target.closest<HTMLElement>("button,input,[tabindex]")?.focus();
+      target.dispatchEvent(new MouseEvent("mouseup", press));
+      target.click();
+      await settle();
+    }
+
+    it("pastes where the reader clicked last, on the text of a cell too", async () => {
+      const table = await mount();
+      cleanup.push(holdClipboard("Zoe"));
+      const first = cell(table, "0:0");
+      first.focus();
+      await press(first, "ArrowDown", { shiftKey: true });
+      const text = find(cell(table, "1:0"), part("edit-cell-activate"));
+      await click(text);
+      await press(text, "v", { ctrlKey: true });
+      expect(table.onPaste.mock.calls[0]?.[0]).toEqual([
+        expect.objectContaining({ row: ROWS[1], value: "Zoe" }),
+      ]);
+    });
+
+    it("moves on from the cell whose control has the keyboard", async () => {
+      const table = await mount();
+      cell(table, "0:0").focus();
+      await settle();
+      const text = find(cell(table, "1:0"), part("edit-cell-activate"));
+      text.focus();
+      await settle();
+      await press(text, "ArrowUp", {});
+      expect(document.activeElement).toBe(cell(table, "0:0"));
+    });
+
+    it("keeps an editor open while the reader clicks in it", async () => {
+      const table = await mount();
+      find(cell(table, "0:0"), part("edit-cell-activate")).dispatchEvent(
+        new MouseEvent("dblclick", { bubbles: true })
+      );
+      await settle();
+      const input = find<HTMLInputElement>(cell(table, "0:0"), "input");
+      await click(input);
+      expect(document.activeElement).toBe(input);
+    });
+
     it("leaves a column nobody can edit as it is", async () => {
       const table = await mount();
       await paste(table, "0:2", "Z9");
@@ -155,6 +202,46 @@ export function gridGestureTests(
           value: "Ada",
         }),
       ]);
+    });
+
+    it("draws only the rows the focus moves between", async () => {
+      const drawn: string[] = [];
+      const table = await mountTable(kit, {
+        data: ["a", "b", "c", "d", "e"].map((id) => ({ id, name: id })),
+        columns: [
+          {
+            key: "name",
+            cell: ({ row }: { row: Row }) => {
+              drawn.push(row.id);
+              return row.name;
+            },
+          },
+        ],
+        features: [kit.cellNavigation<Row>({ onFill: vi.fn() })],
+      });
+      cleanup.push(table.unmount);
+      const first = cell(table, "0:0");
+      first.focus();
+      await settle();
+      drawn.length = 0;
+      await press(first, "ArrowDown", {});
+      expect(document.activeElement).toBe(cell(table, "1:0"));
+      expect(new Set(drawn)).toEqual(new Set(["a", "b"]));
+    });
+
+    it("moves the fill handle with the selection", async () => {
+      const table = await mount();
+      const holder = () =>
+        find(table.root, part("fill-handle"))
+          .closest("[data-grid-cell]")
+          ?.getAttribute("data-grid-cell");
+      const first = cell(table, "0:0");
+      first.focus();
+      await press(first, "ArrowDown", { shiftKey: true });
+      expect(holder()).toBe("1:0");
+      await press(cell(table, "1:0"), "ArrowRight", { shiftKey: true });
+      expect(holder()).toBe("1:1");
+      expect(table.root.querySelectorAll(part("fill-handle"))).toHaveLength(1);
     });
   });
 }

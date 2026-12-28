@@ -8,6 +8,7 @@ import { useFeatureState } from "../features/featureState";
 import { FeatureSlot } from "../features/providers";
 import { FILTER_POPOVER } from "../features/slotKeys";
 import { FILTER_CHIPS_STATE } from "../features/stateKeys";
+import { keepFocusAround } from "../overlays/keepFocusNear";
 import type { FiltersControlProps } from "./filtersRegion";
 
 /**
@@ -84,7 +85,11 @@ export function createFiltersControl({
       onClose: props.onCloseFilters,
       filters: props.filters,
       activeFilterCount,
-      onClearFilters: props.onClearFilters,
+      // "Clear all" turns itself off once nothing is left to clear.
+      onClearFilters: () => {
+        keepFocusAround();
+        props.onClearFilters();
+      },
       labels,
       dir: props.dir,
     };

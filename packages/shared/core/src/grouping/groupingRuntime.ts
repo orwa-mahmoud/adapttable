@@ -27,6 +27,7 @@ import {
   insertExtraRows,
 } from "../rows/extraRows";
 import { sourceCapabilities } from "../source/capabilities";
+import type { QueryGroupRow } from "../source/queryGroups";
 import type { TableSource } from "../source/TableSource";
 import { withGroupAggregateOverrides } from "./groupAggregateOverrides";
 import {
@@ -335,9 +336,17 @@ export function groupShowMoreRequest(
   };
 }
 
+/** Every row a server put inside its groups, the closed ones included. */
+function rowsInGroups(groups: readonly QueryGroupRow<unknown>[]): unknown[] {
+  return groups.flatMap((group) =>
+    group.groups?.length ? rowsInGroups(group.groups) : (group.rows ?? [])
+  );
+}
+
 /**
  * The source a grouped table renders from: the full filtered set as one page,
- * since groups span pages. The source itself when it did not hand the set over.
+ * since groups span pages, or the rows a server put inside its groups. The
+ * source itself when it did neither.
  *
  * @param source - The live source.
  * @returns The widened source.
@@ -345,10 +354,16 @@ export function groupShowMoreRequest(
  * @public
  */
 export function groupedViewSource<
-  TSource extends { readonly allFilteredRows?: readonly unknown[] },
+  TSource extends {
+    readonly allFilteredRows?: readonly unknown[];
+    readonly groups?: readonly QueryGroupRow<unknown>[];
+  },
 >(source: TSource): TSource {
   const all = source.allFilteredRows;
-  if (!all) return source;
+  if (!all) {
+    const served = rowsInGroups(source.groups ?? []);
+    return served.length > 0 ? { ...source, rows: served } : source;
+  }
   const widened = {
     ...source,
     rows: all,

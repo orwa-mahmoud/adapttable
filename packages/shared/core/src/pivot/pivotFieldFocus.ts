@@ -2,6 +2,8 @@
  * Where the focus goes when a button of the pivot panel moves or removes the
  * field it belongs to.
  */
+import { focusedElement } from "../utils/focusedElement";
+
 const FIELD = '[data-adapttable-part="pivot-field"]';
 const ZONE = '[data-adapttable-part="pivot-zone"]';
 
@@ -21,7 +23,7 @@ export function followPivotField(
   step: -1 | 0 | 1,
   usable: string
 ): (() => void) | undefined {
-  const pressed = document.activeElement;
+  const pressed = focusedElement();
   const field = pressed?.closest(FIELD);
   const zone = field?.closest(ZONE);
   if (!pressed || !field || !zone) return undefined;
@@ -30,7 +32,7 @@ export function followPivotField(
     pressed
   );
   return () => {
-    const held = document.activeElement;
+    const held = focusedElement();
     if (held !== null && held !== document.body && held !== pressed) return;
     const fields = zone.querySelectorAll(FIELD);
     const next = fields[index] ?? fields[index - 1];

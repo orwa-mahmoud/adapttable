@@ -6,7 +6,7 @@
  */
 
 import type { FrontendEngineFactory } from "@adapttable/core";
-import { featureStateKey } from "@adapttable/core/binding";
+import { tableStateKey } from "@adapttable/core/binding";
 
 export const FRONTEND_ROW_MODEL =
-  featureStateKey<FrontendEngineFactory<unknown>>("frontend-row-model");
+  tableStateKey<FrontendEngineFactory<unknown>>("frontend-row-model");

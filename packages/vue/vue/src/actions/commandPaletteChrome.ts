@@ -7,6 +7,8 @@ import {
   type CommandPaletteChromeProps as NeutralProps,
   type CommandPaletteSlots as NeutralSlots,
   createCommandList,
+  focusedElement,
+  holdOpeningFocus,
   isComposingKey,
   resolveFeatureLabels,
   runCommand,
@@ -77,6 +79,17 @@ export function managedCommandPaletteSurface(
     { interactionOwner: "kit" as const }
   );
 }
+/** The buttons of the panels the palette opens over, while such a panel shows. */
+const OPEN_PANEL_BUTTON = /* @__PURE__ */ [
+  "filters-button",
+  "column-menu-button",
+]
+  .map((name) => `[data-adapttable-part="${name}"]`)
+  .flatMap((button) => [
+    `${button}[aria-expanded="true"]`,
+    `${button} [aria-expanded="true"]`,
+  ])
+  .join(",");
 export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
   (props: CommandPaletteChromeProps) => {
     const active = useScopeActivity();
@@ -114,6 +127,7 @@ export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
     const surface = shallowRef<HTMLElement | null>(null);
     const input = shallowRef<HTMLInputElement | null>(null);
     let opener: HTMLElement | null = null;
+    let panelButton: HTMLElement | null = null;
     const id = `adapttable-commands-${useId()}`;
     const restore = () => {
       if (managed.value) return;
@@ -122,9 +136,9 @@ export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
       const doc = back?.ownerDocument;
       if (
         back?.isConnected &&
-        (!doc?.activeElement ||
-          doc.activeElement === doc.body ||
-          surface.value?.contains(doc.activeElement))
+        (!(doc && focusedElement(doc)) ||
+          focusedElement(doc) === doc.body ||
+          surface.value?.contains(focusedElement(doc)))
       )
         back.focus();
     };
@@ -135,7 +149,10 @@ export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
           opener = null;
           generation++;
           list.reset();
-        } else restore();
+        } else {
+          stopWaiting();
+          restore();
+        }
       },
       { flush: "sync" }
     );
@@ -160,13 +177,41 @@ export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
     const surfaceRef = elementRef<HTMLElement>((element) => {
       surface.value = element;
     });
+    // A kit gives the focus back itself. One that takes its dialog away with the
+    // focus still inside leaves it nowhere.
+    const returnLostFocus = (): void => {
+      const from = opener;
+      const button = panelButton;
+      scheduleTick(() => {
+        if (props.open) return;
+        // A panel can close under the palette; its button is still there.
+        const back =
+          from?.isConnected && from.checkVisibility?.() !== false
+            ? from
+            : button;
+        const page = back?.ownerDocument;
+        const now = page && focusedElement(page);
+        if (!now || now === page?.body) back?.focus();
+      });
+    };
+    let stopWaiting = (): void => undefined;
+    onScopeDispose(() => {
+      stopWaiting();
+    });
     const focusInput = (element: HTMLInputElement | null) => {
       const arrived = element !== null && input.value !== element;
+      if (input.value !== element) stopWaiting();
+      if (element === null && input.value && managed.value) returnLostFocus();
       input.value = element;
       if (!arrived || !props.open || !active.value) return;
-      const current = element.ownerDocument.activeElement;
+      const current = focusedElement(element.ownerDocument);
       if (opener === null && current instanceof HTMLElement) opener = current;
-      if (managed.value) return;
+      if (managed.value) {
+        panelButton =
+          element.ownerDocument.querySelector<HTMLElement>(OPEN_PANEL_BUTTON);
+        stopWaiting = holdOpeningFocus(element);
+        return;
+      }
       const currentLifetime = lifetime();
       scheduleTick(() => {
         if (
@@ -243,7 +288,7 @@ export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
       ];
       const target = tabTrapTarget(
         targets,
-        root.ownerDocument.activeElement,
+        focusedElement(root.ownerDocument),
         event.shiftKey
       );
       if (target instanceof HTMLElement) {

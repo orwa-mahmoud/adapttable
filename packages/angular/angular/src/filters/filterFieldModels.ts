@@ -1,7 +1,9 @@
 import {
   booleanFilterFor,
   type FilterOptionsState,
+  injectElementId,
   injectFilterOptions,
+  nextElementId,
   rangeFilterFor,
   textFilterFor,
 } from "@adapttable/angular";
@@ -39,11 +41,13 @@ import {
 
 import { resolveRenderer } from "../cell";
 import { isComponentType } from "../componentType";
-let nextFieldId = 0;
+
+/** What the ids of the filter fields start with. */
+const FIELD_ID = "adapttable-filter";
+
 /** Allocate a caption ID shared by adapter-native filter controls. @public */
 export function createFilterFieldId(): string {
-  nextFieldId += 1;
-  return `adapttable-filter-${String(nextFieldId)}`;
+  return nextElementId(FIELD_ID);
 }
 /** Shared OptionsField signals; adapters supply native templates and controls. @public */
 @Directive({})
@@ -69,7 +73,7 @@ export abstract class AdaptTextFilterFieldModel<TRow> {
   readonly def = input.required<FilterDef<TRow>>();
   readonly source = input.required<TableSource<TRow>>();
   readonly labels = input.required<Required<TableLabels>>();
-  protected readonly id = createFilterFieldId();
+  protected readonly id = injectElementId(FIELD_ID);
   protected readonly widget = textFilterFor(this.def, this.source);
   protected opLabel(key: keyof TableLabels): string {
     return filterOpLabel(this.labels(), key);
@@ -115,7 +119,7 @@ export abstract class AdaptMultiSelectFilterFieldModel<
   readonly source = input.required<TableSource<TRow>>();
   /** Resolved labels; every widget field takes them. */
   readonly labels = input<Required<TableLabels>>();
-  protected readonly id = createFilterFieldId();
+  protected readonly id = injectElementId(FIELD_ID);
   protected readonly listHeight = 220;
   protected readonly caption = computed(() => filterLabel(this.def()));
   protected readonly selected = computed(() =>
@@ -135,7 +139,7 @@ export abstract class AdaptRangeFilterFieldModel<TRow> {
   readonly def = input.required<FilterDef<TRow>>();
   readonly source = input.required<TableSource<TRow>>();
   readonly labels = input.required<Required<TableLabels>>();
-  protected readonly id = createFilterFieldId();
+  protected readonly id = injectElementId(FIELD_ID);
   protected readonly presets = RELATIVE_PRESETS;
   protected readonly widget = rangeFilterFor(this.def, this.source);
   protected readonly relative = computed(() =>

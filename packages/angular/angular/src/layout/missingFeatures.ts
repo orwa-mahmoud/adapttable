@@ -3,6 +3,7 @@
  * while it does not compose that feature.
  */
 import type { ColumnDef } from "@adapttable/angular";
+import type { FilterDef, TableSource } from "@adapttable/core";
 import { devWarn, missingFeature } from "@adapttable/core/binding";
 
 /** What a table was given that only `cards()` applies. */
@@ -60,6 +61,47 @@ export function warnMissingCards<TRow>(use: CardsUse<TRow>): void {
         'views({ mode: "cards" })': cardsView,
       },
     })
+  );
+}
+
+/** Say where a table's `source` takes its starting state. */
+export function warnUnreadDefaults(defaults: object | undefined): void {
+  const given = Object.keys(defaults ?? {});
+  if (given.length === 0) return;
+  devWarn(
+    `the table's \`defaults\` (${given.join(", ")}) start only rows given as \`data\`; a \`source\` starts from its own. Pass \`defaults\` to the call that makes the source.`
+  );
+}
+
+/**
+ * Name the filters whose choices a table that holds no full dataset cannot
+ * derive. A checklist lists the source's facet counts instead.
+ */
+export function warnUnlistedChoices<TRow>(
+  columns: readonly ColumnDef<TRow>[],
+  filters: readonly FilterDef<TRow>[] | undefined,
+  { facets, isLoading, rows }: TableSource<TRow>
+): void {
+  // Facet counts come with the rows, so a checklist waits for them.
+  const listed = (key = ""): boolean =>
+    isLoading || rows.length === 0 || facets?.[key] !== undefined;
+  devWarn(() =>
+    [
+      ...columns.map(({ key, filter }) => ({
+        key,
+        ...(typeof filter === "object" ? filter : {}),
+      })),
+      ...(filters ?? []),
+    ]
+      .filter(
+        (filter: Partial<FilterDef<TRow>>) =>
+          filter.options === "auto" &&
+          !(filter.type === "checklist" && listed(filter.key))
+      )
+      .map(
+        ({ key }) =>
+          `filter "${key}" uses options: "auto" on a tier with no full dataset — provide an options array or loader.`
+      )
   );
 }
 

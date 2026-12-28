@@ -63,6 +63,7 @@ export const koTable: TableLocaleLabels = {
   defaultViewBadge: "기본값",
   readOnlyViewBadge: "읽기 전용",
   savedViewsError: "저장된 보기를 업데이트할 수 없습니다",
+  viewNameTaken: "같은 이름의 보기가 이미 있습니다",
   loading: "로딩 중…",
   loadMore: "더 보기",
   filters: "필터",

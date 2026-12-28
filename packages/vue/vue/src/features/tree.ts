@@ -17,6 +17,8 @@ import { computed, onScopeDispose, watchEffect } from "vue";
 import { type TableTree, treeModelKey } from "../hierarchy/models";
 import { projectHeadlessRows } from "../rows/headlessRowsModel";
 import { scheduleTick } from "../scheduleTick";
+import type { RowSelection } from "../selection/selection";
+import { branchRowSelection } from "../tree/branchRowSelection";
 import { useLazyChildren } from "../tree/lazyChildren";
 import {
   type TreeExpansionOptions,
@@ -30,6 +32,12 @@ export interface TreeFeatureOptions<TRow> extends Omit<
   readonly getParentId?: (row: TRow) => string | null | undefined;
   readonly hasChildren?: (row: TRow) => boolean;
   readonly treeColumn?: string;
+  /**
+   * Ticking a row ticks everything under it, open or folded, and a parent
+   * shows as partly selected while only some of it is. Off, a tick is about
+   * the one row.
+   */
+  readonly selectDescendants?: boolean;
   readonly onLoadChildren?: (row: TRow) => void | Promise<void>;
 }
 function useTree<TRow>(context: FeatureMountContext<TRow>): void {
@@ -77,6 +85,13 @@ function useTree<TRow>(context: FeatureMountContext<TRow>): void {
       expandedIds: treeExportExpandedIds(entries.value),
     })
   );
+  // One for each selection: the rows hold what they draw from it.
+  let branches: { own: RowSelection; made: RowSelection } | undefined;
+  const selectBranches = (own: RowSelection): RowSelection => {
+    if (branches?.own !== own)
+      branches = { own, made: branchRowSelection(own, () => entries.value) };
+    return branches.made;
+  };
   const model = computed((): TableTree<TRow> | undefined => {
     if (!options.value.getChildren && !options.value.getParentId)
       return undefined;
@@ -99,6 +114,8 @@ function useTree<TRow>(context: FeatureMountContext<TRow>): void {
         context.table.columns.value,
         options.value.treeColumn
       ),
+      selectBranches:
+        options.value.selectDescendants === true ? selectBranches : undefined,
     };
   });
   watchEffect(() => context.state.set(treeModelKey<TRow>(), model.value), {

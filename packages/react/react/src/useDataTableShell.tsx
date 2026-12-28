@@ -5,6 +5,7 @@ import {
   type TableSource,
 } from "@adapttable/core";
 import {
+  announcedSortLevels,
   bindFeatureHostFn,
   createTableStore,
   drawnFilterDefs,
@@ -52,6 +53,7 @@ import {
   disabledSelectionStats,
 } from "./features/shellLiveStubs";
 import { featureLabelsFor } from "./features/tableFeature";
+import { useHeldRow } from "./overlays/useHeldRow";
 import type { RowReorderState } from "./rows/rowReorder";
 import type {
   DataTableShellChromeProps,
@@ -226,6 +228,7 @@ export function useDataTableShell<TRow>(
   // Name the root the way the scroll box is named: the column menu sizes
   // columns by measuring cells, and it has to know which table is its own.
   useNamedRoot(rootRef);
+  useHeldRow(rootRef, chrome.source.rows);
 
   /**
    * Size every rendered column to its content — the column menu's action.
@@ -262,7 +265,10 @@ export function useDataTableShell<TRow>(
     page: chrome.source.page,
     limit: chrome.source.limit,
     paged: chrome.source.paginationMode === "paged",
-    sortLevels: chrome.source.sortLevels,
+    sortLevels: announcedSortLevels(
+      chrome.allColumns,
+      chrome.source.sortLevels
+    ),
     columnName: (key) => sortedColumnName(chrome.allColumns, key),
   });
 

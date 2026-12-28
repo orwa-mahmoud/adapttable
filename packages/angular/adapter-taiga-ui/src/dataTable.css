@@ -91,6 +91,9 @@
 [data-adapttable-kit="taiga-ui"] [data-adapttable-part="toolbar"]:empty {
   display: none;
 }
+[data-adapttable-kit="taiga-ui"] [data-adapttable-part="load-more"] {
+  padding: 0.75rem;
+}
 [data-adapttable-kit="taiga-ui"] [data-adapttable-part="cards"] {
   gap: 0.75rem;
   padding: 0.75rem;
@@ -243,4 +246,10 @@
   [data-adapttable-part="resize-handle"]:focus-visible {
   outline: 2px solid var(--tui-background-accent-1);
   outline-offset: -2px;
+}
+/* A search field is cleared by Taiga's own cross. The fields of the Columns
+ * menu and the filters open outside the table's element. */
+tui-textfield
+  input[type="search"][data-adapttable-part]::-webkit-search-cancel-button {
+  display: none;
 }

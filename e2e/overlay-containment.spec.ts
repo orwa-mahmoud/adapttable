@@ -13,11 +13,14 @@
  */
 import { expect, type Page, test } from "@playwright/test";
 
+import { builtAdapters } from "../apps/showcase/matrix.mjs";
+
 /** Widths a real phone actually reports, plus the tablet breakpoint. */
 const NARROW = [320, 390, 768] as const;
 
 /** Every surface that anchors itself to something. */
 const OVERLAYS = [
+  "dialog[open]",
   '[role="dialog"]',
   '[role="menu"]',
   '[role="listbox"]',
@@ -143,3 +146,36 @@ test("a filter panel opens its whole width, labels included", async ({
   expect(box!.x).toBeGreaterThanOrEqual(-1);
   expect(box!.x + box!.width).toBeLessThanOrEqual(401);
 });
+
+/**
+ * Every kit's own popover, on its main demo on a phone, where the triggers
+ * share one line and the panel has no room on either side of its own.
+ */
+const DEMOS = { react: "/", vue: "/vue-main/", angular: "/angular-main/" };
+
+for (const framework of ["react", "vue", "angular"] as const) {
+  for (const { key } of builtAdapters(framework)) {
+    test(`${framework}/${key}: filters and saved views stay inside a phone`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 780 });
+      await page.goto(`${DEMOS[framework]}?kit=${key}`);
+      for (const name of [/^\W*filters/i, /^\W*saved views/i]) {
+        const trigger = page.getByRole("button", { name }).first();
+        await trigger.click();
+        const panel = page.getByRole("dialog");
+        await expect(panel.first()).toBeVisible();
+        await expect.poll(() => escapees(page)).toEqual([]);
+        // The panel answers keys once the focus has moved, a frame after it
+        // is drawn.
+        await expect
+          .poll(() =>
+            page.evaluate(() => document.activeElement !== document.body)
+          )
+          .toBe(true);
+        await page.keyboard.press("Escape");
+        await expect(panel).toHaveCount(0);
+      }
+    });
+  }
+}

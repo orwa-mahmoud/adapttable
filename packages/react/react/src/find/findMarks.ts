@@ -88,6 +88,7 @@ export function useFindShortcut(
     const scope = createFindShortcutScope({
       contains: (target) =>
         target instanceof Node && root.current?.contains(target) === true,
+      root: () => root.current,
       openBar,
     });
     return listenForFindShortcut(document, scope);

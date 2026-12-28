@@ -4,6 +4,7 @@
  * the button on Escape.
  */
 import {
+  eventOrigin,
   type FilterOverlaySlotProps,
   isComposingKey,
 } from "@adapttable/angular/adapter";
@@ -113,8 +114,8 @@ export class AdaptFilterPopover {
       const { open, onClose } = this.props();
       if (!open) return;
       const onClick = (event: MouseEvent): void => {
-        const target = event.target as Node;
-        if (!document.contains(target)) return;
+        const target = eventOrigin(event) as Node;
+        if (!target.isConnected) return;
         if (this.anchor().nativeElement.contains(target)) return;
         const card = this.card()?.nativeElement;
         if (card?.contains(target) || card?.contains(document.activeElement)) {

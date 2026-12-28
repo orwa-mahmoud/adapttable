@@ -42,6 +42,8 @@ export interface Person {
   start?: string;
   /** Demo-only websocket revision used to exercise live-edit conflicts. */
   revision?: number;
+  /** A totals row: it has a name and a budget, and no person behind it. */
+  isTotal?: true;
   /** Editable override for the boolean editor. */
   remote?: boolean;
   /** Editable override for the multi-select editor. */
@@ -291,6 +293,7 @@ export function summaryPerson(id: string, name: string, nameAr = name): Person {
     budget: 0,
     utilization: 0,
     start: "2026-01-01",
+    isTotal: true,
   };
 }
 

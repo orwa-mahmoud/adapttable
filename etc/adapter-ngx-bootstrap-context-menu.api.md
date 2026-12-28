@@ -15,7 +15,6 @@ import { InputSignal } from '@angular/core';
 import { Signal } from '@angular/core';
 import { TableContextMenu } from '@adapttable/angular/adapter';
 import { TableContextMenuOptions } from '@adapttable/angular/adapter';
-import { WritableSignal } from '@angular/core';
 
 // @public
 export class AdaptContextMenuItem {
@@ -66,13 +65,12 @@ export class AdaptContextMenuSeparator {
 
 // @public
 export class AdaptContextMenuSurface {
-    constructor();
     protected readonly escape: typeof closeOnEscape;
     // (undocumented)
     protected readonly overlayContainer: Signal<string | undefined>;
     readonly props: InputSignal<ContextMenuSurfaceSlotProps>;
     // (undocumented)
-    protected readonly ready: WritableSignal<boolean>;
+    protected readonly ready: Signal<boolean>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptContextMenuSurface, "adapt-context-menu-surface", never, {
         "props": {

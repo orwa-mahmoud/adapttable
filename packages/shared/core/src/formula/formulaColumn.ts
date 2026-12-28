@@ -179,21 +179,31 @@ export function buildFormulaColumns<TRow extends object>(
    * one value by design. The dependency graph above is still the shared one;
    * only this memo is local.
    *
-   * The cache is keyed on the row OBJECT, so update a row by replacing it —
-   * the way React state is written anyway — never by mutating it in place. The
-   * signature covers the fields a formula reads directly, but a formula
-   * reading another FORMULA column holds only that column's name as its
-   * dependency, and a name is not a value: mutating the row underneath leaves
-   * the outer formula showing the answer to the previous data.
+   * The signature holds every field the formula reads, its own and those of
+   * the formula columns it reads, so a row changed in place is computed again.
    */
   interface Memo {
     deps: string;
     value: FormulaValue;
   }
   const memos = new WeakMap<object, Map<string, Memo>>();
+  const fields = new Map<string, readonly string[]>();
+  const fieldsOf = (key: string): readonly string[] => {
+    const known = fields.get(key);
+    if (known) return known;
+    // A set visits what is added to it while it is being read.
+    const reached = new Set(deps.get(key));
+    for (const ref of reached) {
+      if (!formulaKeys.has(ref)) continue;
+      for (const next of deps.get(ref) ?? []) reached.add(next);
+    }
+    const found = [...reached].filter((ref) => !formulaKeys.has(ref));
+    fields.set(key, found);
+    return found;
+  };
   const cached = (row: TRow, key: string): FormulaValue => {
     const signature = JSON.stringify(
-      (deps.get(key) ?? []).map((ref) => stored(row, ref))
+      fieldsOf(key).map((ref) => stored(row, ref))
     );
     const forRow: Map<string, Memo> = memos.get(row) ?? new Map<string, Memo>();
     memos.set(row, forRow);

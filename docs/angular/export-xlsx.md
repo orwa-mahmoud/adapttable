@@ -92,7 +92,7 @@ cancellation signals so the kit's busy/error/retry UI reflects real progress.
 
 The convenience factory fixes the writer to XLSX. For lower-level file building,
 `xlsxWriter` and `buildTableXlsx` are neutral helpers under
-`@adapttable/core/xlsx`; they do not require an Angular renderer. The factory's
+`@adapttable/angular/xlsx`; they do not require an Angular renderer. The factory's
 options deliberately omit a `writer` property.
 
 The export action remains a normal keyboard- and touch-accessible kit control.

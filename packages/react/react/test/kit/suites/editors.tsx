@@ -136,6 +136,25 @@ export function editorsTests(
         );
       });
 
+      it("shows no other choice for a value that is none of them", () => {
+        render(
+          <DataTable
+            data={[{ ...ROWS[0]!, team: "retired" }]}
+            columns={COLS}
+            rowKey={(r) => r.id}
+            onCellEdit={vi.fn()}
+          />
+        );
+        open(5);
+        const field = editor();
+        const native = field.matches("select")
+          ? field
+          : field.querySelector("select");
+        // A native select left without its value shows its first option.
+        if (native) expect(native).toHaveValue("retired");
+        else expect(field).not.toHaveTextContent("Core");
+      });
+
       it("uses the platform's time control", async () => {
         const { onCellEdit } = table();
         open(2);

@@ -61,21 +61,25 @@ function isXmlChar(point: number): boolean {
 
 /**
  * Excel's own rules for a sheet name: at most 31 characters and none of
- * `: \ / ? * [ ]`. A name that breaks them makes the whole file unopenable, so
+ * `: \ / ? * [ ]`, nor an apostrophe at either end. A name that breaks them makes the whole file unopenable, so
  * it is corrected rather than passed through.
  */
 export function safeSheetName(name: string): string {
   const cleaned = safeText(name)
     .replaceAll(/[:\\/?*[\]]/g, " ")
-    .trim();
-  return firstUnits(cleaned === "" ? "Sheet1" : cleaned, 31);
+    .replace(/^['\s]+/, "");
+  const name31 = firstUnits(cleaned, 31);
+  let end = name31.length;
+  while (end > 0 && /['\s]/.test(name31[end - 1]!)) end--;
+  return end === 0 ? "Sheet1" : name31.slice(0, end);
 }
 
 /**
  * The first `limit` UTF-16 units of `text`, never ending halfway through a
  * surrogate pair — half of one is a lone surrogate XML cannot carry.
  */
-function firstUnits(text: string, limit: number): string {
+export function firstUnits(text: string, limit: number): string {
+  if (text.length <= limit) return text;
   let out = "";
   for (const ch of text) {
     if (out.length + ch.length > limit) break;

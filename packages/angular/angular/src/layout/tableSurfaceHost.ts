@@ -107,9 +107,9 @@ import {
 } from "@angular/core";
 
 import type { RowEditActionsProps } from "../editing/rowEditGate";
-import { rowIsDirty } from "../editing/rowEditingHelpers";
 import type { TableGrouping } from "../grouping/tableGrouping";
 import type { RowReorderState } from "../rows/rowReorder";
+import { selectionIdOf } from "../selection/selectionId";
 import { frontendRowModelOf } from "../source/rowModel";
 import type { TableRowDetail } from "../tree/tableRowDetail";
 import type { TableTree } from "../tree/tableTree";
@@ -210,6 +210,8 @@ function actionsCellsFor<TRow>(options: {
   readonly rowActions: Signal<RowAction<TRow>[] | undefined>;
   readonly rows: Signal<readonly BodyRow<TRow>[]>;
   readonly rowKey: Signal<(row: TRow) => string>;
+  /** Draws the table at once. */
+  readonly draw: (() => void) | undefined;
 }): Signal<ReadonlyMap<string, RowActionsCell<TRow>>> {
   // An action that opens the row's form has none to open here.
   const plain = computed((): RowActionsCell<TRow> => ({
@@ -232,6 +234,7 @@ function actionsCellsFor<TRow>(options: {
                 labels: options.table.labels(),
                 row,
                 rowId,
+                draw: options.draw,
               })
             : plain();
         return [rowId, cell] as const;
@@ -276,6 +279,8 @@ export function bodyWindowFor<TRow>(options: {
   readonly awaited?: Signal<AwaitedWindow | undefined>;
   /** The height the first screenful fills, when the caller knows it. */
   readonly viewport?: () => number | undefined;
+  /** The screen height a server, or a table adopting its page, starts from. */
+  readonly initialViewport?: number;
   /** The open details: a card whose detail is open takes a whole line. */
   readonly rowDetail?: Signal<TableRowDetail<TRow>>;
   /** The host's extra rows: the card after one begins a line. */
@@ -395,6 +400,7 @@ export function bodyWindowFor<TRow>(options: {
     held,
     estimateSize,
     overscan,
+    initialViewport: options.initialViewport,
     injector,
   });
 }
@@ -432,6 +438,8 @@ export function columnWindowFor<TRow>(options: {
 }
 
 interface SurfaceBodyInput<TRow> {
+  /** Draws the table within the press that asked for it. */
+  readonly draw?: () => void;
   /** The composed features: they bring what the body draws for them. */
   readonly features: readonly AdaptTableFeature[];
   readonly table: DataTable<TRow>;
@@ -511,6 +519,10 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
     featureOptions,
   } = input;
   const virtualization = computed(() => bodyWindow().virtualization);
+  // The rows read these two alone, so a letter typed in an editor, which
+  // makes the editing state anew, leaves every row as it is.
+  const dirtyRows = computed(() => editing?.().dirty);
+  const editsRows = computed(() => editing?.().rowEditing !== undefined);
   const renderModel = computed(() => {
     const window = bodyWindow();
     const entries = window.groupingEntries;
@@ -525,7 +537,7 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
       getRowId: rowKey(),
       rowEntries: window.virtualization.rows,
       columnWindow: columnWindow(),
-      editing: editing?.(),
+      editing: { rowEditing: editsRows() || undefined },
       rowReorder: input.reorder?.(),
       grouping: entries === undefined ? undefined : { entries },
       renderRowDetail: rowDetail?.(),
@@ -690,7 +702,7 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
       ...attrs,
       ...click,
       "data-clickable": click ? "" : undefined,
-      "data-dirty": rowIsDirty(editing?.(), args.id) ? "" : undefined,
+      "data-dirty": dirtyRows()?.isRowDirty(args.id) ? "" : undefined,
       style: {
         ...click?.style,
         ...(typeof attrs.style === "object" && attrs.style !== null
@@ -893,6 +905,7 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
     rowActions: rowActionList,
     rows: bodyRows,
     rowKey,
+    draw: input.draw,
   });
   const expandToggles = computed(() => {
     const toggles = new Map<string, ExpandToggleSlotProps>();
@@ -927,6 +940,24 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
     density: density(),
     labels: labels(),
   }));
+  // A group's box ticks its rows by the ids the selection holds.
+  const groupSlots = computed((): readonly BodySlot<TRow>[] => {
+    const slots = body();
+    const rowId = rowKey();
+    const selectionId = selectionIdOf(table.featureOptions, rowId);
+    if (selection === undefined || selectionId === rowId) return slots;
+    return slots.map((slot) =>
+      slot.kind === "group"
+        ? {
+            ...slot,
+            entry: {
+              ...slot.entry,
+              leafIds: slot.entry.leafRows.map(selectionId),
+            },
+          }
+        : slot
+    );
+  });
   const groupHeaders =
     (grouping &&
       featureImplementation(
@@ -935,7 +966,7 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
       )?.<TRow>({
         table,
         grouping,
-        slots: body,
+        slots: groupSlots,
         columns: renderedColumns,
         selection,
         leadingCells: computed(() => renderModel().leadingCells),

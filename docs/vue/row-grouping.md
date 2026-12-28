@@ -45,7 +45,9 @@ data/aggregate metadata; grouping does not fetch missing rows automatically.
 `tree<TRow>(options?: TreeFeatureOptions<TRow>)` accepts `getChildren(row)` for
 nested data or `getParentId(row)` for flat data, plus optional `hasChildren`,
 `treeColumn` and `onLoadChildren(row)`. The host publishes loaded children back
-into its rows. The binding tracks loading/failure per ID and closes a failed
+into its rows. With `getParentId` every level follows a sort; with `getChildren`
+the top level does, and the children keep the order the function returns. The
+binding tracks loading/failure per ID and closes a failed
 expansion so it can be tried again. The callback has no AbortSignal parameter;
 the host owns cancellation of its network work. Replacing the loader or ending
 the feature's active lifetime prevents its old completion from updating the
@@ -125,6 +127,42 @@ load state) and `TableRowDetail` (expansion and renderer).
 slots and renders either the desktop or mobile group structure.
 `mountGrouping(context: FeatureMountContext<TRow>): void` is the binding's
 scope-owned model installer; use `grouping()` for ordinary table composition.
+
+### Selecting branches of a tree
+
+Compose `selection()` with `tree()` and each row has its checkbox. A tick is
+about that one row, and select all covers the rows the tree shows. Where a
+parent stands for everything under it, such as a folder, say so:
+
+```ts
+import { selection } from "@adapttable/vue-unstyled/selection";
+import { tree } from "@adapttable/vue-unstyled/tree";
+
+interface Folder {
+  id: string;
+  children?: readonly Folder[];
+}
+const features = [
+  tree<Folder>({
+    getChildren: (row) => row.children,
+    selectDescendants: true,
+  }),
+  selection({ onSelectionChange: (ids) => console.log(ids) }),
+];
+```
+
+Ticking a parent then ticks its whole branch, open or folded, and select all
+covers every loaded row. A parent shows as partly selected while only some of
+its rows are; it joins the selection with the last of them and leaves it with
+the first. `onSelectionChange` receives every id, parents included. Children
+that have not been fetched yet are not in the selection: a branch loaded after
+its parent was ticked brings unticked rows.
+
+### A grouped table is one page
+
+While the table is grouped it renders every filtered row, whatever the page
+size: the footer counts them all, the page-size choice is left out, and
+select-all selects the rows that are shown. Ungrouping returns to pages.
 
 ### Visible rows and loaded rows
 

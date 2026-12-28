@@ -18,6 +18,7 @@ import type {
   SortLevel,
   TableSourceCapabilities,
 } from "@adapttable/core";
+import { devWarn } from "@adapttable/core/binding";
 
 import type {
   ApprovalPolicy,
@@ -107,6 +108,32 @@ function wired(
 }
 
 /**
+ * Whether the agent can change a cell under the commit policy in force: an
+ * immediate edit needs somewhere to write it, and a staged one a table that
+ * stages. A session whose runtime does not say whether it stages hands the
+ * staged edits back to its host.
+ */
+export function offersCellEdits(inputs: {
+  readonly commit: CommitPolicy | undefined;
+  readonly columns: readonly AgentColumn[];
+  readonly operations: RuntimeOperations;
+  readonly apply: AgentApply | undefined;
+}): boolean {
+  const { apply, operations } = inputs;
+  const writes =
+    apply?.editCells !== undefined || operations.editCells === true;
+  if (inputs.commit === "immediate") return writes;
+  const stages =
+    apply?.stageCells !== undefined || (operations.stageCells ?? writes);
+  if (writes && !stages && inputs.columns.some((column) => column.writable)) {
+    devWarn(
+      'tableAgent(): this table hands an edit straight to its host and `commit` is "stage", so the agent is offered no cell edits. Set `commit: "immediate"`, or compose `batchEditing()` to stage them.'
+    );
+  }
+  return stages;
+}
+
+/**
  * The observation a session reads this table through.
  *
  * @param inputs - What the binding's own runtime and host can state.
@@ -133,9 +160,7 @@ export function agentObservation(inputs: ObservationInputs): AgentObservation {
     hasSort: wired(inputs, "setSortLevels"),
     hasFilters: wired(inputs, "setFilters"),
     hasExport: wired(inputs, "runExport"),
-    // Either way of changing a cell counts: a table that stages an edit is a
-    // table that can be edited, and the commit policy is what says which.
-    hasEdit: wired(inputs, "editCells", "stageCells"),
+    hasEdit: offersCellEdits({ ...inputs, commit: inputs.policy.commit }),
     hasReorder: wired(inputs, "reorderRows"),
     hasColumnPinning: wired(inputs, "pinColumn"),
     hasRowPinning: wired(inputs, "pinRow"),

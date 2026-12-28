@@ -17,6 +17,7 @@ import {
 import {
   ɵHlmButton as HlmButton,
   ɵHlmInput as HlmInput,
+  ɵprovideTableDialogs as provideTableDialogs,
 } from "@adapttable/spartan";
 import { NgTemplateOutlet } from "@angular/common";
 import {
@@ -34,6 +35,7 @@ import {
 
 /** The native dialog surface; the binding keeps its keyboard and focus model. */
 @Component({
+  providers: [provideTableDialogs()],
   selector: "adapt-command-surface",
   imports: [NgTemplateOutlet, BrnDialog, BrnDialogContent, BrnDialogTitle],
   changeDetection: ChangeDetectionStrategy.OnPush,

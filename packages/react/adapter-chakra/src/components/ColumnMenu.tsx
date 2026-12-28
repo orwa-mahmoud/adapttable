@@ -191,6 +191,8 @@ export function Popover({
   children,
   open,
   onOpenChange,
+  side = "bottom",
+  part,
   dir,
   "aria-label": label,
 }: Readonly<KitPopoverProps>) {
@@ -199,7 +201,7 @@ export function Popover({
       open={open}
       onOpenChange={(event) => onOpenChange?.(event.open)}
       closeOnEscape={false}
-      positioning={{ placement: "bottom-end", flip: false }}
+      positioning={{ placement: `${side}-end`, flip: false }}
       lazyMount
     >
       <ChakraPopover.Trigger asChild>
@@ -213,7 +215,13 @@ export function Popover({
       </ChakraPopover.Trigger>
       <KitPortal>
         <ChakraPopover.Positioner>
-          <ChakraPopover.Content aria-label={label} w="auto" p={0} dir={dir}>
+          <ChakraPopover.Content
+            aria-label={label}
+            data-adapttable-part={part}
+            w="auto"
+            p={0}
+            dir={dir}
+          >
             {children}
           </ChakraPopover.Content>
         </ChakraPopover.Positioner>

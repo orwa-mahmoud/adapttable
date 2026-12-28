@@ -170,6 +170,8 @@ export { AdaptAssistantPanel }
 // @public
 export class AdaptAssistantSheet {
     // (undocumented)
+    protected readonly hydrated: Signal<boolean>;
+    // (undocumented)
     protected readonly inheritedDirection: Directionality;
     // (undocumented)
     protected keydown(event: KeyboardEvent): void;

@@ -22,7 +22,7 @@ export function columnMenuTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { columnMenu, groupingPanel } = kit.features;
+  const { cards, columnMenu, groupingPanel } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     interface City {
       id: string;
@@ -61,7 +61,7 @@ export function columnMenuTests(
           [columns]="columns"
           [rowKey]="rowKey"
           [features]="features()"
-          [forceMobile]="false"
+          [forceMobile]="mobile()"
           (columnLayoutChange)="layouts.push($event)"
         />
       `,
@@ -75,13 +75,19 @@ export function columnMenuTests(
       readonly rename = (key: string, name: string) => {
         this.renames.push([key, name]);
       };
+      readonly mobile = input(false);
       readonly features = input<readonly AdaptTableFeature[]>([
+        cards(),
         columnMenu({ onRename: (key, name) => this.rename(key, name) }),
       ]);
     }
 
-    async function mount(features?: readonly AdaptTableFeature[]) {
+    async function mount(
+      features?: readonly AdaptTableFeature[],
+      mobile = false
+    ) {
       const fixture = TestBed.createComponent(Host);
+      fixture.componentRef.setInput("mobile", mobile);
       if (features) fixture.componentRef.setInput("features", features);
       fixture.autoDetectChanges();
       await fixture.whenStable();
@@ -111,6 +117,24 @@ export function columnMenuTests(
     });
 
     describe(`the ${kit.name} Angular Columns menu`, () => {
+      it("names its parts as every kit does", async () => {
+        const { open } = await mount();
+        await open();
+        for (const name of [
+          "column-menu-panel",
+          "column-menu-title",
+          "column-menu-grip",
+          "column-menu-visibility",
+          "column-menu-label",
+          "column-menu-pin",
+          "column-menu-reset",
+        ])
+          expect(
+            document.querySelector(`[data-adapttable-part="${name}"]`),
+            name
+          ).not.toBeNull();
+      });
+
       it("hides and shows a column, and keeps a locked one", async () => {
         const { fixture, part, headers, open, item, settle } = await mount();
         await open();
@@ -129,6 +153,45 @@ export function columnMenuTests(
         part<HTMLButtonElement>("column-menu-bulk-button")!.click();
         await settle();
         expect(headers()).toEqual(["name", "country", "population"]);
+      });
+
+      it("hides, moves and renames the fields of a phone's cards", async () => {
+        const { part, parts, open, item, settle } = await mount(
+          undefined,
+          true
+        );
+        const fields = () => {
+          const card = parts("card")[0]!;
+          return [
+            ...card.querySelectorAll<HTMLElement>(
+              '[data-adapttable-part="card-value"]'
+            ),
+          ].map((value) => value.textContent.trim());
+        };
+        expect(fields()).toEqual(["Dubai", "UAE", "3"]);
+        await open();
+        part("column-menu-grip", item(0))!.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })
+        );
+        await settle();
+        expect(fields()).toEqual(["UAE", "Dubai", "3"]);
+        part("column-menu-visibility", item(0))!.click();
+        await settle();
+        expect(fields()).toEqual(["Dubai", "3"]);
+
+        part("column-menu-more", item(1))!.click();
+        await settle();
+        parts("column-menu-action", item(1))
+          .find((action) => action.textContent?.includes("Rename"))!
+          .click();
+        await settle();
+        const name = part<HTMLInputElement>("column-rename-input", item(1))!;
+        name.value = "Town";
+        name.dispatchEvent(new Event("input", { bubbles: true }));
+        await settle();
+        part("column-rename-save", item(1))!.click();
+        await settle();
+        expect(parts("card")[0]!.textContent).toContain("Town");
       });
 
       it("pins a column so it sticks to its edge", async () => {
@@ -315,15 +378,18 @@ export function columnMenuTests(
         if (!input) throw new Error("input is not rendered");
         input.value = "  ";
         input.dispatchEvent(new Event("input"));
-        input.dispatchEvent(new Event("blur"));
+        // Leaving the blank field says what is wrong and keeps nobody in it.
+        const save = part<HTMLButtonElement>("column-rename-save", item(1))!;
+        save.focus();
         await settle();
+        expect(document.activeElement).toBe(save);
         expect(part("column-rename-error", item(1))?.textContent).toBe(
           "Enter a column name."
         );
         expect(input.getAttribute("aria-invalid")).toBe("true");
         input.value = "Nation";
         input.dispatchEvent(new Event("input"));
-        part<HTMLButtonElement>("column-rename-save", item(1))!.click();
+        save.click();
         await settle();
         expect(fixture.componentInstance.renames).toEqual([
           ["country", "Nation"],

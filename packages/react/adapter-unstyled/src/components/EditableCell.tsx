@@ -99,6 +99,12 @@ function Select({
       onKeyDown={onKeyDown}
       onBlur={ctrl.commitOnBlur}
     >
+      {ctrl.selectOptions.every(({ value }) => value !== ctrl.draft) && (
+        // The cell holds none of the choices: say so, not the first of them.
+        <option value={ctrl.draft} hidden>
+          {ctrl.draft}
+        </option>
+      )}
       {ctrl.selectOptions.map((option) => (
         <option key={option.value} value={option.value}>
           {option.label}

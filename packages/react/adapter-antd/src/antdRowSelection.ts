@@ -1,8 +1,8 @@
 /** Where `selection()` and `bulkActions()` hand antd its selection column. */
 import {
-  featureStateKey,
   type SelectionState,
   type TableLabels,
+  tableStateKey,
 } from "@adapttable/react/adapter";
 import type { TableProps } from "antd";
 import type { Key } from "react";
@@ -27,4 +27,4 @@ export type BuildRowSelection = <TRow>(
 
 /** The builder, published while a selection feature is composed. */
 export const ANTD_ROW_SELECTION =
-  /* @__PURE__ */ featureStateKey<BuildRowSelection>("antd-row-selection");
+  /* @__PURE__ */ tableStateKey<BuildRowSelection>("antd-row-selection");

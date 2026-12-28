@@ -1,5 +1,6 @@
 /** Conversation structure and factual receipts, with all actions supplied by a kit. */
 import {
+  injectElementId,
   injectPrefersReducedMotion,
   type TableAssistantAvatars,
   type TableAssistantNode,
@@ -217,7 +218,6 @@ export class AdaptAssistantReceipt {
   }));
 }
 
-let nextReceiptHeading = 0;
 /**
  * A message and its optional question, receipts, undo, and host action.
  * Use `li[adaptAssistantMessage]` inside a native conversation list.
@@ -286,7 +286,7 @@ export class AdaptAssistantMessage {
   readonly onAnswer = input<
     ((answer: { optionId?: string; text?: string }) => void) | undefined
   >();
-  protected readonly headingId = `assistant-receipts-${String(++nextReceiptHeading)}`;
+  protected readonly headingId = injectElementId("assistant-receipts");
   protected readonly expanded = signal(false);
   protected readonly tailInset = signal<number | undefined>(undefined);
   protected readonly mine = computed(() => this.message().role === "user");

@@ -13,6 +13,7 @@ import { showsNothing } from "@adapttable/core/binding";
 
 import { type SharedApproval, sharedApproval } from "./approvalConfig";
 import type { CommitPolicy, RowAddressScope, WritePolicy } from "./keys";
+import { offersCellEdits } from "./observation";
 import { type AgentPagination, agentPagination } from "./pagination";
 import type {
   AgentApply,
@@ -387,10 +388,12 @@ export function observationFromNeutral<TRow>(
     hasFilters:
       ops.setFilters === true || options.apply?.setFilters !== undefined,
     hasExport: options.apply?.runExport !== undefined,
-    hasEdit:
-      ops.editCells === true ||
-      options.apply?.editCells !== undefined ||
-      options.apply?.stageCells !== undefined,
+    hasEdit: offersCellEdits({
+      commit: options.commit,
+      columns,
+      operations: ops,
+      apply: options.apply,
+    }),
     hasReorder:
       ops.reorderRows === true || options.apply?.reorderRows !== undefined,
     hasColumnPinning:

@@ -4,7 +4,10 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createMemoryAdapter } from "../url/historyAdapter";
+import {
+  createHistoryAdapter,
+  createMemoryAdapter,
+} from "../url/historyAdapter";
 import { URL_WRITE_DEBOUNCE_MS } from "../url/viewStateSlices";
 import {
   clampMatchIndex,
@@ -59,6 +62,22 @@ describe("createFindController", () => {
     expect(adapter.getSearch()).toBe("find=ada");
     find.syncFromUrl();
     expect(find.getSnapshot().query).toBe("bea");
+  });
+
+  it("writes nothing onto the page the reader moved to", () => {
+    window.history.replaceState(null, "", "/orders");
+    const find = createFindController({
+      enabled: true,
+      adapter: createHistoryAdapter(),
+    });
+    const disconnect = find.connect();
+    find.openBar();
+    find.setQuery("ada");
+    window.history.pushState(null, "", "/people?tab=1");
+    disconnect();
+    vi.advanceTimersByTime(URL_WRITE_DEBOUNCE_MS);
+    expect(window.location.search).toBe("?tab=1");
+    window.history.replaceState(null, "", "/");
   });
 
   it("writes the query to the URL after the debounce, replacing history", () => {

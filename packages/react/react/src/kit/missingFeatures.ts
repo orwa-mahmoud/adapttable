@@ -77,22 +77,35 @@ export function useSearchWarning<TRow>(props: KitTableProps<TRow>): void {
   }, [composed, props]);
 }
 
-/** The address options `urlState()` takes the place of. */
+/** The options of the starting view and its address. */
 interface AddressProps {
   readonly urlKey?: unknown;
   readonly urlAdapter?: unknown;
   readonly urlSync?: unknown;
+  readonly source?: unknown;
+  readonly defaults?: unknown;
+}
+
+/** What to say of a starting view given to a table whose source holds it. */
+function unreadDefaults({ source, defaults }: AddressProps): string[] {
+  return source === undefined || defaults === undefined
+    ? []
+    : [
+        "`defaults` is not read from a table with a `source`, which holds the page, the page size and the sort: pass it to the source, `useServerData({ defaults, … })`.",
+      ];
 }
 
 /**
  * Say in development that a table without `urlState()` was given an address
- * to keep its view in, and name the feature.
+ * to keep its view in, and name the feature; and that a table with a `source`
+ * was given the starting view its source holds.
  *
  * @param props - The table's props, as a host may still write them.
  */
 export function useUrlStateWarning(props: object): void {
   const composed = useFeatureState(QUERY_STRING_VIEW) !== undefined;
   useEffect(() => {
+    devWarn(() => unreadDefaults(props));
     devWarn(() => {
       const { urlKey, urlAdapter, urlSync }: AddressProps = props;
       if (!composed)

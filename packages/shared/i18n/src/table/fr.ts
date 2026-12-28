@@ -63,6 +63,7 @@ export const frTable: TableLocaleLabels = {
   defaultViewBadge: "Par défaut",
   readOnlyViewBadge: "Lecture seule",
   savedViewsError: "Impossible de mettre à jour les vues enregistrées",
+  viewNameTaken: "Une autre vue porte déjà ce nom",
   loading: "Chargement…",
   loadMore: "Charger plus",
   filters: "Filtres",

@@ -2,19 +2,17 @@
 import {
   AdaptComposingKeys,
   AdaptPanelFocus,
+  eventOrigin,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
 } from "@adapttable/angular/adapter";
-import { DOCUMENT, NgTemplateOutlet } from "@angular/common";
+import { NgTemplateOutlet } from "@angular/common";
 import {
-  afterEveryRender,
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   effect,
   type ElementRef,
-  inject,
   input,
   type TemplateRef,
   viewChild,
@@ -24,10 +22,10 @@ import { NzCardModule } from "ng-zorro-antd/card";
 import { NzPopoverDirective, NzPopoverModule } from "ng-zorro-antd/popover";
 
 import {
+  keepPopoverInViewport,
   OVERLAY_Z,
   overlayContains,
   overlayEscapeHandled,
-  pushPopoverIntoViewport,
 } from "./overlayPlacement";
 
 /** @internal */
@@ -162,27 +160,18 @@ export class AdaptFilterPopover {
   }
 
   constructor() {
-    const update = (): void => {
-      if (!this.props().open) return;
-      pushPopoverIntoViewport(this.popover());
-    };
-    afterEveryRender(update);
-    const viewport = inject(DOCUMENT).defaultView;
-    viewport?.addEventListener("resize", update);
-    inject(DestroyRef).onDestroy(() =>
-      viewport?.removeEventListener("resize", update)
-    );
+    keepPopoverInViewport(this.popover, () => this.props().open);
     effect((onCleanup) => {
       const { open, onClose } = this.props();
       if (!open) return;
       const anchor = this.anchor().nativeElement;
       const card = this.card()?.nativeElement;
       const onClick = (event: MouseEvent): void => {
-        if (!(event.target instanceof Node) || !document.contains(event.target))
-          return;
+        const target = eventOrigin(event);
+        if (!(target instanceof Node) || !target.isConnected) return;
         if (
-          overlayContains(this.anchor().nativeElement, event.target) ||
-          overlayContains(this.card()?.nativeElement, event.target)
+          overlayContains(this.anchor().nativeElement, target) ||
+          overlayContains(this.card()?.nativeElement, target)
         )
           return;
         onClose();

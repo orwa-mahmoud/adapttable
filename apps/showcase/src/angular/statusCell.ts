@@ -3,7 +3,7 @@ import { computed, Directive, input } from "@angular/core";
 
 import { type Person, personStatus } from "../people";
 
-@Directive()
+@Directive({ host: { "[attr.data-total-row]": "row().isTotal ? '' : null" } })
 export abstract class ShowcaseStatusModel {
   readonly row = input.required<Person>();
   readonly value = input.required<unknown>();

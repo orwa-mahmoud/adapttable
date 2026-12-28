@@ -52,7 +52,7 @@ it.each([false, true])(
         root.querySelectorAll(
           'button, [data-adapttable-part="status-bar"], [data-row-id]'
         )
-      ).toHaveLength(before.length + (mobile ? 0 : 1));
+      ).toHaveLength(before.length);
       expect(root.querySelector('[role="grid"]') !== null).toBe(!mobile);
       expect(root.querySelector('button[role="checkbox"]')).not.toBeNull();
       root

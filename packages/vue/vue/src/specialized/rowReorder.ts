@@ -43,8 +43,10 @@ import {
 } from "vue";
 
 import type { Attrs } from "../attrs";
+import { holdRowFocus } from "../holdFocus";
 import { projectHeadlessRows } from "../rows/headlessRowsModel";
 import { useExternalStore, useScopeActivity } from "../store";
+import type { ResolvedTableOptions } from "../useDataTableShell";
 import { rowReorderModelKey } from "./rowReordering";
 export { rowReorderModelKey } from "./rowReordering";
 export type {
@@ -166,6 +168,19 @@ export function useRowReorder<TRow>(
   }));
   const controller = createRowReorderController(configuration.value);
   const snapshot = useExternalStore(controller, { active });
+  // The app applies a move by handing in its rows anew, which starts another
+  // session and clears what the last one said. The result of a finished move
+  // stays to be heard; what was said of a row still held goes with it.
+  let said = "";
+  let finished = false;
+  const announcement = computed(() => {
+    const { announcement: now, lifted, pendingMove } = snapshot.value;
+    if (now !== "") {
+      said = now;
+      finished = lifted === null && pendingMove === null;
+    } else if (!finished) said = "";
+    return said;
+  });
   let projectionRevision = 0;
   let disposed = false;
   watch(
@@ -176,6 +191,17 @@ export function useRowReorder<TRow>(
     },
     {
       flush: "sync",
+    }
+  );
+  // The rows are read when a row is dropped, so a held one that leaves the data
+  // is looked up again as its place changes.
+  watch(
+    () => {
+      const { lifted } = snapshot.value;
+      return lifted && options.value.rowAt(lifted.from);
+    },
+    () => {
+      controller.configure(configuration.value);
     }
   );
   watch(
@@ -192,7 +218,10 @@ export function useRowReorder<TRow>(
   });
   return computed((): VueRowReorderModel<TRow> => {
     const enabled = active.value && options.value.enabled;
-    const current = snapshot.value;
+    const current = {
+      ...snapshot.value,
+      announcement: announcement.value,
+    };
     const actions = controller.forSession();
     const source = options.value;
     const revision = projectionRevision;
@@ -318,14 +347,16 @@ export function RowReorderChrome<TRow>(
           disabled:
             locked ||
             (delta < 0 ? localIndex <= 0 : localIndex >= rowCount - 1),
-          onClick: () =>
+          onClick: () => {
+            holdRowFocus(["row-reorder-up", "row-reorder-down"]);
             controller.moveBy(
               localIndex,
               delta < 0 ? -1 : 1,
               row,
               windowStart,
               rowCount
-            ),
+            );
+          },
         })
       )
     : [
@@ -341,7 +372,10 @@ export function RowReorderChrome<TRow>(
               controller.dragStart(event, rowId, localIndex),
             onDragEnd: controller.dragEnd,
           },
-          onKeyDown: (event) => controller.keyDown(event, props),
+          onKeyDown: (event) => {
+            holdRowFocus(["row-reorder-handle"]);
+            controller.keyDown(event, props);
+          },
         }),
       ];
   return h(
@@ -355,6 +389,14 @@ export function RowReorderChrome<TRow>(
     [...controls, menuNode]
   );
 }
+/** What `rowReorder()` was last given, in the table's options. */
+interface RowReorderPatch<TRow> {
+  readonly bodyModel: typeof projectHeadlessRows;
+  readonly rowReorderHandler: RowReorderHandler<TRow>;
+  readonly rowReorderOptions: MaybeRefOrGetter<
+    RowReorderOptions<TRow> | undefined
+  >;
+}
 /** The row is the table's own when the feature is written inside it. @public */
 export function rowReorder<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 export function rowReorder<TRow>(
@@ -366,6 +408,37 @@ export function rowReorder<TRow>(
   options?: MaybeRefOrGetter<RowReorderOptions<TRow> | undefined>
 ): TableFeature<TRow> {
   function useRowReorderMount(context: FeatureMountContext<TRow>): void {
+    // The feature stays mounted while the host declares it anew, so what it
+    // was given is read from the table's options and not from this call.
+    const given = () =>
+      context.options.value as ResolvedTableOptions<TRow> &
+        RowReorderPatch<TRow>;
+    const latestMoves = () => toValue(given().rowReorderOptions) ?? {};
+    // Written inline, the options are new with each draw of the host: they
+    // stay one object while the policy and the kinds of move do, and each
+    // callback reaches the one declared now.
+    const moves = computed<RowReorderOptions<TRow>>((previous) => {
+      const { movePolicy, onGroupMove, onTreeMove, confirmMove } =
+        latestMoves();
+      return previous &&
+        previous.movePolicy === movePolicy &&
+        Boolean(previous.onGroupMove) === Boolean(onGroupMove) &&
+        Boolean(previous.onTreeMove) === Boolean(onTreeMove) &&
+        Boolean(previous.confirmMove) === Boolean(confirmMove)
+        ? previous
+        : {
+            movePolicy,
+            onGroupMove:
+              onGroupMove &&
+              ((...move) => latestMoves().onGroupMove?.(...move)),
+            onTreeMove:
+              onTreeMove && ((...move) => latestMoves().onTreeMove?.(...move)),
+            confirmMove:
+              confirmMove &&
+              ((request) =>
+                (latestMoves().confirmMove ?? confirmMove)(request)),
+          };
+    });
     let previousOrder: ReadonlyMap<string, number> | undefined;
     const hostOrder = computed(() => {
       const previous = previousOrder;
@@ -437,8 +510,8 @@ export function rowReorder<TRow>(
             context.rowInventory?.value.visibleRows[index] ??
             context.runtime.rowAt(index),
         },
-        onRowReorder,
-        toValue(options)
+        (...move) => given().rowReorderHandler(...move),
+        moves.value
       ),
       enabled: context.active.value,
       session: session.value,
@@ -459,7 +532,12 @@ export function rowReorder<TRow>(
     id: "row-reorder",
     labels: ROW_LABELS,
     requiredSlots: [rowReorderControlKey<never>()],
-    apply: () => ({ bodyModel: projectHeadlessRows }),
+    apply: () =>
+      ({
+        bodyModel: projectHeadlessRows,
+        rowReorderHandler: onRowReorder,
+        rowReorderOptions: options,
+      }) satisfies RowReorderPatch<TRow>,
     mount: useRowReorderMount,
   };
 }

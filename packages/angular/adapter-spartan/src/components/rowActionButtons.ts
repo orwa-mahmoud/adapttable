@@ -17,6 +17,7 @@ import {
 
 import { HlmButton } from "../helm/controls";
 import { HlmPopoverLabel } from "../helm/popover";
+import { provideTablePanels } from "../helm/tableOverlays";
 
 /**
  * One row's actions: a strip of buttons, or a menu behind a "more" button.
@@ -24,6 +25,7 @@ import { HlmPopoverLabel } from "../helm/popover";
  * @internal
  */
 @Component({
+  providers: [provideTablePanels()],
   selector: "adapt-row-actions",
   imports: [
     AdaptActionIcon,

@@ -11,6 +11,7 @@ import {
 import {
   ɵHlmButton as HlmButton,
   ɵHlmPopoverLabel as HlmPopoverLabel,
+  ɵprovideTablePanels as provideTablePanels,
 } from "@adapttable/spartan";
 import {
   afterRenderEffect,
@@ -47,6 +48,7 @@ const REORDER_BUTTON = {
  * @public
  */
 @Component({
+  providers: [provideTablePanels()],
   imports: [
     AdaptMenuKeys,
     AdaptPanelFocus,

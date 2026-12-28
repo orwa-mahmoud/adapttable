@@ -79,6 +79,25 @@ export function sourceCapabilities(
 }
 
 /**
+ * What a server source that groups can do, said before its groups arrive: they
+ * come with the answer, and until then the source looks as if it had none.
+ *
+ * @param total - The rows the server counted.
+ * @param supports - What the host declared of its server.
+ * @returns The capabilities, or `undefined` to read them off the source.
+ *
+ * @public
+ */
+export function servedCapabilities(
+  total: number,
+  supports: QuerySupport | undefined
+): TableSourceCapabilities | undefined {
+  return supports?.grouping
+    ? sourceCapabilities({ total }, supports)
+    : undefined;
+}
+
+/**
  * The label that says why a surface turned a capability's control off: a
  * grouping control, or export's "all" scope.
  */

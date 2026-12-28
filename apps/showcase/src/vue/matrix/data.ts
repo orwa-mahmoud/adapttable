@@ -3,7 +3,6 @@
  * (`../../shared/peopleTable`) as Vue columns, with the kit's own cells.
  */
 import type { Direction } from "@adapttable/i18n";
-import type { getLabels } from "@adapttable/i18n/catalog";
 import { aggregate, type ColumnDef, type ColumnInput } from "@adapttable/vue";
 import { h, type VNodeChild } from "vue";
 
@@ -15,6 +14,7 @@ import {
   strings,
   utilization,
 } from "../../people";
+import type { getLabels } from "../../shared/demoLabels";
 import {
   largestGroupsFirst,
   PEOPLE_GROUP_TOTALS,
@@ -114,8 +114,8 @@ export function peopleColumns(
 ): ColumnDef<Person>[] {
   const dataLocale = currentDataLocale();
   const s = strings(dataLocale);
-  return sharedPeopleColumns(dataLocale, options).map(
-    (column): ColumnDef<Person> => {
+  return sharedPeopleColumns(dataLocale, options)
+    .map((column): ColumnDef<Person> => {
       if (column.key === "person" && cells.avatar) {
         const avatar = cells.avatar;
         return {
@@ -188,8 +188,21 @@ export function peopleColumns(
         };
       }
       return column;
-    }
-  );
+    })
+    .map(withoutTotals);
+}
+
+/** A column that leaves a totals row blank, but for its name and its budget. */
+function withoutTotals(column: ColumnDef<Person>): ColumnDef<Person> {
+  const { cell, key } = column;
+  if (typeof cell !== "function" || key === "budget") return column;
+  const nameOf = (row: Person): string =>
+    key === "person" ? personName(row, currentDataLocale()) : "";
+  return {
+    ...column,
+    cell: (context) =>
+      context.row.isTotal ? h("strong", nameOf(context.row)) : cell(context),
+  };
 }
 
 /**

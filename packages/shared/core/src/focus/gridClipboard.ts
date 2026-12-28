@@ -42,6 +42,7 @@ export function copyGridSelection<TRow>(
       rows: session.options.rows,
       columns: session.options.columns,
       firstRowIndex: session.firstRow(),
+      isCoveredCell: session.options.isCoveredCell,
     });
   } catch {
     session.say(

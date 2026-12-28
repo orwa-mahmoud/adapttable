@@ -1,5 +1,5 @@
 /** Disclosure state and scoped dismissal for NG-ZORRO toolbar popovers. */
-import { isComposingKey } from "@adapttable/angular/adapter";
+import { eventOrigin, isComposingKey } from "@adapttable/angular/adapter";
 import { effect, type Injector, type Signal, signal } from "@angular/core";
 
 import { overlayContains, overlayEscapeHandled } from "./overlayPlacement";
@@ -59,10 +59,15 @@ export function menuPopover(
       );
       const root = elements.root();
       const panel = elements.panel();
+      // A press, or a click of the keyboard's that no press comes before:
+      // another menu opened by Enter takes this one's place.
       const onDown = (event: MouseEvent): void => {
+        // In a shadow root the page sees the host as the target.
+        const target = eventOrigin(event) as Node;
         if (
-          overlayContains(elements.root(), event.target) ||
-          overlayContains(elements.panel(), event.target)
+          !target.isConnected ||
+          overlayContains(elements.root(), target) ||
+          overlayContains(elements.panel(), target)
         )
           return;
         close();
@@ -83,11 +88,13 @@ export function menuPopover(
       root?.addEventListener("keydown", onKey);
       panel?.addEventListener("keydown", onKey);
       document.addEventListener("mousedown", onDown);
+      document.addEventListener("click", onDown);
       document.addEventListener("keydown", onKey);
       onCleanup(() => {
         root?.removeEventListener("keydown", onKey);
         panel?.removeEventListener("keydown", onKey);
         document.removeEventListener("mousedown", onDown);
+        document.removeEventListener("click", onDown);
         document.removeEventListener("keydown", onKey);
       });
     },

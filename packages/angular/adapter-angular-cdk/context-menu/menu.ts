@@ -96,6 +96,7 @@ export class AdaptContextMenuSeparator {
       [cdkConnectedOverlayPush]="true"
       cdkConnectedOverlayPanelClass="adapt-cdk-overlay"
       (overlayOutsideClick)="props().onClose()"
+      (detach)="props().onClose()"
     >
       <div
         class="adapt-cdk-surface"

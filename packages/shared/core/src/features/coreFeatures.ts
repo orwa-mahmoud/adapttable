@@ -8,6 +8,7 @@
  * the same options into the same table configuration.
  */
 import {
+  COLUMN_MENU_CONTRAST_RULES,
   COMMAND_PALETTE_CONTRAST_RULES,
   EDIT_CONTRAST_RULES,
   FIND_CONTRAST_RULES,
@@ -261,7 +262,8 @@ export function coreColumnMenu(options?: ColumnMenuOptions): CoreFeature {
           ? {}
           : { onColumnRename: options.onRename }),
       },
-      COLUMN_MENU_LABELS
+      COLUMN_MENU_LABELS,
+      COLUMN_MENU_CONTRAST_RULES
     ),
     rank: COLUMN_MENU_RANK,
   };

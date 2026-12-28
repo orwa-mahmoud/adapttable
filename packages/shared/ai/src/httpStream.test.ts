@@ -132,6 +132,27 @@ describe("accumulating a reply", () => {
     expect(finished.text).toBe("Paging.");
   });
 
+  it("carries what the end of the reply says beside its answer", () => {
+    const pin = { status: "acknowledged", contractVersion: "v1" };
+    const reply = replay([
+      record("text-delta", { text: "Reading." }),
+      record("done", {
+        sessionId: "s1",
+        pin,
+        continueWithResults: true,
+        text: "not here",
+      }),
+    ]);
+
+    expect(reply.finish(AGENT_SCHEMA_VERSION)).toEqual({
+      schemaVersion: AGENT_SCHEMA_VERSION,
+      text: "Reading.",
+      sessionId: "s1",
+      pin,
+      continueWithResults: true,
+    });
+  });
+
   it("carries a question and a transcript", () => {
     const reply = replay([
       record("transcript", { text: "go to page two" }),

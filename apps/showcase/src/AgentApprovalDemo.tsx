@@ -6,65 +6,10 @@
  */
 import type { AgentSession } from "@adapttable/ai";
 import { tableAgent } from "@adapttable/ai-react";
-import { agentApproval as antdApproval } from "@adapttable/antd";
-import {
-  batchEditing as antdBatch,
-  editHistory as antdHistory,
-  editing as antdEditing,
-  undoRedoButtons as antdUndo,
-} from "@adapttable/antd/editing";
-import { agentApproval as baseUiApproval } from "@adapttable/base-ui";
-import {
-  batchEditing as baseUiBatch,
-  editHistory as baseUiHistory,
-  editing as baseUiEditing,
-  undoRedoButtons as baseUiUndo,
-} from "@adapttable/base-ui/editing";
-import { agentApproval as chakraApproval } from "@adapttable/chakra";
-import {
-  batchEditing as chakraBatch,
-  editHistory as chakraHistory,
-  editing as chakraEditing,
-  undoRedoButtons as chakraUndo,
-} from "@adapttable/chakra/editing";
-import { agentApproval as mantineApproval } from "@adapttable/mantine";
-import {
-  batchEditing as mantineBatch,
-  editHistory as mantineHistory,
-  editing as mantineEditing,
-  undoRedoButtons as mantineUndo,
-} from "@adapttable/mantine/editing";
-import { agentApproval as muiApproval } from "@adapttable/mui";
-import {
-  batchEditing as muiBatch,
-  editHistory as muiHistory,
-  editing as muiEditing,
-  undoRedoButtons as muiUndo,
-} from "@adapttable/mui/editing";
-import { agentApproval as radixApproval } from "@adapttable/radix";
-import {
-  batchEditing as radixBatch,
-  editHistory as radixHistory,
-  editing as radixEditing,
-  undoRedoButtons as radixUndo,
-} from "@adapttable/radix/editing";
 import type { BatchRowEdit, ColumnDef } from "@adapttable/react";
-import { agentApproval as shadcnApproval } from "@adapttable/shadcn";
-import {
-  batchEditing as shadcnBatch,
-  editHistory as shadcnHistory,
-  editing as shadcnEditing,
-  undoRedoButtons as shadcnUndo,
-} from "@adapttable/shadcn/editing";
-import { agentApproval as unstyledApproval } from "@adapttable/unstyled";
-import {
-  batchEditing as unstyledBatch,
-  editHistory as unstyledHistory,
-  editing as unstyledEditing,
-  undoRedoButtons as unstyledUndo,
-} from "@adapttable/unstyled/editing";
 import { Suspense, useMemo, useState } from "react";
 
+import { AI_KIT_FEATURES } from "./aiKitFeatures";
 import { DemoFallback, KitSwitcher, readKitFromUrl } from "./kitDemos";
 import { kitClassNames, KitProvider, kitTable } from "./kitProviders";
 
@@ -91,65 +36,6 @@ const COLUMNS: ColumnDef<LabRow>[] = [
     editValue: (row) => String(row.salary),
   },
 ];
-
-const KIT_FEATURES = {
-  mantine: {
-    approval: mantineApproval,
-    editing: mantineEditing,
-    batch: mantineBatch,
-    history: mantineHistory,
-    undo: mantineUndo,
-  },
-  mui: {
-    approval: muiApproval,
-    editing: muiEditing,
-    batch: muiBatch,
-    history: muiHistory,
-    undo: muiUndo,
-  },
-  chakra: {
-    approval: chakraApproval,
-    editing: chakraEditing,
-    batch: chakraBatch,
-    history: chakraHistory,
-    undo: chakraUndo,
-  },
-  antd: {
-    approval: antdApproval,
-    editing: antdEditing,
-    batch: antdBatch,
-    history: antdHistory,
-    undo: antdUndo,
-  },
-  radix: {
-    approval: radixApproval,
-    editing: radixEditing,
-    batch: radixBatch,
-    history: radixHistory,
-    undo: radixUndo,
-  },
-  "base-ui": {
-    approval: baseUiApproval,
-    editing: baseUiEditing,
-    batch: baseUiBatch,
-    history: baseUiHistory,
-    undo: baseUiUndo,
-  },
-  shadcn: {
-    approval: shadcnApproval,
-    editing: shadcnEditing,
-    batch: shadcnBatch,
-    history: shadcnHistory,
-    undo: shadcnUndo,
-  },
-  tailwind: {
-    approval: unstyledApproval,
-    editing: unstyledEditing,
-    batch: unstyledBatch,
-    history: unstyledHistory,
-    undo: unstyledUndo,
-  },
-} as const;
 
 function readDir(): "ltr" | "rtl" {
   if (typeof window === "undefined") return "ltr";
@@ -186,14 +72,21 @@ function applyBatch(
 }
 
 export function AgentApprovalDemo({ dark }: Readonly<{ dark: boolean }>) {
+  return (
+    <Suspense fallback={<DemoFallback />}>
+      <AgentApprovalLab dark={dark} />
+    </Suspense>
+  );
+}
+
+function AgentApprovalLab({ dark }: Readonly<{ dark: boolean }>) {
   const [kit, setKit] = useState(readKitFromUrl);
   const [dir] = useState(readDir);
   const [rows, setRows] = useState<LabRow[]>(() => [...SEED]);
   const [session, setSession] = useState<AgentSession | null>(null);
   const [last, setLast] = useState("");
   const Table = kitTable<LabRow>(kit);
-  const factories =
-    KIT_FEATURES[kit as keyof typeof KIT_FEATURES] ?? KIT_FEATURES.mantine;
+  const factories = AI_KIT_FEATURES.useKit(kit);
 
   const features = useMemo(
     () => [

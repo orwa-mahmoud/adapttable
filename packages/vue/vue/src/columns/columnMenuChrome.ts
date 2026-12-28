@@ -1,5 +1,6 @@
 /** Column-menu structure and keyboard wiring; kits supply every control. */
 /** Column-menu structure and keyboard wiring; kits supply every control. */
+import { focusedElement } from "@adapttable/core/binding";
 import {
   defineComponent,
   h,
@@ -12,6 +13,7 @@ import {
 } from "vue";
 
 import { type Attrs, elementRef } from "../attrs";
+import { holdFocusInPlace } from "../holdFocus";
 import { PanelContent } from "../layout/panelContent";
 import { isManagedOverlayPanel, type OverlayPanelSlot } from "../overlayPanel";
 import { scheduleTick } from "../scheduleTick";
@@ -392,7 +394,10 @@ const ColumnMenuRowChrome = /*#__PURE__*/ defineComponent(
               "aria-label": `${row.pinLabel}: ${row.name}`,
               "data-active": row.pinned !== undefined || undefined,
               disabled: !row.canPin,
-              onClick: row.togglePin,
+              onClick: (): void => {
+                holdFocusInPlace("column-menu-pin");
+                row.togglePin();
+              },
             },
             label: `${row.pinLabel}: ${row.name}`,
             icon: "pin",
@@ -466,11 +471,12 @@ const ColumnMenuRowChrome = /*#__PURE__*/ defineComponent(
                                 if (
                                   trigger?.isConnected &&
                                   submenu.value?.contains(
-                                    trigger.ownerDocument.activeElement
+                                    focusedElement(trigger.ownerDocument)
                                   )
                                 )
                                   trigger.focus();
                               }
+                              holdFocusInPlace("column-menu-more");
                               item.run();
                               if (item.id !== "rename") open.value = false;
                             },

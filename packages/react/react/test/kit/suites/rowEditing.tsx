@@ -183,6 +183,14 @@ export function rowEditingTests(
         });
         expect(onRowEdit).not.toHaveBeenCalled();
         expect(editors()).toHaveLength(2);
+        // The field names its reason, and the reason is on the page once.
+        const field = document.querySelector('[aria-invalid="true"]');
+        const reason = field?.getAttribute("aria-describedby") ?? "";
+        const described = document.querySelectorAll(
+          `[id="${CSS.escape(reason)}"]`
+        );
+        expect(described).toHaveLength(1);
+        expect(described[0]).toHaveTextContent("Points cannot be negative");
       });
 
       it("throws the drafts away on cancel", () => {

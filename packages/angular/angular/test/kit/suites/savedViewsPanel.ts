@@ -124,6 +124,48 @@ export function savedViewsPanelTests(
         expect(alert()).toBeNull();
       });
 
+      it("keeps the focus on a view that moves, as far as it goes", async () => {
+        const { host, root, detect } = mount();
+        document.body.append(root);
+        host.onMove.mockImplementation((name, delta) => {
+          host.views.update((views) => {
+            const next = [...views];
+            const at = next.findIndex((view) => view.name === name);
+            next.splice(at + delta, 0, ...next.splice(at, 1));
+            return next;
+          });
+        });
+        const rowOf = (name: string) =>
+          [
+            ...root.querySelectorAll<HTMLElement>(
+              '[data-adapttable-part="saved-view-row"]'
+            ),
+          ].find((row) => row.textContent.includes(name))!;
+        const move = async (name: string, label: string) => {
+          const button = [
+            ...rowOf(name).querySelectorAll<HTMLButtonElement>("button"),
+          ].find((entry) => entry.getAttribute("aria-label")?.includes(label))!;
+          button.focus();
+          button.click();
+          detect();
+          await vi.waitFor(() => {
+            expect(rowOf(name).contains(document.activeElement)).toBe(true);
+          });
+          return document.activeElement?.getAttribute("aria-label");
+        };
+        expect(await move("Mine", defaultLabels.moveViewDown)).toContain(
+          defaultLabels.moveViewDown
+        );
+        // At the end of the list the view can only go back.
+        expect(await move("Mine", defaultLabels.moveViewDown)).toContain(
+          defaultLabels.moveViewUp
+        );
+        expect(await move("Mine", defaultLabels.moveViewUp)).toContain(
+          defaultLabels.moveViewUp
+        );
+        root.remove();
+      });
+
       it("renames on Enter, but not on the one that picks a composed word", () => {
         const { root, host, detect } = mount();
         root
@@ -146,6 +188,32 @@ export function savedViewsPanelTests(
         expect(root.contains(field)).toBe(true);
         press("Enter", false);
         expect(host.onRename).toHaveBeenCalledExactlyOnceWith("Mine", "Ours");
+      });
+
+      it("keeps the field open while the new name is in use", () => {
+        const { root, host, detect } = mount();
+        root
+          .querySelector<HTMLElement>('[aria-label="Rename view: Mine"]')!
+          .click();
+        detect();
+        const field = () => root.querySelector<HTMLInputElement>("input");
+        const submit = (name: string) => {
+          field()!.value = name;
+          field()!.dispatchEvent(new Event("input", { bubbles: true }));
+          detect();
+          field()!.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
+          );
+          detect();
+        };
+        submit("Team");
+        expect(host.onRename).not.toHaveBeenCalled();
+        expect(field()?.value).toBe("Team");
+        expect(root.textContent).toContain(defaultLabels.viewNameTaken);
+        submit("Ours");
+        expect(host.onRename).toHaveBeenCalledExactlyOnceWith("Mine", "Ours");
+        expect(field()).toBeNull();
+        expect(root.textContent).not.toContain(defaultLabels.viewNameTaken);
       });
 
       it("ends a rename on Escape before a layer around the panel hears it", () => {

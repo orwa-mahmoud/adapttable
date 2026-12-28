@@ -62,9 +62,7 @@ export function cardRowWindow<TRow>(rows: readonly TRow[], rowKey: (row: TRow) =
 
 // @public
 export function columnScrollTarget(input: {
-    readonly columns: readonly {
-        readonly key: string;
-    }[];
+    readonly columns: readonly WindowedColumn[];
     readonly columnKey: string;
     readonly viewport: ColumnViewport;
     readonly widths?: Readonly<Record<string, number>>;
@@ -88,9 +86,7 @@ export interface ColumnWindowPlan<TColumn> {
 }
 
 // @public
-export function columnWindowPlan<TColumn extends {
-    readonly key: string;
-}>(input: {
+export function columnWindowPlan<TColumn extends WindowedColumn>(input: {
     readonly columns: readonly TColumn[];
     readonly enabled: boolean;
     readonly viewport: ColumnViewport;
@@ -276,6 +272,13 @@ export interface WindowableBody<TRow> {
             readonly key: string;
         }[];
     } | undefined;
+}
+
+// @public
+export interface WindowedColumn {
+    // (undocumented)
+    readonly key: string;
+    readonly width?: number | string;
 }
 
 // @public

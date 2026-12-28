@@ -12,6 +12,8 @@ import {
 import { expect } from "vitest";
 import { type App, type Component, createApp, h, nextTick } from "vue";
 
+import { mountTable } from "./harness";
+
 /** A Vue kit as the shared views suite drives it. */
 export interface VueViewsKit {
   /** The kit's `search`. */
@@ -126,6 +128,33 @@ export function viewsTests(kit: VueViewsKit): readonly ConformanceTest[] {
         } finally {
           release();
         }
+      });
+
+      it("draws a host layout with the function the page declares now", async () => {
+        // A layout written in the page's template reads the page's own values.
+        const declare = (heading: string) => ({
+          features: [
+            urlState({ adapter: memorySearch("view=board") }),
+            views<Row>({
+              modes: [
+                {
+                  key: "board",
+                  label: heading,
+                  render: () => h("h2", heading),
+                },
+              ],
+            }),
+          ],
+        });
+        const { root, change, unmount } = await mountTable(kit, {
+          data: ROWS,
+          columns: COLUMNS,
+          ...declare("This week"),
+        });
+        expect(root.querySelector("h2")?.textContent).toBe("This week");
+        await change(declare("Next week"));
+        expect(root.querySelector("h2")?.textContent).toBe("Next week");
+        unmount();
       });
 
       it("draws the kit's cards at desktop width in cards mode", async () => {

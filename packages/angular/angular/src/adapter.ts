@@ -174,6 +174,7 @@ export {
   type ApprovalReviewChromeProps,
   type ApprovalReviewSlots,
 } from "./editing/approvalReviewChrome";
+export { type CustomEditorMoves } from "./editing/cellEditorOutlet";
 export {
   AdaptCellConflictNotice,
   AdaptEditableCellGate,
@@ -299,6 +300,11 @@ export {
   type GridFocusAnnouncement,
 } from "./focus/gridFocusAnnouncer";
 export { keepFocusNear } from "./focus/keepFocusNear";
+export {
+  type MenuDisclosure,
+  menuDisclosure,
+  type MenuElements,
+} from "./focus/menuDisclosure";
 export { AdaptMenuKeys, AdaptPanelFocus } from "./focus/panelFocus";
 export { selectionStatsOf } from "./focus/selectionStats";
 export {
@@ -336,7 +342,13 @@ export {
   injectGrouping,
   type TableGrouping,
 } from "./grouping/tableGrouping";
+export { injectDrawn, injectHydrated } from "./hooks/drawn";
 export { AdaptIcon } from "./icon";
+export {
+  closeWithTable,
+  type OverlayList,
+  whenTakenAway,
+} from "./layout/closeWithTable";
 export {
   AdaptDataTableShell,
   type BodyCellView,
@@ -479,8 +491,11 @@ export {
   windowGroupedEntries,
 } from "@adapttable/core";
 export {
+  eventOrigin,
   FLOATING_MENU_STYLE,
   floatMenu,
+  placeBeside,
+  type PlaceBesideOptions,
   type PlaceFloatingMenu,
   placeMenuAtPoint,
 } from "@adapttable/core/binding";
@@ -831,4 +846,8 @@ export {
 export { featureStateKey, slotRender } from "@adapttable/core/binding";
 
 /* ── The pager kits draw, fed by the table or by injectPagination ── */
-export { paginationSlots, resolveTableLabels } from "@adapttable/core/binding";
+export {
+  pagesInAll,
+  paginationSlots,
+  resolveTableLabels,
+} from "@adapttable/core/binding";

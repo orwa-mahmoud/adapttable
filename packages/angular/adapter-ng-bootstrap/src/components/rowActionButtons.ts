@@ -1,7 +1,7 @@
 /**
  * One row's actions: a strip of buttons, or a menu behind a "more" button.
  */
-import type { RowAction } from "@adapttable/angular";
+import { injectElementId, type RowAction } from "@adapttable/angular";
 import {
   AdaptActionIcon,
   AdaptRowActionsHost,
@@ -25,8 +25,6 @@ import {
 
 import { bootstrapPopperOptions } from "./bootstrapPositioning";
 import { DANGER_BUTTON_STYLE, DANGER_ITEM_STYLE } from "./dangerStyle";
-
-let nextRowActionsId = 0;
 
 /**
  * One row's actions: a strip of buttons, or a menu behind a "more" button.
@@ -52,7 +50,7 @@ let nextRowActionsId = 0;
 export class AdaptRowActions<TRow> extends AdaptRowActionsHost<TRow> {
   protected readonly dangerItem = DANGER_ITEM_STYLE;
   protected readonly dangerButton = DANGER_BUTTON_STYLE;
-  protected readonly menuId = `adapt-ng-bootstrap-row-actions-${nextRowActionsId++}`;
+  protected readonly menuId = injectElementId("adapt-ng-bootstrap-row-actions");
   protected readonly popperOptions = bootstrapPopperOptions;
 
   private readonly menu = viewChild(NgbDropdown);

@@ -1,5 +1,6 @@
 import {
   type FeatureStateKey,
+  focusedElement,
   handleSidePanelBodyKey,
   handleSidePanelTabKey,
   type SidePanelModel,
@@ -78,8 +79,9 @@ export const SidePanelChrome = /*#__PURE__*/ defineComponent(
     let disposed = false;
     watch(
       [
+        // Not the host's callback: one written where the table is drawn is a
+        // new function for every tab opened. The focus follows an open tab.
         () => active.value,
-        () => props.model.onOpenChange,
         () => props.model.open === null,
         () => props.model.side,
         () => props.presentation,
@@ -224,10 +226,13 @@ export const SidePanelChrome = /*#__PURE__*/ defineComponent(
               !disposed &&
               active.value &&
               focusGeneration === ownedFocus &&
+              // It opened, or the app the reader asked refused it.
+              (props.model.open === target.key ||
+                props.model.onOpenChange === source.onOpenChange) &&
               ownsRenderers() &&
               root?.isConnected &&
               origin?.isConnected &&
-              origin.ownerDocument.activeElement === origin
+              focusedElement(origin.ownerDocument) === origin
             )
               focusPanelTab(root, target.id);
           });

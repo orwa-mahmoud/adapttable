@@ -62,6 +62,33 @@ describe("createQueryEmitter", () => {
     abortFirst();
   });
 
+  it("absorbs the rejection of a request it cancelled, and no other", async () => {
+    const unhandled: unknown[] = [];
+    const own = process.listeners("unhandledRejection");
+    process.removeAllListeners("unhandledRejection");
+    process.on("unhandledRejection", (reason) => unhandled.push(reason));
+    try {
+      const emitter = createQueryEmitter();
+      const failed = new Error("The server said no");
+      emitter.emit(
+        (_query, { signal }) =>
+          new Promise((_resolve, reject) => {
+            signal.addEventListener("abort", () => {
+              reject(new DOMException("Cancelled", "AbortError"));
+            });
+          }),
+        baseQuery,
+        "a"
+      );
+      emitter.emit(() => Promise.reject(failed), baseQuery, "b");
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(unhandled).toEqual([failed]);
+    } finally {
+      process.removeAllListeners("unhandledRejection");
+      for (const listener of own) process.on("unhandledRejection", listener);
+    }
+  });
+
   it("sends only a key it has not seen, and records keys even without a listener", () => {
     const listener = vi.fn();
     const emitter = createQueryEmitter("mount");
@@ -110,4 +137,42 @@ describe("createFilterOptionsLoader", () => {
     expect(later).toHaveBeenCalledTimes(1);
     expect(onLoaded).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    ["before", true],
+    ["after", false],
+  ] as const)(
+    "hands a list to the next listener, settled %s it came",
+    async (_, settledFirst) => {
+      let answer = (_options: { value: string; label: string }[]): void =>
+        undefined;
+      const options = vi.fn(
+        () =>
+          new Promise<{ value: string; label: string }[]>((done) => {
+            answer = done;
+          })
+      );
+      const defs = [{ key: "who", type: "select", options }] as never[];
+      const loader = createFilterOptionsLoader();
+      const first = vi.fn();
+      const second = vi.fn();
+      const list = [{ value: "a", label: "A" }];
+      // The filters change while the list is on its way.
+      const release = loader.load(defs, first);
+      release();
+      if (settledFirst) {
+        answer(list);
+        await Promise.resolve();
+      }
+      loader.load(defs, second);
+      release();
+      if (!settledFirst) {
+        answer(list);
+        await Promise.resolve();
+      }
+      expect(options).toHaveBeenCalledTimes(1);
+      expect(first).not.toHaveBeenCalled();
+      expect(second.mock.calls).toEqual([["who", list]]);
+    }
+  );
 });

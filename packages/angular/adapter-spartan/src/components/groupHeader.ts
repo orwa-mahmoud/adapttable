@@ -105,7 +105,7 @@ export class AdaptGroupMore {
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection; as selection) {
+          @if (view.selectState() && p.selection; as selection) {
             <brn-checkbox
               [adaptHlmCheckbox]="selectionAttrs()"
               data-adapttable-part="group-select"
@@ -210,7 +210,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection; as selection) {
+          @if (view.selectState() && p.selection; as selection) {
             <label class="adapt-fingertip"
               ><brn-checkbox
                 [adaptHlmCheckbox]="selectionAttrs()"

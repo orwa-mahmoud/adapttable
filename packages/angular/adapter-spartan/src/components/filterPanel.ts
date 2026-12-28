@@ -29,6 +29,7 @@ import {
 } from "@spartan-ng/brain/dialog";
 
 import { HlmButton } from "../helm/controls";
+import { provideTableDialogs } from "../helm/tableOverlays";
 import { AdaptWidgetFilterForm } from "./autoFilterForm";
 import { TREE_SLOTS } from "./filterTreeBuilder";
 
@@ -82,6 +83,7 @@ export class AdaptFiltersForm {
 @Component({
   selector: "adapt-filter-drawer",
   providers: [
+    provideTableDialogs(),
     provideBrnDialogDefaultOptions({
       backdropClass: "at-spartan-filter-backdrop",
     }),

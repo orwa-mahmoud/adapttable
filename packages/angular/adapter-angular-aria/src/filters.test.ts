@@ -457,6 +457,27 @@ describe("the Angular Aria Angular filters", () => {
     expect(ids()).toEqual(["1", "2", "3"]);
   });
 
+  it.each(["Enter", " ", "ArrowDown", "Home"])(
+    "leaves %j to what stands in the Advanced section",
+    async (key) => {
+      const { part, settle, openFilters } = await mount();
+      await openFilters();
+      const summary = part("filter-tree-summary")!;
+      summary.click();
+      await settle();
+      const button = part("filter-tree-actions")!.querySelector("button")!;
+      const press = new KeyboardEvent("keydown", {
+        key,
+        bubbles: true,
+        cancelable: true,
+      });
+      button.dispatchEvent(press);
+      await settle();
+      expect(press.defaultPrevented).toBe(false);
+      expect(summary.getAttribute("aria-expanded")).toBe("true");
+    }
+  );
+
   it("opens a drawer with a backdrop in drawer mode, and traps focus in it", async () => {
     const { part, openFilters, settle } = await mount(
       [filters(DEFS)],

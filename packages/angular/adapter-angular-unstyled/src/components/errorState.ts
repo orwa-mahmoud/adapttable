@@ -16,7 +16,9 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
     <div role="alert" data-adapttable-part="error">
       <strong>{{ labels().errorTitle }}</strong>
       <p>{{ labels().errorMessage }}</p>
-      <small>{{ error().message }}</small>
+      <p>
+        <small>{{ error().message }}</small>
+      </p>
       @if (retry(); as retry) {
         <button
           type="button"

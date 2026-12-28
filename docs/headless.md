@@ -181,7 +181,8 @@ export function usePeopleSource() {
         setRows(body.items);
         setTotal(body.total);
       } finally {
-        setLoading(false);
+        // A newer request took over: it is still loading.
+        if (!signal.aborted) setLoading(false);
       }
     },
   });

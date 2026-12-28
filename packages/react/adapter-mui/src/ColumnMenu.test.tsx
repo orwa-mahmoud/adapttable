@@ -1,6 +1,12 @@
 import type { ColumnDef } from "@adapttable/react";
 import { type UseColumnLayoutResult } from "@adapttable/react/adapter";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { columnMenu } from "./column-menu";
@@ -437,5 +443,75 @@ describe("column menu feature (mui)", () => {
       document.querySelector('[data-adapttable-part="column-menu-choice"]')
     ).toBeInTheDocument();
     expect(screen.getByText("Reset columns")).toBeInTheDocument();
+  });
+});
+
+describe("the open menu's place", () => {
+  it("is above its button when there is no room below", () => {
+    render(
+      <DataTable
+        data={[{ id: "1" }]}
+        columns={cols}
+        rowKey={(row: Row) => row.id}
+        features={[columnMenu()]}
+      />
+    );
+    const button = screen.getByRole("button", { name: "Columns" });
+    const { innerHeight } = window;
+    vi.spyOn(button, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(100, innerHeight - 40, 90, 30)
+    );
+    fireEvent.click(button);
+    const paper = screen
+      .getByRole("dialog", { name: "Columns" })
+      .closest<HTMLElement>(".MuiPopover-paper");
+    expect(paper?.style.top).toBe(`${innerHeight - 40}px`);
+  });
+
+  it("is found again when its content changes height", () => {
+    const observers: { run: () => void; stopped: boolean }[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        private readonly own;
+        constructor(run: () => void) {
+          this.own = { run, stopped: false };
+          observers.push(this.own);
+        }
+        observe() {
+          /* The test reports the change itself. */
+        }
+        unobserve() {
+          /* Not used. */
+        }
+        disconnect() {
+          this.own.stopped = true;
+        }
+      }
+    );
+    try {
+      const { unmount } = render(
+        <DataTable
+          data={[{ id: "1" }]}
+          columns={cols}
+          rowKey={(row: Row) => row.id}
+          features={[columnMenu()]}
+        />
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Columns" }));
+      const paper = screen
+        .getByRole("dialog", { name: "Columns" })
+        .closest<HTMLElement>(".MuiPopover-paper");
+      expect(paper).not.toBeNull();
+      if (paper) paper.style.top = "999px";
+      act(() => {
+        for (const { run, stopped } of observers) if (!stopped) run();
+      });
+      expect(paper?.style.top).not.toBe("999px");
+      unmount();
+      expect(observers.every(({ stopped }) => stopped)).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

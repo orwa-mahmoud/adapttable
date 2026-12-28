@@ -5,7 +5,7 @@
  * closes. The kit draws the frame, each tab and the close control. The
  * header, the strip and the body stay here so every kit shares them.
  */
-import { ADAPTTABLE_VIEW_BODY } from "@adapttable/angular";
+import { ADAPTTABLE_VIEW_BODY, injectElementId } from "@adapttable/angular";
 import type { SidePanelPanel } from "@adapttable/angular/features";
 import { type TableLabels } from "@adapttable/core";
 import {
@@ -118,7 +118,8 @@ export interface SidePanelCloseSlotProps {
             [ngTemplateOutletContext]="custom.context"
           />
         </div>
-      } @else {
+      }
+      @if (!viewBody() || viewBody()?.failed) {
         <ng-container [ngTemplateOutlet]="projected" />
       }
     </ng-template>
@@ -228,13 +229,15 @@ export class AdaptSidePanelChrome {
   readonly side = input<SidePanelSide | undefined>("end");
   /** Labels; gaps fall back to English. */
   readonly labels = input<TableLabels | undefined>(undefined);
-  /** A unique id root, so two tables on a page do not collide. */
+  /** The id root. Each panel has one of its own, so two do not collide. */
   readonly idPrefix = input<string | undefined>(undefined);
   /** A kit's own class for the frame. */
   readonly className = input<string | undefined>(undefined);
   /** The kit's frame, tabs and close control. */
   readonly slots = input.required<SidePanelSlots>();
 
+  private readonly ownPrefix = injectElementId(DEFAULT_SIDE_PANEL_ID_PREFIX);
+  private readonly prefix = computed(() => this.idPrefix() ?? this.ownPrefix);
   private readonly headerTpl = viewChild<TemplateRef<unknown>>("header");
   private readonly bodyTpl = viewChild<TemplateRef<unknown>>("body");
 
@@ -246,7 +249,7 @@ export class AdaptSidePanelChrome {
         label: panel.label ?? panel.key,
       })),
       openPanel: this.openPanel(),
-      idPrefix: this.idPrefix(),
+      idPrefix: this.prefix(),
       labels: this.labels(),
     })
   );
@@ -342,8 +345,7 @@ export class AdaptSidePanelChrome {
       },
     });
     if (key === undefined) return;
-    const prefix = this.idPrefix() ?? DEFAULT_SIDE_PANEL_ID_PREFIX;
-    const id = CSS.escape(sidePanelTabId(prefix, key));
+    const id = CSS.escape(sidePanelTabId(this.prefix(), key));
     const current = event.currentTarget;
     if (!(current instanceof Element)) return;
     current

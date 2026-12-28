@@ -10,6 +10,7 @@
  */
 import type { FeatureHostState } from "../features/currentHost";
 import { isComposingKey } from "../utils/composingKey";
+import { focusedElement } from "../utils/focusedElement";
 import type { BatchEditingState } from "./batchEditing";
 import {
   type CellEditCommit,
@@ -574,19 +575,15 @@ export function editableCellController<TRow>(options: {
   const sendToHost = (resolved: {
     row: TRow;
     column: EditableColumnLike<TRow>;
-    value: unknown;
+    sent: unknown;
   }) => {
-    const result = onCellEdit(
-      resolved.row,
-      resolved.column.key,
-      resolved.value
-    );
+    const result = onCellEdit(resolved.row, resolved.column.key, resolved.sent);
     const columnKey = resolved.column.key;
     observeEdit(editing.lifecycle?.onEditCommit, {
       row: resolved.row,
       rowId,
       columnKey,
-      value: resolved.value,
+      value: resolved.sent,
       previousValue: readEditableCellValue(resolved.row, resolved.column),
       unit: "cell",
     });
@@ -594,7 +591,7 @@ export function editableCellController<TRow>(options: {
       rowId,
       columnKey,
       previous: resolved.row,
-      attempted: resolved.value,
+      attempted: resolved.sent,
       previousValue: readEditableCellValue(resolved.row, resolved.column),
       result,
     });
@@ -783,7 +780,7 @@ export function focusEditorOnMount(node: { focus: () => void } | null): void {
   const element = editorRefElement(node);
   if (element) {
     const root = element.closest('[data-adapttable-part="root"]');
-    const active = element.ownerDocument.activeElement;
+    const active = focusedElement(element.ownerDocument);
     // Remounting a row must not take focus from an explicit layout chooser.
     if (
       root &&

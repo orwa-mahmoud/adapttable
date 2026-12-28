@@ -1,5 +1,5 @@
 /** Shared CDK disclosure primitive owned by this neutral adapter. */
-import { isComposingKey } from "@adapttable/angular/adapter";
+import { eventOrigin, isComposingKey } from "@adapttable/angular/adapter";
 import { BidiModule } from "@angular/cdk/bidi";
 import {
   CdkConnectedOverlay,
@@ -56,6 +56,7 @@ export interface CdkPopoverTriggerContext {
         cdkConnectedOverlayPanelClass="adapt-cdk-overlay"
         (overlayOutsideClick)="outside($event)"
         (overlayKeydown)="keydown($event)"
+        (detach)="close()"
       >
         <div class="adapt-cdk-surface" [dir]="dir()">
           <ng-container [ngTemplateOutlet]="content()" />
@@ -115,10 +116,8 @@ export class AdaptCdkPopover {
       ?.focus();
   }
   protected outside(event: MouseEvent): void {
-    if (
-      event.target instanceof Node &&
-      this.anchor().nativeElement.contains(event.target)
-    )
+    const target = eventOrigin(event);
+    if (target instanceof Node && this.anchor().nativeElement.contains(target))
       return;
     this.close();
   }

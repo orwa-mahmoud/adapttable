@@ -14,7 +14,6 @@ import {
   updateRow,
 } from "@adapttable/core";
 import { type Direction, getDirection } from "@adapttable/i18n";
-import { getLabels } from "@adapttable/i18n/catalog";
 
 import {
   allocationCount,
@@ -43,6 +42,7 @@ import {
   timelineDays,
   utilization,
 } from "../people";
+import { getLabels } from "./demoLabels";
 
 /** How a page presents its tables: language, direction and labels. */
 export interface ShowcasePresentation {
@@ -277,7 +277,7 @@ export function peopleColumns(
         })),
       },
       editValue: (row) => personStatus(row),
-      width: 125,
+      width: 150,
       mobileLabel: s.status,
     },
     {
@@ -319,7 +319,7 @@ export function peopleColumns(
       editor: "number",
       editValue: (row) => String(budget(row)),
       parseValue: (draft) => Number(draft),
-      width: 125,
+      width: 150,
       mobileLabel: s.budget,
     },
     {
@@ -354,6 +354,23 @@ export type ContactColumn = Pick<
 >;
 
 /**
+ * The role alone in a column, in the language the cells read.
+ *
+ * @param dataLocale - The language of the cell data.
+ * @returns The Role column.
+ */
+export function roleColumn(dataLocale: "ar" | "en"): ContactColumn {
+  const s = strings(dataLocale);
+  return {
+    key: "role",
+    header: s.role,
+    accessor: (row) => personRole(row, dataLocale),
+    width: 110,
+    mobileLabel: s.role,
+  };
+}
+
+/**
  * The Contact group's two compact columns: the name and the role, in the
  * language the cells read.
  *
@@ -372,13 +389,7 @@ function contactColumns(dataLocale: "ar" | "en"): ContactColumn[] {
       width: 140,
       mobileLabel: s.name,
     },
-    {
-      key: "role",
-      header: s.role,
-      accessor: (row) => personRole(row, dataLocale),
-      width: 110,
-      mobileLabel: s.role,
-    },
+    roleColumn(dataLocale),
   ];
 }
 

@@ -73,6 +73,32 @@ function mount() {
   return { props, visible, root, select, app, dispose, find, key };
 }
 describe("native examples disclosure", () => {
+  it("says it is open or closed when the browser opens or closes it", async () => {
+    const host = mount();
+    const disclosure = host.find<HTMLDetailsElement>("details");
+    const toggled = async (open: boolean) => {
+      disclosure.open = open;
+      disclosure.dispatchEvent(new Event("toggle"));
+      await settle();
+    };
+    await toggled(true);
+    expect(host.find("summary").getAttribute("aria-expanded")).toBe("true");
+    await toggled(false);
+    expect(host.find("summary").getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("stays closed while disabled, also when the browser opens it", async () => {
+    const host = mount();
+    host.props.value = { ...host.props.value, disabled: true };
+    await settle();
+    const disclosure = host.find<HTMLDetailsElement>("details");
+    disclosure.open = true;
+    disclosure.dispatchEvent(new Event("toggle"));
+    await settle();
+    expect(disclosure.open).toBe(false);
+    expect(host.find("summary").getAttribute("aria-expanded")).toBe("false");
+  });
+
   it("renders real descriptions and a scrollable command list, with keyboard navigation, selection and focus return", async () => {
     const host = mount();
     await settle();

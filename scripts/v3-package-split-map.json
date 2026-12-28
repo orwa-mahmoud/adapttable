@@ -13627,6 +13627,22 @@
       "behavior": ""
     },
     {
+      "export": "branchSelection",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "BranchSelection",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "buildBodyCells",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -22507,6 +22523,14 @@
       "behavior": ""
     },
     {
+      "export": "keepPagerFocus",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "KEYED_WINDOW",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -23411,6 +23435,14 @@
       "behavior": ""
     },
     {
+      "export": "pagesInAll",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "PaginatedResponse",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -24196,6 +24228,22 @@
     },
     {
       "export": "PivotZoneProps",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "placeBeside",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "PlaceBesideOptions",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
       "class": "neutral-model",
@@ -27043,6 +27091,14 @@
       "behavior": ""
     },
     {
+      "export": "servedCapabilities",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "ServerEnginePhase",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -29340,6 +29396,14 @@
     },
     {
       "export": "WindowDefaultInput",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "WindowedColumn",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
       "class": "neutral-model",
@@ -39260,6 +39324,14 @@
     },
     {
       "export": "WindowableBody",
+      "currentImport": "@adapttable/core/window",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/window",
+      "behavior": ""
+    },
+    {
+      "export": "WindowedColumn",
       "currentImport": "@adapttable/core/window",
       "kind": "type",
       "class": "neutral-model",
@@ -57622,7 +57694,7 @@
       "export": "UseCommandPaletteOptions",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
-      "class": "neutral-operation",
+      "class": "react-chrome",
       "proposedImport": "@adapttable/react/adapter",
       "behavior": ""
     },
@@ -57950,7 +58022,7 @@
       "export": "UseShortcutsOptions",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
-      "class": "neutral-operation",
+      "class": "react-chrome",
       "proposedImport": "@adapttable/react/adapter",
       "behavior": ""
     },

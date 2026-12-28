@@ -249,7 +249,6 @@ export const NaiveFilterSurface = defineComponent(
           NDrawer,
           {
             ...attrs,
-            class: [attrs.class, classes.filtersDrawer],
             show: open,
             to: props.container ?? undefined,
             placement: props.dir === "rtl" ? "left" : "right",

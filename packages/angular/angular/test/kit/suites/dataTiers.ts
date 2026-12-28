@@ -11,6 +11,7 @@ import {
   type TableQueryHandler,
   type TableSource,
 } from "@adapttable/angular";
+import { resetDevWarnings } from "@adapttable/core/binding";
 import {
   collectConformanceTests,
   type ConformanceTest,
@@ -80,6 +81,9 @@ export function dataTiersTests(
       };
     }
 
+    @Component({ template: `<button type="button">Open</button>` })
+    class LinkCell {}
+
     @Component({
       imports: [AdaptDataTable],
       template: `
@@ -100,6 +104,60 @@ export function dataTiersTests(
       });
       readonly columns = COLUMNS;
       readonly rowKey = (row: City) => row.id;
+    }
+
+    /** A server that sends its two pages one press of Load more at a time. */
+    @Component({
+      imports: [AdaptDataTable],
+      template: `
+        <adapt-data-table
+          [source]="source"
+          [columns]="columns"
+          [rowKey]="rowKey"
+          [forceMobile]="false"
+        />
+      `,
+    })
+    class LoadMoreHost {
+      readonly loading = signal(false);
+      readonly loaded = signal(2);
+      readonly source: Signal<TableSource<City>> = injectQuerySource<City>({
+        urlSync: false,
+        defaults: { limit: 2 },
+        paginationMode: "infinite",
+        query: () => ({
+          data: computed(() => ({
+            pages: [
+              {
+                rows: CITIES.slice(0, this.loaded()),
+                total: 5,
+                page: 1,
+                limit: 2,
+              },
+            ],
+            pageParams: [1],
+          })),
+          isLoading: signal(false),
+          isFetching: this.loading,
+          isFetchingNextPage: this.loading,
+          hasNextPage: computed(() => this.loaded() < 5),
+          error: signal(null),
+          fetchNextPage: () => {
+            this.loading.set(true);
+          },
+          refetch: () => undefined,
+        }),
+      });
+      readonly columns: ColumnDef<City>[] = [
+        ...COLUMNS,
+        { key: "id", cell: LinkCell },
+      ];
+      readonly rowKey = (row: City) => row.id;
+      /** The server answers with everything up to a row. */
+      answer(upTo: number): void {
+        this.loaded.set(upTo);
+        this.loading.set(false);
+      }
     }
 
     /**
@@ -246,21 +304,60 @@ export function dataTiersTests(
       readonly rowKey = (row: City) => row.id;
       readonly rows = signal<readonly City[]>([]);
       readonly nextCursor = signal<string | null>(null);
+      readonly total = signal(0);
       readonly sent: (string | undefined)[] = [];
       readonly source = injectServerData<City>({
         rows: this.rows,
-        total: 0,
+        total: this.total,
         nextCursor: this.nextCursor,
         supports: { cursor: true },
         paginationMode: "paged",
         forceMobile: false,
         urlSync: false,
+        defaults: { limit: 5 },
         onQueryChange: async ({ cursor }) => {
           this.sent.push(cursor);
           await Promise.resolve();
           this.rows.set(cursor === "t2" ? [CITIES[1]!] : [CITIES[0]!]);
           this.nextCursor.set(cursor === "t2" ? null : "t2");
         },
+      });
+    }
+
+    /** A server table told its page size on the table, not on the source. */
+    @Component({
+      imports: [AdaptDataTable],
+      template: `
+        <adapt-data-table
+          [source]="source"
+          [columns]="columns"
+          [rowKey]="rowKey"
+          [forceMobile]="false"
+          [defaults]="defaults()"
+          [features]="features"
+        />
+      `,
+    })
+    class ServerDefaultsHost {
+      readonly defaults = signal<{ limit: number } | undefined>(undefined);
+      readonly columns: ColumnDef<City>[] = [
+        {
+          key: "name",
+          filter: { type: "select", options: "auto" },
+          accessor: (row) => row.name,
+        },
+        { key: "id", filter: { type: "checklist", options: "auto" } },
+      ];
+      readonly rowKey = (row: City) => row.id;
+      readonly features = [filters()];
+      readonly source = injectServerData<City>({
+        rows: signal(CITIES),
+        total: CITIES.length,
+        facets: { id: [{ value: "1", label: "1", count: 1 }] },
+        urlSync: false,
+        forceMobile: false,
+        paginationMode: "paged",
+        onQueryChange: () => undefined,
       });
     }
 
@@ -283,6 +380,71 @@ export function dataTiersTests(
     });
 
     describe(`the ${kit.name} Angular table's data tiers`, () => {
+      it("keeps the focus on Load more while rows load, then on the rows", async () => {
+        const fixture = TestBed.createComponent(LoadMoreHost);
+        document.body.append(fixture.nativeElement as HTMLElement);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        const host = fixture.componentInstance;
+        const more = () => part("load-more-button") as HTMLButtonElement;
+        const load = async (upTo: number) => {
+          more().focus();
+          more().click();
+          await fixture.whenStable();
+          expect(more().disabled).toBe(true);
+          // What a browser does to a button that is disabled.
+          const elsewhere = document.createElement("button");
+          document.body.append(elsewhere);
+          elsewhere.focus();
+          elsewhere.remove();
+          expect(document.activeElement).toBe(document.body);
+          host.answer(upTo);
+          await fixture.whenStable();
+        };
+        await load(4);
+        expect(names()).toHaveLength(4);
+        expect(document.activeElement).toBe(more());
+        await load(5);
+        expect(more()).toBeNull();
+        expect(
+          part("row")!.parentElement!.lastElementChild!.contains(
+            document.activeElement
+          )
+        ).toBe(true);
+      });
+
+      it("says where a server table's defaults go", async () => {
+        resetDevWarnings();
+        const warn = vi
+          .spyOn(console, "warn")
+          .mockImplementation(() => undefined);
+        const told = () =>
+          warn.mock.calls.filter(([text]) =>
+            String(text).includes(
+              "Pass `defaults` to the call that makes the source"
+            )
+          );
+        const { host, settle } = await mount(ServerDefaultsHost);
+        expect(told()).toHaveLength(0);
+        host.defaults.set({ limit: 2 });
+        await settle();
+        expect(told()).toHaveLength(1);
+        expect(told()[0]![0]).toContain("limit");
+      });
+
+      it("says that a server table cannot derive a filter's choices", async () => {
+        resetDevWarnings();
+        const warn = vi
+          .spyOn(console, "warn")
+          .mockImplementation(() => undefined);
+        await mount(ServerDefaultsHost);
+        const said = warn.mock.calls.flat().join(" ");
+        const uses = 'uses options: "auto" on a tier with no full dataset';
+        expect(said).toContain(`filter "name" ${uses}`);
+        // The server counted this one's choices.
+        expect(said).not.toContain(`filter "id" ${uses}`);
+      });
+
       it("pages a cursor source that has no count", async () => {
         const { host, settle } = await mount(CursorHost);
         const shows = (name: string) =>
@@ -297,6 +459,27 @@ export function dataTiersTests(
         expect(host.sent).toEqual([undefined, "t2"]);
         part("page-prev")!.click();
         await shows("City 1");
+      });
+
+      it("offers the pages a cursor can open, and names them all", async () => {
+        const { settle } = await mount(CursorHost, (host) => {
+          host.total.set(137);
+        });
+        await vi.waitFor(() => {
+          expect(names()).toEqual(["City 1"]);
+        });
+        await settle();
+        const text = () =>
+          part("footer")!.textContent.replaceAll(/\s+/g, " ").trim();
+        expect(text()).toContain("Page 1 of 28");
+        expect(text()).toMatch(/1\D+5 of 137/);
+        const pages = () =>
+          [
+            ...part("footer")!.querySelectorAll(
+              '[data-adapttable-part="page-number"]'
+            ),
+          ].map((page) => page.textContent.trim());
+        expect(pages()).toEqual(["1", "2"]);
       });
 
       it("renders a prebuilt source it is handed", async () => {

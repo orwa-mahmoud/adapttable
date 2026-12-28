@@ -521,6 +521,22 @@ export function createRowReorderController<TRow>(
     }
   };
 
+  /**
+   * End a move whose row left the table while it was held. A binding may
+   * configure while it renders, so the answer waits until it is done.
+   */
+  let checking = false;
+  const releaseMissing = (): void => {
+    if (checking || snapshot.lifted === null) return;
+    checking = true;
+    queueMicrotask(() => {
+      checking = false;
+      const { lifted } = snapshot;
+      if (lifted === null || !live() || isLocked()) return;
+      if (placeOf(lifted.rowId, lifted.from) === undefined) cancel();
+    });
+  };
+
   /** The side of a row the pointer is on, for a row held from `from`. */
   const sideOf = (
     clientY: number,
@@ -715,8 +731,12 @@ export function createRowReorderController<TRow>(
     },
     configure(next) {
       const changedSession = !Object.is(options.session, next.session);
+      // Turning it off ends what is in progress. While it stays off there is
+      // nothing to end, and a binding configures it on every render.
+      const turnedOff = options.enabled && !next.enabled;
       options = next;
-      if (changedSession || !next.enabled) invalidate();
+      if (changedSession || turnedOff) invalidate();
+      releaseMissing();
     },
     connect() {
       mounted = true;

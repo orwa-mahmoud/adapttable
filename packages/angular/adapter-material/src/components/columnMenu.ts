@@ -65,6 +65,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
       <button
         mat-icon-button
         type="button"
+        data-adapttable-part="column-menu-grip"
         class="adapt-material-column-menu-grip"
         [attr.aria-disabled]="r.canMove ? null : 'true'"
         [adaptAttrs]="
@@ -83,6 +84,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
       <button
         mat-button
         type="button"
+        data-adapttable-part="column-menu-visibility"
         class="adapt-material-column-menu-visibility"
         [attr.data-active]="r.hidden ? null : ''"
         [attr.aria-label]="
@@ -94,6 +96,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         <svg [adaptIcon]="r.hidden ? eyeOff : eyeOn"></svg>
       </button>
       <span
+        data-adapttable-part="column-menu-label"
         class="adapt-material-column-menu-label"
         [attr.data-hidden]="r.hidden ? '' : null"
         >{{ r.name }}</span
@@ -101,6 +104,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
       <button
         mat-button
         type="button"
+        data-adapttable-part="column-menu-pin"
         class="adapt-material-column-menu-pin"
         [attr.data-active]="r.pinned !== undefined ? '' : null"
         [attr.aria-label]="pinLabel(r, p) + ': ' + r.name"
@@ -238,6 +242,7 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
       <button
         mat-button
         type="button"
+        data-adapttable-part="column-menu-visibility"
         class="adapt-material-column-menu-visibility"
         [attr.data-active]="hidden ? null : ''"
         [attr.aria-label]="(hidden ? showLabel() : hideLabel()) + ': ' + name()"
@@ -246,6 +251,7 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
         <svg [adaptIcon]="hidden ? eyeOff : eyeOn"></svg>
       </button>
       <span
+        data-adapttable-part="column-menu-label"
         class="adapt-material-column-menu-label"
         [attr.data-hidden]="hidden ? '' : null"
         >{{ name() }}</span
@@ -253,6 +259,7 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
       <button
         mat-button
         type="button"
+        data-adapttable-part="column-menu-pin"
         class="adapt-material-column-menu-pin"
         [attr.data-active]="pinned ? '' : null"
         [attr.aria-label]="(pinned ? unpinLabel() : pinLabel()) + ': ' + name()"
@@ -308,15 +315,18 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
             role="dialog"
             #panel
             adaptPanelFocus
+            data-adapttable-part="column-menu-panel"
             class="adapt-material-column-menu-panel"
             [attr.aria-label]="p.labels.columns"
             [attr.dir]="p.dir ?? null"
             [style]="panelStyle"
           >
             <div class="adapt-material-column-menu-header">
-              <span class="adapt-material-column-menu-title">{{
-                p.labels.columns
-              }}</span>
+              <span
+                data-adapttable-part="column-menu-title"
+                class="adapt-material-column-menu-title"
+                >{{ p.labels.columns }}</span
+              >
             </div>
             <mat-form-field appearance="outline" subscriptSizing="dynamic"
               ><input
@@ -359,6 +369,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
             }
             @if (p.hasRowReorder || p.hasRowActions) {
               <mat-divider
+                data-adapttable-part="column-menu-separator"
                 class="adapt-material-column-menu-separator"
                 style="margin-block: 8px"
               />
@@ -390,6 +401,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
             <button
               mat-button
               type="button"
+              data-adapttable-part="column-menu-auto-size"
               class="adapt-material-column-menu-auto-size"
               (click)="p.onAutoSize()"
             >
@@ -398,6 +410,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
             <button
               mat-button
               type="button"
+              data-adapttable-part="column-menu-reset"
               class="adapt-material-column-menu-reset"
               (click)="p.layout.reset()"
             >

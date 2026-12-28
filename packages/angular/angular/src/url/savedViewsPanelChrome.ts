@@ -37,7 +37,7 @@ import {
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
-import { keepFocusNear } from "../focus/keepFocusNear";
+import { keepFocusNear, keepFocusOnMoved } from "../focus/focusNear";
 
 const SAVED_VIEW_GROUPS = [SAVED_VIEW_LABELS] as const;
 
@@ -332,7 +332,10 @@ export class AdaptSavedViewsPanelChrome {
 
   /** The line that says a change to the views was not kept. */
   protected readonly errorProps = computed(() => {
-    const message = savedViewsErrorText(this.error(), this.resolved());
+    const labels = this.resolved();
+    const message = this.renameState().taken
+      ? labels.viewNameTaken
+      : savedViewsErrorText(this.error(), labels);
     return message === undefined ? undefined : { message };
   });
 
@@ -368,7 +371,7 @@ export class AdaptSavedViewsPanelChrome {
     this.keepFocus();
     this.rename.commit((from, to) => {
       this.onRename()(from, to);
-    });
+    }, this.views());
   }
 
   /** Close the field without renaming. */
@@ -427,6 +430,12 @@ export class AdaptSavedViewsPanelChrome {
           this.rename.begin(view.name);
         },
         onMove: (delta) => {
+          keepFocusOnMoved(
+            "saved-view-row",
+            "saved-views-panel",
+            delta,
+            this.injector
+          );
           this.onMove()(view.name, delta);
         },
         onSetDefault: () => {

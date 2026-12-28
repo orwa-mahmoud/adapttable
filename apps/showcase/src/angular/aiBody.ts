@@ -22,7 +22,6 @@ import type {
   BatchRowEdit,
   RowPinState,
 } from "@adapttable/core";
-import { getLabels } from "@adapttable/i18n/catalog";
 import { Component, computed, inject, signal } from "@angular/core";
 
 import {
@@ -65,6 +64,7 @@ import {
   withApprovalOverride,
 } from "../shared/aiDemo";
 import { demoTransport, UNSUPPORTED_REPLIES } from "../shared/aiScenario";
+import { getLabels } from "../shared/demoLabels";
 import { AiSalaryCell, AiTextCell } from "./aiCells";
 import { AiConnectDialog } from "./aiConnectDialog";
 import { AiContextInspector } from "./aiContextInspector";

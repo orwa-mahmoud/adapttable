@@ -16,6 +16,7 @@
  */
 
 import type { SortableValue } from "../contracts/columns";
+import { decimal } from "../utils/decimal";
 import type { FormulaNode } from "./parse";
 
 export type { SortableValue };
@@ -130,6 +131,7 @@ export function isFormulaError(value: FormulaValue): boolean {
 export function toFormulaValue(raw: unknown): FormulaValue {
   if (raw === null || raw === undefined || raw === "") return FORMULA_BLANK;
   if (typeof raw === "number") return realResult(raw);
+  if (typeof raw === "bigint") return realResult(Number(raw));
   if (typeof raw === "boolean") return formulaBoolean(raw);
   if (typeof raw === "string") return formulaText(raw);
   // A date is a number in a spreadsheet, and its time is the number it is.
@@ -204,13 +206,14 @@ function firstError(values: readonly FormulaValue[]): FormulaValue | undefined {
 }
 
 /**
- * Every number in a list, with non-numbers skipped rather than counted as 0 —
- * a spreadsheet skips a text cell in a SUM. Callers check {@link firstError}
+ * Every number in a list, with blanks and non-numbers skipped rather than
+ * counted as 0 — the mean of 10, 20 and an empty cell is 15. Callers check {@link firstError}
  * FIRST: an error is not a value to skip, it is one to propagate.
  */
 function numbersIn(values: readonly FormulaValue[]): number[] {
   const out: number[] = [];
   for (const value of values) {
+    if (value.kind === "blank") continue;
     const n = asNumber(value);
     if (n.kind === "number") out.push(n.value);
   }
@@ -229,9 +232,7 @@ function extreme(
 function mean(numbers: readonly number[]): FormulaValue {
   // Zero would be a number someone acts on; an error is one they check.
   if (numbers.length === 0) return formulaError(FORMULA_ERRORS.divideByZero);
-  return realResult(
-    numbers.reduce((total, n) => total + n, 0) / numbers.length
-  );
+  return computed(numbers.reduce((total, n) => total + n, 0) / numbers.length);
 }
 
 /**
@@ -286,6 +287,11 @@ function realResult(value: number): FormulaValue {
     : formulaError(FORMULA_ERRORS.value);
 }
 
+/** {@link realResult} of arithmetic, without its binary noise. */
+function computed(value: number): FormulaValue {
+  return realResult(decimal(value));
+}
+
 /** Raise one numeric value to another, propagating either operand's error. */
 function power(base: FormulaValue, exponent: FormulaValue): FormulaValue {
   const a = asNumber(base);
@@ -330,7 +336,7 @@ const FUNCTIONS: Record<
 > = {
   SUM: (args) =>
     firstError(args) ??
-    realResult(numbersIn(args).reduce((total, n) => total + n, 0)),
+    computed(numbersIn(args).reduce((total, n) => total + n, 0)),
   MIN: (args) => firstError(args) ?? extreme(numbersIn(args), Math.min),
   MAX: (args) => firstError(args) ?? extreme(numbersIn(args), Math.max),
   AVG: (args) => firstError(args) ?? mean(numbersIn(args)),
@@ -406,17 +412,17 @@ function compareResult(op: string, order: number): FormulaValue {
 function arithmetic(op: string, a: number, b: number): FormulaValue {
   switch (op) {
     case "+":
-      return realResult(a + b);
+      return computed(a + b);
     case "-":
-      return realResult(a - b);
+      return computed(a - b);
     case "*":
-      return realResult(a * b);
+      return computed(a * b);
     default:
       // Division. A zero divisor is the error a spreadsheet is famous for,
       // and returning Infinity instead would be a number nobody can act on.
       return b === 0
         ? formulaError(FORMULA_ERRORS.divideByZero)
-        : realResult(a / b);
+        : computed(a / b);
   }
 }
 

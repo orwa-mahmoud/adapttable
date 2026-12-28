@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { QueryFilterGroup } from "../contracts/query";
 import { defaultFilterRegistry } from "./filterBuiltins";
@@ -138,6 +138,26 @@ describe("evaluateFilterTree", () => {
         DEFS
       )
     ).toBe(true);
+  });
+
+  it("leaves out an operator the column's type does not have, and says so", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const row: Row = { name: "Ada", team: "core", budget: 5 };
+    const keeps = (op: string, value: unknown) =>
+      evaluateFilterTree(
+        { combinator: "and", conditions: [{ key: "team", op, value }] },
+        row,
+        DEFS
+      );
+    // Read as "eq", "is not web" would hide this row and keep web's.
+    expect(keeps("neq", "web")).toBe(true);
+    expect(keeps("notIn", ["web"])).toBe(true);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('the operator "neq" for "team"')
+    );
+    expect(keeps("eq", "web")).toBe(false);
+    expect(keeps("in", "core")).toBe(true);
+    warn.mockRestore();
   });
 
   it("ORs to false when no child matches", () => {

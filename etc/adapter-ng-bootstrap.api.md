@@ -223,6 +223,7 @@ export class AdaptColumnHeaderRename {
 
 // @public
 export class AdaptColumnMenu extends AdaptColumnMenuModel {
+    constructor();
     // (undocumented)
     protected readonly menuOpen: WritableSignal<boolean>;
     // (undocumented)
@@ -489,6 +490,8 @@ export class AdaptFilterPopover {
     // (undocumented)
     protected closed(): void;
     protected done(): void;
+    // (undocumented)
+    protected readonly popperOptions: (options: Partial<Options>) => Partial<Options>;
     readonly props: InputSignal<FilterOverlaySlotProps<TemplateRef<unknown>>>;
     // (undocumented)
     protected shown(): void;
@@ -635,6 +638,7 @@ export class AdaptNativeCellEditor {
     readonly props: InputSignal<LabeledEditableCellEditorCtrl>;
     // (undocumented)
     protected readonly readMultiDraft: typeof readMultiDraft;
+    protected readonly unlisted: Signal<boolean>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptNativeCellEditor, "adapt-native-cell-editor", never, {
         "props": {
@@ -653,6 +657,7 @@ export class AdaptPaginationFooter {
     readonly labels: InputSignal<TableLabels_2 | undefined>;
     // (undocumented)
     protected readonly nextIcon: Signal<IconDescriptor>;
+    protected readonly pagesInAll: Signal<number>;
     readonly pagination: InputSignal<PaginationControl>;
     protected readonly previousIcon: Signal<IconDescriptor>;
     // (undocumented)
@@ -769,6 +774,7 @@ export class AdaptRowActions<TRow> extends AdaptRowActionsHost<TRow> {
 
 // @internal
 export class AdaptSavedViewsMenu implements OnInit {
+    constructor();
     // (undocumented)
     protected apply(name: string): void;
     protected readonly errorText: Signal<string | undefined>;

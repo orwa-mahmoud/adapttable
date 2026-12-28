@@ -3,6 +3,7 @@ import { type AgentApprovalPending, type TableLabels } from "@adapttable/core";
 import {
   type AgentApprovalProps,
   approvalReview,
+  focusedElement,
 } from "@adapttable/core/binding";
 import {
   afterEveryRender,
@@ -142,7 +143,7 @@ export class AdaptAgentApprovalChrome {
       ) {
         return;
       }
-      const active = region.ownerDocument.activeElement;
+      const active = focusedElement(region.ownerDocument);
       if (active instanceof HTMLElement && !region.contains(active)) {
         this.opener = active;
       }
@@ -169,7 +170,7 @@ export class AdaptAgentApprovalChrome {
   private restoreFocus(): void {
     const opener = this.opener;
     if (!opener) return;
-    const active = opener.ownerDocument.activeElement;
+    const active = focusedElement(opener.ownerDocument);
     if (
       opener.isConnected &&
       (active === opener.ownerDocument.body ||

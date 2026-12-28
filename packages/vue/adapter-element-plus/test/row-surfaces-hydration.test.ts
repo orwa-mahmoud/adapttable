@@ -44,7 +44,7 @@ function app(mobile: boolean) {
 }
 describe("Element Plus row surface hydration", () => {
   for (const mobile of [false, true]) {
-    it(`adopts the native rows and reorders accepted pins only after activation, mobile=${mobile}`, async () => {
+    it(`adopts the native rows in the pinned order the server drew, mobile=${mobile}`, async () => {
       const context: SSRContext = {};
       const root = document.createElement("div");
       root.innerHTML = await renderToString(app(mobile), context);
@@ -52,7 +52,7 @@ describe("Element Plus row surface hydration", () => {
       document.body.append(root);
       const first = node<HTMLElement>(root, '[data-row-id="a"]');
       const pinned = node<HTMLElement>(root, '[data-row-id="b"]');
-      expect(root.querySelector("[data-row-id]")).toBe(first);
+      expect(root.querySelector("[data-row-id]")).toBe(pinned);
       const client = app(mobile);
       const warnings: string[] = [];
       client.config.warnHandler = (message) => warnings.push(message);

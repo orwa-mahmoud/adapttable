@@ -3,7 +3,7 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import type { BulkAction } from "@adapttable/vue";
+import { type BulkAction, useServerData } from "@adapttable/vue";
 import {
   type bulkActions,
   type cards,
@@ -13,6 +13,7 @@ import {
   urlState,
 } from "@adapttable/vue/features";
 import { expect, vi } from "vitest";
+import { defineComponent, h } from "vue";
 
 import {
   boxIn,
@@ -102,6 +103,14 @@ export function surfaceStateTests(
       await change({ error: undefined, isFetching: false });
       expect(root.querySelector(part("error"))).toBeNull();
       expect(rowIds(root)).toEqual(NAMES);
+    });
+
+    it("shows what the server said about a load that failed", async () => {
+      const { root, change } = await mount({ error: new Error("offline 503") });
+      const state = () => find(root, part("error"));
+      expect(find(state(), "small").textContent).toBe("offline 503");
+      await change({ error: new Error("") });
+      expect(state().querySelector("small")).toBeNull();
     });
 
     it("offers no retry when the source cannot load again", async () => {
@@ -202,6 +211,52 @@ export function surfaceStateTests(
         total: ROWS.length,
       });
     });
+
+    for (const mobile of [false, true])
+      it(`keeps the ${mobile ? "cards" : "rows"} an infinite list has loaded when the next page fails`, async () => {
+        const refetch = vi.fn();
+        /** The kit's table over a server list whose last request failed. */
+        const List = defineComponent({
+          inheritAttrs: false,
+          setup: (_props, { attrs, slots }) => {
+            const source = useServerData<Row>({
+              rows: ROWS,
+              total: 9,
+              paginationMode: "infinite",
+              error: new Error("offline"),
+              onQueryChange: refetch,
+              urlSync: false,
+            });
+            return () =>
+              h(kit.DataTable, { ...attrs, source: source.value }, slots);
+          },
+        });
+        const failed = async (slots = {}) => {
+          const table = await mountTable(
+            { ...kit, DataTable: List },
+            { columns: COLUMNS, forceMobile: mobile, features: [kit.cards()] },
+            slots
+          );
+          cleanup.push(table.unmount);
+          return table.root;
+        };
+        const root = await failed();
+        expect(rowIds(root)).toEqual(NAMES);
+        const error = find(root, part("error"));
+        const last = find(root, `[data-row-id="${NAMES.at(-1)!}"]`);
+        expect(
+          last.compareDocumentPosition(error) & Node.DOCUMENT_POSITION_FOLLOWING
+        ).not.toBe(0);
+        refetch.mockClear();
+        const retry = find(root, part("retry-button"));
+        (retry.querySelector("button") ?? retry).click();
+        await settle();
+        expect(refetch).toHaveBeenCalledOnce();
+
+        const own = await failed({ error: () => h("p", "Our own words") });
+        expect(rowIds(own)).toEqual(NAMES);
+        expect(own.textContent).toContain("Our own words");
+      });
 
     it("says on a blocked bulk button why it cannot run", async () => {
       const onClick = vi.fn();

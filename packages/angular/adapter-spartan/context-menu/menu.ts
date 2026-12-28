@@ -16,6 +16,7 @@ import {
 import {
   ɵHlmButton as HlmButton,
   ɵHlmPopoverLabel as HlmPopoverLabel,
+  ɵprovideTablePanels as provideTablePanels,
 } from "@adapttable/spartan";
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { BrnPopover, BrnPopoverContent } from "@spartan-ng/brain/popover";
@@ -67,6 +68,7 @@ export class AdaptContextMenuSeparator {
 
 /** The menu surface: focus, the arrow walk, and the outside press. */
 @Component({
+  providers: [provideTablePanels()],
   selector: "adapt-context-menu-surface",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [

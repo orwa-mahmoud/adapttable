@@ -1,6 +1,8 @@
 /** Scope-owned find state. Core owns query, URL debounce and match walking. */
 import {
   type ColumnMetadata,
+  createMemoryAdapter,
+  getHistoryAdapter,
   matchKeySet,
   type UrlStateAdapter,
 } from "@adapttable/core";
@@ -10,18 +12,23 @@ import {
   createFindMatcher,
   createFindShortcutScope,
   type FindInTableState,
+  isFromOtherPopup,
+  isFromPopup,
+  listenForFindShortcut,
   scrollCurrentMatchIntoView,
 } from "@adapttable/core/binding";
 import {
   computed,
   type MaybeRefOrGetter,
   onScopeDispose,
+  shallowRef,
   toValue,
   watch,
 } from "vue";
 
 import {
   type ExternalStoreOptions,
+  isHydrating,
   requireScope,
   useExternalStore,
   useScopeActivity,
@@ -54,9 +61,24 @@ export function useFindInTable<TRow>(
       (toValue(activity.active) ?? true) &&
       options.value.enabled !== false
   );
+  // A server does not know the browser's own address, so the page it drew is
+  // taken over without the term there; it is read once the table is mounted.
+  const unread = createMemoryAdapter();
+  const asServed = shallowRef(isHydrating());
+  watch(
+    owner,
+    (live) => {
+      if (live) asServed.value = false;
+    },
+    { immediate: true, flush: "sync" }
+  );
+  const urlAdapter = computed(() => {
+    const given = options.value.urlAdapter;
+    return asServed.value && given === getHistoryAdapter() ? unread : given;
+  });
   const config = computed(() => ({
     enabled: options.value.enabled !== false,
-    adapter: options.value.urlAdapter,
+    adapter: urlAdapter.value,
     urlKey: options.value.urlKey,
   }));
   const controller = createFindController(config.value);
@@ -65,8 +87,8 @@ export function useFindInTable<TRow>(
   const snapshot = useExternalStore(controller, { active });
   const search = useExternalStore(
     () => ({
-      getSnapshot: () => options.value.urlAdapter.getSearch(),
-      subscribe: (listener) => options.value.urlAdapter.subscribe(listener),
+      getSnapshot: () => urlAdapter.value.getSearch(),
+      subscribe: (listener) => urlAdapter.value.subscribe(listener),
     }),
     { active }
   );
@@ -120,22 +142,20 @@ export function useFindInTable<TRow>(
       if (!on || !root) return;
       const scope = createFindShortcutScope({
         contains: (target) => target instanceof Node && root.contains(target),
+        root: () => root,
         openBar,
       });
-      const pointer = (event: Event) => scope.pointerDown(event.target);
-      const focus = (event: Event) => scope.focusIn(event.target);
-      const key = (event: KeyboardEvent) => {
-        if (!event.defaultPrevented) scope.keyDown(event);
-      };
-      const document = root.ownerDocument;
-      document.addEventListener("pointerdown", pointer, true);
-      document.addEventListener("focusin", focus, true);
-      document.addEventListener("keydown", key, true);
-      cleanup(() => {
-        document.removeEventListener("pointerdown", pointer, true);
-        document.removeEventListener("focusin", focus, true);
-        document.removeEventListener("keydown", key, true);
-      });
+      // A panel answers its own keys, and a press in it is not in the table.
+      cleanup(
+        listenForFindShortcut(root.ownerDocument, {
+          ...scope,
+          pointerDown: (target) =>
+            scope.pointerDown(isFromPopup(root, target) ? null : target),
+          keyDown: (event) => {
+            if (!isFromOtherPopup(root, event.target)) scope.keyDown(event);
+          },
+        })
+      );
     },
     { immediate: true, flush: "sync" }
   );

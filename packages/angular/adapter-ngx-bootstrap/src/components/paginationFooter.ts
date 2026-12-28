@@ -6,12 +6,14 @@ import {
   AdaptIcon,
   expandChevronIcon,
   type IconDescriptor,
+  pagesInAll,
   type PaginationControl,
   paginationSlots,
   resolveTableLabels,
   type TableLabels,
 } from "@adapttable/angular/adapter";
 import {
+  afterEveryRender,
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
@@ -26,9 +28,33 @@ import {
   Renderer2,
   type Signal,
   untracked,
+  viewChild,
 } from "@angular/core";
-import { FormsModule } from "@angular/forms";
 import { PaginationComponent } from "ngx-bootstrap/pagination";
+
+/**
+ * Keep ngx-bootstrap's pager on the table's page. The library takes its page
+ * as a form value, and moves it by itself when the number of pages changes.
+ * @internal
+ */
+@Directive({ selector: "pagination[adaptPage]" })
+export class AdaptPaginationPage {
+  /** The page the table shows. */
+  readonly page = input.required<number>({ alias: "adaptPage" });
+  /** How many pages there are. */
+  readonly adaptPageOf = input.required<number>();
+
+  constructor() {
+    const pager = inject(PaginationComponent);
+    effect(() => {
+      const page = this.page();
+      this.adaptPageOf();
+      untracked(() => {
+        pager.writeValue(page);
+      });
+    });
+  }
+}
 
 /**
  * Put semantics on ngx-bootstrap's actionable anchor, not its template span.
@@ -108,7 +134,7 @@ export class AdaptPaginationLink {
     AdaptIcon,
     AdaptPaginationLink,
     PaginationComponent,
-    FormsModule,
+    AdaptPaginationPage,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
@@ -145,18 +171,19 @@ export class AdaptPaginationLink {
           })
         }}</span>
       }
-      <div data-ngx-bootstrap-part="pager" data-adapttable-part="pager">
+      <div #pager data-ngx-bootstrap-part="pager" data-adapttable-part="pager">
         <span>{{
           l.pageOf({
             page: p.page,
-            total: p.totalPages,
+            total: pagesInAll(),
           })
         }}</span>
         <pagination
           class="pagination-sm"
           [totalItems]="p.totalPages"
           [itemsPerPage]="1"
-          [ngModel]="p.page"
+          [adaptPage]="p.page"
+          [adaptPageOf]="p.totalPages"
           [maxSize]="5"
           [rotate]="false"
           [directionLinks]="true"
@@ -169,7 +196,7 @@ export class AdaptPaginationLink {
         />
         <ng-template #previous let-disabled="disabled">
           <span
-            (adaptPageSelect)="selectPage($event)"
+            (adaptPageSelect)="selectPage($event, 'page-prev')"
             [adaptPaginationLink]="{
               'data-adapttable-part': 'page-prev',
               page: p.page - 1,
@@ -182,7 +209,7 @@ export class AdaptPaginationLink {
         </ng-template>
         <ng-template #next let-disabled="disabled">
           <span
-            (adaptPageSelect)="selectPage($event)"
+            (adaptPageSelect)="selectPage($event, 'page-next')"
             [adaptPaginationLink]="{
               'data-adapttable-part': 'page-next',
               page: p.page + 1,
@@ -232,14 +259,46 @@ export class AdaptPaginationFooter {
   protected readonly resolvedLabels = computed(() =>
     resolveTableLabels(this.labels())
   );
+  /** Every page the rows fill, also those a cursor cannot open yet. */
+  protected readonly pagesInAll = computed(() => pagesInAll(this.pagination()));
   /** The numbered pages and gaps. */
   protected readonly slots = computed(() =>
     paginationSlots(this.pagination().page, this.pagination().totalPages)
   );
 
-  protected selectPage(page: number): void {
+  private readonly pager = viewChild<ElementRef<HTMLElement>>("pager");
+  /** The link pressed last, until the page it asked for is drawn. */
+  private pressed: string | undefined;
+
+  constructor() {
+    afterEveryRender(() => {
+      if (this.pressed !== undefined) this.keepFocus(this.pressed);
+    });
+  }
+
+  protected selectPage(page: number, link = "page-number"): void {
     const pagination = this.pagination();
+    this.pressed = link;
     if (page !== pagination.page) pagination.onPageChange(page);
+  }
+
+  /**
+   * ngx-bootstrap takes the focus off a pressed link and draws the page links
+   * anew. The focus goes back to the arrow pressed, or to the page now shown.
+   */
+  private keepFocus(link: string): void {
+    const pager = this.pager()?.nativeElement;
+    const current = pager?.querySelector<HTMLElement>('[aria-current="page"]');
+    const shown = this.resolvedLabels().goToPage(this.pagination().page);
+    if (!pager || current?.getAttribute("aria-label") !== shown) return;
+    this.pressed = undefined;
+    const held = pager.ownerDocument.activeElement;
+    if (held !== null && held !== pager.ownerDocument.body) return;
+    const arrow = pager.querySelector<HTMLElement>(
+      `[data-adapttable-part="${link}"][aria-disabled="false"]`
+    );
+    const target = link === "page-number" ? current : (arrow ?? current);
+    target?.focus({ preventScroll: true });
   }
 
   /** Pagination follows reading order, including live direction changes. */

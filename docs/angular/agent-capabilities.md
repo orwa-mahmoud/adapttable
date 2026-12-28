@@ -113,8 +113,8 @@ instead of claiming success from an assistant's prose alone.
 
 The kit's `/assistant` entry supplies `agentApproval()` and assistant controls.
 Approval can be presented in the table, a modal or the conversation widget.
-When the assistant is outside the table, wire `bridge.approvals` and pass its
-pending value to the assistant so a waiting write is visible and reviewable.
+An assistant outside the table shows the waiting write too: it reads it through
+the session. `bridge.approvals` tells a host that draws an approval of its own.
 `onApprove` is the alternative for a host-owned approval flow. Per-capability
 policy and revocable always-allow state do not replace backend authorization.
 

@@ -316,6 +316,34 @@ export class EndReachedLatch {
 const DEFAULT_COLUMN_WIDTH = 160;
 
 /**
+ * What the column window reads of a column.
+ *
+ * @public
+ */
+export interface WindowedColumn {
+  readonly key: string;
+  /** The declared width: pixels, or a CSS length. */
+  readonly width?: number | string;
+}
+
+/** A column's width in pixels: measured or dragged, else as declared. */
+function columnPixels(
+  column: WindowedColumn | undefined,
+  widths: Readonly<Record<string, number>> | undefined
+): number {
+  if (!column) return DEFAULT_COLUMN_WIDTH;
+  const { key, width } = column;
+  const declared =
+    typeof width === "string" && /^[\d.]+px$/u.test(width)
+      ? Number.parseFloat(width)
+      : width;
+  return (
+    widths?.[key] ??
+    (typeof declared === "number" ? declared : DEFAULT_COLUMN_WIDTH)
+  );
+}
+
+/**
  * The horizontal viewport: how far it has scrolled and how wide it is.
  *
  * @public
@@ -373,9 +401,7 @@ export interface ColumnWindowPlan<TColumn> {
  *
  * @public
  */
-export function columnWindowPlan<
-  TColumn extends { readonly key: string },
->(input: {
+export function columnWindowPlan<TColumn extends WindowedColumn>(input: {
   readonly columns: readonly TColumn[];
   readonly enabled: boolean;
   readonly viewport: ColumnViewport;
@@ -389,10 +415,7 @@ export function columnWindowPlan<
   const { columns, widths, pinnedKeys, overscan = 3 } = input;
   const pinnedWidth = columns.reduce(
     (total, column) =>
-      total +
-      (pinnedKeys?.has(column.key)
-        ? (widths?.[column.key] ?? DEFAULT_COLUMN_WIDTH)
-        : 0),
+      total + (pinnedKeys?.has(column.key) ? columnPixels(column, widths) : 0),
     0
   );
   const leading = input.leadingWidth ?? 0;
@@ -409,8 +432,7 @@ export function columnWindowPlan<
   if (!input.enabled || viewport.width === 0) {
     return { enabled: false, columns, paddingStart: 0, paddingEnd: 0 };
   }
-  const widthOf = (column: TColumn | undefined) =>
-    (column && widths?.[column.key]) ?? DEFAULT_COLUMN_WIDTH;
+  const widthOf = (column: TColumn | undefined) => columnPixels(column, widths);
   const pinned = columns.filter((column) => pinnedKeys?.has(column.key));
   const scrollable = columns.filter((column) => !pinnedKeys?.has(column.key));
 
@@ -453,7 +475,7 @@ export function columnWindowPlan<
 
 /** Logical scroll offset needed to reveal an unpinned column inside its unobscured viewport. @public */
 export function columnScrollTarget(input: {
-  readonly columns: readonly { readonly key: string }[];
+  readonly columns: readonly WindowedColumn[];
   readonly columnKey: string;
   readonly viewport: ColumnViewport;
   readonly widths?: Readonly<Record<string, number>>;
@@ -468,7 +490,7 @@ export function columnScrollTarget(input: {
     (total, column) =>
       total +
       (input.pinnedKeys?.has(column.key)
-        ? (input.widths?.[column.key] ?? DEFAULT_COLUMN_WIDTH)
+        ? columnPixels(column, input.widths)
         : 0),
     0
   );
@@ -483,8 +505,8 @@ export function columnScrollTarget(input: {
     (column) => column.key === input.columnKey
   );
   if (index < 0) return undefined;
-  const widthOf = (column: { readonly key: string }) =>
-    input.widths?.[column.key] ?? DEFAULT_COLUMN_WIDTH;
+  const widthOf = (column: WindowedColumn) =>
+    columnPixels(column, input.widths);
   const start =
     (input.leadingWidth ?? 0) +
     scrollable
@@ -558,7 +580,8 @@ export function isBodyEligible<TRow>(
   const expanded = chrome.grouping !== undefined || chrome.tree !== undefined;
   return (
     (!chrome.isPaged || expanded) &&
-    !chrome.source.error &&
+    // An infinite list keeps the rows it has loaded under a failed page.
+    (!chrome.source.error || chrome.source.paginationMode === "infinite") &&
     (chrome.body === "desktop" || chrome.body === "mobile")
   );
 }

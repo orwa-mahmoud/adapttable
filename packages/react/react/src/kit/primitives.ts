@@ -231,6 +231,11 @@ export interface KitPopoverProps {
   readonly style?: CSSProperties;
   /** Where the panel opens. Absent, the kit's default placement. */
   readonly placement?: "bottom-start";
+  /**
+   * The side it opens on, chosen as it opens: over its trigger when there is
+   * little room below. A kit whose popover chooses for itself leaves it.
+   */
+  readonly side?: "top" | "bottom";
   /** The content brings its own padding; the panel adds none. */
   readonly flush?: boolean;
   /**

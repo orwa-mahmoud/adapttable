@@ -28,11 +28,15 @@ import { NzButtonModule } from "ng-zorro-antd/button";
 import { NzCardModule } from "ng-zorro-antd/card";
 import { NzDividerModule } from "ng-zorro-antd/divider";
 import { NzInputModule } from "ng-zorro-antd/input";
-import { NzPopoverModule } from "ng-zorro-antd/popover";
+import { NzPopoverDirective, NzPopoverModule } from "ng-zorro-antd/popover";
 import { NzSelectModule } from "ng-zorro-antd/select";
 
 import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
-import { AdaptOverlayOrigin, OVERLAY_Z } from "./overlayPlacement";
+import {
+  AdaptOverlayOrigin,
+  keepPopoverInViewport,
+  OVERLAY_Z,
+} from "./overlayPlacement";
 
 /** The menu's props, with the row type erased as every slot erases it. */
 
@@ -75,6 +79,7 @@ import { AdaptOverlayOrigin, OVERLAY_Z } from "./overlayPlacement";
       <button
         nz-button
         type="button"
+        data-adapttable-part="column-menu-grip"
         [disabled]="!r.canMove"
         [attr.aria-disabled]="r.canMove ? null : 'true'"
         [adaptAttrs]="
@@ -93,6 +98,7 @@ import { AdaptOverlayOrigin, OVERLAY_Z } from "./overlayPlacement";
       <button
         nz-button
         type="button"
+        data-adapttable-part="column-menu-visibility"
         [attr.data-active]="r.hidden ? null : ''"
         [attr.aria-label]="
           (r.hidden ? p.labels.showColumn : p.labels.hideColumn) + ': ' + r.name
@@ -102,10 +108,15 @@ import { AdaptOverlayOrigin, OVERLAY_Z } from "./overlayPlacement";
       >
         <svg [adaptIcon]="r.hidden ? eyeOff : eyeOn"></svg>
       </button>
-      <span [attr.data-hidden]="r.hidden ? '' : null">{{ r.name }}</span>
+      <span
+        data-adapttable-part="column-menu-label"
+        [attr.data-hidden]="r.hidden ? '' : null"
+        >{{ r.name }}</span
+      >
       <button
         nz-button
         type="button"
+        data-adapttable-part="column-menu-pin"
         [nzType]="r.pinned !== undefined ? 'primary' : 'default'"
         [attr.data-active]="r.pinned !== undefined ? '' : null"
         [attr.aria-label]="pinLabel(r, p) + ': ' + r.name"
@@ -236,16 +247,22 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
       <button
         nz-button
         type="button"
+        data-adapttable-part="column-menu-visibility"
         [attr.data-active]="hidden ? null : ''"
         [attr.aria-label]="(hidden ? showLabel() : hideLabel()) + ': ' + name()"
         (click)="layout().toggleVisible(columnKey())"
       >
         <svg [adaptIcon]="hidden ? eyeOff : eyeOn"></svg>
       </button>
-      <span [attr.data-hidden]="hidden ? '' : null">{{ name() }}</span>
+      <span
+        data-adapttable-part="column-menu-label"
+        [attr.data-hidden]="hidden ? '' : null"
+        >{{ name() }}</span
+      >
       <button
         nz-button
         type="button"
+        data-adapttable-part="column-menu-pin"
         [nzType]="pinned ? 'primary' : 'default'"
         [attr.data-active]="pinned ? '' : null"
         [attr.aria-label]="(pinned ? unpinLabel() : pinLabel()) + ': ' + name()"
@@ -292,8 +309,8 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         [nzPopoverContent]="content"
         [nzPopoverPlacement]="
           p.dir === 'rtl'
-            ? ['bottomLeft', 'topLeft']
-            : ['bottomRight', 'topRight']
+            ? ['bottomLeft', 'bottomRight', 'topLeft', 'topRight']
+            : ['bottomRight', 'bottomLeft', 'topRight', 'topLeft']
         "
         [nzPopoverOverlayStyle]="overlayStyle"
         type="button"
@@ -310,6 +327,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         @if (popover.open()) {
           <div
             role="dialog"
+            data-adapttable-part="column-menu-panel"
             adaptComposingKeys
             #panel
             adaptPanelFocus
@@ -318,7 +336,9 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
             [style]="panelStyle()"
           >
             <div>
-              <span>{{ p.labels.columns }}</span>
+              <span data-adapttable-part="column-menu-title">{{
+                p.labels.columns
+              }}</span>
             </div>
             <input
               nz-input
@@ -359,7 +379,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
               <adapt-column-menu-row [row]="row" [props]="p" [drag]="drag" />
             }
             @if (p.hasRowReorder || p.hasRowActions) {
-              <nz-divider />
+              <nz-divider data-adapttable-part="column-menu-separator" />
             }
             @if (p.hasRowReorder) {
               <adapt-column-menu-edge-row
@@ -385,10 +405,20 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
                 [unpinLabel]="p.labels.unpin"
               />
             }
-            <button nz-button type="button" (click)="p.onAutoSize()">
+            <button
+              nz-button
+              type="button"
+              data-adapttable-part="column-menu-auto-size"
+              (click)="p.onAutoSize()"
+            >
               <span>{{ p.labels.autoSizeColumns }} </span>
             </button>
-            <button nz-button type="button" (click)="p.layout.reset()">
+            <button
+              nz-button
+              type="button"
+              data-adapttable-part="column-menu-reset"
+              (click)="p.layout.reset()"
+            >
               <span>{{ p.labels.resetColumns }} </span>
             </button>
           </div>
@@ -398,6 +428,14 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
   `,
 })
 export class AdaptColumnMenu extends AdaptColumnMenuModel {
+  private readonly popoverDirective = viewChild.required(NzPopoverDirective);
+
+  constructor() {
+    super();
+    // On a phone the button can stand where no placement holds the panel.
+    keepPopoverInViewport(this.popoverDirective, () => this.popover.open());
+  }
+
   private readonly room = injectPopoverSpace({
     origin: () => this.trigger()?.nativeElement,
     open: () => this.popover.open(),

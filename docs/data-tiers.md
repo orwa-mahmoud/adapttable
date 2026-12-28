@@ -85,7 +85,8 @@ export function PeopleTable() {
         setRows(body.items);
         setTotal(body.total);
       } finally {
-        setLoading(false);
+        // A newer request took over: it is still loading.
+        if (!signal.aborted) setLoading(false);
       }
     },
   });
@@ -391,13 +392,13 @@ the way you configured it, and these guarantees do not apply.
 
 ## Options
 
-| Prop           | Type                                                                                       | Default | Description                                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------- |
-| `data`         | `readonly TRow[]`                                                                          | —       | Every row; the table pages, sorts and filters them.                                                                 |
-| `loading`      | `boolean`                                                                                  | `false` | The rows of `data` are still arriving (skeleton when there are none yet).                                           |
-| `error`        | `Error \| null`                                                                            | `null`  | A failure to display.                                                                                               |
-| `onViewChange` | `(query: TableQuery, info: { signal: AbortSignal; key: string }) => void \| Promise<void>` | —       | Told of each committed change to the view of a table over `data`, never of the mount.                               |
-| `source`       | `TableSource<TRow>`                                                                        | —       | A prebuilt source in place of `data`: `useServerData`, `useQuerySource`, `useFrontendData` or your own (see below). |
+| Prop           | Type                                                                                       | Default | Description                                                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `data`         | `readonly TRow[]`                                                                          | —       | Every row; the table pages, sorts and filters them.                                                                           |
+| `loading`      | `boolean`                                                                                  | `false` | The rows of `data` are still arriving (skeleton when there are none yet).                                                     |
+| `error`        | `Error \| null`                                                                            | `null`  | A failure to display, in place of the rows. An infinite list that holds rows keeps them, with the error and Retry under them. |
+| `onViewChange` | `(query: TableQuery, info: { signal: AbortSignal; key: string }) => void \| Promise<void>` | —       | Told of each committed change to the view of a table over `data`, never of the mount.                                         |
+| `source`       | `TableSource<TRow>`                                                                        | —       | A prebuilt source in place of `data`: `useServerData`, `useQuerySource`, `useFrontendData` or your own (see below).           |
 
 `useServerData` takes the server side:
 

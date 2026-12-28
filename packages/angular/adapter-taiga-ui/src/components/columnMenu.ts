@@ -58,6 +58,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
       "
     >
       <span
+        data-adapttable-part="column-menu-grip"
         data-taiga-part="column-menu-grip"
         [attr.aria-disabled]="r.canMove ? null : 'true'"
         [adaptAttrs]="
@@ -77,6 +78,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         size="s"
         appearance="secondary"
         type="button"
+        data-adapttable-part="column-menu-visibility"
         data-taiga-part="column-menu-visibility"
         [attr.data-active]="r.hidden ? null : ''"
         [attr.aria-label]="
@@ -88,6 +90,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         <svg [adaptIcon]="r.hidden ? eyeOff : eyeOn"></svg>
       </button>
       <span
+        data-adapttable-part="column-menu-label"
         data-taiga-part="column-menu-label"
         [attr.data-hidden]="r.hidden ? '' : null"
         >{{ r.name }}</span
@@ -97,6 +100,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         size="s"
         [appearance]="r.pinned !== undefined ? 'primary' : 'secondary'"
         type="button"
+        data-adapttable-part="column-menu-pin"
         data-taiga-part="column-menu-pin"
         [attr.data-active]="r.pinned !== undefined ? '' : null"
         [attr.aria-label]="pinLabel(r, p) + ': ' + r.name"
@@ -244,6 +248,7 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
         size="s"
         appearance="secondary"
         type="button"
+        data-adapttable-part="column-menu-visibility"
         data-taiga-part="column-menu-visibility"
         [attr.data-active]="hidden ? null : ''"
         [attr.aria-label]="(hidden ? showLabel() : hideLabel()) + ': ' + name()"
@@ -252,6 +257,7 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
         <svg [adaptIcon]="hidden ? eyeOff : eyeOn"></svg>
       </button>
       <span
+        data-adapttable-part="column-menu-label"
         data-taiga-part="column-menu-label"
         [attr.data-hidden]="hidden ? '' : null"
         >{{ name() }}</span
@@ -261,6 +267,7 @@ export class AdaptColumnMenuRow extends AdaptColumnMenuRowModel {}
         size="s"
         [appearance]="pinned ? 'primary' : 'secondary'"
         type="button"
+        data-adapttable-part="column-menu-pin"
         data-taiga-part="column-menu-pin"
         [attr.data-active]="pinned ? '' : null"
         [attr.aria-label]="(pinned ? unpinLabel() : pinLabel()) + ': ' + name()"
@@ -325,15 +332,18 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
             #panel
             adaptComposingKeys
             adaptPanelFocus
+            data-adapttable-part="column-menu-panel"
             data-taiga-part="column-menu-panel"
             [attr.aria-label]="p.labels.columns"
             [attr.dir]="p.dir ?? null"
             [style]="panelStyle()"
           >
             <div data-taiga-part="column-menu-header">
-              <span data-taiga-part="column-menu-title">{{
-                p.labels.columns
-              }}</span>
+              <span
+                data-adapttable-part="column-menu-title"
+                data-taiga-part="column-menu-title"
+                >{{ p.labels.columns }}</span
+              >
             </div>
             <tui-textfield
               ><input
@@ -381,7 +391,10 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
               <adapt-column-menu-row [row]="row" [props]="p" [drag]="drag" />
             }
             @if (p.hasRowReorder || p.hasRowActions) {
-              <hr data-taiga-part="column-menu-separator" />
+              <hr
+                data-adapttable-part="column-menu-separator"
+                data-taiga-part="column-menu-separator"
+              />
             }
             @if (p.hasRowReorder) {
               <adapt-column-menu-edge-row
@@ -412,6 +425,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
               size="s"
               appearance="secondary"
               type="button"
+              data-adapttable-part="column-menu-auto-size"
               data-taiga-part="column-menu-auto-size"
               (click)="p.onAutoSize()"
             >
@@ -422,6 +436,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
               size="s"
               appearance="secondary"
               type="button"
+              data-adapttable-part="column-menu-reset"
               data-taiga-part="column-menu-reset"
               (click)="p.layout.reset()"
             >

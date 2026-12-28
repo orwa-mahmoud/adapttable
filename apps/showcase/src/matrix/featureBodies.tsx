@@ -85,7 +85,12 @@ export const LandingTable = preloadable<FeatureBodyProps>(() =>
  * The bodies that mount a kit's provider and table themselves, through
  * `kitProviders`, rather than through the kit's own demo.
  */
-const MOUNTS_KIT_TABLE: ReadonlySet<string> = new Set(["scale"]);
+const MOUNTS_KIT_TABLE: ReadonlySet<string> = new Set([
+  "ai",
+  "pivot",
+  "saved-views",
+  "scale",
+]);
 
 /**
  * Fetch what a matrix page's demo renders with, before the page renders: the

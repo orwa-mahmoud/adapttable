@@ -62,6 +62,7 @@
 .adapttable-ark-ui-button:focus-visible,
 .adapttable-ark-ui-input:focus-visible,
 .adapttable-ark-ui-select:focus-visible,
+.adapttable-ark-ui-density-option[data-focus-visible],
 .adapttable-ark-ui-checkbox-control[data-focus-visible] {
   outline: 2px solid var(--adapttable-ark-ui-accent, #6d28d9);
   outline-offset: 2px;
@@ -136,7 +137,7 @@
 .adapttable-ark-ui-checkbox-control[data-state="indeterminate"] {
   border-color: var(--adapttable-ark-ui-accent, #6d28d9);
   background: var(--adapttable-ark-ui-accent, #6d28d9);
-  color: white;
+  color: var(--adapttable-ark-ui-background, #fff);
 }
 
 /* Check marks are drawn, so an option's or a label's text is its text alone. */
@@ -323,12 +324,16 @@
 .adapttable-ark-ui
   :is(
     [data-adapttable-part="bulk-bar"],
-    [data-adapttable-part="select-all-banner"]
+    [data-adapttable-part="select-all-banner"],
+    [data-adapttable-part="find-bar"]
   ) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+}
+.adapttable-ark-ui [data-adapttable-part="find-bar"] {
+  padding: 10px 16px;
 }
 .adapttable-ark-ui [data-adapttable-part="bulk-bar"] {
   padding: 10px 16px;
@@ -378,7 +383,11 @@
   border-block-end: 0;
 }
 .adapttable-ark-ui tbody tr:hover td {
-  background: #faf8ff;
+  background: color-mix(
+    in srgb,
+    var(--adapttable-ark-ui-accent-soft) 35%,
+    var(--adapttable-ark-ui-background)
+  );
 }
 .adapttable-ark-ui [aria-selected="true"] td {
   background: var(--adapttable-ark-ui-accent-soft);
@@ -416,12 +425,13 @@
 /* The list keeps the gutter at its start, so a tree's indent is the whole
    margin of its cards there, as in every kit. */
 .adapttable-ark-ui [data-adapttable-part="cards"] {
-  column-gap: 12px;
+  gap: 12px;
+  padding-block: 12px;
   padding-inline-start: 12px;
 }
 .adapttable-ark-ui [data-adapttable-part="card"],
 .adapttable-ark-ui :where([data-adapttable-part="cards"]) > [data-row-id] {
-  margin-block: 12px;
+  margin-block: 0;
   margin-inline: 0 12px;
   padding: 16px;
   border: 1px solid var(--adapttable-ark-ui-border);
@@ -442,10 +452,14 @@
     [data-adapttable-part="group-footer-card"],
     [data-adapttable-part="group-more-card"]
   ) {
-  margin-block: 12px;
   padding: 16px;
   border: 1px solid var(--adapttable-ark-ui-border);
   border-radius: 10px;
+}
+.adapttable-ark-ui [data-adapttable-part="card"] > hr {
+  margin-block: 12px;
+  border: 0;
+  border-block-start: 1px solid var(--adapttable-ark-ui-border);
 }
 .adapttable-ark-ui [data-adapttable-part="card-row"] {
   display: flex;
@@ -469,7 +483,7 @@
   inline-size: 70%;
   block-size: 0.7em;
   border-radius: 4px;
-  background: #e7ebf1;
+  background: var(--adapttable-ark-ui-border);
   margin-block: 8px;
 }
 .adapttable-ark-ui [data-adapttable-part="loading-card"] {
@@ -513,8 +527,8 @@
   cursor: default;
 }
 .adapttable-ark-ui-listbox-item[data-state="checked"] {
-  background: #ede9fe;
-  color: #4c1d95;
+  background: var(--adapttable-ark-ui-accent-soft);
+  color: var(--adapttable-ark-ui-accent);
 }
 .adapttable-ark-ui-listbox-item[data-highlighted] {
   outline: 2px solid #8b5cf6;
@@ -531,8 +545,8 @@
 }
 .adapttable-ark-ui-status-bar {
   padding: 0.625rem 1rem;
-  border-block-start: 1px solid #e2e8f0;
-  color: #475569;
+  border-block-start: 1px solid var(--adapttable-ark-ui-border);
+  color: var(--adapttable-ark-ui-muted);
   font-size: 0.8125rem;
 }
 .adapttable-ark-ui-fill-handle {
@@ -852,7 +866,7 @@
   border-color: transparent;
   background: transparent;
 }
-.adapttable-ark-ui-density-option[aria-pressed="true"] {
+.adapttable-ark-ui-density-option[data-state="checked"] {
   border-color: var(--adapttable-ark-ui-border, #dce2eb);
   background: var(--adapttable-ark-ui-background, #fff);
   color: var(--adapttable-ark-ui-accent, #6d28d9);
@@ -1030,6 +1044,13 @@
   align-items: center;
   gap: 0.5rem;
 }
+/* A row's action buttons stand apart. Edit controls take a line of their own. */
+.adapttable-ark-ui
+  [data-adapttable-part="actions-cell"]
+  > :not([data-adapttable-part="row-edit-actions"])
+  + * {
+  margin-inline-start: 0.25rem;
+}
 /* The detail stands apart from what is above it. */
 .adapttable-ark-ui [data-adapttable-part="card-detail"] {
   margin-block-start: 0.75rem;
@@ -1103,4 +1124,25 @@
   min-block-size: 26px;
   padding: 2px 8px;
   font-size: 0.8125rem;
+}
+
+/* Where the system replaces every colour, an outline shows what a fill shows
+   elsewhere: what is chosen, and which entry the keyboard is on. */
+@media (forced-colors: active) {
+  .adapttable-ark-ui [aria-current="page"],
+  .adapttable-ark-ui-tab[data-selected],
+  .adapttable-ark-ui-density-option[data-state="checked"],
+  .adapttable-ark-ui-listbox-item[data-state="checked"],
+  .adapttable-ark-ui-button[data-adapttable-part="column-menu-pin"][data-active],
+  .adapttable-ark-ui-group-drop[data-active],
+  .adapttable-ark-ui-group-remove[data-active] {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+  .adapttable-ark-ui-select-item[data-highlighted],
+  .adapttable-ark-ui-menu-item[data-highlighted],
+  .adapttable-ark-ui-listbox-item[data-highlighted] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }

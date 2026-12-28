@@ -74,7 +74,9 @@
   );
   border-color: var(--adapt-aria-accent);
 }
+/* A share of a narrow cell would squeeze the box out of sight. */
 .adapt-aria input[type="checkbox"] {
+  max-inline-size: none;
   inline-size: 1rem;
   block-size: 1rem;
   padding: 0;
@@ -196,6 +198,9 @@
 }
 .adapt-aria [data-adapttable-part="toolbar"]:empty {
   display: none;
+}
+.adapt-aria [data-adapttable-part="load-more"] {
+  padding: 0.75rem;
 }
 .adapt-aria [data-adapttable-part="cards"] {
   gap: 0.75rem;

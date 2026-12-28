@@ -16,6 +16,7 @@ import {
   columnReorderKeyDown,
   createColumnDragController,
   filterColumnMenuRows,
+  focusedElement,
   hideAllColumns,
   isComposingKey,
   isRtlElement,
@@ -184,7 +185,7 @@ export function useColumnMenu<TRow>(
         const grip = event.currentTarget;
         const ownedFocus =
           grip instanceof HTMLElement &&
-          grip.ownerDocument.activeElement === grip;
+          focusedElement(grip.ownerDocument) === grip;
         const { labels, onAnnounce } = props.value;
         columnReorderKeyDown(
           event,
@@ -207,7 +208,7 @@ export function useColumnMenu<TRow>(
               active.value &&
               currentRow(row.key)?.canMove &&
               grip.isConnected &&
-              grip.ownerDocument.activeElement === grip.ownerDocument.body
+              focusedElement(grip.ownerDocument) === grip.ownerDocument.body
             )
               grip.focus({ preventScroll: true });
           });

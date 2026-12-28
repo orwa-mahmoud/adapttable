@@ -22,7 +22,7 @@ import {
   batchEditBarModel,
   batchEditErrorId,
   batchEditorControl,
-  focusEditorOnMount,
+  customEditorConflict,
   resolveCellEditor,
   rowEditActionsLayout,
   rowEditControls,
@@ -31,19 +31,27 @@ import {
   rowEditSaveBlocked,
 } from "@adapttable/core/editing";
 import {
+  ApplicationRef,
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   type Type,
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
+import { drawNow } from "../hooks/drawNow";
+import {
+  AdaptCellEditorOutlet,
+  type CustomEditorMoves,
+} from "./cellEditorOutlet";
 import {
   AdaptCellConflictNotice,
   AdaptEditableCellDisplay,
   AdaptEditingCellFrame,
   type EditableCellSlots,
+  focusNewEditor,
   type LabeledEditableCellEditorCtrl,
 } from "./editableCellShared";
 import {
@@ -175,7 +183,12 @@ export class AdaptRowEditActionsChrome<TRow> {
     const { editLabel, begin } = this.controls();
     return this.button(
       { part: "row-edit-begin", label: editLabel, icon: this.icons()?.begin },
-      begin
+      () => {
+        begin();
+        // The fields are drawn within the press that opened them, so that the
+        // next key, however soon, is typed into the first.
+        drawNow(this.app);
+      }
     );
   });
 
@@ -198,6 +211,8 @@ export class AdaptRowEditActionsChrome<TRow> {
       cancel
     );
   });
+
+  private readonly app = inject(ApplicationRef);
 
   /** One control. Its press is not also a press on the row. */
   private button(
@@ -318,8 +333,8 @@ export class AdaptBatchEditBarChrome<TRow> {
 @Component({
   selector: "adapt-row-edit-cell",
   imports: [
-    AdaptControl,
     AdaptCellConflictNotice,
+    AdaptCellEditorOutlet,
     AdaptEditableCellDisplay,
     AdaptEditingCellFrame,
   ],
@@ -328,9 +343,10 @@ export class AdaptBatchEditBarChrome<TRow> {
   template: `
     @if (hasEditor()) {
       <adapt-editing-cell-frame [display]="display()">
-        <ng-container
-          [adaptControl]="editor()"
-          [adaptControlProps]="editorCtrl()"
+        <adapt-cell-editor-outlet
+          [editor]="editor()"
+          [ctrl]="editorCtrl()"
+          [moves]="editorMoves()"
         />
         @if (ask(); as currentAsk) {
           @if (conflictLabels(); as labels) {
@@ -344,6 +360,8 @@ export class AdaptBatchEditBarChrome<TRow> {
               />
             }
           }
+        } @else if (editorCtrl().error; as error) {
+          <span hidden [attr.id]="errorId()">{{ error }}</span>
         }
       </adapt-editing-cell-frame>
     } @else {
@@ -379,6 +397,8 @@ export class AdaptRowEditCell<TRow> {
   /** The kit's components, for the notice's buttons. */
   readonly slots = input<EditableCellSlots>();
 
+  private readonly focusEditor = focusNewEditor();
+
   protected readonly resolved = computed(() =>
     resolveCellEditor(this.column(), this.rowEditing().featureHost)
   );
@@ -401,10 +421,26 @@ export class AdaptRowEditCell<TRow> {
         label: this.editLabel(),
         conflict: ask !== undefined,
         errorId: this.errorId(),
-        focusRef: this.takesFocus() ? focusEditorOnMount : () => undefined,
+        focusRef: this.takesFocus() ? this.focusEditor : () => undefined,
       };
     }
   );
+
+  /** What a custom editor calls to end the row's edit. */
+  protected readonly editorMoves = computed((): CustomEditorMoves => {
+    const rowEditing = this.rowEditing();
+    const ask = this.ask();
+    const saveBlocked = rowEditSaveBlocked(ask, this.rowAsking());
+    return {
+      commit: () => {
+        if (!saveBlocked) rowEditing.save();
+      },
+      cancel: () => {
+        rowEditing.cancel();
+      },
+      conflict: customEditorConflict(ask),
+    };
+  });
 }
 
 /**
@@ -415,7 +451,11 @@ export class AdaptRowEditCell<TRow> {
  */
 @Component({
   selector: "adapt-batch-edit-cell",
-  imports: [AdaptControl, AdaptCellConflictNotice, AdaptEditableCellDisplay],
+  imports: [
+    AdaptCellConflictNotice,
+    AdaptCellEditorOutlet,
+    AdaptEditableCellDisplay,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
@@ -424,9 +464,10 @@ export class AdaptRowEditCell<TRow> {
         data-adapttable-part="batch-edit-cell"
         [attr.data-changed]="changed() ? '' : null"
       >
-        <ng-container
-          [adaptControl]="editor()"
-          [adaptControlProps]="editorCtrl()"
+        <adapt-cell-editor-outlet
+          [editor]="editor()"
+          [ctrl]="editorCtrl()"
+          [moves]="editorMoves()"
         />
         @if (ask(); as currentAsk) {
           @if (conflictLabels(); as labels) {
@@ -440,6 +481,8 @@ export class AdaptRowEditCell<TRow> {
               />
             }
           }
+        } @else if (editorCtrl().error; as error) {
+          <span hidden [attr.id]="errorId()">{{ error }}</span>
         }
       </span>
     } @else {
@@ -503,4 +546,13 @@ export class AdaptBatchEditCell<TRow> {
       };
     }
   );
+
+  /** A custom editor's cancel drops the row's drafts; only the bar saves. */
+  protected readonly editorMoves = computed((): CustomEditorMoves => ({
+    commit: () => undefined,
+    cancel: () => {
+      this.batch().cancelRow(this.rowId());
+    },
+    conflict: customEditorConflict(this.ask()),
+  }));
 }

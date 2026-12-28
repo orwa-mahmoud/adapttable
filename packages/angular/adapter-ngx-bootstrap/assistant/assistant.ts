@@ -1,5 +1,5 @@
 /** Native HTML is this kit: buttons, textarea, disclosure and dialog. */
-import type { TableAssistantProps } from "@adapttable/angular";
+import { injectElementId, type TableAssistantProps } from "@adapttable/angular";
 import {
   accentTableAssistantProps,
   AdaptAssistantContent,
@@ -40,8 +40,6 @@ import {
 } from "ngx-bootstrap/dropdown";
 
 export { AdaptAssistantBadge, AdaptAssistantPanel, AdaptAssistantWindow };
-
-let nextSheetId = 0;
 
 /** Every assistant action is a native button with an accessible name. @public */
 @Component({
@@ -123,7 +121,7 @@ export class AdaptAssistantInput {
 })
 export class AdaptAssistantSheet {
   readonly props = input.required<TableAssistantSheetProps>();
-  protected readonly titleId = `adapt-ngx-bootstrap-assistant-${nextSheetId++}`;
+  protected readonly titleId = injectElementId("adapt-ngx-bootstrap-assistant");
   private readonly content =
     viewChild.required<TemplateRef<unknown>>("content");
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);

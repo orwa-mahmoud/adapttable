@@ -1,5 +1,6 @@
 import { h, type VNodeChild } from "vue";
 
+import { holdFocusBeside, holdFocusInPlace } from "../holdFocus";
 import { keepFocusNear } from "../keepFocusNear";
 import type {
   ActionButton,
@@ -152,7 +153,10 @@ export function PrintChrome(props: PrintChromeProps): VNodeChild {
       type: "button",
       "data-adapttable-part": "print-button",
       class: props.classNames?.printButton,
-      onClick: props.onPrint,
+      onClick: () => {
+        holdFocusInPlace("print-button", true);
+        props.onPrint();
+      },
     },
   });
 }
@@ -184,7 +188,10 @@ export function HistoryButtonsChrome(
               class: props.classNames?.undoButton,
               "aria-label": props.undoLabel,
               disabled: !props.canUndo,
-              onClick: props.onUndo,
+              onClick: () => {
+                holdFocusBeside("redo-button");
+                props.onUndo?.();
+              },
             },
           })
         : null,
@@ -197,7 +204,10 @@ export function HistoryButtonsChrome(
               class: props.classNames?.redoButton,
               "aria-label": props.redoLabel,
               disabled: !props.canRedo,
-              onClick: props.onRedo,
+              onClick: () => {
+                holdFocusBeside("undo-button");
+                props.onRedo?.();
+              },
             },
           })
         : null,

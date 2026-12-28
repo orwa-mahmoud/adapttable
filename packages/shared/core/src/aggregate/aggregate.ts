@@ -30,6 +30,7 @@ import {
   currentFeatureHost,
   type FeatureHostState,
 } from "../features/currentHost";
+import { decimal } from "../utils/decimal";
 import { getPath } from "../utils/path";
 export type {
   AggregateFormatContext,
@@ -91,9 +92,10 @@ export interface AggregateOptions<TRow> {
  * @returns The number, or `undefined` when it is not summable.
  */
 export function toAggregateNumber(
-  value: AggregateOrderedValue
+  value: AggregateOrderedValue | bigint
 ): number | undefined {
   if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "bigint") return Number(value);
   if (typeof value === "string" && value.trim() !== "") {
     const n = Number(value);
     if (Number.isFinite(n)) return n;
@@ -277,8 +279,9 @@ function extremeFold(which: "min" | "max"): BuiltInFold {
  * Locale-dependent date strings are skipped, not guessed.
  */
 const BUILT_INS: Record<AggregateName, () => BuiltInFold> = {
-  sum: () => numericFold((total) => total),
-  avg: () => numericFold((total, count) => (count ? total / count : undefined)),
+  sum: () => numericFold((total) => decimal(total)),
+  avg: () =>
+    numericFold((total, count) => (count ? decimal(total / count) : undefined)),
   count: () => {
     let count = 0;
     return {

@@ -412,9 +412,20 @@ describe("isBodyEligible", () => {
     expect(isBodyEligible({ ...base, body: "empty" })).toBe(false);
   });
 
-  it("refuses a body whose source errored", () => {
+  it("keeps windowing the rows an infinite list holds under a failed page", () => {
     expect(
       isBodyEligible({ ...base, source: source({ error: new Error("x") }) })
+    ).toBe(true);
+  });
+
+  it("refuses a page an error replaces", () => {
+    expect(
+      isBodyEligible({
+        ...base,
+        isPaged: true,
+        tree: { entries: [] },
+        source: source({ error: new Error("x"), paginationMode: "paged" }),
+      })
     ).toBe(false);
   });
 
@@ -656,6 +667,10 @@ describe("fetchNextBodyPage", () => {
     const done = source({ hasNextPage: false });
     fetchNextBodyPage(done);
     expect(done.fetchNextPage).not.toHaveBeenCalled();
+
+    const failed = source({ hasNextPage: true, error: new Error("x") });
+    fetchNextBodyPage(failed);
+    expect(failed.fetchNextPage).not.toHaveBeenCalled();
   });
 });
 
@@ -1162,6 +1177,31 @@ describe("columnWindowPlan", () => {
       widths: WIDTHS,
       ...extra,
     });
+
+  it.each([60, "60px"])(
+    "covers the viewport at the width its columns declare (%s)",
+    (width) => {
+      const columns = Array.from({ length: 60 }, (_, i) => ({
+        key: `c${String(i)}`,
+        width,
+      }));
+      const narrow = columnWindowPlan({
+        columns,
+        enabled: true,
+        viewport: { start: 1200, width: 400 },
+      });
+      const end = narrow.paddingStart + narrow.columns.length * 60;
+      expect(narrow.paddingStart).toBeLessThanOrEqual(1200);
+      expect(end).toBeGreaterThanOrEqual(1600);
+      // A width in another unit is not known before it is drawn.
+      const relative = columnWindowPlan({
+        columns: columns.map(({ key }) => ({ key, width: "10%" })),
+        enabled: true,
+        viewport: { start: 0, width: 160 },
+      });
+      expect(relative.paddingEnd % 160).toBe(0);
+    }
+  );
 
   it("renders every column when off or before the viewport has a width", () => {
     const off = columnWindowPlan({

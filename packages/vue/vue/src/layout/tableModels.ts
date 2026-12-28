@@ -6,9 +6,11 @@ import {
   type ColumnGroupToggleProps,
   columnHeaderControllerFor,
   type CssProperties,
+  DESKTOP_SELECTION_WIDTH,
   desktopTableStyle,
   type HeaderGroupCell,
   type HtmlGroupedHeaderCell,
+  isRecord,
   sortIndexOf,
   sortLevelOf,
 } from "@adapttable/core/binding";
@@ -236,6 +238,22 @@ function keptRowModels<TRow>(
   );
 }
 
+/** Whether a table's attributes make it fit its container. */
+export function fitsContainer(table: Attrs | undefined): boolean {
+  const style = table?.style;
+  return isRecord(style) && style.tableLayout === "fixed";
+}
+
+/**
+ * The width of the checkbox column in a table that fits its container: there
+ * a column gets the width it asks for, whatever stands in it.
+ */
+function checkboxRoom(table: Attrs | undefined): Attrs {
+  return fitsContainer(table)
+    ? { style: { width: `${DESKTOP_SELECTION_WIDTH}px` } }
+    : {};
+}
+
 /**
  * A rail cell's attributes: the table's pin attributes for that rail under
  * the kit's own. Every kit draws its rails through this, so a pinned column
@@ -250,18 +268,23 @@ function keptRowModels<TRow>(
  * @public
  */
 export function railCellAttrs<TRow>(
-  model: Pick<DesktopTableModel<TRow>, "railAttrs" | "reorderLabel">,
+  model: Pick<DesktopTableModel<TRow>, "railAttrs" | "reorderLabel"> &
+    Partial<Pick<DesktopTableModel<TRow>, "attrs">>,
   rail: TableRail,
   header: boolean,
   attrs: Attrs,
   row?: Pick<TableRowModel<TRow>, "drawCell">
 ): Record<string, unknown> {
-  const props = mergeVueAttrs(
+  const cell = mergeVueAttrs(
     model.railAttrs?.(rail, header) ?? {},
     header && rail === "reorder"
       ? { "aria-label": model.reorderLabel, ...attrs }
       : attrs
   );
+  const props =
+    rail === "selection"
+      ? mergeVueAttrs(cell, checkboxRoom(model.attrs))
+      : cell;
   return row?.drawCell?.(props) ?? props;
 }
 

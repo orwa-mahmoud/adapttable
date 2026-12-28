@@ -17,7 +17,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { editableCellTests } from "../../../angular/test/kit/suites/editableCell";
 import { kit } from "../../testing/kit";
 import { AdaptDataTable } from "../dataTable";
-import { clearTaigaSelection } from "../taigaTestHelpers";
+import { clearTaigaSelection, taigaOptions } from "../taigaTestHelpers";
 import {
   AdaptCheckboxCellEditor,
   AdaptEditableCell,
@@ -134,6 +134,7 @@ async function mount(onCellEdit: CellEditHandler<Shift>) {
 }
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   document.body.replaceChildren();
 });
 
@@ -212,6 +213,52 @@ describe("AdaptEditableCell", () => {
     expect(onCellEdit).toHaveBeenCalledExactlyOnceWith(ROW, "team", "core");
     expect(editor()).toBeNull();
   });
+
+  it.each(["with", "without"])(
+    "closes an open list on the first Escape and the editor on the next, in a browser %s CloseWatcher",
+    async (watching) => {
+      const watchers = new Set<CloseWatcherStub>();
+      class CloseWatcherStub {
+        oncancel: ((event: Event) => void) | null = null;
+        constructor() {
+          watchers.add(this);
+        }
+        destroy(): void {
+          watchers.delete(this);
+        }
+      }
+      if (watching === "with") vi.stubGlobal("CloseWatcher", CloseWatcherStub);
+      const onCellEdit = vi.fn();
+      const { fixture, settle } = await mount(onCellEdit);
+      const at = COLUMNS.findIndex((column) => column.key === "team");
+      activates()[at]!.dispatchEvent(
+        new MouseEvent("dblclick", { bubbles: true })
+      );
+      await settle();
+      const trigger = editor()!;
+      await taigaOptions(fixture, trigger);
+      expect(trigger.getAttribute("aria-expanded")).toBe("true");
+      const escape = async () => {
+        const key = new KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+          cancelable: true,
+        });
+        trigger.dispatchEvent(key);
+        // The browser asks the newest watcher once the key has been heard.
+        if (!key.defaultPrevented) {
+          [...watchers].at(-1)?.oncancel?.(new Event("cancel"));
+        }
+        await settle();
+      };
+      await escape();
+      expect(editor()).toBe(trigger);
+      expect(trigger.getAttribute("aria-expanded")).toBe("false");
+      await escape();
+      expect(editor()).toBeNull();
+      expect(onCellEdit).not.toHaveBeenCalled();
+    }
+  );
 
   it("commits a text draft once when focus leaves for an ordinary control", async () => {
     const onCellEdit = vi.fn();

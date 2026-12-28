@@ -14,6 +14,7 @@ import { provideZonelessChangeDetection } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 
 import { resolveMatrixRoute, showcaseRootPath } from "../matrix/content";
+import { loadBody } from "./loadBody";
 import { AdaptShowcaseMatrixPage, MATRIX_PAGE } from "./matrixPage";
 import { SHOWCASE_ASSET_ROOT, SHOWCASE_KIT } from "./showcaseKit";
 
@@ -37,7 +38,7 @@ if (!route) {
 }
 
 /** Only the requested kit and its stylesheet enter this page's runtime graph. */
-const { kit } = await (() => {
+const loadedKit = (() => {
   switch (route.adapter.key) {
     case "unstyled":
       return import("./kits/unstyled");
@@ -61,6 +62,10 @@ const { kit } = await (() => {
       throw new Error(`No Angular showcase kit for "${route.adapter.key}"`);
   }
 })();
+const [{ kit }, body] = await Promise.all([
+  loadedKit,
+  loadBody(route.feature?.slug),
+]);
 
 /** The showcase root, reached by `..` from an adapter landing and `../..` from a feature page. */
 const root = showcaseRootPath(
@@ -77,6 +82,6 @@ await bootstrapApplication(AdaptShowcaseMatrixPage, {
       useValue: `${root}/assets`,
     },
     { provide: SHOWCASE_KIT, useValue: kit },
-    { provide: MATRIX_PAGE, useValue: { route, root } },
+    { provide: MATRIX_PAGE, useValue: { route, root, body } },
   ],
 });

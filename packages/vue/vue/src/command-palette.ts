@@ -2,9 +2,8 @@ import {
   commandPaletteCommands,
   coreCommandPalette,
   createCommandPaletteController,
-  createShortcutHandler,
   DEFAULT_SHORTCUTS,
-  isComposingKey,
+  listenForShortcuts,
   OPEN_PALETTE_COMMAND,
   settledFilterTree,
 } from "@adapttable/core/binding";
@@ -18,7 +17,7 @@ import {
   type CommandPaletteOptions,
   EXPORT_MODEL,
 } from "./actions/contracts";
-import { featureActivity, ownsTableEvent } from "./actions/lifecycle";
+import { featureActivity } from "./actions/lifecycle";
 import { toolbarEntry } from "./features/toolbarEntries";
 import { useExternalStore } from "./store";
 function usePaletteMount<TRow>(context: FeatureMountContext<TRow>): void {
@@ -100,21 +99,23 @@ function usePaletteMount<TRow>(context: FeatureMountContext<TRow>): void {
     { immediate: true, flush: "sync" }
   );
   watch(
-    [context.root, context.active, () => config()?.shortcuts],
+    [
+      context.root,
+      () => context.active.value && enabled(),
+      () => config()?.shortcuts,
+    ],
     ([root, live], _old, onCleanup) => {
       if (!root || !live) return;
-      const run = createShortcutHandler(
-        config()?.shortcuts ?? DEFAULT_SHORTCUTS,
-        (command) => {
-          if (command === OPEN_PALETTE_COMMAND) setOpen(true);
-        }
+      onCleanup(
+        listenForShortcuts(
+          root.ownerDocument,
+          config()?.shortcuts ?? DEFAULT_SHORTCUTS,
+          (command) => {
+            if (command === OPEN_PALETTE_COMMAND) setOpen(true);
+          },
+          () => root
+        )
       );
-      const key = (event: KeyboardEvent) => {
-        if (enabled() && ownsTableEvent(root, event) && !isComposingKey(event))
-          run(event);
-      };
-      root.addEventListener("keydown", key);
-      onCleanup(() => root.removeEventListener("keydown", key));
     },
     { immediate: true, flush: "sync" }
   );

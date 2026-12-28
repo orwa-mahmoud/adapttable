@@ -8,6 +8,7 @@ import {
   visibleColumns,
 } from "@adapttable/core";
 import {
+  announcedSortLevels,
   applyColumnNames,
   type AssemblyFns,
   bodyCanLoadMore,
@@ -40,6 +41,7 @@ import {
   rowAttributes,
   rowClickProps,
   sortButtonAttributes,
+  sortedColumnName,
   sourceWindowStart,
   tableAttributes,
   tableErrorState,
@@ -140,8 +142,9 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
   readonly onRowClick?: (row: TRow) => void;
   /**
    * How many items the body draws, while that is not one for each loaded row:
-   * the open rows of a tree. A page that draws nothing new, such as the
-   * children of a closed row, does not load the page after it.
+   * the open rows of a tree, or the groups a server answered with. A page that
+   * draws nothing new, such as the children of a closed row, does not load the
+   * page after it.
    */
   readonly drawnCount?: MaybeRefOrGetterOptional<number>;
   /** Called with the rows the table holds whenever they change, first load included. */
@@ -375,9 +378,12 @@ export function useTableModel<TRow>(
     if (searchField.value) searchField.value.setValue(value);
     else source.value.setSearch(value);
   };
+  const drawnCount = () => toValue(options.value.drawnCount);
   const windowStart = computed(() => sourceWindowStart(source.value));
   const windowed = computed(() => source.value.total > rows.value.length);
-  const isEmpty = computed(() => !rows.value.length && !source.value.isLoading);
+  // A server that groups may answer with counts alone: lines, and no rows.
+  const lineCount = computed(() => rows.value.length || (drawnCount() ?? 0));
+  const isEmpty = computed(() => !lineCount.value && !source.value.isLoading);
   const canLoadMore = computed(
     () =>
       bodyCanLoadMore({
@@ -389,7 +395,6 @@ export function useTableModel<TRow>(
     fetchNextBodyPage(source.value);
   };
   const loadMoreElement = shallowRef<Element | null>(null);
-  const drawnCount = () => toValue(options.value.drawnCount);
   watch(
     [
       loadMoreElement,
@@ -445,9 +450,8 @@ export function useTableModel<TRow>(
         page: current.page,
         limit: current.limit,
         paged: current.paginationMode === "paged",
-        sortLevels: current.sortLevels,
-        columnName: (key) =>
-          allColumns.value.find((column) => column.key === key)?.header,
+        sortLevels: announcedSortLevels(allColumns.value, current.sortLevels),
+        columnName: (key) => sortedColumnName(allColumns.value, key),
       },
       signature
     );
@@ -581,7 +585,7 @@ export function useTableModel<TRow>(
     bodyRegion: computed(() =>
       chromeBodyRegion({
         isLoading: source.value.isLoading,
-        rowCount: rows.value.length,
+        rowCount: lineCount.value,
         isEmpty: isEmpty.value,
         isMobile: isMobile.value,
       })

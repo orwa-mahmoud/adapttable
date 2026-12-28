@@ -34,7 +34,7 @@ function app() {
   result.provide(ZINDEX_INJECTION_KEY, { current: 0 });
   return result;
 }
-it("hydrates the same native group button and activates resize after mount", async () => {
+it("hydrates the same native group button and resize handle", async () => {
   const context: SSRContext = {};
   const root = document.createElement("div");
   root.innerHTML = await renderToString(app(), context);
@@ -45,9 +45,7 @@ it("hydrates the same native group button and activates resize after mount", asy
     '[data-adapttable-part="column-group-toggle"]'
   );
   expect(toggle.getAttribute("aria-expanded")).toBe("false");
-  expect(
-    root.querySelector('[data-adapttable-part="resize-handle"]')
-  ).toBeNull();
+  const handle = node(root, '[data-adapttable-part="resize-handle"]');
   const client = app();
   const warnings: string[] = [];
   client.config.warnHandler = (message) => warnings.push(message);
@@ -66,6 +64,7 @@ it("hydrates the same native group button and activates resize after mount", asy
         '[data-adapttable-part="resize-handle"]'
       ).classList.contains("el-button")
     ).toBe(true);
+    expect(node(root, '[data-adapttable-part="resize-handle"]')).toBe(handle);
     toggle.focus();
     toggle.click();
     await nextTick();

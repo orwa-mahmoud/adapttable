@@ -5,6 +5,7 @@ import {
   approvalProposalText,
   approvalReview,
   ASSISTANT_LABELS,
+  focusedElement,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
 import {
@@ -314,7 +315,7 @@ export const AgentApprovalChrome = /*#__PURE__*/ defineComponent(
       opener = null;
       if (
         target?.isConnected &&
-        target.ownerDocument.activeElement === target.ownerDocument.body
+        focusedElement(target.ownerDocument) === target.ownerDocument.body
       )
         target.focus();
     };
@@ -323,7 +324,7 @@ export const AgentApprovalChrome = /*#__PURE__*/ defineComponent(
     watch(
       () => approvalIdentity(tableOwned()),
       async (identity) => {
-        const held = document.activeElement;
+        const held = focusedElement();
         if (
           identity !== undefined &&
           held instanceof HTMLElement &&

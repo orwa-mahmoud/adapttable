@@ -77,8 +77,16 @@ export function shadcnSelect(control: {
         if (typeof value === "string") control.onChange(value);
       },
     },
-    () =>
-      control.options.map((option) =>
+    () => [
+      // A value that is none of the choices is still what the control holds.
+      control.options.some((option) => option.value === control.value)
+        ? null
+        : h(
+            NativeSelectOption,
+            { value: control.value, selected: true, hidden: true },
+            () => control.value
+          ),
+      ...control.options.map((option) =>
         h(
           NativeSelectOption,
           {
@@ -89,7 +97,8 @@ export function shadcnSelect(control: {
           },
           () => option.label
         )
-      )
+      ),
+    ]
   );
 }
 

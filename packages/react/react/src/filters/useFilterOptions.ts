@@ -32,7 +32,8 @@ const EMPTY: readonly FilterOption[] = [];
  * @public
  */
 export function useFilterOptions<TRow>(
-  def: Pick<FilterDef<TRow>, "key" | "options">
+  def: Pick<FilterDef<TRow>, "key" | "options"> &
+    Partial<Pick<FilterDef<TRow>, "type">>
 ): ResolvedFilterOptions {
   const source = def.options;
   const isLoader = typeof source === "function";
@@ -88,7 +89,8 @@ export function useFilterOptions<TRow>(
 
   // Warn from an effect, not the render path (render stays pure; devWarn
   // already dedupes, this just keeps StrictMode double-renders silent too).
-  const isLeftoverAuto = source === "auto";
+  // A checklist lists what the server counted instead.
+  const isLeftoverAuto = source === "auto" && def.type !== "checklist";
   useEffect(() => {
     if (!isLeftoverAuto) return;
     devWarn(

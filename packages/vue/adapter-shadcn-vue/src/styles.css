@@ -313,3 +313,23 @@
   min-block-size: 44px;
   flex-shrink: 0;
 }
+/* A chip is as tall as its buttons and never wider than the panel: a long
+ * column name breaks inside it. */
+.adapttable-shadcn-vue-grouping-layout [data-adapttable-part="grouping-chip"] {
+  block-size: auto;
+  max-inline-size: 100%;
+}
+.adapttable-shadcn-vue-grouping-layout
+  [data-adapttable-part="grouping-chip-handle"] {
+  block-size: auto;
+  min-inline-size: 0;
+  flex-shrink: 1;
+}
+.adapttable-shadcn-vue-grouping-layout
+  [data-adapttable-part="grouping-chip-handle"],
+.adapttable-shadcn-vue-grouping-layout
+  [data-adapttable-part="grouping-chip-handle"]
+  * {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

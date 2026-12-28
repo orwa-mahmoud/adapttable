@@ -5,7 +5,7 @@
  */
 import type { TableViewStateConfig } from "@adapttable/core";
 import {
-  featureStateKey,
+  tableStateKey,
   type TableStore,
   type TableViewStore,
 } from "@adapttable/core/binding";
@@ -41,7 +41,7 @@ export interface QueryStringView {
 
 /** The query string the view is kept in; absent, the view is in memory. */
 export const QUERY_STRING_VIEW =
-  /* @__PURE__ */ featureStateKey<QueryStringView>("query-string-view");
+  /* @__PURE__ */ tableStateKey<QueryStringView>("query-string-view");
 
 /**
  * Where a feature of this table keeps a slice of the view: in the table's

@@ -85,6 +85,16 @@ export class AdaptTreeButton {
   readonly props = input.required<FilterTreeButtonProps>();
 }
 
+/** The keys an accordion answers wherever they are pressed inside it. */
+const ACCORDION_KEYS = new Set([
+  "Enter",
+  " ",
+  "ArrowUp",
+  "ArrowDown",
+  "Home",
+  "End",
+]);
+
 /** The tree's collapsible Advanced section. @internal */
 @Component({
   selector: "adapt-tree-disclosure",
@@ -110,7 +120,11 @@ export class AdaptTreeButton {
       >
         {{ p.label }}
       </button>
-      <div ngAccordionPanel #panel="ngAccordionPanel">
+      <div
+        ngAccordionPanel
+        #panel="ngAccordionPanel"
+        (keydown)="keepOwnKeys($event)"
+      >
         <ng-template ngAccordionContent>
           <ng-container [ngTemplateOutlet]="p.children" />
         </ng-template>
@@ -121,6 +135,14 @@ export class AdaptTreeButton {
 export class AdaptTreeDisclosure {
   /** The disclosure's props. */
   readonly props = input.required<AngularFilterTreeDisclosureProps>();
+
+  /**
+   * Pressed in the panel, the accordion's keys belong to its fields and
+   * buttons.
+   */
+  protected keepOwnKeys(event: KeyboardEvent): void {
+    if (ACCORDION_KEYS.has(event.key)) event.stopPropagation();
+  }
 }
 
 /** The filter tree's native controls. */

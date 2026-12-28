@@ -238,8 +238,8 @@ Injection functions such as `injectTableData`, `injectPivotUrlState` and
 `injectRowPatchStream` need an Angular injection context, or their documented
 explicit injector option. Do not create a long-lived global injector to retain
 a per-request table. Signal subscriptions, event listeners, measurements and
-transport connections must end with their owner. For a browser-only realtime
-feed, keep it disabled during SSR and enable it after client render.
+transport connections must end with their owner. `injectRowPatchStream` opens
+its connection in the browser only; on the server its status stays `"idle"`.
 
 Loading and error states should be deterministic too. Render the available
 initial page or an honest loading/error state; do not claim that a mounted

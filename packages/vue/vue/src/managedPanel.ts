@@ -1,5 +1,5 @@
 import type { Direction } from "@adapttable/core";
-import { isComposingKey } from "@adapttable/core/binding";
+import { focusedElement, isComposingKey } from "@adapttable/core/binding";
 import { onScopeDispose, type ShallowRef, shallowRef, watch } from "vue";
 
 import { isElementRef } from "./layout/overlayFocus";
@@ -121,7 +121,7 @@ export function useManagedPanel(
   const focus = (): void => {
     const element = panel.value;
     if (!shown() || !element) return;
-    const focused = element.ownerDocument.activeElement;
+    const focused = focusedElement(element.ownerDocument);
     const root = options.popupRoot ? element.closest(options.popupRoot) : null;
     if (
       focused !== control().anchor &&

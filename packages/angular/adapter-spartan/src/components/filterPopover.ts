@@ -22,6 +22,7 @@ import { BrnPopover, BrnPopoverContent } from "@spartan-ng/brain/popover";
 
 import { HlmButton } from "../helm/controls";
 import { HlmPopoverLabel } from "../helm/popover";
+import { provideTablePanels } from "../helm/tableOverlays";
 
 /** The nonmodal filter card. @internal */
 @Component({
@@ -35,6 +36,7 @@ import { HlmPopoverLabel } from "../helm/popover";
     HlmPopoverLabel,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTablePanels()],
   template: `
     @let p = props();
     <span

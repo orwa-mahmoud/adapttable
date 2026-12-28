@@ -174,8 +174,12 @@ export function rowReorderModel<TRow>(
     };
   };
   const controller = code.controller<TRow>(controllerOptions());
+  const snapshot = fromStore(controller, { injector });
   effect(
     () => {
+      // A held row that leaves the data ends its move, so the rows are
+      // followed while one is held.
+      if (snapshot().lifted !== null) runtime.rowAt(0);
       controller.configure(controllerOptions());
     },
     { injector }
@@ -220,7 +224,6 @@ export function rowReorderModel<TRow>(
     return attrs;
   };
 
-  const snapshot = fromStore(controller, { injector });
   return computed((): DrawnReorder<TRow> => {
     const {
       lifted,

@@ -1,5 +1,5 @@
 /** Focus, scrollbar and dismissal helpers the kits' own overlays share. */
-import { isComposingKey } from "@adapttable/core/binding";
+import { focusedElement, isComposingKey } from "@adapttable/core/binding";
 import { type VNodeProps, watch } from "vue";
 
 import type { ElementRef } from "../attrs";
@@ -143,7 +143,7 @@ export function trapTab(
   if (event.key !== "Tab" || event.defaultPrevented || isComposingKey(event))
     return false;
   const tabbable = tabbables(panel, ignore);
-  const focused = panel.ownerDocument.activeElement;
+  const focused = focusedElement(panel.ownerDocument);
   const first = tabbable[0];
   const last = tabbable.at(-1);
   if (!first || !last) {
@@ -237,7 +237,7 @@ export function finishOverlayFocus(
 ): void {
   if (!opener || !root) return;
   const doc = opener.ownerDocument;
-  const origin = doc.activeElement;
+  const origin = focusedElement(doc);
   if (!origin || !root.contains(origin)) return;
   const ownerModal = opener.closest('[aria-modal="true"]');
   scheduleTick(() => {
@@ -248,7 +248,8 @@ export function finishOverlayFocus(
       opener.closest("[hidden],[inert]")
     )
       return;
-    if (doc.activeElement !== doc.body && doc.activeElement !== origin) return;
+    if (focusedElement(doc) !== doc.body && focusedElement(doc) !== origin)
+      return;
     if (
       [...doc.querySelectorAll('[aria-modal="true"]')].some(
         (modal) => modal !== ownerModal && !modal.contains(opener)

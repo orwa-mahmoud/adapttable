@@ -9,7 +9,11 @@
  */
 import type { Attrs, rowReorderModel } from "@adapttable/angular";
 import type { CssProperties } from "@adapttable/core";
-import { PIN_Z } from "@adapttable/core/binding";
+import {
+  DESKTOP_ACTIONS_WIDTH,
+  PIN_Z,
+  REORDER_COLUMN_WIDTH,
+} from "@adapttable/core/binding";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
   afterEveryRender,
@@ -337,18 +341,51 @@ export class AdaptDesktopStructure<TRow> extends AdaptDesktopTableModel<TRow> {
     return `var(--at-offset-${rail}, 0px)`;
   }
 
-  /** The style of a leading rail cell. Selection adds the kit's padding. */
+  /** The room the reorder grip needs in a table that fits its container. */
+  protected readonly reorderWidth = REORDER_COLUMN_WIDTH;
+
+  /**
+   * The style of a leading rail cell: as narrow as its content, or, in a table
+   * that fits its container, the width it needs. A fitted table gives every
+   * column the width it asks for, whatever stands in it.
+   */
   protected railStyle(
     selection: boolean,
     offset: string,
-    header: boolean
+    header: boolean,
+    width?: number
   ): string {
-    const size = `inline-size: 1%; min-inline-size: ${String(this.railMin())}px; white-space: nowrap`;
-    const extra = selection ? this.selectionRail() : null;
-    const base = extra ? `${size}; ${extra}` : size;
+    const base = this.fitted()
+      ? `inline-size: ${String(width ?? this.railMin())}px; padding-inline: 0; text-align: center; white-space: nowrap`
+      : this.contentRailStyle(selection);
     if (!this.hasStartPin()) return base;
     const z = header ? PIN_Z.headerPinned : PIN_Z.body;
     return `${base}; position: sticky; inset-inline-start: ${offset}; z-index: ${String(z)}`;
+  }
+
+  /** Selection adds the kit's padding. */
+  private contentRailStyle(selection: boolean): string {
+    const size = `inline-size: 1%; min-inline-size: ${String(this.railMin())}px; white-space: nowrap`;
+    const extra = selection ? this.selectionRail() : null;
+    return extra ? `${size}; ${extra}` : size;
+  }
+
+  /** The actions column's width in a table that fits its container. */
+  protected actionsRailStyle(): string | null {
+    return this.fitted()
+      ? `inline-size: ${String(DESKTOP_ACTIONS_WIDTH)}px`
+      : null;
+  }
+
+  /** Whether the table fits its container instead of its content. */
+  private fitted(): boolean {
+    const { style } = this.view().table.tableAttrs();
+    return (
+      typeof style === "object" &&
+      style !== null &&
+      "tableLayout" in style &&
+      style.tableLayout === "fixed"
+    );
   }
 
   /** A leading rail sticks with the start-pinned columns, and says so. */

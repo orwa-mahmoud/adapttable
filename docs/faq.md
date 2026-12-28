@@ -179,14 +179,14 @@ on 2026-12-26 with React and the UI kit external.
 
 | What you import                            | min+gzip   |
 | ------------------------------------------ | ---------- |
-| `useFrontendData` + `useDataTable` (react) | 19.1 KiB   |
-| every core export                          | 23.6 KiB   |
-| `DataTable` from an adapter                | ~44–50 KiB |
+| `useFrontendData` + `useDataTable` (react) | 19.2 KiB   |
+| every core export                          | 24.2 KiB   |
+| `DataTable` from an adapter                | ~46–52 KiB |
 
 The first row is the one to read: a working headless table with the React
 binding costs less than everything core's main entry exports, because the parts
 you never import never arrive. The every-export row imports the whole main entry at
-once and measures 23.6 KiB.
+once and measures 24.2 KiB.
 It includes the composed session with one committed state and a staged
 row-model evaluator, the sources, the store and the filter, sort and paging
 models. Binding and kit machinery lives on `@adapttable/core/binding`, CSV and
@@ -219,9 +219,9 @@ Or install an adapter directly, e.g. `pnpm add @adapttable/mantine`. See
 
 ## Is AdaptTable production-ready?
 
-Yes. Core, the React binding and the React kits are **stable** and follow
-semantic versioning, so breaking changes ship only in a major release. The Vue
-and Angular packages are `0.x`, where a minor may carry one
+Yes. Core, the React, Vue and Angular bindings and their 30 kits are **stable**
+and follow semantic versioning, so breaking changes ship only in a major
+release. The AI and server packages are `0.x`, where a minor may carry one
 ([versioning](./versioning.md)). It is strict-TypeScript, dual
 ESM/CJS with `.d.ts` types, axe-audited for accessibility in CI, and enforces
 per-package coverage floors (adapter line floors 96–100%, branch floors

@@ -178,8 +178,8 @@ it, and a duplicate id warns in development.
 bundle contains the configurable members whether or not you pass their options.
 That is the trade: one import instead of ten.
 
-Measured on MUI, the table alone is 46 KiB gzipped and the same table with
-`standardFeatures()` composed is 117 KiB.
+Measured on MUI, the table alone is 48 KiB gzipped and the same table with
+`standardFeatures()` composed is 120 KiB.
 A table counting every byte imports the individual features it uses instead,
 and pays for those alone — `pnpm budget` measures both paths on every run.
 
@@ -437,8 +437,9 @@ for a position, and only the feature that was imported can answer.
   its cleanup runs once.
 - **State belongs to its own table.** It travels by context, so two tables on a
   page — and a table nested in another table's row detail — never read each
-  other's. A nested table shadows the outer value for its own subtree while
-  everything the outer table published stays readable.
+  other's: a nested table takes no selection, editing or other feature of the
+  outer one. A value your own feature publishes stays readable in a nested table,
+  which may shadow it.
 
 This is the same `TableFeature` in the same `features` array. There is no second
 registry to learn and nothing global to collide over.

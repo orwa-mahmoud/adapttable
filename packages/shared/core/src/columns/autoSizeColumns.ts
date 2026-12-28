@@ -12,6 +12,7 @@
  * That means auto-sizing measures the RENDERED rows — the page, or the window
  * under virtualization — which is the same set the reader is looking at.
  */
+import { ownElements } from "../utils/ownElements";
 import { MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH } from "./widthBounds";
 
 /** Breathing room added to the widest cell so text never touches the edge. */
@@ -75,9 +76,7 @@ export function measureColumnWidth(
   key: string
 ): number | null {
   if (!root) return null;
-  const cells = root.querySelectorAll<HTMLElement>(
-    `[data-column-key="${CSS.escape(key)}"]`
-  );
+  const cells = ownElements(root, `[data-column-key="${CSS.escape(key)}"]`);
   if (cells.length === 0) return null;
   let widest = 0;
   for (const cell of cells) {

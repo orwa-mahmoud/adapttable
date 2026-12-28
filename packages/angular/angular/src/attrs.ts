@@ -29,6 +29,7 @@ const EVENTS: Readonly<Record<string, string>> = {
   onChange: "input",
   onKeyDown: "keydown",
   onFocus: "focus",
+  onFocusIn: "focusin",
   onBlur: "blur",
   onDragStart: "dragstart",
   onDragOver: "dragover",
@@ -179,9 +180,13 @@ export class AdaptAttrs implements AfterViewChecked {
     if (typeof this.adaptAttrsTarget() === "function") {
       // A kit may refresh only its own OnPush view. In the browser, observe
       // that render too; the view hook below still supplies the server path.
-      this.afterRender ??= afterEveryRender(() => this.refresh(), {
-        injector: this.injector,
-      });
+      if (!this.afterRender) {
+        const { injector } = this;
+        this.afterRender = afterEveryRender(() => this.refresh(), { injector });
+        // Over a server's markup the element is there before the kit's own
+        // component takes it on, and writes its styles over the record's.
+        afterNextRender(() => this.applyAgain(), { injector });
+      }
     } else {
       this.afterRender?.destroy();
       this.afterRender = undefined;
@@ -198,6 +203,14 @@ export class AdaptAttrs implements AfterViewChecked {
     if (target === this.target && attrs === this.attrs) return;
     this.apply(attrs, target);
     this.attrs = attrs;
+  }
+
+  /** Write the whole record once more, whatever has been written since. */
+  private applyAgain(): void {
+    this.attributes = new Map();
+    this.styles = new Map();
+    this.attrs = undefined;
+    this.refresh();
   }
 
   private apply(attrs: Attrs, target: HTMLElement | null): void {

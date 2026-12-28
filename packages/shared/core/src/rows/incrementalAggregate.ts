@@ -22,6 +22,7 @@ import type {
   ColumnMetadata,
 } from "../contracts/columns";
 import type { DisplayValue } from "../display";
+import { decimal } from "../utils/decimal";
 
 interface ColumnAcc {
   kind: AggregateName | "custom";
@@ -284,10 +285,10 @@ function rescan<TRow>(
 
 function cellOf(acc: ColumnAcc): DisplayValue | undefined {
   let result: DisplayValue | undefined;
-  if (acc.kind === "sum") result = acc.sum;
+  if (acc.kind === "sum") result = decimal(acc.sum);
   else if (acc.kind === "count") result = acc.presentCount;
   else if (acc.kind === "avg") {
-    result = acc.numericCount ? acc.sum / acc.numericCount : undefined;
+    result = acc.numericCount ? decimal(acc.sum / acc.numericCount) : undefined;
   } else if (acc.kind === "min") result = acc.minResult;
   else result = acc.maxResult;
   return result;

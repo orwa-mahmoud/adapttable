@@ -19,7 +19,7 @@ const CARD_LIST = '[data-adapttable-part="cards"]';
 export interface CardGridInput {
   /** Whether a card list is windowed now. */
   readonly enabled: () => boolean;
-  /** An element the card list is drawn inside: the table's root. */
+  /** An element the card list is drawn inside: the table's scroll box. */
   readonly root: () => Element | null;
   /**
    * What the list's arrival follows: read in the watcher so the list is

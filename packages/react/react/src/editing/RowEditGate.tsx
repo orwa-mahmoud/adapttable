@@ -131,6 +131,8 @@ export interface RowEditCellProps<TRow> {
   conflictLabels?: NonNullable<EditableCellEditing<never>["conflictLabels"]>;
   /** Class for the notice. */
   errorClassName?: string;
+  /** Set by a kit whose own input shows why a field was refused. */
+  kitRendersError?: boolean;
   /** The kit's components, for the notice's buttons. */
   slots?: EditableCellSlots;
 }
@@ -156,6 +158,19 @@ function useFormFocus(
   );
 }
 
+/** Why a field was refused, for the reader its `aria-describedby` tells. */
+function FieldError({
+  ctrl,
+}: Readonly<{ ctrl: EditableCellEditorCtrl }>): ReactElement | null {
+  // A conflict's question has the same id, and says more.
+  if (!ctrl.error || ctrl.conflict) return null;
+  return (
+    <span id={ctrl.errorId} hidden>
+      {ctrl.error}
+    </span>
+  );
+}
+
 /**
  * One cell of a row being edited: the kit's editor bound to the row's draft, or
  * the plain display when the column is not editable.
@@ -177,6 +192,7 @@ export function RowEditCell<TRow>({
   rowAsking,
   conflictLabels,
   errorClassName,
+  kitRendersError,
   slots,
 }: Readonly<RowEditCellProps<TRow>>): ReactElement {
   const focusRef = useFormFocus(takesFocus);
@@ -233,6 +249,7 @@ export function RowEditCell<TRow>({
   return (
     <EditingCellFrame display={display} inRowForm>
       {renderEditor(ctrl)}
+      {kitRendersError === true ? null : <FieldError ctrl={ctrl} />}
       {slots ? (
         <CellConflictNotice
           ask={ask}
@@ -386,6 +403,8 @@ export interface BatchEditCellProps<TRow> {
   conflictLabels?: NonNullable<EditableCellEditing<never>["conflictLabels"]>;
   /** Class for the notice. */
   errorClassName?: string;
+  /** Set by a kit whose own input shows why a field was refused. */
+  kitRendersError?: boolean;
   /** The kit's components, for the notice's buttons. */
   slots?: EditableCellSlots;
 }
@@ -416,6 +435,7 @@ export function BatchEditCell<TRow>({
   ask,
   conflictLabels,
   errorClassName,
+  kitRendersError,
   slots,
 }: Readonly<BatchEditCellProps<TRow>>): ReactElement {
   const editor = resolveCellEditor(column, batch.featureHost);
@@ -473,6 +493,7 @@ export function BatchEditCell<TRow>({
       data-changed={batch.isChanged(rowId, column.key) ? "" : undefined}
     >
       {renderEditor(ctrl)}
+      {kitRendersError === true ? null : <FieldError ctrl={ctrl} />}
       {slots ? (
         <CellConflictNotice
           ask={ask}

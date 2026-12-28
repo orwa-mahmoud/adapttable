@@ -51,6 +51,8 @@ import {
 } from "@angular/core";
 
 import { withFeatureCode } from "../featureCode";
+import { selectionIdOf } from "../selection/selectionId";
+import { replacesRows } from "../source/replacesRows";
 import type {
   CustomLayoutItemProps,
   CustomLayoutRender,
@@ -127,6 +129,8 @@ function attachViews<TRow>(
     );
     const rows = computed(() => input.source().rows);
     const rowId = (row: TRow): string => table.rowKey(row);
+    const selectionId = (row: TRow): string =>
+      selectionIdOf(table.featureOptions, rowId)(row);
     const container = signal<Element | null>(null);
     // A signal: the window reads its scroll box reactively, and the box
     // arrives by ref after the first render.
@@ -166,6 +170,7 @@ function attachViews<TRow>(
       overscan: computed(() => input.virtualOverscan() ?? VIRTUAL_OVERSCAN),
       scrollMargin: computed(() => input.virtualScrollMargin() ?? margin()),
       getScrollElement: inBox ? () => box() : undefined,
+      initialViewport: input.initialViewport,
       onEndReached: () => {
         if (input.printing?.() !== true && table.canLoadMore()) {
           table.loadMore();
@@ -269,7 +274,9 @@ function attachViews<TRow>(
         "data-adapttable-part": "view-item",
         "data-adapttable-item-index": index,
         "aria-current": id === state().activeRowId ? "true" : undefined,
-        "data-selected": selection?.isSelected(id) ? "" : undefined,
+        "data-selected": selection?.isSelected(selectionId(row))
+          ? ""
+          : undefined,
         onFocus: () => focusIndex.set(index),
         onClick: (event: MouseEvent) => {
           const item = event.currentTarget;
@@ -296,7 +303,7 @@ function attachViews<TRow>(
           }
           if (event.key === " " && selection) {
             event.preventDefault();
-            selection.toggle(id);
+            selection.toggle(selectionId(row));
             return;
           }
           const current =
@@ -379,8 +386,8 @@ function attachViews<TRow>(
         itemProps,
         selection: selection
           ? {
-              isSelected: (row: TRow) => selection.isSelected(rowId(row)),
-              toggle: (row: TRow) => selection.toggle(rowId(row)),
+              isSelected: (row: TRow) => selection.isSelected(selectionId(row)),
+              toggle: (row: TRow) => selection.toggle(selectionId(row)),
             }
           : undefined,
         activeRowId: current.activeRowId,
@@ -405,11 +412,12 @@ function attachViews<TRow>(
     };
     const body = computed((): ViewBodyOutlet | null => {
       const def = host();
-      if (def === undefined || table.errorState() !== undefined) return null;
+      if (def === undefined || replacesRows(table.errorState())) return null;
       return {
         template: def.render,
         context: { $implicit: view() },
         box: boxAttrs,
+        failed: table.errorState() !== undefined,
       };
     });
     return { contribution, body, scrollBox: box };

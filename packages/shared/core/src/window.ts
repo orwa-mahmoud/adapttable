@@ -65,6 +65,7 @@ export {
   type VirtualizeFeature,
   virtualizeIgnoredOnPage,
   type WindowableBody,
+  type WindowedColumn,
   windowGroupedEntries,
   type WindowVirtualizer,
 } from "./virtual/windowMath";

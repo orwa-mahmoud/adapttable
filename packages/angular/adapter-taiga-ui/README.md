@@ -190,8 +190,8 @@ Register it at bootstrap only: route- or component-level providers fail with an
 lets optional assistant windows, pivot panels, and other standalone slots share
 one portal host and theme. It accepts projected children or a `content` template
 for dynamic framework hosts. Set `theme` to `light` or `dark` and `dir` to `ltr`
-or `rtl`; without an explicit theme, the wrapper follows the showcase's dark
-page selector.
+or `rtl`; without an explicit theme, the wrapper follows the page: it is
+dark under `data-theme="dark"` or the class `dark` on `<html>`.
 
 ## Custom cells
 
@@ -238,6 +238,7 @@ the Angular desktop/mobile-card structure. Consumers may override public classes
 
 [Getting started](https://adapttable.orwamahmoud.com/angular/getting-started/) · [Customization](https://adapttable.orwamahmoud.com/angular/customization/) · [API](https://adapttable.orwamahmoud.com/react/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/) · [Building an adapter](https://adapttable.orwamahmoud.com/angular/building-an-adapter/)
 
+Requires Angular **22**, with Taiga UI `^5.26.0`.
 Requires Node.js **22.22.3+ on Node 22, 24.15.0+ on Node 24, or Node 26+**, matching Angular 22.
 
 ## License

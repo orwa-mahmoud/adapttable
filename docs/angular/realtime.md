@@ -77,14 +77,16 @@ or reconcile after a gap. Invalid default-format frames with no valid patches
 leave the row array unchanged. Validate incoming business values and permissions
 at your service boundary; do not let a feed grant new editing rights.
 
-The injector opens the feed as part of its reactive lifecycle. On an SSR route,
-enable a browser-only feed after client render when it should not connect on
-the server, while keeping the initial rows identical for hydration.
+The injector opens the feed as part of its reactive lifecycle, in the browser
+only. A server render opens no connection and its status stays `"idle"`, so keep
+the initial rows identical for hydration.
 
 ## Apply a patch without a stream
 
 `applyRowPatches`, `updateRow`, `insertRow`, `upsertRow`, `removeRow` and
-`rekeyRow` are neutral helpers from `@adapttable/core`. Apply them inside
+`rekeyRow` are neutral helpers from `@adapttable/core`; add that package to your
+application to import them. `applyRowPatches`, `updateRow` and `rekeyRow` also
+come from `@adapttable/angular`. Apply them inside
 `rows.update(...)` for a save response, timer or an existing host socket.
 Updates preserve untouched row objects and no-op patches preserve the array
 reference. Stable keys retain selection and expansion identity; an update to a
@@ -96,9 +98,17 @@ build.
 For changed-cell feedback, use `applyRowPatchesWithLog` to obtain `{ rows,
 events }`, call `injectChangedCellFlash({ enabled: true }).mark(events)`, and
 pass the flash reader through `[isCellFlashing]`. The shell stamps `data-flash`
-on matching desktop cells and mobile values. The unstyled kit needs your CSS
-for a visible tint. Reduced-motion preferences suppress the flash, and the
-injector clears timers when destroyed.
+on matching desktop cells and mobile values, and in every kit your stylesheet
+decides what the mark looks like:
+
+```css
+[data-flash] {
+  background-color: color-mix(in srgb, orange 35%, transparent);
+}
+```
+
+A cell stays marked for 1,200 ms, or for `durationMs`. Reduced-motion
+preferences suppress the flash, and the injector clears timers when destroyed.
 
 Keep connection status and failures available as text, not only animation.
 Pause/Resume should be reachable by touch and keyboard. For live updates that

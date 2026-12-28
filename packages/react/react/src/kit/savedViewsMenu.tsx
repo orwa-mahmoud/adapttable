@@ -25,7 +25,7 @@ import { useFieldEscape } from "../overlays/useFieldEscape";
 import { useSavedViews } from "../url/useSavedViews";
 import { anchoredTrigger } from "./anchoredTrigger";
 import { useMobileTarget } from "./mobileTarget";
-import { spaceBelow } from "./panelHeight";
+import { roomBeside } from "./panelHeight";
 import { type KitUsePartClass, noPartClass } from "./partClass";
 import { PressArea } from "./pressArea";
 import type {
@@ -33,6 +33,7 @@ import type {
   KitPrimitivesOf,
   KitTextProps,
 } from "./primitives";
+import { usePanelOpen } from "./usePanelOpen";
 
 /**
  * The spacing that keeps the saved-views menu in a kit's own rhythm.
@@ -120,9 +121,9 @@ export function createSavedViewsMenu(
     const removeTarget = useMobileTarget();
     const { views, save, apply, remove, error } = useSavedViews(options);
     const errorText = savedViewsErrorText(error, labels);
-    const [open, setOpen] = useState(false);
     const [name, setName] = useState("");
     const anchorRef = useRef<HTMLButtonElement | null>(null);
+    const { open, side, setOpen } = usePanelOpen(anchorRef);
     const nameRef = useRef<HTMLInputElement | null>(null);
     const trimmed = name.trim();
     const canSave =
@@ -157,6 +158,7 @@ export function createSavedViewsMenu(
       <Popover
         open={open}
         onOpenChange={setOpen}
+        side={side}
         placement="bottom-start"
         flush
         aria-label={labels.savedViews}
@@ -175,7 +177,7 @@ export function createSavedViewsMenu(
             ...look.panel,
             maxHeight:
               look.panel.maxHeight ??
-              spaceBelow(anchorRef.current, PANEL_MAX_HEIGHT),
+              roomBeside(anchorRef.current, PANEL_MAX_HEIGHT),
             overflowY: look.panel.overflowY ?? "auto",
           }}
         >

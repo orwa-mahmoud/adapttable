@@ -25,6 +25,7 @@ import {
 import { bvnButton } from "./controls/button";
 import { focusFirstItem, menuElement, menuKeys } from "./controls/menuKeyboard";
 import { type ShowRequest, useKitRelease } from "./overlays/kitRelease";
+import { MENU_BOUNDARY } from "./overlays/menuBoundary";
 
 interface BvnRowActionsProps<TRow> {
   readonly controls: readonly RowActionControl<TRow>[];
@@ -145,7 +146,7 @@ const BvnRowActionsPresentation = defineComponent(
               placement: "bottom-end",
               // Fixed, so the scroll box that holds the row never clips the menu.
               strategy: "fixed",
-              boundary: "viewport",
+              boundary: MENU_BOUNDARY,
               menuClass: props.classNames.rowActionsList,
               toggleClass: props.classNames.rowActionsTrigger,
               toggleAttrs: {

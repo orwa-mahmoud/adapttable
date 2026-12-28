@@ -23,6 +23,7 @@ import {
 import { TAIGA_CONTROLS } from "../taigaControls";
 import { AdaptWidgetFilterForm } from "./autoFilterForm";
 import { TREE_SLOTS } from "./filterTreeBuilder";
+import { closesOpenList } from "./openList";
 
 /**
  * The filters form both overlays hold, and the slide-in filters drawer.
@@ -207,6 +208,7 @@ export class AdaptFilterDrawer {
       const onKey = (event: KeyboardEvent): void => {
         if (
           event.defaultPrevented ||
+          closesOpenList(event) ||
           (event.target instanceof Element &&
             event.target.closest("tui-dropdown"))
         )
@@ -236,7 +238,9 @@ function trapTab(event: KeyboardEvent, panel: HTMLElement): void {
     event.preventDefault();
     return;
   }
-  const active = document.activeElement;
+  // A shadow root names its own focused element, the page only its host.
+  const { activeElement: active } = panel.getRootNode() as
+    Document | ShadowRoot;
   if (event.shiftKey && (active === first || active === panel)) {
     event.preventDefault();
     last.focus();

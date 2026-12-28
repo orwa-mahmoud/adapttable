@@ -6,7 +6,7 @@ A column whose value is `=[Unit Price] * Quantity`, typed by the user rather
 than written by you.
 
 `@adapttable/core/formula` is a separate entry, so a table with no computed
-columns never downloads a parser. It costs 2.9 KiB gzipped to the tables that
+columns never downloads a parser. It costs 3.1 KiB gzipped to the tables that
 import it and nothing to the rest, which the bundle budget checks on every
 build.
 
@@ -84,6 +84,9 @@ the character it stopped on, `buildFormulaColumns` names the column in
 The absence is deliberate — a formula language grows one "just add" at a time —
 and an absence that says so beats one that quietly reads `1e5` as `1`.
 
+A formula holds up to 8,192 characters and 256 nested levels. Anything beyond
+that is reported the same way.
+
 ## Values are tagged, and errors are values
 
 A value is `{ kind: "number" | "text" | "boolean" | "blank" | "error" }`
@@ -111,21 +114,21 @@ formula's answer is always a finite number or an error.
 
 ## Functions
 
-| Function                                      | Result                                                                          |
-| --------------------------------------------- | ------------------------------------------------------------------------------- |
-| `SUM(values…)`                                | Sum after numeric coercion; non-numeric text is skipped.                        |
-| `AVG(values…)`                                | Mean after numeric coercion; no numbers returns `#DIV/0!`.                      |
-| `MIN(values…)` / `MAX(values…)`               | Smallest or largest value after numeric coercion; no numbers returns `0`.       |
-| `ABS(value)`                                  | Absolute numeric value.                                                         |
-| `ROUND(value, places)`                        | Number rounded to the requested decimal places; halves round away from zero.    |
-| `POWER(base, exponent)`                       | `base` raised to `exponent`; a non-real or non-finite result returns `#VALUE!`. |
-| `SQRT(value)`                                 | Square root; a negative value returns `#VALUE!`.                                |
-| `IF(test, yes, no)`                           | One branch selected by spreadsheet truthiness.                                  |
-| `AND(values…)` / `OR(values…)` / `NOT(value)` | Boolean logic.                                                                  |
-| `CONCAT(values…)`                             | Values joined as text.                                                          |
-| `LEN(value)`                                  | Length of the displayed text.                                                   |
-| `UPPER(value)` / `LOWER(value)`               | Text converted to upper or lower case.                                          |
-| `COALESCE(values…)`                           | First value that is neither blank nor an error.                                 |
+| Function                                      | Result                                                                            |
+| --------------------------------------------- | --------------------------------------------------------------------------------- |
+| `SUM(values…)`                                | Sum after numeric coercion; non-numeric text is skipped.                          |
+| `AVG(values…)`                                | Mean of the numbers; empty cells are left out, and no numbers returns `#DIV/0!`.  |
+| `MIN(values…)` / `MAX(values…)`               | Smallest or largest number; empty cells are left out, and no numbers returns `0`. |
+| `ABS(value)`                                  | Absolute numeric value.                                                           |
+| `ROUND(value, places)`                        | Number rounded to the requested decimal places; halves round away from zero.      |
+| `POWER(base, exponent)`                       | `base` raised to `exponent`; a non-real or non-finite result returns `#VALUE!`.   |
+| `SQRT(value)`                                 | Square root; a negative value returns `#VALUE!`.                                  |
+| `IF(test, yes, no)`                           | One branch selected by spreadsheet truthiness.                                    |
+| `AND(values…)` / `OR(values…)` / `NOT(value)` | Boolean logic.                                                                    |
+| `CONCAT(values…)`                             | Values joined as text.                                                            |
+| `LEN(value)`                                  | Length of the displayed text.                                                     |
+| `UPPER(value)` / `LOWER(value)`               | Text converted to upper or lower case.                                            |
+| `COALESCE(values…)`                           | First value that is neither blank nor an error.                                   |
 
 For compound growth, write `=POWER(1 + rate, years)`. `POWER` and `SQRT` are
 functions only: they do not expand the grammar or reinterpret the unsupported

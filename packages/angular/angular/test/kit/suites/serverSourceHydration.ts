@@ -4,6 +4,7 @@ import {
   type TableQueryHandler,
 } from "@adapttable/angular";
 import { defaultLabels } from "@adapttable/angular/adapter";
+import { virtualize } from "@adapttable/angular/features";
 import {
   collectConformanceTests,
   type ConformanceTest,
@@ -188,6 +189,36 @@ export function serverSourceHydrationTests(
       defaults: { limit: 2 },
       onQueryChange: this.load,
     });
+  }
+
+  /** A long list the table windows, over rows it holds itself. */
+  @Component({
+    selector: "app-root",
+    imports: [kit.Table],
+    template: `
+      <adapt-data-table
+        [data]="rows"
+        [columns]="columns"
+        [rowKey]="rowKey"
+        [forceMobile]="forceMobile"
+        paginationMode="infinite"
+        [defaults]="{ limit: 200 }"
+        [features]="features"
+      />
+    `,
+  })
+  class WindowedApp {
+    readonly rows: City[] = Array.from({ length: 200 }, (_, index) => ({
+      id: String(index),
+      name: `City ${String(index)}`,
+    }));
+    /** Not sortable: cards draw no sort select, whose value a server skips. */
+    readonly columns: ColumnDef<City>[] = [
+      { key: "name", header: "City", accessor: (row) => row.name },
+    ];
+    readonly rowKey = (row: City) => row.id;
+    readonly forceMobile = run.forceMobile;
+    readonly features = [...kit.features(), virtualize()];
   }
 
   /** A table of the app's own, with the kit's filter row in its head. */
@@ -434,6 +465,27 @@ export function serverSourceHydrationTests(
         expect(names()).toEqual(["Amman", "Dubai"]);
         second.destroy();
       });
+
+      it.each([
+        ["row", false],
+        ["card", true],
+      ] as const)(
+        "sends the first %ss of a windowed list, and keeps them",
+        async (part, phone) => {
+          run.forceMobile = phone;
+          await loadServerPage("/cities", WindowedApp);
+          const sent = parts(part);
+          expect(sent.length).toBeGreaterThan(5);
+          expect(sent.length).toBeLessThan(60);
+          expect(sent[0]?.textContent).toContain("City 0");
+          const app = await bootstrapApplication(WindowedApp, {
+            providers: hydration(),
+          });
+          await app.whenStable();
+          expect(parts(part)[0]).toBe(sent[0]);
+          app.destroy();
+        }
+      );
 
       it("keeps the filter row in the head of a table the app writes", async () => {
         await loadServerPage("/cities", OwnTableApp);

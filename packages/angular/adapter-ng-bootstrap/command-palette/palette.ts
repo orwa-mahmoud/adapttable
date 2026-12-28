@@ -1,6 +1,7 @@
 /**
  * The command palette and its toolbar button, drawn with native controls.
  */
+import { injectElementId } from "@adapttable/angular";
 import {
   AdaptBootstrapCommandInput,
   AdaptBootstrapCommandItem,
@@ -24,8 +25,6 @@ import {
 } from "@angular/core";
 
 export { AdaptBootstrapCommandPaletteButton as AdaptCommandPaletteButton } from "@adapttable/angular/adapter";
-
-let nextPaletteId = 0;
 
 /** The ng-bootstrap dialog surface; the binding keeps its keyboard and focus model. */
 @Component({
@@ -51,7 +50,7 @@ let nextPaletteId = 0;
 })
 class AdaptCommandSurface {
   readonly props = input.required<CommandPaletteSurfaceProps>();
-  protected readonly titleId = `adapt-ng-bootstrap-command-${nextPaletteId++}`;
+  protected readonly titleId = injectElementId("adapt-ng-bootstrap-command");
   private readonly content =
     viewChild.required<TemplateRef<unknown>>("content");
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);

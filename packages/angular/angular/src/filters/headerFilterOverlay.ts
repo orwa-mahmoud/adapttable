@@ -19,18 +19,18 @@ import {
   restoreFocusSoon,
   watchOverlayDismiss,
 } from "@adapttable/core/binding";
-import { computed, effect, inject, Injector, type Signal } from "@angular/core";
+import {
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  type Signal,
+} from "@angular/core";
 
+import { injectElementId } from "../hooks/elementId";
 import { onBrowser } from "../hooks/platform";
 import { fromStore, type MaybeSignal, readMaybe } from "../store";
-
-let nextSession = 0;
-
-/** A fresh id that marks what counts as inside one header filter. */
-function sessionId(): string {
-  nextSession += 1;
-  return `hf-${String(nextSession)}`;
-}
 
 /** The current value of an optional signal or plain value. */
 function readOptional<T>(value: MaybeSignal<T> | undefined): T | undefined {
@@ -79,7 +79,7 @@ export function injectHeaderFilterOverlay<TRow>(
   readonly resetKey: Signal<number>;
 } {
   const injector = options?.injector ?? inject(Injector);
-  const id = sessionId();
+  const id = injectElementId("hf", injector);
   const controller = createHeaderFilterOverlay({ key: "" });
   const snapshot = fromStore(controller, { injector });
 
@@ -99,7 +99,12 @@ export function injectHeaderFilterOverlay<TRow>(
       sessionId: id,
       sharedHost: false,
     });
-    const funnel = document.querySelector<HTMLElement>(
+    // In a shadow root the page cannot see the funnel.
+    const place = injector
+      .get<ElementRef<HTMLElement> | null>(ElementRef, null)
+      ?.nativeElement.getRootNode();
+    const scope = place instanceof ShadowRoot ? place : document;
+    const funnel = scope.querySelector<HTMLElement>(
       `${session} summary,${session} button`
     );
     funnel?.focus();

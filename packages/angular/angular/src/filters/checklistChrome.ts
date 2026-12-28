@@ -97,7 +97,7 @@ export interface ChecklistSlots {
           data-adapttable-part="filter-checklist-list"
           [attr.data-virtualized]="m.virtualize ? 'true' : 'false'"
           [style]="m.virtualize ? windowedListStyle : listStyle"
-          (scroll)="m.virtualize && read()"
+          (scroll)="m.virtualize ? read() : undefined"
         >
           @if (m.padTop > 0) {
             <div [style.flex-basis]="'100%'" [style.height.px]="m.padTop"></div>

@@ -1233,6 +1233,121 @@ describe("AdaptTableAssistantChrome", () => {
     expect(part("assistant-approval-full")).toBeNull();
     expect(part("assistant-conversation")?.hidden).toBe(false);
   });
+  it.each([
+    ["widget", "mouse", "assistant-input"],
+    ["widget", "touch", null],
+    ["modal", "mouse", "assistant-input"],
+    ["modal", "touch", null],
+  ] as const)(
+    "hands the focus of an answered %s review on after a %s press",
+    async (presentation, pointerType, focused) => {
+      const approval: AgentApprovalPending = {
+        decisions: ["pending"],
+        proposals: [{ rowKey: "1", column: "name", after: "Updated" }],
+        approve: () => fixture.componentInstance.extras.set({}),
+        reject: () => undefined,
+        decideAt: () => undefined,
+        presentation,
+      };
+      const fixture = await mounted({ approval });
+      const button = part("agent-approval-approve")!;
+      const press = new MouseEvent("pointerdown", { bubbles: true });
+      Object.defineProperty(press, "pointerType", { value: pointerType });
+      button.dispatchEvent(press);
+      button.focus();
+      button.click();
+      await settle(fixture);
+      expect(part("agent-approval-approve")).toBeNull();
+      expect(
+        document.activeElement?.getAttribute("data-adapttable-part") ?? null
+      ).toBe(focused);
+    }
+  );
+  it("leaves the keys pressed in an approval dialog to the dialog", async () => {
+    await mounted({
+      approval: {
+        decisions: ["pending"],
+        proposals: [{ rowKey: "1", column: "name", after: "Updated" }],
+        approve: () => undefined,
+        reject: () => undefined,
+        decideAt: () => undefined,
+        presentation: "modal",
+      },
+    });
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    part("agent-approval-approve")!.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(false);
+  });
+  it("leaves the focus where the reader put it when a review closes", async () => {
+    const approval: AgentApprovalPending = {
+      decisions: ["pending"],
+      proposals: [{ rowKey: "1", column: "name", after: "Updated" }],
+      approve: () => undefined,
+      reject: () => undefined,
+      decideAt: () => undefined,
+      presentation: "widget",
+    };
+    const fixture = await mounted({ approval });
+    const outside = document.createElement("button");
+    document.body.append(outside);
+    outside.focus();
+    fixture.componentInstance.extras.set({});
+    await settle(fixture);
+    expect(document.activeElement).toBe(outside);
+  });
+  it("keeps the focus in the panel as permissions are taken back", async () => {
+    const fixture = await mounted(
+      {},
+      {
+        alwaysAllowed: [{ capability: "edit" }, { capability: "archive" }],
+        revokeAlwaysAllow: (capability) => {
+          fixture.componentInstance.view.update((view) => ({
+            ...view,
+            alwaysAllowed: (view.alwaysAllowed ?? []).filter(
+              (entry) => entry.capability !== capability
+            ),
+          }));
+        },
+      }
+    );
+    const revoke = async () => {
+      part("assistant-always-allowed-revoke")!.focus();
+      click("assistant-always-allowed-revoke");
+      await settle(fixture);
+    };
+    await revoke();
+    expect(document.activeElement).toBe(
+      part("assistant-always-allowed-revoke")
+    );
+    await revoke();
+    expect(document.activeElement).toBe(part("assistant-input"));
+  });
+  it("goes on to the message box once a turn is taken back", async () => {
+    const fixture = await mounted(
+      {},
+      {
+        undo: { messageId: "a", available: true },
+        messages: [{ id: "a", role: "assistant", text: "Done" }],
+        undoTurn: () => {
+          fixture.componentInstance.view.update((view) => ({
+            ...view,
+            undo: undefined,
+          }));
+          return Promise.resolve();
+        },
+      }
+    );
+    part("assistant-undo-button")!.focus();
+    click("assistant-undo-button");
+    await settle(fixture);
+    await settle(fixture);
+    expect(part("assistant-undo-button")).toBeNull();
+    expect(document.activeElement).toBe(part("assistant-input"));
+  });
   it("keeps derived control props stable across unchanged checks", async () => {
     const onRun = vi.fn();
     const messageAction = vi.fn(() => ({ label: "Next", onRun }));

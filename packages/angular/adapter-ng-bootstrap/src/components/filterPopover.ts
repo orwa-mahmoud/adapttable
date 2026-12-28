@@ -20,6 +20,9 @@ import {
 } from "@angular/core";
 import { NgbPopover } from "@ng-bootstrap/ng-bootstrap/popover";
 
+import { bootstrapPopperOptions } from "./bootstrapPositioning";
+import { closeOnKeyboardClick } from "./keyboardClick";
+
 /** The kit owns placement, outside-click dismissal and Escape handling. */
 @Component({
   selector: "adapt-filter-popover",
@@ -31,6 +34,7 @@ import { NgbPopover } from "@ng-bootstrap/ng-bootstrap/popover";
       #anchor
       data-ng-bootstrap-part="filters-anchor"
       [ngbPopover]="content"
+      [popperOptions]="popperOptions"
       triggers="manual"
       autoClose="outside"
       [animation]="false"
@@ -50,6 +54,7 @@ import { NgbPopover } from "@ng-bootstrap/ng-bootstrap/popover";
     </span>
     <ng-template #content>
       <div
+        #card
         adaptComposingKeys
         adaptPanelFocus
         data-ng-bootstrap-part="filters-popover"
@@ -123,9 +128,18 @@ export class AdaptFilterPopover {
   protected readonly availableHeight = computed(() =>
     Math.min(560, this.viewportSpace())
   );
+  private readonly card = viewChild<ElementRef<HTMLElement>>("card");
+  protected readonly popperOptions = bootstrapPopperOptions;
   private restoreFocus = false;
 
   constructor() {
+    closeOnKeyboardClick(
+      () => this.props().open,
+      () => [this.anchor().nativeElement, this.card()?.nativeElement],
+      () => {
+        this.props().onClose();
+      }
+    );
     afterRenderEffect((cleanup) => {
       const { open } = this.props();
       const overlay = this.popover();

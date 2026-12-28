@@ -30,9 +30,14 @@ const select = useSelectControl({
 function change(value: unknown): void {
   if (typeof value === "string") emit("change", value);
 }
-/** What the select shows while nothing is chosen: its empty choice, by name. */
-const placeholder = computed(
-  () => props.options.find((option) => option.value === "")?.label
+/**
+ * What the select shows while none of its choices is chosen: its empty choice
+ * by name, or the value it holds.
+ */
+const placeholder = computed(() =>
+  props.value === ""
+    ? props.options.find((option) => option.value === "")?.label
+    : props.value
 );
 /** Vuestic UI's select props and listeners, which its types only partly declare. */
 const bindings = computed((): Record<string, unknown> => ({

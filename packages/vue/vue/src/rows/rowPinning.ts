@@ -25,6 +25,7 @@ import {
 import {
   type MaybeRefOrGetterOptional,
   requireScope,
+  useDrawnControls,
   useExternalStore,
   useScopeActivity,
 } from "../store";
@@ -61,6 +62,7 @@ export function useRowPinning<TRow>(
   requireScope("useRowPinning");
   const options = computed(() => toValue(input));
   const active = useScopeActivity();
+  const drawn = useDrawnControls(active);
   let disposed = false;
   onScopeDispose(() => {
     disposed = true;
@@ -80,9 +82,10 @@ export function useRowPinning<TRow>(
     store.update((pins) => rekeyRowPins(pins, log));
   });
   const own = useExternalStore(store);
-  const enabled = computed(
-    () => !disposed && active.value && toValue(options.value.enabled)
+  const offered = computed(
+    () => !disposed && drawn.value && toValue(options.value.enabled)
   );
+  const enabled = computed(() => active.value && offered.value);
   const state = computed(
     () => toValue(options.value.pinnedRowIds) ?? own.value
   );
@@ -104,7 +107,7 @@ export function useRowPinning<TRow>(
     sideOf,
     pin,
     unpin,
-    actions: enabled.value
+    actions: offered.value
       ? rowPinActions({
           labels: toValue(options.value.labels),
           getRowId: (row) => options.value.getRowId(row),

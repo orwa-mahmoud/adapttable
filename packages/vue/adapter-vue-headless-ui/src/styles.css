@@ -120,7 +120,7 @@
 .at-headless-checkbox[data-state="indeterminate"] {
   border-color: var(--at-headless-accent, #6d28d9);
   background: var(--at-headless-accent, #6d28d9);
-  color: white;
+  color: var(--at-headless-background, #fff);
 }
 
 .at-headless-checkbox-indicator {
@@ -285,12 +285,16 @@
 .at-headless
   :is(
     [data-adapttable-part="bulk-bar"],
-    [data-adapttable-part="select-all-banner"]
+    [data-adapttable-part="select-all-banner"],
+    [data-adapttable-part="find-bar"]
   ) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+}
+.at-headless [data-adapttable-part="find-bar"] {
+  padding: 10px 16px;
 }
 .at-headless [data-adapttable-part="bulk-bar"] {
   padding: 10px 16px;
@@ -340,7 +344,11 @@
   border-block-end: 0;
 }
 .at-headless tbody tr:hover td {
-  background: #faf8ff;
+  background: color-mix(
+    in srgb,
+    var(--at-headless-accent-soft) 35%,
+    var(--at-headless-background)
+  );
 }
 .at-headless [aria-selected="true"] td {
   background: var(--at-headless-accent-soft);
@@ -378,12 +386,13 @@
 /* The list keeps the gutter at its start, so a tree's indent is the whole
    margin of its cards there, as in every kit. */
 .at-headless [data-adapttable-part="cards"] {
-  column-gap: 12px;
+  gap: 12px;
+  padding-block: 12px;
   padding-inline-start: 12px;
 }
 .at-headless [data-adapttable-part="card"],
 .at-headless :where([data-adapttable-part="cards"]) > [data-row-id] {
-  margin-block: 12px;
+  margin-block: 0;
   margin-inline: 0 12px;
   padding: 16px;
   border: 1px solid var(--at-headless-border);
@@ -404,10 +413,14 @@
     [data-adapttable-part="group-footer-card"],
     [data-adapttable-part="group-more-card"]
   ) {
-  margin-block: 12px;
   padding: 16px;
   border: 1px solid var(--at-headless-border);
   border-radius: 10px;
+}
+.at-headless [data-adapttable-part="card"] > hr {
+  margin-block: 12px;
+  border: 0;
+  border-block-start: 1px solid var(--at-headless-border);
 }
 .at-headless [data-adapttable-part="card-row"] {
   display: flex;
@@ -431,7 +444,7 @@
   inline-size: 70%;
   block-size: 0.7em;
   border-radius: 4px;
-  background: #e7ebf1;
+  background: var(--at-headless-border);
   margin-block: 8px;
 }
 .at-headless [data-adapttable-part="loading-card"] {
@@ -475,8 +488,8 @@
   cursor: default;
 }
 .at-headless-listbox-item[data-headlessui-state~="selected"] {
-  background: #ede9fe;
-  color: #4c1d95;
+  background: var(--at-headless-accent-soft);
+  color: var(--at-headless-accent);
 }
 .at-headless-listbox-item[data-headlessui-state~="active"] {
   outline: 2px solid #8b5cf6;
@@ -493,8 +506,8 @@
 }
 .at-headless-status-bar {
   padding: 0.625rem 1rem;
-  border-block-start: 1px solid #e2e8f0;
-  color: #475569;
+  border-block-start: 1px solid var(--at-headless-border);
+  color: var(--at-headless-muted);
   font-size: 0.8125rem;
 }
 .at-headless-fill-handle {
@@ -982,6 +995,13 @@
   align-items: center;
   gap: 0.5rem;
 }
+/* A row's action buttons stand apart. Edit controls take a line of their own. */
+.at-headless
+  [data-adapttable-part="actions-cell"]
+  > :not([data-adapttable-part="row-edit-actions"])
+  + * {
+  margin-inline-start: 0.25rem;
+}
 /* The detail stands apart from what is above it. */
 .at-headless [data-adapttable-part="card-detail"] {
   margin-block-start: 0.75rem;
@@ -1060,4 +1080,25 @@
   min-block-size: 26px;
   padding: 2px 8px;
   font-size: 0.8125rem;
+}
+
+/* Where the system replaces every colour, an outline shows what a fill shows
+   elsewhere: what is chosen, and which entry the keyboard is on. */
+@media (forced-colors: active) {
+  .at-headless [aria-current="page"],
+  .at-headless-tab[data-headlessui-state~="selected"],
+  .at-headless-density-option[aria-checked="true"],
+  .at-headless-listbox-item[data-headlessui-state~="selected"],
+  .at-headless-button[data-adapttable-part="column-menu-pin"][data-active],
+  .at-headless-group-drop[data-active],
+  .at-headless-group-remove[data-active] {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+  .at-headless-select-item[data-headlessui-state~="active"],
+  .at-headless-menu-item[data-headlessui-state~="active"],
+  .at-headless-listbox-item[data-headlessui-state~="active"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }

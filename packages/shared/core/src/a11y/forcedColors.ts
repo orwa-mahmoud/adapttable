@@ -42,7 +42,7 @@ export interface ContrastRules {
 export const SELECTION_RANK = 1;
 export const FIND_RANK = 2;
 export const EDIT_RANK = 3;
-const PANEL_RANK = 4;
+export const PANEL_RANK = 4;
 const BASE_RANK = 9;
 
 /** Forced-colours frames for the named parts. */

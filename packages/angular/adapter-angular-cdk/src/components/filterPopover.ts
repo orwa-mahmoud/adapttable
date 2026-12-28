@@ -1,6 +1,7 @@
 /** CDK connected filter card, intentionally without a backdrop. */
 import {
   AdaptPanelFocus,
+  eventOrigin,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
   isComposingKey,
@@ -57,6 +58,7 @@ import {
         cdkConnectedOverlayPanelClass="adapt-cdk-overlay"
         (overlayOutsideClick)="outside($event)"
         (overlayKeydown)="keydown($event)"
+        (detach)="p.open ? p.onClose() : undefined"
       >
         <section
           #card
@@ -176,7 +178,7 @@ export class AdaptFilterPopover {
   private readonly card = viewChild<ElementRef<HTMLElement>>("card");
 
   protected outside(event: MouseEvent): void {
-    const target = event.target;
+    const target = eventOrigin(event);
     const card = this.card()?.nativeElement;
     if (
       !(target instanceof Node) ||

@@ -1,4 +1,5 @@
 import {
+  eventOrigin,
   injectPopoverSpace,
   isComposingKey,
 } from "@adapttable/angular/adapter";
@@ -57,6 +58,7 @@ import { fitFilterOverlayHorizontally } from "./materialPopoverGeometry";
       (positionChange)="fitFilterOverlay()"
       (overlayOutsideClick)="outside($event)"
       (overlayKeydown)="keydown($event)"
+      (detach)="open() ? dismiss.emit() : undefined"
     >
       <mat-card
         appearance="outlined"
@@ -237,8 +239,8 @@ export class AdaptMaterialPopover {
     },
   ]);
   protected outside(event: MouseEvent): void {
-    if (!(event.target instanceof Node) || this.origin().contains(event.target))
-      return;
+    const target = eventOrigin(event);
+    if (!(target instanceof Node) || this.origin().contains(target)) return;
     this.dismiss.emit();
   }
   protected keydown(event: KeyboardEvent): void {

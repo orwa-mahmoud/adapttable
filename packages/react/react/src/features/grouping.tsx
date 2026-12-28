@@ -12,6 +12,7 @@ import {
   type GroupSort,
 } from "@adapttable/core";
 import {
+  chromeBodyRegion,
   computePagination,
   coreGrouping,
   desktopBodySlots,
@@ -54,6 +55,7 @@ import {
   GROUPED_BODY_STATE,
   GROUPING_STATE,
   type GroupingState,
+  OPENING_GROUP_BY_STATE,
 } from "./stateKeys";
 import type {
   NoCall,
@@ -100,8 +102,10 @@ export function LiveGrouping<TRow>({
   }
 >): ReactNode {
   const source = chrome.source;
+  const opening = useFeatureState(OPENING_GROUP_BY_STATE);
   const requestedGroupBy =
-    props.groupBy === undefined ? source.groupBy : props.groupBy;
+    props.groupBy ??
+    (opening && source.groupBy.length === 0 ? opening : source.groupBy);
   const groupByKeys = useMemo(
     () => parseGroupBy(requestedGroupBy),
     [requestedGroupBy]
@@ -248,6 +252,16 @@ export function LiveGrouping<TRow>({
     ...chrome,
     source: viewSource,
     editingRows: viewSource.rows,
+    // A server that groups may answer with counts alone: lines, and no rows.
+    body:
+      chrome.body === "empty" && grouping?.entries.length
+        ? chromeBodyRegion({
+            isLoading: false,
+            rowCount: grouping.entries.length,
+            isEmpty: false,
+            isMobile: chrome.isMobile,
+          })
+        : chrome.body,
     table: {
       ...chrome.table,
       pagination: computePagination({

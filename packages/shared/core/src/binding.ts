@@ -200,6 +200,7 @@ export {
   featureSlotKey,
   type FeatureStateKey,
   featureStateKey,
+  isTableState,
   type OrderedContribution,
   orderedContributions,
   type PlainSlotKey,
@@ -208,6 +209,7 @@ export {
   type SlotFill,
   slotFillsOf,
   slotRender,
+  tableStateKey,
 } from "./features/featureKeys";
 export {
   type FeatureRegistration,
@@ -967,6 +969,7 @@ export {
   viewControlsToolbarProps,
 } from "./layout/shellPipeline";
 export {
+  announcedSortLevels,
   applyFeatureNoticesAttribute,
   cardPositionAttributes,
   cardSetSize,
@@ -1171,6 +1174,7 @@ export {
   virtualListElement,
   watchBoxEnd,
   type WindowableBody,
+  type WindowedColumn,
   type WindowVirtualizer,
   withSourceIndices,
 } from "./virtual/bodyWindow";
@@ -1366,6 +1370,9 @@ export {
   focusAfterRemoval,
   type FocusAfterRemovalInput,
 } from "./a11y/focusAfterRemoval";
+export { holdFocusThroughMove } from "./a11y/holdFocusThroughMove";
+export { holdOpeningFocus } from "./a11y/holdOpeningFocus";
+export { keepPagerFocus } from "./a11y/pagerFocus";
 export type {
   TableStatusAnnouncementOptions,
   TableStatusSignature,
@@ -1427,8 +1434,10 @@ export {
   chordMatches,
   createShortcutHandler,
   isTextEntryTarget,
+  listenForShortcuts,
   parseChord,
 } from "./actions/shortcuts";
+export { eventOrigin } from "./actions/tableClaims";
 export {
   allowsOperation,
   allowsReaderOperation,
@@ -2023,7 +2032,8 @@ export {
   floatMenu,
   placeMenuAtPoint,
 } from "./overlays/floatingMenu";
-export { isFromPopup } from "./overlays/popupEvent";
+export { placeBeside, type PlaceBesideOptions } from "./overlays/placeBeside";
+export { isFromOtherPopup, isFromPopup } from "./overlays/popupEvent";
 export { focusWasDropped, restoreFocusSoon } from "./overlays/restoreFocus";
 export {
   computePagination,
@@ -2294,8 +2304,10 @@ export {
 export { isComposingKey } from "./utils/composingKey";
 export { resetDevWarnings } from "./utils/devWarn";
 export { isBrowser, safeLocalStorage } from "./utils/env";
+export { focusedControl, focusedElement } from "./utils/focusedElement";
 export { normalizeLocaleTag, resolveLocaleTag } from "./utils/localeTag";
 export { mergeProps } from "./utils/mergeProps";
+export { ownElements, tableRootOf } from "./utils/ownElements";
 export { reportFailure } from "./utils/reportFailure";
 export { safeDecode } from "./utils/safeDecode";
 export {
@@ -2582,3 +2594,4 @@ export * from "./rowFeatureExports";
 
 // Types this entry's own signatures hand back.
 export type { RowReorderControllerOptions, RowReorderHandler } from "./index";
+export { servedCapabilities } from "./source/capabilities";

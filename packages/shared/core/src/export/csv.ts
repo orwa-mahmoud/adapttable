@@ -76,6 +76,11 @@ function escapeCell(
   return text;
 }
 
+/** A whole number past what a cell can type, written as its digits. */
+function digits(value: unknown): unknown {
+  return typeof value === "bigint" ? String(value) : value;
+}
+
 /** A value a file can type: a primitive, or a real `Date`. */
 function isTypedCell(value: unknown): boolean {
   if (typeof value === "string" || typeof value === "boolean") return true;
@@ -94,21 +99,21 @@ export function defaultCsvValue<TRow>(
   row: TRow,
   column: ColumnMetadata<TRow>
 ): unknown {
-  const fromExport = column.exportValue?.(row);
+  const fromExport = digits(column.exportValue?.(row));
   if (isTypedCell(fromExport)) return fromExport;
   // A column with only a key paints text; the file gets the value behind it.
-  const stored = storedValue(column, row);
+  const stored = digits(storedValue(column, row));
   if (isTypedCell(stored)) return stored;
   // What the column reads is the value the table shows. A binding that drew
   // something instead of returning data fails `isTypedCell` and falls through.
-  const fromAccessor = column.accessor?.(row);
+  const fromAccessor = digits(column.accessor?.(row));
   if (isTypedCell(fromAccessor)) return fromAccessor;
   if (hidesValue(column, fromAccessor)) return "";
-  const fromSort = column.sortValue?.(row);
+  const fromSort = digits(column.sortValue?.(row));
   if (isTypedCell(fromSort)) return fromSort;
   if (column.accessor || column.sortValue) return fromSort ?? "";
   // A column with only a key shows the value at that path.
-  const atKey = getPath(row, column.key);
+  const atKey = digits(getPath(row, column.key));
   return isTypedCell(atKey) ? atKey : "";
 }
 

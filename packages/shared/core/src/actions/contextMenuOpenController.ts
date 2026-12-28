@@ -24,6 +24,7 @@
  */
 import type { ContextMenuItemsFactory } from "../features/currentHost";
 import { isFromPopup } from "../overlays/popupEvent";
+import { TABLE_ROOT } from "../utils/ownElements";
 import type { ContextMenuTarget } from "./contextMenuModel";
 import {
   resolveContextTarget,
@@ -317,15 +318,27 @@ function cornerOf(element: Element): ContextMenuPoint {
   return { x: box.left + box.width / 2, y: box.bottom };
 }
 
+/** Where an event on the region started, and the region. */
+interface ContextMenuRegionEvent {
+  readonly target: EventTarget | null;
+  readonly currentTarget?: EventTarget | null;
+}
+
 /**
  * The header, row or cell an event started in, or `null`. A popup opened there
  * keeps the browser's own menu, so a text field in it can paste.
  */
 function resolveFrom<TRow>(
-  from: EventTarget | null,
+  { target: from, currentTarget: region }: ContextMenuRegionEvent,
   rowFor: (rowId: string) => TRow | undefined
 ): ResolvedContextTarget<TRow> | null {
   if (!(from instanceof Element)) return null;
+  // A table nested in a row has rows and a menu of its own.
+  if (
+    region instanceof Element &&
+    from.closest(TABLE_ROOT) !== region.closest(TABLE_ROOT)
+  )
+    return null;
   const found = resolveContextTarget(from, rowFor);
   return found && isFromPopup(found.element, from) ? null : found;
 }
@@ -450,16 +463,16 @@ export function createContextMenuOpenController<TRow>(
     rowFor: (rowId: string) => TRow | undefined
   ): ContextMenuRegionHandlers => ({
     onContextMenu: (event) => {
-      const found = resolveFrom(event.target, rowFor);
+      const found = resolveFrom(event, rowFor);
       if (found) rightClick(found.target, found.element, event);
     },
     onKeyDown: (event) => {
       if (!isContextMenuKey(event)) return;
-      const found = resolveFrom(event.target, rowFor);
+      const found = resolveFrom(event, rowFor);
       if (found) menuKey(found.target, found.element, event);
     },
     onPointerDown: (event) => {
-      const found = resolveFrom(event.target, rowFor);
+      const found = resolveFrom(event, rowFor);
       if (found) startPress(found.target, found.element, event);
     },
     onPointerMove: movePress,

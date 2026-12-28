@@ -7,6 +7,18 @@ import {
 } from "./paginationMath";
 
 describe("computePagination", () => {
+  it("offers the pages a cursor can open, and names all the rows fill", () => {
+    expect(
+      computePagination({ page: 2, limit: 5, total: 137, pageCount: 3 })
+    ).toEqual({
+      totalPages: 3,
+      pagesInAll: 28,
+      safePage: 2,
+      fromIndex: 6,
+      toIndex: 10,
+    });
+  });
+
   it("counts the reachable pages when the source has no total", () => {
     expect(
       computePagination({ page: 2, limit: 25, total: 0, pageCount: 3 })
@@ -16,6 +28,7 @@ describe("computePagination", () => {
   it("computes pages and range for a full set", () => {
     expect(computePagination({ page: 1, limit: 25, total: 75 })).toEqual({
       totalPages: 3,
+      pagesInAll: 3,
       safePage: 1,
       fromIndex: 1,
       toIndex: 25,
@@ -25,6 +38,7 @@ describe("computePagination", () => {
   it("computes the partial last page range", () => {
     expect(computePagination({ page: 3, limit: 25, total: 60 })).toEqual({
       totalPages: 3,
+      pagesInAll: 3,
       safePage: 3,
       fromIndex: 51,
       toIndex: 60,
@@ -40,6 +54,7 @@ describe("computePagination", () => {
   it("returns a 0 range and 1 page for an empty set", () => {
     expect(computePagination({ page: 1, limit: 25, total: 0 })).toEqual({
       totalPages: 1,
+      pagesInAll: 1,
       safePage: 1,
       fromIndex: 0,
       toIndex: 0,

@@ -4,7 +4,7 @@
  * The key lives outside the feature implementation so a binding's shell can
  * read a composed chooser without importing its provider or state hook.
  */
-import { featureStateKey } from "../features/featureKeys";
+import { tableStateKey } from "../features/featureKeys";
 import type { TableDensity } from "../url/viewStateSlices";
 
 /**
@@ -26,7 +26,7 @@ export interface DensityFeatureState {
  * @public
  */
 export const DENSITY_STATE =
-  featureStateKey<DensityFeatureState>("density-chooser");
+  tableStateKey<DensityFeatureState>("density-chooser");
 
 /**
  * The density and request channel every adapter renders.

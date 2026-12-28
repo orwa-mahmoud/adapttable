@@ -74,7 +74,8 @@ export function bodyCanLoadMore(
 
 /**
  * Fetch the next infinite page when the source has one and is not already
- * fetching it.
+ * fetching it. After a failed page the reader asks again, with Retry: a list
+ * that stands at its end would otherwise ask a failing server without pause.
  *
  * @public
  */
@@ -82,9 +83,12 @@ export function fetchNextBodyPage(
   source: Pick<
     TableSource<unknown>,
     "hasNextPage" | "isFetchingNextPage" | "fetchNextPage"
-  >
+  > &
+    Partial<Pick<TableSource<unknown>, "error">>
 ): void {
-  if (source.hasNextPage && !source.isFetchingNextPage) source.fetchNextPage();
+  if (source.hasNextPage && !source.isFetchingNextPage && !source.error) {
+    source.fetchNextPage();
+  }
 }
 
 /** How near its end a scroll box asks for the next page, in pixels. */

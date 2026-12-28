@@ -9,6 +9,7 @@ import {
   AdaptGridFocusAnnouncer,
   AdaptSlot,
   AdaptTableStatusAnnouncer,
+  closeWithTable,
   type KitEnvironment,
   provideAdaptTableState,
 } from "@adapttable/angular/adapter";
@@ -16,6 +17,7 @@ import { Directionality } from "@angular/cdk/bidi";
 import {
   FullscreenOverlayContainer,
   OverlayContainer,
+  OverlayKeyboardDispatcher,
 } from "@angular/cdk/overlay";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
@@ -64,6 +66,11 @@ export type {
     // the table's selects, menus and popovers render into a CDK overlay
     // container that follows the page into fullscreen.
     { provide: OverlayContainer, useClass: FullscreenOverlayContainer },
+    {
+      provide: OverlayKeyboardDispatcher,
+      useFactory: () =>
+        closeWithTable(inject(OverlayKeyboardDispatcher, { skipSelf: true })),
+    },
     provideAdaptTableState(),
   ],
 })

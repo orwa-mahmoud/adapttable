@@ -14,12 +14,10 @@ import {
 } from "./partPrimitives";
 
 const LOOK: KitHeaderRenameLook = {
-  // The button, the caption and the announcer sit in the header's own flow,
-  // the button first.
+  // The caption, the button and the announcer sit in the header's own flow.
   root: { display: "contents" },
   form: { display: "inline-flex", alignItems: "center", gap: 4 },
   actions: { display: "contents" },
-  buttonFirst: true,
 };
 
 const useLook = (): KitHeaderRenameLook => LOOK;

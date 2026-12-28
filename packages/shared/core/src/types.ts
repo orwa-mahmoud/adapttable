@@ -464,6 +464,8 @@ export interface TableLabels {
   readOnlyViewBadge?: string;
   /** Said in the saved-views menu when a change was not kept or the list did not load. */
   savedViewsError?: string;
+  /** Said when a view is renamed to the name of another. */
+  viewNameTaken?: string;
   /** Banner: every row on this page is selected. */
   pageSelected?: (count: number) => string;
   /** Banner action: extend the selection to every matching row. */

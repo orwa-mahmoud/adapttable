@@ -15,10 +15,7 @@ import type {
   TreeEntry,
   TreeShape,
 } from "@adapttable/core";
-import {
-  type desktopBodySlots,
-  featureStateKey,
-} from "@adapttable/core/binding";
+import { type desktopBodySlots, tableStateKey } from "@adapttable/core/binding";
 import type { ReactNode } from "react";
 
 import type { ColumnPins } from "../columns/columnPins";
@@ -47,7 +44,7 @@ export interface FilterChipsState {
 
 /** The active filters' chips, published by the filter-chips stage. */
 export const FILTER_CHIPS_STATE =
-  featureStateKey<FilterChipsState>("filter-chips");
+  tableStateKey<FilterChipsState>("filter-chips");
 
 /**
  * The row-detail renderer and the expansion state its chevrons drive.
@@ -62,7 +59,7 @@ export interface RowDetailState<TRow = unknown> {
 }
 
 /** The row detail, published by the expansion stage. */
-export const ROW_DETAIL_STATE = featureStateKey<RowDetailState>("row-detail");
+export const ROW_DETAIL_STATE = tableStateKey<RowDetailState>("row-detail");
 
 /**
  * The row actions column and the row mutations behind it.
@@ -79,12 +76,11 @@ export interface RowActionsState<TRow = unknown> {
 }
 
 /** The row actions, published by the row-actions and row-pinning stages. */
-export const ROW_ACTIONS_STATE =
-  featureStateKey<RowActionsState>("row-actions");
+export const ROW_ACTIONS_STATE = tableStateKey<RowActionsState>("row-actions");
 
 /** The row pins, published by the row-pinning stage. */
 export const ROW_PINNING_STATE =
-  featureStateKey<RowPinningState<unknown>>("row-pinning");
+  tableStateKey<RowPinningState<unknown>>("row-pinning");
 
 /**
  * The grouped rows and the grouping's controls.
@@ -116,18 +112,25 @@ export interface GroupingState<TRow = unknown> {
 }
 
 /** The grouping, published by the grouping stage. */
-export const GROUPING_STATE = featureStateKey<GroupingState>("grouping");
+export const GROUPING_STATE = tableStateKey<GroupingState>("grouping");
 
 /** Lays out a body whose rows are grouped, published by the grouping stage. */
 export const GROUPED_BODY_STATE =
-  featureStateKey<typeof desktopBodySlots>("grouped-body");
+  tableStateKey<typeof desktopBodySlots>("grouped-body");
+
+/**
+ * What the grouping panel starts with, published while a server's page is drawn
+ * and taken over. From then on the source holds it.
+ */
+export const OPENING_GROUP_BY_STATE =
+  tableStateKey<readonly string[]>("opening-group-by");
 
 /**
  * The grouping panel's state for this render: its interactions with the
  * keys, columns and aggregations the table groups by. Published by the
  * grouping stage while the panel is composed.
  */
-export const GROUPING_PANEL_VIEW_STATE = featureStateKey<GroupingPanelState>(
+export const GROUPING_PANEL_VIEW_STATE = tableStateKey<GroupingPanelState>(
   "grouping-panel-view"
 );
 
@@ -149,10 +152,12 @@ export interface TreeState<TRow = unknown> {
   readonly expansion: TreeExpansionState;
   /** Which column carries the chevron and the indent. */
   readonly columnKey?: string;
+  /** Whether ticking a row ticks everything under it. */
+  readonly selectDescendants?: boolean;
 }
 
 /** The tree, published by the tree stage. */
-export const TREE_STATE = featureStateKey<TreeState>("tree");
+export const TREE_STATE = tableStateKey<TreeState>("tree");
 
 /**
  * The live column layout's sizing actions.
@@ -168,35 +173,35 @@ export interface ColumnSizingState {
 
 /** The live column layout, published by the column-layout stage. */
 export const COLUMN_SIZING_STATE =
-  featureStateKey<ColumnSizingState>("column-sizing");
+  tableStateKey<ColumnSizingState>("column-sizing");
 
 /** What pins columns, published by the column-layout stage. */
-export const COLUMN_PINS_STATE = featureStateKey<ColumnPins>("column-pins");
+export const COLUMN_PINS_STATE = tableStateKey<ColumnPins>("column-pins");
 
 /** The armed cell editing, published by the editing stage. */
 export const EDITING_STATE =
-  featureStateKey<EditableCellEditing<unknown>>("editing");
+  tableStateKey<EditableCellEditing<unknown>>("editing");
 
 /** Undo and redo, published by the edit-history stage. */
 export const EDIT_HISTORY_STATE =
-  featureStateKey<EditHistoryState<unknown>>("edit-history");
+  tableStateKey<EditHistoryState<unknown>>("edit-history");
 
 /** The export control's state, published by the export stage. */
-export const EXPORT_STATE = featureStateKey<ExportHandlerState>("export");
+export const EXPORT_STATE = tableStateKey<ExportHandlerState>("export");
 
 /** Fullscreen, published by the fullscreen stage. */
-export const FULLSCREEN_STATE = featureStateKey<FullscreenState>("fullscreen");
+export const FULLSCREEN_STATE = tableStateKey<FullscreenState>("fullscreen");
 
 /**
  * The table's finished props, features applied: what a feature's control
  * reads of the host's own options (the print callback, the density).
  */
 export const TABLE_PROPS_STATE =
-  featureStateKey<DataTableShellChromeProps<unknown>>("table-props");
+  tableStateKey<DataTableShellChromeProps<unknown>>("table-props");
 
 /**
  * The composition's finished view and the table's props, for a toolbar entry
  * that builds its control from both (saved views, the column menu).
  */
 export const TABLE_REGION_STATE =
-  featureStateKey<KitRegionProps<unknown>>("table-region");
+  tableStateKey<KitRegionProps<unknown>>("table-region");

@@ -3,6 +3,7 @@ import {
   type RowReorderFactory,
   type RowTypedFactory,
   slotRender,
+  useDataTableClassNames,
 } from "@adapttable/vue/adapter";
 import {
   RowReorderChrome,
@@ -15,7 +16,12 @@ import { quasarReorderSlots } from "./reorder/controls";
 // Made once: a row is drawn again only when what draws it changes.
 const REORDER_DRAW = /* @__PURE__ */ slotRender(
   /* @__PURE__ */ rowReorderControlKey<unknown>(),
-  (props) => RowReorderChrome({ ...props, slots: quasarReorderSlots })
+  (props) =>
+    RowReorderChrome({
+      ...props,
+      classNames: { ...useDataTableClassNames().value },
+      slots: quasarReorderSlots,
+    })
 );
 
 /** Row reorder with this kit's drag handle, move buttons and move menu. @public */

@@ -35,6 +35,7 @@ import {
 } from "@ng-bootstrap/ng-bootstrap/dropdown";
 
 import { bootstrapPopperOptions } from "./bootstrapPositioning";
+import { closeOnKeyboardClick } from "./keyboardClick";
 
 /**
  * The saved-views toolbar control.
@@ -125,11 +126,13 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
                 </button>
               </div>
             }
-            <hr
-              class="dropdown-divider"
-              data-adapttable-part="views-divider"
-              data-ng-bootstrap-part="views-divider"
-            />
+            @if (views()?.views()?.length) {
+              <hr
+                class="dropdown-divider"
+                data-adapttable-part="views-divider"
+                data-ng-bootstrap-part="views-divider"
+              />
+            }
             @if (errorText(); as text) {
               <p
                 role="alert"
@@ -145,6 +148,7 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
               [style]="rowStyle"
             >
               <input
+                #nameInput
                 class="form-control form-control-sm"
                 data-adapttable-part="views-input"
                 data-ng-bootstrap-part="views-input"
@@ -202,7 +206,20 @@ export class AdaptSavedViewsMenu implements OnInit {
 
   private readonly injector = inject(Injector);
   protected readonly menuOpen = signal(false);
+  private readonly nameInput =
+    viewChild<ElementRef<HTMLInputElement>>("nameInput");
   private readonly dropdown = viewChild(NgbDropdown);
+  private readonly root = viewChild<ElementRef<HTMLElement>>("root");
+
+  constructor() {
+    closeOnKeyboardClick(
+      this.menuOpen,
+      () => [this.root()?.nativeElement],
+      () => {
+        this.dropdown()?.close();
+      }
+    );
+  }
   private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
   protected readonly popover = {
     open: this.menuOpen.asReadonly(),
@@ -241,5 +258,6 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected save(): void {
     this.views()?.save(this.trimmed());
     this.name.set("");
+    this.nameInput()?.nativeElement.focus();
   }
 }

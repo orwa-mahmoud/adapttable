@@ -133,7 +133,7 @@ export interface ServerSourceFrame<TRow> {
   readonly queryKey: string;
   /** The rows to show: the host's page, or every page so far when appending. */
   readonly rows: readonly TRow[];
-  /** Pages the reader can reach, when a cursor source cannot count its rows. */
+  /** Pages the reader can reach in a cursor source: those with a token. */
   readonly pageCount?: number;
   /** Whether this is the first load — fetching with nothing shown yet. */
   readonly isLoading: boolean;
@@ -215,13 +215,12 @@ export interface ServerSourceHandoff {
   readonly generation: number;
 }
 
-/** Whether the pages are counted by the tokens: paged, with no row count. */
+/** Whether the pages to go to are those with a token, whatever the total. */
 const countsByTrail = <TRow>({
   supports,
   paginationMode,
-  total,
 }: ServerSourceConfig<TRow>): boolean =>
-  supports?.cursor === true && paginationMode === "paged" && total <= 0;
+  supports?.cursor === true && paginationMode === "paged";
 
 /**
  * Create one table's server tier.
@@ -260,6 +259,16 @@ export function createServerSourceWith<TRow>(
 
   /** The answer whose token the last commit put on the trail. */
   let recorded: RecordedAnswer | undefined;
+
+  /** The host's total as last committed, and whether it counted the query. */
+  let counted:
+    | {
+        readonly trailKey: string;
+        readonly rows: readonly TRow[];
+        readonly total: number;
+        readonly current: boolean;
+      }
+    | undefined;
 
   function update(
     config: ServerSourceConfig<TRow>,
@@ -367,6 +376,24 @@ export function createServerSourceWith<TRow>(
   }
 
   /**
+   * Whether the host's total counts the query now asked. After a new search,
+   * filter or sort it still counts the one before, until the host reports the
+   * request or hands over another answer: limiting the page by it would send a
+   * reader who goes back to page 3 of a longer list to page 1.
+   */
+  function countIsCurrent({
+    config: { rows, total, loading },
+    trailKey,
+  }: Latest<TRow>): boolean {
+    const moved = counted !== undefined && counted.trailKey !== trailKey;
+    const answered =
+      loading === true || counted?.rows !== rows || counted.total !== total;
+    const current = answered || (!moved && counted?.current === true);
+    counted = { trailKey, rows, total, current };
+    return current;
+  }
+
+  /**
    * Put the answer on screen on the trail: "next" sends the token it handed
    * over, and "back" retraces it. A commit does it, and so does a page move,
    * which can arrive before the first commit when it waited for this source.
@@ -415,10 +442,12 @@ export function createServerSourceWith<TRow>(
     firstLoad.observe(loading, rowsPresent);
     // Clamp an out-of-range page (a hand-edited or stale shared link) once
     // the total is known and nothing is in flight, so `?page=999` heals to
-    // the last real page. Cursor mode has no offset arithmetic to clamp
-    // against — the trail gates which pages are reachable.
+    // the last real page. Cursor mode goes by its trail, which gates the pages
+    // a reader reaches, and by the count only once a page has lost its rows.
+    const countKnown = countIsCurrent(latest);
+    const trailHolds = cursorMode && (rowsPresent || failed);
     const lastPage =
-      cursorMode || loading
+      trailHolds || loading || !countKnown
         ? undefined
         : clampedPage(view.page, view.limit, config.total);
     if (lastPage !== undefined) view.setPage(lastPage);

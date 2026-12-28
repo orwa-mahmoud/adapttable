@@ -15,7 +15,8 @@ function Stats({ parts, className }: SelectionStatsSlotProps) {
         flexWrap: "wrap",
         gap: "4px 16px",
         fontVariantNumeric: "tabular-nums",
-        opacity: 0.8,
+        // A class picks its own colour, which is not faded again.
+        opacity: className ? undefined : 0.8,
       }}
     >
       {parts.map((part) => (

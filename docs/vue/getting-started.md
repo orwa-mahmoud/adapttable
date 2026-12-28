@@ -223,9 +223,12 @@ const rowKey = (person: Person) => person.id;
 ```
 
 A leaf column's `key` supplies the default accessor and caption. Add `accessor`
-when the value does not come from that property path. Supply stable, unique row
-IDs through `rowKey`. Replace the host's row array to publish changes; the table
-never owns or mutates the data.
+when the value does not come from that property path, and `sortValue` beside it
+when the column sorts, groups or totals: those read the row, not the drawn cell.
+Supply stable, unique row
+IDs through `rowKey`. To publish changes, replace the host's row array, or keep it
+in a `ref` and `push` to it, `splice` it or assign one of its rows. An array in a
+`shallowRef` has to be replaced. The table never owns or mutates the data.
 
 A row is drawn again when its object changes. To change a row, put a new object
 in its place, or hand the table reactive row objects:
@@ -239,7 +242,9 @@ function setScore(id: string, score: number) {
 ```
 
 Writing to a plain row object and handing over a new array that holds the same
-object leaves that row as it was drawn.
+object leaves that row as it was drawn. Writing to a reactive row object redraws
+its cells; the table sorts, filters and groups by the new value once the row or the
+array is replaced.
 
 `selection({ selectedIds, onSelectionChange })` keeps the selected ids in the
 host. To reject a request, leave `selectedIds` unchanged. The same request
@@ -481,8 +486,14 @@ Server component setup does not activate browser resources. Use the same initial
 rows, labels, direction, URL state and `forceMobile` value during SSR and
 hydration. The initial responsive surface is desktop unless explicitly forced.
 For request-specific URL state, pass a request-local memory adapter seeded from
-the incoming URL and reuse the seed on the client. A query library's own SSR and
+the incoming URL and let the browser read the same address, as
+[URL state on a server](./url-state.md#on-a-server) shows. A query library's own SSR and
 `KeepAlive` policies remain that library's responsibility.
+
+A page with more than one Vue application gives each its own
+[`app.config.idPrefix`](https://vuejs.org/api/application.html#app-config-idprefix).
+Vue numbers ids per application, so two tables would otherwise share the ids their
+labels and panels point to.
 
 Continue with the [Vue feature guide](./features.md) for composition examples,
 the [Vue API reference](./api.md) for component and adapter contracts, and the

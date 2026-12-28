@@ -32,6 +32,7 @@ import {
 } from "vue";
 
 import { renderCell } from "../columnDef";
+import { scrollBoxOf } from "../layout/scrollBox";
 import { useViewportMobile } from "../source/sourceLifecycle";
 import {
   type CustomLayoutItemProps,
@@ -101,10 +102,7 @@ export function useCustomLayout<TRow>(input: {
         readonly virtualScrollMargin?: number;
       }
   );
-  const scrollBox = (): HTMLElement | null =>
-    context.root.value?.querySelector<HTMLElement>(
-      '[data-adapttable-part="scroll-box"]'
-    ) ?? null;
+  const scrollBox = (): HTMLElement | null => scrollBoxOf(context);
 
   // The window, when `virtualize()` offers one and the table is not paged.
   const makeWindow = context.state.get(keyedWindowKey());
@@ -179,6 +177,8 @@ export function useCustomLayout<TRow>(input: {
       const own = new ResizeObserver(measure);
       own.observe(node);
       observer = own;
+      // A mode replaced in the same patch was watched before this observer.
+      watchFirstItem();
       cleanup(() => {
         own.disconnect();
         observer = undefined;

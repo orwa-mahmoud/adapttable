@@ -1,9 +1,10 @@
 # React table exports — browser files and server-built jobs
 
 AdaptTable uses one `exportCsv()` feature for CSV, XLSX, PDF, and custom
-writers. Composing `exportCsv()`, `exportXlsx()` and `exportPdf()` together
-yields ONE button — the last format wins. Compose a single export feature
-with the writer you want. Small and medium exports can be built in the browser. Large
+writers. A table has one export button and one format at a time: composing
+`exportCsv()`, `exportXlsx()` and `exportPdf()` together keeps the last one.
+That is how `[...standardFeatures(), exportXlsx()]` turns the preset's CSV button
+into an Excel one. Compose the format you want. Small and medium exports can be built in the browser. Large
 server-backed exports can stay beside the data while the table shows progress,
 offers cancellation, and returns the finished download to the reader.
 

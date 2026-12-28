@@ -98,10 +98,13 @@ import {
   tableFeaturesOf,
 } from "./featureHost";
 import { createFeatureState, type FeatureState } from "./featureState";
+import { keepingBusyFocus } from "./focus/focusNear";
+import { keepingPagerFocus } from "./focus/pagerFocus";
 import { withRailRoom } from "./layout/railRoom";
 import type { SearchField } from "./searchContracts";
 import { createSearchField } from "./searchInput";
 import type { RowSelection } from "./selection/selection";
+import { selectionIdOf } from "./selection/selectionId";
 import type { SlotFills } from "./slotContracts";
 import { type MaybeSignal, type MaybeSignalOptional, readMaybe } from "./store";
 
@@ -631,9 +634,11 @@ function dataTableWith<TRow>(
   };
 
   const windowStart = computed(() => sourceWindowStart(source()));
-  const isEmpty = computed(
-    () => source().rows.length === 0 && !source().isLoading
+  // A server that groups may answer with counts alone: lines, and no rows.
+  const lineCount = computed(
+    () => source().rows.length || (drawnCount?.() ?? 0)
   );
+  const isEmpty = computed(() => lineCount() === 0 && !source().isLoading);
   /**
    * Whether the rendered rows are a slice of the dataset — a page, or a
    * window. A reader counts the rows it can reach, so a slice states the
@@ -656,6 +661,18 @@ function dataTableWith<TRow>(
     loadMore,
     injector
   );
+  // Rows a table holds itself come at once: only their count changes.
+  const loadingMore = computed(() => ({
+    busy: source().isFetchingNextPage === true,
+    count: source().rows.length,
+  }));
+  const holdLoadMoreFocus = keepingBusyFocus(
+    () => loadingMore().busy,
+    injector
+  );
+  const goToPage = keepingPagerFocus((page) => {
+    source().setPage(page);
+  }, injector);
   const statusAnnouncement = trackTableStatus(
     source,
     labels,
@@ -664,6 +681,8 @@ function dataTableWith<TRow>(
   );
 
   const slotFills = computed(() => featureSlotFillsOf(features()));
+  const rowSelected = (row: TRow): boolean | undefined =>
+    options.selection?.isSelected(selectionIdOf(featureOptions(), rowKey)(row));
 
   const toggleSort = (key: string): void => {
     const current = source();
@@ -730,7 +749,7 @@ function dataTableWith<TRow>(
     bodyRegion: computed(() =>
       chromeBodyRegion({
         isLoading: source().isLoading,
-        rowCount: source().rows.length,
+        rowCount: lineCount(),
         isEmpty: isEmpty(),
         isMobile: isMobile(),
       })
@@ -766,7 +785,7 @@ function dataTableWith<TRow>(
         total: current.total,
         fromIndex,
         toIndex,
-        onPageChange: (page) => current.setPage(page),
+        onPageChange: goToPage,
         onLimitChange: (limit) => current.setLimit(limit),
       };
     }),
@@ -866,7 +885,7 @@ function dataTableWith<TRow>(
       }),
     rowAttrs: (row, index) => {
       const id = rowKey(row);
-      const selected = options.selection?.isSelected(id);
+      const selected = rowSelected(row);
       return {
         ...rowAttributes(id, index, selected),
         "data-selected": selected === true ? "" : undefined,
@@ -882,7 +901,10 @@ function dataTableWith<TRow>(
     loadMoreButtonAttrs: () => ({
       type: "button",
       disabled: source().isFetchingNextPage === true,
-      onClick: loadMore,
+      onClick: () => {
+        holdLoadMoreFocus();
+        loadMore();
+      },
     }),
     cardAttrs: (row, index) => {
       const id = rowKey(row);
@@ -892,7 +914,7 @@ function dataTableWith<TRow>(
         "data-adapttable-part": "card",
         "data-row-id": id,
         "data-index": index,
-        "data-selected": options.selection?.isSelected(id) ? "" : undefined,
+        "data-selected": rowSelected(row) ? "" : undefined,
         "data-stagger": "",
         // A windowed list has only a slice of its items in the DOM, so each
         // one states where it sits; a complete list is simply counted.

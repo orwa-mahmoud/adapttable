@@ -3,7 +3,7 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import { Component, input } from "@angular/core";
+import { Component, effect, Injector, input, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect, vi } from "vitest";
 
@@ -21,6 +21,7 @@ export function rowEditingTests(
   const { Table: AdaptDataTable, kitSelector } = kit;
   const {
     batchEditing,
+    cellNavigation,
     dirtyIndicators,
     editHistory,
     editing,
@@ -133,6 +134,122 @@ export function rowEditingTests(
         expect(one("row-edit-cancel").getAttribute("aria-label")).toBe(
           "Cancel"
         );
+      });
+
+      it.each(["row", "batch"])(
+        "tells a screen reader why a field of a %s was refused",
+        async (unit) => {
+          const refuse = vi.fn();
+          const options = {
+            validateRow: (row: Task) =>
+              row.title === "" ? "A title is required" : undefined,
+          };
+          const settle = await mount([
+            unit === "row"
+              ? rowEditing<Task>(refuse, options)
+              : batchEditing<Task>(refuse, options),
+          ]);
+          if (unit === "row") all("row-edit-begin")[0]!.click();
+          await settle();
+          type(editors()[0]!, "");
+          await settle();
+          one(unit === "row" ? "row-edit-save" : "batch-edit-save").click();
+          await settle();
+          expect(refuse).not.toHaveBeenCalled();
+          await vi.waitFor(() => {
+            expect(editors()[0]!.getAttribute("aria-invalid")).toBe("true");
+          });
+          const message = editors()[0]!
+            .getAttribute("aria-describedby")!
+            .split(" ")
+            .map((id) => document.getElementById(id)?.textContent.trim());
+          expect(message).toContain("A title is required");
+        }
+      );
+
+      it("has the first field ready for a key pressed right after Edit", async () => {
+        await mount([rowEditing(vi.fn())]);
+        const begin = all("row-edit-begin")[0]!;
+        begin.focus();
+        begin.click();
+        // No frame passes between the press and the next key.
+        expect(document.activeElement).toBe(editors()[0]);
+      });
+
+      it("opens for a press the host makes from an effect of its own", async () => {
+        const settle = await mount([rowEditing(vi.fn())]);
+        const asked = signal(false);
+        const failed = vi.spyOn(console, "error");
+        effect(
+          () => {
+            if (asked()) all("row-edit-begin")[0]!.click();
+          },
+          { injector: TestBed.inject(Injector) }
+        );
+        asked.set(true);
+        await settle();
+        expect(editors()).toHaveLength(2);
+        expect(failed).not.toHaveBeenCalled();
+        failed.mockRestore();
+      });
+
+      it("has it ready as well after a host action that opens the row", async () => {
+        await mount([
+          rowEditing(vi.fn()),
+          rowActions<Task>([{ key: "edit", label: "Change", editsRow: true }]),
+        ]);
+        const change = [...document.querySelectorAll("button")].find(
+          (button) => button.textContent.trim() === "Change"
+        )!;
+        change.focus();
+        change.click();
+        expect(document.activeElement).toBe(editors()[0]);
+      });
+
+      it("has a cell's editor ready for a key pressed right after Enter", async () => {
+        await mount([cellNavigation(), editing(vi.fn())]);
+        const cell = document.querySelector<HTMLElement>(
+          '[data-row-id="1"] td[data-column-key="title"]'
+        )!;
+        cell.focus();
+        cell.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "Enter",
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+        expect(document.activeElement).toBe(editors()[0]);
+      });
+
+      it("leaves the focus on the field the reader types in", async () => {
+        const settle = await mount([rowEditing(vi.fn())]);
+        all("row-edit-begin")[0]!.click();
+        await settle();
+        const second = editors()[1]!;
+        second.focus();
+        type(second, "8");
+        await settle();
+        expect(document.activeElement).toBe(second);
+        type(editors()[0]!, "Sail");
+        await settle();
+        expect(document.activeElement).toBe(second);
+      });
+
+      it("holds each cell's own edit button under the field, so the row keeps its size", async () => {
+        const settle = await mount([editing(vi.fn()), rowEditing(vi.fn())]);
+        const idle = all("edit-cell-activate").slice(0, 2);
+        const texts = idle.map((button) => button.textContent.trim());
+        all("row-edit-begin")[0]!.click();
+        await settle();
+        const held = editors().map((field) =>
+          field.closest("td")!.querySelector(kitSelector("edit-cell-activate"))
+        );
+        expect(held.map((button) => button?.textContent.trim())).toEqual(texts);
+        for (const button of held) {
+          const layer = button!.closest<HTMLElement>("[aria-hidden='true']");
+          expect(layer?.style.visibility).toBe("hidden");
+        }
       });
 
       it("throws the drafts away on cancel", async () => {

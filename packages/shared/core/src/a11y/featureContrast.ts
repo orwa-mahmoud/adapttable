@@ -10,6 +10,7 @@ import {
   EDIT_RANK,
   FIND_RANK,
   framedRules,
+  PANEL_RANK,
   panelRules,
   SELECTION_RANK,
 } from "./forcedColors";
@@ -82,3 +83,17 @@ export const COMMAND_PALETTE_CONTRAST_RULES: ContrastRules =
 /** The grouping panel's frame. */
 export const GROUPING_PANEL_CONTRAST_RULES: ContrastRules =
   /* @__PURE__ */ panelRules("grouping-panel");
+
+/** The button of a pinned column, which a fill alone would mark. */
+export const COLUMN_MENU_CONTRAST_RULES: ContrastRules =
+  /* @__PURE__ */ framedRules(
+    PANEL_RANK,
+    ["column-menu-panel"],
+    `
+@media (forced-colors: active) {
+  [data-adapttable-part="column-menu-pin"][data-active] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}`
+  );

@@ -24,7 +24,7 @@ export function treeTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { tree, virtualize } = kit.features;
+  const { cards, rowReorder, selection, tree, virtualize } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     /**
      * Tree rows through the each kit table: the chevron in the tree column, the
@@ -56,11 +56,24 @@ export function treeTests(
       { id: "4", name: "Alan", team: "Data" },
     ];
 
+    /** Ada has two reports here, so she can be ticked in part. */
+    const TEAM: Person[] = [
+      {
+        ...PEOPLE[0]!,
+        reports: [
+          ...PEOPLE[0]!.reports!,
+          { id: "5", name: "Mary", team: "Core" },
+        ],
+      },
+      PEOPLE[1]!,
+    ];
+
     const COLUMNS: ColumnDef<Person>[] = [
       { key: "name", accessor: (row) => row.name },
       { key: "team", accessor: (row) => row.team },
     ];
 
+    let people = PEOPLE;
     let mobile = false;
     let controlled = false;
     let onLoadChildren: ((row: Person) => Promise<void>) | undefined;
@@ -83,7 +96,7 @@ export function treeTests(
       `,
     })
     class Host {
-      readonly rows = signal<readonly Person[]>(PEOPLE);
+      readonly rows = signal<readonly Person[]>(people);
       readonly columns = COLUMNS;
       readonly rowKey = (row: Person) => row.id;
       readonly mobile = mobile;
@@ -132,6 +145,7 @@ export function treeTests(
 
     afterEach(() => {
       document.body.replaceChildren();
+      people = PEOPLE;
       document.body.removeAttribute("dir");
       mobile = false;
       controlled = false;
@@ -388,12 +402,201 @@ export function treeTests(
         expect(parts("tree-cell")).toEqual([]);
       });
 
+      describe.each([
+        ["rows", false],
+        ["cards", true],
+      ] as const)("selecting %s", (_, phone) => {
+        /** Mount the tree with `selection()`, and what the host was told. */
+        async function select(options: {
+          readonly open?: readonly string[];
+          readonly branches?: boolean;
+          readonly getId?: (row: Person) => string;
+        }) {
+          const told = vi.fn<(ids: string[]) => void>();
+          people = TEAM;
+          mobile = phone;
+          features = [
+            cards(),
+            selection<Person>({
+              onSelectionChange: told,
+              ...(options.getId ? { getId: options.getId } : {}),
+            }),
+            tree<Person>({
+              getChildren: (row) => row.reports,
+              defaultExpandedIds: options.open ?? ["1", "2"],
+              ...(options.branches ? { selectDescendants: true } : {}),
+            }),
+          ];
+          const { settle } = await mount();
+          const box = (id: string) =>
+            document.querySelector<HTMLElement>(
+              `[data-row-id="${id}"] :is(input[type="checkbox"], [role="checkbox"])`
+            )!;
+          return {
+            box,
+            state: (id: string) => {
+              const control = box(id);
+              if (!(control instanceof HTMLInputElement))
+                return control.getAttribute("aria-checked");
+              return control.indeterminate ? "mixed" : String(control.checked);
+            },
+            press: async (control: HTMLElement) => {
+              control.click();
+              await settle();
+              return [...(told.mock.lastCall?.[0] ?? [])].sort((a, b) =>
+                a.localeCompare(b)
+              );
+            },
+          };
+        }
+
+        it("ticks one row at a time by default", async () => {
+          const { box, press, state } = await select({});
+          expect(await press(box("1"))).toEqual(["1"]);
+          expect(state("2")).toBe("false");
+        });
+
+        it("ticks a branch with its parent, and marks a parent of some", async () => {
+          const { box, press, state } = await select({ branches: true });
+          expect(await press(box("3"))).toEqual(["2", "3"]);
+          expect(state("2")).toBe("true");
+          expect(state("1")).toBe("mixed");
+          expect(await press(box("1"))).toEqual(["1", "2", "3", "5"]);
+          expect(state("5")).toBe("true");
+          expect(await press(box("5"))).toEqual(["2", "3"]);
+          expect(state("1")).toBe("mixed");
+        });
+
+        it("takes the folded rows of a branch too", async () => {
+          const { box, press } = await select({ branches: true, open: [] });
+          expect(await press(box("1"))).toEqual(["1", "2", "3", "5"]);
+        });
+
+        it("names a branch by the ids the selection holds", async () => {
+          const { box, press } = await select({
+            branches: true,
+            open: [],
+            getId: (row) => `person-${row.id}`,
+          });
+          expect(await press(box("1"))).toEqual([
+            "person-1",
+            "person-2",
+            "person-3",
+            "person-5",
+          ]);
+        });
+      });
+
+      it("takes every row the tree shows with select all", async () => {
+        const told = vi.fn<(ids: string[]) => void>();
+        mobile = false;
+        features = [
+          selection<Person>({ onSelectionChange: told }),
+          tree<Person>({
+            getChildren: (row) => row.reports,
+            defaultExpandedIds: ["1"],
+          }),
+        ];
+        const { settle } = await mount();
+        document
+          .querySelector<HTMLElement>(
+            '[data-adapttable-part="selection-header"] :is(input, button)'
+          )!
+          .click();
+        await settle();
+        expect(told).toHaveBeenLastCalledWith(["1", "2", "4"]);
+      });
+
       it("walks the tree but draws each cell plain when no kit fills the tree cell", async () => {
         features = [bindingTree<Person>({ getChildren: (row) => row.reports })];
         await mount();
         expect(rowIds("row")).toEqual(["1", "4"]);
         expect(parts("tree-cell")).toEqual([]);
         expect(rowById("1").textContent).toContain("Ada");
+      });
+    });
+
+    describe("rows that are moved", () => {
+      const reordered = vi.fn();
+      const adopted = vi.fn();
+      const grip = (id: string) => parts("row-reorder-handle", rowById(id))[0]!;
+      async function mountMoving() {
+        people = TEAM;
+        features = [
+          tree<Person>({
+            getChildren: (row) => row.reports,
+            defaultExpandedIds: ["1"],
+          }),
+          rowReorder<Person>(reordered, {
+            movePolicy: "auto",
+            onTreeMove: (row, from, to, position) => {
+              adopted(row.id, from.id, to.id, position);
+            },
+          }),
+        ];
+        reordered.mockClear();
+        adopted.mockClear();
+        const { settle } = await mount();
+        expect(rowIds("row")).toEqual(["1", "2", "5", "4"]);
+        const press = async (id: string, ...keys: string[]) => {
+          grip(id).focus();
+          for (const key of keys) {
+            grip(id).dispatchEvent(
+              new KeyboardEvent("keydown", {
+                key,
+                bubbles: true,
+                cancelable: true,
+              })
+            );
+            await settle();
+          }
+        };
+        return { press, settle };
+      }
+
+      it("keeps a row among its siblings, by their positions", async () => {
+        const { press } = await mountMoving();
+        await press("2", " ", "ArrowDown", " ");
+        expect(reordered.mock.calls.map(([from, to]) => [from, to])).toEqual([
+          [0, 1],
+        ]);
+        expect(adopted).not.toHaveBeenCalled();
+      });
+
+      it("hands a row to another parent, by keyboard and by drag", async () => {
+        const { press, settle } = await mountMoving();
+        await press("5", " ", "ArrowDown", " ");
+        expect(adopted.mock.calls).toEqual([["5", "1", null, 2]]);
+        adopted.mockClear();
+        const payloads = new Map<string, string>();
+        const transfer = {
+          effectAllowed: "none",
+          dropEffect: "none",
+          setData: (type: string, value: string) => {
+            payloads.set(type, value);
+          },
+          getData: (type: string) => payloads.get(type) ?? "",
+        };
+        const drag = (type: string) => {
+          const event = new MouseEvent(type, {
+            bubbles: true,
+            cancelable: true,
+          });
+          Object.defineProperty(event, "dataTransfer", { value: transfer });
+          return event;
+        };
+        const target = rowById("2");
+        vi.spyOn(target, "getBoundingClientRect").mockReturnValue(
+          new DOMRect(0, 0, 300, 40)
+        );
+        grip("4").dispatchEvent(drag("dragstart"));
+        await settle();
+        target.dispatchEvent(drag("dragover"));
+        await settle();
+        target.dispatchEvent(drag("drop"));
+        await settle();
+        expect(adopted.mock.calls).toEqual([["4", null, "1", 0]]);
+        expect(reordered).not.toHaveBeenCalled();
       });
     });
 

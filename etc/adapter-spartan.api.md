@@ -20,11 +20,13 @@ import { AdaptSearchHost } from '@adapttable/angular/adapter';
 import { AdaptSelectionCheckboxHost } from '@adapttable/angular/adapter';
 import { AdaptSortChoiceHost } from '@adapttable/angular/adapter';
 import { AdaptTableRegion } from '@adapttable/angular/adapter';
+import { AfterViewInit } from '@angular/core';
 import { BodyCellView } from '@adapttable/angular/adapter';
 import { BodyRow } from '@adapttable/angular/adapter';
 import { BodySlot } from '@adapttable/angular/adapter';
 import { BrnFieldControl } from '@spartan-ng/brain/field';
 import { BrnInput } from '@spartan-ng/brain/input';
+import { BrnPopover } from '@spartan-ng/brain/popover';
 import { BulkAction } from '@adapttable/angular';
 import { BulkBarRunner } from '@adapttable/angular/adapter';
 import { BulkBarSlotProps } from '@adapttable/angular/adapter';
@@ -84,7 +86,9 @@ import { PaginationSlot } from '@adapttable/angular';
 import { PivotConfig } from '@adapttable/angular/pivot';
 import { PivotField } from '@adapttable/angular/pivot';
 import { PivotPanelSlots } from '@adapttable/angular/pivot';
+import { PositionStrategy } from '@angular/cdk/overlay';
 import { PrintToolbar } from '@adapttable/angular';
+import { Provider } from '@angular/core';
 import { readMultiDraft } from '@adapttable/angular/adapter';
 import { RowAction } from '@adapttable/angular';
 import { RowActionsCell } from '@adapttable/angular/adapter';
@@ -618,6 +622,7 @@ export class AdaptNativeCellEditor {
     readonly props: InputSignal<LabeledEditableCellEditorCtrl>;
     // (undocumented)
     protected readonly readMultiDraft: typeof readMultiDraft;
+    protected readonly unlisted: Signal<boolean>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptNativeCellEditor, "adapt-native-cell-editor", never, {
         "props": {
@@ -636,6 +641,7 @@ export class AdaptPaginationFooter {
     readonly labels: InputSignal<TableLabels_2 | undefined>;
     // (undocumented)
     protected readonly nextIcon: Signal<IconDescriptor>;
+    protected readonly pagesInAll: Signal<number>;
     readonly pagination: InputSignal<PaginationControl>;
     protected readonly previousIcon: Signal<IconDescriptor>;
     // (undocumented)
@@ -1083,9 +1089,10 @@ export class ɵHlmButton {
 }
 
 // @public
-export class ɵHlmCheckbox {
+export class ɵHlmCheckbox implements AfterViewInit {
     constructor();
     readonly held: InputSignal<"" | Readonly<Record<string, unknown>>>;
+    ngAfterViewInit(): void;
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<ɵHlmCheckbox, "brn-checkbox[adaptHlmCheckbox]", never, {
         "held": {
@@ -1150,6 +1157,16 @@ export class ɵHlmNativeSelect {
 }
 
 // @internal
+export class ɵHlmPopover extends BrnPopover {
+    // (undocumented)
+    protected getPositionStrategy(): PositionStrategy | null | undefined;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<ɵHlmPopover, "[adaptHlmPopover]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<ɵHlmPopover, never>;
+}
+
+// @internal
 export class ɵHlmPopoverLabel {
     constructor();
     // (undocumented)
@@ -1157,7 +1174,7 @@ export class ɵHlmPopoverLabel {
     // (undocumented)
     readonly label: InputSignal<string>;
     // (undocumented)
-    static ɵdir: i0.ɵɵDirectiveDeclaration<ɵHlmPopoverLabel, "[brnPopover][adaptHlmPopoverLabel]", never, {
+    static ɵdir: i0.ɵɵDirectiveDeclaration<ɵHlmPopoverLabel, "[brnPopover][adaptHlmPopoverLabel],[adaptHlmPopover][adaptHlmPopoverLabel]", never, {
         "adaptHlmPopoverLabel": {
             "alias": "adaptHlmPopoverLabel";
             "required": true;
@@ -1167,6 +1184,12 @@ export class ɵHlmPopoverLabel {
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<ɵHlmPopoverLabel, never>;
 }
+
+// @public
+export function ɵprovideTableDialogs(): Provider;
+
+// @public
+export function ɵprovideTablePanels(): Provider;
 
 // @public
 export class ɵSpartanSelection {

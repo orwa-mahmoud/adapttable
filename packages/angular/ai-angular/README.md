@@ -33,13 +33,16 @@ const features = [
   tableAgent({
     tableId: "staff",
     approval: "writes",
+    columns: { name: { writable: true } },
     bridge: { attach: (value) => session.set(value) },
   }),
 ];
 ```
 
 Pass `features` to an Angular AdaptTable. The session reads the committed table
-and calls the same host callbacks as its controls. Approvals, always-allow
+and calls the same host callbacks as its controls. To let the assistant edit
+cells, add the kit's `editing()` with your save callback; a column stays closed
+to it until `columns` says `writable`. Approvals, always-allow
 choices, progress and live view inputs are published through feature state and
 optional bridge callbacks. A signal of `TableAgentOptions` keeps policy and
 callbacks live. Destroying the table closes pending approval and releases
@@ -63,12 +66,29 @@ assistant().setDraft("Sort salary highest first");
 await assistant().send();
 ```
 
+Give the state to a kit's panel, inside the table or beside it:
+
+```ts
+import type { TableAssistantProps } from "@adapttable/angular";
+import { AdaptTableAssistant } from "@adapttable/angular-unstyled/assistant";
+
+// In the component that imports AdaptTableAssistant:
+// <adapt-table-assistant [props]="panel()" />
+const panel = computed((): TableAssistantProps => ({
+  assistant: assistant(),
+  open: assistant().open,
+  onOpenChange: assistant().setOpen,
+}));
+```
+
+The session is all the panel needs from the table: a write that waits for the
+reader, progress, undo and "always allow" come with it.
+
 `injectTableAssistant` returns a read-only signal. Render its messages, draft,
 status, approval, progress, undo offers and resumable work with your own UI or
 the Angular kit's assistant. `open`/`onOpenChange` and
 `messages`/`onMessagesChange` support controlled state; omitted state is owned
-by the controller. Explicit `contextInputs` and `alwaysAllow` connect panels
-outside the table. Transports use the unchanged neutral HTTP, JSON, OpenAI,
+by the controller. Transports use the unchanged neutral HTTP, JSON, OpenAI,
 MCP, WebMCP, AG-UI and AI SDK entrypoints.
 
 ## Dictation
@@ -94,6 +114,7 @@ releases the microphone. Omit `voice` for an unavailable handle.
 
 [Assistant and voice](https://adapttable.orwamahmoud.com/angular/ai-voice/) · [Agent capabilities](https://adapttable.orwamahmoud.com/angular/agent-capabilities/) · [Connect a backend](https://adapttable.orwamahmoud.com/ai-http/) · [Examples](https://github.com/orwa-mahmoud/adapttable/blob/main/examples/README.md)
 
+Requires Angular **20, 21 or 22** (`@angular/core` and `@angular/common`).
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 Angular 20 supports that floor; Angular 22 requires Node 22.22.3+, 24.15.0+, or 26+ instead.
 

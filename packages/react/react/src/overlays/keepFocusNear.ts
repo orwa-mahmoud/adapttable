@@ -3,13 +3,14 @@
  * removed, a view that is deleted, a bar that clears itself.
  */
 
+import { focusedElement } from "@adapttable/core/binding";
 import { type RefObject, useCallback, useLayoutEffect, useRef } from "react";
 
 const CONTROLS =
   'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])';
 
 /** Where focus may land when the group itself is gone. */
-const AROUND = '[role="dialog"],[data-adapttable-part="root"]';
+const AROUND = 'dialog,[role="dialog"],[data-adapttable-part="root"]';
 
 /**
  * Call it as the control is pressed, before its state changes. If the control
@@ -20,7 +21,7 @@ const AROUND = '[role="dialog"],[data-adapttable-part="root"]';
  * @param part - The part name of the group the control sits in.
  */
 export function keepFocusNear(part: string): void {
-  const pressed = document.activeElement;
+  const pressed = focusedElement();
   if (!(pressed instanceof HTMLElement)) return;
   const group = pressed.closest(`[data-adapttable-part="${part}"]`);
   if (!group) return;
@@ -44,6 +45,27 @@ export function keepFocusNear(part: string): void {
 }
 
 /**
+ * {@link keepFocusNear} for a control that turns itself off, such as "undo"
+ * with nothing left to undo, or that is drawn anew: focus goes to the control
+ * after it in the panel or the table, else to the one before it.
+ */
+export function keepFocusAround(): void {
+  const pressed = focusedElement();
+  if (!(pressed instanceof HTMLElement)) return;
+  const around = [
+    ...(pressed.closest(AROUND)?.querySelectorAll<HTMLElement>(CONTROLS) ?? []),
+  ];
+  const at = around.indexOf(pressed);
+  if (at === -1) return;
+  const next = [
+    pressed,
+    ...around.slice(at + 1),
+    ...around.slice(0, at).reverse(),
+  ];
+  refocusOnceLost(() => next);
+}
+
+/**
  * {@link keepFocusNear} for a control inside one of several alike parts, when
  * the part itself may be drawn anew: focus goes to the first control of the
  * part that then stands in its place.
@@ -52,7 +74,7 @@ export function keepFocusNear(part: string): void {
  */
 export function keepFocusInPlace(part: string): void {
   const own = `[data-adapttable-part="${part}"]`;
-  const place = document.activeElement?.closest(own);
+  const place = focusedElement()?.closest(own);
   const siblings = place?.parentElement;
   if (!place || !siblings) return;
   const at = [...siblings.querySelectorAll(own)].indexOf(place);
@@ -61,6 +83,23 @@ export function keepFocusInPlace(part: string): void {
       .querySelectorAll(own)
       [at]?.querySelectorAll<HTMLElement>(CONTROLS) ?? []),
   ]);
+}
+
+/**
+ * {@link keepFocusNear} for a control a kit may draw anew as it changes, such
+ * as a pin that turns into a filled button: focus goes to the control of its
+ * kind that then stands in its place.
+ *
+ * @param part - The part name of the control.
+ */
+export function keepFocusOnRedrawn(part: string): void {
+  const own = `[data-adapttable-part="${part}"]`;
+  const pressed = focusedElement()?.closest<HTMLElement>(own);
+  const around = pressed?.closest(AROUND);
+  if (!pressed || !around) return;
+  const all = () => [...around.querySelectorAll<HTMLElement>(own)];
+  const at = all().indexOf(pressed);
+  refocusOnceLost(() => all().slice(at, at + 1));
 }
 
 /** What a row offers once its editors are gone, best first. */
@@ -112,7 +151,7 @@ export function useRowFocus<TElement extends HTMLElement>(
     // still where it was.
     return () => {
       const row = element.closest("[data-row-id]");
-      const inForm = held.current || element.contains(document.activeElement);
+      const inForm = held.current || element.contains(focusedElement());
       if (!row || !inForm) return;
       refocusOnceLost(() => rowControls(row));
     };
@@ -137,7 +176,7 @@ export function keepFocusOnMoved(
   step: -1 | 1
 ): void {
   const own = `[data-adapttable-part="${part}"]`;
-  const pressed = document.activeElement;
+  const pressed = focusedElement();
   const field = pressed?.closest(own);
   const around = field?.closest(`[data-adapttable-part="${list}"]`);
   if (!pressed || !field || !around) return;
@@ -151,7 +190,7 @@ export function keepFocusOnMoved(
   // the pressed one keeps its distance from the far side.
   const fromEnd = buttonsNow.length - at;
   requestAnimationFrame(() => {
-    const now = document.activeElement;
+    const now = focusedElement();
     if (now !== null && now !== document.body && now !== pressed) return;
     // The field may be drawn anew in its new place.
     const buttons = buttonsOf(around.querySelectorAll(own)[place]);
@@ -172,12 +211,12 @@ export function keepFocusOnMoved(
  */
 export function refocusOnceLost(controls: () => readonly HTMLElement[]): void {
   requestAnimationFrame(() => {
-    const now = document.activeElement;
+    const now = focusedElement();
     if (now !== null && now !== document.body && now.isConnected) return;
     for (const control of controls()) {
       if (!control.isConnected || !control.matches(CONTROLS)) continue;
       control.focus();
-      if (document.activeElement === control) return;
+      if (focusedElement() === control) return;
     }
   });
 }

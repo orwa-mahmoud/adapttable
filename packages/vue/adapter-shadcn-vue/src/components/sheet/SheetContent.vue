@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { X } from "@lucide/vue";
-import { reactiveOmit } from "@vueuse/core";
+import { reactiveComputed } from "@vueuse/core";
 import {
   DialogClose,
   DialogContent,
@@ -35,12 +35,13 @@ const {
   overlayClass = undefined,
   showClose = true,
   overlayPart = undefined,
+  closeLabel,
   ...props
 } = defineProps<SheetContentProps>();
 const emits = defineEmits<DialogContentEmits>();
 
 // reka-ui's content takes every prop but the ones this wrapper renders itself.
-const delegatedProps = reactiveOmit(props, "closeLabel");
+const delegatedProps = reactiveComputed(() => ({ ...props }));
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits);
 </script>
@@ -73,7 +74,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
         class="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 end-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none"
       >
         <X class="size-4" />
-        <span class="sr-only">{{ props.closeLabel }}</span>
+        <span class="sr-only">{{ closeLabel }}</span>
       </DialogClose>
     </DialogContent>
   </DialogPortal>

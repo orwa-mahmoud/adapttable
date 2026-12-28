@@ -270,9 +270,55 @@ it("retires generic focus restoration and callbacks when a managed surface takes
   prior.onChange("stale query");
   await flush();
   expect(host.querySelector("input")?.value).toBe("");
+  expect(focus).not.toHaveBeenCalled();
+  // This surface takes its field away and gives the focus to nothing.
   open.value = false;
   await flush();
-  expect(focus).not.toHaveBeenCalled();
+  expect(document.activeElement).toBe(opener);
+});
+
+it("leaves the focus where a managed surface has put it", async () => {
+  const opener = document.createElement("button");
+  const next = document.createElement("button");
+  document.body.append(opener, next);
+  opener.focus();
+  const open = shallowRef(true);
+  const Surface = managedCommandPaletteSurface(({ children }) =>
+    h("article", { role: "dialog" }, [children])
+  );
+  mount(() =>
+    h(CommandPaletteChrome, {
+      open: open.value,
+      commands: [],
+      onClose: () => undefined,
+      slots: { ...controls, Surface },
+    })
+  );
+  await flush();
+  open.value = false;
+  await nextTick();
+  next.focus();
+  await flush();
+  expect(document.activeElement).toBe(next);
+});
+
+it("gives the search field the first focus a managed surface takes", async () => {
+  const { host } = mount(() =>
+    h(CommandPaletteChrome, {
+      open: true,
+      commands: [],
+      onClose: () => undefined,
+      slots: {
+        ...controls,
+        Surface: managedCommandPaletteSurface(({ children }) =>
+          h("article", { role: "dialog", tabindex: -1 }, [children])
+        ),
+      },
+    })
+  );
+  await flush();
+  host.querySelector<HTMLElement>("article")?.focus();
+  expect(document.activeElement).toBe(host.querySelector("input"));
 });
 
 it("invalidates queued generic focus when its native ref immediately switches the surface", async () => {

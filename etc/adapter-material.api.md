@@ -65,7 +65,6 @@ import { GroupingPanelSlots } from '@adapttable/angular/adapter';
 import { GroupMoreButtonSlotProps } from '@adapttable/angular/adapter';
 import * as i0 from '@angular/core';
 import { IconDescriptor } from '@adapttable/angular/adapter';
-import { Injector } from '@angular/core';
 import { InputSignal } from '@angular/core';
 import { isBooleanEditor } from '@adapttable/angular/adapter';
 import { isDraftChecked } from '@adapttable/angular/adapter';
@@ -74,6 +73,8 @@ import { isSelectEditor } from '@adapttable/angular/adapter';
 import { KitEnvironment } from '@adapttable/angular/adapter';
 import { LabeledEditableCellEditorCtrl } from '@adapttable/angular/adapter';
 import { MatCheckbox } from '@angular/material/checkbox';
+import { MenuDisclosure as MenuPopover } from '@adapttable/angular/adapter';
+import { menuDisclosure as menuPopover } from '@adapttable/angular/adapter';
 import { multiDraftFromSelect } from '@adapttable/angular/adapter';
 import { MultiSelectEditorSlots } from '@adapttable/angular/adapter';
 import { OnInit } from '@angular/core';
@@ -598,6 +599,7 @@ export class AdaptMaterialCellEditor {
     readonly props: InputSignal<LabeledEditableCellEditorCtrl>;
     // (undocumented)
     protected readonly readMultiDraft: typeof readMultiDraft;
+    protected readonly unlisted: Signal<boolean>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptMaterialCellEditor, "adapt-material-cell-editor", never, {
         "props": {
@@ -750,6 +752,7 @@ export class AdaptPaginationFooter {
     readonly labels: InputSignal<TableLabels_2 | undefined>;
     // (undocumented)
     protected readonly nextIcon: Signal<IconDescriptor>;
+    protected readonly pagesInAll: Signal<number>;
     readonly pagination: InputSignal<PaginationControl>;
     protected readonly previousIcon: Signal<IconDescriptor>;
     // (undocumented)
@@ -1133,19 +1136,9 @@ export { FiltersMode }
 
 export { FiltersView }
 
-// @public
-export interface MenuPopover {
-    readonly close: () => void;
-    readonly open: Signal<boolean>;
-    readonly toggle: () => void;
-}
+export { MenuPopover }
 
-// @public
-export function menuPopover(elements: {
-    readonly root: () => HTMLElement | undefined;
-    readonly trigger: () => HTMLElement | undefined;
-    readonly panel: () => HTMLElement | undefined;
-}, injector: Injector): MenuPopover;
+export { menuPopover }
 
 // @public
 export const multiSelectFilterWidget: FilterWidget;

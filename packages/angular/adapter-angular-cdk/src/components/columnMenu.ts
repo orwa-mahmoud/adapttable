@@ -308,6 +308,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         cdkConnectedOverlay
         [cdkConnectedOverlayOrigin]="origin"
         [cdkConnectedOverlayOpen]="popover.open()"
+        (detach)="popover.close()"
         [cdkConnectedOverlayHasBackdrop]="false"
         [cdkConnectedOverlayDisableClose]="true"
         [cdkConnectedOverlayViewportMargin]="8"

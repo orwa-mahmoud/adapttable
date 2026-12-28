@@ -15,6 +15,8 @@ import {
   assistantRejoinable,
   assistantWithGreeting,
   assistantWorkingText,
+  focusedControl,
+  focusedElement,
   isComposingKey,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
@@ -34,6 +36,7 @@ import {
   watch,
 } from "vue";
 
+import { holdFocusInPanel } from "../holdFocus";
 import { coreIcon } from "../layout/coreIcon";
 import { useFullscreenContainer } from "../layout/popupLayer";
 import { scheduleTick } from "../scheduleTick";
@@ -112,15 +115,23 @@ function reviewSlots(slots: TableAssistantSlots): ApprovalReviewSlots {
       ),
   };
 }
+/**
+ * The write waiting on the reader: the one the panel is given, else the one
+ * its conversation knows of, for a panel beside the table.
+ */
+function pendingApproval(props: TableAssistantChromeProps) {
+  return props.approval ?? props.assistant.approval;
+}
 function review(
   props: TableAssistantChromeProps,
   expanded?: boolean,
   onExpand?: () => void,
   onBack?: () => void
 ) {
-  return props.approval
+  const pending = pendingApproval(props);
+  return pending
     ? h(ApprovalReviewChrome, {
-        pending: props.approval,
+        pending,
         labels: props.labels,
         slots: reviewSlots(props.slots),
         expanded,
@@ -134,10 +145,7 @@ const ApprovalModalContent = /*#__PURE__*/ defineComponent(
     const root = shallowRef<HTMLElement | null>(null);
     let previous: HTMLElement | null = null;
     onMounted(() => {
-      previous =
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null;
+      previous = focusedControl();
       scheduleTick(() => {
         const target = root.value?.querySelector<HTMLElement>(
           'button:not(:disabled), [tabindex="0"]'
@@ -146,7 +154,7 @@ const ApprovalModalContent = /*#__PURE__*/ defineComponent(
       });
     });
     onBeforeUnmount(() => {
-      if (root.value?.contains(document.activeElement) && previous?.isConnected)
+      if (root.value?.contains(focusedElement()) && previous?.isConnected)
         previous.focus();
     });
     return () =>
@@ -187,7 +195,7 @@ function modal(
   props: TableAssistantChromeProps,
   state: ChromeState
 ): VNodeChild {
-  const pending = props.approval;
+  const pending = pendingApproval(props);
   if (pending?.presentation !== "modal") return null;
   const copy = resolveFeatureLabels(props.labels, ASSISTANT_GROUPS);
   const owner = state.generation.value;
@@ -197,7 +205,7 @@ function modal(
         if (
           state.active.value &&
           state.generation.value === owner &&
-          props.approval === pending
+          pendingApproval(props) === pending
         )
           pending.reject();
       })
@@ -225,7 +233,7 @@ function launcher(
   contained: boolean
 ) {
   const copy = resolveFeatureLabels(props.labels, ASSISTANT_GROUPS);
-  const pending = props.approval;
+  const pending = pendingApproval(props);
   const control =
     !props.open && props.launcher !== false
       ? props.slots.Button({
@@ -453,7 +461,7 @@ function messages(props: TableAssistantChromeProps, state: ChromeState) {
   const working =
     (assistant.busy ?? assistantIsBusy(assistant.status)) &&
     !assistantQuestion(assistant.messages) &&
-    !props.approval;
+    !pendingApproval(props);
   return h(
     "ul",
     {
@@ -477,6 +485,20 @@ function messages(props: TableAssistantChromeProps, state: ChromeState) {
     ]
   );
 }
+/**
+ * Buttons that leave or turn off as they are pressed, and the ones of their
+ * kind the reader goes on to. An approval's are not among them: the next one
+ * is read before it is answered.
+ */
+const LEAVING: Readonly<Record<string, readonly string[]>> = {
+  "assistant-receipt-undo-button": [
+    "assistant-receipt-undo-button",
+    "assistant-receipts-undo-all-button",
+  ],
+  "assistant-receipts-undo-all-button": ["assistant-receipts-undo-all-button"],
+  "assistant-undo-button": ["assistant-undo-button"],
+  "assistant-always-allowed-revoke": ["assistant-always-allowed-revoke"],
+};
 function allowances(props: TableAssistantChromeProps) {
   const assistant = props.assistant;
   if (!assistant.alwaysAllowed?.length || !assistant.revokeAlwaysAllow)
@@ -541,8 +563,9 @@ function status(props: TableAssistantChromeProps) {
     : null;
 }
 function approval(props: TableAssistantChromeProps, state: ChromeState) {
-  if (!props.approval) return null;
-  if (props.approval.presentation === "widget")
+  const pending = pendingApproval(props);
+  if (!pending) return null;
+  if (pending.presentation === "widget")
     return h(
       "div",
       {
@@ -571,7 +594,8 @@ function contents(
 ) {
   const copy = resolveFeatureLabels(props.labels, ASSISTANT_GROUPS);
   const fullReview =
-    props.approval?.presentation === "widget" && state.reviewExpanded.value;
+    pendingApproval(props)?.presentation === "widget" &&
+    state.reviewExpanded.value;
   return h(
     "div",
     {
@@ -797,8 +821,8 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
     const container = useFullscreenContainer();
     watch(
       [
-        () => approvalIdentity(props.approval),
-        () => props.approval?.presentation,
+        () => approvalIdentity(pendingApproval(props)),
+        () => pendingApproval(props)?.presentation,
         () => props.assistant.send,
         () => props.open,
         () => active.value,
@@ -864,11 +888,8 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
           (previous?.[0] !== true || previous?.[2] !== element.value)
         ) {
           // A conversation that is open from the start has an opener too.
-          if (
-            (previous?.[0] !== true || !previousFocus) &&
-            document.activeElement instanceof HTMLElement
-          )
-            previousFocus = document.activeElement;
+          if (previous?.[0] !== true || !previousFocus)
+            previousFocus = focusedControl() ?? previousFocus;
           element.value
             .querySelector<HTMLElement>(
               '[data-adapttable-part="assistant-input"]'
@@ -907,15 +928,47 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
      * reader has not moved on by then.
      */
     const keepFocus = (parts: string): void => {
-      const held = document.activeElement;
+      const held = focusedElement();
       if (!element.value?.contains(held) || !held?.closest(parts)) return;
       scheduleTick(() => {
-        const now = document.activeElement;
+        const now = focusedElement();
         const lost =
           now === null || now === document.body || now.matches(":disabled");
         if (lost) focusComposer();
       });
     };
+    // An undo or a permission taken back leaves with its own button. A reader
+    // who taps keeps their place: the message box would open the keyboard.
+    let tapped = false;
+    const pressed = (event: Event): void => {
+      const place =
+        event.target instanceof Element &&
+        event.target.closest<HTMLElement>("[data-adapttable-part]");
+      const kinds = place && LEAVING[place.dataset.adapttablePart ?? ""];
+      if (kinds && !tapped && element.value)
+        holdFocusInPanel(element.value, kinds, "assistant-input");
+    };
+    const pointed = (event: Event): void => {
+      tapped = "pointerType" in event && event.pointerType === "touch";
+    };
+    const keyed = (): void => {
+      tapped = false;
+    };
+    watch(
+      element,
+      (panel, _previous, cleanup) => {
+        if (!panel) return;
+        panel.addEventListener("pointerdown", pointed, true);
+        panel.addEventListener("keydown", keyed, true);
+        panel.addEventListener("click", pressed, true);
+        cleanup(() => {
+          panel.removeEventListener("pointerdown", pointed, true);
+          panel.removeEventListener("keydown", keyed, true);
+          panel.removeEventListener("click", pressed, true);
+        });
+      },
+      { flush: "post", immediate: true }
+    );
     // The menu goes with the choice, and its button rests while the turn runs.
     // A kit's menu closes when this function changes, so it is kept while the
     // assistant runs its examples the same way: its view is a new object
@@ -938,7 +991,7 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
       }
     );
     watch(
-      () => approvalIdentity(props.approval),
+      () => approvalIdentity(pendingApproval(props)),
       () => {
         keepFocus(
           '[data-adapttable-part="assistant-approval"],[data-adapttable-part="assistant-approval-full"]'

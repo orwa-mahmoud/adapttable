@@ -63,6 +63,7 @@ export const hiTable: TableLocaleLabels = {
   defaultViewBadge: "डिफ़ॉल्ट",
   readOnlyViewBadge: "केवल पढ़ने योग्य",
   savedViewsError: "सहेजे गए दृश्य अपडेट नहीं किए जा सके",
+  viewNameTaken: "किसी अन्य दृश्य का यही नाम है",
   loading: "लोड हो रहा है…",
   loadMore: "और लोड करें",
   filters: "फ़िल्टर",

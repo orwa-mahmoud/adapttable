@@ -31,6 +31,7 @@
  * {@link PIVOT_BLANK}, rather than being dropped. Rows that fall in no column
  * silently disappearing is how a pivot table lies about a total.
  */
+import { toAggregateNumber } from "../aggregate/aggregate";
 import type {
   AggregateName,
   AggregateOrderedValue,
@@ -40,6 +41,7 @@ import type {
 } from "../contracts/columns";
 import type { DisplayValue } from "../display";
 import { compareValues } from "../sort/compare";
+import { decimal } from "../utils/decimal";
 import { pathReader } from "../utils/path";
 import {
   PIVOT_GRAND_TOTAL_KEY,
@@ -524,9 +526,9 @@ function builtInAggregator(name: AggregateName): Aggregator {
     if (numbers.length === 0) return undefined;
     switch (name) {
       case "sum":
-        return sum(numbers);
+        return decimal(sum(numbers));
       case "avg":
-        return sum(numbers) / numbers.length;
+        return decimal(sum(numbers) / numbers.length);
       case "min":
         return numbers.reduce(
           (lowest, value) => Math.min(lowest, value),
@@ -545,13 +547,8 @@ function builtInAggregator(name: AggregateName): Aggregator {
 function summableNumbers(values: readonly AggregateOrderedValue[]): number[] {
   const numbers: number[] = [];
   for (const value of values) {
-    if (typeof value === "number") {
-      if (Number.isFinite(value)) numbers.push(value);
-      continue;
-    }
-    if (typeof value !== "string" || value.trim() === "") continue;
-    const parsed = Number(value);
-    if (Number.isFinite(parsed)) numbers.push(parsed);
+    const number = toAggregateNumber(value);
+    if (number !== undefined) numbers.push(number);
   }
   return numbers;
 }

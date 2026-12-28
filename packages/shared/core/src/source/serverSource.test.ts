@@ -275,6 +275,25 @@ describe("createServerSource", () => {
       expect(store.view.page).toBe(5);
     });
 
+    it("goes back to a page of the longer list before its answer is in", () => {
+      const source = createServerSource<Row>();
+      const store = viewStore({ page: 3, search: "" });
+      const few = rowsOf("x");
+      render(
+        source,
+        config({ rows: few, total: 1 }),
+        viewStore({ search: "x" })
+      );
+      // Back: the search is gone and page 3 is asked for, while the host still
+      // shows the one row of the search and reports no loading.
+      render(source, config({ rows: few, total: 1 }), store);
+      render(source, config({ rows: few, total: 1 }), store);
+      expect(store.view.page).toBe(3);
+      // The answer counts the query asked, so it limits the page again.
+      render(source, config({ rows: rowsOf("a", "b"), total: 4 }), store);
+      expect(store.view.page).toBe(2);
+    });
+
     it("leaves a page in range alone", () => {
       const setPage = vi.fn();
       const source = createServerSource<Row>();
@@ -282,15 +301,58 @@ describe("createServerSource", () => {
       expect(setPage).not.toHaveBeenCalled();
     });
 
-    it("never clamps in cursor mode", () => {
-      const setPage = vi.fn();
+    it("goes by the tokens in cursor mode, whatever the total", () => {
       const source = createServerSource<Row>();
-      render(
-        source,
-        config({ supports: { cursor: true } }),
-        viewStore({ page: 99, setPage })
-      );
-      expect(setPage).not.toHaveBeenCalled();
+      const store = viewStore();
+      const answer = (total: number, nextCursor: string | null, id: string) =>
+        config({
+          rows: rowsOf(id),
+          total,
+          nextCursor,
+          supports: { cursor: true },
+        });
+      // Ten rows fill five pages; one of them and the next have a token.
+      expect(render(source, answer(10, "t2", "a"), store).pageCount).toBe(2);
+      source.setPage(5);
+      expect(store.view.page).toBe(1);
+      source.setPage(2);
+      render(source, answer(10, "t2", "a"), store);
+      expect(render(source, answer(10, "t3", "b"), store).pageCount).toBe(3);
+      // A total that shrank does not take the reader off a page they hold.
+      render(source, answer(1, null, "c"), store);
+      expect(store.view.page).toBe(2);
+    });
+
+    it("leaves a cursor's page once its rows are gone", () => {
+      const source = createServerSource<Row>();
+      const store = viewStore();
+      const answer = (
+        total: number,
+        nextCursor: string | null,
+        ...ids: string[]
+      ) =>
+        config({
+          rows: rowsOf(...ids),
+          total,
+          nextCursor,
+          supports: { cursor: true },
+        });
+      render(source, answer(3, "t2", "a", "b"), store);
+      source.setPage(2);
+      const third = answer(3, null, "c");
+      render(source, third, store);
+      // The request that finds the page empty is on its way, then answered.
+      render(source, { ...third, loading: true }, store);
+      expect(store.view.page).toBe(2);
+      render(source, answer(2, null), store);
+      expect(store.view.page).toBe(1);
+    });
+
+    it("starts from page 1 on a page with no token, whatever the total", () => {
+      const source = createServerSource<Row>();
+      const store = viewStore({ page: 99 });
+      render(source, config({ supports: { cursor: true } }), store);
+      expect(store.view.page).toBe(1);
     });
   });
 

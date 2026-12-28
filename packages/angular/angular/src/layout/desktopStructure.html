@@ -18,7 +18,7 @@
         <th
           data-adapttable-part="reorder-header"
           adaptRail
-          [style]="railStyle(false, railOffset('reorder'), true)"
+          [style]="railStyle(false, railOffset('reorder'), true, reorderWidth)"
           [attr.data-pinned]="railPin()"
           scope="col"
           [attr.rowspan]="band > 1 ? band : null"
@@ -48,6 +48,7 @@
         <th
           data-adapttable-part="actions-header"
           adaptRail
+          [style]="actionsRailStyle()"
           scope="col"
           [attr.rowspan]="band > 1 ? band : null"
         >
@@ -322,7 +323,9 @@
             @if (v.reorder; as reorder) {
               <td
                 data-adapttable-part="reorder-cell"
-                [style]="railStyle(false, railOffset('reorder'), false)"
+                [style]="
+                  railStyle(false, railOffset('reorder'), false, reorderWidth)
+                "
                 [style.box-shadow]="paint?.boxShadow"
                 [attr.data-pinned]="railPin()"
               >
@@ -436,23 +439,33 @@
                 [style.box-shadow]="paint?.boxShadow"
               >
                 @let actionsCell = v.actionsCells().get(rowId(entry.row))!;
-                @if (actionsCell.rowEdit; as rowEdit) {
-                  <ng-container
-                    [adaptSlot]="rowEditActionsSlot"
-                    [adaptSlotProps]="rowEdit"
-                    [adaptSlotTable]="v.table"
-                  />
-                }
-                @if (actionsCell.actions.length > 0) {
-                  <ng-container
-                    [ngComponentOutlet]="v.rowActionButtons ?? null"
-                    [ngComponentOutletInputs]="{
-                      view: v,
-                      row: entry.row,
-                      actions: actionsCell.actions,
-                    }"
-                  />
-                }
+                <!-- The buttons stand as far apart as Save and Cancel do. A host's
+                     own actions are laid out by the host. -->
+                <span
+                  [style]="
+                    v.renderRowActions()
+                      ? 'display: contents'
+                      : 'display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; vertical-align: middle'
+                  "
+                >
+                  @if (actionsCell.rowEdit; as rowEdit) {
+                    <ng-container
+                      [adaptSlot]="rowEditActionsSlot"
+                      [adaptSlotProps]="rowEdit"
+                      [adaptSlotTable]="v.table"
+                    />
+                  }
+                  @if (actionsCell.actions.length > 0) {
+                    <ng-container
+                      [ngComponentOutlet]="v.rowActionButtons ?? null"
+                      [ngComponentOutletInputs]="{
+                        view: v,
+                        row: entry.row,
+                        actions: actionsCell.actions,
+                      }"
+                    />
+                  }
+                </span>
               </td>
             }
           </ng-template>

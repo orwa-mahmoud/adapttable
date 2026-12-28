@@ -104,7 +104,7 @@ export class AdaptGroupMore {
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection) {
+          @if (view.selectState()) {
             <input [adaptAttrs]="selectionAttrs()" />
           }
         } @else {
@@ -131,7 +131,7 @@ export class AdaptGroupMore {
         @if (view.plain()) {
           <adapt-group-toggle-spacer />
         } @else {
-          <span data-adapttable-part="group-count" style="opacity: 0.65">{{
+          <span data-adapttable-part="group-count">{{
             p.labels.groupCount(view.count())
           }}</span>
         }
@@ -197,7 +197,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
               <svg [adaptIcon]="chevron()"></svg>
             </span>
           </button>
-          @if (p.selection) {
+          @if (view.selectState()) {
             <label class="adapt-fingertip">
               <input [adaptAttrs]="selectionAttrs()"
             /></label>
@@ -225,7 +225,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
           }
         </span>
         @if (!view.plain()) {
-          <span data-adapttable-part="group-count" style="opacity: 0.65">{{
+          <span data-adapttable-part="group-count">{{
             p.labels.groupCount(view.count())
           }}</span>
         }

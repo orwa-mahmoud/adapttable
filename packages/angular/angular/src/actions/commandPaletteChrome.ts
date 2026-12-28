@@ -4,7 +4,7 @@
  * Focus, the Tab trap and the highlighted option live here. The kit draws
  * the input, each row and the empty line.
  */
-import { fromStore } from "@adapttable/angular";
+import { fromStore, injectElementId } from "@adapttable/angular";
 import {
   type Command,
   type Direction,
@@ -17,6 +17,8 @@ import {
   commandListView,
   type CommandPaletteSurfaceProps as NeutralCommandPaletteSurfaceProps,
   createCommandList,
+  focusedControl,
+  holdOpeningFocus,
   isComposingKey,
   resolveFeatureLabels,
   runCommand,
@@ -41,6 +43,7 @@ import {
 import { AdaptAttrs } from "../attrs";
 import { AdaptControl } from "../control";
 import { AdaptComposingKeys } from "../focus/composingKeys";
+import { type FocusOrigin, focusOrigin, returnFocus } from "../focus/focusNear";
 import { onBrowser } from "../hooks/platform";
 
 const ACTION_GROUPS = [ACTION_LABELS] as const;
@@ -52,8 +55,6 @@ export type CommandPaletteSurfaceProps = NeutralCommandPaletteSurfaceProps<
   /** The table's current writing direction, including portaled surfaces. */
   readonly dir?: Direction;
 };
-
-let nextListId = 0;
 
 /**
  * The kit's controls for {@link AdaptCommandPaletteChrome}. Each is a
@@ -130,9 +131,9 @@ export class AdaptCommandPaletteChrome {
       className: this.className(),
     };
   });
-  private opener: HTMLElement | null = null;
+  private opener: FocusOrigin | undefined;
   /** The listbox id the input points at. */
-  readonly listId = `command-list-${String(++nextListId)}`;
+  readonly listId = injectElementId("command-list");
 
   /** The dialog's accessible name. */
   protected readonly dialogLabel = computed(() => this.copy().commandPalette);
@@ -205,16 +206,19 @@ export class AdaptCommandPaletteChrome {
     effect((onCleanup) => {
       if (!this.browser || !this.open()) return;
       this.list.reset();
+      // Before the kit's dialog is drawn, which may take the focus itself.
+      this.opener ??= focusOrigin();
       const onDown = (event: PointerEvent) => {
         const node = this.surfaceBounds();
-        if (node && !node.contains(event.target as Node)) this.onClose()();
+        if (node && !event.composedPath().includes(node)) this.onClose()();
       };
       document.addEventListener("pointerdown", onDown);
       onCleanup(() => {
         document.removeEventListener("pointerdown", onDown);
+        this.release();
         const back = this.opener;
-        this.opener = null;
-        back?.focus();
+        this.opener = undefined;
+        if (back) returnFocus(back);
       });
     });
   }
@@ -275,9 +279,7 @@ export class AdaptCommandPaletteChrome {
     if (event.key !== "Tab" || !this.browser) return;
     const target = tabTrapTarget(
       focusablesIn(this.surfaceBounds()),
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null,
+      focusedControl(),
       event.shiftKey
     );
     if (!target) return;
@@ -285,13 +287,15 @@ export class AdaptCommandPaletteChrome {
     target.focus();
   }
 
+  /** Ends the hold on the focus an opening library may move. */
+  private release = (): void => undefined;
+
   /** Focus the input when it arrives, and remember who opened the palette. */
   private focusInput(element: HTMLInputElement | null): void {
+    this.release();
     if (!this.browser || !element) return;
-    this.opener ??=
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
+    this.opener ??= focusOrigin();
+    this.release = holdOpeningFocus(element);
     element.focus();
   }
 }

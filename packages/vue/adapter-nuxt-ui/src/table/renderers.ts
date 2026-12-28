@@ -125,8 +125,9 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
     readonly slots: TableChromeSlots<TRow>;
     readonly classNames?: TableChromeClassNames;
   }): VNode {
-    // Read where the cells are drawn: a density change draws them again.
-    const compact = useNuxtDensity().value === "compact";
+    const density = useNuxtDensity();
+    // Read in each row as it draws its cells: a density change draws them again.
+    const compact = () => density.value === "compact";
     const select = (
       attrs: NonNullable<TableRowModel<TRow>["checkboxAttrs"]>,
       header: boolean
@@ -307,7 +308,7 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
         [
           model.expandLabel
             ? tableCell(
-                compact,
+                compact(),
                 railCellAttrs(
                   model,
                   "expand",
@@ -323,7 +324,7 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
             : null,
           model.reorderLabel
             ? tableCell(
-                compact,
+                compact(),
                 railCellAttrs(
                   model,
                   "reorder",
@@ -339,7 +340,7 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
             : null,
           model.headerCheckboxAttrs
             ? tableCell(
-                compact,
+                compact(),
                 railCellAttrs(
                   model,
                   "selection",
@@ -356,7 +357,7 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
           spacer("td", "start"),
           ...item.cells.map((cell) =>
             tableCell(
-              compact,
+              compact(),
               tableCellProps(cell, names.td, item),
               valueContent(cell, item, slots, names, !model.expandLabel)
             )
@@ -364,7 +365,7 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
           spacer("td", "end"),
           model.actionsLabel
             ? tableCell(
-                compact,
+                compact(),
                 railCellAttrs(
                   model,
                   "actions",
@@ -405,7 +406,7 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
               },
               [
                 tableCell(
-                  compact,
+                  compact(),
                   {
                     colspan: model.columnCount,
                     class: names.detailCell,
@@ -451,7 +452,7 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
             "data-adapttable-part": "virtual-spacer",
           },
           [
-            tableCell(compact, {
+            tableCell(compact(), {
               colspan: slot.colSpan,
               style: { height: `${slot.height}px`, padding: 0, border: 0 },
             }),
@@ -464,7 +465,7 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
         extraUncoveredColSpans(slot.colSpan, slot.coveredSlots).map(
           (span, index) =>
             tableCell(
-              compact,
+              compact(),
               {
                 key: index,
                 colspan: span,
@@ -477,7 +478,7 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
       );
     };
     const pad = (key: string) =>
-      tableCell(compact, {
+      tableCell(compact(), {
         key,
         class: names.summaryCell,
         "data-adapttable-part": "summary-cell",
@@ -500,7 +501,7 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
                 spacer("td", "start"),
                 ...model.summary.cells.map((cell) =>
                   tableCell(
-                    compact,
+                    compact(),
                     {
                       ...mergeVueAttrs(cell.attrs, {
                         class: names.summaryCell,

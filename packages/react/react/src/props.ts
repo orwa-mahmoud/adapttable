@@ -412,6 +412,12 @@ export interface FeatureProps<TRow> extends Pick<
    */
   treeColumn?: string;
   /**
+   * Ticking a tree row ticks everything under it, open or folded, and a parent
+   * shows as partly selected while only some of it is. Off, a tick is about
+   * the one row.
+   */
+  selectDescendants?: boolean;
+  /**
    * Fetch a node's children when the reader opens it — a tree of any size
    * arrives one branch at a time. Pair it with `hasChildren` so a node the
    * browser has not fetched still shows a chevron. Resolve once the children

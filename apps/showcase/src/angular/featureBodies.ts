@@ -155,6 +155,7 @@ import {
   liveNameUpdate,
   ORDER_COLUMNS,
   orderKey,
+  roleColumn,
 } from "../shared/peopleTable";
 import {
   PIVOT_AGGREGATORS,
@@ -215,7 +216,6 @@ import {
   withScaleBudget,
 } from "../shared/scaleScenario";
 import { TREE_HINTS, TREE_URL_KEY } from "../shared/treeScenario";
-import { AiBody } from "./aiBody";
 import {
   applyPersonEdit,
   currentDataLocale,
@@ -1557,7 +1557,12 @@ class TreeBody {
   readonly columns = COLUMNS;
   readonly rowKey = rowKey;
   private readonly pageFeatures: readonly AdaptTableFeature[] = [
-    this.kit.tree<Person>({ getParentId: reportsTo, treeColumn: "person" }),
+    this.kit.selection(),
+    this.kit.tree<Person>({
+      getParentId: reportsTo,
+      treeColumn: "person",
+      selectDescendants: true,
+    }),
   ];
   readonly features: readonly AdaptTableFeature[] = [
     ...this.pageFeatures,
@@ -1806,7 +1811,7 @@ class ColumnsBody {
       ...column,
       minWidth: typeof column.width === "number" ? column.width : undefined,
     })),
-    { key: "role", width: 220, minWidth: 220 },
+    { ...roleColumn(currentDataLocale()), width: 220, minWidth: 220 },
   ]);
   readonly layout = signal<ColumnLayoutState>({
     hidden: [],
@@ -2233,8 +2238,6 @@ class AccessibilityBody {
 
 /** Feature slug to the demo that page shows. */
 export const FEATURE_BODIES: Readonly<Record<string, Type<unknown>>> = {
-  ai: AiBody,
-  "agent-approval": AiBody,
   columns: ColumnsBody,
   aggregation: AggregationBody,
   pivot: PivotBody,

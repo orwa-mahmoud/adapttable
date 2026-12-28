@@ -800,6 +800,13 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   align-items: center;
   gap: 0.5rem;
 }
+/* A row's action buttons stand apart. Edit controls take a line of their own. */
+.adapttable-bootstrap-vue-next
+  [data-adapttable-part="actions-cell"]
+  > :not([data-adapttable-part="row-edit-actions"])
+  + * {
+  margin-inline-start: 0.25rem;
+}
 /* The detail stands apart from what is above it. */
 .adapttable-bootstrap-vue-next [data-adapttable-part="card-detail"] {
   margin-block-start: 0.75rem;

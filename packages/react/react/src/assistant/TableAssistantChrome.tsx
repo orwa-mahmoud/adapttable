@@ -25,6 +25,7 @@ import {
   assistantQuestion,
   assistantRejoinable,
   assistantWithGreeting,
+  focusedElement,
   resolveFeatureLabels,
   type TableAssistantProps as NeutralTableAssistantProps,
 } from "@adapttable/core/binding";
@@ -76,6 +77,7 @@ export type { TableAssistantBoundary } from "./assistantPlacement";
 /** Whether the panel is mid-turn — re-exported for a host's own chrome. */
 export { assistantIsBusy } from "./assistantView";
 import { useConversationScroll } from "./useConversationScroll";
+import { useKeptPanelFocus } from "./useKeptPanelFocus";
 
 const ASSISTANT_GROUPS = [ASSISTANT_LABELS] as const;
 
@@ -881,7 +883,7 @@ export function TableAssistantChrome({
   greeting,
   avatars,
   messageAction,
-  approval,
+  approval = assistant.approval,
   slots,
   speech,
   dir,
@@ -899,6 +901,7 @@ export function TableAssistantChrome({
     surfaceRef.current = element;
     setMountedSurface(element);
   }, []);
+  const keptFocus = useKeptPanelFocus(surfaceRef);
   // Both optional, so both travel as spreads rather than undefined props.
   const given = present({ greeting, avatars });
   // The header and the transcript wear the same face, so the question of
@@ -935,9 +938,9 @@ export function TableAssistantChrome({
     )
       return;
     composer?.focus();
-    if (document.activeElement === composer) focusedComposer.current = composer;
+    if (focusedElement() === composer) focusedComposer.current = composer;
     const frame = requestAnimationFrame(() => {
-      const active = composer.ownerDocument.activeElement;
+      const active = focusedElement(composer.ownerDocument);
       // A native focus trap may activate on the enclosing dialog. Finish
       // that handoff, but respect a reader who already focused another control.
       if (
@@ -946,7 +949,7 @@ export function TableAssistantChrome({
       )
         return;
       composer.focus();
-      if (composer.ownerDocument.activeElement === composer)
+      if (focusedElement(composer.ownerDocument) === composer)
         focusedComposer.current = composer;
     });
     return () => cancelAnimationFrame(frame);
@@ -1031,6 +1034,7 @@ export function TableAssistantChrome({
   const contents = (
     <div
       ref={captureSurface}
+      {...keptFocus}
       data-adapttable-part="assistant-surface"
       style={{
         display: "flex",

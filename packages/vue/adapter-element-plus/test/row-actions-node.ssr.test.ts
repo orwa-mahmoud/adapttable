@@ -19,7 +19,7 @@ interface Row {
 
 describe("Element Plus actions Node SSR", () => {
   for (const mobile of [false, true]) {
-    it(`keeps action resources inactive without opening a dialog, mobile=${mobile}`, async () => {
+    it(`serves the actions turned off, without opening a dialog, mobile=${mobile}`, async () => {
       expect(typeof window).toBe("undefined");
       expect(typeof document).toBe("undefined");
       const confirm = vi.spyOn(ElMessageBox, "confirm");
@@ -50,7 +50,11 @@ describe("Element Plus actions Node SSR", () => {
       app.provide(ID_INJECTION_KEY, { prefix: 6200, current: 0 });
       app.provide(ZINDEX_INJECTION_KEY, { current: 0 });
       const html = await renderToString(app);
-      expect(html).not.toContain('data-adapttable-part="action-button"');
+      const buttons = html.match(
+        /<button[^>]*data-adapttable-part="action-button"[^>]*>/g
+      );
+      expect(buttons).not.toBeNull();
+      for (const button of buttons ?? []) expect(button).toContain(" disabled");
       expect(html).toContain("Ada");
       expect(html).not.toContain("el-message-box");
       expect(confirm).not.toHaveBeenCalled();

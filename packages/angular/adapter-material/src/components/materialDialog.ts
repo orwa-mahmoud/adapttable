@@ -3,6 +3,7 @@ import {
   restoreFocusSoon,
   watchClickedOpener,
 } from "@adapttable/angular/adapter";
+import { Dialog } from "@angular/cdk/dialog";
 import { DOCUMENT } from "@angular/common";
 import {
   afterRenderEffect,
@@ -29,6 +30,8 @@ let nextOverlayId = 0;
 @Component({
   selector: "adapt-material-dialog",
   imports: [MatDialogModule],
+  // Its own, so that they open through the overlay services of the table.
+  providers: [Dialog, MatDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ng-template #content><ng-content /></ng-template>`,
 })

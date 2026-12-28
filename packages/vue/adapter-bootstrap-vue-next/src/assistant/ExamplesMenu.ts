@@ -22,6 +22,7 @@ import {
   menuKeys,
 } from "../controls/menuKeyboard";
 import { type ShowRequest, useKitRelease } from "../overlays/kitRelease";
+import { MENU_BOUNDARY } from "../overlays/menuBoundary";
 
 type Example = TableAssistantMenuProps["items"][number];
 
@@ -131,7 +132,7 @@ export const BvnExamplesMenu = defineComponent(
             // Fixed, so the sheet's scrolling never clips the list, and
             // inside the sheet, so the sheet's focus trap lets focus in.
             strategy: "fixed",
-            boundary: "viewport",
+            boundary: MENU_BOUNDARY,
             toggleClass: props.className,
             toggleAttrs: {
               title: props.label,

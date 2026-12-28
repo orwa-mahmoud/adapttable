@@ -18,6 +18,7 @@
  * closing the menu has to put focus back, and the container is not where
  * focus was.
  */
+import { TABLE_ROOT } from "../utils/ownElements";
 import type { ContextMenuTarget } from "./contextMenuModel";
 
 export type { ContextMenuTarget };
@@ -46,7 +47,6 @@ const ROW_SELECTOR =
   '[data-adapttable-part="row"],[data-adapttable-part="pinned-top"],' +
   '[data-adapttable-part="pinned-bottom"],[data-adapttable-part="card"]';
 
-const ROOT_SELECTOR = '[data-adapttable-part="root"]';
 const CELL_SELECTOR =
   '[data-adapttable-part="cell"],[data-adapttable-part="card-value"]';
 const SUMMARY_SELECTOR =
@@ -78,7 +78,7 @@ export function resolveContextTarget<TRow>(
   from: Element,
   rowFor: (rowId: string) => TRow | undefined
 ): ResolvedContextTarget<TRow> | null {
-  const root = from.closest(ROOT_SELECTOR);
+  const root = from.closest(TABLE_ROOT);
   const row = closestInRoot(from, ROW_SELECTOR, root);
   const summary = closestInRoot(from, SUMMARY_SELECTOR, root);
   if (summary && (!row || row.contains(summary))) return null;

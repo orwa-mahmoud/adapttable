@@ -45,6 +45,8 @@ export function useSearchInput(options: SearchInputOptions): SearchInput {
   const value = shallowRef(options.committed());
   let timer: ReturnType<typeof setTimeout> | undefined;
   let disarmBlur: (() => void) | undefined;
+  // A term typed just before the scope was put away, committed on its return.
+  let owed = false;
   const cancel = (): void => {
     if (timer !== undefined) clearTimeout(timer);
     timer = undefined;
@@ -55,6 +57,7 @@ export function useSearchInput(options: SearchInputOptions): SearchInput {
     [options.committed, ...(options.resets ?? [])],
     () => {
       cancel();
+      owed = false;
       value.value = options.committed();
     },
     { flush: "sync" }
@@ -62,13 +65,19 @@ export function useSearchInput(options: SearchInputOptions): SearchInput {
   watch(
     options.active,
     (enabled) => {
-      if (!enabled) cancel();
+      if (enabled) {
+        if (owed) commit(value.value);
+        return;
+      }
+      owed = timer !== undefined;
+      cancel();
     },
     { flush: "sync" }
   );
   onScopeDispose(cancel);
   const commit = (term: string): void => {
     cancel();
+    owed = false;
     value.value = term;
     options.setSearch(term);
   };

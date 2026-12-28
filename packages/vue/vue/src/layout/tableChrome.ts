@@ -409,6 +409,13 @@ export const DesktopTableChrome = /* @__PURE__ */ withProps(
       attrs: Attrs,
       row?: TableRowModel<TRow>
     ) => railCellAttrs(model, name, header, attrs, row);
+    // As narrow as its content, where the table takes its columns' widths.
+    const selectionRail = {
+      width: "1%",
+      minWidth: "44px",
+      whiteSpace: "nowrap",
+      textAlign: "center",
+    };
     const expandHeader = (rowspan: number): VNodeChild =>
       model.expandLabel
         ? h(
@@ -444,12 +451,7 @@ export const DesktopTableChrome = /* @__PURE__ */ withProps(
               class: classNames.selectionHeader,
               rowspan,
               "data-adapttable-part": "selection-header",
-              style: {
-                width: "1%",
-                minWidth: "44px",
-                whiteSpace: "nowrap",
-                textAlign: "center",
-              },
+              style: selectionRail,
             }),
             [selection(model.headerCheckboxAttrs, true)]
           )
@@ -554,12 +556,7 @@ export const DesktopTableChrome = /* @__PURE__ */ withProps(
                   {
                     class: classNames.selectionCell,
                     "data-adapttable-part": "selection-cell",
-                    style: {
-                      width: "1%",
-                      minWidth: "44px",
-                      whiteSpace: "nowrap",
-                      textAlign: "center",
-                    },
+                    style: selectionRail,
                   },
                   row
                 ),

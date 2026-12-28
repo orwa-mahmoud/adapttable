@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { builtAdapters } from "../apps/showcase/matrix.mjs";
+import { builtAdapters, pathOf } from "../apps/showcase/matrix.mjs";
 import { configureFeatureLab } from "./feature-lab";
 
 /**
@@ -103,4 +103,34 @@ for (const kit of builtAdapters("react")) {
       await expect.poll(() => reachable(entry)).toBe(true);
     }
   });
+}
+
+for (const kit of [...builtAdapters("vue"), ...builtAdapters("angular")]) {
+  const site = kit.framework === "vue" ? "/vue" : "";
+  for (const from of ["the toolbar", "an open filters panel"] as const) {
+    test(`${kit.key}: the palette from ${from} takes what is typed and gives the keyboard back`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(`${site}/${pathOf(kit)}/filtering/?locale=en`);
+      const button = part(page, "filters-button").first();
+      if (from === "the toolbar") await button.focus();
+      else {
+        await button.click();
+        await expect(part(page, "filters-form").last()).toBeVisible();
+      }
+      await page.keyboard.press("ControlOrMeta+k");
+      const search = part(page, "command-input").first();
+      await expect(search).toBeFocused();
+      await page.keyboard.type("cl");
+      await expect(search).toHaveValue("cl");
+      await page.keyboard.press("Escape");
+      await expect(search).toHaveCount(0);
+      await expect
+        .poll(() =>
+          page.evaluate(() => document.activeElement !== document.body)
+        )
+        .toBe(true);
+    });
+  }
 }

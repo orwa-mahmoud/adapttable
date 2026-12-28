@@ -92,7 +92,11 @@ extractor with the same declared support. Tokens are opaque: preserve the
 exact token returned by the server and return `null` when exhausted. The
 source maintains the visited cursor trail; do not invent an offset from a
 cursor string or promise arbitrary jumps to unfetched pages. With `total: 0`
-the pager counts the pages visited plus the next one and shows no row range.
+the pager counts the pages visited plus the next one and shows no row range. With a real
+`total` the buttons offer the same pages, and "Page 2 of 28" names them all.
+
+When the next page of an infinite list fails, the loaded rows stay and the
+error, or your `#error` template, stands under them with Retry.
 
 For a custom pager, read `table.pagination()` and `table.pagerSlots()` from
 `injectDataTable`, then call `table.setPage` and `table.setLimit`. For a

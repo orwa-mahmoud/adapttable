@@ -32,6 +32,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useLatest } from "../hooks/useLatest";
 import { useRowPairMeasurer } from "./measureRowPair";
+import { useServedItems } from "./useServedItems";
 
 /** The attribute a measured element states its index in, by default. */
 const DEFAULT_INDEX_ATTRIBUTE = "data-index";
@@ -182,13 +183,22 @@ export function useTableVirtualizer<TRow>({
   const virtualItems = virtualizer.getVirtualItems();
   const active = enabled && virtualItems.length > 0;
   const measureRowPair = useRowPairMeasurer(virtualizer, enabled && expandable);
+  const served = useServedItems({
+    enabled,
+    count: rows.length,
+    sizeOf: asSizeEstimator(estimateSize),
+    overscan,
+    gap,
+    scrollMargin,
+    getItemKey,
+  });
   const items = useMemo(
-    () => virtualItems.map(virtualItemMeta),
-    [virtualItems]
+    () => (active ? virtualItems.map(virtualItemMeta) : served),
+    [active, served, virtualItems]
   );
   const materializedRows = useMemo<readonly VirtualTableRow<TRow>[]>(
-    () => materializeWindowRows(rows, rowKey, enabled, active ? items : []),
-    [active, enabled, items, rowKey, rows]
+    () => materializeWindowRows(rows, rowKey, enabled, items),
+    [enabled, items, rowKey, rows]
   );
 
   // `virtualItems` is a fresh array every render, so a naive effect would call
@@ -218,7 +228,7 @@ export function useTableVirtualizer<TRow>({
       rows: materializedRows,
       count: rows.length,
       virtualizer,
-      items: active ? items : [],
+      items,
       estimateSize,
       expandable,
       measureRowPair,
@@ -292,6 +302,15 @@ export function useKeyedVirtualizer(
     [keys]
   );
   const sizeOf = asSizeEstimator(estimateSize);
+  const served = useServedItems({
+    enabled,
+    count: keys.length,
+    sizeOf,
+    overscan,
+    gap,
+    scrollMargin,
+    getItemKey,
+  });
   // Row refs measure during React commits; let React batch those updates.
   const windowVirtualizer = useWindowVirtualizer({
     useFlushSync: false,
@@ -369,7 +388,7 @@ export function useKeyedVirtualizer(
       enabled,
       count: keys.length,
       virtualizer,
-      items: active ? virtualItems.map(virtualItemMeta) : [],
+      items: active ? virtualItems.map(virtualItemMeta) : served,
       estimateSize,
     }),
     scrollToIndex,

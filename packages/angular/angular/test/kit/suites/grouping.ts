@@ -7,7 +7,7 @@ import { Component, computed, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect } from "vitest";
 
-import { type AngularKitUnderTest, isChecked } from "../kit";
+import { type AngularKitUnderTest, checkboxIn, isChecked } from "../kit";
 
 /**
  * The shared `grouping.test.ts` suite: behaviour every Angular kit shows.
@@ -187,6 +187,40 @@ export function groupingTests(
         });
       }
 
+      for (const mobile of [false, true]) {
+        const place = mobile ? "card" : "row";
+        it(`marks a ${place}, and its group, by the id the selection gives it`, async () => {
+          let selected: readonly string[] = [];
+          const settle = await mount(
+            [
+              selection<Task>({
+                getId: (task) => `task-${task.id}`,
+                onSelectionChange: (ids) => {
+                  selected = ids;
+                },
+              }),
+              grouping<Task>("team"),
+            ],
+            { mobile }
+          );
+          const marked = () =>
+            all(place).filter((row) => row.hasAttribute("data-selected"));
+          all("group-select")[1]!.click();
+          await settle();
+          expect(selected).toEqual(["task-2", "task-5"]);
+          expect(isChecked(all("group-select")[1]!)).toBe(true);
+          expect(isChecked(all("group-select")[0]!)).toBe(false);
+          expect(marked().map((row) => row.dataset.rowId)).toEqual(["2", "5"]);
+          checkboxIn(all(place)[0]!).click();
+          await settle();
+          expect(selected).toEqual(["task-2", "task-5", "task-1"]);
+          expect(marked()).toHaveLength(3);
+          if (!mobile) {
+            expect(all(place)[0]!.getAttribute("aria-selected")).toBe("true");
+          }
+        });
+      }
+
       it("draws one header per group with its count and subtotal, rows beneath", async () => {
         await mount([grouping<Task>("team", { groupAggregates: sumPoints })]);
         expect(texts("group-label")).toEqual(["Core", "Web"]);
@@ -208,6 +242,15 @@ export function groupingTests(
           "Test",
           "Demo",
         ]);
+      });
+
+      it("keeps the words of a group's caption whole", async () => {
+        await mount([grouping("team")], { selectable: true });
+        // The caption and the count take their cell's rule.
+        for (const cell of all("group-cell")) {
+          expect(cell.style.overflowWrap).toBe("break-word");
+        }
+        expect(all("group-cell")).toHaveLength(2);
       });
 
       it("shows every filtered row on one page while grouped", async () => {
@@ -269,6 +312,30 @@ export function groupingTests(
           expect(all(rowPart)).toHaveLength(5);
         }
       );
+
+      it("selects every row a grouped table shows with select all", async () => {
+        const data = Array.from({ length: 40 }, (_, at) => ({
+          ...ROWS[at % ROWS.length]!,
+          id: String(at),
+        }));
+        const settle = await mount([grouping("team")], {
+          data,
+          selectable: true,
+        });
+        expect(all("row")).toHaveLength(40);
+        const box = () =>
+          document.querySelector<HTMLElement>(
+            '[data-adapttable-part="selection-header"] :is(input, button)'
+          )!;
+        const selected = () =>
+          all("row").filter((row) => row.ariaSelected === "true");
+        box().click();
+        await settle();
+        expect(selected()).toHaveLength(40);
+        box().click();
+        await settle();
+        expect(selected()).toHaveLength(0);
+      });
 
       it("hides a group's rows when it collapses and brings them back", async () => {
         const settle = await mount([grouping("team")]);

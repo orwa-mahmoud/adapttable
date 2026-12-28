@@ -38,6 +38,9 @@ export interface AgentStreamEvent {
   readonly data: unknown;
 }
 
+/** The fields of a reply that its `done` event carries. */
+const CLOSING_FIELDS = ["sessionId", "pin", "continueWithResults"] as const;
+
 /** Events one streamed reply may carry before it is refused. */
 export const MAX_STREAM_EVENTS = 4_000;
 
@@ -119,6 +122,7 @@ export function createStreamReply(onText?: (text: string) => void): {
   let transcript: string | undefined;
   let toolCalls: readonly AgentHttpToolCall[] | undefined;
   let askUser: AgentHttpQuestion | undefined;
+  let closing: Record<string, unknown> = {};
   let failure: { code: string; message: string } | undefined;
   let done = false;
   let events = 0;
@@ -172,6 +176,8 @@ export function createStreamReply(onText?: (text: string) => void): {
           return true;
         }
         case "done": {
+          // What a JSON body says beside its answer travels with the end.
+          closing = data;
           done = true;
           return true;
         }
@@ -197,6 +203,11 @@ export function createStreamReply(onText?: (text: string) => void): {
         ...(transcript ? { transcript } : {}),
         ...(toolCalls ? { toolCalls } : {}),
         ...(askUser ? { askUser } : {}),
+        ...Object.fromEntries(
+          CLOSING_FIELDS.filter((name) => closing[name] !== undefined).map(
+            (name) => [name, closing[name]]
+          )
+        ),
       } as AgentHttpResponse;
     },
   };

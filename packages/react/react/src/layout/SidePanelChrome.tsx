@@ -39,7 +39,7 @@ import {
   sidePanelTabId,
   type SidePanelTabProps as NeutralSidePanelTabProps,
 } from "@adapttable/core/binding";
-import { type KeyboardEvent, type ReactNode, useRef } from "react";
+import { type KeyboardEvent, type ReactNode, useId, useRef } from "react";
 
 export type { SidePanelCloseProps } from "@adapttable/core/binding";
 
@@ -111,7 +111,9 @@ export type SidePanelChromeProps = NeutralSidePanelChromeProps<
 export function SidePanelChrome(props: Readonly<SidePanelChromeProps>) {
   const { panels, openPanel, onOpenPanel, onClose, slots } = props;
   const tabsRef = useRef<HTMLDivElement | null>(null);
-  const prefix = props.idPrefix ?? DEFAULT_SIDE_PANEL_ID_PREFIX;
+  // Two tables on a page each have a panel, and a tab's id is the page's.
+  const own = useId();
+  const prefix = props.idPrefix ?? `${DEFAULT_SIDE_PANEL_ID_PREFIX}-${own}`;
   const model = sidePanelModel({
     panels,
     openPanel,

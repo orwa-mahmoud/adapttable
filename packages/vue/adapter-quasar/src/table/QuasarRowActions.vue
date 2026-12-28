@@ -9,8 +9,9 @@ import {
   type RowActionsLayout,
 } from "@adapttable/vue/adapter";
 import { QMenu } from "quasar";
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 
+import { focusMenuItem, moveMenuFocus } from "../actions/menuFocus";
 import QuasarButton from "../controls/QuasarButton.vue";
 
 defineOptions({ inheritAttrs: false });
@@ -39,6 +40,11 @@ function returnFocus() {
     opener?.focus({ preventScroll: true });
 }
 const updatePosition = () => menu.value?.updatePosition();
+function shown() {
+  updatePosition();
+  const list = menu.value?.contentEl;
+  if (list instanceof HTMLElement) focusMenuItem(list);
+}
 function clicked(event: MouseEvent) {
   event.stopPropagation();
   // QMenu portals its contents; its component $el is not the trigger's DOM.
@@ -60,8 +66,15 @@ watch(
   },
   { flush: "post" }
 );
+/** Quasar puts these on the list it draws; its types name its props alone. */
+const menuAttrs = computed(() => ({
+  role: "menu",
+  "aria-label": props.label,
+  onKeydown: moveMenuFocus,
+}));
 function actionAttrs(action: RowActionControl<TRow>) {
   return mergeVueAttrs(action.attrs, {
+    ...(props.layout === "menu" ? { role: "menuitem" } : {}),
     class: props.classNames.actionButton,
     onClick: (event: MouseEvent) => {
       event.stopPropagation();
@@ -77,6 +90,7 @@ function actionAttrs(action: RowActionControl<TRow>) {
     :attrs="{
       'data-adapttable-part': 'row-actions-trigger',
       'aria-label': label,
+      'aria-haspopup': 'menu',
       'aria-expanded': open,
       class: classNames.rowActionsTrigger,
       onClick: clicked,
@@ -87,10 +101,11 @@ function actionAttrs(action: RowActionControl<TRow>) {
       ref="menu"
       v-model="open"
       no-refocus
+      v-bind="menuAttrs"
       :class="[classNames.rowActionsMenu, classNames.rowActionsList]"
       data-adapttable-part="row-actions-menu"
       @before-show="opening"
-      @show="updatePosition"
+      @show="shown"
       @before-hide="returnFocus"
     >
       <div class="adapttable-quasar-row-actions-menu">

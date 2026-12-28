@@ -81,3 +81,60 @@ export const legacyRoute = (route) => {
   if (first === FRAMEWORK) return `/${rest.join("/")}`;
   return route;
 };
+
+/**
+ * Addresses search engines still ask for that serve no page: a guide under an
+ * archived version that was written after it, and guides that changed name.
+ * Each answers with the guide that covers the subject today.
+ *
+ * @type {readonly (readonly [from: string, to: string])[]}
+ */
+export const RETIRED_ROUTES = Object.freeze([
+  ["/react/csv-export/", "/react/exporting/"],
+  ["/react/summary-row/", "/react/pinned-summary-rows/"],
+  ["/v1/angular/accessibility/", "/angular/accessibility/"],
+  ["/v1/angular/formulas/", "/angular/formulas/"],
+  ["/v1/angular/full-width-rows/", "/angular/full-width-rows/"],
+  ["/v1/angular/headless/", "/angular/headless/"],
+  ["/v1/angular/pagination/", "/angular/pagination/"],
+  ["/v1/angular/row-reordering/", "/angular/row-reordering/"],
+  ["/v1/limitations/", "/limitations/"],
+  ["/v1/react/accessibility/", "/react/accessibility/"],
+  ["/v1/react/agent-capabilities/", "/react/agent-capabilities/"],
+  ["/v1/react/aggregation/", "/react/aggregation/"],
+  ["/v1/react/ai-voice/", "/react/ai-voice/"],
+  ["/v1/react/cell-navigation/", "/react/cell-navigation/"],
+  ["/v1/react/custom-filter-types/", "/react/custom-filter-types/"],
+  ["/v1/react/features/", "/react/features/"],
+  ["/v1/react/full-width-rows/", "/react/full-width-rows/"],
+  ["/v1/react/realtime/", "/react/realtime/"],
+  ["/v1/react/row-pinning/", "/react/row-pinning/"],
+  ["/v1/react/row-spanning/", "/react/row-spanning/"],
+  ["/v1/react/sparkline/", "/react/sparkline/"],
+  ["/v1/server-queries/", "/server-queries/"],
+  ["/v1/vue/api/", "/vue/api/"],
+  ["/v1/vue/getting-started/", "/vue/getting-started/"],
+  ["/v1/vue/pagination/", "/vue/pagination/"],
+  ["/v1/vue/reka-ui/", "/vue/reka-ui/"],
+  ["/v1/vue/saved-views/", "/vue/saved-views/"],
+  ["/v1/vue/sorting/", "/vue/sorting/"],
+  ["/v1/vue/specialized/", "/vue/specialized/"],
+  ["/v1/vue/vuetify/", "/vue/vuetify/"],
+  ["/v2/ai-integrations/", "/ai-integrations/"],
+  ["/v2/angular/command-palette/", "/angular/command-palette/"],
+  ["/v2/angular/formulas/", "/angular/formulas/"],
+  ["/v2/angular/headless/", "/angular/headless/"],
+  ["/v2/angular/i18n-rtl/", "/angular/i18n-rtl/"],
+  ["/v2/custom-table-source/", "/custom-table-source/"],
+  ["/v2/react/ai-voice/", "/react/ai-voice/"],
+  ["/v2/react/row-actions/", "/react/row-actions/"],
+  ["/v2/react/row-and-display-options/", "/react/row-styling/"],
+  ["/v2/vue/filtering/", "/vue/filtering/"],
+  ["/v2/vue/getting-started/", "/vue/getting-started/"],
+  ["/v2/vue/header-filters/", "/vue/header-filters/"],
+  ["/v2/vue/navigation/", "/vue/navigation/"],
+  ["/v2/vue/pagination/", "/vue/pagination/"],
+  ["/v2/vue/saved-views/", "/vue/saved-views/"],
+  ["/v2/vue/specialized/", "/vue/specialized/"],
+  ["/v2/vue/summary-row/", "/vue/summary-row/"],
+]);

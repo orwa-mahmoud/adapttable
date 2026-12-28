@@ -89,6 +89,9 @@ const ElementRowActionsPresentation = defineComponent(
         {
           trigger: "click",
           teleported: false,
+          // Its keyboard list reads the items as they are drawn: a menu drawn
+          // ahead would keep the ones that were off until the table mounted.
+          persistent: false,
           "data-adapttable-part": "row-actions-menu",
           class: props.classNames.rowActionsMenu,
           onPointerdown: (event: PointerEvent) => event.stopPropagation(),

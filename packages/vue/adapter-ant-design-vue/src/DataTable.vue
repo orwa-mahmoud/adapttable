@@ -322,6 +322,12 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   padding: var(--adapttable-ant-design-vue-padding);
 }
 
+.adapttable-ant-design-vue-error-detail {
+  display: block;
+  margin-block-start: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
 .adapttable-ant-design-vue-visually-hidden {
   position: absolute;
   inline-size: 1px;

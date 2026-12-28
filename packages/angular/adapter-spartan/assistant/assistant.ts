@@ -24,6 +24,8 @@ import {
   ɵHlmNativeOption as HlmNativeOption,
   ɵHlmNativeSelect as HlmNativeSelect,
   ɵHlmPopoverLabel as HlmPopoverLabel,
+  ɵprovideTableDialogs as provideTableDialogs,
+  ɵprovideTablePanels as provideTablePanels,
 } from "@adapttable/spartan";
 import { NgTemplateOutlet } from "@angular/common";
 import {
@@ -112,6 +114,7 @@ export class AdaptAssistantInput {
 
 /** Modal assistant with Spartan focus containment and backdrop. @public */
 @Component({
+  providers: [provideTableDialogs()],
   selector: "adapt-assistant-sheet",
   imports: [NgTemplateOutlet, BrnDialog, BrnDialogContent, BrnDialogTitle],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -204,6 +207,7 @@ export class AdaptAssistantLanguageChip {
 
 /** The platform's disclosure keeps examples local and handles nested Escape. @public */
 @Component({
+  providers: [provideTablePanels()],
   selector: "adapt-assistant-menu",
   imports: [
     HlmButton,

@@ -131,6 +131,27 @@ Render.props = renderProps;
   opacity: 0;
 }
 
+/* A chip is as tall as its buttons and never wider than the panel: a long
+ * column name breaks inside it. */
+.adapttable-quasar-grouping-layout [data-adapttable-part="grouping-chip"] {
+  block-size: auto;
+  max-inline-size: 100%;
+}
+.adapttable-quasar-grouping-layout
+  [data-adapttable-part="grouping-chip-handle"] {
+  block-size: auto;
+  min-inline-size: 0;
+  flex-shrink: 1;
+}
+.adapttable-quasar-grouping-layout
+  [data-adapttable-part="grouping-chip-handle"],
+.adapttable-quasar-grouping-layout
+  [data-adapttable-part="grouping-chip-handle"]
+  * {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* Keep insertion boundaries stable so the target never moves under the pointer. */
 .adapttable-quasar-grouping-layout [data-adapttable-part="grouping-drop-zone"] {
   display: inline-flex;
@@ -148,6 +169,7 @@ Render.props = renderProps;
 }
 .adapttable-quasar-grouping-layout
   [data-adapttable-part="grouping-drop-zone"][data-empty] {
+  max-inline-size: 100%;
   min-inline-size: 9rem;
   min-block-size: 44px;
   padding: 0.5rem;

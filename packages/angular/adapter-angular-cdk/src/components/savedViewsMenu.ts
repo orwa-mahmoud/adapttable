@@ -75,6 +75,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         cdkConnectedOverlay
         [cdkConnectedOverlayOrigin]="origin"
         [cdkConnectedOverlayOpen]="popover.open()"
+        (detach)="popover.close()"
         [cdkConnectedOverlayHasBackdrop]="false"
         [cdkConnectedOverlayDisableClose]="true"
         [cdkConnectedOverlayViewportMargin]="8"
@@ -115,7 +116,9 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
               </button>
             </div>
           }
-          <hr data-adapttable-part="views-divider" />
+          @if (views()?.views()?.length) {
+            <hr data-adapttable-part="views-divider" />
+          }
           @if (errorText(); as text) {
             <p
               role="alert"
@@ -127,6 +130,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
           }
           <div data-adapttable-part="views-save-row" [style]="rowStyle">
             <input
+              #nameInput
               cdkMonitorElementFocus
               data-adapttable-cdk-control
               data-adapttable-part="views-input"
@@ -179,6 +183,8 @@ export class AdaptSavedViewsMenu implements OnInit {
   private readonly connectedOverlay = viewChild(CdkConnectedOverlay);
   private readonly root = viewChild<ElementRef<HTMLElement>>("root");
   private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
+  private readonly nameInput =
+    viewChild<ElementRef<HTMLInputElement>>("nameInput");
   private readonly panel = viewChild<ElementRef<HTMLElement>>("panel");
   protected readonly popover = menuPopover(
     {
@@ -232,5 +238,6 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected save(): void {
     this.views()?.save(this.trimmed());
     this.name.set("");
+    this.nameInput()?.nativeElement.focus();
   }
 }

@@ -115,6 +115,8 @@ export interface WindowedBodyInput<TRow> {
   readonly held: () => TableVirtualization<TRow>;
   readonly estimateSize: Signal<(index: number) => number>;
   readonly overscan: number | undefined;
+  /** The screen height a server, or a table adopting its page, starts from. */
+  readonly initialViewport: number | undefined;
   readonly injector: Injector;
 }
 
@@ -151,6 +153,11 @@ export function windowedBody<TRow>(
     overscan,
     injector,
   } = input;
+  // A window that arrives by itself takes over rows already on the page.
+  const initialViewport =
+    awaited && untracked(awaited) !== undefined
+      ? undefined
+      : input.initialViewport;
   // Scrolling the page, a list that starts down the page windows from where
   // it starts; the host's margin wins when it gave one.
   const measuredMargin = measureMargin({
@@ -224,6 +231,7 @@ export function windowedBody<TRow>(
     overscan,
     scrollMargin,
     getScrollElement,
+    initialViewport,
     onEndReached,
     injector,
   });
@@ -253,6 +261,7 @@ export function windowedBody<TRow>(
       cards() ? CARD_LINE_ATTRIBUTE : ROW_INDEX_ATTRIBUTE
     ),
     getScrollElement,
+    initialViewport,
     onEndReached,
     itemCount: computed(() => (cards() ? cardItems().length : undefined)),
     lastItemOf: (line) => lastCardLineItem(lines(), line) ?? line,

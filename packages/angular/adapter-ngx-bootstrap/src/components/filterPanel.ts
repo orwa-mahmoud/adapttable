@@ -1,6 +1,7 @@
 /**
  * The filters form both overlays hold, and the slide-in filters drawer.
  */
+import { injectElementId } from "@adapttable/angular";
 import {
   AdaptComposingKeys,
   AdaptFilterTreeChrome,
@@ -138,7 +139,7 @@ export class AdaptFilterDrawer {
   /** The binding's overlay contract. */
   readonly props =
     input.required<FilterOverlaySlotProps<TemplateRef<unknown>>>();
-  protected readonly titleId = `adapt-ngx-bootstrap-filters-${nextDrawerId++}`;
+  protected readonly titleId = injectElementId("adapt-ngx-bootstrap-filters");
   private readonly content =
     viewChild.required<TemplateRef<unknown>>("content");
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -155,5 +156,3 @@ export class AdaptFilterDrawer {
     });
   }
 }
-
-let nextDrawerId = 0;

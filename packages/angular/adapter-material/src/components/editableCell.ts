@@ -216,6 +216,9 @@ export class AdaptMaterialEditorValidation {
           (keydown)="onKeyDown($event)"
           (blur)="p.commitOnBlur()"
         >
+          @if (unlisted()) {
+            <option [value]="p.draft" selected hidden>{{ p.draft }}</option>
+          }
           @for (option of p.selectOptions; track option.value) {
             <option
               [value]="option.value"
@@ -260,6 +263,11 @@ export class AdaptMaterialCellEditor {
   protected readonly editorInputType = editorInputType;
   protected readonly readMultiDraft = readMultiDraft;
   protected readonly multiDraftFromSelect = multiDraftFromSelect;
+  /** The draft is none of the choices, so the list says what the cell holds. */
+  protected readonly unlisted = computed(() => {
+    const { draft, selectOptions } = this.props();
+    return selectOptions.every((option) => option.value !== draft);
+  });
 
   constructor() {
     afterRenderEffect(() => {
