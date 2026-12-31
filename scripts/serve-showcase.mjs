@@ -197,7 +197,7 @@ async function sendFont(res, path) {
 /** A request that failed ends its own response and reports the error. */
 function reportFailure(req, res) {
   return (error) => {
-    console.error(`${req.url} failed`, error);
+    console.error("%s failed", req.url, error);
     res.destroy();
   };
 }

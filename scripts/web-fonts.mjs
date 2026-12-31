@@ -13,7 +13,6 @@ export const FONTS_PATH = "/__adapttable/fonts/";
 
 const STYLESHEET = /https:\/\/fonts\.googleapis\.com\/[^"'()\s<>]+/g;
 const FONT_FILE = /https:\/\/fonts\.gstatic\.com\/[^"'()\s<>]+/g;
-const FONT_HOSTS = new Set(["fonts.googleapis.com", "fonts.gstatic.com"]);
 
 const ATTEMPTS = 3;
 const ATTEMPT_TIMEOUT_MS = 5000;
@@ -24,7 +23,8 @@ const HEADERS = {
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
 };
 
-const servedPath = (address) => FONTS_PATH + encodeURIComponent(address);
+/** The address goes in as an argument: a `%` in it is no format directive. */
+const warnOnConsole = (message, error) => console.warn("%s", message, error);
 
 /**
  * Keep the fonts a site links.
@@ -34,10 +34,22 @@ const servedPath = (address) => FONTS_PATH + encodeURIComponent(address);
  */
 export function createWebFonts({
   fetch: request = fetch,
-  warn = console.warn,
+  warn = warnOnConsole,
 } = {}) {
   /** @type {Map<string, Promise<{ type: string, body: Buffer } | null>>} */
   const kept = new Map();
+  /**
+   * The addresses the site's own pages and stylesheets link, by the path that
+   * serves each. A request names one of these and nothing else.
+   *
+   * @type {Map<string, string>}
+   */
+  const linked = new Map();
+
+  function servedPath(address) {
+    linked.set(FONTS_PATH + address, address);
+    return FONTS_PATH + encodeURIComponent(address);
+  }
 
   async function download(address) {
     let failure;
@@ -102,14 +114,11 @@ export function createWebFonts({
      *
      * @param {string} path The decoded request path.
      * @returns {Promise<{ type: string, body: Buffer } | null>} Its content, or
-     *   null when the path names no font.
+     *   null when no page or stylesheet links it.
      */
     async read(path) {
-      const address = path.slice(FONTS_PATH.length);
-      if (!URL.canParse(address)) return null;
-      const { protocol, host } = new URL(address);
-      if (protocol !== "https:" || !FONT_HOSTS.has(host)) return null;
-      return keep(address);
+      const address = linked.get(path);
+      return address === undefined ? null : keep(address);
     },
   };
 }

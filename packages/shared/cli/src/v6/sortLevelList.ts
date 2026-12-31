@@ -14,9 +14,9 @@ const DIRECTION = new RegExp(
 const STRING = new RegExp(String.raw`^(["'\u0060])[^"'\u0060$]*\1${TYPED}$`);
 const NOTHING = new Set(["", "undefined", "null", '""', "''", "void 0"]);
 /** A key that can be read twice: names and members. */
-const PATH = /^[\w$]+(?:[?!]?\.[\w$]+|!)*$/;
+const PATH = /^[\w$]+(?:!|\??\.[\w$]+)*$/;
 /** The same with signals, which are called to be read. */
-const SIGNAL_PATH = /^[\w$]+(?:[?!]?\.[\w$]+|\(\)|!)*$/;
+const SIGNAL_PATH = /^[\w$]+(?:!|\(\)|\??\.[\w$]+)*$/;
 const OR_NOTHING = /(?:\|\||\?\?)\s*(?:undefined|null|""|'')$/;
 
 /** `name: value`, or the name alone where it says both. */
