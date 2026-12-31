@@ -1,5 +1,11 @@
 # @adapttable/cli
 
+## 3.9.2
+
+### Patch Changes
+
+- a0f4e05: `migrate-v6` reads a sort key with a long chain of non-null members (`a!.b!.c`) at once instead of stalling on it.
+
 ## 3.9.1
 
 ### Patch Changes
