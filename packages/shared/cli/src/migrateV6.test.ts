@@ -827,6 +827,15 @@ const sql = request.query.sortBy;`);
     expect(issues.map((issue) => issue.line)).toEqual([line]);
   });
 
+  it("reads a key of many non-null members at once", { timeout: 1000 }, () => {
+    const key = `$${"!.$".repeat(26)}`;
+    expect(migrate(script(`source.setSort(${key}, "asc");`)).code).toContain(
+      `source.setSortLevels(${key} ? [{ key: ${key}, dir: "asc" }] : []);`
+    );
+    const unread = script(`source.setSort(${key} - 1, "asc");`);
+    expect(migrate(unread).code).toBe(unread);
+  });
+
   it("counts an issue's line in the file it writes", () => {
     const source = `import { DataTable } from "@adapttable/mui";
 const table = <DataTable data={PEOPLE} />;
