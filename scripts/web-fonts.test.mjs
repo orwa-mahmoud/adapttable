@@ -67,10 +67,11 @@ test("a stylesheet that never arrives keeps its address and is reported", async 
   assert.doesNotMatch(await fonts.localize(page(SHEET)), /https:/);
 });
 
-test("only the font hosts are read", async () => {
+test("only a font the site links is read", async () => {
   const { asked, fetch } = google();
   const fonts = createWebFonts({ fetch });
   assert.equal(await fonts.read(`${FONTS_PATH}https://example.com/a`), null);
   assert.equal(await fonts.read(`${FONTS_PATH}nothing`), null);
+  assert.equal(await fonts.read(FONTS_PATH + FILE), null);
   assert.deepEqual(asked, []);
 });
