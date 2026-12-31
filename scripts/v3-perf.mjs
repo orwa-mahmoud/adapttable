@@ -127,11 +127,32 @@ async function startShowcase(root, port) {
   throw new Error(`showcase did not answer on :${port} within 60s`);
 }
 
-async function untilReady(page) {
-  await page.locator('[data-adapttable-part="pager"]').waitFor({
-    timeout: 30_000,
-  });
+/**
+ * Wait until a part is on screen, checked on every frame of the page.
+ *
+ * `locator.waitFor` checks less and less often, down to twice a second, so a
+ * time read after it says when the last check ran, not when the part appeared.
+ *
+ * @returns {Promise<number>} Milliseconds from the start of the navigation to
+ *   the frame that shows the part, on the page's own clock.
+ */
+async function untilShown(page, part, timeout) {
+  const shown = await page.waitForFunction(
+    (name) => {
+      const element = document.querySelector(
+        `[data-adapttable-part="${name}"]`
+      );
+      return element?.checkVisibility({ visibilityProperty: true })
+        ? performance.now()
+        : false;
+    },
+    part,
+    { polling: "raf", timeout }
+  );
+  return Math.round(await shown.jsonValue());
 }
+
+const untilReady = (page) => untilShown(page, "pager", 30_000);
 
 async function firstRowText(page) {
   return page.locator('[role="row"]').nth(1).innerText();
@@ -160,12 +181,10 @@ async function openLanding(browser, port, consoleErrors) {
     });
     observer.observe({ type: "layout-shift", buffered: true });
   });
-  const navStarted = Date.now();
   await page.goto(`http://localhost:${port}/tailwind/`, {
     waitUntil: "domcontentloaded",
   });
-  await untilReady(page);
-  return { page, firstRenderMs: Date.now() - navStarted };
+  return { page, firstRenderMs: await untilReady(page) };
 }
 
 async function timeSort(page) {
@@ -208,9 +227,7 @@ async function timePanelOpen(page) {
     .locator('[data-adapttable-part="column-menu-button"]')
     .first()
     .click();
-  await page
-    .locator('[data-adapttable-part="column-menu-panel"]')
-    .waitFor({ timeout: 10_000 });
+  await untilShown(page, "column-menu-panel", 10_000);
   return Date.now() - started;
 }
 
