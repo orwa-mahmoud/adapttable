@@ -116,8 +116,13 @@ export function StarTheRepo() {
     const remaining = DELAY_MS - (Date.now() - readStart());
     let waited = remaining <= 0;
     let used = (readActions() ?? 0) >= REQUIRED_ACTIONS;
+    // Opens at most once per page view, and never after an answer given in
+    // another tab since this page loaded.
     const openWhenDue = () => {
-      if (waited && used) setOpen(true);
+      if (!waited || !used) return;
+      stopCounting();
+      if (readDismissed() || readClosed()) return;
+      setOpen(true);
     };
     const stopCounting = onTableAction(() => {
       const count = countAction();

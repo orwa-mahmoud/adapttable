@@ -582,3 +582,67 @@ test.describe("the star prompt and an open conversation", () => {
     await expect(star).toBeVisible();
   });
 });
+
+/**
+ * An answer holds: Close for the rest of the tab, Don't show again for the
+ * device, however many more times the reader uses the table.
+ */
+test.describe("the star prompt after an answer", () => {
+  const star = (page: Page) => page.locator(".star-the-repo");
+
+  async function useTable(page: Page): Promise<void> {
+    const table = await mountedTable(page);
+    for (let i = 0; i < 3; i += 1) await table.dispatchEvent("pointerdown");
+  }
+
+  async function openPrompt(page: Page): Promise<void> {
+    await page.context().addInitScript(() => {
+      Object.defineProperty(navigator, "webdriver", { get: () => false });
+      sessionStorage.setItem(
+        "adapttable-star-the-repo-since",
+        String(Date.now() - 25_000)
+      );
+    });
+    await page.goto(`/${CANONICAL_AI_ADAPTER}/ai/`);
+    await useTable(page);
+    await expect(star(page)).toBeVisible();
+  }
+
+  test("Close keeps it away for the rest of the tab", async ({ page }) => {
+    await openPrompt(page);
+    await star(page).getByRole("button", { name: "Close" }).click();
+    await expect(star(page)).toHaveCount(0);
+
+    await useTable(page);
+    await expect(star(page)).toHaveCount(0);
+
+    await page.reload();
+    await useTable(page);
+    await expect(star(page)).toHaveCount(0);
+  });
+
+  test("Don't show again keeps it away in every tab", async ({
+    context,
+    page,
+  }) => {
+    await openPrompt(page);
+    // A tab that was already open when the answer was given.
+    const openTab = await context.newPage();
+    await openTab.goto(`/${CANONICAL_AI_ADAPTER}/ai/`);
+    await mountedTable(openTab);
+
+    await star(page).getByRole("button", { name: "Don't show again" }).click();
+    await expect(star(page)).toHaveCount(0);
+
+    await useTable(page);
+    await expect(star(page)).toHaveCount(0);
+
+    await useTable(openTab);
+    await expect(star(openTab)).toHaveCount(0);
+
+    const newTab = await context.newPage();
+    await newTab.goto(`/${CANONICAL_AI_ADAPTER}/ai/`);
+    await useTable(newTab);
+    await expect(star(newTab)).toHaveCount(0);
+  });
+});
